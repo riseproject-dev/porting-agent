@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T21:45:25.918361+00:00",
+  "cause": {
+    "id": "49908099708",
+    "type": "result"
+  },
+  "contribution_id": "aerospike--aerospike-client-python/63",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-aerospike--aerospike-client-python--63-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49912385561
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Unmodified builds fail to compile on `riscv64` because nested submodule `aerospike/aerospike-common` lacks `as_arch_pause()` for `riscv64` under `-Werror`.",
+    "phase": "parked"
+  }
+}

@@ -1,0 +1,722 @@
+{
+  "collected_at": "2026-12-16T21:45:25.918361+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "08807647e7069bb48b6ef5acd8ec9567f424441b",
+              "version": "v8.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+              "version": "v1.14.0"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        include:\n        - os: linux\n          arch: aarch64\n        - os: linux\n          arch: x86_64\n        - os: macos\n          arch: arm64\n        - os: macos\n          arch: x86_64\n        - os: windows\n          arch: AMD64\n        - os: windows\n          arch: ARM64\n\n    runs-on: ${{ (matrix.os == 'linux' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm') || (matrix.os == 'linux' && 'ubuntu-24.04') || (matrix.os == 'macos' && matrix.arch == 'arm64' && 'macos-15') || (matrix.os == 'macos' && matrix.arch == 'x86_64' && 'macos-15-intel') || (matrix.os == 'windows' && matrix.arch == 'ARM64' && 'windows-11-arm') || (matrix.os == 'windows' && 'windows-2022') || 'unknown' }}",
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "proposed_change": "--- a/.github/workflows/main.yml\n+++ b/.github/workflows/main.yml\n@@ -93,6 +93,8 @@ jobs:\n       matrix:\n         include:\n         - os: linux\n           arch: aarch64\n+        - os: linux\n+          arch: riscv64\n         - os: linux\n           arch: x86_64\n         - os: macos\n@@ -104,7 +106,7 @@ jobs:\n         - os: windows\n           arch: ARM64\n \n-    runs-on: ${{ (matrix.os == 'linux' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm') || (matrix.os == 'linux' && 'ubuntu-24.04') || (matrix.os == 'macos' && matrix.arch == 'arm64' && 'macos-15') || (matrix.os == 'macos' && matrix.arch == 'x86_64' && 'macos-15-intel') || (matrix.os == 'windows' && matrix.arch == 'ARM64' && 'windows-11-arm') || (matrix.os == 'windows' && 'windows-2022') || 'unknown' }}\n+    runs-on: ${{ (matrix.os == 'linux' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm') || (matrix.os == 'linux' && matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv') || (matrix.os == 'linux' && 'ubuntu-24.04') || (matrix.os == 'macos' && matrix.arch == 'arm64' && 'macos-15') || (matrix.os == 'macos' && matrix.arch == 'x86_64' && 'macos-15-intel') || (matrix.os == 'windows' && matrix.arch == 'ARM64' && 'windows-11-arm') || (matrix.os == 'windows' && 'windows-2022') || 'unknown' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Upgrade cibuildwheel to 4.3.1+ (#704)",
+          "Stop testing on free-threaded Python 3.13 (#702)",
+          "Drop Python 3.10 support (#698)",
+          "Only use -mno-omit-leaf-frame-pointer where supported (#692)",
+          "Restore building Windows ARM wheels (#606)"
+        ],
+        "observations": "Commits on `main` use plain English imperative titles starting with a capital letter and no trailing period, with no conventional-commit prefixes (e.g. `Build wheels for Linux riscv64`). Pull requests are squash-merged onto `main` with GitHub's `(#N)` suffix; `Signed-off-by:` trailers are not required (present in only 1 of 100 non-bot commits). Bodies are concise and explain why the change was made.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "ef6c030ea3..3c7a1cbef0 (last 120 non-merge commits on main, 100 non-bot)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 120 non-merge commits (`ef6c030ea3..3c7a1cbef0`, 100 non-bot human commits) on `main`: 100% start with an uppercase imperative verb, 0% use conventional-commit prefixes, 0% end with a period, 84% are squash-merged with `(#N)` suffixes, and 65% include a descriptive body.",
+            "url": "https://github.com/adamchainz/time-machine/commits/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102"
+          }
+        ],
+        "title_lengths": {
+          "max": 85,
+          "median": 45,
+          "p90": 77
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Keep pre-commit hooks passing (`pyproject-fmt`, `rstcheck`, `ruff`, `mypy`, `typos`, `end-of-file-fixer`, `trailing-whitespace`) as defined in `.pre-commit-config.yaml`.",
+          "Keep GitHub Actions pinned to full 40-character commit SHAs with version comments (following `#632`).",
+          "Maintain 100% test coverage on Python code (`coverage report --fail-under=100` in `.github/workflows/main.yml`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "adamchainz/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root, `.github/`, and `docs/` contain no `CONTRIBUTING` or `DEVELOPMENT` guide; tooling expectations are defined in `.pre-commit-config.yaml` and `tox.ini`.",
+            "url": "https://github.com/adamchainz/time-machine/tree/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "adamchainz/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `CODE_OF_CONDUCT.md`, `FUNDING.yml`, `ISSUE_TEMPLATE/`, `SECURITY.md`, and `workflows/main.yml`; no pull request template exists.",
+            "url": "https://github.com/adamchainz/time-machine/tree/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/.github"
+          },
+          {
+            "finding": "User-level `.github` repository contains only `FUNDING.yml` and `README.md`; no default pull request template.",
+            "url": "https://github.com/adamchainz/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the PR tightly scoped to adding `linux/riscv64` wheel builds with no unrelated refactors (`#675`).",
+          "State the concrete real-world motivation clearly in the PR description (`#701`).",
+          "Preserve SHA-pinned GitHub Actions (`#632`) and native per-architecture runners (`#596`, `#605`).",
+          "Ensure all pre-commit formatters and linters (`pyproject-fmt`, `rstcheck`, `typos`) pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/main.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal, preserve SHA-pinned action references (`#632`), follow the native per-architecture runner pattern (`#596`, `#605`), and verify wheel builds in CI.",
+                "login": "adamchainz",
+                "review_urls": [
+                  "https://github.com/adamchainz/time-machine/pull/521#pullrequestreview-3087789447",
+                  "https://github.com/adamchainz/time-machine/pull/500#pullrequestreview-3088595532"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `[tool.cibuildwheel]` clean and formatted according to `pyproject-fmt`, avoiding unnecessary overrides when `archs = [\"auto64\"]` already works.",
+                "login": "adamchainz",
+                "review_urls": [
+                  "https://github.com/adamchainz/time-machine/pull/521#pullrequestreview-3087789447",
+                  "https://github.com/adamchainz/time-machine/pull/655#issuecomment-5245775078"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/changelog.rst",
+            "reviewers": [
+              {
+                "expectations": "Keep changelog bullets concise, valid reStructuredText (`rstcheck`), and focused on user-visible changes.",
+                "login": "adamchainz",
+                "review_urls": [
+                  "https://github.com/adamchainz/time-machine/pull/655#issuecomment-5245775078",
+                  "https://github.com/adamchainz/time-machine/pull/675#discussion_r3962583226"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and merged PRs touching .github/workflows/main.yml, pyproject.toml, docs/changelog.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@adamchainz` reviewed and merged wheel-config PR `#521` touching `pyproject.toml` and `.github/workflows/main.yml`.",
+            "url": "https://github.com/adamchainz/time-machine/pull/521#pullrequestreview-3087789447"
+          },
+          {
+            "finding": "`@adamchainz` merged wheel-config PR `#655` touching `pyproject.toml` and `docs/changelog.rst`.",
+            "url": "https://github.com/adamchainz/time-machine/pull/655#issuecomment-5245775078"
+          },
+          {
+            "finding": "`@adamchainz` requested single-concern PRs and split unrelated cleanup into `#694`.",
+            "url": "https://github.com/adamchainz/time-machine/pull/675#discussion_r3962583226"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "adamchainz--time-machine/57",
+    "dependency_graph": {
+      "assessment": "`time-machine 3.6.0` has zero mandatory runtime dependencies, two optional pure-Python extras (`python-dateutil`, `tokenize-rt`), and 13 direct reverse dependencies in the project graph. Comparing the graph against `fork/pyproject.toml`: the two `core:directlyDependsOn` edges (`python-dateutil` for `[dateutil]` and `tokenize-rt` for `[cli]`) are both optional extras rather than required runtime dependencies, and both ship pure-Python wheels on PyPI. The graph omits build-system (`setuptools>=77`) and test-group (`coverage`, `freezegun`, `hypothesis`, `pytest`, `pytest-randomly`) dependencies, which were verified separately from `pyproject.toml` and PyPI. The graph also confirms all 56 PyPI wheels of `3.6.0` target `x86_64` or `aarch64` with zero `riscv64` wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/time-machine",
+      "query": {
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dep WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/time-machine/3.6.0> core:directlyDependsOn+ ?dep .\n} ORDER BY ?dep",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/time-machine> core:isDirectDependencyOf ?rev .\n} ORDER BY ?rev LIMIT 30"
+      },
+      "result": {
+        "canonical_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/time-machine/3.6.0",
+        "direct_and_transitive_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tokenize-rt"
+        ],
+        "reverse_dependencies_count": 13,
+        "reverse_dependencies_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/acryl-datahub/1.9.0.4",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/beanie/2.2.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/blurb/2.3.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/freqtrade/2026.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/httpx-auth/0.23.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/koheesio/0.11.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/logging-json/0.6.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum/3.3.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-recorder/1.0.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/saq/0.26.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/scrapy-poet/0.28.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sqlmesh/0.237.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/web-poet/0.25.0"
+        ],
+        "riscv64_wheels_3_6_0": [],
+        "wheels_3_6_0_count": 56
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`time-machine` is a CPython C-extension library for mocking date and time in tests, maintained by Adam Johnson (`@adamchainz`).",
+      "PyPI release `3.6.0` publishes 56 wheels for x86_64 and ARM64 across Linux, macOS, and Windows, but no `linux/riscv64` wheels.",
+      "The C extension builds and runs natively on `linux/riscv64` with zero source changes; `setup.py` already probes `-mno-omit-leaf-frame-pointer`.",
+      "Decision: `develop` (`configuration_integration`) to add an `ubuntu-24.04-riscv` row to `.github/workflows/main.yml`.",
+      "Next: build and verify `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython `3.11` through `3.15t` using `cibuildwheel 4.3.4`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Adam Johnson (`@adamchainz`)",
+        "role": "Repository owner, sole maintainer, and release owner for `adamchainz/time-machine`.",
+        "sources": [
+          "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/pyproject.toml",
+          "https://github.com/adamchainz/time-machine/pull/521#pullrequestreview-3087789447",
+          "https://github.com/adamchainz/time-machine/pull/655#issuecomment-5245775078"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use `setuptools>=77` (`pyproject.toml` and `setup.py`) to compile the single C extension `src/_time_machine.c` into `_time_machine`. CI in `.github/workflows/main.yml` runs:\n\n- `tests`: `uvx --with tox-uv tox run -f py<ver>` across CPython `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, and `3.15t` on `ubuntu-24.04`, executing `pytest` under `coverage run` with `PYTHONDEVMODE=1` and `-W error`.\n- `coverage`: combines coverage artifacts from all seven Python versions and enforces `--fail-under=100`.\n- `build`: runs `uv run --only-group build cibuildwheel --output-dir dist` on six native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `macos-15-intel`, `windows-2022`, `windows-11-arm`), with `uv build --sdist` on `linux-x86_64`.\n- `release`: on tag pushes, downloads `dist-*` artifacts and publishes them to PyPI via `pypa/gh-action-pypi-publish`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "uv",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release `3.6.0` publishes 1 sdist (`time_machine-3.6.0.tar.gz`) and 56 binary wheels covering `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for `manylinux` and `musllinux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win` (`amd64`, `arm64`). Zero `riscv64` wheels are present on public PyPI.",
+          "kind": "pypi",
+          "name": "time-machine",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/time-machine/"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `3.5.0`, `3.5.1`, and `3.6.0` (`cp312`, `cp313`, `cp314`, `cp314t`) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (time-machine)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/time-machine/"
+        },
+        {
+          "evidence": "Tracking issue `riseproject-dev/porting-agent#57` notes `python3-time-machine` is packaged for Ubuntu 26.04 `riscv64`; Debian Bug `#1146407` prompted `#692` to make `-mno-omit-leaf-frame-pointer` conditional.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 python3-time-machine",
+          "riscv64": "published",
+          "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
+        }
+      ],
+      "riscv64_toolchain": "CPython `3.11` through `3.15t` and GCC on `linux/riscv64` are mature and fully supported. `cibuildwheel 4.3.4` (already locked in `uv.lock`) ships pinned `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images with preinstalled interpreters for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`. `astral-sh/setup-uv` maps `riscv64` to `riscv64gc` in `src/utils/platforms.ts`. All build dependencies (`setuptools>=77`, `cibuildwheel>=4.3.1`) and optional runtime dependencies (`tokenize-rt`, `python-dateutil>=2.8.2`) are pure-Python wheels on public PyPI; test dependencies (`pytest`, `pytest-randomly`, `freezegun` are pure-Python; `coverage 7.17.0` ships `riscv64` manylinux and musllinux wheels for `cp311`-`cp315t`; `hypothesis 6.170.12` ships `cp311-abi3` and `cp315-abi3.abi3t` riscv64 wheels on public PyPI, while `pypi.riseproject.dev/simple/hypothesis/` also hosts `cp314t`). Upstream's `build` job does not invoke `cibuildwheel` tests, so building riscv64 wheels requires no extra PyPI index."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/main.yml",
+        "pyproject.toml",
+        "docs/changelog.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the 3-line `.github/workflows/main.yml` matrix and `runs-on` update on `riseproject-upstreaming/time-machine`.",
+        "Trigger the `Build` job in fork CI (via the `Build` PR label) and confirm all 14 `riscv64` wheels build cleanly on `ubuntu-24.04-riscv`.",
+        "Verify `rstcheck` / pre-commit hygiene if `docs/changelog.rst` is touched, and prepare a concise upstream PR noting the RISE RISC-V Runners GitHub App prerequisite (and QEMU fallback if preferred)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/main.yml` defines the `build` job matrix and `runs-on` expression where adding `{ os: linux, arch: riscv64 }` with `ubuntu-24.04-riscv` enables native riscv64 wheel builds; `pyproject.toml` holds `[tool.cibuildwheel]` (`archs = [\"auto64\"]` and the `cp311`-`cp315t` target list), included in case any riscv64-specific cibuildwheel override is needed during CI validation.",
+          "paths": [
+            ".github/workflows/main.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Upstream runs its `tests` and 100% `coverage` jobs on `ubuntu-24.04` (`x86_64`) and does not run `cibuildwheel` wheel tests; no test file changes are needed for riscv64 wheel builds (the downstream `tests/test_fuzz.py` patch in `riseproject-dev/python-wheels` is marked inappropriate for upstreaming).",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/main.yml` downloads `pattern: dist-*` with `merge-multiple: true` and publishes to PyPI via `pypa/gh-action-pypi-publish`; uploading `dist-linux-riscv64` from the new `build` matrix row feeds directly into `release` with no separate release workflow.",
+          "paths": [
+            ".github/workflows/main.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `setuptools>=77`, package metadata, optional extras (`cli`, `dateutil`), and `[tool.cibuildwheel]`; `setup.py` already probes `-mno-omit-leaf-frame-pointer` dynamically (`#692`) and needs no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.rst` and `README.rst` do not list supported CPU architectures; `docs/changelog.rst` is where release-facing wheel additions (such as `#655`) are documented.",
+          "paths": [
+            "docs/changelog.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/_time_machine.c` uses only portable CPython C APIs and POSIX `pthread_mutex_t` with no architecture-specific assembly or intrinsics, verified by compiling and smoke-testing natively in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded configuration change in `.github/workflows/main.yml` enables official `linux/riscv64` wheel builds and automatic PyPI publication for `adamchainz/time-machine`.\n\n- **Architecture precedent and runner topology**: Upstream's `build` job in `.github/workflows/main.yml` uses an explicit native-per-architecture runner topology (`ubuntu-24.04-arm` for `linux-aarch64`, `ubuntu-24.04` for `linux-x86_64`, `macos-15`, `macos-15-intel`, `windows-11-arm`, `windows-2022`) with `[tool.cibuildwheel] archs = [\"auto64\"]` and no QEMU setup. In `#596`, `#605`, and `#606`, `@adamchainz` specifically migrated Linux ARM64 off QEMU onto native ARM runners to cut build times and match `auto64`. Following that native-per-architecture precedent, adding `{ os: linux, arch: riscv64 }` mapped to `ubuntu-24.04-riscv` requires only 3 lines in `.github/workflows/main.yml` and zero changes to `archs = [\"auto64\"]`. Note that upstream would need the RISE RISC-V Runners GitHub App installed on `adamchainz/time-machine` for `ubuntu-24.04-riscv` (if `@adamchainz` later prefers not to install a third-party runner app, `docker/setup-qemu-action` with `CIBW_ARCHS=riscv64` on `ubuntu-24.04` is a clean fallback).\n- **Toolchain and dependency readiness**: `uv.lock` already pins `cibuildwheel 4.3.4`, which includes pinned `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images covering all seven target interpreters (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`). `astral-sh/setup-uv` supports `riscv64` (`riscv64gc`). Build (`setuptools>=77`) and optional runtime dependencies (`tokenize-rt`, `python-dateutil`) are all pure-Python on PyPI, so no extra index (`PIP_EXTRA_INDEX_URL`) is needed.\n- **Native source verification**: `src/_time_machine.c` has no architecture-specific code and `#692` already guarded `-mno-omit-leaf-frame-pointer` in `setup.py`. Native compilation and a `time_machine.travel()` smoke test succeeded inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`.\n- **Release graph and fork guards**: There is no `github.repository ==` fork guard; on PRs, the `build` job runs when the `Build` label is applied (and always runs on pushes to `main` or tags). Because the new job uploads `dist-linux-riscv64` and `release` downloads `pattern: dist-*`, all 14 new `riscv64` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp311`-`cp315t`) will publish to PyPI automatically on the next tag.",
+      "required_changes": [
+        "Add `{ os: linux, arch: riscv64 }` to `jobs.build.strategy.matrix.include` in `.github/workflows/main.yml`.",
+        "Map `(matrix.os == 'linux' && matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv')` in `jobs.build.runs-on` in `.github/workflows/main.yml`.",
+        "Verify that `cibuildwheel 4.3.4` builds all 14 `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp311`-`cp315t`) on the fork CI (with the `Build` label on the PR).",
+        "Optionally add an unreleased bullet in `docs/changelog.rst` if appropriate for the upstream PR."
+      ],
+      "why": [
+        "`time-machine 3.6.0` publishes 56 PyPI wheels across x86_64 and ARM64 but none for `linux/riscv64`.",
+        "The C extension compiles and runs cleanly on `linux/riscv64` with zero source changes (verified in the riscv64 container).",
+        "Upstream already uses dedicated native per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`) with `cibuildwheel 4.3.4` (`archs = [\"auto64\"]`), which natively supports `riscv64`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched maintainer Adam Johnson's blog (adamj.eu) for time-machine posts mentioning wheels, cibuildwheel, or RISC-V, and read the relevant release posts."
+        },
+        "findings": "Adam Johnson's blog (`adamj.eu`) frequently announces `time-machine` releases and emphasizes fast, broad binary wheel availability. No post discusses RISC-V or expresses any objection to adding `riscv64` wheels.",
+        "queries": [
+          "pi-web-access: web_search 'site:adamj.eu time-machine wheel OR riscv OR cibuildwheel'",
+          "pi-web-access: fetch_content on https://adamj.eu/tech/2026/07/31/python-time-machine-3.3.0/ and https://adamj.eu/tech/2021/07/05/recent-updates-to-time-machine/"
+        ],
+        "sources": [
+          {
+            "finding": "Highlights expanding binary wheel formats (Windows, Linux `aarch64`, macOS `universal2`) as a core maintenance priority for `time-machine`.",
+            "url": "https://adamj.eu/tech/2021/07/05/recent-updates-to-time-machine/"
+          },
+          {
+            "finding": "Summarizes `time-machine 3.3.0` (Python 3.15 support and performance work); no mention of RISC-V or objections to additional Linux architectures.",
+            "url": "https://adamj.eu/tech/2026/07/31/python-time-machine-3.3.0/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows, commit history of .github/workflows/main.yml, the full 3.6.0 release workflow run 40233930840 (all 15 jobs), and verified native riscv64 compilation in the reproduction container."
+        },
+        "findings": "`.github/workflows/main.yml` is the sole GitHub Actions workflow. All actions are SHA-pinned (`#632`) and there are no repository-name fork guards, though PRs only trigger the `build` job when labeled `Build` (pushes to `main` and tags always trigger `build`). In the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`), `pip install .` compiled `_time_machine.c` with GCC 13.3.0 into `time_machine-3.6.0-cp312-cp312-linux_riscv64.whl` and `time_machine.travel()` returned `1985-10-26T01:24:00+00:00`.",
+        "queries": [
+          "github-authenticated: actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on adamchainz/time-machine",
+          "github-authenticated: list_commits on .github/workflows/main.yml (30 commits)",
+          "local: read fork/.github/workflows/main.yml and fork/uv.lock",
+          "local: docker run --platform linux/riscv64 on ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv to build and smoke-test fork"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `main.yml` runs `tests`, `coverage`, `build` (six native per-architecture runners), and `release` (PyPI Trusted Publishing on tags). No `github.repository ==` fork guard; `build` runs on tags, `main` pushes, or PRs labeled `Build`.",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/.github/workflows/main.yml"
+          },
+          {
+            "finding": "Tag `3.6.0` release run succeeded across all 15 jobs: 7 Python test jobs (`ubuntu-24.04`), `Coverage`, 6 wheel build jobs (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `macos-15-intel`, `windows-2022`, `windows-11-arm`), and `release`.",
+            "url": "https://github.com/adamchainz/time-machine/actions/runs/40233930840"
+          },
+          {
+            "finding": "Pinned all GitHub Actions in `.github/workflows/main.yml` to full 40-character commit SHAs using `gha-update` and audited workflow hygiene with `zizmor`.",
+            "url": "https://github.com/adamchainz/time-machine/pull/632"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected repository root documentation, all files in docs/, .pre-commit-config.yaml, and .github/ configuration files."
+        },
+        "findings": "Repository documentation (`README.rst`, `docs/installation.rst`) specifies supported CPython versions (`3.11` to `3.15`, including free-threaded `3.14+`) without enumerating CPU architectures. `docs/changelog.rst` tracks release-facing wheel additions and portability fixes. No `CONTRIBUTING.md` or `CODEOWNERS` exists; formatting and linting expectations are codified in `.pre-commit-config.yaml`.",
+        "highlights": [
+          "`docs/installation.rst` does not list CPU architectures, so adding `riscv64` wheels requires no installation-doc rewrite.",
+          "Release-facing wheel additions are recorded in `docs/changelog.rst` (for example `#655` and `#692`).",
+          "`.pre-commit-config.yaml` enforces `pyproject-fmt`, `rstcheck`, `ruff`, `mypy`, and `typos` on repository edits."
+        ],
+        "queries": [
+          "local: read fork/README.rst, fork/docs/index.rst, fork/docs/installation.rst, fork/docs/changelog.rst, fork/tox.ini, fork/.pre-commit-config.yaml",
+          "local: list all files under fork/docs/ and fork/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "States CPython 3.11 to 3.15 support (including free-threaded 3.14+); does not list specific CPU architectures or wheel platforms.",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/docs/installation.rst"
+          },
+          {
+            "finding": "Records user-visible wheel and platform changes (e.g. `#655` for Python 3.15 wheels and `#692` for non-x86/ARM64 compiler flag support).",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/docs/changelog.rst"
+          },
+          {
+            "finding": "Enforces `pyproject-fmt`, `tox-ini-fmt`, `rstcheck`, `ruff`, `mypy`, `typos`, `blacken-docs`, and `clang-format`.",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and scanned all 6572 lines of projects.yml for time-machine or time_machine."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `adamchainz/time-machine` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 entries of `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `riseproject-dev/sw-ecosystem/projects.yml`; no report exists for `time-machine`.",
+        "queries": [
+          "github-authenticated: get_file_contents on riseproject-dev/sw-ecosystem path=project-reports (584 entries)",
+          "github-authenticated: get_file_contents on riseproject-dev/sw-ecosystem path=projects.yml (6572 lines)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero entries matching `time-machine` or `time_machine`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of 6572 lines found zero entries matching `time-machine` or `time_machine`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project metadata, README, docs, issue templates, and web search results for any mailing list, Discourse, or forum."
+        },
+        "findings": "No project mailing list, Discourse category, or external forum exists for `adamchainz/time-machine`; all project discussion happens on GitHub issues and pull requests.",
+        "justification": "Authoritative project metadata (`pyproject.toml`, `README.rst`, `docs/index.rst`, `.github/ISSUE_TEMPLATE/config.yml`) and web search confirm that `adamchainz/time-machine` does not operate a mailing list or external discussion forum.",
+        "queries": [
+          "pi-web-access: web_search '\"time-machine\" adamchainz mailing list OR discourse OR forum'",
+          "local: checked README.rst, pyproject.toml, docs/index.rst, and .github/ISSUE_TEMPLATE/config.yml for external discussion channels"
+        ],
+        "sources": [
+          {
+            "finding": "Project URLs list only Changelog, Documentation, Funding, and the GitHub Repository; no mailing list or forum is configured.",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/pyproject.toml"
+          },
+          {
+            "finding": "Directs users exclusively to GitHub issues in `adamchainz/time-machine` with no external mailing list.",
+            "url": "https://github.com/adamchainz/time-machine/blob/3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102/.github/ISSUE_TEMPLATE/config.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed external contributor PRs and `@adamchainz` review comments across workflow, packaging, and source changes."
+        },
+        "findings": "Adam Johnson (`@adamchainz`) is the sole maintainer and reviewer. He merges focused, well-motivated wheel and CI PRs (`#521`, `#655`) quickly, keeps PRs strictly scoped to a single concern (`#675`), prefers native runners and fast CI (`#596`, `#605`), pins all GitHub Actions by SHA (`#632`), and expects a clear, concrete motivation rather than speculative changes (`#701`).",
+        "highlights": [
+          "Sole maintainer `@adamchainz` merges small, focused wheel-build PRs (`#521`, `#655`) quickly when clearly motivated.",
+          "Keep the PR strictly scoped to `riscv64` wheel builds (`#675`) and clearly explain the real-world motivation (`#701`).",
+          "Preserve SHA-pinned actions (`#632`) and the native per-architecture runner pattern established in `#596` and `#605`."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get_reviews, get_review_comments, get_comments) on #500, #521, #537, #655, #675, #701",
+          "github-authenticated: list_pull_requests(state=closed, sort=updated) on adamchainz/time-machine"
+        ],
+        "sources": [
+          {
+            "finding": "`@adamchainz` approved concise wheel-matrix PR (`Build Python 3.14 wheels`) promptly ('Perfect, thank you!').",
+            "url": "https://github.com/adamchainz/time-machine/pull/521#pullrequestreview-3087789447"
+          },
+          {
+            "finding": "`@adamchainz` welcomed external wheel-config update (`Publish wheels for Python 3.15`) and merged quickly.",
+            "url": "https://github.com/adamchainz/time-machine/pull/655#issuecomment-5245775078"
+          },
+          {
+            "finding": "`@adamchainz` keeps PRs tightly scoped to one concern and splits unrelated cleanup into separate PRs (split cleanup to `#694`).",
+            "url": "https://github.com/adamchainz/time-machine/pull/675#discussion_r3962583226"
+          },
+          {
+            "finding": "`@adamchainz` scrutinizes drive-by PRs without a clear real-world use case; PR descriptions must clearly state the concrete user motivation.",
+            "url": "https://github.com/adamchainz/time-machine/pull/701#issuecomment-6255584587"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 3.6.0, GitHub tags/releases, RISE index wheels, and every direct build, optional runtime, and test dependency on public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`adamchainz/time-machine` releases exclusively to PyPI from `.github/workflows/main.yml` on tag pushes (no separate release repository and no GitHub Releases). Release `3.6.0` has 56 wheels and 1 sdist on PyPI, with no `riscv64` wheels. Every build dependency (`setuptools>=77`, `cibuildwheel>=4.3.1`), optional runtime dependency (`tokenize-rt`, `python-dateutil`), and test dependency is already available on public PyPI for `linux/riscv64` (except `hypothesis` `cp314t` if free-threaded tests were run inside `cibuildwheel`, which upstream does not do).",
+        "queries": [
+          "pi-web-access: fetch_content on https://pypi.org/pypi/time-machine/3.6.0/json and https://pypi.riseproject.dev/simple/time-machine/",
+          "pi-web-access: fetch_content on PyPI JSON/simple for setuptools, cibuildwheel, tokenize-rt, python-dateutil, freezegun, pytest, pytest-randomly, coverage 7.17.0, hypothesis 6.170.12",
+          "github-authenticated: list_releases and list_tags on adamchainz/time-machine"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `3.6.0` ships 56 wheels (`x86_64`, `aarch64`/`arm64`) plus sdist `time_machine-3.6.0.tar.gz`, with zero `riscv64` wheels. Published directly from `.github/workflows/main.yml` `release` job via PyPI Trusted Publishing (no separate release repo; GitHub Releases are unused).",
+            "url": "https://pypi.org/project/time-machine/3.6.0/"
+          },
+          {
+            "finding": "RISE index publishes `3.6.0` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`.",
+            "url": "https://pypi.riseproject.dev/simple/time-machine/"
+          },
+          {
+            "finding": "`coverage 7.17.0` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI for all seven targets (`cp311`-`cp315t`).",
+            "url": "https://pypi.org/pypi/coverage/7.17.0/json"
+          },
+          {
+            "finding": "`hypothesis 6.170.12` publishes `cp311-abi3` and `cp315-abi3.abi3t` riscv64 wheels (both manylinux and musllinux) on public PyPI; `setuptools`, `cibuildwheel`, `tokenize-rt`, `python-dateutil`, `freezegun`, `pytest`, and `pytest-randomly` are all pure-Python (`none-any.whl`).",
+            "url": "https://pypi.org/pypi/hypothesis/6.170.12/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, verified zero comments on riseproject-dev/porting-agent#57, checked history.json (0 prior plans/steering/timeline), and inspected the linked downstream python-wheels workflow, manifest, and 3.6.0 patch."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#57` identifies `adamchainz/time-machine` (`3.6.0`) as a Level-0 riscv64 upstreaming candidate that unblocks downstream ports without needing `pypi.riseproject.dev`. There are no comments on the tracking issue and no prior planning or development attempts in `history.json`. Downstream `riseproject-dev/python-wheels` already builds `3.6.0` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels cleanly; its only patch suppresses a Hypothesis `too_slow` health check on native riscv64 test runners and is marked inappropriate for upstreaming.",
+        "queries": [
+          "github-authenticated: issue_read(get, get_comments) on riseproject-dev/porting-agent#57",
+          "local: read /tmp/gh-aw/agent/history.json and /tmp/gh-aw/agent/task.json",
+          "github-authenticated: get_file_contents on riseproject-dev/python-wheels build-time-machine.yml, patches/time-machine/3.6.0, docs/packages/time-machine.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming riscv64 wheel support for `adamchainz/time-machine` (`3.6.0`, Level-0 candidate with `setuptools>=77` build requirement and no runtime dependencies). No comments yet.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
+          },
+          {
+            "finding": "Downstream workflow builds `time-machine` with `cibuildwheel` and runs pytest tests; notes that upstream does not run tests inside `cibuildwheel` and that `hypothesis` needed the RISE index only for `cp314t` tests.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-time-machine.yml"
+          },
+          {
+            "finding": "The only downstream patch suppresses Hypothesis `HealthCheck.too_slow` on slow native riscv64 runners during `ZoneInfo` draws and is explicitly marked `Upstream-Status: Inappropriate [native runner specific]`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/time-machine/3.6.0/0001-tests-fuzz-suppress-the-too_slow-health-check-for-Zo.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in adamchainz/time-machine across RISC-V, alternative Linux architectures, and wheel-building keywords; read full threads for relevant issues #110 and #582."
+        },
+        "findings": "There are zero upstream issues mentioning RISC-V, `riscv64`, `rv64`, `ppc64le`, `s390x`, or `loong64`. Historical issue `#110` shows `@adamchainz` proactively expanding binary wheel architecture coverage via `cibuildwheel`, while `#582` confirms no outstanding Linux architecture bugs.",
+        "queries": [
+          "github-authenticated: search_issues(adamchainz/time-machine, 'riscv riscv64 rv64 risc-v')",
+          "github-authenticated: search_issues(adamchainz/time-machine, 'wheel architecture aarch64 arm64 ppc64le s390x musllinux')",
+          "github-authenticated: search_issues(adamchainz/time-machine, 'cibuildwheel musllinux binary wheels')",
+          "github-authenticated: search_issues(adamchainz/time-machine, 'ppc64le s390x powerpc loong64 riscv')",
+          "github-authenticated: issue_read(get, get_comments) on #110 and #582"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@adamchainz` ('Build binary wheels for more platforms'), expressing willingness to add more cibuildwheel architectures when supported cleanly.",
+            "url": "https://github.com/adamchainz/time-machine/issues/110"
+          },
+          {
+            "finding": "User-reported ARM64 wheel issue that turned out to be an internal mirror problem; closed cleanly with `@adamchainz` confirming ARM64 wheels were already published.",
+            "url": "https://github.com/adamchainz/time-machine/issues/582"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V, wheel, cibuildwheel, and architecture keywords (45 wheel PRs, 10 architecture PRs, 1 PowerPC/portability PR) and read full descriptions, reviews, and comments of key PRs."
+        },
+        "findings": "No upstream PR has proposed `riscv64` wheel builds. The architecture precedent in `#596`, `#605`, and `#606` is explicit: `@adamchainz` replaced QEMU emulation with a dedicated native runner per 64-bit architecture (`ubuntu-24.04-arm`, `windows-11-arm`, `macos-15`) paired with `[tool.cibuildwheel] archs = [\"auto64\"]`. Meanwhile `#692` already resolved the only non-x86/ARM64 compiler-flag portability issue in `setup.py`, and `#704` upgraded `cibuildwheel` to `4.3.4`.",
+        "queries": [
+          "github-authenticated: search_pull_requests(adamchainz/time-machine, 'riscv OR riscv64 OR rv64 OR powerpc')",
+          "github-authenticated: search_pull_requests(adamchainz/time-machine, 'wheel OR wheels OR cibuildwheel')",
+          "github-authenticated: search_pull_requests(adamchainz/time-machine, 'aarch64 OR arm64 OR ppc64le OR s390x OR musllinux')",
+          "github-authenticated: pull_request_read(get, get_reviews, get_comments) on #500, #521, #583, #596, #599, #605, #606, #627, #632, #655, #692, #704"
+        ],
+        "sources": [
+          {
+            "finding": "Split wheel builds by architecture and moved macOS from universal2 to native arm64, reducing wheel build time from 16 minutes to 7.",
+            "url": "https://github.com/adamchainz/time-machine/pull/596"
+          },
+          {
+            "finding": "Dropped 32-bit wheels using `[tool.cibuildwheel] archs = [\"auto64\"]` and switched Linux `aarch64` builds from QEMU to native `ubuntu-24.04-arm` partner runner images.",
+            "url": "https://github.com/adamchainz/time-machine/pull/605"
+          },
+          {
+            "finding": "Restored Windows ARM64 wheels on `windows-11-arm`, noting that `auto64` only builds for the host runner's architecture.",
+            "url": "https://github.com/adamchainz/time-machine/pull/606"
+          },
+          {
+            "finding": "Made `-mno-omit-leaf-frame-pointer` conditional on a compiler probe in `setup.py` after `@cjwatson` reported on `#627` (Debian Bug `#1146407`) that it broke non-x86/ARM64 architectures such as PowerPC.",
+            "url": "https://github.com/adamchainz/time-machine/pull/692"
+          },
+          {
+            "finding": "Upgraded `cibuildwheel` to `>=4.3.1` (`4.3.4` in `uv.lock`), which includes pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.",
+            "url": "https://github.com/adamchainz/time-machine/pull/704"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official documentation site linked from pyproject.toml (https://time-machine.readthedocs.io/en/latest/) and verified it mirrors fork/docs/."
+        },
+        "findings": "The official project website is hosted on ReadTheDocs (`https://time-machine.readthedocs.io/en/latest/`), built directly from `docs/` via `.readthedocs.yaml`. It contains no separate platform support matrix or policy restricting `riscv64` wheels.",
+        "queries": [
+          "pi-web-access: fetch_content on https://time-machine.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs site renders `docs/` for version `3.6.0` (Installation, Usage, pytest plugin, Changelog, Comparison, Migration); no separate platform-support matrix or RISC-V policy page.",
+            "url": "https://time-machine.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`adamchainz/time-machine` is a widely used CPython C-extension package (`_time_machine.c`) built with `setuptools>=77` and packaged for PyPI via `cibuildwheel>=4.3.1` (locked to `4.3.4` in `uv.lock`). Its latest PyPI release (`3.6.0`) ships 56 binary wheels across `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` on `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-arm64`, `windows-AMD64`, and `windows-ARM64`, plus a source distribution, with no `riscv64` wheels.\n\nNo source or packaging fixes are needed for `linux/riscv64`: `src/_time_machine.c` uses only standard CPython C APIs and POSIX `pthread_mutex_t`, and `#692` already made `-mno-omit-leaf-frame-pointer` conditional on a compiler probe in `setup.py`. A native reproduction build inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` (GCC 13.3.0, Python 3.12.3) compiled `_time_machine.c`, built `time_machine-3.6.0-cp312-cp312-linux_riscv64.whl`, and verified `time_machine.travel()`.\n\nBecause `.github/workflows/main.yml` already uses a dedicated native runner per architecture (`ubuntu-24.04-arm`, `ubuntu-24.04`, `macos-15`, `macos-15-intel`, `windows-11-arm`, `windows-2022`) with `[tool.cibuildwheel] archs = [\"auto64\"]` and `cibuildwheel 4.3.4` natively pins `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for all seven target interpreters, adding `{ os: linux, arch: riscv64 }` with `ubuntu-24.04-riscv` cleanly extends official wheel builds and automatic PyPI publication.",
+    "tracking_issue_description_digest": "f8feeedcc1370f990f16e27da1573526b057ff76e3975519a037b2ccdb1ba210"
+  },
+  "digests": {
+    "artifact": "sha256:df6a34433480114c4c8a6bf7b2666ed30fee5fc7342b726278e35c27bef43aaf"
+  },
+  "evidence_id": "plan-adamchainz--time-machine--57-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `adamchainz/time-machine`: `3.6.0` publishes 56 x86_64/ARM64 wheels on PyPI with no `riscv64` wheels, `_time_machine.c` compiles and runs natively on `linux/riscv64` without source changes, and adding `{ os: linux, arch: riscv64 }` with `ubuntu-24.04-riscv` to `.github/workflows/main.yml` follows upstream's native per-architecture runner topology with `cibuildwheel 4.3.4`."
+}

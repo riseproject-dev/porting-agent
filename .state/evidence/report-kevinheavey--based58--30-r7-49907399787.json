@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-16T21:45:25.918361+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17050952836,
+      "run_id": "49907399787"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "All three failing jobs in fork CI on 8d205becc32b18cbe509c25ac797689e67b5c2ad (.github/workflows/build.yml run https://github.com/riseproject-upstreaming/based58/actions/runs/49897056405, recorded in evidence ci-1499413040-49897056407-1) failed due to transient Docker Hub anonymous pull rate-limiting / auth.docker.io 429 errors on GitHub-hosted AWS runners, not due to any defect in the patch series. Commit 8d205becc32b18cbe509c25ac797689e67b5c2ad only added job-level `if: false` to .github/workflows/lint.yml and .github/workflows/nox.yml (which both completed as `skipped` in runs https://github.com/riseproject-upstreaming/based58/actions/runs/49897056407 and https://github.com/riseproject-upstreaming/based58/actions/runs/49897056406) and made zero changes to .github/workflows/build.yml. Every active job in .github/workflows/build.yml already passed on the immediate parent commit 2b1be763d6db1369d0f66e8639480819dde58883 in run https://github.com/riseproject-upstreaming/based58/actions/runs/49874341327.\n\nConstraint checklist:\n- [x] Job `musllinux-cross (armv7-unknown-linux-musleabihf, armv7)` (https://github.com/riseproject-upstreaming/based58/actions/runs/49897056405/job/153773205353): `Build wheels` succeeded and built `dist/based58-0.1.1-cp37-abi3-musllinux_1_2_armv7l.whl`. The pre-existing `uraimo/run-on-arch-action@v3` test step failed pulling `tonistiigi/binfmt:latest` from Docker Hub (`docker: Error response from daemon: authentication required - incorrect username or password`, exit 125). Verified: same job passed on parent commit 2b1be763d6db1369d0f66e8639480819dde58883 (https://github.com/riseproject-upstreaming/based58/actions/runs/49874341327/job/153692747562). Action: no code change; request trusted CI rerun.\n- [x] Job `musllinux (x86_64-unknown-linux-musl)` (https://github.com/riseproject-upstreaming/based58/actions/runs/49897056405/job/153773205385): failed during container build for pre-existing `addnab/docker-run-action@v3` (`FROM docker:20.10`) with  [truncated: 1789 more characters]",
+        "expected_head": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+        "failure_cluster": "docker_hub_rate_limit_429",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run gh act (optional; no workflow file was modified).",
+          "Did not rerun GitHub Actions CI directly (trusted code reruns failed jobs upon accepting no_change)."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1499413040-49897056407-1 and cilog-ci-1499413040-49897056407-1, plus GitHub Actions workflow runs 49897056405, 49897056406, 49897056407 (head 8d205becc32b18cbe509c25ac797689e67b5c2ad) and 49874341327 (parent 2b1be763d6db1369d0f66e8639480819dde58883).",
+          "Verified git log in ./fork confirming 8d205becc32b18cbe509c25ac797689e67b5c2ad only modified .github/workflows/lint.yml and .github/workflows/nox.yml and left .github/workflows/build.yml identical to 2b1be763d6db1369d0f66e8639480819dde58883.",
+          "Ran direct linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: uname -m=riscv64, Python 3.12.3, rustc 1.100.1, maturin 1.16.0 built based58-0.1.1-cp37-abi3-linux_riscv64.whl and 27/27 pytest tests passed (exit 0, log sha256 07d0d82c8dad53675a5fe92302060e7d28ebb61303bcdeb179f3e704e94f5358)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Classified all three failing jobs in build.yml run 49897056405 (musllinux-cross armv7 pulling tonistiigi/binfmt:latest, musllinux x86_64 pulling docker:20.10 via addnab/docker-run-action@v3, and linux-cross riscv64 pulling python:3.12-slim) as transient Docker Hub auth.docker.io 429 rate-limit errors on GitHub-hosted runners. Commit 8d205be did not modify build.yml, and all 15 active build.yml jobs passed on parent commit 2b1be76 (run 49874341327). Returned outcome=no_change with operation=none so trusted code reruns the failed jobs.",
+          "evidence": "cilog-ci-1499413040-49897056407-1 shows auth.docker.io 429 Too Many Requests / authentication required on all 3 failing jobs; run 49874341327 on 2b1be76 passed 15/15 active jobs; lint.yml (49897056407) and nox.yml (49897056406) skipped cleanly; local riscv64 Docker build and 27/27 pytest passed (exit 0, log sha256 07d0d82c8dad53675a5fe92302060e7d28ebb61303bcdeb179f3e704e94f5358).",
+          "lesson": "When pre-existing and new jobs fail simultaneously with Docker Hub auth.docker.io 429 errors on an unchanged workflow that passed on the parent commit, return no_change to trigger a trusted CI rerun rather than making unnecessary workflow edits.",
+          "outcome": "adopted",
+          "title": "Deliver no_change for transient Docker Hub 429 rate-limit CI failures"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json (steering, plans, timeline), plan.json, CI evidence ci-1499413040-49897056407-1 and cilog-ci-1499413040-49897056407-1, and queried GitHub Actions runs 49897056405/49897056406/49897056407 and 49874341327.",
+          "why": "Determine the exact root cause of the three failing jobs on 8d205becc32b18cbe509c25ac797689e67b5c2ad and verify whether commit 8d205be introduced any regression in build.yml."
+        },
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite inside the exact linux/riscv64 Ubuntu 24.04 Docker image.",
+          "why": "Satisfy mandatory riscv64 reproduction and verify the current head builds and passes all tests on riscv64."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "54c6a138d3ab2717334211db5a71b8aae3c84803a5bc05a53e31d395ddc79262",
+      "open_items": [
+        "Trusted code should rerun the failed jobs of build.yml run 49897056405 on 8d205becc32b18cbe509c25ac797689e67b5c2ad once Docker Hub rate limiting clears."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all three failing jobs in build.yml run 49897056405 on 8d205becc32b18cbe509c25ac797689e67b5c2ad as transient Docker Hub anonymous pull rate-limiting (HTTP 429 / auth.docker.io errors) unrelated to the patch. Delivered no_change so trusted code reruns the failed jobs, after verifying riscv64 wheel build and 27/27 pytest pass in the exact linux/riscv64 Docker image.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest suite on 8d205becc32b18cbe509c25ac797689e67b5c2ad",
+          "evidence": "Exit 0, log sha256 07d0d82c8dad53675a5fe92302060e7d28ebb61303bcdeb179f3e704e94f5358; uname -m=riscv64, Python 3.12.3, rustc 1.100.1, maturin 1.16.0, 27/27 pytest passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork git history and working tree check",
+          "evidence": "HEAD is 8d205becc32b18cbe509c25ac797689e67b5c2ad; diff from 2b1be763d6db1369d0f66e8639480819dde58883 touches only .github/workflows/lint.yml and .github/workflows/nox.yml; working tree clean.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI rerun on 8d205becc32b18cbe509c25ac797689e67b5c2ad",
+          "evidence": "Delegated to trusted code via outcome=no_change.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "49907399787"
+    }
+  },
+  "digests": {
+    "report": "40ba4b084720566a8a6b8dfe4bb32a2457dd2841868bc5d099efffb97bd7e07f"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r7-49907399787",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all three failing jobs in build.yml run 49897056405 on 8d205becc32b18cbe509c25ac797689e67b5c2ad as transient Docker Hub anonymous pull rate-limiting (HTTP 429 / auth.docker.io errors) unrelated to the patch. Delivered no_change so trusted code reruns the failed jobs, after verifying riscv64 wheel build and 27/27 pytest pass in the exact linux/riscv64 Docker image."
+}

@@ -1,0 +1,817 @@
+{
+  "collected_at": "2026-12-16T21:45:25.918361+00:00",
+  "contribution_id": "aerospike--aerospike-client-python/63",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-artifacts.yml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "step-security/harden-runner",
+              "sha": "bf7454d06d71f1098171f2acdf0cd4708d7b5920",
+              "version": "v2.20.0"
+            },
+            {
+              "name": "aerospike/shared-workflows/.github/workflows/reusable_execute-build.yaml",
+              "sha": "1004088a1b5122b9b71a39b40f619f6b50e78d16",
+              "version": "1004088a1b5122b9b71a39b40f619f6b50e78d16"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-optionally-test-wheels-on-one-platform.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-14-large"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            }
+          ],
+          "toolchain_setup": [
+            "aerospike/shared-workflows/.github/workflows/reusable_execute-build.yaml (setup-python: true)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "step-security/harden-runner",
+              "sha": "bf7454d06d71f1098171f2acdf0cd4708d7b5920",
+              "version": "v2.20.0"
+            },
+            {
+              "name": "actions/checkout",
+              "sha": "8e8c483db84b4bee98b60c0593521ed34d9990e8",
+              "version": "v6.0.1"
+            },
+            {
+              "name": "jfrog/setup-jfrog-cli",
+              "sha": "1641575d87647fb969c0545f0b6a76873e328b7c",
+              "version": "v5.0.0"
+            },
+            {
+              "name": "docker/metadata-action",
+              "sha": "dc802804100637a589fabce1cb79ff13a1411302",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "step-security/setup-buildx-action",
+              "sha": "a4709e2865773e1792246433e8eb922f9743a875",
+              "version": "v4.2.0"
+            },
+            {
+              "name": "docker/login-action",
+              "sha": "dbcb813823bdd20940b903addbd779551569679f",
+              "version": "v4"
+            },
+            {
+              "name": "docker/build-push-action",
+              "sha": "53b7df96c91f9c12dcc8a07bcb9ccacbed38856a",
+              "version": "v7.3.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/update-manylinux-openssl-image.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: install macOS x86_64 wheel build deps from MacPorts instead of Homebrew (#1372)",
+          "ci: find Homebrew's keg-only openssl@3 when building macOS x86_64 wheels (#1371)",
+          "ci: add memory leak found in latest stage workflow run to valgrind suppressions file to unblock release bundle (#1223)",
+          "[CLIENT-5171] CI/CD: Remove dev workflow and dev branch. Promote directly to TEST and skip DEV gate (#1186)"
+        ],
+        "observations": "PRs are squash-merged onto `stage` with `(#NNNN)` appended by GitHub. On `master` (v19.3.0), titles frequently begin with `[CLIENT-NNNN]` or `CI/CD:` and exceed 72 characters (median 83); on newer `stage` commits, `@juliannguyen4` has shifted toward lowercase conventional prefixes (`ci:`, `fix:`, `feat:`, `docs:`, `test:`). No commit has a trailing period, and DCO `Signed-off-by:` is not required for human contributors.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "feat:",
+            "docs:",
+            "test:",
+            "chore:",
+            "refactor:",
+            "CI/CD:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "last 120 non-merge commits on master ending at bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on `master` up to `bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c`: median title length 83 chars, p90 142 chars, max 200 chars; 0 trailing periods; 23/120 have `Signed-off-by:` (mostly dependabot); 77/120 have commit bodies.",
+            "url": "https://github.com/aerospike/aerospike-client-python/commits/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c"
+          },
+          {
+            "finding": "Recent merged PRs on `stage` (`#1371`, `#1372`, `#1373`, `#1377`) consistently use conventional-commit prefixes (`ci:`, `fix:`, `feat!:`, `docs:`, `test:`, `chore:`) with lowercase descriptions and optional `CLIENT-NNNN` Jira IDs.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pulls?q=is%3Apr+is%3Amerged"
+          }
+        ],
+        "title_lengths": {
+          "max": 200,
+          "median": 83,
+          "p90": 142
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "BUILD.md",
+            "summary": "Build and contribution guide covering recursive submodule initialization, OS native dependencies (OpenSSL, libyaml), `python3 -m build`, debugging flags, and the `## Contributing` section requiring pre-commit lint hooks.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/BUILD.md"
+          }
+        ],
+        "instructions": [
+          "Run and pass all `pre-commit` hooks (`pip install pre-commit && pre-commit install`) for C (`clang-format`) and Python linting before committing.",
+          "Target pull requests to the `stage` branch (where active development and CI checks run), not `master`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md",
+          "BUILD.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains a `## Contributing` section stating that all commits must pass `pre-commit` hooks (`pip install pre-commit && pre-commit install`), which run C (`clang-format`) and Python lint checks. No separate `CONTRIBUTING.*` or `DEVELOPMENT.md` exists.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/BUILD.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` shows only `actions/`, `workflows/`, and `dependabot.yml`; no pull request template exists in root, `.github/`, or `docs/`/`doc/`.",
+            "url": "https://github.com/aerospike/aerospike-client-python/tree/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Target `stage` rather than `master`, and keep workflow comments, dependabot targets, and runner references consistent.",
+          "Verify wheel-build changes with a passing `build-artifacts.yml` workflow run and explain any outbound network endpoints flagged by StepSecurity Harden-Runner.",
+          "Pass `pre-commit` formatting and lint checks (`clang-format`, Python linters) per `BUILD.md`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Expects workflow changes to keep branch references and comments accurate, target `stage`, and include a passing `build-artifacts.yml` or equivalent Actions test plan.",
+                "login": "shannonklaus",
+                "review_urls": [
+                  "https://github.com/aerospike/aerospike-client-python/pull/1186#pullrequestreview-4932143123",
+                  "https://github.com/aerospike/aerospike-client-python/pull/1203#pullrequestreview-4975524091",
+                  "https://github.com/aerospike/aerospike-client-python/pull/1372#pullrequestreview-6359457224"
+                ],
+                "role": "Core CI/CD and release workflow reviewer"
+              },
+              {
+                "expectations": "Expects wheel-build changes to be verified via `build-artifacts.yml` and any new outbound network calls flagged by StepSecurity Harden-Runner to be explained.",
+                "login": "diparthaspike",
+                "review_urls": [
+                  "https://github.com/aerospike/aerospike-client-python/pull/1276#pullrequestreview-5885307912",
+                  "https://github.com/aerospike/aerospike-client-python/pull/1371#pullrequestreview-6344984484"
+                ],
+                "role": "Collaborator and wheel-build reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/* and _build-wheel-natively.bash (#1186, #1203, #1276, #1371, #1372)"
+        ],
+        "sources": [
+          {
+            "finding": "`@shannonklaus` reviewed workflow changes in `#1186`, asking for clean branch/comment updates and a test plan.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1186#pullrequestreview-4932143123"
+          },
+          {
+            "finding": "`@shannonklaus` approved custom manylinux image workflow changes in `#1203` after a passing `build-artifacts` Actions run.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1203#pullrequestreview-4975524091"
+          },
+          {
+            "finding": "`@diparthaspike` reviewed and approved `_build-wheel-natively.bash` wheel-build changes in `#1371` with a dispatched `build-artifacts.yml` run.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1371#pullrequestreview-6344984484"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aerospike--aerospike-client-python/63",
+    "dependency_graph": {
+      "assessment": "`aerospike` 19.3.0 has zero runtime Python dependencies and 4 reverse dependents in the graph (`acryl-datahub`, `faust-streaming`, `feast`, `py-key-value-aio`). This matches `pyproject.toml` (which declares no `dependencies` list) and PyPI metadata. Build-time Python dependencies (`setuptools`, `versioningit==3.3.0`, `parver==0.5`, `build==1.2.2.post1`) and test dependencies (`pytest==9.0.2`) are not represented in the runtime graph but were verified on PyPI as pure-Python `py3-none-any` wheels. The critical native dependency omitted from the Python graph is the git submodule chain `aerospike/aerospike-client-c` -> `aerospike/aerospike-common`, plus system `libyaml` and OpenSSL 3.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/aerospike",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?package ?version WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/aerospike/19.3.0> core:directlyDependsOn ?package .\n    BIND(\"direct_dependency\" AS ?relation)\n    BIND(\"19.3.0\" AS ?version)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/aerospike/19.3.0> core:directlyDependsOn+ ?package .\n    BIND(\"transitive_dependency\" AS ?relation)\n    BIND(\"19.3.0\" AS ?version)\n  } UNION {\n    ?package core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/aerospike> .\n    BIND(\"reverse_dependency\" AS ?relation)\n    BIND(\"any\" AS ?version)\n  }\n} ORDER BY ?relation ?package"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "package",
+            "version"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/acryl-datahub/1.9.0.4"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            },
+            {
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/faust-streaming/0.15.5"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            },
+            {
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/feast/0.69.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            },
+            {
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/py-key-value-aio/0.5.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`aerospike` is a CPython C-extension client wrapping the `aerospike-client-c` submodule, with no runtime Python dependencies.",
+      "PyPI 19.3.0 ships `cp310`-`cp314` wheels for `x86_64`, `aarch64`, macOS, and Windows, but no `riscv64` wheels.",
+      "Unmodified builds fail on `riscv64` because nested submodule `aerospike/aerospike-common` lacks a `riscv64` or fallback `as_arch_pause()`.",
+      "Release wheel builds depend on Aerospike's private JFrog Artifactory and custom `manylinux_2_28` images, which PyPA does not publish for `riscv64`.",
+      "Decision: park until `aerospike/aerospike-common` fixes `as_arch_pause()` and Aerospike enables `manylinux_2_39_riscv64` or public wheel CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Julian Nguyen (`@juliannguyen4`)",
+        "role": "Primary maintainer and author of client, C-client submodule, and CI/CD workflow PRs in `aerospike/aerospike-client-python`.",
+        "sources": [
+          "https://github.com/aerospike/aerospike-client-python/pull/1203",
+          "https://github.com/aerospike/aerospike-client-python/pull/1371",
+          "https://github.com/aerospike/aerospike-client-python/pull/1372"
+        ]
+      },
+      {
+        "name": "Shannon Klaus (`@shannonklaus`)",
+        "role": "Core reviewer for CI/CD workflow refactors, release pipeline changes, and client PRs.",
+        "sources": [
+          "https://github.com/aerospike/aerospike-client-python/pull/1186#pullrequestreview-4932143123",
+          "https://github.com/aerospike/aerospike-client-python/pull/1203#pullrequestreview-4975524091",
+          "https://github.com/aerospike/aerospike-client-python/pull/1372#pullrequestreview-6359457224"
+        ]
+      },
+      {
+        "name": "diparthaspike (`@diparthaspike`)",
+        "role": "Collaborator and reviewer for Python version support and wheel-build PRs.",
+        "sources": [
+          "https://github.com/aerospike/aerospike-client-python/pull/1276#pullrequestreview-5885307912",
+          "https://github.com/aerospike/aerospike-client-python/pull/1371#pullrequestreview-6344984484"
+        ]
+      },
+      {
+        "name": "Mirza Karacic (`@mirzakaracic`)",
+        "role": "Reviewer on client feature PRs in `aerospike/aerospike-client-python`.",
+        "sources": [
+          "https://github.com/aerospike/aerospike-client-python/pull/1352#pullrequestreview-6287862388"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI wheel builds run `python3 -m build --wheel` via `pyproject.toml` (`setuptools.build_meta`, requiring `setuptools`, `versioningit==3.3.0`, and `parver==0.5`). `setup.py` invokes `make` inside the `aerospike-client-c` git submodule to build `libaerospike.a`, then compiles `src/main/**/*.c` with `-std=gnu99 -Wall -Werror -DMARCH_<machine>` and links against `libaerospike.a`, `libyaml`, `libssl`, `libcrypto`, `libz`, `libm`, `libpthread`, and `librt`.\n\nIn CI, `.github/workflows/build-artifacts.yml` calls `.github/workflows/build-and-optionally-test-wheels-on-one-platform.yml`, which delegates to `aerospike/shared-workflows/.github/workflows/reusable_execute-build.yaml` and runs `build-wheel.bash` -> `_build-wheel-natively.bash` inside custom OpenSSL-3 `manylinux_2_28_<arch>` containers pulled from Aerospike's private JFrog registry, repairing Linux wheels with `auditwheel repair`.\n\nTests run via `.github/workflows/smoke-tests.yml` (on `push` and `workflow_dispatch`), `.github/workflows/stage-tests.yml` (distro container matrix on `ubuntu-22.04` and `ubuntu-22.04-arm`), `.github/workflows/lint.yml`, and `.github/workflows/doc-tests.yml`. Integration tests execute `pytest ./new_tests` against Aerospike Server Community/Enterprise Docker containers started by `.github/actions/setup-server-and-tests/action.yml`.",
+      "build_systems": [
+        "setuptools",
+        "make"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 19.3.0 (`https://pypi.org/pypi/aerospike/19.3.0/json`) publishes 26 files: `cp310`-`cp314` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_x86_64`, `macosx_14_0_arm64`, and `win_amd64`, plus `aerospike-19.3.0.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "aerospike",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/aerospike/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `19.3.0`, published 2026-09-25) publish only git tag source archives; binary wheels are staged as JFrog release bundles via `reupload-gh-artifacts-as-jfrog-release-bundle.yml` and published to PyPI.",
+          "kind": "github_release",
+          "name": "aerospike/aerospike-client-python",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/aerospike/aerospike-client-python/releases"
+        }
+      ],
+      "riscv64_toolchain": "GCC and Clang on `linux/riscv64` with CPython 3.10-3.14 support building CPython C extensions, and all Python build/test packages (`setuptools`, `versioningit==3.3.0`, `parver==0.5`, `build==1.2.2.post1`, `pytest==9.0.2`) are available as pure-Python `py3-none-any` wheels on PyPI (`https://pypi.org/simple/`). `pypa/manylinux` does not publish `manylinux_2_28_riscv64`; it publishes `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based) and `quay.io/pypa/musllinux_1_2_riscv64`.\n\nAt the C layer, `aerospike-client-python`'s own `src/main/**/*.c` has no architecture-specific `#ifdef` guards, and `setup.py` only adds `-march=nocona` when `machine == 'x86_64'`. However, the nested submodule `aerospike-client-c/modules/common/src/include/aerospike/as_arch.h` (`aerospike/aerospike-common`) defines `as_arch_pause()` only for `_MSC_VER`, `__x86_64__`, and `__aarch64__`, causing an implicit-declaration compile error under `-Werror` on `riscv64`. RISE's downstream `riseproject-dev/python-wheels` recipe proved that patching `as_arch.h` with a portable `#else` no-op fallback allows `cp310`-`cp314` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels to compile, import, and run basic C cluster-init code on `riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Submit and merge a PR in `aerospike/aerospike-common` adding a `riscv64` or portable `#else` fallback for `as_arch_pause()` in `src/include/aerospike/as_arch.h`.",
+        "Propagate the updated `modules/common` submodule through `aerospike/aerospike-client-c` and into `aerospike/aerospike-client-python` on `stage`.",
+        "Engage `aerospike/aerospike-client-python` maintainers (`@juliannguyen4`, `@shannonklaus`) on supporting `quay.io/pypa/manylinux_2_39_riscv64` (either via their JFrog custom OpenSSL image pipeline on `ubuntu-24.04-riscv` or a public manylinux build path) and import-only or remote-server wheel verification."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All six files participate in Linux manylinux wheel builds: `build-artifacts.yml` lists platform tags; `build-and-optionally-test-wheels-on-one-platform.yml` maps platform tags to dedicated runners and JFrog image digests (hardcoding `x86_64` vs `aarch64`); `update-manylinux-openssl-image.yml` and `manylinux_2_28-openssl.Dockerfile` build custom OpenSSL images from `manylinux_2_28` (which lacks `riscv64`, requiring `manylinux_2_39_riscv64`); `build-wheel.bash` hardcodes `manylinux_2_28_${arch}` and `jf docker login`; and `_build-wheel-natively.bash` runs `python -m build --wheel` and `auditwheel repair`.",
+          "paths": [
+            ".github/workflows/build-artifacts.yml",
+            ".github/workflows/build-and-optionally-test-wheels-on-one-platform.yml",
+            ".github/workflows/update-manylinux-openssl-image.yml",
+            ".github/workflows/manylinux_2_28-openssl.Dockerfile",
+            "build-wheel.bash",
+            "_build-wheel-natively.bash"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`test-artifact.yml` runs wheel verification and integration tests against Aerospike Server containers (which lack `linux/riscv64` images), and `stage-tests.yml` hardcodes `x86_64` and `aarch64` container test matrices (`ubuntu-22.04` vs `ubuntu-22.04-arm`). A `riscv64` test path would need import-only testing (like `macos-15-intel`) or a remote `x86_64`/`aarch64` Aerospike server.",
+          "paths": [
+            ".github/workflows/test-artifact.yml",
+            ".github/workflows/stage-tests.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Release artifacts are collected from GitHub Actions artifacts (`collect-build-artifacts`), validated with `parse_wheel_filename` and `twine check`, and uploaded as a JFrog release bundle via `aerospike/shared-workflows` before internal publication to PyPI. Any new `manylinux_2_39_riscv64` wheel artifact produced by `build-artifacts.yml` would flow through this workflow automatically once built.",
+          "paths": [
+            ".github/workflows/reupload-gh-artifacts-as-jfrog-release-bundle.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` require no `riscv64`-specific changes: `pyproject.toml` declares architecture-independent metadata and pure-Python build dependencies (`setuptools`, `versioningit==3.3.0`, `parver==0.5`), and `setup.py` already uses `platform.machine()` dynamically and restricts `-march=nocona` to `x86_64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` lists the officially supported operating systems and Python versions; if Aerospike adopts official `riscv64` Linux wheels, `README.rst` (and external `aerospike.com/docs/develop/client/python/install/`) would document `riscv64` support.",
+          "paths": [
+            "README.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`aerospike-client-python`'s own C sources under `src/main/` contain no architecture-specific `#ifdef`s. However, the `aerospike-client-c` git submodule embeds `aerospike/aerospike-common` (`modules/common/src/include/aerospike/as_arch.h`), which omits `as_arch_pause()` on `riscv64` and fails to compile under `-Werror`. The submodule pointer must be updated after `aerospike/aerospike-common` and `aerospike/aerospike-client-c` merge the fix.",
+          "paths": [
+            "aerospike-client-c"
+          ]
+        }
+      ],
+      "rationale": "Parking is required because no bounded patch inside `aerospike/aerospike-client-python` alone can build, test, or release official `linux/riscv64` wheels.\n\n### 1. Upstream nested-submodule compile blocker (`aerospike/aerospike-common`)\n\n`aerospike-client-python` compiles the `aerospike-client-c` git submodule (`d3bc0624f7ee871db0bafd283dfa0a6a6f5d71e1`), which embeds `aerospike/aerospike-common` (`ebbcdee9841d5a6d6a881996e3a15465a09938d3`) at `modules/common`. In `aerospike-common/src/include/aerospike/as_arch.h`, `as_arch_pause()` is defined only under `_MSC_VER`, `__x86_64__`, and `__aarch64__`, while `as_atomic_gcc.h` invokes `as_arch_pause()` unconditionally. Because `setup.py` passes `-Werror` on Linux, unmodified builds fail on `riscv64`. RISE's downstream `python-wheels` recipe had to apply `patches/aerospike/19.3.0/0001-as_arch-portable-pause-fallback.patch` directly to the nested submodule. Fixing this cleanly upstream requires:\n\n- A PR to `aerospike/aerospike-common` adding a `riscv64` or portable `#else` fallback for `as_arch_pause()`.\n- Updating the `modules/common` submodule in `aerospike/aerospike-client-c`.\n- Updating the `aerospike-client-c` submodule in `aerospike/aerospike-client-python`.\n\n### 2. Custom `manylinux_2_28` images and private JFrog Artifactory dependency\n\n`aerospike-client-python` does not use `cibuildwheel` or public PyPA images directly. Its release wheel graph (`stage-workflow.yml` -> `build-artifacts.yml` -> `build-and-optionally-test-wheels-on-one-platform.yml` -> `aerospike/shared-workflows/.github/workflows/reusable_execute-build.yaml` -> `build-wheel.bash`) uses a dedicated native runner per architecture (`ubuntu-22.04` for `manylinux_x86_64`, `ubuntu-22.04-arm` for `manylinux_aarch64`) and pulls custom OpenSSL-3-baked `manylinux_2_28_<arch>@sha256:<digest>` images from Aerospike's private JFrog Artifactory using OIDC (`vars.OIDC_PROVIDER_NAME`, `vars.OIDC_AUDIENCE`, `vars.JF_EXTERNAL_URL`, `vars.JFROG_REPO_FOR_CUSTOM_MANYLINUX_IMAGES`).\n\n- PyPA does not publish `quay.io/pypa/manylinux_2_28_riscv64`; it publishes `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10) and `quay.io/pypa/musllinux_1_2_riscv64`.\n- `update-manylinux-openssl-image.yml`, `build-wheel.bash`, and `build-and-optionally-test-wheels-on-one-platform.yml` hardcode `manylinux_2_28` and JFrog image digests that only Aerospike's internal workflow can build and push.\n- External forks have no JFrog OIDC access, no `vars.JF_*` variables, and no `secrets.FEATURES_CONTENT`, so neither wheel builds nor integration tests can execute on a fork.\n\n### 3. Server integration test and release barriers\n\n`test-artifact.yml`, `smoke-tests.yml`, and `stage-tests.yml` test built wheels against Aerospike Server Enterprise/Community Docker containers pulled from `database-docker-virtual/aerospike-server*` via JFrog. Aerospike Database officially supports only `x86_64` and `aarch64` (AWS Graviton), so no `linux/riscv64` server container exists for local integration testing on a `ubuntu-24.04-riscv` runner (unless tests run import-only like `macos-15-intel` or connect to a remote server). Release publication also routes through JFrog release bundles (`reupload-gh-artifacts-as-jfrog-release-bundle.yml` -> internal `artifact-publisher`).\n\n### 4. Positive findings for future unblocking\n\nAll Python build and test dependencies (`setuptools`, `versioningit==3.3.0`, `parver==0.5`, `build==1.2.2.post1`, `pytest==9.0.2`) are pure-Python wheels on public PyPI, runtime dependencies are empty, and `aerospike-client-python`'s own C sources have no architecture-specific `#ifdef` guards. Once `aerospike/aerospike-common` merges the `as_arch_pause()` fix and Aerospike maintainers confirm how they want to build `manylinux_2_39_riscv64` wheels (e.g., on `ubuntu-24.04-riscv` matching their dedicated-runner-per-architecture precedent), this contribution can be refreshed on `stage`.",
+      "why": [
+        "Unmodified builds fail to compile on `riscv64` because nested submodule `aerospike/aerospike-common` lacks `as_arch_pause()` for `riscv64` under `-Werror`.",
+        "Upstream wheel CI requires Aerospike's private JFrog Artifactory OIDC and custom `manylinux_2_28` images, which PyPA does not publish for `riscv64`.",
+        "Integration tests and releases depend on private JFrog credentials and Aerospike Server Docker images that have no `linux/riscv64` builds."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched aerospike.com/blog for RISC-V, riscv64, ARM64/Graviton, and Python client architecture announcements."
+        },
+        "findings": "Searching `aerospike.com/blog` returns no posts mentioning RISC-V or `riscv64`. Prior architecture announcements focus on AWS Graviton / ARM64.",
+        "queries": [
+          "pi-web-access web_search 'site:aerospike.com/blog arm64 OR riscv OR python client'",
+          "pi-web-access web_search 'site:aerospike.com riscv OR riscv64 OR \"RISC-V\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Aerospike blog announcement for ARM64/AWS Graviton2 support in Database 6.2; no blog posts announce or discuss RISC-V support.",
+            "url": "https://aerospike.com/blog/aerospike-database-6-2-on-graviton-another-step-in-providing-the-best-cost/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every build, test, image-build, and release workflow in .github/workflows/, inspected recent GitHub Actions runs and workflow git history, verified aerospike/shared-workflows visibility, and verified PyPA manylinux image availability for riscv64."
+        },
+        "findings": "Upstream CI uses a dedicated-runner-per-architecture topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`) rather than a shared QEMU matrix. Every wheel build and integration test workflow depends on Aerospike's JFrog OIDC configuration (`vars.OIDC_PROVIDER_NAME`, `vars.OIDC_AUDIENCE`, `vars.JF_EXTERNAL_URL`, `vars.JFROG_REPO_FOR_CUSTOM_MANYLINUX_IMAGES`) and `secrets.FEATURES_CONTENT`, which are absent on external forks. Furthermore, `update-manylinux-openssl-image.yml` and `build-wheel.bash` hardcode `manylinux_2_28`, which does not exist for `riscv64` on `quay.io/pypa/`.",
+        "queries": [
+          "Inspected all workflows in fork/.github/workflows/ and fork/.github/actions/setup-server-and-tests/action.yml",
+          "git -C fork log --no-merges -n 15 -- .github/workflows/",
+          "github-authenticated actions_list list_workflow_runs aerospike/aerospike-client-python perPage=15",
+          "github-authenticated get_file_contents aerospike/shared-workflows /",
+          "github-authenticated get_file_contents pypa/manylinux README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Uses dedicated native runners per platform (`ubuntu-22.04` for `manylinux_x86_64`, `ubuntu-22.04-arm` for `manylinux_aarch64`, `macos-14-large`/`macos-14`, `windows-2022`), hardcodes JFrog SHA256 digests for `manylinux_2_28_x86_64` and `manylinux_2_28_aarch64`, and calls `aerospike/shared-workflows/.github/workflows/reusable_execute-build.yaml` with JFrog OIDC repository variables.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/.github/workflows/build-and-optionally-test-wheels-on-one-platform.yml"
+          },
+          {
+            "finding": "Builds custom OpenSSL-3 `manylinux_2_28_<arch>` images from `quay.io/pypa/manylinux_2_28_${arch}:2026.04.25-0` on `[x86_64, ubuntu-24.04]` and `[aarch64, ubuntu-22.04-arm]` and pushes them to Aerospike's private JFrog Docker registry.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/.github/workflows/update-manylinux-openssl-image.yml"
+          },
+          {
+            "finding": "Release pipeline runs only on `stage` (`if [[ \"$GITHUB_REF_NAME\" != \"stage\" ]]; then exit 1`), builds artifacts via `build-artifacts.yml`, runs `stage-tests.yml`, and uploads/promotes a JFrog release bundle via `reupload-gh-artifacts-as-jfrog-release-bundle.yml`.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/.github/workflows/stage-workflow.yml"
+          },
+          {
+            "finding": "Confirms PyPA provides `manylinux_2_28` only for `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x` (no `riscv64`). For `riscv64`, PyPA provides `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based) and `quay.io/pypa/musllinux_1_2_riscv64`.",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all in-repo user and build documentation (README.rst, BUILD.md), ReadTheDocs landing page, and the official Aerospike Python client installation documentation."
+        },
+        "findings": "Official documentation in `README.rst`, `BUILD.md`, ReadTheDocs, and `aerospike.com/docs/develop/client/python/install/` defines a strict supported OS list (macOS 14/15/26, RHEL 9/10, Amazon Linux 2023, Debian 12/13, Ubuntu 22.04/24.04, Windows x64) for Python 3.10-3.14 and does not mention RISC-V. `BUILD.md` contains the only in-repo contributing instruction (`pre-commit` hooks).",
+        "highlights": [
+          "Official docs (`README.rst` and `aerospike.com/docs`) support Python 3.10-3.14 on Linux (`x86_64`/`aarch64`), macOS, and Windows x64, with no mention of `riscv64`.",
+          "`BUILD.md` documents recursive submodule checkout, OpenSSL + `libyaml` native dependencies, and mandatory `pre-commit` hooks for C and Python formatting."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/BUILD.md, and fork/pyproject.toml",
+          "pi-web-access fetch_content https://aerospike-python-client.readthedocs.io/en/latest/",
+          "pi-web-access fetch_content https://aerospike.com/docs/develop/client/python/install/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents support for Python 3.10-3.14 on macOS 14/15/26, RHEL 9/10, Amazon Linux 2023, Debian 12/13, Ubuntu 22.04/24.04, and Windows (x64), with Alpine Linux noted as verified but not officially supported (no wheels). Makes no mention of RISC-V.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/README.rst"
+          },
+          {
+            "finding": "Documents manual building with recursive submodules, OpenSSL >= 1.1.1, libyaml, `python3 -m build`, and a `## Contributing` section requiring `pre-commit` hooks for C (`clang-format`) and Python linting.",
+            "url": "https://github.com/aerospike/aerospike-client-python/blob/bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c/BUILD.md"
+          },
+          {
+            "finding": "Official Aerospike docs mirror `README.rst`'s supported OS list and Python 3.10-3.14 matrix; no mention of RISC-V or `riscv64`.",
+            "url": "https://aerospike.com/docs/develop/client/python/install/"
+          },
+          {
+            "finding": "API reference hosted on ReadTheDocs notes the Python client is a CPython module built on the Aerospike C client; links to `aerospike.com/docs`.",
+            "url": "https://aerospike-python-client.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports directory and searched the full projects.yml file of riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for 'aerospike'."
+        },
+        "findings": "No ecosystem report exists for `aerospike` or `aerospike/aerospike-client-python` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing `project-reports` and searching the full `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; neither contains any entry for `aerospike` or `aerospike-client-python`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` contains no report matching `aerospike` or `aerospike-client-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` (182,762 bytes) at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` found zero entries matching `aerospike`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered Aerospike's official community forum (discuss.aerospike.com, which serves as its public discussion channel in place of a traditional mailing list) and searched it for RISC-V and architecture discussions."
+        },
+        "findings": "Aerospike uses `discuss.aerospike.com` rather than a traditional mailing list. Searching `discuss.aerospike.com` shows no RISC-V or `riscv64` threads; historical architecture threads (`AER-6556`, ARMv8) show that architecture expansion is tracked internally via Jira.",
+        "queries": [
+          "pi-web-access web_search 'site:discuss.aerospike.com riscv OR riscv64'",
+          "pi-web-access web_search 'site:discuss.aerospike.com \"python\" wheel OR manylinux OR arm64 OR aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "Historical community forum thread on `discuss.aerospike.com` requesting ARM support (`AER-6556`); confirms `discuss.aerospike.com` is Aerospike's public community forum, and searches for `riscv`/`riscv64` return zero matching threads.",
+            "url": "https://discuss.aerospike.com/t/aerospike-on-arm-aer-6556/914"
+          },
+          {
+            "finding": "Historical ARMv8 discussion on `discuss.aerospike.com`, illustrating that new CPU architectures are tracked through internal Jira tickets and require database/client-team prioritization.",
+            "url": "https://discuss.aerospike.com/t/armv8-cavium-thunderx-2/3818"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read PR reviews and comments across 10 recent and CI-relevant pull requests in aerospike/aerospike-client-python to identify active maintainers, reviewers, and their expectations."
+        },
+        "findings": "`@juliannguyen4` is the primary maintainer and author of almost all client and CI/CD PRs, with `@shannonklaus`, `@diparthaspike`, `@mirzakaracic`, and `@atripathi-aerospike` reviewing and approving changes. Reviewers expect PRs to target `stage`, include a concrete test plan (such as a dispatched `build-artifacts.yml` run for wheel-build changes), avoid stale workflow references, and account for StepSecurity Harden-Runner outbound network audits.",
+        "highlights": [
+          "`@juliannguyen4` authors nearly all Python client and CI PRs; `@shannonklaus` and `@diparthaspike` review CI/packaging changes.",
+          "Reviewers expect PRs to target `stage`, include a verified `build-artifacts.yml` test plan, and document any new outbound calls flagged by StepSecurity Harden-Runner."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews aerospike/aerospike-client-python#1186, #1203, #1276, #1352, #1363, #1371, #1372, #1373",
+          "github-authenticated pull_request_read get_review_comments aerospike/aerospike-client-python#1341, #1359"
+        ],
+        "sources": [
+          {
+            "finding": "`@shannonklaus` requested changes on `#1186` (CI/CD workflow refactor), requiring dependabot to target `stage`, cleaning up all stale branch references/comments, and maintaining a documented test plan before approving (`#pullrequestreview-4976558444`).",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1186#pullrequestreview-4932143123"
+          },
+          {
+            "finding": "`@shannonklaus` approved `#1203` after `@juliannguyen4` demonstrated a passing `build-artifacts` Actions run using the internal JFrog `database-docker-prod-internal-local` manylinux image.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1203#pullrequestreview-4975524091"
+          },
+          {
+            "finding": "`@diparthaspike` approved `#1371` (macOS x86_64 wheel build fix) after `@juliannguyen4` dispatched `build-artifacts.yml` and documented StepSecurity Harden-Runner outbound calls.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1371#pullrequestreview-6344984484"
+          },
+          {
+            "finding": "`@shannonklaus` approved `#1372` (`ci: install macOS x86_64 wheel build deps from MacPorts instead of Homebrew`), confirming `@shannonklaus` and `@diparthaspike` review CI/build PRs authored by `@juliannguyen4`.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1372#pullrequestreview-6359457224"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 19.3.0 artifacts, RISE simple index wheels, GitHub Releases, JFrog release bundle workflows, and every build/test Python dependency on PyPI."
+        },
+        "findings": "PyPI release 19.3.0 ships `cp310`-`cp314` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_x86_64`, `macosx_14_0_arm64`, and `win_amd64`, plus the sdist, with no `riscv64` wheels. Upstream releases are assembled into JFrog Artifactory release bundles (`reupload-gh-artifacts-as-jfrog-release-bundle.yml`) and published to PyPI by Aerospike's internal `artifact-publisher`. All Python build and test dependencies (`setuptools`, `versioningit==3.3.0`, `parver==0.5`, `build==1.2.2.post1`, `pytest==9.0.2`) are pure-Python wheels on public PyPI.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/aerospike/19.3.0/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/aerospike/",
+          "pi-web-access fetch_content https://pypi.org/simple/parver/, https://pypi.org/simple/versioningit/, https://pypi.org/simple/setuptools/, https://pypi.org/simple/build/, https://pypi.org/pypi/pytest/9.0.2/json",
+          "github-authenticated list_releases aerospike/aerospike-client-python perPage=10"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is 19.3.0 with 26 files: `cp310`-`cp314` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_x86_64`, `macosx_14_0_arm64`, and `win_amd64`, plus `aerospike-19.3.0.tar.gz`. Zero `riscv64` wheels exist on PyPI.",
+            "url": "https://pypi.org/pypi/aerospike/19.3.0/json"
+          },
+          {
+            "finding": "RISE index publishes patched `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `aerospike` 19.2.2 and 19.3.0 across `cp310`-`cp314`.",
+            "url": "https://pypi.riseproject.dev/simple/aerospike/"
+          },
+          {
+            "finding": "Build dependency `parver==0.5` publishes pure-Python `parver-0.5-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/parver/"
+          },
+          {
+            "finding": "Build dependency `versioningit==3.3.0` publishes pure-Python `versioningit-3.3.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/versioningit/"
+          },
+          {
+            "finding": "Test dependency `pytest==9.0.2` (and `build==1.2.2.post1` and `setuptools`) publish pure-Python `py3-none-any` wheels on public PyPI; no `PIP_EXTRA_INDEX_URL` to RISE is needed for build or test dependencies.",
+            "url": "https://pypi.org/pypi/pytest/9.0.2/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, verified 0 comments on riseproject-dev/porting-agent#63, verified empty task history (generation 0, revision 0), and read the linked downstream recipe, metadata, and patch in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#63` has no comments and no prior planning/worker history. The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `aerospike` 19.2.2 and 19.3.0 required a patch to the nested `aerospike-client-c/modules/common/src/include/aerospike/as_arch.h` header to compile on `riscv64`, and bypassed upstream's custom `manylinux_2_28` JFrog container and live Aerospike server tests by using `cibuildwheel` with `manylinux_2_39_riscv64` and a closed-port smoke test.",
+        "queries": [
+          "Read task.context.tracking_issue.description and history.json for aerospike--aerospike-client-python/63",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#63",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-aerospike.yml, docs/packages/aerospike.yaml, and patches/aerospike/19.3.0/0001-as_arch-portable-pause-fallback.patch"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming riscv64 support for `aerospike/aerospike-client-python` (`aerospike`), noting version 19.3.0 has no riscv64 wheel on PyPI, build requirements `parver==0.5`, `setuptools`, `versioningit==3.3.0`, zero runtime dependencies, and links downstream recipe and patches. Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/63"
+          },
+          {
+            "finding": "Downstream recipe builds `aerospike` riscv64 wheels with `cibuildwheel` (not upstream's custom `manylinux_2_28` OpenSSL container), recursive submodule checkout, `patches: true`, `dnf install -y libyaml-devel openssl-devel`, and an import + closed-port `ConnectionError` smoke test instead of a live Aerospike server.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aerospike.yml"
+          },
+          {
+            "finding": "Marked `Upstream-Status: To upstream [not yet submitted]`. Patches nested submodule `aerospike-client-c/modules/common/src/include/aerospike/as_arch.h` to add `#else #define as_arch_pause()` because `as_arch_pause()` is otherwise undefined outside `__x86_64__`/`__aarch64__`/`_MSC_VER` and fails compilation under `-Werror`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/eeb5b6c41162aa3feca7bcb1a2ab757efbac325b/patches/aerospike/19.3.0/0001-as_arch-portable-pause-fallback.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in aerospike/aerospike-client-python and aerospike/aerospike-client-c for RISC-V, architecture, and platform wheel requests, and listed open issues in aerospike/aerospike-client-python."
+        },
+        "findings": "There are no open or closed RISC-V / `riscv64` issues in `aerospike/aerospike-client-python` or `aerospike/aerospike-client-c`. Architecture support requests historically land first in `aerospike/aerospike-client-c` and `aerospike/aerospike-common` before the Python client adds wheels.",
+        "queries": [
+          "github-authenticated search_issues aerospike/aerospike-client-python 'riscv riscv64 rv64 rvv'",
+          "github-authenticated search_issues aerospike/aerospike-client-python 'arm64 aarch64 architecture platform wheel manylinux'",
+          "github-authenticated search_issues aerospike/aerospike-client-python 'aarch64 arm64 ppc64le s390x linux wheel'",
+          "github-authenticated list_issues aerospike/aerospike-client-python state=OPEN perPage=50",
+          "github-authenticated search_issues aerospike/aerospike-client-c 'riscv riscv64 rv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero open or closed issues mention `riscv`, `riscv64`, `rv64`, or `RVV` in `aerospike/aerospike-client-python`. Open issues focus on client API bugs, PyPy (`#313`), async support (`#263`), and OpenTelemetry (`#945`).",
+            "url": "https://github.com/aerospike/aerospike-client-python/issues"
+          },
+          {
+            "finding": "Closed issue requesting `ppc64le` compilation in `aerospike-client-c` (2015); no `riscv` or `riscv64` issues exist in `aerospike-client-c` either.",
+            "url": "https://github.com/aerospike/aerospike-client-c/issues/25"
+          },
+          {
+            "finding": "Closed Apple Silicon / ARM64 crash issue in `aerospike-client-c` (2022), showing that architecture support in the Python client tracks upstream C-client and `aerospike-common` architecture support.",
+            "url": "https://github.com/aerospike/aerospike-client-c/issues/124"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in aerospike/aerospike-client-python, aerospike/aerospike-client-c, and aerospike/aerospike-common for RISC-V, architecture, and wheel-build changes, and inspected the latest 25 closed and 30 open PRs."
+        },
+        "findings": "No RISC-V PRs exist in `aerospike/aerospike-client-python`, `aerospike/aerospike-client-c`, or `aerospike/aerospike-common`. Recent PRs in `aerospike-client-python` (all targeting `stage`) show active maintenance of the custom JFrog `manylinux_2_28` image pipeline (`#1203`), `aerospike/shared-workflows` pinning (`#1368`), macOS x86_64 wheel build fixes (`#1371`, `#1372`), and Python 3.15 support (`#1276`, `#1308`).",
+        "queries": [
+          "github-authenticated search_pull_requests aerospike/aerospike-client-python 'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests aerospike/aerospike-client-python 'manylinux OR aarch64 OR arm64 is:merged'",
+          "github-authenticated list_pull_requests aerospike/aerospike-client-python state=open perPage=30",
+          "github-authenticated list_pull_requests aerospike/aerospike-client-python state=closed sort=updated direction=desc perPage=25",
+          "github-authenticated search_pull_requests aerospike/aerospike-client-c 'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests aerospike/aerospike-common 'riscv OR riscv64 OR as_arch OR pause OR arm64 OR aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero open or closed PRs mention `riscv`, `riscv64`, or `rv64`. All recent development PRs target the `stage` branch rather than `master`.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pulls"
+          },
+          {
+            "finding": "Merged PR moving custom `manylinux_2_28` OpenSSL images to `database-docker-prod-internal-local` in Aerospike's JFrog Artifactory, confirming custom internal manylinux images are required for wheel builds.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1203"
+          },
+          {
+            "finding": "Open PR updating `aerospike/shared-workflows` reusable workflows (`reusable_execute-build.yaml`, `reusable_deploy-artifacts.yaml`, `reusable_create-release-bundle.yaml`, `reusable_promote-release-bundle.yaml`, `setup-aerospike-server`) to v5.2.0 on `stage`.",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1368"
+          },
+          {
+            "finding": "Open PR on `stage` preparing to drop Python 3.10 and support Python 3.11-3.15 (`requires-python = \">=3.11\"`).",
+            "url": "https://github.com/aerospike/aerospike-client-python/pull/1308"
+          },
+          {
+            "finding": "Open PR in `aerospike/aerospike-common` replacing `yield` with `isb` on ARM64 in `as_arch.h` (the change was already applied directly on the default branch). No RISC-V PR exists in `aerospike/aerospike-common`.",
+            "url": "https://github.com/aerospike/aerospike-common/pull/17"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched aerospike.com and aerospike.com/docs for RISC-V/riscv64 support, Python client platform support, and Aerospike Database CPU architecture support."
+        },
+        "findings": "Searching `aerospike.com` returns zero references to RISC-V or `riscv64`. Aerospike Database officially supports only 64-bit x86-64 and ARMv8.2-A (Graviton/aarch64), and the Python client documentation lists only x86_64 and aarch64 Linux distributions.",
+        "queries": [
+          "pi-web-access web_search 'site:aerospike.com riscv OR riscv64 OR \"RISC-V\"'",
+          "pi-web-access web_search 'site:aerospike.com/docs python client supported operating systems'",
+          "pi-web-access web_search 'site:aerospike.com/docs \"aerospike-client-python\" OR \"Python client\" supported'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Python client overview on `aerospike.com`; no RISC-V support or roadmap mentioned.",
+            "url": "https://aerospike.com/docs/develop/client/python/"
+          },
+          {
+            "finding": "Aerospike Database 6.2.0 release notes document adding 64-bit ARM (`ARMv8.2-A`, AWS Graviton2) alongside 64-bit x86-64-v2; Aerospike Database does not support `riscv64`.",
+            "url": "https://aerospike.com/docs/database/release/6-2"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aerospike/aerospike-client-python` is the official synchronous Python client for Aerospike Database. It builds a native CPython C extension (`aerospike`) using `setuptools` and compiles the embedded `aerospike-client-c` git submodule (which in turn embeds `aerospike/aerospike-common` at `modules/common`). Release 19.3.0 on PyPI publishes `cp310`-`cp314` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_x86_64`, `macosx_14_0_arm64`, and `win_amd64`, plus a source distribution, with no `riscv64` wheels.\n\nAlthough all Python build dependencies (`setuptools`, `versioningit==3.3.0`, `parver==0.5`, `build`) are pure-Python on PyPI and the project has zero runtime Python dependencies, this contribution must be parked because official `riscv64` support is blocked by two independent upstream barriers outside a bounded patch to `aerospike-client-python`:\n\n- Nested C-submodule compile failure: `aerospike/aerospike-common`'s `src/include/aerospike/as_arch.h` defines `as_arch_pause()` only for `_MSC_VER`, `__x86_64__`, and `__aarch64__`, while `as_atomic_gcc.h` calls it unconditionally. Under `-Werror` in `setup.py`, compiling unmodified sources on `linux/riscv64` fails until `aerospike/aerospike-common` adds a `riscv64` or portable fallback and `aerospike-client-c` bumps its `modules/common` submodule.\n- Private JFrog Artifactory and `manylinux_2_28` release pipeline: upstream wheel builds (`build-artifacts.yml` -> `build-and-optionally-test-wheels-on-one-platform.yml` -> `aerospike/shared-workflows` -> `build-wheel.bash`) require JFrog OIDC authentication and custom OpenSSL-3-baked `manylinux_2_28_<arch>` Docker images hosted in Aerospike's private JFrog registry. PyPA does not publish `quay.io/pypa/manylinux_2_28_riscv64` (only `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), external forks cannot authenticate to JFrog or build/push custom images there, and integration tests require Aerospike Server Docker images from JFrog that do not support `linux/riscv64`.",
+    "tracking_issue_description_digest": "186e92a0c6eaa4f9ffcfb352659899a7a50055f19b25e2e38e8434fb56ce519d"
+  },
+  "digests": {
+    "artifact": "sha256:4eb48a942b447f3dcc6664fa5103ec87df658c6a6e352dedf30ac479021fe75e"
+  },
+  "evidence_id": "plan-aerospike--aerospike-client-python--63-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream, CI, dependency-graph, and release research for aerospike/aerospike-client-python (v19.3.0). Recommending park: unmodified builds fail to compile on linux/riscv64 due to missing as_arch_pause() in the nested aerospike/aerospike-common submodule under -Werror, and upstream wheel builds/tests/releases depend on Aerospike's private JFrog Artifactory OIDC, custom manylinux_2_28 images (which PyPA does not publish for riscv64), and Aerospike Server Docker images without linux/riscv64 support."
+}

@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-16T21:45:25.918361+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "artifact": {
+      "artifact_id": 17051716927,
+      "run_id": "49907395568"
+    },
+    "changed_files": [],
+    "head_after": "4cc48439a6a30ae8919711e3745247feb2d93c95",
+    "head_before": "b29730d4f3476bd2e50d125094757c9590bebd1a",
+    "patch": {
+      "base": "b29730d4f3476bd2e50d125094757c9590bebd1a",
+      "head": "4cc48439a6a30ae8919711e3745247feb2d93c95",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/affinegap"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Split ac661c9 into 6 focused commits (96dcd7d deprecated actions, 70a2a38 Python matrix, 39822c7 explained Coveralls removal, d5f16b5 cibuildwheel v4.4.0, ecad6bf PR trigger and pytest wheel testing, ef6d0af riscv64 in CIBW_ARCHS_LINUX) followed by 4cc4843 ({debug} disable macos-latest on fork).",
+          "evidence": "Every commit passed yaml.safe_load; non-debug tree equals ac661c9 and final tree equals CI-passing b29730d (run 49870148956); Docker riscv64 build+pytest exited 0 (log sha256 e39d42fedd98b23c6f20ccee4d3de98ffd83557dafd832a76b09cb8b9c462559); 3-reviewer round passed with 0 findings.",
+          "lesson": "Keep workflow modernization, broken-step removals with documented causes, and riscv64 enablement in separate ordered commits from the start.",
+          "outcome": "adopted",
+          "title": "Rewrite riscv64-dev from base_sha into atomic commits with version updates first and riscv64 last"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified Coveralls breakage (bboe/coveralls-python 404, coverallsapp/github-action@57daa114 node12, pytest without --cov) and upstream workflow git history.",
+          "why": "Ensure the Coveralls removal commit provides accurate, verified justification as requested by luhenry."
+        },
+        {
+          "what": "Ran mandatory linux/riscv64 wheel build and pytest reproduction in ubuntu-24.04-riscv Docker container.",
+          "why": "Confirm affinegap 1.12 compiles cleanly and passes tests on linux/riscv64 with public PyPI wheels."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha into 7 focused commits (6 upstream commits ordered version updates first and riscv64 last, plus 1 {debug} commit) and ran 3-reviewer review loop.",
+          "why": "Satisfy authority review 6379751990 while preserving the CI-verified workflow tree."
+        }
+      ],
+      "contribution_id": "datamade--affinegap/26",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "cb609d838258c5a8cc80b30bd1c1839ca12e623ecedae3e788e2ffdce80516bc",
+      "open_items": [
+        "Await fork GitHub Actions CI run on the rewritten head 4cc48439a6a30ae8919711e3745247feb2d93c95 to confirm green CI before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "711f6c89c9a89617e71211e786923a4afedd13577299c7c00a8515e3e11d5d99"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions/steering, tests/CI validation, simplicity/scope/security/conventions) against series.mbox (711f6c89c9a89617e71211e786923a4afedd13577299c7c00a8515e3e11d5d99). Verdicts: OK, OK, OK. Zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha 0852890 into 6 atomic upstream commits (action upgrades, Python 3.10-3.13 matrix, explained Coveralls removal, cibuildwheel v4.4.0, PR/pytest wheel testing, and riscv64 last) plus the fork-only {debug} macOS runner commit, addressing review 6379751990 from luhenry.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, uname -m=riscv64, built affinegap-1.12-cp312-cp312-linux_riscv64.whl, 2 passed in 0.52s, log sha256 e39d42fedd98b23c6f20ccee4d3de98ffd83557dafd832a76b09cb8b9c462559",
+          "result": "passed"
+        },
+        {
+          "check": "Per-commit YAML validation and tree equivalence check",
+          "evidence": "All 7 commits parse cleanly with yaml.safe_load; commit 6 tree matches ac661c9; commit 7 tree matches b29730d",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on rewritten series.mbox",
+          "evidence": "Round 1 (digest 711f6c89c9a89617e71211e786923a4afedd13577299c7c00a8515e3e11d5d99): 3 OK verdicts, 0 P0/P1/P2 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "datamade--affinegap/26@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "49907395568"
+    }
+  },
+  "digests": {
+    "report": "48dc378a2fbbcb1380bcbbb46af0aa2d0fa9021456e4e1e150545de19d778cd1"
+  },
+  "evidence_id": "report-datamade--affinegap--26-r8-49907395568",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha 0852890 into 6 atomic upstream commits (action upgrades, Python 3.10-3.13 matrix, explained Coveralls removal, cibuildwheel v4.4.0, PR/pytest wheel testing, and riscv64 last) plus the fork-only {debug} macOS runner commit, addressing review 6379751990 from luhenry."
+}
