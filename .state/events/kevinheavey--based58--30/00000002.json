@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T15:14:22.691622+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "fork": "riseproject-upstreaming/based58",
+    "from_state": "queued.provisioning",
+    "head": "6430e6a421d898e16b8d92c98c5a52d6686baff6",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49829044784
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
