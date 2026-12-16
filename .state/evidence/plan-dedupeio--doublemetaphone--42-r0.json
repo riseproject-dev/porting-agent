@@ -1,0 +1,663 @@
+{
+  "collected_at": "2026-12-16T23:40:35.288453+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.23.3"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "    - name: Set up QEMU\n      if: runner.os == 'Linux'\n      uses: docker/setup-qemu-action@v2\n      with:\n        platforms: all    \n    - name: Build wheels\n      uses: pypa/cibuildwheel@v2.23.3\n      env:\n        CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n        CIBW_ARCHS_LINUX: auto aarch64\n        CIBW_SKIP: pp38-* pp39-* pp310-* pp311-* pp312-* pp313-*",
+          "origin": "hand_written",
+          "path": ".github/workflows/pythonpackage.yml",
+          "proposed_change": "--- a/.github/workflows/pythonpackage.yml\n+++ b/.github/workflows/pythonpackage.yml\n@@ -39,12 +39,12 @@ jobs:\n         python-version: '3.13'       \n     - name: Set up QEMU\n       if: runner.os == 'Linux'\n-      uses: docker/setup-qemu-action@v2\n+      uses: docker/setup-qemu-action@v3\n       with:\n         platforms: all    \n     - name: Build wheels\n-      uses: pypa/cibuildwheel@v2.23.3\n+      uses: pypa/cibuildwheel@v3.3.1\n       env:\n         CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n-        CIBW_ARCHS_LINUX: auto aarch64\n+        CIBW_ARCHS_LINUX: auto aarch64 riscv64\n         CIBW_SKIP: pp38-* pp39-* pp310-* pp311-* pp312-* pp313-*",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "docker/setup-qemu-action@v2",
+            "pypa/cibuildwheel@v2.23.3"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "actually install a python version in deploy",
+          "skipping a platform in cibuildwheel",
+          "upgrade cibuildwheel dep",
+          "Bump pypa/cibuildwheel from 2.3.1 to 2.12.0",
+          "switch to Artistic license"
+        ],
+        "observations": "Commit history is informal and terse (median 21 characters, 28 lowercase starts vs 13 uppercase starts, 0 trailing periods, only 5 commits with bodies). Only Dependabot commits include `Signed-off-by:` trailers; human commits do not use DCO or CLA. External PRs (`#2`, `#4`, `#28`) were merged with regular merge commits (not squashed) and typically contain a single focused commit.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 41,
+          "range": "a3e4598a07f670ce3583172a4ad385118030be7c..6239e7d75ae12ee1a01363a28b9caf805a0ac7fc (all 41 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 41 non-merge commits on `master` (median title length 21 chars, p90 41 chars, max 205 chars from PR `#28`); informal short titles, no required prefix, no trailing periods, no `Signed-off-by:` requirement for human commits.",
+            "url": "https://github.com/dedupeio/doublemetaphone/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 205,
+          "median": 21,
+          "p90": 41
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "dedupeio/.github"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING`, `DEVELOPMENT`, or `docs/` files exist in `dedupeio/doublemetaphone`, and `dedupeio/.github` returns 404.",
+            "url": "https://github.com/dedupeio/doublemetaphone/tree/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "dedupeio/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain only `.github/dependabot.yml` and `.github/workflows/pythonpackage.yml`; no pull request template exists.",
+            "url": "https://github.com/dedupeio/doublemetaphone/tree/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/pythonpackage.yml` concise by using the existing shared `ubuntu-latest` + `docker/setup-qemu-action` + `pypa/cibuildwheel` step instead of adding a bespoke job.",
+          "Avoid unnecessary changes to unrelated build or packaging files."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pythonpackage.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, idiomatic `pypa/cibuildwheel` configuration on the shared `ubuntu-latest` runner with QEMU rather than custom per-architecture Docker jobs. Merges small self-contained workflow updates directly.",
+                "login": "fgregg",
+                "review_urls": [
+                  "https://github.com/dedupeio/doublemetaphone/pull/7",
+                  "https://github.com/dedupeio/doublemetaphone/pull/13",
+                  "https://github.com/dedupeio/doublemetaphone/pull/27"
+                ],
+                "role": "Primary maintainer and workflow author"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs and commits touching .github/workflows/pythonpackage.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Every human commit to `.github/workflows/pythonpackage.yml` was authored by `@fgregg`, who also merged Dependabot PRs `#10`, `#13`, and `#27`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/commits/master/.github/workflows/pythonpackage.yml"
+          },
+          {
+            "finding": "`@fgregg` rejected a 46-line custom `aarch64` Docker job in `#7` and implemented `aarch64` directly in the stock `pypa/cibuildwheel` step.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/7"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dedupeio--doublemetaphone/42",
+    "dependency_graph": {
+      "assessment": "`doublemetaphone` has zero runtime dependencies and one direct reverse dependency (`probablepeople/0.5.6`) in the project graph. This matches the checkout's `setup.py` (no `install_requires`) and PyPI metadata (`requires_dist: null`). Build-time dependencies (`setuptools`, `wheel`, `cython` in `pyproject.toml`) and test-time dependency (`pytest` in `requirements.txt`) are not modeled as runtime edges in the graph; all of them plus pytest's transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) resolve as pure-Python `py3-none-any` wheels from public PyPI on `linux/riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone",
+      "query": {
+        "dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?ver ?dep WHERE {\n  ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone> .\n  OPTIONAL { ?ver core:hasDirectDependency ?dep }\n} LIMIT 100",
+        "predicates": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone> ?p ?o .\n  FILTER(?p != core:hasPackage)\n} LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev ?rel WHERE {\n  { <https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone> core:isDirectDependencyOf ?rev . BIND(\"direct\" AS ?rel) }\n  UNION\n  { ?rev core:dependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone> . BIND(\"dependsOn\" AS ?rel) }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/doublemetaphone",
+        "identity_name": "doublemetaphone",
+        "reverse_dependencies": [
+          {
+            "rel": "direct",
+            "rev": "https://packagegraph.github.io/d/pkg/pypi/index/any/probablepeople/0.5.6"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`dedupeio/doublemetaphone` is a C++/Cython Python wrapper (`DoubleMetaphone` v1.2 on PyPI) with zero runtime dependencies.",
+      "PyPI publishes `x86_64`, `i686`, and `aarch64` Linux wheels for v1.2, but no `riscv64` wheels.",
+      "All build and test dependencies (`cython`, `setuptools`, `wheel`, `pytest`) install as pure-Python `py3-none-any` wheels from public PyPI.",
+      "Local `linux/riscv64` Docker verification built the extension cleanly and passed all 20 unit tests in 0.43s.",
+      "Decision: `develop` (`configuration_integration`) to bump `cibuildwheel`/QEMU and add `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/pythonpackage.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Forest Gregg (`@fgregg`)",
+        "role": "Primary author, sole active maintainer, and PyPI package owner who maintains CI and publishes releases.",
+        "sources": [
+          "https://github.com/dedupeio/doublemetaphone/commits/master",
+          "https://github.com/dedupeio/doublemetaphone/issues/30",
+          "https://pypi.org/pypi/DoubleMetaphone/json"
+        ]
+      },
+      {
+        "name": "Derek Eder (`@derekeder`)",
+        "role": "PyPI package co-owner and Dedupe.io co-creator.",
+        "sources": [
+          "https://pypi.org/pypi/DoubleMetaphone/json",
+          "https://github.com/dedupeio/doublemetaphone/issues/3"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local editable install and unit tests run via:\n\n- `pip install --upgrade pip && pip install -e .`\n- `pip install -r requirements.txt && pytest`\n\nIn `.github/workflows/pythonpackage.yml`, the `test` job runs those commands across `windows-latest`, `macos-latest`, and `ubuntu-latest` on Python 3.9 through 3.13 on every `push`. On tag pushes (`refs/tags/*`), the `wheels` job runs `pypa/cibuildwheel` across `windows-latest`, `macos-latest`, and `ubuntu-latest` (with `docker/setup-qemu-action` for Linux `aarch64`), builds an sdist via `python setup.py sdist`, and uploads `wheelhouse/*.whl` and `dist/*` to PyPI via `twine`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.2 (https://pypi.org/pypi/DoubleMetaphone/1.2/json) publishes 90 files: 1 sdist (`doublemetaphone-1.2.tar.gz`) and 89 wheels covering `manylinux` (`x86_64`, `i686`, `aarch64`), `musllinux` (`x86_64`, `i686`, `aarch64`), `macosx` (`x86_64`, `arm64`, `universal2`), and `win32`/`win_amd64` for CPython 3.6-3.13 and PyPy 3.7. Zero `riscv64` wheels are present.",
+          "kind": "pypi",
+          "name": "DoubleMetaphone",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/DoubleMetaphone/"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `doublemetaphone-1.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `doublemetaphone-1.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (doublemetaphone)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/doublemetaphone/"
+        },
+        {
+          "evidence": "Maintained by community feedstock `conda-forge/doublemetaphone-feedstock`; Anaconda.org lists `linux-64` and `osx-64` packages for version 1.2 with no `linux-riscv64` build.",
+          "kind": "distribution_package",
+          "name": "conda-forge doublemetaphone",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/doublemetaphone"
+        },
+        {
+          "evidence": "Nixpkgs builds `doublemetaphone` from GitHub tag `v1.2i` using `cython`, `setuptools`, and `pytestCheckHook` across 31 platforms including Linux architectures.",
+          "kind": "distribution_package",
+          "name": "nixpkgs python3Packages.doublemetaphone",
+          "riscv64": "published",
+          "url": "https://github.com/NixOS/nixpkgs/blob/nixpkgs-unstable/pkgs/development/python-modules/doublemetaphone/default.nix"
+        },
+        {
+          "evidence": "Only tag `v1.1` has a GitHub Release entry (no binary assets attached); v1.2 was published via git tags (`v1.2` through `v1.2i`) directly to PyPI from GitHub Actions.",
+          "kind": "github_release",
+          "name": "GitHub Releases (dedupeio/doublemetaphone)",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/dedupeio/doublemetaphone/releases"
+        }
+      ],
+      "riscv64_toolchain": "Python 3.9-3.14 and GCC/G++ support `linux/riscv64` natively and in official `pypa/manylinux` (`manylinux_2_39_riscv64`) and `musllinux` (`musllinux_1_2_riscv64`) containers. `pypa/cibuildwheel` enabled `riscv64` without an experimental flag starting in `v3.1.2` (following `pypa/cibuildwheel#2509`). Local verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (`uname -m`: `riscv64`, `Python 3.12.3`, `g++ 13.3.0`) built `doublemetaphone-1.2-0.editable-cp312-cp312-linux_riscv64.whl` and passed all 20 tests in `tests/test_metaphone.py` in 0.43s. All build and test dependencies resolve to pure-Python `py3-none-any` wheels on public PyPI: `cython-3.3.2-py3-none-any.whl`, `setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `pytest-9.2.0-py3-none-any.whl`, `iniconfig-2.3.1-py3-none-any.whl`, `packaging-26.4-py3-none-any.whl`, `pluggy-1.7.0-py3-none-any.whl`, and `pygments-2.21.0-py3-none-any.whl`. No `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` index is required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/pythonpackage.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 3-line workflow update in `.github/workflows/pythonpackage.yml` on the fork branch `riscv64-dev`.",
+        "Verify `cibuildwheel` builds `manylinux` and `musllinux` `riscv64` wheels under QEMU on `ubuntu-latest` and that the built wheels pass `tests/test_metaphone.py`.",
+        "Keep the final commit clean and minimal (matching `#29`/`#41` and `@fgregg`'s `cibuildwheel` style) for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Contains the `wheels` job invoking `docker/setup-qemu-action` and `pypa/cibuildwheel` with `CIBW_ARCHS_LINUX: auto aarch64`. Must upgrade `docker/setup-qemu-action` to `v3`, upgrade `pypa/cibuildwheel` to `v3.3.1` (or newer 3.x), and append `riscv64` to `CIBW_ARCHS_LINUX`. `pyproject.toml` and `setup.py` require no changes.",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `test` job runs `pytest` on x86_64 Linux/macOS/Windows; optional wheel-time testing (`CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests`) would also live in `.github/workflows/pythonpackage.yml`. `tests/test_metaphone.py` and `requirements.txt` need no changes (all 20 tests pass on `linux/riscv64`).",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `wheels` job uploads `wheelhouse/*.whl` to PyPI via `twine upload --skip-existing wheelhouse/*.whl` on tag pushes (`refs/tags/*`). Adding `riscv64` to `CIBW_ARCHS_LINUX` automatically includes the built `riscv64` wheels in the PyPI release; no separate release workflow or repository exists.",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` declare a standard Cython/C++ extension with `setuptools`, `wheel`, and `cython` build requirements, zero runtime dependencies, and no architecture-specific filters or metadata; no edits are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is 6 lines long and does not list supported platforms or architectures, and there is no `docs/` directory; no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`doublemetaphone/double_metaphone.cc`, `doublemetaphone/double_metaphone.h`, and `doublemetaphone/doublemetaphone.pyx` are portable C++/Cython with no architecture conditionals, assembly, or intrinsics, and compiled and passed all 20 tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded configuration change in `.github/workflows/pythonpackage.yml` enables official `manylinux` and `musllinux` `riscv64` wheels on PyPI without touching source or packaging files.\n\n- **Verified riscv64 compatibility**: In the `linux/riscv64` Docker container (`Python 3.12.3`, `g++ 13.3.0`), `pip install -e .` compiled `doublemetaphone/doublemetaphone.pyx` and `doublemetaphone/double_metaphone.cc` cleanly and `pytest` passed all 20 unit tests in 0.43s. All build and test dependencies (`cython`, `setuptools`, `wheel`, `pytest`, and pytest's transitive deps) install from public PyPI as `py3-none-any` wheels; `pypi.riseproject.dev` is not required.\n- **Shared-runner architecture precedent**: Upstream's `wheels` job runs on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: all`) and `pypa/cibuildwheel` using `CIBW_ARCHS_LINUX: auto aarch64`. When `@odidev` proposed a separate custom Docker job for `aarch64` in `#7`, `@fgregg` closed it and added `aarch64` to `CIBW_ARCHS_LINUX` instead. Appending `riscv64` to `CIBW_ARCHS_LINUX` follows this exact precedent (a separate `ubuntu-24.04-riscv` runner is not warranted).\n- **Action version prerequisites**: Current `pypa/cibuildwheel@v2.23.3` predates official `riscv64` support (enabled in `v3.1.2` via `pypa/cibuildwheel#2509`). Upgrading `pypa/cibuildwheel` to `v3.3.1` and `docker/setup-qemu-action` to `v3` matches open Dependabot PRs `#41` and `#29` and avoids `cibuildwheel` v4 breaking changes (`abi3audit`/`delvewheel` defaults). Note that `cibuildwheel` v3 drops EOL CPython 3.8 (consistent with the `test` job's Python 3.9-3.13 matrix).\n- **CI trigger and validation note**: `.github/workflows/pythonpackage.yml` triggers on `on: [push]` with no fork guards, and `wheels` is gated on `startsWith(github.event.ref, 'refs/tags')`. Because `Publish wheels to PyPI` has `continue-on-error: true`, the worker should verify the `cibuildwheel` `riscv64` build on the fork (and confirm `manylinux` and `musllinux` `riscv64` wheels build and pass tests) while keeping the final upstream patch minimal and clean.",
+      "required_changes": [
+        "Upgrade `docker/setup-qemu-action@v2` to `docker/setup-qemu-action@v3` in `.github/workflows/pythonpackage.yml`.",
+        "Upgrade `pypa/cibuildwheel@v2.23.3` to `pypa/cibuildwheel@v3.3.1` in `.github/workflows/pythonpackage.yml`.",
+        "Update `CIBW_ARCHS_LINUX: auto aarch64` to `CIBW_ARCHS_LINUX: auto aarch64 riscv64` in `.github/workflows/pythonpackage.yml`."
+      ],
+      "why": [
+        "`DoubleMetaphone` v1.2 builds and passes all 20 tests unmodified on `linux/riscv64`, with all build/test dependencies on public PyPI as `py3-none-any` wheels.",
+        "Upstream already builds `aarch64` wheels on a shared `ubuntu-latest` runner via `docker/setup-qemu-action` and `pypa/cibuildwheel` (`CIBW_ARCHS_LINUX: auto aarch64`).",
+        "A 3-line update in `.github/workflows/pythonpackage.yml` (bumping QEMU to `v3`, `cibuildwheel` to `v3.3.1`, and adding `riscv64` to `CIBW_ARCHS_LINUX`) adds official `riscv64` wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the DataMade blog (the organization behind Dedupe.io) for posts mentioning `dedupe` or `doublemetaphone`."
+        },
+        "findings": "DataMade's blog (`datamade.us/blog`) has historical announcements about Dedupe and Dedupe.io (2014-2018), with no posts addressing `doublemetaphone`, wheel building, or RISC-V.",
+        "queries": [
+          "pi-web-access web_search(query='site:datamade.us/blog dedupe OR doublemetaphone')"
+        ],
+        "sources": [
+          {
+            "finding": "DataMade blog post announcing Dedupe.io (2016); no posts discuss `doublemetaphone` packaging or CPU architectures.",
+            "url": "https://datamade.us/blog/introducing-dedupeio/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole GitHub Actions workflow `.github/workflows/pythonpackage.yml`, its full git history back to 2020, Dependabot config `.github/dependabot.yml`, and Actions run listing (0 retained runs; last push was May 2025, older than GitHub's 90-day log retention)."
+        },
+        "findings": "The project has one workflow (`.github/workflows/pythonpackage.yml`) and no retained GitHub Actions run logs (last commit was May 2025). The `wheels` job builds all Linux architectures on one shared `ubuntu-latest` runner via `docker/setup-qemu-action` (`platforms: all`) and `pypa/cibuildwheel`, with no fork guards (`github.repository` checks). Because `wheels` runs only when `github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags')`, standard branch pushes only execute the `test` job. Upgrading `pypa/cibuildwheel` from `v2.23.3` to `v3.3.1` (and `docker/setup-qemu-action` from `v2` to `v3`) is required before `riscv64` is recognized in `CIBW_ARCHS_LINUX`.",
+        "queries": [
+          "github-authenticated actions_list(owner='dedupeio', repo='doublemetaphone', method='list_workflows')",
+          "github-authenticated actions_list(owner='dedupeio', repo='doublemetaphone', method='list_workflow_runs', perPage=30)",
+          "git -C fork log -p -- .github/workflows/pythonpackage.yml",
+          "git -C fork show df36775d7318fd42b386c944d872ac21c82164ad 68620402582d9d64e97aa83da12cc06a21a606f8"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `tests` triggered on `push` only (no `pull_request` trigger, no `github.repository` fork guard). `test` job runs on `windows-latest`, `macos-latest`, `ubuntu-latest` for Python 3.9-3.13; `wheels` job runs on tag pushes (`refs/tags/*`) using `docker/setup-qemu-action@v2` (`platforms: all`) and `pypa/cibuildwheel@v2.23.3` with `CIBW_ARCHS_LINUX: auto aarch64` and `CIBW_SKIP: pp38-* pp39-* pp310-* pp311-* pp312-* pp313-*`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/blob/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc/.github/workflows/pythonpackage.yml"
+          },
+          {
+            "finding": "Commit by `@fgregg` (2021-12-18) replaced `datamade/python-wheels-manylinux-build` with `pypa/cibuildwheel` + `docker/setup-qemu-action` and set `CIBW_ARCHS_LINUX: auto aarch64`, establishing the shared `ubuntu-latest` QEMU topology.",
+            "url": "https://github.com/dedupeio/doublemetaphone/commit/df36775d7318fd42b386c944d872ac21c82164ad"
+          },
+          {
+            "finding": "Latest commit on `master` (2025-05-11) by `@fgregg` pinned `python-version: '3.13'` in `wheels` job; preceded by rapid release-tag iterations `v1.2a` through `v1.2i` to skip PyPy builds and upgrade `cibuildwheel` to `v2.23.3`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/commit/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc"
+          },
+          {
+            "finding": "`pypa/cibuildwheel` v3.1.2 enabled `riscv64` without an experimental flag (`pypa/cibuildwheel#2509`), using official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.",
+            "url": "https://github.com/pypa/cibuildwheel/releases/tag/v3.1.2"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and metadata file in `dedupeio/doublemetaphone` and checked for org-level `.github` repository (404) and sibling `dedupeio/dedupe` documentation."
+        },
+        "findings": "`dedupeio/doublemetaphone` has minimal documentation consisting solely of a 6-line `README.md` and `LICENSE` (Artistic License 2.0). There is no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, no pull request template, and no `dedupeio/.github` repository. No documentation file enumerates supported platforms or architectures, so no documentation edits are required for `riscv64` support.",
+        "highlights": [
+          "`README.md` is 6 lines long and does not list supported platforms or architectures; no `docs/` directory exists.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, pull request template, or org-level `dedupeio/.github` repository exists."
+        ],
+        "queries": [
+          "Local checkout inspection of fork/README.md, fork/LICENSE, fork/setup.py, fork/pyproject.toml, fork/MANIFEST.in",
+          "github-authenticated get_file_contents(owner='dedupeio', repo='.github', path='/')",
+          "github-authenticated get_file_contents(owner='dedupeio', repo='dedupe', path='CONTRIBUTING.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Six-line README describing the wrapper for Stephen Lacy's C++ Double Metaphone, Dedupe.io affiliation, and Artistic License choice; contains no supported-architecture list or contributor guide.",
+            "url": "https://github.com/dedupeio/doublemetaphone/blob/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc/README.md"
+          },
+          {
+            "finding": "Declares `DoubleMetaphone` v1.2 with `Operating System :: POSIX` classifier, no `python_requires`, and no architecture restrictions.",
+            "url": "https://github.com/dedupeio/doublemetaphone/blob/6239e7d75ae12ee1a01363a28b9caf805a0ac7fc/setup.py"
+          },
+          {
+            "finding": "Sibling `dedupeio/dedupe` repo has a brief `CONTRIBUTING.md` covering issue reporting (OS, version, traceback); no org-level `.github` repo exists.",
+            "url": "https://github.com/dedupeio/dedupe/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports`, scanned the full 182 KB `projects.yml` for `doublemetaphone` or `dedupeio`, and ran code search across `riseproject-dev/sw-ecosystem`."
+        },
+        "findings": "No project report for `dedupeio/doublemetaphone` exists in `riseproject-dev/sw-ecosystem/project-reports` or `projects.yml`; the package appears only in `project-graph-mcp/pypi-packages.txt`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, scanning the entire `projects.yml` file, and running repository-wide code search: no ecosystem report exists for `dedupeio/doublemetaphone`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name','type'])",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "github-authenticated search_code(query='doublemetaphone repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; none matches `doublemetaphone` or `dedupeio` (only unrelated `double-conversion.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` returned 0 lines matching `doublemetaphone` or `dedupeio`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Only occurrence of `doublemetaphone` in `riseproject-dev/sw-ecosystem` is its package-name entry in `project-graph-mcp/pypi-packages.txt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-graph-mcp/pypi-packages.txt"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official Dedupe Google Group (`open-source-deduplication`) from `docs.dedupe.io` and searched web archives for `doublemetaphone`, `riscv`, and `aarch64` discussions."
+        },
+        "findings": "The `dedupeio` ecosystem lists the Google Group `open-source-deduplication` as its mailing list. Web searches across that list and `dedupeio/dedupe` GitHub Discussions found no threads regarding `doublemetaphone` packaging, `aarch64`, or `riscv64`.",
+        "queries": [
+          "pi-web-access web_search(query='\"dedupeio\" mailing list OR google group OR discourse')",
+          "pi-web-access web_search(query='\"open-source-deduplication\" doublemetaphone OR riscv OR aarch64')"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies the project mailing list as `https://groups.google.com/forum/#!forum/open-source-deduplication`.",
+            "url": "https://docs.dedupe.io/en/stable/"
+          },
+          {
+            "finding": "GitHub Discussions on `dedupeio/dedupe` covers general usage questions for `dedupe`; no threads discuss `doublemetaphone` or `riscv64`.",
+            "url": "https://github.com/dedupeio/dedupe/discussions"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all PR reviews, comments, and commit authorship across the entire 47-commit, 35-PR history of `dedupeio/doublemetaphone`."
+        },
+        "findings": "Forest Gregg (`@fgregg`) is the sole active maintainer and release manager, authoring 35 of 41 non-merge commits, merging community and Dependabot PRs directly without verbose review threads, and publishing v1.2 to PyPI in May 2025. Derek Eder (`@derekeder`) is a PyPI co-owner and contributor to `README.md`. Maintainer behavior on `#6`/`#7` demonstrates a clear preference for keeping wheel builds inside the single stock `pypa/cibuildwheel` job rather than adding bespoke per-architecture Docker jobs.",
+        "highlights": [
+          "Forest Gregg (`@fgregg`) is the sole active maintainer and PyPI release owner; he merges small, focused PRs directly without formal review threads.",
+          "Closing `#7` in favor of `CIBW_ARCHS_LINUX: auto aarch64` shows a strong preference for minimal stock `cibuildwheel` configuration over custom per-arch jobs."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method='get_reviews'|'get_review_comments'|'get_comments') on PRs #2, #4, #5, #7, #10, #13, #27, #28, #35",
+          "git -C fork log --format='%an <%ae>' | sort | uniq -c"
+        ],
+        "sources": [
+          {
+            "finding": "`@fgregg` merged `@yudelevi`'s Cython 3.1 fix without formal review comments and followed up with v1.2 release commits the same weekend.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/28"
+          },
+          {
+            "finding": "`@fgregg` closed `@odidev`'s custom-Docker `aarch64` PR without review comments and implemented `aarch64` directly via `pypa/cibuildwheel` (`CIBW_ARCHS_LINUX: auto aarch64`) on the same day.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/7"
+          },
+          {
+            "finding": "PyPI ownership metadata lists `fgregg` (`@fgregg`) and `Derek.Eder` (`@derekeder`) as package owners.",
+            "url": "https://pypi.org/pypi/DoubleMetaphone/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 90 release artifacts for `DoubleMetaphone==1.2` on public PyPI, checked the RISE simple index, checked `conda-forge/doublemetaphone-feedstock` and Nixpkgs, and resolved all build/test dependencies on `linux/riscv64`."
+        },
+        "findings": "Upstream releases exclusively to PyPI (`DoubleMetaphone`) from `.github/workflows/pythonpackage.yml` on tag push, with no separate release repository. Public PyPI v1.2 ships `manylinux` and `musllinux` wheels for `x86_64`, `i686`, and `aarch64`, but lacks `riscv64`. All build and test dependencies (`cython==3.3.2`, `setuptools==84.2.1`, `wheel==0.48.0`, `pytest==9.2.0`, `iniconfig==2.3.1`, `packaging==26.4`, `pluggy==1.7.0`, `pygments==2.21.0`) resolve to pure-Python `py3-none-any` wheels on public PyPI.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/DoubleMetaphone/1.2/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/doublemetaphone/', mode='raw')",
+          "pi-web-access web_search(query='conda-forge doublemetaphone-feedstock')",
+          "docker run --rm --platform linux/riscv64 ... pip install --dry-run --report - cython setuptools wheel pytest"
+        ],
+        "sources": [
+          {
+            "finding": "Version 1.2 publishes 89 wheels and 1 sdist (`doublemetaphone-1.2.tar.gz`) covering Linux `x86_64`/`i686`/`aarch64` (`manylinux` and `musllinux`), macOS, and Windows; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/DoubleMetaphone/1.2/json"
+          },
+          {
+            "finding": "RISE index publishes `cp312` and `cp313` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `doublemetaphone` 1.2.",
+            "url": "https://pypi.riseproject.dev/simple/doublemetaphone/"
+          },
+          {
+            "finding": "Community conda-forge channel publishes `linux-64` and `osx-64` packages for v1.2; no `linux-riscv64`.",
+            "url": "https://anaconda.org/conda-forge/doublemetaphone"
+          },
+          {
+            "finding": "Nixpkgs builds `doublemetaphone` v1.2i from source with `cython`, `setuptools`, and `pytestCheckHook`.",
+            "url": "https://github.com/NixOS/nixpkgs/blob/nixpkgs-unstable/pkgs/development/python-modules/doublemetaphone/default.nix"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified zero comments on `riseproject-dev/porting-agent#42`, verified empty task history (generation 0, revision 0), and inspected the linked downstream recipe and tracking issue `riseproject-dev/python-wheels#1527`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#42` identifies `dedupeio/doublemetaphone` as a level-0 riscv64 upstreaming candidate that unblocks 1 downstream `python-wheels` port (`probablepeople`) and has no comments or prior task history. The downstream recipe in `riseproject-dev/python-wheels` builds `v1.2` cleanly with stock `cibuildwheel` and `pytest`, confirming no source patches or `pypi.riseproject.dev` index overrides are needed.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=42, method='get_comments')",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='python-wheels', issue_number=1527, method='get')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-doublemetaphone.yml')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/doublemetaphone.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue requests upstream riscv64 wheel support for `dedupeio/doublemetaphone` (`doublemetaphone` on PyPI), noting it is a level-0 candidate with no runtime dependencies and pure-Python/PyPI build and test dependencies; 0 comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/42"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `doublemetaphone` v1.2 for `riscv64` via `cibuildwheel` with `cibw-test-requires: pytest` and `cibw-test-command: pytest {package}/tests` without any patches or extra index URLs.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-doublemetaphone.yml"
+          },
+          {
+            "finding": "Downstream tracking issue opened by `@luhenry` referencing `riseproject-dev/python-wheels#1447` which added the `doublemetaphone` riscv64 wheel build.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/1527"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 6 issues ever filed in `dedupeio/doublemetaphone` (totalCount=6, hasNextPage=false) across open and closed states, and read all issue bodies and comments."
+        },
+        "findings": "No RISC-V or `riscv64` issue has ever been opened in `dedupeio/doublemetaphone`. The repository has only 6 total issues (`#1`, `#3`, `#6`, `#8`, `#26`, `#30`). Issue `#6` provides direct architecture precedent: when `@odidev` requested `aarch64` wheels, `@fgregg` later added `aarch64` via `cibuildwheel` (`CIBW_ARCHS_LINUX: auto aarch64`) and closed `#6`.",
+        "queries": [
+          "github-authenticated list_issues(owner='dedupeio', repo='doublemetaphone', perPage=100)",
+          "github-authenticated search_issues(owner='dedupeio', repo='doublemetaphone', query='riscv64 riscv rv64 architecture wheel')",
+          "github-authenticated issue_read(method='get_comments') for issues #1, #6, #8, #30"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'Add support to release aarch64 wheels' by `@odidev` (2021-07-09). Closed by `@fgregg` on 2021-12-18 when he migrated CI to `cibuildwheel` with `CIBW_ARCHS_LINUX: auto aarch64`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/issues/6"
+          },
+          {
+            "finding": "Closed issue 'Build broken since May 9th' (2025-05-12) regarding Cython 3.1 failure on v1.1; `@fgregg` replied confirming v1.2 was released with the fix from `#28`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/issues/30"
+          },
+          {
+            "finding": "Open issue 'No Python 3.11 wheels on PyPi' (2023-01-18); superseded in practice by the v1.2 release in May 2025 which published Python 3.11-3.13 wheels.",
+            "url": "https://github.com/dedupeio/doublemetaphone/issues/26"
+          },
+          {
+            "finding": "Closed issue 'Provide license file' where `@fgregg` discussed licensing the Cython wrapper and C++ library under Artistic License 2.0 and invited a PR.",
+            "url": "https://github.com/dedupeio/doublemetaphone/issues/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 35 pull requests ever opened in `dedupeio/doublemetaphone` (2 open, 33 closed/merged) and inspected all non-Dependabot PRs plus the active Dependabot PRs `#29` and `#41`."
+        },
+        "findings": "No RISC-V pull request has ever been opened in `dedupeio/doublemetaphone`. Two open Dependabot PRs (`#29` and `#41`) already propose bumping `docker/setup-qemu-action` to `v3` and `pypa/cibuildwheel` to `v3.3.1`, both of which are prerequisites for `riscv64` support in `cibuildwheel`. Unmerged PR `#7` shows that the maintainer rejected a bespoke Docker/QEMU job for `aarch64` in favor of a single `cibuildwheel` job with `CIBW_ARCHS_LINUX`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner='dedupeio', repo='doublemetaphone', state='all', perPage=100)",
+          "github-authenticated search_pull_requests(owner='dedupeio', repo='doublemetaphone', query='riscv OR riscv64 OR aarch64 OR wheel')",
+          "github-authenticated pull_request_read(method='get'|'get_comments'|'get_reviews'|'get_review_comments'|'get_files'|'get_diff') for PRs #2, #4, #5, #7, #10, #13, #27, #28, #29, #35, #41"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged PR 'Add linux aarch64 wheel build support' by `@odidev` (2021-07-09). Proposed a 46-line custom `build_test_aarch64` job invoking `docker run quay.io/pypa/manylinux2014_aarch64`; closed without comment on 2021-12-18 when `@fgregg` instead adopted `cibuildwheel` with `CIBW_ARCHS_LINUX: auto aarch64`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/7"
+          },
+          {
+            "finding": "Merged PR 'Fix for new cython' by `@yudelevi` (merged 2025-05-10), updating `doublemetaphone/doublemetaphone.pyx` for Cython 3.1 compatibility; merged directly without formal review comments.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/28"
+          },
+          {
+            "finding": "Open Dependabot PR 'Bump pypa/cibuildwheel from 2.23.3 to 3.3.1' (opened 2026-01-12) touching `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/41"
+          },
+          {
+            "finding": "Open Dependabot PR 'Bump docker/setup-qemu-action from 2 to 3' (opened 2025-05-12) touching `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/29"
+          },
+          {
+            "finding": "Closed unmerged PR 'Update license field to use proper SPDX identifier' by `@leifdreizler` (closed without review comments).",
+            "url": "https://github.com/dedupeio/doublemetaphone/pull/35"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Dedupe.io website linked from `README.md` and searched `dedupe.io` and `docs.dedupe.io` for any mention of `doublemetaphone` or architecture support."
+        },
+        "findings": "The `dedupe.io` website linked in `README.md` notes that the hosted Dedupe.io service shut down on Jan 31, 2023, while the open-source libraries remain maintained on GitHub under `dedupeio`. Neither `dedupe.io` nor `docs.dedupe.io` publishes platform or architecture support policies for `doublemetaphone`.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://dedupe.io/', mode='readable')",
+          "pi-web-access web_search(query='site:dedupe.io doublemetaphone OR blog OR mailing list')"
+        ],
+        "sources": [
+          {
+            "finding": "Official website displays a banner stating 'Dedupe.io was shut down Jan 31, 2023' as the team refocused on consulting at DataMade; contains no `doublemetaphone` or architecture support policy.",
+            "url": "https://dedupe.io/"
+          },
+          {
+            "finding": "Documentation for the main `dedupe` library lists GitHub issues, mailing list (`open-source-deduplication`), and IRC; contains no architecture policy for `doublemetaphone`.",
+            "url": "https://docs.dedupe.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`dedupeio/doublemetaphone` is a small C++/Cython Python wrapper for Stephen Lacy's Double Metaphone implementation, released on PyPI as `DoubleMetaphone` (latest version `1.2`, 89 wheels plus 1 sdist). PyPI currently ships `manylinux` and `musllinux` wheels for `x86_64`, `i686`, and `aarch64`, macOS wheels (`x86_64`, `arm64`, `universal2`), and Windows wheels (`win32`, `win_amd64`), but no `riscv64` wheels. Upstream's single CI/release workflow (`.github/workflows/pythonpackage.yml`) already builds cross-architecture Linux wheels on a shared `ubuntu-latest` runner via `docker/setup-qemu-action@v2` and `pypa/cibuildwheel@v2.23.3` with `CIBW_ARCHS_LINUX: auto aarch64`. Local verification in the `linux/riscv64` Docker container (`Python 3.12.3`, `g++ 13.3.0`) confirmed that the package compiles unmodified and passes all 20 unit tests, and that every build and test dependency resolves to a pure-Python `py3-none-any` wheel from public PyPI without needing `pypi.riseproject.dev`. Upgrading `pypa/cibuildwheel` from `v2.23.3` to `v3.3.1` (matching open Dependabot PR `#41`), upgrading `docker/setup-qemu-action` from `v2` to `v3` (matching open Dependabot PR `#29`), and appending `riscv64` to `CIBW_ARCHS_LINUX` enables official `manylinux` and `musllinux` `riscv64` wheels in `.github/workflows/pythonpackage.yml`.",
+    "tracking_issue_description_digest": "7c1dbf87cdab44771f0001a92f1ee5f6431af351d4484d48b0478b9b0e54f0f8"
+  },
+  "digests": {
+    "artifact": "sha256:8b1d27e4d91af77b3b772d959adb5db59a505774a81031888bfe51a363cf13a3"
+  },
+  "evidence_id": "plan-dedupeio--doublemetaphone--42-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full research for dedupeio/doublemetaphone (DoubleMetaphone v1.2 on PyPI). The C++/Cython extension builds unmodified and passes all 20 unit tests on linux/riscv64 with all build and test dependencies available as py3-none-any wheels on public PyPI. Recommending develop (configuration_integration) on .github/workflows/pythonpackage.yml to bump docker/setup-qemu-action to v3, bump pypa/cibuildwheel to v3.3.1, and add riscv64 to CIBW_ARCHS_LINUX following the existing shared ubuntu-latest + QEMU aarch64 precedent."
+}
