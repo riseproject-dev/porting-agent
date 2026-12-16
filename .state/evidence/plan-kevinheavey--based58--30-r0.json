@@ -1,0 +1,713 @@
+{
+  "collected_at": "2026-12-16T16:10:51.637724+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v2"
+            },
+            {
+              "name": "actions-rs/toolchain",
+              "version": "v1"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v2"
+            },
+            {
+              "name": "addnab/docker-run-action",
+              "version": "v3"
+            },
+            {
+              "name": "uraimo/run-on-arch-action",
+              "version": "master"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  linux-cross:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target: [aarch64, armv7, s390x, ppc64le, ppc64]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -192,7 +192,7 @@\n   linux-cross:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v2",
+            "actions-rs/toolchain@v1",
+            "messense/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "dawidd6/action-download-artifact",
+              "version": "v2"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "messense/maturin-action@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "add musllinux-cross",
+          "Upgrade pyo3 for platform compatibility",
+          "add ci",
+          "fix env name",
+          "update changelog"
+        ],
+        "observations": "Commit messages are short, informal, single-line imperative phrases without prefixes (37/40 start lowercase, 3/40 start uppercase, 0/40 end with a period, 0/40 have a body, 0/40 have `Signed-off-by:`). PRs `#2` and `#4` were merged with standard GitHub merge commits (`Merge pull request #N from ...`), keeping individual commits clean and concise.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 40,
+          "range": "5852035884fa061ec44f963503d3cc38cc4ba512..69f8b077800b61ee4d107ddee0ef74242d1a1874 (all 40 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 40 non-merge commits on `main` (`58520358..69f8b077`) plus 2 merge commits (`#2` and `#4`).",
+            "url": "https://github.com/kevinheavey/based58/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 39,
+          "median": 15,
+          "p90": 27
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Documents local development setup via Poetry (`poetry install`, `poetry shell`), compiling the Rust extension (`maturin develop`), and running formatting (`make fmt` / `black .`), linting (`make lint` / `flake8 && mypy .`), and tests (`make test` / `pytest && make doctest`).",
+            "url": "https://github.com/kevinheavey/based58/blob/main/README.md"
+          }
+        ],
+        "instructions": [
+          "Run `maturin develop` to compile the Rust extension when testing locally.",
+          "Run `make fmt` (`black .`), `make lint` (`flake8 && mypy .`), and `make test` (`pytest && make doctest`) before submitting Python or Rust changes.",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No dedicated `CONTRIBUTING.md` or `DEVELOPMENT.md` exists; `README.md` has a `Development` section specifying Poetry setup, `maturin develop`, and `make fmt`, `make lint`, and `make test`.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/kevinheavey/based58/tree/6430e6a421d898e16b8d92c98c5a52d6686baff6"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/kevinheavey/based58/tree/6430e6a421d898e16b8d92c98c5a52d6686baff6/.github"
+          },
+          {
+            "finding": "`docs/` contains only `api_reference.rst`, `conf.py`, and `index.rst`.",
+            "url": "https://github.com/kevinheavey/based58/tree/6430e6a421d898e16b8d92c98c5a52d6686baff6/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the existing `ubuntu-latest` + `messense/maturin-action@v1` workflow pattern in `.github/workflows/build.yml`.",
+          "Verify built riscv64 wheels by installing the wheel and running `pytest` on `tests/`.",
+          "Keep `release.yml` compatible with the artifact upload names and action versions used in `build.yml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects cross-compiled Linux wheels to follow the existing `ubuntu-latest` + `messense/maturin-action@v1` pattern, install the built wheel, and run `pytest` against `tests/`.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/based58/pull/4",
+                  "https://github.com/kevinheavey/based58/issues/3#issuecomment-1186922880"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `release.yml` to automatically download all wheels produced by `build.yml` and publish them to PyPI via `messense/maturin-action@v1` (`command: upload`, `args: --skip-existing *`).",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/based58/pull/2"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "pull requests #2 and #4",
+          "issues #1, #3, #5"
+        ],
+        "sources": [
+          {
+            "finding": "`@kevinheavey` is the sole author and merger of changes to `.github/workflows/build.yml`.",
+            "url": "https://github.com/kevinheavey/based58/pull/4"
+          },
+          {
+            "finding": "`@kevinheavey` authored `.github/workflows/release.yml` in `19e545d` (`add ci`).",
+            "url": "https://github.com/kevinheavey/based58/blob/main/.github/workflows/release.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "kevinheavey--based58/30",
+    "dependency_graph": {
+      "assessment": "`based58` is a Level-0 package with zero runtime Python dependencies and one reverse dependent (`anchorpy` `0.21.0`). The project-graph result matches `pyproject.toml` (`requires-python = \">=3.7\"`, no runtime dependencies) and PyPI metadata (`requires_dist: null`). Build-time Rust dependencies (`pyo3 0.16.4`, `bs58 0.4.0`, and pure-Rust crates in `Cargo.lock`) are not modeled in the PyPI layer of the project graph, nor is the PEP 517 build backend `maturin>=0.12,<0.13` or test dependency `pytest`. All build and test dependencies needed for CI (`maturin-action` / `maturin 1.16.0` and pure-Python `pytest 9.2.0`) are available on public PyPI for `linux/riscv64`, so no RISE index fallback is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/based58",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?direction ?pkg ?pkgName ?version WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/based58/0.1.1> core:directlyDependsOn ?pkg .\n    BIND(\"direct_dependency\" AS ?direction)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/based58> core:directlyDependsOn ?pkg .\n    BIND(\"direct_dependency\" AS ?direction)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/based58> .\n    BIND(\"reverse_dependency\" AS ?direction)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/based58/0.1.1> .\n    BIND(\"reverse_dependency\" AS ?direction)\n  } UNION {\n    ?mid core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/based58> .\n    ?mid core:isVersionOf ?midId .\n    ?pkg core:directlyDependsOn ?midId .\n    BIND(\"transitive_reverse_dependency\" AS ?direction)\n  }\n  OPTIONAL { ?pkg core:packageName ?pkgName }\n  OPTIONAL { ?pkg core:hasVersion/core:versionString ?version }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "pkg",
+            "pkgName",
+            "version"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy/0.21.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "anchorpy"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.21.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`based58` is a small Rust/PyO3 Python extension wrapping `bs58` (`0.4.0`) with zero runtime Python dependencies and `abi3-py37` wheels.",
+      "PyPI `0.1.1` ships wheels for 7 Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64`, `ppc64le`, `s390x`) but no `riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) scoped to `.github/workflows/build.yml` and `.github/workflows/release.yml`.",
+      "Add `riscv64` to the `linux-cross` `maturin-action` matrix, add riscv64 wheel testing, and update deprecated v2 artifact actions so CI and release work."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Kevin Heavey (`@kevinheavey`)",
+        "role": "Repository owner, sole code author (40/40 commits), sole PR merger, and PyPI package owner.",
+        "sources": [
+          "https://github.com/kevinheavey/based58/pull/2",
+          "https://github.com/kevinheavey/based58/pull/4",
+          "https://github.com/kevinheavey/based58/issues/3#issuecomment-1186922880",
+          "https://pypi.org/pypi/based58/0.1.1/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses `poetry install`, `maturin develop`, and `make fmt`, `make lint` (`flake8 && mypy .`), and `make test` (`pytest && make doctest`). CI runs five workflows under `.github/workflows/`: `build.yml` builds `cp37-abi3` wheels across macOS, Windows, `linux` (`x86_64`, `i686`), `musllinux`, `musllinux-cross`, `linux-cross` (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`), and `sdist` via `messense/maturin-action@v1`, testing native and musllinux-cross wheels with `pytest`; `nox.yml` runs `nox` across Python 3.7 to 3.10; `lint.yml` runs `poetry run make lint`; `docs.yml` builds and deploys Sphinx docs to `gh-pages`; and `release.yml` downloads the `wheels` artifact from `build.yml` and uploads it to PyPI with `messense/maturin-action@v1` (`command: upload`).",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "poetry"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `0.1.1` (latest release, 16 files verified via `https://pypi.org/pypi/based58/0.1.1/json` and `https://pypi.org/simple/based58/`) publishes `cp37-abi3` wheels for macOS, Windows, `manylinux` (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64`, `ppc64le`, `s390x`), `musllinux_1_2` (`x86_64`, `i686`, `aarch64`, `armv7l`), and an sdist (`based58-0.1.1.tar.gz`, which omits `LICENSE` and fails source builds per `#3`, `#6`, `#7`). No `riscv64` wheel is published on PyPI.",
+          "kind": "pypi",
+          "name": "based58",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/based58/"
+        },
+        {
+          "evidence": "GitHub Releases `0.1.0` and `0.1.1` are tag-only releases linking to `CHANGELOG.md` with no binary assets attached; publishing a GitHub Release triggers `.github/workflows/release.yml` to upload wheels to PyPI.",
+          "kind": "github_release",
+          "name": "kevinheavey/based58 GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/kevinheavey/based58/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels` (`.github/workflows/build-based58.yml`).",
+          "kind": "other",
+          "name": "RISE riscv64 Python wheel index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/based58/"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools and full `rustup` support (`rustc 1.100.1` verified in the `linux/riscv64` Docker reproduction image). `PyO3/maturin-action@v1` (which `messense/maturin-action@v1` redirects to) supports `target: riscv64` -> `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest` without QEMU, and `quay.io/pypa/manylinux_2_39_riscv64:latest` natively on `ubuntu-24.04-riscv` (or via QEMU on `ubuntu-latest`). Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python `pytest-9.2.0-py3-none-any.whl` (with pure-Python dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`). In contrast, `pyproject.toml` pins `maturin>=0.12,<0.13`, and `maturin 0.12.20` on PyPI has no `riscv64` wheel; however, `maturin-action` invokes its own bundled `maturin` binary directly and bypasses PEP 517 build isolation. No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is needed for wheel builds or tests. Note that `rustup` does not ship a `riscv64` musl toolchain natively (cross musl builds rely on `PyO3/maturin-action`'s cross container support)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Verify `linux-cross` with `target: riscv64` and `manylinux: auto` (or `2_31` / `2_39`) on the fork branch via GitHub Actions.",
+        "Confirm the produced `based58-*-cp37-abi3-manylinux_*_riscv64.whl` installs cleanly and passes `pytest -v tests` on `linux/riscv64`.",
+        "Confirm all existing jobs in `.github/workflows/build.yml` pass and `.github/workflows/release.yml` syntax/artifact matching is consistent."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `riscv64` to the `linux-cross` `maturin-action` matrix on `ubuntu-latest` (matching `aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`), update deprecated `actions/upload-artifact@v2` (to `v4` with distinct artifact names per job/target) and outdated action/toolchain pins (`actions/checkout`, `actions/setup-python`, `rust-toolchain`) so wheel builds succeed on current GitHub Actions runners.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Add a `riscv64` wheel installation and `pytest` verification step (for example on `ubuntu-24.04-riscv` or in a QEMU-backed container, following `musllinux-cross` testing precedent) so the built `cp37-abi3` `riscv64` wheel is verified before upload. `nox.yml` runs only on `ubuntu-latest` (`x86_64`) and does not need modification.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`release.yml` downloads the `wheels` artifact from `build.yml` via `dawidd6/action-download-artifact@v2` and uploads with `messense/maturin-action@v1` (`command: upload`). Upgrading `build.yml` to `actions/upload-artifact@v4` with per-target artifact names requires updating `release.yml` (e.g., `dawidd6/action-download-artifact@v6` with `name-is-regexp` or `merge-multiple`) so all wheels including `riscv64` are downloaded and uploaded to PyPI.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `Cargo.toml` require no changes for `maturin-action` `riscv64` wheel builds (`maturin-action` runs its own bundled `maturin` binary directly, bypassing the `maturin>=0.12,<0.13` PEP 517 pin). The pre-existing missing-`LICENSE`-in-sdist issue (`#3`, `#6`, `#7`) is separate from `riscv64` wheel CI integration.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md` nor `docs/index.rst` lists a supported architecture matrix or wheel table, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` (206 lines) is pure Rust wrapping `bs58 0.4.0` and `pyo3 0.16.4` (`abi3-py37`) with zero `#[cfg(target_arch)]`, inline assembly, or C/C++ dependencies; no source edits are needed for `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`kevinheavey/based58` is an ideal, bounded `configuration_integration` candidate for official `riscv64` wheel support:\n\n- **Release gap and impact**: PyPI `0.1.1` publishes `cp37-abi3` wheels for 7 Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64`, `ppc64le`, `s390x`) plus 4 `musllinux_1_2` architectures, but no `riscv64` wheel. Its sdist (`based58-0.1.1.tar.gz`) cannot build from source because `LICENSE` is omitted (`#3`, `#6`, `#7`). Adding official `riscv64` wheels directly unblocks `anchorpy` (`0.21.0`) without needing `pypi.riseproject.dev`.\n- **Precedent and runner topology**: In `.github/workflows/build.yml`, all non-x86 Linux architectures (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`) share a single `ubuntu-latest` host matrix (`linux-cross`) using `messense/maturin-action@v1` (`manylinux: auto`, `args: --release --out dist --no-sdist`). `PyO3/maturin-action@v1` (to which `messense/maturin-action@v1` redirects) now supports `target: riscv64` (`riscv64gc-unknown-linux-gnu`) via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU, and also supports native `ubuntu-24.04-riscv` (`quay.io/pypa/manylinux_2_39_riscv64:latest`). Following upstream precedent, the primary recommendation is to add `riscv64` to the shared `linux-cross` matrix on `ubuntu-latest` (or run a native `ubuntu-24.04-riscv` test/build job if testing the wheel natively is cleaner than QEMU).\n- **No native source or packaging changes required**: `src/lib.rs` is pure Rust wrapping `bs58 0.4.0` and `pyo3 0.16.4` (`abi3-py37`), with no architecture-specific code. Downstream `riseproject-dev/python-wheels` already proved that `0.1.1` builds unmodified on `riscv64` and passes `pytest -v tests`. Because `maturin-action` invokes its own bundled `maturin` binary directly, it bypasses `pyproject.toml`'s legacy `maturin>=0.12,<0.13` pin.\n- **CI bitrot to address in scope**: Because `.github/workflows/build.yml` and `.github/workflows/release.yml` have not been touched since July 2022, they still use `actions/upload-artifact@v2` (retired by GitHub Actions), `dawidd6/action-download-artifact@v2`, `actions/checkout@v2`, `actions/setup-python@v2`, and `rust-toolchain: nightly`. Updating `upload-artifact` to `v4` (with unique artifact names per matrix target, plus matching download logic in `release.yml`) and refreshing the workflow actions/toolchain as needed is necessary so `build.yml` passes on GitHub Actions and `release.yml` publishes all wheels including `riscv64`.\n- **Risks**: (1) `build.yml` currently uses `rust-toolchain: nightly` with `pyo3 0.16.4` (2022); switching to `stable` (or testing compatibility on current `nightly`) should be verified during development. (2) Other legacy jobs in `build.yml` (`macos` with `actions-rs/toolchain@v1` or `windows` with Python `3.9`) may also fail due to 2022 runner/action deprecation; the worker should keep fixes minimal and focused on getting `build.yml` green without widening scope unnecessarily. (3) The repo has been quiet since July 2022, so PR review may take time even though `@kevinheavey` is active on GitHub.",
+      "required_changes": [
+        "Add `riscv64` to the `linux-cross` target matrix in `.github/workflows/build.yml` (using `messense/maturin-action@v1` / `PyO3/maturin-action@v1` on `ubuntu-latest`, following the existing `aarch64`/`s390x`/`ppc64le` precedent).",
+        "Add a `riscv64` wheel install and `pytest` check in `.github/workflows/build.yml` (e.g., installing the built `cp37-abi3` wheel and running `pytest` on `tests/`).",
+        "Replace retired `actions/upload-artifact@v2` in `.github/workflows/build.yml` with `actions/upload-artifact@v4` using unique per-job/target artifact names, and refresh deprecated v2 actions (`actions/checkout`, `actions/setup-python`) and toolchain settings as needed so `build.yml` runs green.",
+        "Update `.github/workflows/release.yml` so it downloads all per-target wheel artifacts from `build.yml` (compatible with `actions/upload-artifact@v4`) and publishes them to PyPI via `maturin-action`."
+      ],
+      "why": [
+        "`based58` `0.1.1` has no `riscv64` wheel on PyPI and unblocks `anchorpy` (`0.21.0`).",
+        "`src/lib.rs` is pure Rust/PyO3 with zero runtime dependencies and already builds and passes `pytest` unmodified on `riscv64` downstream.",
+        "Upstream `build.yml` already cross-compiles 5 Linux architectures via `maturin-action@v1` on `ubuntu-latest`, and `maturin-action@v1` now supports `riscv64`.",
+        "A bounded `configuration_integration` patch in `.github/workflows/build.yml` and `.github/workflows/release.yml` can add `riscv64` wheel builds/tests and fix 2022 artifact-action bitrot."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected maintainer's personal blog repository kevinheavey/blog (_posts directory) and searched the web for blog posts mentioning based58 or riscv64."
+        },
+        "findings": "Neither the project nor `@kevinheavey`'s personal blog (`kevinheavey/blog`) has blog posts or announcements about `based58` or RISC-V support.",
+        "justification": "Verified `kevinheavey/blog` (`_posts`) and web search results; no project blog or `based58` blog posts exist.",
+        "queries": [
+          "github-authenticated: get_file_contents(owner='kevinheavey', repo='blog', path='_posts')",
+          "pi-web-access: web_search(queries=['\"kevinheavey\" \"based58\" blog', '\"based58\" python blog OR announcement OR mailing list'])"
+        ],
+        "sources": [
+          {
+            "finding": "Maintainer's personal blog contains 3 posts (2024 to 2026) on futarchy, highload.fun, and `bald`; none mention `based58` or RISC-V.",
+            "url": "https://github.com/kevinheavey/blog/tree/main/_posts"
+          },
+          {
+            "finding": "Benchmark notebook linked from `README.md` comparing `based58` vs pure-Python `base58`; no architecture or RISC-V discussion.",
+            "url": "https://gist.github.com/kevinheavey/2abad728d7658c136de0078d667d7267"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 workflow files, complete git history of .github/workflows/ (7 commits), GitHub Actions workflow list and run history (0 retained runs since last commit was July 2022), PyO3/maturin-action riscv64 support, and a linux/riscv64 Docker check."
+        },
+        "findings": "All 5 workflows were created on 2022-02-18 (`19e545d`) and only `build.yml` was later updated on 2022-07-18 (`#4`) to add `musllinux-cross`. No historical workflow runs remain on GitHub Actions (`total_count: 0`, expired after retention period). There are no fork guards (`if: github.repository == ...`) in `build.yml`, `nox.yml`, or `lint.yml`, so PR CI runs freely on forks. However, `build.yml` uses `actions/upload-artifact@v2` (shut down by GitHub Actions) and uploads every job to the same artifact name `wheels`, which `release.yml` downloads with `dawidd6/action-download-artifact@v2`; upgrading to `actions/upload-artifact@v4` with distinct artifact names and updating `release.yml` is required for CI and releases to succeed.\n\nDocker reproduction check on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): verified `pip 26.3.1` downloads `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `pytest-9.2.0-py3-none-any.whl` directly from public PyPI (note that Ubuntu 24.04's bundled `pip 24.0` must be upgraded first or it falls back to `maturin-1.16.0.tar.gz`). Running `maturin build` under QEMU user-mode emulation downloaded all crates from `Cargo.lock` and compiled through `pyo3-build-config v0.16.4` before hitting the 360s command timeout, so the QEMU compilation check did not complete and is not counted as a passing build; native build and `pytest` success is instead evidenced by `riseproject-dev/python-wheels`.",
+        "queries": [
+          "github-authenticated: actions_list(owner='kevinheavey', repo='based58', method='list_workflows')",
+          "github-authenticated: actions_list(owner='kevinheavey', repo='based58', method='list_workflow_runs')",
+          "git -C ./fork log --stat -- .github/workflows/",
+          "read all 5 files under ./fork/.github/workflows/",
+          "github-authenticated: get_file_contents(owner='PyO3', repo='maturin-action', path='README.md' and 'src/index.ts')",
+          "github-authenticated: search_pull_requests(owner='PyO3', repo='maturin-action', query='riscv64')",
+          "docker run --rm --platform linux/riscv64 ... (maturin 1.16.0 wheel install and build check)"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels via `messense/maturin-action@v1` across `macos`, `windows`, `linux` (`x86_64`, `i686`), `musllinux`, `musllinux-cross` (`aarch64`, `armv7`), `linux-cross` (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`), and `sdist`. Uses deprecated `actions/upload-artifact@v2`, `actions/checkout@v2`, `actions/setup-python@v2`, and `actions-rs/toolchain@v1`. No fork guard.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Triggered on `release: types: [published]`; downloads artifact `wheels` from `build.yml` using `dawidd6/action-download-artifact@v2` and uploads via `messense/maturin-action@v1` (`command: upload`, `args: --skip-existing *`).",
+            "url": "https://github.com/kevinheavey/based58/blob/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "`PyO3/maturin-action@v1` supports `target: riscv64` (`riscv64gc-unknown-linux-gnu`) with `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `x86_64` runners without QEMU, and `quay.io/pypa/manylinux_2_39_riscv64:latest` natively on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/README.md"
+          },
+          {
+            "finding": "Added `riscv64` target alias (`riscv64gc-unknown-linux-gnu`) for manylinux in `PyO3/maturin-action`; `#429` added native `ubuntu-24.04-riscv` `manylinux_2_39` support, and `#401`/`#408`/`#471`/`#492` added riscv64 musllinux support.",
+            "url": "https://github.com/PyO3/maturin-action/pull/399"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, build, and packaging file in the repository checkout at base_sha 6430e6a421d898e16b8d92c98c5a52d6686baff6."
+        },
+        "findings": "Repository documentation consists of `README.md`, `CHANGELOG.md`, and Sphinx docs (`docs/index.rst`, `docs/api_reference.rst`, `docs/conf.py`). None of them list supported CPU architectures or wheel matrices, and there is no `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template. `README.md` documents the development commands (`poetry install`, `maturin develop`, `make fmt`, `make lint`, `make test`).",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` documents local dev checks (`make fmt`, `make lint`, `make test`).",
+          "Neither `README.md` nor `docs/index.rst` lists a supported architecture matrix, so no documentation edits are needed for `riscv64`."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/CHANGELOG.md, ./fork/docs/index.rst, ./fork/docs/conf.py, ./fork/docs/api_reference.rst, ./fork/Makefile, ./fork/noxfile.py, ./fork/pyproject.toml, ./fork/Cargo.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `pip install based58` (Python >= 3.7), API usage examples, and local dev workflow (`poetry install`, `maturin develop`, `make fmt`, `make lint`, `make test`). No supported-architecture table or RISC-V mention.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/README.md"
+          },
+          {
+            "finding": "Sphinx documentation matching `README.md` usage and installation sections, plus `api_reference.rst`; no architecture matrix.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/docs/index.rst"
+          },
+          {
+            "finding": "Keep-a-Changelog format with entries only for tagged releases (`0.1.0` and `0.1.1`); CI-only PR `#4` did not add an entry.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem project-reports/ and searched full projects.yml (189458 bytes) for 'based58' or 'base58'."
+        },
+        "findings": "No matching report or entry exists for `based58` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified both `project-reports/` (584 entries) and `projects.yml` in `riseproject-dev/sw-ecosystem`; neither contains an entry for `based58` or `kevinheavey/based58`.",
+        "queries": [
+          "github-authenticated: get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name', 'type', 'path'])",
+          "github-authenticated: get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 entries; none match `based58` or `base58`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` checked; no entry matches `based58` or `kevinheavey/based58`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project metadata files and web search results for any mailing list, Discourse, or Google Group."
+        },
+        "findings": "`based58` is a small single-maintainer library with no mailing list or external forum; all project discussion occurs on GitHub Issues.",
+        "justification": "No mailing list exists for `kevinheavey/based58`; `pyproject.toml`, `README.md`, `docs/index.rst`, and web searches confirm GitHub Issues is the sole communication channel.",
+        "queries": [
+          "checked README.md, pyproject.toml, docs/index.rst for mailing list or forum links",
+          "pi-web-access: web_search(queries=['\"based58\" python blog OR announcement OR mailing list'])"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `homepage`, `documentation`, `repository`, and `changelog`; no mailing list or discussion forum exists.",
+            "url": "https://github.com/kevinheavey/based58/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all PR reviews/comments and all issue comments across the entire repository history, plus checked maintainer activity on GitHub."
+        },
+        "findings": "`@kevinheavey` is the sole author, maintainer, and PyPI owner (`based58` ownership role: Owner). He authored all 40 non-merge commits and merged both PRs (`#2`, `#4`) without external reviews. His handling of `#1`/`#2` and `#3`/`#4` shows clear willingness to ship broad Linux wheel matrices (including `aarch64`, `armv7l`, `ppc64`, `ppc64le`, `s390x`, and `musllinux_1_2`) via `maturin-action` on `ubuntu-latest` and test cross-built wheels in CI. He remains active on GitHub as of December 2026 (`kevinheavey/bald`, `kevinheavey/modern-polars`, `kevinheavey/solders`), though `based58` itself has had no commits since July 2022 and open sdist issues `#6` and `#7` have not received replies.",
+        "highlights": [
+          "Kevin Heavey (`@kevinheavey`) is the sole maintainer and PyPI owner; he remains active on GitHub in December 2026.",
+          "In `#3`/`#4`, `@kevinheavey` welcomed cross-arch Linux wheels built with `maturin-action` on `ubuntu-latest` and tested in CI.",
+          "Repository has been quiet since July 2022 (`#6` and `#7` have no replies), so a minimal, self-contained PR with green CI is essential."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get_reviews, get_comments) for #2 and #4",
+          "github-authenticated: issue_read(get_comments) for #1, #3, #5, #6, #7",
+          "github-authenticated: search_repositories(query='user:kevinheavey', sort='updated', order='desc')"
+        ],
+        "sources": [
+          {
+            "finding": "`@kevinheavey` responded rapidly to an aarch64 musllinux wheel request, adding `musllinux-cross` in `#4` and uploading the new wheels to PyPI.",
+            "url": "https://github.com/kevinheavey/based58/issues/3#issuecomment-1186922880"
+          },
+          {
+            "finding": "`@kevinheavey` added cross-compiled wheels directly in `.github/workflows/build.yml` using `messense/maturin-action@v1` and `uraimo/run-on-arch-action@master` for testing.",
+            "url": "https://github.com/kevinheavey/based58/pull/4"
+          },
+          {
+            "finding": "`@kevinheavey` described `based58` as a very thin wrapper around `bs58-rs`.",
+            "url": "https://github.com/kevinheavey/based58/issues/5#issuecomment-1323781058"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI metadata and wheel filenames for based58, maturin (0.12.20 and 1.16.0), and pytest (9.2.0), plus RISE simple index, GitHub Releases, and crates.io."
+        },
+        "findings": "PyPI is the sole upstream release channel (`based58` is a `cdylib` Python extension and is not published on crates.io). `based58 0.1.1` has no `riscv64` wheel on public PyPI, and its sdist (`based58-0.1.1.tar.gz`) cannot build from source because `LICENSE` is missing from the archive. All build and test dependencies (`maturin 1.16.0` and `pytest 9.2.0`) have compatible wheels on public PyPI for `linux/riscv64`, so upstream CI does not need `pypi.riseproject.dev`.",
+        "queries": [
+          "pi-web-access: fetch_content(url='https://pypi.org/pypi/based58/0.1.1/json', mode='raw')",
+          "pi-web-access: fetch_content(url='https://pypi.org/simple/based58/', mode='raw')",
+          "pi-web-access: fetch_content(url='https://pypi.riseproject.dev/simple/based58/', mode='raw')",
+          "pi-web-access: fetch_content(url='https://pypi.org/pypi/maturin/0.12.20/json', mode='raw')",
+          "python3 urllib check of https://pypi.org/pypi/maturin/1.16.0/json and https://pypi.org/pypi/pytest/json",
+          "pi-web-access: web_search(queries=['\"based58\" site:crates.io'])",
+          "github-authenticated: list_releases(owner='kevinheavey', repo='based58')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.1.1` links `https://github.com/kevinheavey/based58` and publishes 15 `cp37-abi3` wheels (`macosx_10_7_x86_64`, `macosx_10_9_universal2`, `win32`, `win_amd64`, `manylinux` `x86_64`/`i686`/`aarch64`/`armv7l`/`ppc64`/`ppc64le`/`s390x`, `musllinux_1_2` `x86_64`/`i686`/`aarch64`/`armv7l`) plus `based58-0.1.1.tar.gz`. Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/based58/0.1.1/json"
+          },
+          {
+            "finding": "Hosts downstream wheel `based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/based58/"
+          },
+          {
+            "finding": "Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`; `maturin 0.12.20` (matching `pyproject.toml`'s `<0.13` pin) has no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/maturin/1.16.0/json"
+          },
+          {
+            "finding": "Public PyPI ships pure-Python `pytest-9.2.0-py3-none-any.whl` and pure-Python transitive dependencies.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description in task.json, verified issue #30 metadata and comments via github-authenticated, and read /tmp/gh-aw/agent/history.json (0 steering items, 0 earlier plans, 0 timeline entries)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#30` has no comments and no prior history entries in `/tmp/gh-aw/agent/history.json`. It links the downstream `riseproject-dev/python-wheels` recipe (`.github/workflows/build-based58.yml`), which confirms `based58` `0.1.1` builds unmodified on `riscv64` with modern `maturin` and `rustup` and passes all upstream `pytest` tests, while noting two important details: `pyproject.toml` pins `maturin<0.13` (which lacks riscv64 wheels on PyPI and fails source bootstrap on Python 3.12+), and `pyo3 0.16.4` uses `abi3-py37` (serving GIL-enabled CPython 3.7 through 3.14, but not free-threaded `cp314t`).",
+        "queries": [
+          "github-authenticated: issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=30, method='get')",
+          "github-authenticated: issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=30, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue `riseproject-dev/porting-agent#30` identifies `kevinheavey/based58` (`0.1.1`) as a Level-0 riscv64 upstreaming candidate with no runtime dependencies, `pytest` test dependency, and 1 downstream dependent; issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/30"
+          },
+          {
+            "finding": "Downstream recipe builds `based58` `0.1.1` unmodified for `cp312-manylinux_riscv64`, `cp313-manylinux_riscv64`, `cp314-manylinux_riscv64` as a single `cp37-abi3` wheel using current `maturin` (`--no-build-isolation`) and passes `pytest -v tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-based58.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 5 issues ever opened in kevinheavey/based58 (totalCount=5, hasNextPage=false) across open and closed states, and read every issue body and comment."
+        },
+        "findings": "No upstream issue mentions RISC-V or `riscv64` (`search_issues` returned 0 results, and all 5 issues in the repository were read in full). Two closed issues (`#1` and `#3`) show that `@kevinheavey` was receptive to platform-compatibility and cross-architecture wheel requests in 2022, shipping `musllinux_1_2` aarch64/armv7l wheels within 24 hours of `#3`. However, two later open issues (`#6` in 2024 and `#7` in 2025) about the missing `LICENSE` file in the sdist have received no maintainer response, indicating the repository is currently low-activity even though `@kevinheavey` remains active on GitHub.",
+        "queries": [
+          "github-authenticated: list_issues(owner='kevinheavey', repo='based58', perPage=100)",
+          "github-authenticated: search_issues(owner='kevinheavey', repo='based58', query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: issue_read(method='get_comments') for issues #1, #3, #5, #6, #7"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting PyO3 0.16.x upgrade for Termux/Android aarch64 compatibility; resolved the same day by `@kevinheavey` in `#2`.",
+            "url": "https://github.com/kevinheavey/based58/issues/1"
+          },
+          {
+            "finding": "Closed issue reporting Alpine/musl aarch64 install failure; `@kevinheavey` added `musllinux-cross` wheels via `#4` and uploaded them to PyPI the next day. `@davidhewitt` also noted `LICENSE` is missing from `based58-0.1.1.tar.gz`.",
+            "url": "https://github.com/kevinheavey/based58/issues/3"
+          },
+          {
+            "finding": "Open issue on large-input decoding performance in underlying `bs58-rs`; `@kevinheavey` replied noting `based58` is a thin wrapper around `bs58-rs`.",
+            "url": "https://github.com/kevinheavey/based58/issues/5"
+          },
+          {
+            "finding": "Open issue (April 2024) reporting `pip install based58` sdist build failure due to missing `LICENSE` file; no maintainer reply.",
+            "url": "https://github.com/kevinheavey/based58/issues/6"
+          },
+          {
+            "finding": "Open issue (May 2025) from an `anchorpy` user reporting missing `LICENSE` in sdist archive; user suggested `[tool.maturin] sdist-include = ['LICENSE']`; no maintainer reply.",
+            "url": "https://github.com/kevinheavey/based58/issues/7"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 2 pull requests ever opened in kevinheavey/based58 (state='all'), including their diffs, comments, and review threads."
+        },
+        "findings": "Only two pull requests exist in `kevinheavey/based58` (`#2` and `#4`), neither mentioning RISC-V. Both were authored and self-merged by `@kevinheavey` with zero review comments. PR `#4` establishes the direct precedent for adding cross-compiled Linux wheel jobs to `.github/workflows/build.yml` using `ubuntu-latest` and `messense/maturin-action@v1` without modifying `CHANGELOG.md` or bumping the package version.",
+        "queries": [
+          "github-authenticated: list_pull_requests(owner='kevinheavey', repo='based58', state='all', perPage=100)",
+          "github-authenticated: search_pull_requests(owner='kevinheavey', repo='based58', query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: pull_request_read(get_reviews, get_comments, get_files) for PRs #2 and #4"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@kevinheavey` upgrading `pyo3` from `0.15.1` to `0.16.4`, bumping version to `0.1.1`, and updating `CHANGELOG.md`, `Cargo.lock`, `docs/conf.py`, `pyproject.toml`, and `.bumpversion.cfg`.",
+            "url": "https://github.com/kevinheavey/based58/pull/2"
+          },
+          {
+            "finding": "Merged PR by `@kevinheavey` adding the `musllinux-cross` job to `.github/workflows/build.yml` using `messense/maturin-action@v1` (`manylinux: musllinux_1_2`) and `uraimo/run-on-arch-action@master` for `aarch64` and `armv7`.",
+            "url": "https://github.com/kevinheavey/based58/pull/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official documentation website declared in pyproject.toml [project.urls].documentation and searched the web for project pages mentioning riscv64."
+        },
+        "findings": "The project website (`https://kevinheavey.github.io/based58/`) is a GitHub Pages deployment of `docs/` (`0.1.1`). It mirrors `docs/index.rst` and `docs/api_reference.rst` and contains no platform support matrix, governance page, or RISC-V discussion.",
+        "queries": [
+          "pi-web-access: fetch_content(url='https://kevinheavey.github.io/based58/', mode='readable')",
+          "pi-web-access: web_search(queries=['\"based58\" kevinheavey', '\"based58\" riscv64 OR \"risc-v\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation site deployed from `docs/` via `.github/workflows/docs.yml` to the `gh-pages` branch; shows `based58 0.1.1` introduction, installation, usage, and API reference with no architecture list or RISC-V mention.",
+            "url": "https://kevinheavey.github.io/based58/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`based58` (`kevinheavey/based58`) is a thin Rust/PyO3 (`0.16.4`, `abi3-py37`) Python wrapper around `bs58` (`0.4.0`) with no runtime Python dependencies and no architecture-specific source code. Its latest PyPI release (`0.1.1`, April 2022) publishes `cp37-abi3` wheels for macOS, Windows, seven `manylinux` architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64`, `ppc64le`, `s390x`), and four `musllinux_1_2` architectures, but no `riscv64` wheel. Upstream builds cross-architecture Linux wheels on `ubuntu-latest` via `messense/maturin-action@v1` (now `PyO3/maturin-action@v1`), which supports `target: riscv64` (`riscv64gc-unknown-linux-gnu`) out of the box via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` and `quay.io/pypa/manylinux_2_39_riscv64:latest`. Downstream `riseproject-dev/python-wheels` already builds and passes `pytest` on unmodified `based58` `0.1.1` for `riscv64`, and `project_graph_query` confirms `based58` unblocks `anchorpy` (`0.21.0`). Because upstream CI still uses deprecated 2022 actions (`actions/upload-artifact@v2` and `dawidd6/action-download-artifact@v2`), advancing official `riscv64` support requires a bounded `configuration_integration` patch touching `.github/workflows/build.yml` and `.github/workflows/release.yml`.",
+    "tracking_issue_description_digest": "03f40c88f58ae2097923cf8005628ac74d0dbe65ea98dd5fc461b4937680e736"
+  },
+  "digests": {
+    "artifact": "sha256:42b21ff9b87b105ef8fd3eeb87c0f57ed08038edf71cf2689ef05a31d7581f79"
+  },
+  "evidence_id": "plan-kevinheavey--based58--30-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research for kevinheavey/based58 (0.1.1). Based58 is a pure Rust/PyO3 (abi3-py37) extension with zero runtime dependencies that unblocks anchorpy (0.21.0), currently ships manylinux wheels for 7 Linux architectures via messense/maturin-action@v1 on ubuntu-latest, and lacks a riscv64 wheel on PyPI. Recommending develop (configuration_integration) scoped to .github/workflows/build.yml and .github/workflows/release.yml to add riscv64 wheel builds/tests and update retired v2 artifact actions."
+}

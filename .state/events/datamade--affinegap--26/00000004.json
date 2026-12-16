@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T16:10:51.637724+00:00",
+  "cause": {
+    "id": "provision-r1-1",
+    "type": "tick"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "fork": "riseproject-upstreaming/affinegap",
+    "from_state": "queued.provisioning",
+    "head": "085289053102fae7585a47ae12f752784b5a0bc6",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49842191526
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
