@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:19:33.331775+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "aerospike--aerospike-client-python/63",
+  "details": {
+    "fork": "riseproject-upstreaming/aerospike-client-python",
+    "from_state": "queued.provisioning",
+    "head": "bc7a976c3eb39de8beb79ac8c2cafa174f4eb72c",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49906505212
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
