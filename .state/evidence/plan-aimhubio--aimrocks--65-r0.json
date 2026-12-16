@@ -1,0 +1,847 @@
+{
+  "collected_at": "2026-12-16T21:55:19.738505+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "satackey/action-docker-layer-caching",
+              "version": "v0.0.11"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python-package.yml",
+          "proposed_change": "Add a sibling `linux-dist-riscv64` job (`runs-on: ubuntu-24.04-riscv`, matrix `manylinux_2_39_riscv64`) that builds `deps`/`rocksdb`/`wheels`, runs `docker/audit-wheels.sh`, smoke-tests the audited wheels with `pytest tests`, uploads `manylinux_dist/*.whl`, and is added to `uploading-wheels.needs`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": true,
+              "label": "m1"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "docker (quay.io/pypa/manylinux* images with /opt/python)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Python 3.13 builds (#38)",
+          "Build Python 3.12 wheels (#33)",
+          "Add support for Linux `aarch64` build (#27)",
+          "[feat] Switch from manylinux2010 to manylinux2014 (#25)",
+          "make pip install more flexible for conda packaging (#26)"
+        ],
+        "observations": "Pull requests are squash-merged into a single commit on `master` with GitHub appending `(#N)`. Some commits use bracketed prefixes (`[feat]`, `[refactor]`, `[DOC]`, 6 of 28) while recent commits (`#27`, `#31`, `#33`, `#38`) use plain imperative titles without a prefix. No commit uses a trailing period or `Signed-off-by:` trailer. Bodies are optional (11 of 28) and typically contain bullet lists from the PR description.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[feat]",
+            "[refactor]",
+            "[DOC]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 28,
+          "range": "3ac606c44db3..be0875e4222e (all 28 non-merge commits on master, 2021-07-21 to 2025-12-31)"
+        },
+        "sources": [
+          {
+            "finding": "Inspected all 28 non-merge commits on `master` (`3ac606c44db3..be0875e4222e`, 2021-07-21 to 2025-12-31): short descriptive titles (median 29 chars, p90 47, max 66), no trailing periods, no `Signed-off-by:` trailers, and PRs are squash-merged.",
+            "url": "https://github.com/aimhubio/aimrocks/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 66,
+          "median": 29,
+          "p90": 47
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Follow PEP8 style (`flake8`) and verify tests pass with `pytest tests` (per parent repo `aimhubio/aim` `CONTRIBUTING.md`).",
+          "Do not bump `version` in `setup.py` in a feature PR (per `@mihran113` review on `#27`).",
+          "Ensure all committers have signed the Aim CLA for `CLAassistant` when submitting upstream (`#22`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists in `aimhubio/aimrocks`.",
+            "url": "https://github.com/aimhubio/aimrocks/tree/master"
+          },
+          {
+            "finding": "Parent repository `aimhubio/aim` `CONTRIBUTING.md` applies org-wide: follow PEP8 (`flake8`), run `pytest tests/`, and align with maintainers on issues.",
+            "url": "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "`CLAassistant` bot runs on external pull requests to `aimhubio/aimrocks` and requires committers to sign the CLA.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/22#issuecomment-1418924956"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/aimhubio/aimrocks/tree/master"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` and no pull request template files.",
+            "url": "https://github.com/aimhubio/aimrocks/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep wheel collection and publishing unified in `uploading-wheels` (`@alberttorosyan` on `#27`).",
+          "Do not leave version bumps in `setup.py` (`@mihran113` on `#27`).",
+          "Preserve existing `x86_64`, `aarch64`, and `macos` builds and multi-stage `Dockerfile` targets (`@mahnerak` on `#38`).",
+          "Use `actions/checkout@v5` and `actions/upload-artifact@v4` with explicit artifact names and `if-no-files-found: error` (`#38`).",
+          "Verify built `riscv64` wheels install and pass `pytest tests`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Keep Docker image tags and build versions deterministic, use `actions/checkout@v5` and `actions/upload-artifact@v4`, and do not break existing `x86_64`, `aarch64`, or `macos` jobs.",
+                "login": "mahnerak",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045",
+                  "https://github.com/aimhubio/aimrocks/pull/36#pullrequestreview-2641545650"
+                ],
+                "role": "Primary maintainer and workflow author/merger"
+              },
+              {
+                "expectations": "Keep wheel collection and publishing unified in the single `uploading-wheels` job.",
+                "login": "alberttorosyan",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1319781255",
+                  "https://github.com/aimhubio/aimrocks/pull/16#pullrequestreview-947432648"
+                ],
+                "role": "Maintainer and CI reviewer"
+              },
+              {
+                "expectations": "Approves clean packaging updates once verified on target runners.",
+                "login": "SGevorg",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/38#pullrequestreview-3621189073"
+                ],
+                "role": "BDFL and recent PR reviewer"
+              },
+              {
+                "expectations": "Leave `version` in `setup.py` unchanged in feature PRs rather than leaving test version bumps behind.",
+                "login": "mihran113",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1317903510"
+                ],
+                "role": "Maintainer and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Preserve multi-stage `deps`/`rocksdb`/`wheels`/`audit` targets and backwards compatibility with existing `manylinux1`/`2010`/`2014`/`2_24`/`2_28` images.",
+                "login": "mahnerak",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docker/build-snappy.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep static dependency installation under `/opt/aimrocks_deps/lib` compatible with both older and newer CMake and manylinux images.",
+                "login": "mahnerak",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docker/build-rocksdb.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep RocksDB pinned to `6.29.fb` with `PORTABLE=1` and static codec linking; gate riscv64/GCC 14 flags cleanly so existing Linux images are unaffected.",
+                "login": "mahnerak",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docker/build-wheels.sh",
+            "reviewers": [
+              {
+                "expectations": "Build wheels for every supported CPython version present under `/opt/python` without breaking older manylinux images.",
+                "login": "mahnerak",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045",
+                  "https://github.com/aimhubio/aimrocks/pull/36#pullrequestreview-2641545650"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docker/audit-wheels.sh",
+            "reviewers": [
+              {
+                "expectations": "Repair wheels into `manylinux_dist/` while excluding bundled `librocksdb.so` (`--exclude $LIBS_BUNDLED`) without regressing older manylinux images.",
+                "login": "alberttorosyan",
+                "review_urls": [
+                  "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1319781255"
+                ],
+                "role": "Maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "merged PRs touching .github/workflows/python-package.yml, Dockerfile, docker/*.sh"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/aimhubio/aimrocks/tree/master"
+          },
+          {
+            "finding": "Linux `aarch64` workflow and `docker/audit-wheels.sh` PR authored by `@mahnerak` and reviewed by `@mihran113` and `@alberttorosyan`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/27"
+          },
+          {
+            "finding": "Most recent workflow and `docker/build-wheels.sh` PR authored by `@mahnerak` and reviewed by `@SGevorg`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/38"
+          },
+          {
+            "finding": "External wheel-build PR reviewed and merged by `@mahnerak`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/33"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aimhubio--aimrocks/65",
+    "dependency_graph": {
+      "assessment": "`aimrocks` has zero runtime Python dependencies and is a direct dependency of `aim` (`3.29.1`) in the project graph.\n\nThis matches the checkout (`setup.py` defines no `install_requires` and PyPI metadata has `requires_dist: null`). Build-time Python dependencies declared in `pyproject.toml` and `setup.py` (`setuptools`, `Cython==3.0.12`) and test dependencies (`pytest`) are omitted from the runtime graph and all ship pure-Python `none-any` wheels on public PyPI. Native C/C++ dependencies (`zlib 1.2.11`, `bzip2 1.0.8`, `zstd 1.1.3`, `lz4 1.9.3`, `snappy 1.1.8`, `rocksdb 6.29.fb`) are built from source during wheel packaging and statically linked into `librocksdb.so`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/aimrocks",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?relation ?other ?version WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/aimrocks> core:isDirectDependencyOf ?other .\n    BIND(\"reverse_direct_dependency\" AS ?relation)\n    OPTIONAL { ?other core:hasVersion ?version }\n  }\n  UNION\n  {\n    ?v core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/aimrocks> ;\n       core:dependsOn ?other .\n    BIND(\"direct_dependency\" AS ?relation)\n    BIND(?v AS ?version)\n  }\n  UNION\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/aimrocks> core:dependsOn ?other .\n    BIND(\"package_direct_dependency\" AS ?relation)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "other",
+            "version"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aim/3.29.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_direct_dependency"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/aim/3.29.1"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`aimrocks` provides Cython/C++ Python bindings for RocksDB 6.29.fb with statically bundled compression codecs.",
+      "PyPI `0.5.2` ships `x86_64` and `aarch64` Linux and macOS wheels only; no `riscv64` wheel or sdist exists on PyPI.",
+      "RISE already builds passing `manylinux_2_39_riscv64` wheels (`cp310`-`cp312`) downstream, and all Python build/test deps are pure-Python on PyPI.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` wheel job and compatible Docker build scripts."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Karen Hambardzumyan (`@mahnerak`)",
+        "role": "Primary maintainer and release owner of `aimrocks`; authored `#16`, `#27`, `#29`, `#31`, `#38`, reviewed `#26`, `#33`, `#36`, published tag `v0.5.2`.",
+        "sources": [
+          "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md",
+          "https://github.com/aimhubio/aimrocks/pull/27",
+          "https://github.com/aimhubio/aimrocks/pull/38"
+        ]
+      },
+      {
+        "name": "Albert Torosyan (`@alberttorosyan`)",
+        "role": "Maintainer; authored `#3`, `#5`, `#6`, `#7`, `#24`, `#25` and reviewed/merged `#16`, `#27`, `#29`.",
+        "sources": [
+          "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md",
+          "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1319781255",
+          "https://github.com/aimhubio/aimrocks/pull/25"
+        ]
+      },
+      {
+        "name": "Gev Soghomonyan (`@SGevorg`)",
+        "role": "BDFL of Aim; reviewed and approved `#38` and welcomed community wheel contributions on `#1`.",
+        "sources": [
+          "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md",
+          "https://github.com/aimhubio/aimrocks/pull/38#pullrequestreview-3621189073",
+          "https://github.com/aimhubio/aimrocks/issues/1#issuecomment-929288297"
+        ]
+      },
+      {
+        "name": "Mihran Vanyan (`@mihran113`)",
+        "role": "Maintainer; authored `#8` and reviewed `#27` and `#22`.",
+        "sources": [
+          "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md",
+          "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1317903510"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Linux wheels are built by a four-stage `Dockerfile` (`deps`, `rocksdb`, `wheels`, `audit`) orchestrated by `.github/workflows/python-package.yml` (`workflow_dispatch` only):\n\n- Stage `deps` installs `cmake` and runs `docker/build-zlib.sh` (`1.2.11`), `docker/build-bzip2.sh` (`1.0.8`), `docker/build-zstd.sh` (`1.1.3`), `docker/build-lz4.sh` (`1.9.3`), and `docker/build-snappy.sh` (`1.1.8`) into `/opt/aimrocks_deps`.\n- Stage `rocksdb` runs `docker/build-rocksdb.sh` to fetch `facebook/rocksdb` branch `6.29.fb`, delete shared codec libs so codecs link statically, and build `librocksdb.so` with `PORTABLE=1 make shared_lib PLATFORM_SHARED_VERSIONED=false USE_RTTI=0 DEBUG_LEVEL=0`.\n- Stage `wheels` runs `docker/build-wheels.sh`, invoking `/opt/python/<ver>/bin/python -m build` for `cp36` through `cp313` where present (`setup.py` copies `librocksdb.so` and headers from `AIM_DEP_DIR` and compiles `src/aimrocks/lib_rocksdb.pyx` with `Cython==3.0.12`).\n- `docker/audit-wheels.sh` repairs wheels into `manylinux_dist/` while excluding bundled `librocksdb.so`.\n- Upstream CI currently runs no test suite; `tests/` (`test_db.py`, `test_memtable.py`, `test_options.py`) is run with `pytest tests`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "docker",
+        "make",
+        "cmake"
+      ],
+      "languages": [
+        "Cython",
+        "Python",
+        "C++",
+        "Shell"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release `0.5.2` publishes 54 wheels across `cp36`-`cp312` for Linux `x86_64`/`aarch64` (`manylinux1`/`2010`/`2014`/`2_24`/`2_28`) and macOS `x86_64`/`arm64`; prerelease `0.5.3.dev8` adds `cp313` macOS wheels. Zero `riscv64` wheels and zero sdists exist across all releases.",
+          "kind": "pypi",
+          "name": "aimrocks",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/aimrocks/"
+        },
+        {
+          "evidence": "Only tag `v0.5.2` has a GitHub Release, which contains auto-generated source tarballs/zips only and no binary assets.",
+          "kind": "github_release",
+          "name": "aimhubio/aimrocks",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/aimhubio/aimrocks/releases"
+        },
+        {
+          "evidence": "conda-forge distributes `aimrocks` `0.5.2` for `linux-64`, `osx-64`, and `osx-arm64` only, with no `linux-riscv64` builds.",
+          "kind": "distribution_package",
+          "name": "conda-forge/aimrocks",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/aimrocks"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `aimrocks-0.5.2` `manylinux_2_39_riscv64` wheels for `cp310`, `cp311`, and `cp312` from `riseproject-dev/python-wheels` release `aimrocks-v0.5.2-20261115064627`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (aimrocks)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/aimrocks/"
+        }
+      ],
+      "riscv64_toolchain": "Native `linux/riscv64` wheel builds use the GitHub-hosted `ubuntu-24.04-riscv` runner with `quay.io/pypa/manylinux_2_39_riscv64` (GCC 14.3.1, glibc 2.39, CMake, system `auditwheel`, and CPython `cp310`-`cp313`). RocksDB `6.29.fb` builds cleanly on `riscv64` with `PORTABLE=1` (table-based CRC32C fallback, matching `aarch64`), `DISABLE_WARNING_AS_ERROR=1` (GCC 14 `-Werror=redundant-move`), `-include cstdint` in `EXTRA_CXXFLAGS` (GCC 13+ libstdc++), and `PPC_LIBC_IS_GNU=0` (disables optional `RANGE_TREE_SOURCES` whose `toku_time.h` lacks a riscv64 timer and which `aimrocks` never binds). Snappy `1.1.8` requires `-DCMAKE_INSTALL_LIBDIR=lib` (to avoid RHEL-family `lib64` install path) and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for modern CMake. All Python build and test dependencies (`Cython==3.0.12`, `setuptools`, `pytest`, `build`, `wheel`, `auditwheel` and their transitive dependencies) ship pure-Python `none-any` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "Dockerfile",
+        "docker/build-snappy.sh",
+        "docker/build-rocksdb.sh",
+        "docker/build-wheels.sh",
+        "docker/audit-wheels.sh"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the five backwards-compatible Docker script changes and verify building and testing `cp310`-`cp313` wheels inside `quay.io/pypa/manylinux_2_39_riscv64` on `ubuntu-24.04-riscv`.",
+        "Add `linux-dist-riscv64` to `.github/workflows/python-package.yml` (wired into `uploading-wheels.needs`) and verify the workflow runs cleanly on the fork.",
+        "Confirm all audited `manylinux_2_39_riscv64` wheels install cleanly and pass `pytest tests` without altering `setup.py` version or breaking existing `x86_64`/`aarch64` build scripts."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All five files participate in the Linux `manylinux` Docker build and require small backwards-compatible fixes for `quay.io/pypa/manylinux_2_39_riscv64` (`cmake` guard without `cp37`, Snappy `lib` install dir and CMake policy minimum, RocksDB 6.29.fb GCC 14 + `PPC_LIBC_IS_GNU=0` flags, `build` module availability, and system `auditwheel` without `cp38` or the 2022 fork). `docker/build-{zlib,bzip2,zstd,lz4}.sh` work unchanged on `riscv64`.",
+          "paths": [
+            "Dockerfile",
+            "docker/build-snappy.sh",
+            "docker/build-rocksdb.sh",
+            "docker/build-wheels.sh",
+            "docker/audit-wheels.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`tests/` (`test_db.py`, `test_memtable.py`, `test_options.py`) contains no architecture-specific code and already passes on `riscv64` in `riseproject-dev/python-wheels`. `.github/workflows/python-package.yml` (or a riscv64 CI workflow under `.github/workflows/*`) should install the audited `riscv64` wheels and run `pytest tests` on `ubuntu-24.04-riscv`.",
+          "paths": [
+            ".github/workflows/python-package.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/python-package.yml` is the sole release pipeline; it needs a `linux-dist-riscv64` job (`runs-on: ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64`) uploading `manylinux_dist/*.whl` and wired into `uploading-wheels.needs`.",
+          "paths": [
+            ".github/workflows/python-package.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `pyproject.toml`, and `MANIFEST.in` have no architecture-specific branches or restrictions (`setup.py` sets `-Wl,-rpath,$ORIGIN` for all non-Darwin platforms and pins `Cython==3.0.12`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` describes `aimrocks` generically without a supported-architectures table, and no `docs/` directory exists in the repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All Cython (`.pyx`/`.pxd`) and C++ wrapper headers (`src/aimrocks/include/rdb_include/*.hpp`) were audited and contain zero architecture-specific `#ifdef`, assembly, or platform checks.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage and dependency readiness\n\n`aimrocks` `0.5.2` on PyPI publishes 54 binary wheels covering Linux `x86_64`/`aarch64` and macOS `x86_64`/`arm64` for CPython 3.6-3.12, with zero `riscv64` wheels and no source distribution (`#10`). Upstream `master` (`be0875e4222e`, `0.6.0`) adds `cp313` and pins `Cython==3.0.12` (`#38`). `aimrocks` has zero runtime Python dependencies, and every build/test dependency (`Cython==3.0.12`, `setuptools`, `pytest`, `build`, `wheel`, `auditwheel`, and their transitive dependencies) ships pure-Python `none-any` wheels on public PyPI. No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` setting is required.\n\n### Architecture precedent and CI topology\n\n`.github/workflows/python-package.yml` uses a **per-architecture native-runner topology**, not a shared `ubuntu-latest` + QEMU matrix: `linux-dist-x86_64` runs on `ubuntu-22.04` and `linux-dist-aarch64` runs on a self-hosted `m1` runner (`#27`), both building wheels via the four-stage `Dockerfile` and uploading artifacts to `uploading-wheels`. Adding a sibling `linux-dist-riscv64` job with `runs-on: ubuntu-24.04-riscv` building `quay.io/pypa/manylinux_2_39_riscv64:latest` (targeting `cp310`-`cp313`) directly matches upstream's established native-per-architecture precedent.\n\n### Fork guards and CI testing\n\n`.github/workflows/python-package.yml` currently triggers only on `workflow_dispatch` and has no fork guard on `uploading-wheels` (which invokes `twine upload` using `secrets.pypi_password`), while `linux-dist-aarch64` and `macos-*` require self-hosted `m1` runners unavailable on forks. On the fork, the `linux-dist-riscv64` build and `pytest tests` verification can be validated directly on `ubuntu-24.04-riscv` (e.g., via a PR/push riscv64 test workflow or `workflow_dispatch` test, keeping `uploading-wheels` untouched or guarded if a PR trigger is added).\n\n### Required Docker build-script adaptations\n\nDownstream `riseproject-dev/python-wheels` proved `aimrocks` builds and passes `pytest tests` on `manylinux_2_39_riscv64`. Five small, backwards-compatible changes are needed in upstream's Docker pipeline:\n\n- `Dockerfile`: guard `/opt/python/cp37-cp37m/bin/python -m pip install 'cmake<3.23'` behind `if ! command -v cmake >/dev/null 2>&1` because `manylinux_2_39_riscv64` has no `cp37-cp37m` and already includes system `cmake`.\n- `docker/build-snappy.sh`: pass `-DCMAKE_INSTALL_LIBDIR=lib` (so RHEL-family `manylinux_2_39_riscv64` installs `libsnappy.a` into `lib/` instead of `lib64/`) and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (for CMake 4+).\n- `docker/build-rocksdb.sh`: on `riscv64` (or GCC 13+), add `DISABLE_WARNING_AS_ERROR=1`, `-include cstdint` in `EXTRA_CXXFLAGS`, and `PPC_LIBC_IS_GNU=0` (disables optional `RANGE_TREE_SOURCES` whose `toku_time.h` lacks a riscv64 timer and which `aimrocks` never binds).\n- `docker/build-wheels.sh`: ensure the `build` module is installed for each `/opt/python/<ver>/bin/python` if absent (or invoke `$python_exe -m pip install --no-build-isolation` / install `build`) so `cp310`-`cp313` wheels build cleanly in `manylinux_2_39_riscv64`.\n- `docker/audit-wheels.sh`: fall back to system `auditwheel` when `/opt/python/cp38-cp38/bin/python` is absent or on `riscv64`, since modern `auditwheel` natively supports both `--exclude` and `manylinux_2_39_riscv64` whereas `aimhubio/auditwheel@include-exclude-new` (2022) does not.\n\n### Risks\n\n- Upstream review responsiveness has been slow recently (`#37`, `#38` took 4+ months to merge and `0.6.0` is not yet released on PyPI).\n- `CLAassistant` requires CLA signing on upstream PRs (`#22`).\n- Changes to `Dockerfile` and `docker/*.sh` must remain strictly backwards-compatible with older `manylinux1`/`2010`/`2014`/`2_24`/`2_28` images used by `x86_64` and `aarch64`.",
+      "required_changes": [
+        "Guard `cp37-cp37m` CMake installation in `Dockerfile` so images with system `cmake` (`manylinux_2_39_riscv64`) skip it.",
+        "Add `-DCMAKE_INSTALL_LIBDIR=lib` and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` in `docker/build-snappy.sh`.",
+        "Add `DISABLE_WARNING_AS_ERROR=1`, `-include cstdint`, and `PPC_LIBC_IS_GNU=0` for `riscv64` in `docker/build-rocksdb.sh`.",
+        "Ensure `python -m build` is available for `cp310`-`cp313` in `docker/build-wheels.sh`.",
+        "Use system `auditwheel` when `/opt/python/cp38-cp38/bin/python` is absent or on `riscv64` in `docker/audit-wheels.sh`.",
+        "Add `linux-dist-riscv64` (`runs-on: ubuntu-24.04-riscv`, `manylinux_2_39_riscv64`) with wheel audit and `pytest tests` verification to `.github/workflows/python-package.yml` and wire it into `uploading-wheels.needs`."
+      ],
+      "why": [
+        "PyPI `aimrocks` (`0.5.2`) ships no `riscv64` wheels and no sdist, while `riseproject-dev/python-wheels` already proves `manylinux_2_39_riscv64` builds and passes `pytest tests`.",
+        "All Python build and test dependencies (`Cython==3.0.12`, `setuptools`, `pytest`, `build`, `wheel`, `auditwheel`) are pure-Python on public PyPI with zero runtime dependencies.",
+        "Upstream uses per-architecture native runners (`linux-dist-x86_64`, `linux-dist-aarch64`), so adding `linux-dist-riscv64` on `ubuntu-24.04-riscv` with five small Docker script fixes completes support."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official AimStack blog (aimstack.io/blog/) and Medium publication (medium.com/aimstack) searched for architecture support and aimrocks posts."
+        },
+        "findings": "Neither the official AimStack blog (`aimstack.io/blog/`) nor `medium.com/aimstack` mentions RISC-V or `riscv64`. Past release posts (such as Aim 3.10) highlight adding new platform wheels (M1) positively once `aimrocks` packaging support landed.",
+        "queries": [
+          "pi-web-access fetch_content(https://aimstack.io/blog/)",
+          "pi-web-access web_search('site:aimstack.io riscv OR riscv64 OR aarch64 OR arm64 OR aimrocks')",
+          "pi-web-access web_search('site:medium.com/aimstack riscv OR riscv64 OR aarch64 OR arm64 OR aimrocks')"
+        ],
+        "sources": [
+          {
+            "finding": "Recent AimStack blog posts cover Aim 3.25 and tutorials; no posts discuss `riscv64` or `aimrocks` platform policies.",
+            "url": "https://aimstack.io/blog/"
+          },
+          {
+            "finding": "Aim 3.10 release post announcing Apple Silicon M1 support once `aimrocks` added `arm64` wheels.",
+            "url": "https://aimstack.io/aim-3-10-release-catboost-integration/"
+          },
+          {
+            "finding": "AimStack Medium publication covers release notes and community reports; no RISC-V or `riscv64` posts exist.",
+            "url": "https://medium.com/aimstack/aim-2022-community-report-a8efd0fb4472"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full workflow inventory (1 workflow), workflow run listing (0 retained runs via API due to retention), and full git history of .github/workflows/python-package.yml, Dockerfile, and docker/*.sh."
+        },
+        "findings": "Upstream has a single CI/release workflow (`.github/workflows/python-package.yml`) triggered only on `workflow_dispatch` (0 retained runs returned by the API). It has no `push`/`pull_request` CI workflow and no fork guard on `uploading-wheels`. Linux builds use separate native-runner jobs (`linux-dist-x86_64` on `ubuntu-22.04`, `linux-dist-aarch64` on self-hosted `m1`), making a sibling `linux-dist-riscv64` job on `ubuntu-24.04-riscv` the exact architectural match. `Dockerfile`, `docker/build-snappy.sh`, `docker/build-rocksdb.sh`, `docker/build-wheels.sh`, and `docker/audit-wheels.sh` require small compatibility updates for `quay.io/pypa/manylinux_2_39_riscv64`.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, aimhubio/aimrocks)",
+          "github-authenticated actions_list(list_workflow_runs, aimhubio/aimrocks)",
+          "Read fork/.github/workflows/python-package.yml, fork/Dockerfile, fork/docker/*.sh",
+          "git -C fork log --stat a477b4e9976454c31992056cf13033bb7bc534cc..HEAD"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow triggered only by `workflow_dispatch`, with per-architecture native runner jobs `linux-dist-x86_64` (`ubuntu-22.04`), `linux-dist-aarch64` (`m1`), `macos-deps`/`macos-dist` (`m1`), and `uploading-wheels` (`ubuntu-22.04`, no fork guard).",
+            "url": "https://github.com/aimhubio/aimrocks/blob/master/.github/workflows/python-package.yml"
+          },
+          {
+            "finding": "Hardcodes `/opt/python/cp37-cp37m/bin/python -m pip install 'cmake<3.23'` in stage `deps`, which fails on `manylinux_2_39_riscv64` where `cp37-cp37m` does not exist and system `cmake` is preinstalled.",
+            "url": "https://github.com/aimhubio/aimrocks/blob/master/Dockerfile"
+          },
+          {
+            "finding": "Hardcodes `INTERNAL_PYTHON=/opt/python/cp38-cp38/bin/python` and installs a 2022 fork `aimhubio/auditwheel@include-exclude-new`, which lacks `manylinux_2_39_riscv64` support and fails where `cp38-cp38` is absent.",
+            "url": "https://github.com/aimhubio/aimrocks/blob/master/docker/audit-wheels.sh"
+          },
+          {
+            "finding": "Historical evidence confirming `v0.5.2` wheels were built by GitHub Actions run `8819220151` from commit `a477b4e9976454c31992056cf13033bb7bc534cc`.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/34#issuecomment-2664908648"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All documentation files in aimhubio/aimrocks (README.md only; no docs/, CONTRIBUTING.md, or CODEOWNERS) plus parent organization governance and contributing docs in aimhubio/aim and ReadTheDocs."
+        },
+        "findings": "`aimhubio/aimrocks` has only a minimal `README.md` and no `docs/`, `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE`, or `CODEOWNERS`. Organization-level governance and contribution practices live in `aimhubio/aim/CONTRIBUTING.md` (mirrored on ReadTheDocs), naming `@SGevorg` as BDFL and `@alberttorosyan`, `@mahnerak`, and `@mihran113` as maintainers, and specifying `flake8` and `pytest tests/`.",
+        "highlights": [
+          "`aimhubio/aimrocks` has no `CONTRIBUTING.md`, `CODEOWNERS`, PR template, or `docs/`; `README.md` has no architecture matrix.",
+          "Parent repo `aimhubio/aim` `CONTRIBUTING.md` lists `@SGevorg` (BDFL) and `@alberttorosyan`, `@mahnerak`, `@mihran113` (maintainers) and specifies `flake8` and `pytest tests/`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.py, fork/pyproject.toml, fork/MANIFEST.in, fork/requirements.dev.txt",
+          "github-authenticated get_file_contents(aimhubio/aimrocks, '/' and '.github')",
+          "github-authenticated get_file_contents(aimhubio/aim, 'CONTRIBUTING.md')",
+          "pi-web-access fetch_content(https://aimstack.readthedocs.io/en/stable/community/CONTRIBUTING.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `aimrocks` as a Cython wrapper for statically linked RocksDB 6.29.5 with a short usage example; lists no architecture matrix or build guide.",
+            "url": "https://github.com/aimhubio/aimrocks/blob/master/README.md"
+          },
+          {
+            "finding": "Defines Aim org governance: BDFL `@SGevorg`, maintainers `@alberttorosyan`, `@mahnerak`, `@mihran113`; recommends filing an issue first, PEP8/`flake8`, and `pytest tests/`.",
+            "url": "https://github.com/aimhubio/aim/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Mirrors `aimhubio/aim/CONTRIBUTING.md` on ReadTheDocs and links Discord, GitHub, X, and the AimStack blog.",
+            "url": "https://aimstack.readthedocs.io/en/stable/community/CONTRIBUTING.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full projects.yml and all 584 entries in project-reports/ of riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `aimhubio/aimrocks` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (only a separate report for upstream `facebook/rocksdb` exists).",
+        "justification": "Verified both `projects.yml` and the complete 584-file `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `aimrocks`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'projects.yml')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'project-reports')",
+          "github-authenticated list_commits(riseproject-dev/sw-ecosystem, perPage=3)"
+        ],
+        "sources": [
+          {
+            "finding": "No entry for `aimrocks` or `aimhubio/aimrocks` exists in `projects.yml` (only upstream `RocksDB` at `facebook/rocksdb` and `frocksdbjni` are listed).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `aim` or `aimrocks` (only `rocksdb.md` for `facebook/rocksdb`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovery across AimStack website, aimhubio GitHub organization profile, aimhubio/aim CONTRIBUTING.md, and web search for mailing lists or forums."
+        },
+        "findings": "No mailing list or Discourse forum exists for `aimhubio` or `aimrocks`; community discussion is conducted on GitHub issues and Discord (`discord.aimstack.io`).",
+        "justification": "Authoritative project sources (`aimstack.io` announcement, `aimhubio` GitHub profile, and ReadTheDocs Community & Resources) confirm that Aim uses GitHub and Discord exclusively and operates no mailing list or public forum.",
+        "queries": [
+          "pi-web-access web_search('aimhubio mailing list discourse forum community')",
+          "github-authenticated get_file_contents(aimhubio/aim, 'CONTRIBUTING.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Official announcement confirming the Aim community uses Discord (`discord.aimstack.io`) and GitHub rather than a mailing list or Discourse forum.",
+            "url": "https://aimstack.io/blog/new-releases/aim-community-is-moving-to-discord-/"
+          },
+          {
+            "finding": "Community & Resources navigation lists only GitHub, Discord, X, Blog, and Website; no mailing list exists.",
+            "url": "https://aimstack.readthedocs.io/en/stable/community/CONTRIBUTING.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All reviews and review comments across merged and unmerged packaging, architecture, and build PRs in aimhubio/aimrocks."
+        },
+        "findings": "Maintainer reviews are concise (`LGTM`) and focus on packaging cleanliness: keep the package version unchanged in feature PRs (`@mihran113` on `#27`), collect and publish all platform wheels through the unified `uploading-wheels` job (`@alberttorosyan` on `#27`), and keep Docker/Cython versions deterministic (`@mahnerak` on `#38`). External PRs are checked by `CLAassistant` (`#22`).",
+        "highlights": [
+          "Maintainers (`@mahnerak`, `@alberttorosyan`, `@SGevorg`, `@mihran113`) prefer unified wheel publishing in `uploading-wheels` and deterministic version pins.",
+          "Do not bump `version` in `setup.py` in a feature PR (`@mihran113` review on `#27`), and expect `CLAassistant` CLA signing on upstream PRs (`#22`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews + get_comments) on #16, #22, #25, #26, #27, #29, #33, #36, #38"
+        ],
+        "sources": [
+          {
+            "finding": "`@mihran113` approved Linux `aarch64` build PR `#27` with reminder: 'please don't forget to change back the version'.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1317903510"
+          },
+          {
+            "finding": "`@alberttorosyan` approved `#27`, praising unified wheel collection and publishing in the single `uploading-wheels` job.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/27#pullrequestreview-1319781255"
+          },
+          {
+            "finding": "`@SGevorg` approved `@mahnerak`'s Python 3.13 build PR `#38`, which pinned `Cython==3.0.12` and manylinux image tags for reproducibility.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/38#pullrequestreview-3621189073"
+          },
+          {
+            "finding": "`@mahnerak` approved and merged external PR `#33` (`Build Python 3.12 wheels`) from `@judahrand`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/33#pullrequestreview-2020189045"
+          },
+          {
+            "finding": "`@mahnerak` approved and merged external PR `#26` adding flexible `setup.py` environment variables for conda packaging.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/26#pullrequestreview-1297368020"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete audit of aimrocks across public PyPI, RISE PyPI index, GitHub Releases, and conda-forge, plus full wheel-tag audit of all direct and transitive Python build and test dependencies."
+        },
+        "findings": "Public PyPI (`aimrocks` `0.5.2`) has no `riscv64` wheels and no sdist. Downstream `pypi.riseproject.dev` hosts `0.5.2` `manylinux_2_39_riscv64` wheels for `cp310`-`cp312`. Every Python build and test dependency required by `aimrocks` (`Cython==3.0.12`, `setuptools`, `pytest`, `build`, `wheel`, `auditwheel`, plus transitive deps `iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`, `pyelftools`, `pyproject_hooks`) has a pure-Python `none-any` wheel on public PyPI, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is NOT needed.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/aimrocks/json (latest version, all releases, and all wheel filenames)",
+          "Fetch https://pypi.riseproject.dev/simple/aimrocks/ and https://pypi.riseproject.dev/simple/cython/",
+          "Fetch PyPI JSON for Cython==3.0.12, setuptools, pytest, build, wheel, auditwheel, iniconfig, packaging, pluggy, pygments, exceptiongroup, tomli, pyelftools, pyproject_hooks",
+          "github-authenticated list_releases and list_tags on aimhubio/aimrocks"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable version `0.5.2` publishes 54 wheels (`cp36`-`cp312`, Linux `x86_64`/`aarch64` and macOS `x86_64`/`arm64`); zero `riscv64` wheels and zero sdists across all versions including `0.5.3.dev8`.",
+            "url": "https://pypi.org/project/aimrocks/"
+          },
+          {
+            "finding": "RISE index publishes `aimrocks-0.5.2` `manylinux_2_39_riscv64` wheels for `cp310`, `cp311`, and `cp312`.",
+            "url": "https://pypi.riseproject.dev/simple/aimrocks/"
+          },
+          {
+            "finding": "`Cython==3.0.12` publishes `Cython-3.0.12-py2.py3-none-any.whl` on public PyPI; `setuptools`, `pytest`, `build`, `wheel`, `auditwheel`, and all their transitive dependencies also publish pure-Python `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/Cython/3.0.12/json"
+          },
+          {
+            "finding": "conda-forge publishes `aimrocks` `0.5.2` for `linux-64`, `osx-64`, and `osx-arm64` only.",
+            "url": "https://anaconda.org/conda-forge/aimrocks"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue #65 description, all comments (0 comments), complete history file (0 steering items, 0 earlier plans, 0 timeline entries), and linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#65` has no comments and no prior planning/worker history. The linked downstream recipe in `riseproject-dev/python-wheels` already builds and tests `aimrocks` `0.5.2` on `manylinux_2_39_riscv64` using upstream's exact pinned C/C++ dependency versions (`zlib 1.2.11`, `bzip2 1.0.8`, `lz4 1.9.3`, `zstd 1.1.3`, `snappy 1.1.8`, `rocksdb 6.29.fb`) and documents every compiler and CMake flag needed on `manylinux_2_39_riscv64`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments, riseproject-dev/porting-agent#65)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-aimrocks.yml and docs/packages/aimrocks.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `aimhubio/aimrocks` (`aimrocks`) as a Level-0 riscv64 upstreaming candidate from `riseproject-dev/python-wheels@1fabedb` with zero runtime dependencies and no need for `pypi.riseproject.dev`; no comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/65"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe proving `aimrocks` 0.5.2 builds and passes `pytest tests` on `ubuntu-24.04-riscv` (`manylinux_2_39_riscv64`), documenting exact GCC 14, RocksDB 6.29.fb (`DISABLE_WARNING_AS_ERROR=1`, `-include cstdint`, `PPC_LIBC_IS_GNU=0`), and Snappy (`-DCMAKE_INSTALL_LIBDIR=lib`, `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`) flags.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aimrocks.yml"
+          },
+          {
+            "finding": "Confirms published downstream `manylinux_2_39_riscv64` wheels for `aimrocks` `0.5.2` on `cp310`, `cp311`, and `cp312`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/aimrocks.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete enumeration of all 16 issues (open and closed) in aimhubio/aimrocks plus semantic search across aimhubio/aimrocks and parent repository aimhubio/aim."
+        },
+        "findings": "No RISC-V or `riscv64` issue exists in `aimhubio/aimrocks` or `aimhubio/aim`. Upstream maintainers have historically been receptive to new architecture wheel targets (`#1`, `#11`, `#16`, `#27`), though release cadence has slowed (PR `#38` for Python 3.13 was merged 2025-12-31 without a `0.6.0` PyPI release yet). Issue `#30` confirms `aimrocks` remains pinned to RocksDB `6.29.fb` because RocksDB 9.x requires C++17 and API rewrites.",
+        "queries": [
+          "github-authenticated list_issues(aimhubio/aimrocks, perPage=100) [returned all 16 issues, hasNextPage=false]",
+          "github-authenticated search_issues(aimhubio/aimrocks, 'riscv riscv64 rv64')",
+          "github-authenticated search_issues(aimhubio/aim, 'riscv riscv64')",
+          "github-authenticated issue_read(get + get_comments) on #1, #10, #11, #30, #32, #34, #35, #37, #39"
+        ],
+        "sources": [
+          {
+            "finding": "All 16 issues in `aimhubio/aimrocks` inspected; zero issues mention RISC-V, `riscv64`, or `rv64`.",
+            "url": "https://github.com/aimhubio/aimrocks/issues"
+          },
+          {
+            "finding": "Open issue requesting more release targets; `@SGevorg` welcomed community contributions for additional wheel targets.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/1"
+          },
+          {
+            "finding": "Open issue requesting an sdist on PyPI for downstream packagers (conda-forge); still unresolved because `aimrocks` ships binary wheels only.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/10"
+          },
+          {
+            "finding": "Closed issue requesting Apple Silicon M1 wheels, fulfilled by `@mahnerak` in `#16`.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/11"
+          },
+          {
+            "finding": "Open issue requesting a RocksDB version bump; community comment shows RocksDB 9.x breaks compilation because `aimrocks` uses `-std=c++11` and older RocksDB 6.x APIs.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/30"
+          },
+          {
+            "finding": "Open issue for Python 3.13 wheels; PR `#38` was merged to `master` on 2025-12-31 (`0.6.0`) but a stable `0.6.0` PyPI release has not yet been published.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/37"
+          },
+          {
+            "finding": "Open issue requesting Python 3.14 wheels with no maintainer response yet.",
+            "url": "https://github.com/aimhubio/aimrocks/issues/39"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete enumeration of all 23 pull requests (open, closed, merged) in aimhubio/aimrocks plus search in aimhubio/aim."
+        },
+        "findings": "All 23 PRs in `aimhubio/aimrocks` were inspected; none mention RISC-V or `riscv64`. The direct architecture precedent is `#27` (`Add support for Linux aarch64 build`), which added a dedicated per-architecture native-runner job (`linux-dist-aarch64`) alongside `linux-dist-x86_64`, both feeding `uploading-wheels`. External contributor PRs for packaging and Python versions (`#26`, `#33`, `#36`) have been accepted by `@mahnerak` with concise approvals, and `CLAassistant` checks CLA signing on PRs (`#22`).",
+        "queries": [
+          "github-authenticated list_pull_requests(aimhubio/aimrocks, state='all', perPage=100) [returned all 23 PRs]",
+          "github-authenticated search_pull_requests(aimhubio/aimrocks, 'riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(aimhubio/aim, 'riscv OR riscv64')",
+          "github-authenticated pull_request_read(get + get_reviews + get_comments + get_files) on #16, #22, #25, #26, #27, #29, #33, #36, #38"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR adding Linux `aarch64` wheel builds as a separate `linux-dist-aarch64` native-runner job (`runs-on: m1`) feeding into unified `uploading-wheels` job.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/27"
+          },
+          {
+            "finding": "Most recent merged PR (2025-12-31) adding Python 3.13 builds, pinning `Cython==3.0.12`, upgrading to `actions/checkout@v5` and `actions/upload-artifact@v4`/`download-artifact@v4`, pinning manylinux tags, and bumping version to `0.6.0`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/38"
+          },
+          {
+            "finding": "External contributor PR (`@judahrand`) adding Python 3.12 wheels, reviewed and merged by `@mahnerak`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/33"
+          },
+          {
+            "finding": "External contributor PR (`@hadim`) adding `AIMROCKS_EMBED_ROCKSDB` and `AIMROCKS_LINK_LIBS` flags in `setup.py`, reviewed and merged by `@mahnerak`.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/26"
+          },
+          {
+            "finding": "Unmerged external Windows build PR; maintainers were encouraging but never merged due to Windows path/CI gaps; shows `CLAassistant` bot is active on external PRs.",
+            "url": "https://github.com/aimhubio/aimrocks/pull/22"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official AimStack website (aimstack.io) homepage and site-scoped search for architecture support and aimrocks."
+        },
+        "findings": "The official project website `https://aimstack.io/` focuses on the parent `aim` tracker and links to GitHub, ReadTheDocs, and Discord. Site-scoped search found no RISC-V or `riscv64` announcements or architecture support restrictions.",
+        "queries": [
+          "pi-web-access web_search('aimhubio aimstack official website blog')",
+          "pi-web-access fetch_content(https://aimstack.io/)",
+          "pi-web-access web_search('site:aimstack.io riscv OR riscv64 OR aarch64 OR arm64 OR aimrocks')"
+        ],
+        "sources": [
+          {
+            "finding": "Official AimStack website covering the Aim AI metadata tracker (`pip install aim`) and links to GitHub, ReadTheDocs, Discord, and the blog; no `aimrocks` or `riscv64` architecture policy page.",
+            "url": "https://aimstack.io/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aimhubio/aimrocks` is the Cython and C++ Python wrapper for RocksDB (`6.29.fb`) used by the `aim` experiment tracker. Its latest PyPI release (`0.5.2`) publishes binary wheels for Linux `x86_64`, Linux `aarch64`, macOS `x86_64`, and macOS `arm64` across CPython 3.6-3.12, with no source distribution and no `riscv64` wheels. Upstream `master` (`be0875e4222e`, version `0.6.0`, merged via `#38`) already pins `Cython==3.0.12` and adds `cp313` to `docker/build-wheels.sh`, with zero architecture-specific code in `src/aimrocks/` or `tests/`.\n\nUpstream builds Linux wheels via `.github/workflows/python-package.yml` (`workflow_dispatch`) using a per-architecture native-runner topology (`linux-dist-x86_64` on `ubuntu-22.04` and `linux-dist-aarch64` on a self-hosted `m1` runner) that invokes `Dockerfile` and `docker/build-*.sh` inside PyPA `manylinux` images. Downstream verification in `riseproject-dev/python-wheels` confirms that `aimrocks` compiles and passes `pytest tests` on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` once five small build-script adaptations are made (guarding `cp37-cp37m` CMake installation in `Dockerfile`, pinning `-DCMAKE_INSTALL_LIBDIR=lib` and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` in `docker/build-snappy.sh`, adding GCC 14 and riscv64 RocksDB flags in `docker/build-rocksdb.sh`, ensuring `build` is available in `docker/build-wheels.sh`, and using system `auditwheel` instead of `cp38-cp38` + the 2022 `aimhubio/auditwheel` fork in `docker/audit-wheels.sh`). All Python build and test dependencies (`Cython==3.0.12`, `setuptools`, `pytest`, `build`, `wheel`, `auditwheel`) are available as pure-Python wheels on public PyPI without requiring `pypi.riseproject.dev`.",
+    "tracking_issue_description_digest": "b5f42df040ba0d67ed0d93da654847f725f0df96b1d21f750c34ce9767407aeb"
+  },
+  "digests": {
+    "artifact": "sha256:c5f725ec7f39c989ecd429d750aa8102dfbef6496ab5894b7ce53bfe19bf4042"
+  },
+  "evidence_id": "plan-aimhubio--aimrocks--65-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `aimhubio/aimrocks`: PyPI `0.5.2` lacks `riscv64` wheels and sdist, all Python build/test deps are pure-Python on public PyPI, `src/aimrocks/` has no arch-specific code, and downstream `riseproject-dev/python-wheels` proves `manylinux_2_39_riscv64` builds and passes `pytest tests`. Scope covers `.github/workflows/*`, `Dockerfile`, and `docker/{build-snappy,build-rocksdb,build-wheels,audit-wheels}.sh` to add a native `ubuntu-24.04-riscv` `linux-dist-riscv64` job matching upstream's per-architecture runner topology."
+}

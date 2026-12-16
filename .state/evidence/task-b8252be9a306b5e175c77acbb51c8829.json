@@ -1,0 +1,154 @@
+{
+  "collected_at": "2026-12-16T21:55:19.738505+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*",
+      "Dockerfile",
+      "docker/build-snappy.sh",
+      "docker/build-rocksdb.sh",
+      "docker/build-wheels.sh",
+      "docker/audit-wheels.sh"
+    ],
+    "base_ref": "master",
+    "base_sha": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "[feat]",
+          "[refactor]",
+          "[DOC]"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-b8252be9a306b5e175c77acbb51c8829",
+        "path": ".state/evidence/history-b8252be9a306b5e175c77acbb51c8829.json",
+        "sha256": "8c10b070560a3aaa92ce3d08bdec72b69a58f8ac20ccfe5f53f6a699a7f3e85b"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`aimrocks` has zero runtime Python dependencies and is a direct dependency of `aim` (`3.29.1`) in the project graph.\n\nThis matches the checkout (`setup.py` defines no `install_requires` and PyPI metadata has `requires_dist: null`). Build-time Python dependencies declared in `pyproject.toml` and `setup.py` (`setuptools`, `Cython==3.0.12`) and test dependencies (`pytest`) are omitted from the runtime graph and all ship pure-Python `none-any` wheels on public PyPI. Native C/C++ dependencies (`zlib 1.2.11`, `bzip2 1.0.8`, `zstd 1.1.3`, `lz4 1.9.3`, `snappy 1.1.8`, `rocksdb 6.29.fb`) are built from source during wheel packaging and statically linked into `librocksdb.so`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*",
+                "Dockerfile",
+                "docker/build-snappy.sh",
+                "docker/build-rocksdb.sh",
+                "docker/build-wheels.sh",
+                "docker/audit-wheels.sh"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All five files participate in the Linux `manylinux` Docker build and require small backwards-compatible fixes for `quay.io/pypa/manylinux_2_39_riscv64` (`cmake` guard without `cp37`, Snappy `lib` install dir and CMake policy minimum, RocksDB 6.29.fb GCC 14 + `PPC_LIBC_IS_GNU=0` flags, `build` module availability, and system `auditwheel` without `cp38` or the 2022 fork). `docker/build-{zlib,bzip2,zstd,lz4}.sh` work unchanged on `riscv64`.",
+                  "paths": [
+                    "Dockerfile",
+                    "docker/build-snappy.sh",
+                    "docker/build-rocksdb.sh",
+                    "docker/build-wheels.sh",
+                    "docker/audit-wheels.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`tests/` (`test_db.py`, `test_memtable.py`, `test_options.py`) contains no architecture-specific code and already passes on `riscv64` in `riseproject-dev/python-wheels`. `.github/workflows/python-package.yml` (or a riscv64 CI workflow under `.github/workflows/*`) should install the audited `riscv64` wheels and run `pytest tests` on `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    ".github/workflows/python-package.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/python-package.yml` is the sole release pipeline; it needs a `linux-dist-riscv64` job (`runs-on: ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64`) uploading `manylinux_dist/*.whl` and wired into `uploading-wheels.needs`.",
+                  "paths": [
+                    ".github/workflows/python-package.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `pyproject.toml`, and `MANIFEST.in` have no architecture-specific branches or restrictions (`setup.py` sets `-Wl,-rpath,$ORIGIN` for all non-Darwin platforms and pins `Cython==3.0.12`).",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` describes `aimrocks` generically without a supported-architectures table, and no `docs/` directory exists in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All Cython (`.pyx`/`.pxd`) and C++ wrapper headers (`src/aimrocks/include/rdb_include/*.hpp`) were audited and contain zero architecture-specific `#ifdef`, assembly, or platform checks.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-aimhubio--aimrocks--65-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-aimhubio--aimrocks--65-r0.json",
+            "sha256": "62c2729608f4742f6b6c49ffc198d41b9e6f51c2466d0aec247c2c1383756fee"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `aimhubio/aimrocks`: PyPI `0.5.2` lacks `riscv64` wheels and sdist, all Python build/test deps are pure-Python on public PyPI, `src/aimrocks/` has no arch-specific code, and downstream `riseproject-dev/python-wheels` proves `manylinux_2_39_riscv64` builds and passes `pytest tests`. Scope covers `.github/workflows/*`, `Dockerfile`, and `docker/{build-snappy,build-rocksdb,build-wheels,audit-wheels}.sh` to add a native `ubuntu-24.04-riscv` `linux-dist-riscv64` job matching upstream's per-architecture runner topology."
+        }
+      ],
+      "requested_at": "2026-12-16T21:55:19.738505+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/aimhubio/aimrocks\n\n### Packages\n\naimrocks\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aimrocks.yml (cibuildwheel)\n- version analysed: 0.5.2 (no riscv64 wheel on pypi.org)\n- build requirements: `cython>=3.0.0a9`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "b5f42df040ba0d67ed0d93da654847f725f0df96b1d21f750c34ce9767407aeb",
+        "id": 6703444751,
+        "number": 65,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/65"
+      }
+    },
+    "contribution_id": "aimhubio--aimrocks/65",
+    "dedupe_key": "aimhubio--aimrocks/65@g0.r1:development_patch",
+    "distributions": [
+      "aimrocks"
+    ],
+    "expected_head": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/aimrocks",
+    "fork_name": "aimrocks",
+    "fork_repository_id": 1499821930,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-aimhubio--aimrocks--65-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 65,
+    "upstream": "aimhubio/aimrocks",
+    "upstream_facing": false,
+    "upstream_repository_id": 387889131
+  },
+  "digests": {
+    "task_id": "b8252be9a306b5e175c77acbb51c8829620c7f006189e3f94ac78b7bc10024d1"
+  },
+  "evidence_id": "task-b8252be9a306b5e175c77acbb51c8829",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task aimhubio--aimrocks/65@g0.r1:development_patch"
+}

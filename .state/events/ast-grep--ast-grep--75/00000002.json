@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:55:19.738505+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "ast-grep--ast-grep/75",
+  "details": {
+    "fork": "riseproject-upstreaming/ast-grep",
+    "from_state": "queued.provisioning",
+    "head": "b74fe4439643fcc5c8a40b83e48bd8d86f8bd6da",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49914198215
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

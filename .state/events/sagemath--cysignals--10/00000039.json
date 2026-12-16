@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-16T21:55:19.738505+00:00",
+  "cause": {
+    "id": "49907413568",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "### Constraint Checklist\n\n- **review-51204639-273-4937359489, comment 4937102218** (`https://github.com/sagemath/cysignals/pull/273#discussion_r4937102218`, by `vincentmacri` at 2026-12-15T21:30:03Z on commit `43cabfcc2f51b8853170c07869c76bb356cc82d2`): Require `--timeout-multiplier 10` in `.github/workflows/ci.yml` to apply only when `matrix.os == 'ubuntu-24.04-riscv'`.\n  - **Status / Change:** Already satisfied on `expected_head` (`b944b56794b0f78c57a5bd1fa7884f0edc010fe4`, pushed in revision ",
+    "report_evidence_id": "report-sagemath--cysignals--10-r12-49907413568",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49914198215
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
