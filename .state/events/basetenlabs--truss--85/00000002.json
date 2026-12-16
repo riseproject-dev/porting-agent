@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:11:13.453947+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "fork": "riseproject-upstreaming/truss",
+    "from_state": "queued.provisioning",
+    "head": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49917424545
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

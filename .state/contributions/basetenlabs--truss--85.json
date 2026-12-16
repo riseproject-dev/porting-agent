@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -34,7 +34,13 @@
     "truss-transfer"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "name": "riseproject-upstreaming/truss",
+    "pr_number": null,
+    "repository_id": 1499863217
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -53,7 +59,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -80,7 +86,7 @@
     "number": 85,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/85"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-16T22:11:13.453947+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
