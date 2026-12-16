@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:15:00.281834+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "fornwall--advent-of-code/62",
+  "details": {
+    "fork": "riseproject-upstreaming/advent-of-code",
+    "from_state": "queued.provisioning",
+    "head": "b5d0e7174867376590824db91057aac21f11f8f4",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49929290602
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

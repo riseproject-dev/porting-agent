@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-16T23:15:00.281834+00:00",
+  "contribution_id": "apache--arrow-adbc/61",
+  "data": {
+    "artifact": {
+      "artifact_id": 17058608396,
+      "run_id": "49920190490"
+    },
+    "changed_files": [
+      ".github/workflows/packaging.yml",
+      "docs/source/development/nightly.rst"
+    ],
+    "head_after": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+    "head_before": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "patch": {
+      "base": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+      "head": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arrow-adbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added python-manylinux-riscv64 to .github/workflows/packaging.yml using ASF-allowlisted docker/setup-qemu-action and cibuildwheel>=4.2 targeting manylinux_2_39_riscv64, staging C++ sources via setup.py sdist then building from '.' so pyproject.toml and tests/ are available to CIBW_TEST_COMMAND, wiring into release and upload-gemfury, and updating docs/source/development/nightly.rst.",
+          "evidence": "linux/riscv64 container build produced adbc_driver_manager-1.14.0-cp312-cp312-linux_riscv64.whl and passed 10/10 selected pytest tests (exit 0, log sha256 3e28e85a13c06d3861981eb9f0f86bf1ba4f67a7469092db9ce2c4a908c67f2a); Round 2 review returned OK / OK with notes.",
+          "lesson": "Running setup.py sdist to stage ../../c/ sources then invoking cibuildwheel on '.' avoids MANIFEST.in excluding tests/ while preserving PEP 517 isolation.",
+          "outcome": "adopted",
+          "title": "Dedicated QEMU + cibuildwheel python-manylinux-riscv64 job on ubuntu-latest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched apache/arrow-adbc packaging history, ASF allowlist, downstream python-wheels recipe, and adbc_driver_manager build/test setup.",
+          "why": "Confirm upstream runner topology, action pinning policy, version propagation, sdist/test layout, and public PyPI dependency availability before editing."
+        },
+        {
+          "what": "Built and tested adbc_driver_manager wheel inside the linux/riscv64 reproduction container.",
+          "why": "Verify native Cython/C++17 compilation, pure-Python PyPI dependency resolution, and PyArrow-free pytest execution on riscv64."
+        },
+        {
+          "what": "Added python-manylinux-riscv64 job and release/nightly wiring in .github/workflows/packaging.yml and documented Linux riscv64 in docs/source/development/nightly.rst.",
+          "why": "Deliver minimal, plan-aligned upstream riscv64 wheel packaging without modifying existing amd64/arm64v8/macOS/Windows scripts."
+        },
+        {
+          "what": "Ran a 2-round independent review loop and amended the commit body to comply with CONTRIBUTING.md.",
+          "why": "Verify correctness, security, tests, scope, and commit conventions before delivery."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/61",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "ae478b95491313307980215b5d91c5a63b0f9dda1a15a416780b4bdfedc35cd4",
+      "open_items": [
+        "Fork PR CI will execute full multi-interpreter cibuildwheel builds (cp311-cp315t), asf-allowlist-check.yml (Zizmor), and dev.yml (pre-commit)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer noted the commit body of a90309a named .github/workflows/packaging.yml and docs/source/development/nightly.rst and summarized per-file changes, contradicting CONTRIBUTING.md:559-562.",
+            "resolution": "Amended commit message (8c5d7d4) to a brief 3-line design rationale omitting filenames and diff summaries; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Commit body listed changed files and diff summary, contradicting CONTRIBUTING.md"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Line 690 pins docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 without a trailing # vX.Y.Z comment, unlike other actions in packaging.yml.",
+            "resolution": "Deferred as optional: ci/scripts/run_pre_commit_pin.py only requires a 40-char commit SHA, and the ASF-allowlisted SHA is a merge commit without a verified semver tag.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Missing trailing version tag comment on pinned docker/setup-qemu-action"
+          }
+        ],
+        "round_digests": [
+          "2753e6c99cf383058bc0fd97392b399e78ff007b4d98476c4edb52938c1595bc",
+          "4999c1a4896ccd35fedf8351addd81fdfa112546a5b95aafbccd75e305c62d32"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds (3 reviewers in Round 1, 2 reviewers in Round 2). Fixed the single P1 finding (commit body format per CONTRIBUTING.md) and verified it closed in Round 2; only an optional P2 note on a non-semver action comment remains deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a QEMU-backed cibuildwheel python-manylinux-riscv64 job in .github/workflows/packaging.yml to build, test, and publish Linux riscv64 manylinux wheels for adbc-driver-manager, wired it into release and upload-gemfury, updated docs/source/development/nightly.rst, validated wheel build and pytest in the riscv64 reproduction image, and passed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container build and pytest (test_blocking.py + test_manifest.py -k 'not sqlite')",
+          "evidence": "exit 0; uname -m=riscv64; built adbc_driver_manager-1.14.0-cp312-cp312-linux_riscv64.whl; 10 passed, 2 deselected; log sha256 3e28e85a13c06d3861981eb9f0f86bf1ba4f67a7469092db9ce2c4a908c67f2a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parsing, 40-char SHA pinning, whitespace, and EOF checks",
+          "evidence": "yaml.safe_load OK; all uses: entries in .github/workflows/packaging.yml match ^[0-9a-f]{40}$; no trailing whitespace or missing EOF newlines",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR title check (fork/dev/adbc_dev/title_check.py)",
+          "evidence": "python3 fork/dev/adbc_dev/title_check.py \"$PWD/fork\" \"build: package manylinux riscv64 wheels for adbc-driver-manager\" -> Title is valid (exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI (packaging.yml, asf-allowlist-check.yml, dev.yml)",
+          "evidence": "Runs automatically on GitHub Actions after push to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/61@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:20:36.162807+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49920190490"
+    }
+  },
+  "digests": {
+    "report": "fdfe45616ad41368e82e0e8be07365d58628a2e78673f2d018c75823510ea90c"
+  },
+  "evidence_id": "report-apache--arrow-adbc--61-r1-49920190490",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a QEMU-backed cibuildwheel python-manylinux-riscv64 job in .github/workflows/packaging.yml to build, test, and publish Linux riscv64 manylinux wheels for adbc-driver-manager, wired it into release and upload-gemfury, updated docs/source/development/nightly.rst, validated wheel build and pytest in the riscv64 reproduction image, and passed a 2-round review loop."
+}

@@ -1,0 +1,689 @@
+{
+  "collected_at": "2026-12-16T23:15:00.281834+00:00",
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "strategy:\n  matrix:\n    os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n    python: [\"cp313\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -45,7 +45,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cibuildwheel",
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "update packaging",
+          "update release process",
+          "ci: update",
+          "release: update to manylinux_2_28",
+          "release: no tests on aarch64"
+        ],
+        "observations": "Human commits by `@nim65s` are concise lowercase summaries (median 25 chars, max 55 chars across all 87 commits), sometimes using informal prefixes like `ci:` or `release:`. None end with a period. Only `dependabot[bot]` commits (18 of 87) include a `Signed-off-by:` trailer; zero human commits do, so DCO sign-off is not required. Mergify merges PRs cleanly once `check-macos-linux` and `pre-commit.ci - pr` pass.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "release:",
+            "pre-commit:",
+            "build(deps):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 87,
+          "range": "ef9f758..193b7be (all 87 non-merge commits on cmeel)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 87 non-merge commits on `cmeel` (`ef9f758..193b7be`, 62 human commits by `@nim65s` and 25 bot commits): short lowercase imperative titles, no trailing period, and no DCO `Signed-off-by` requirement on human commits.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/commits/cmeel"
+          }
+        ],
+        "title_lengths": {
+          "max": 55,
+          "median": 25,
+          "p90": 53
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/CONTRIBUTING.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists in `cmake-wheel/cmeel-octomap`, and `cmake-wheel/.github` does not exist (404).",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/tree/cmeel"
+          },
+          {
+            "finding": "Pre-commit hooks enforce `check-yaml`, `check-toml`, `toml-sort-fix`, `end-of-file-fixer`, and `mixed-line-ending` on pull requests via `pre-commit.ci`.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains only `.github`, `.gitmodules`, `.mergify.yml`, `.pre-commit-config.yaml`, `README.md`, `cmeel.patch`, `octomap`, and `pyproject.toml`; no pull request template or `docs/` directory exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/tree/cmeel"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/release.yml`; no pull request template exists, and `cmake-wheel/.github` returns 404.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/tree/cmeel/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass the `check-macos-linux` aggregate job (`test-wheel` and `test-sdist`) and `pre-commit.ci - pr` (`check-yaml`, `end-of-file-fixer`, `mixed-line-ending`).",
+          "Match the existing native-runner `matrix.os` layout in `.github/workflows/release.yml` without adding unnecessary complexity or breaking release artifact collection."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `.github/workflows/release.yml` concise and consistent with the native-runner `cibuildwheel` matrix across `cmake-wheel/cmeel-*` repositories, ensure `check-macos-linux` and `pre-commit.ci - pr` (`check-yaml`, `end-of-file-fixer`) pass, and avoid breaking existing x86_64/arm64/macOS or sdist jobs.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel-octomap/pull/9",
+                  "https://github.com/cmake-wheel/cmeel-octomap/pull/16"
+                ],
+                "role": "Sole maintainer, Mergify approver, and workflow author"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".mergify.yml",
+          "cmake-wheel/cmeel-octomap pull requests (#1-#31)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `.mergify.yml` designates `@nim65s` as the approving reviewer and requires `check-macos-linux` and `pre-commit.ci - pr`.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.mergify.yml"
+          },
+          {
+            "finding": "`@nim65s` authored and merged the workflow modernization (`#16`) and release-process migration (`#9`) to native per-architecture `cibuildwheel` runners.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/pull/16"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-octomap/36",
+    "dependency_graph": {
+      "assessment": "`cmeel-octomap` is a level-0 package whose only runtime dependency is `cmeel`, unblocking 4 robotics packages (`libcoal`, `coal-library`, `coal`, `hpp-fcl`).\n\nComparing the project graph against `fork/pyproject.toml` and `cmake-wheel/cmeel/pyproject.toml`:\n- Runtime dependency: `cmeel` (`cmeel-0.62.0-py3-none-any.whl` on public PyPI; `tomli` only for Python < 3.11).\n- Build-system requirement (`[build-system].requires` in `pyproject.toml`, not modeled as a runtime edge on `cmeel-octomap` in the graph): `cmeel[build]`, which pulls `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`. All have compatible wheels on public PyPI for `linux/riscv64` (including `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`).\n- Test dependencies (CI `test-wheel` job): `wheel` and `simple503` (and its transitive dependencies, including `charset-normalizer` with native `riscv64` wheels on public PyPI).\n- Reverse dependencies in the graph: `libcoal` 3.0.3, `coal-library` 3.0.1, `coal` 3.0.3, and `hpp-fcl` 2.4.4.",
+      "canonical_project": "cmeel-octomap",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rel ?node ?name ?ver WHERE {\n  { BIND(\"direct_dep\" AS ?rel) <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-octomap/1.10.0> core:directlyDependsOn ?node . OPTIONAL { ?node core:packageName ?name } }\n  UNION { BIND(\"transitive_dep\" AS ?rel) <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-octomap/1.10.0> core:directlyDependsOn+ ?node . OPTIONAL { ?node core:packageName ?name } }\n  UNION { BIND(\"reverse_dep\" AS ?rel) ?node core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-octomap> . OPTIONAL { ?node core:packageName ?name } OPTIONAL { ?node core:hasVersion ?v . ?v core:versionString ?ver } }\n} LIMIT 100"
+      },
+      "result": {
+        "cmeel_0_62_0_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmake",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/git-archive-all",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/packaging",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/wheel",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tomli",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/argcomplete"
+        ],
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "libcoal",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/libcoal/3.0.3",
+            "version": "3.0.3"
+          },
+          {
+            "name": "coal-library",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/coal-library/3.0.1",
+            "version": "3.0.1"
+          },
+          {
+            "name": "coal",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/coal/3.0.3",
+            "version": "3.0.3"
+          },
+          {
+            "name": "hpp-fcl",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/hpp-fcl/2.4.4",
+            "version": "2.4.4"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmeel-octomap` packages the C++ OctoMap 1.10.0 library as `py3-none-*` wheels via the `cmeel` CMake PEP 517 backend.",
+      "PyPI 1.10.0 ships x86_64, i686, aarch64, and macOS wheels, with no `riscv64` wheel; RISE already builds `manylinux_2_39_riscv64` downstream from `v1.10.0.c5`.",
+      "Every build, runtime, and test dependency (`cmeel[build]`, `cmake>=3.31.2`, `wheel`, `simple503`) resolves as wheels on public PyPI for `linux/riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/release.yml`, matching the existing native runner topology."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Sole active maintainer, commit author, Mergify approver, GPG release tag signer, and PyPI owner of `cmake-wheel/cmeel-octomap`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.github/workflows/release.yml",
+          "https://pypi.org/project/cmeel-octomap/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built in `.github/workflows/release.yml` (`wheel` job) using `pipx install cibuildwheel` and `cibuildwheel` with `CIBW_BUILD: cp313-*`, `CIBW_REPAIR_WHEEL_COMMAND: \"\"`, and `CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_RUN_TESTS=\"false\"`. Under the hood, `cmeel` invokes CMake on `octomap/octomap` (applying `cmeel.patch` for relative `$ORIGIN` RPATH) and packs a `py3-none-<platform>` wheel because `has-sitelib = false`.\n\nWheel installation is tested in the `test-wheel` job on the same `matrix.os` runner using `actions/setup-python@v7` (`3.13`), building a local PEP 503 index with `simple503`, installing `cmeel`, and running `python -m pip install -i file://.../wheelhouse cmeel-octomap`. Sdist build and install are tested in `sdist` and `test-sdist` on `ubuntu-24.04`.",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "CMake",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.10.0 (`https://pypi.org/pypi/cmeel-octomap/1.10.0/json`) publishes 12 wheels (build 4 and build 5 for macosx_x86_64, macosx_arm64, manylinux_2_17_i686, manylinux_2_28_aarch64, manylinux_2_28_x86_64, musllinux_1_1_x86_64, musllinux_1_2_aarch64, musllinux_1_2_i686, musllinux_1_2_x86_64) and `cmeel_octomap-1.10.0.tar.gz`, with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "cmeel-octomap",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-octomap/"
+        },
+        {
+          "evidence": "Latest GitHub Release `v1.10.0.c5` (published 2025-02-12 by `release.yml`) mirrors the wheels built by the `wheel` job matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-13`, `macos-14`) and contains no `riscv64` assets.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-octomap",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-octomap/releases/tag/v1.10.0.c5"
+        }
+      ],
+      "riscv64_toolchain": "OctoMap 1.10.0 is portable C++ built with GCC and CMake (`-Wall -Werror -Wextra -Wpedantic -O3 -funroll-loops -fPIC`) with no architecture-specific assembly, intrinsics, or `-march` flags. `cibuildwheel` supports native `riscv64` Linux builds via `quay.io/pypa/manylinux_2_39_riscv64` (and `musllinux_1_2_riscv64`), and public PyPI provides native `riscv64` wheels for `cmake==4.5.1` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`) and `charset-normalizer==3.5.3`, plus pure-Python wheels for `cmeel==0.62.0`, `git-archive-all`, `packaging`, `wheel`, `build`, and `simple503`. Note that Ubuntu 24.04's system `pip 24.0` does not recognize `manylinux_*_riscv64` tags, so upgrading `pip` (already done in `test-wheel` via `python -m pip install -U pip`) is required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `matrix.os` update in `.github/workflows/release.yml` on the development fork `riseproject-upstreaming/cmeel-octomap`.",
+        "Run the full `Release on GitHub & PyPI` workflow on the fork and confirm `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, and `check-macos-linux` succeed.",
+        "Note in the upstream PR description that `ubuntu-24.04-riscv` uses the free RISE RISC-V Runners GitHub App (`https://github.com/apps/rise-risc-v-runners`), with QEMU on `ubuntu-24.04` as an alternative if `@nim65s` prefers not to install the App."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "The `wheel` job in `.github/workflows/release.yml` runs `cibuildwheel` across `matrix.os`. Adding `ubuntu-24.04-riscv` (and adjusting `CIBW_*` env vars only if needed for `manylinux_2_39_riscv64` / `musllinux_riscv64` or `pipx` setup) enables native `riscv64` wheel builds.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `test-wheel` job in `.github/workflows/release.yml` installs and verifies the built wheel on each `matrix.os` runner via `actions/setup-python@v7`, `simple503`, and `pip`. Adding `ubuntu-24.04-riscv` tests the built `riscv64` wheel natively and feeds into `check` (`re-actors/alls-green`).",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/release.yml` depends on `test-wheel` and `test-sdist`, merges all uploaded wheel artifacts with `actions/download-artifact@v8`, and publishes `dist/cmeel_octomap*.{whl,tar.gz}` to GitHub Releases and PyPI. No separate release job edits are expected, though it lives in the same workflow file.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`build-backend = \"cmeel\"`, `has-sitelib = false`) and `cmeel.patch` (Unix `$ORIGIN` RPATH) are architecture-independent and already produce a working `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` in `riseproject-dev/python-wheels` with zero modifications.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains only badges and a one-line description with no architecture support table or platform list to update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "This repository contains no local C/C++ sources. The pinned `OctoMap/octomap` submodule (`007a0b5b`, v1.10.0) uses portable C++ and standard GCC flags with no architecture-specific assembly or intrinsics, and already compiles cleanly on `manylinux_2_39_riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` wheel builds and tests to `cmake-wheel/cmeel-octomap` is a clean, bounded `configuration_integration` change.\n\n- **Release coverage**: PyPI `1.10.0` (`v1.10.0.c5`) ships `py3-none-*` wheels for Linux (`x86_64`, `i686`, `aarch64` on `manylinux` and `musllinux`) and macOS (`x86_64`, `arm64`), plus an sdist, with no `riscv64` wheel. Because `pyproject.toml` sets `has-sitelib = false`, one `py3-none-manylinux_*_riscv64` wheel covers all Python 3 versions.\n- **Dependencies on `linux/riscv64`**: Verified in the `linux/riscv64` Docker reproduction image that `pip install --only-binary=:all: \"cmeel[build]==0.62.0\" wheel simple503 build` resolves 100% from public PyPI once `pip` is upgraded (as `test-wheel` already does), pulling `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`, `charset_normalizer-3.5.3-*-riscv64.whl`, and 25 pure-Python wheels. No `pypi.riseproject.dev` index is required.\n- **Architecture precedent and topology**: Since PR `#9`, `.github/workflows/release.yml` uses a **dedicated native-per-architecture runner topology** (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) rather than a shared `ubuntu-latest` + QEMU host. Adding `ubuntu-24.04-riscv` to `matrix.os` in both `wheel` and `test-wheel` directly follows this precedent.\n- **Release graph and fork guards**: `release` downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_octomap*.{whl,tar.gz}` to GitHub Releases and PyPI, so new `riscv64` wheels are published automatically without editing `release` or `check`. There are no fork guards on `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check`.\n- **Risks and upstream note**: `ubuntu-24.04-riscv` requires the free RISE RISC-V Runners GitHub App (`https://github.com/apps/rise-risc-v-runners`) to be installed on `cmake-wheel` (already available on the development fork `riseproject-upstreaming/cmeel-octomap`). Also verify during development whether `cibuildwheel` on `ubuntu-24.04-riscv` with `CIBW_BUILD: cp313-*` attempts `musllinux_riscv64` in addition to `manylinux_2_39_riscv64` (and whether `musllinux_1_2_riscv64` succeeds or should be skipped, as sibling repos `cmeel-fmt` and `cmeel-assimp` set `CIBW_SKIP: \"*-musllinux* *i686\"`), and whether `pipx` and `actions/setup-python@v7` (`3.13`) work out of the box on `ubuntu-24.04-riscv`.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `matrix.os` in both the `wheel` and `test-wheel` jobs of `.github/workflows/release.yml`.",
+        "Verify `cibuildwheel` image/target selection (`manylinux_2_39_riscv64` and `musllinux_riscv64`), `pipx` availability, and `actions/setup-python@v7` (`3.13`) on `ubuntu-24.04-riscv` in fork CI, adjusting `.github/workflows/release.yml` only if required."
+      ],
+      "why": [
+        "PyPI `cmeel-octomap` 1.10.0 has no `riscv64` wheel, yet RISE already builds `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` from `v1.10.0.c5` with zero patches.",
+        "Every build, runtime, and test dependency (`cmeel[build]`, `cmake>=3.31.2`, `wheel`, `simple503`) resolves as binary or pure-Python wheels on public PyPI for `linux/riscv64`.",
+        "`.github/workflows/release.yml` uses a native per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`), so adding `ubuntu-24.04-riscv` is a 2-line matrix change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for any official `cmake-wheel`, `cmeel`, `cmeel-octomap`, or maintainer (`@nim65s`) blog or announcement channel."
+        },
+        "findings": "No official blog exists for `cmake-wheel`, `cmeel`, or `cmeel-octomap`. Project updates are published through GitHub releases and `CHANGELOG.md` in `cmake-wheel/cmeel`.",
+        "justification": "Verified via `cmake-wheel/cmeel` and `cmeel-octomap` metadata and web searches that neither the project nor the `cmake-wheel` organization maintains an official blog.",
+        "queries": [
+          "pi-web-access web_search('\"Guilhem Saurel\" OR \"nim65s\" cmeel')",
+          "pi-web-access web_search('\"cmake-wheel\" OR \"cmeel\" blog OR announcement OR \"mailing list\" OR discourse')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository and PyPI metadata link only to GitHub, `cmeel.readthedocs.io`, and Matrix chat; no official blog exists.",
+            "url": "https://github.com/cmake-wheel/cmeel"
+          },
+          {
+            "finding": "Maintainer Guilhem Saurel (`@nim65s`) presented CMake-Wheel at Capitole du Libre 2022, with no project blog or RISC-V announcements.",
+            "url": "https://cfp.capitoledulibre.org/cdl-2022/speaker/J3CR9K/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows in `cmake-wheel/cmeel-octomap`, recent runs and job-level outcomes on `cmeel` and PR `#31`, sibling `cmake-wheel` workflows (`cmeel-fmt`, `cmeel-assimp`), and verified `linux/riscv64` wheel resolution in Docker."
+        },
+        "findings": "CI uses a single workflow `.github/workflows/release.yml` with a native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for both `wheel` and `test-wheel`, plus `sdist`, `test-sdist`, `check` (`re-actors/alls-green`), and tag-only `release`. There are no fork guards on build/test/check jobs. Sibling repositories (`cmake-wheel/cmeel-fmt`, `cmake-wheel/cmeel-assimp`) share this exact workflow template.\n\nIn the `linux/riscv64` Docker reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), we verified two facts: (1) Ubuntu 24.04's system `pip 24.0` lacks `manylinux_*_riscv64` tag support, whereas upgraded `pip 26.3.1` supports `manylinux_2_39_riscv64` down to `manylinux_2_21_riscv64`; and (2) `/tmp/v/bin/pip install --only-binary=:all: --dry-run \"cmeel[build]==0.62.0\" wheel simple503 build` succeeded completely from public PyPI, resolving `cmake==4.5.1` (`manylinux_2_31_riscv64`), `charset-normalizer==3.5.3` (`manylinux_2_31_riscv64.manylinux_2_39_riscv64`), and all 25 other dependencies as pure-Python wheels.",
+        "queries": [
+          "github-authenticated actions_list(owner=cmake-wheel, repo=cmeel-octomap, method=list_workflows)",
+          "github-authenticated actions_list(owner=cmake-wheel, repo=cmeel-octomap, method=list_workflow_runs, resource_id=release.yml)",
+          "github-authenticated actions_list(owner=cmake-wheel, repo=cmeel-octomap, method=list_workflow_jobs, resource_id=34876705856|43911928053)",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel-fmt|cmeel-assimp, path=.github/workflows/release.yml)",
+          "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (pip resolution audit)"
+        ],
+        "sources": [
+          {
+            "finding": "Single active workflow `Release on GitHub & PyPI` runs `wheel`, `test-wheel`, `sdist`, `test-sdist`, and `check` on pushes and PRs to `cmeel` with no fork guards; `release` runs only on `v*` tags after verifying `@nim65s`'s GPG signature.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest push to `cmeel` (`fe6d54a`, 2026-09-14) succeeded across all 11 jobs including `Build cp313 ubuntu-24.04-arm` (1m52s) and `Test cp313 ubuntu-24.04-arm`.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/actions/runs/34876705856"
+          },
+          {
+            "finding": "PR `#31` run (2026-11-16) passed all Linux build/test and sdist jobs; overall `check-macos-linux` failed solely due to `Test cp313 macos-15` cancellation.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/actions/runs/43911928053"
+          },
+          {
+            "finding": "Sibling `cmake-wheel` repos (`cmeel-fmt`, `cmeel-assimp`) use the identical native-runner `release.yml` template (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`).",
+            "url": "https://github.com/cmake-wheel/cmeel-fmt/blob/cmeel/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in `cmake-wheel/cmeel-octomap`, the `cmeel` backend README, packaging guide, and `impl.py`, Read the Docs index, and `OctoMap/octomap` README and CMake build configuration at the pinned submodule commit."
+        },
+        "findings": "Documentation in `cmake-wheel/cmeel-octomap` consists of a brief `README.md`, `pyproject.toml`, `.pre-commit-config.yaml` (enforcing `check-yaml`, `toml-sort`, `end-of-file-fixer`), and `.mergify.yml` (requiring `check-macos-linux`, `pre-commit.ci - pr`, and approval by `@nim65s`). The `cmeel` documentation at `cmeel.readthedocs.io` and `cmeel/impl.py` confirm architecture-agnostic CMake wheel packaging, and `OctoMap/octomap`'s CMake configuration at the pinned submodule commit uses only portable C++ compiler flags.",
+        "highlights": [
+          "`pyproject.toml` sets `has-sitelib = false`, so one `py3-none-manylinux_*_riscv64` wheel covers all Python 3 versions.",
+          "`.mergify.yml` requires `check-macos-linux`, `pre-commit.ci - pr` (YAML/TOML checks), and approval from `@nim65s` to merge.",
+          "Pinned `OctoMap/octomap` 1.10.0 uses portable CMake/C++ flags with no architecture-specific assembly or intrinsics."
+        ],
+        "queries": [
+          "read fork/README.md, fork/pyproject.toml, fork/cmeel.patch, fork/.mergify.yml, fork/.pre-commit-config.yaml",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel, path=README.md|docs/packaging-guide.md|cmeel/impl.py)",
+          "pi-web-access fetch_content(https://cmeel.readthedocs.io/en/latest/)",
+          "github-authenticated get_file_contents(owner=OctoMap, repo=octomap, path=README.md|octomap/CMakeLists.txt|octomap/CMakeModules/CompilerSettings.cmake)"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 6-line README with PyPI, Release, and legacy Cirrus badges; no architecture matrix or contribution guide.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Uses `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `has-sitelib = false`, `build-number = 5`, `source = \"octomap/octomap\"`, and `toml-sort` formatting.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/pyproject.toml"
+          },
+          {
+            "finding": "Official `cmeel` documentation covers PEP 621 configuration, `cmeel.patch`, CMake configure/build/test/install steps, and `cmeel.prefix` relocatability; no architecture restrictions.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Uses portable GCC flags (`-Wall -Werror -Wextra -Wpedantic -O3 -funroll-loops -fPIC`) with no x86/ARM-specific flags or assembly.",
+            "url": "https://github.com/OctoMap/octomap/blob/007a0b5b6e4d3bb6c54f2c65a12234e03adcd72f/octomap/CMakeModules/CompilerSettings.cmake"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanned all 6572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `octomap` or `cmeel`."
+        },
+        "findings": "No matching ecosystem report exists in `riseproject-dev/sw-ecosystem` for `cmeel-octomap`, `octomap`, or `cmeel`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6572 lines of `riseproject-dev/sw-ecosystem/projects.yml` with zero matches for `octomap` or `cmeel`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 files; none match `cmeel-octomap`, `octomap`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "6572-line project registry contains zero entries matching `cmeel-octomap`, `octomap`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `cmake-wheel/cmeel` README (uses Matrix `#cmake-wheel:matrix.org`, no mailing list) and searched the upstream OctoMap Google Groups mailing list (`groups.google.com/g/octomap`) linked from `octomap.github.io`."
+        },
+        "findings": "`cmake-wheel` does not operate a mailing list (discussion happens on GitHub and Matrix `#cmake-wheel:matrix.org`). The upstream OctoMap Google Groups mailing list has no RISC-V or `riscv64` discussions.",
+        "queries": [
+          "pi-web-access web_search('site:groups.google.com/g/octomap riscv OR riscv64')",
+          "pi-web-access web_search('\"cmake-wheel\" \"cmeel\" mailing list OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Matrix room `https://matrix.to/#/#cmake-wheel:matrix.org` as the chat channel; no mailing list exists for `cmake-wheel` or `cmeel-octomap`.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Upstream OctoMap Google Groups mailing list linked from `octomap.github.io`; web search for `riscv` or `riscv64` returned no discussions.",
+            "url": "https://groups.google.com/group/octomap"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected `.mergify.yml`, all 87 non-merge commits in `cmake-wheel/cmeel-octomap`, PR review records on `#9` and `#16`, PyPI ownership metadata, and `cmake-wheel/cmeel` contributor history."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`, LAAS-CNRS) is the sole active maintainer, code author (all 62 non-bot commits), Mergify approver, GPG tag signer, and PyPI owner of `cmake-wheel/cmeel-octomap`. All prior PRs in this repo were either automated bot bumps or self-merged by `@nim65s` without formal review comment threads, so expectations are established by `.mergify.yml` (`check-macos-linux` and `pre-commit.ci - pr` must pass), `.pre-commit-config.yaml` (`check-yaml`, `toml-sort`, `end-of-file-fixer`), and the uniform `release.yml` structure across `cmake-wheel/cmeel-*` repositories.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole maintainer, Mergify approver, GPG release signer, and PyPI owner.",
+          "No external PR reviews exist in `cmeel-octomap`; `.mergify.yml` requires `check-macos-linux` and `pre-commit.ci - pr` to pass.",
+          "Keep `.github/workflows/release.yml` aligned with the shared `cmake-wheel/cmeel-*` native-runner template and valid YAML formatting."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(owner=cmake-wheel, repo=cmeel-octomap, pullNumber=9|16, method=get_reviews)",
+          "read fork/.mergify.yml and git -C ./fork log --no-merges",
+          "github-authenticated list_pull_requests(owner=cmake-wheel, repo=cmeel, state=all, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Mergify auto-merge rules explicitly name `@nim65s` as the sole human reviewer (`approved-reviews-by = nim65s`) and list `@nim65s` and `@hrp2-14` alongside bots as auto-mergeable authors when `check-macos-linux` and `pre-commit.ci - pr` pass.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.mergify.yml"
+          },
+          {
+            "finding": "Release job imports `https://github.com/nim65s.gpg` and verifies tag signatures against GPG key `9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`, confirming `@nim65s` is the release owner.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/blob/cmeel/.github/workflows/release.yml"
+          },
+          {
+            "finding": "PyPI ownership lists `Nim65s` as sole Owner of `cmeel-octomap`.",
+            "url": "https://pypi.org/project/cmeel-octomap/"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 1.10.0 of `cmeel-octomap`, GitHub Releases on `cmake-wheel/cmeel-octomap`, `pypi.riseproject.dev`, and public PyPI wheels for all build and test dependencies."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/release.yml` publishes directly to GitHub Releases and PyPI on signed `v*` tags. PyPI `cmeel-octomap` 1.10.0 lacks any `riscv64` wheel, while RISE hosts `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` downstream. All upstream build/runtime/test dependencies (`cmeel`, `cmake`, `git-archive-all`, `packaging`, `wheel`, `simple503`, `charset-normalizer`) have compatible wheels on public PyPI for `linux/riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/cmeel-octomap/1.10.0/json)",
+          "pi-web-access fetch_content(https://pypi.org/pypi/cmeel/0.62.0/json)",
+          "pi-web-access fetch_content(https://pypi.org/pypi/cmake/4.5.1/json)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/cmeel-octomap/)",
+          "github-authenticated get_release_by_tag(owner=cmake-wheel, repo=cmeel-octomap, tag=v1.10.0.c5)"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `cmeel-octomap` 1.10.0 publishes 12 wheels (x86_64, i686, aarch64 on manylinux/musllinux, plus macOS x86_64/arm64) and an sdist, with no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/cmeel-octomap/1.10.0/json"
+          },
+          {
+            "finding": "Public PyPI publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`, satisfying `cmeel[build]`'s `cmake>=3.31.2` dependency natively on riscv64.",
+            "url": "https://pypi.org/pypi/cmake/4.5.1/json"
+          },
+          {
+            "finding": "RISE's downstream index currently hosts `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl`, proving the wheel builds cleanly from upstream tag `v1.10.0.c5`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-octomap/"
+          },
+          {
+            "finding": "Release artifacts are published directly from `.github/workflows/release.yml` (no separate release repository) to both GitHub Releases and PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`).",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/releases/tag/v1.10.0.c5"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, verified empty task history (0 steering items, 0 prior plans, 0 timeline entries), fetched all issue comments (0 comments), and read the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#36` has no comments and no prior planning or worker history. Its linked downstream recipe in `riseproject-dev/python-wheels` proves that upstream tag `v1.10.0.c5` already builds cleanly into `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` via `cibuildwheel` with no source or packaging patches.",
+        "queries": [
+          "read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=36, method=get_comments)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-cmeel-octomap.yml)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/cmeel-octomap.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `cmake-wheel/cmeel-octomap` (package `cmeel-octomap`, version 1.10.0) as a level-0 riscv64 upstreaming candidate whose build (`cmeel[build]`) and runtime (`cmeel`) dependencies are available on pypi.org, unblocking 1 downstream python-wheels port; 0 comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/36"
+          },
+          {
+            "finding": "RISE downstream workflow builds `cmeel-octomap` from upstream tag `v1.10.0.c5` using `cibuildwheel` (`cp312-manylinux_riscv64`, `CMEEL_LOG_LEVEL=DEBUG CMEEL_RUN_TESTS=false`, empty `cibw-repair-wheel-command`, `checkout-submodules: true`) with zero patches, and tests the resulting wheel on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-octomap.yml"
+          },
+          {
+            "finding": "Confirms a single built wheel `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` covers Python 3.9 through 3.15 (`requires-python: >= 3.8`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-octomap.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues (open and closed) in `cmake-wheel/cmeel-octomap` (0 total) and `cmake-wheel/cmeel` (9 total, single page complete), and searched `OctoMap/octomap` issues for RISC-V/riscv64/rv64 (0 matches)."
+        },
+        "findings": "There are no issues in `cmake-wheel/cmeel-octomap`, and no RISC-V issues in either the build backend `cmake-wheel/cmeel` or the underlying C++ library `OctoMap/octomap`. No upstream objection or prior architecture-support debate exists.",
+        "queries": [
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel-octomap, perPage=100)",
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel, perPage=50)",
+          "github-authenticated search_issues(owner=OctoMap, repo=octomap, query='riscv riscv64 rv64')"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has 0 issues (open or closed); no prior riscv64 request or objection exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/issues"
+          },
+          {
+            "finding": "All 9 issues in `cmake-wheel/cmeel` (open and closed) concern Windows support, Conda, PEP 829, dynamic versions, and older Python 3.8/3.9 installs; none mention RISC-V or object to adding new Linux architectures.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          },
+          {
+            "finding": "Semantic search for `riscv riscv64 rv64` in upstream C++ `OctoMap/octomap` returned 0 issues.",
+            "url": "https://github.com/OctoMap/octomap/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 31 pull requests (open, closed, merged) in `cmake-wheel/cmeel-octomap`, inspected all non-bot PR diffs (`#9`, `#10`, `#16`, `#17`) and open PR `#31`, and searched all `org:cmake-wheel` and `OctoMap/octomap` PRs for RISC-V."
+        },
+        "findings": "No RISC-V pull request has been opened in `cmake-wheel/cmeel-octomap`, `org:cmake-wheel`, or `OctoMap/octomap`. The PR history (`#9`, `#10`, `#16`, `#17`) clearly documents the project's migration from QEMU-emulated `aarch64` builds to native per-architecture GitHub Actions runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) using `cibuildwheel`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=cmake-wheel, repo=cmeel-octomap, state=all, perPage=100)",
+          "github-authenticated pull_request_read(owner=cmake-wheel, repo=cmeel-octomap, pullNumber=9|10|16|17|31, method=get_diff|get_reviews|get_comments)",
+          "github-authenticated search_pull_requests(query='org:cmake-wheel riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=OctoMap, repo=octomap, query='riscv OR riscv64 OR rv64')"
+        ],
+        "sources": [
+          {
+            "finding": "31 total PRs: 27 automated bot PRs (`dependabot[bot]` and `pre-commit-ci[bot]`) and 4 maintainer PRs by `@nim65s` (`#9`, `#10`, `#16`, `#17`). Zero PRs mention RISC-V.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "In `#9` (`update release process`, merged 2025-02-12), `@nim65s` deleted `.cirrus.yml` and migrated `.github/workflows/release.yml` from `ubuntu-latest` + `docker/setup-qemu-action@v3` + `cmeel docker` to native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-13`, `macos-14`) running `cibuildwheel`.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/pull/9"
+          },
+          {
+            "finding": "In `#16` (`update packaging`, merged 2025-10-15), `@nim65s` switched branch triggers to `cmeel`, parameterized `PROJECT`/`DEPS`, updated runners to `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, renamed `test` to `test-wheel`, and added `test-sdist`.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/pull/16"
+          },
+          {
+            "finding": "Open PR `#31` (`[pre-commit.ci] pre-commit autoupdate`, 2026-11-16) updates `toml-sort` to `v0.26.0`; its CI run failed only because `Test cp313 macos-15` was cancelled while all Linux jobs (`ubuntu-24.04`, `ubuntu-24.04-arm`, `sdist`, `test-sdist`) passed.",
+            "url": "https://github.com/cmake-wheel/cmeel-octomap/pull/31"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official `cmeel` documentation site (`cmeel.readthedocs.io`) and the upstream OctoMap project website (`octomap.github.io`) linked from `pyproject.toml` and `README.md`."
+        },
+        "findings": "Neither `cmeel-octomap` nor `cmake-wheel` has a separate standalone marketing website beyond GitHub and `cmeel.readthedocs.io`. The upstream C++ project website (`octomap.github.io`) documents standard Linux/macOS/Windows source builds with no RISC-V caveats.",
+        "queries": [
+          "pi-web-access fetch_content(https://cmeel.readthedocs.io/en/latest/)",
+          "pi-web-access fetch_content(https://octomap.github.io/)",
+          "pi-web-access web_search('\"cmake-wheel\" OR \"cmeel\" blog OR announcement OR \"mailing list\" OR discourse')"
+        ],
+        "sources": [
+          {
+            "finding": "Official `cmeel` documentation site; describes packaging CMake projects into wheels and links to GitHub issues and Matrix chat (`#cmake-wheel:matrix.org`).",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Official OctoMap website; describes the self-contained C++ library for Linux/macOS/Windows and links to GitHub issues and the Google Groups mailing list; no RISC-V restrictions.",
+            "url": "https://octomap.github.io/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-octomap` is a CMake-to-wheel packaging wrapper maintained by Guilhem Saurel (`@nim65s`) that builds and publishes the C++ OctoMap library (submodule pinned at v1.10.0) as Python wheels on PyPI and GitHub Releases using the `cmeel` PEP 517 backend.\n\nThe latest PyPI release (`1.10.0`, build number 5, tag `v1.10.0.c5`) ships `py3-none-*` wheels for Linux (`x86_64`, `i686`, `aarch64` on both `manylinux` and `musllinux`) and macOS (`x86_64`, `arm64`), plus an sdist, but no `riscv64` wheel. Because `has-sitelib = false` in `pyproject.toml`, a single `py3-none-manylinux_*_riscv64` wheel covers all Python 3 versions.\n\nAll upstream build, runtime, and test dependencies (`cmeel`, `cmeel[build]` including `cmake>=3.31.2`, `packaging`, `wheel`, `git-archive-all`, and test tools `simple503` and its transitive dependencies including `charset-normalizer`) resolve strictly as binary or pure-Python wheels from public PyPI on `linux/riscv64` with modern `pip` (verified in the `linux/riscv64` Docker reproduction image). No `pypi.riseproject.dev` extra index is needed.\n\nThe repository's `.github/workflows/release.yml` uses a native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for both the `wheel` (`cibuildwheel`) and `test-wheel` jobs, and automatically publishes all downloaded wheel artifacts in the `release` job. Adding `ubuntu-24.04-riscv` to both matrices in `.github/workflows/release.yml` is a bounded `configuration_integration` change that matches the existing native-runner topology.",
+    "tracking_issue_description_digest": "5ccdc830cab94342aab84d4de5d746738dba6cdbd82f3929c5967648237480fa"
+  },
+  "digests": {
+    "artifact": "sha256:ee69193cfdcc5287b3d3ac26b2a6e17da55461b1c107319bdf7794de69d3cace"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-octomap--36-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research for cmake-wheel/cmeel-octomap. PyPI release 1.10.0 lacks a riscv64 wheel, while RISE already builds cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl from tag v1.10.0.c5 with zero patches. Verified in linux/riscv64 Docker that all build, runtime, and test dependencies (cmeel[build], cmake>=3.31.2, wheel, simple503, and transitive deps) resolve strictly as wheels from public PyPI once pip is upgraded. Recommended develop (configuration_integration) on .github/workflows/release.yml to add ubuntu-24.04-riscv to the existing native-per-architecture wheel and test-wheel matrices."
+}
