@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """Project the lifecycle of every contribution onto the status and the labels
-of its tracking issue.
+of its tracking issue, and onto the `Status` field of its item in the
+organization project "Porting Agent".
 
 The status (GitHub issue statuses, a public preview) and the labels are a
 view of the lifecycle table, never an input of it: every tick compares the
@@ -16,6 +17,11 @@ The writes are effects of the trusted controller job, run after the state
 commit with the control App's issue token. They are best effort and never
 block the lifecycle: a failed write is retried by the next tick and reported
 as a warning.
+
+The project status follows the phase only (``BOARD_PHASE_STATUS``), through
+the GraphQL API with the same token (organization projects write): a tracking
+issue that is not an item of the project yet is added to it, and a status the
+project's own workflows or a human moved is set back by the next tick.
 """
 from __future__ import annotations
 
@@ -50,45 +56,48 @@ LIST_PAGES = 10
 # removed, a list entry without a status).
 DIRECT_READS = 20
 
+# The status of each phase, on the tracking issue and, under the name the
+# project gives it, in the organization project "Porting Agent". Every phase
+# of the table has one, in every activity, in a human wait and while paused.
+PHASE_STATUS = {
+    "queued": TODO,
+    "planning": IN_PROGRESS, "development": IN_PROGRESS,
+    "handoff": IN_REVIEW, "upstream_review": IN_REVIEW,
+    "release_wait": DONE, "released": DONE,
+    "parked": NOT_PLANNED, "closed": NOT_PLANNED,
+}
+
+# The organization project whose `Status` field follows the issue status.
+BOARD_OWNER, BOARD_NUMBER, BOARD_FIELD = "riseproject-dev", 25, "Status"
+# The project option of each issue status; the project has no `Not planned`,
+# so a parked or closed contribution keeps its project status.
+BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Progress", IN_REVIEW: "In Review",
+               DONE: "Done", NOT_PLANNED: None}
+# Items of the project read per tick (pages of 100), and tracking issues added
+# to it per tick.
+BOARD_PAGES = 10
+BOARD_ADDS = 20
+
 
 class StatusError(Exception):
-    def __init__(self, message: str, code: int | None = None):
+    def __init__(self, message: str, code: int | None = None, not_found: bool = False):
         super().__init__(message)
         self.code = code
+        self.not_found = not_found
 
 
 # --------------------------------------------------------------------------
 # The mapping
 
 
-def status_of_state(key: str) -> str | None:
-    """The status the lifecycle state ``key`` maps to; ``None`` keeps the
-    current one. Every state of the table has an answer, so a state added to
-    the table without one fails here and in the tests."""
-    state_ = lifecycle.LIFECYCLE[key]
-    phase, activity = key.split(".", 1)
-    if state_.kind == "human_wait":
-        return None                      # what the human must do is on the issue
-    match phase:
-        case "queued":
-            return IN_PROGRESS if activity == "provisioning" else TODO
-        case "planning":
-            return TODO if activity == "idle" else IN_PROGRESS
-        case "development":
-            return IN_PROGRESS
-        case "handoff":
-            # The development PR is the active one until the upstream PR is
-            # open; the package is posted and the human opens the PR from it.
-            return IN_REVIEW if key == "handoff.waiting_upstream_pr" else IN_PROGRESS
-        case "upstream_review":
-            return IN_REVIEW
-        case "release_wait":
-            return DONE
-        case "parked" | "closed":
-            return NOT_PLANNED
-        case "released":
-            return None
-    raise KeyError(f"the phase {phase!r} has no tracking issue status")
+def status_of_state(key: str) -> str:
+    """The status the lifecycle state ``key`` maps to: the one of its phase.
+    Every phase of the table has an answer, so a phase added to the table
+    without one fails here and in the tests."""
+    phase = key.split(".", 1)[0]
+    if phase not in PHASE_STATUS:
+        raise KeyError(f"the phase {phase!r} has no tracking issue status")
+    return PHASE_STATUS[phase]
 
 
 def labels_of_state(key: str) -> frozenset[str]:
@@ -100,33 +109,21 @@ def labels_of_state(key: str) -> frozenset[str]:
 
 STATE_STATUS = {key: status_of_state(key) for key in lifecycle.LIFECYCLE}
 
-# The status of a phase that is still in progress, for a wait that keeps its
-# current status (`status_of_state` is ``None``) when the issue is closed: a
-# contribution that left `parked` (or any other closed status) for a wait of a
-# human is not finished. The status it is given reopens the issue.
-ACTIVE_STATUS = {"queued": TODO, "planning": IN_PROGRESS,
-                 "development": IN_PROGRESS, "handoff": IN_PROGRESS,
-                 "upstream_review": IN_REVIEW}
-# The categories of a closed issue.
-CLOSED_CATEGORIES = ("completed", "not_planned", "duplicate")
+
+def board_status_of_state(key: str) -> str | None:
+    """The project status of the lifecycle state ``key``: its issue status
+    under the project's name; ``None`` keeps the current one."""
+    return BOARD_NAMES[status_of_state(key)]
 
 
-def reopening(record: dict, current: dict | None) -> str | None:
-    """The status that reopens the tracking issue of a record whose state keeps
-    the current status, when that status closes the issue: a record in a wait
-    of a phase in progress that is not paused. ``None`` keeps the status."""
-    if record.get("paused") or not isinstance(current, dict) \
-            or current.get("category") not in CLOSED_CATEGORIES:
-        return None
-    return ACTIVE_STATUS.get(record["phase"])
+BOARD_STATE_STATUS = {key: board_status_of_state(key) for key in lifecycle.LIFECYCLE}
 
 
-def desired(record: dict) -> tuple[str | None, frozenset[str]]:
-    """The status and the labels a record maps to. A paused contribution keeps
-    its status; its labels follow its phase."""
+def desired(record: dict) -> tuple[str, frozenset[str]]:
+    """The status and the labels a record maps to, both from its phase, also
+    in a human wait and while paused."""
     key = f"{record['phase']}.{record['activity']}"
-    status = None if record.get("paused") else STATE_STATUS[key]
-    return status, labels_of_state(key)
+    return STATE_STATUS[key], labels_of_state(key)
 
 
 def matches(current: dict | None, status: str) -> bool:
@@ -170,6 +167,29 @@ class Api:
             raise StatusError("oversized response")
         return json.loads(raw) if raw else None
 
+    def graphql(self, query: str, variables: dict) -> dict:
+        req = urllib.request.Request(
+            "https://api.github.com/graphql", method="POST",
+            data=json.dumps({"query": query, "variables": variables}).encode(),
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                raw = response.read(2 * 1024 * 1024 + 1)
+        except urllib.error.HTTPError as exc:
+            raise StatusError(f"HTTP {exc.code}", exc.code) from None
+        except (urllib.error.URLError, OSError) as exc:
+            raise StatusError(f"unreachable: {type(exc).__name__}") from None
+        if len(raw) > 2 * 1024 * 1024:
+            raise StatusError("oversized response")
+        result = json.loads(raw)
+        errors = result.get("errors") if isinstance(result, dict) else None
+        if errors or not isinstance(result, dict) or not isinstance(result.get("data"), dict):
+            errors = [e for e in errors or [] if isinstance(e, dict)]
+            messages = "; ".join(str(e.get("message")) for e in errors)
+            raise StatusError(f"GraphQL failed: {messages or 'malformed response'}",
+                              not_found=any(e.get("type") == "NOT_FOUND" for e in errors))
+        return result["data"]
+
 
 def preview_statuses(api) -> list[str] | None:
     """The status names of the repository, or ``None`` when it is not in the
@@ -206,6 +226,142 @@ def label_names(issue: dict) -> set[str]:
             for label in issue.get("labels") or []}
 
 
+BOARD_QUERY = """
+query($owner: String!, $number: Int!, $cursor: String) {
+  organization(login: $owner) {
+    projectV2(number: $number) {
+      id
+      field(name: "FIELD") { ... on ProjectV2SingleSelectField { id options { id name } } }
+      items(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id
+          content { ... on Issue { number repository { nameWithOwner } } }
+          fieldValueByName(name: "FIELD") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+        }
+      }
+    }
+  }
+}
+""".replace("FIELD", BOARD_FIELD)
+
+BOARD_ISSUE_QUERY = """
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) { issue(number: $number) { id } }
+}
+"""
+
+BOARD_ADD = """
+mutation($project: ID!, $content: ID!) {
+  addProjectV2ItemById(input: {projectId: $project, contentId: $content}) { item { id } }
+}
+"""
+
+BOARD_SET = """
+mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+  updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field,
+                                        value: {singleSelectOptionId: $option}}) {
+    projectV2Item { id }
+  }
+}
+"""
+
+
+def read_board(api) -> tuple[str, str, dict[str, str], dict[int, dict]]:
+    """The project id, the id of its status field, the option id of each
+    status name (case-folded), and the item of each issue of the control
+    repository by number: ``{"id", "status"}``."""
+    items: dict[int, dict] = {}
+    cursor = project_id = field_id = None
+    options: dict[str, str] = {}
+    for _ in range(BOARD_PAGES):
+        data = api.graphql(BOARD_QUERY, {"owner": BOARD_OWNER, "number": BOARD_NUMBER,
+                                         "cursor": cursor})
+        board = (data.get("organization") or {}).get("projectV2")
+        if not isinstance(board, dict):
+            raise StatusError(f"the project {BOARD_OWNER}#{BOARD_NUMBER} is not readable")
+        field = board.get("field")
+        if not isinstance(field, dict) or not field.get("id"):
+            raise StatusError(f"the project has no single select field {BOARD_FIELD!r}")
+        project_id, field_id = board["id"], field["id"]
+        options = {str(o.get("name")).casefold(): o.get("id") for o in field.get("options") or []
+                   if isinstance(o, dict)}
+        page = board.get("items") or {}
+        for node in page.get("nodes") or []:
+            content = (node or {}).get("content") or {}
+            repository = str((content.get("repository") or {}).get("nameWithOwner", ""))
+            if repository.casefold() == CONTROL_REPO.casefold() and isinstance(content.get("number"), int):
+                items[content["number"]] = {"id": node["id"],
+                                            "status": (node.get("fieldValueByName") or {}).get("name")}
+        info = page.get("pageInfo") or {}
+        if not info.get("hasNextPage"):
+            break
+        cursor = info.get("endCursor")
+    return project_id, field_id, options, items
+
+
+def project_board(records: list[dict], receipts: list[dict], api, warn) -> None:
+    """Bring the project status of every tracking issue to the one its phase
+    maps to, adding the issue to the project when it is not an item yet. Each
+    receipt gets `board_desired`, `board_current` and `board_result`."""
+    try:
+        project_id, field_id, options, items = read_board(api)
+    except StatusError as error:
+        warn(f"the project could not be read ({error}); retried next tick")
+        for receipt in receipts:
+            receipt["board_result"] = "unread"
+        return
+    owner, name = CONTROL_REPO.split("/", 1)
+    adds = 0
+    for record, receipt in zip(records, receipts):
+        number = record["tracking_issue"]["number"]
+        status = board_status_of_state(f"{record['phase']}.{record['activity']}")
+        item = items.get(number)
+        receipt.update(board_desired=status, board_current=item["status"] if item else None)
+        if status is None:
+            receipt["board_result"] = "kept"
+            continue
+        if item and str(item["status"] or "").casefold() == status.casefold():
+            receipt["board_result"] = "unchanged"
+            continue
+        option = options.get(status.casefold())
+        if option is None:
+            warn(f"issue #{number}: the project has no status {status!r}")
+            receipt["board_result"] = "unknown_status"
+            continue
+        try:
+            if item is None:
+                if adds >= BOARD_ADDS:
+                    receipt["board_result"] = "deferred"
+                    continue
+                adds += 1
+                try:
+                    issue = (api.graphql(BOARD_ISSUE_QUERY, {"owner": owner, "name": name,
+                                                             "number": number})
+                             .get("repository") or {}).get("issue")
+                except StatusError as error:
+                    if not error.not_found:
+                        raise
+                    issue = None
+                if not isinstance(issue, dict) or not issue.get("id"):
+                    # Deleted by its owner: nothing is added.
+                    receipt["board_result"] = "issue_deleted"
+                    continue
+                added = api.graphql(BOARD_ADD, {"project": project_id, "content": issue["id"]})
+                item_id = ((added.get("addProjectV2ItemById") or {}).get("item") or {}).get("id")
+                if not item_id:
+                    raise StatusError("the added project item has no id")
+                item = {"id": item_id, "status": None}
+                receipt["board_added"] = True
+            api.graphql(BOARD_SET, {"project": project_id, "item": item["id"],
+                                    "field": field_id, "option": option})
+            receipt["board_result"] = "status_set"
+        except StatusError as error:
+            receipt["board_result"] = "failed"
+            warn(f"issue #{number} ({record['contribution_id']}): project status: {error}; "
+                 "retried next tick")
+
+
 # --------------------------------------------------------------------------
 # The tick
 
@@ -228,8 +384,9 @@ def _annotation(message: str) -> str:
 
 
 def project(root: Path, api, *, emit=print) -> list[dict]:
-    """Bring the status and the labels of every tracking issue to the ones its
-    contribution maps to. Returns one receipt per issue."""
+    """Bring the status and the labels of every tracking issue, and its project
+    status, to the ones its contribution maps to. Returns one receipt per
+    issue."""
     records = tracking_records(root)
     receipts: list[dict] = []
 
@@ -251,8 +408,10 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
         listed = labeled_issues(api)
     except StatusError as error:
         warn(f"the tracking issues could not be listed ({error}); retried next tick")
-        return [{"issue": r["tracking_issue"]["number"], "contribution": r["contribution_id"],
-                 "result": "unread"} for r in records]
+        receipts = [{"issue": r["tracking_issue"]["number"], "contribution": r["contribution_id"],
+                     "result": "unread"} for r in records]
+        project_board(records, receipts, api, warn)
+        return receipts
     direct = 0
     for record in records:
         number = record["tracking_issue"]["number"]
@@ -265,7 +424,7 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
             issue = listed.get(number)
             # An issue the listing does not show, or shows without a status
             # field, is read directly, a bounded number per tick.
-            if issue is None or ("status" not in issue and preview and status):
+            if issue is None or ("status" not in issue and preview):
                 if direct >= DIRECT_READS:
                     receipt["result"] = "deferred"
                     continue
@@ -292,19 +451,11 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
             if not preview:
                 continue
             if "status" not in issue:
-                if status is not None:
-                    preview = False
-                    warn("issues carry no status field: the repository is not in the issue "
-                         "status preview; statuses are not set this tick")
+                preview = False
+                warn("issues carry no status field: the repository is not in the issue "
+                     "status preview; statuses are not set this tick")
                 continue
             receipt["current_status"] = (issue["status"] or {}).get("name")
-            if status is None:
-                # The state keeps the status, unless it closes the issue of a
-                # contribution that is not finished (it left `parked`).
-                status = reopening(record, issue["status"])
-                if status is None:
-                    continue
-                receipt["desired_status"] = status
             if matches(issue["status"], status):
                 continue
             if names is not None and status not in names:
@@ -324,6 +475,7 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
         except StatusError as error:
             receipt["result"] = "failed"
             warn(f"issue #{number} ({cid}): {error}; retried next tick")
+    project_board(records, receipts, api, warn)
     return receipts
 
 

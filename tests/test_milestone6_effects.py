@@ -216,7 +216,9 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         write = "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}"
         self.assertEqual({k: v for k, v in mint["with"].items() if k.startswith("permission-")},
                          {"permission-contents": write, "permission-actions": write,
-                          "permission-issues": write})
+                          "permission-issues": write,
+                          "permission-organization-projects":
+                              "${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}"})
         self.assertFalse([name for name in names if "retry" in str(name).lower()])
         reconcile = next(step for step in steps
                          if step.get("name") == "Reconcile deterministic state locally")

@@ -24,19 +24,15 @@ from tests.helpers import NOW, OWNER, awaiting_submission, comment, contribution
 POLICY = policy()
 ROOT = Path(__file__).parents[1]
 CATEGORY = issue_status.CATEGORIES
-EXPECTED = {
-    "queued.idle": "Todo", "queued.provisioning": "In progress",
-    "queued.waiting_human": None, "planning.idle": "Todo",
-    "planning.agent_running": "In progress", "planning.waiting_human": None,
-    "development.agent_running": "In progress", "development.waiting_ci": "In progress",
-    "development.fix_needed": "In progress", "development.waiting_human": None,
-    "handoff.awaiting_submission": "In progress", "handoff.preparing": "In progress",
-    "handoff.waiting_human": None, "handoff.waiting_upstream_pr": "In review",
-    "upstream_review.waiting_ci": "In review", "upstream_review.fix_needed": "In review",
-    "upstream_review.agent_running": "In review", "upstream_review.waiting_human": None,
-    "release_wait.idle": "Done", "release_wait.waiting_human": None,
-    "released.idle": None, "parked.idle": "Not planned", "closed.idle": "Not planned",
+# The issue status and the project status of each phase, in every activity.
+PHASES = {
+    "queued": ("Todo", "Todo"),
+    "planning": ("In progress", "In Progress"), "development": ("In progress", "In Progress"),
+    "handoff": ("In review", "In Review"), "upstream_review": ("In review", "In Review"),
+    "release_wait": ("Done", "Done"), "released": ("Done", "Done"),
+    "parked": ("Not planned", None), "closed": ("Not planned", None),
 }
+EXPECTED = {key: PHASES[key.split(".")[0]][0] for key in lifecycle.LIFECYCLE}
 
 
 def issue_object(number, status="Backlog", labels=(INTAKE_LABEL,), state="open"):
@@ -52,10 +48,49 @@ class FakeGitHub:
     preview: setting Done or Not planned closes the issue, an open status
     reopens it."""
 
-    def __init__(self, issues, *, preview=True, fail_patch=(), list_status=True):
+    def __init__(self, issues, *, preview=True, fail_patch=(), list_status=True, board=None):
         self.issues = {i["number"]: copy.deepcopy(i) for i in issues}
         self.preview, self.fail_patch, self.list_status = preview, set(fail_patch), list_status
         self.calls = []
+        # The items of the project by issue number: their status name. An
+        # issue without an item is not on the project.
+        self.board = dict(board or {})
+        self.board_calls = []
+
+    def board_writes(self):
+        return [c for c in self.board_calls if c[0] in ("add", "set")]
+
+    def graphql(self, query, variables):
+        if query is issue_status.BOARD_QUERY:
+            self.board_calls.append(("read", None))
+            nodes = [{"id": f"item-{n}", "content": {"number": n, "repository": {
+                          "nameWithOwner": "riseproject-dev/porting-agent"}},
+                      "fieldValueByName": {"name": s} if s else None}
+                     for n, s in self.board.items()]
+            nodes.append({"id": "item-other", "content": {"number": 12, "repository": {
+                "nameWithOwner": "riseproject-dev/elsewhere"}}, "fieldValueByName": None})
+            options = [{"id": f"opt-{n}", "name": n}
+                       for n in ("Todo", "In Progress", "In Review", "Done")]
+            return {"organization": {"projectV2": {
+                "id": "project", "field": {"id": "field", "options": options},
+                "items": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}}}
+        if query is issue_status.BOARD_ISSUE_QUERY:
+            number = variables["number"]
+            if number not in self.issues:
+                raise issue_status.StatusError("GraphQL failed: not found", not_found=True)
+            return {"repository": {"issue": {"id": f"issue-{number}"}}}
+        if query is issue_status.BOARD_ADD:
+            number = int(variables["content"].split("-")[1])
+            self.board_calls.append(("add", number))
+            self.board.setdefault(number, None)
+            return {"addProjectV2ItemById": {"item": {"id": f"item-{number}"}}}
+        if query is issue_status.BOARD_SET:
+            number = int(variables["item"].split("-")[1])
+            name = variables["option"].removeprefix("opt-")
+            self.board_calls.append(("set", number, name))
+            self.board[number] = name
+            return {"updateProjectV2ItemFieldValue": {"projectV2Item": {"id": variables["item"]}}}
+        raise AssertionError(query)
 
     def writes(self):
         return [c for c in self.calls if c[0] != "GET"]
@@ -73,6 +108,8 @@ class FakeGitHub:
                     item.pop("status", None)
             return items
         number = int(path.split("/issues/")[1].split("/")[0])
+        if number not in self.issues:
+            raise issue_status.StatusError("HTTP 404", 404)
         issue = self.issues[number]
         if method == "GET":
             return copy.deepcopy(issue)
@@ -122,13 +159,11 @@ class TestMapping(unittest.TestCase):
         self.assertEqual(set(issue_status.STATE_STATUS), set(lifecycle.LIFECYCLE))
         self.assertEqual(issue_status.STATE_STATUS, EXPECTED)
 
-    def test_human_waits_keep_the_status_and_paused_keeps_it_in_every_state(self):
-        for key, state in lifecycle.LIFECYCLE.items():
-            if state.kind == "human_wait":
-                self.assertIsNone(issue_status.STATE_STATUS[key], key)
+    def test_the_status_follows_the_phase_in_a_human_wait_and_while_paused(self):
+        for key in lifecycle.LIFECYCLE:
             phase, activity = key.split(".")
             record = rec(phase, activity, paused=True)
-            self.assertIsNone(issue_status.desired(record)[0], key)
+            self.assertEqual(issue_status.desired(record)[0], PHASES[phase][0], key)
 
     def test_labels_follow_the_phase(self):
         for key in lifecycle.LIFECYCLE:
@@ -167,19 +202,19 @@ class TestProjection(unittest.TestCase):
         run([rec("development", "waiting_ci")], github)
         self.assertEqual(github.issues[12]["status"]["name"], "In progress")
 
-    def test_a_kept_status_and_a_paused_contribution_write_nothing(self):
-        for record in (rec("release_wait", "waiting_human"), rec("released", "idle"),
-                       rec("development", "waiting_ci", paused=True)):
+    def test_a_wait_and_a_paused_contribution_get_the_status_of_their_phase(self):
+        for record in (rec("release_wait", "waiting_human"), rec("released", "idle")):
             github = FakeGitHub([issue_object(12, "Done", state="closed")])
             run([record], github)
             self.assertEqual(github.writes(), [])
-        # A wait keeps an open status, but reopens a closed issue of a phase in progress.
         github = FakeGitHub([issue_object(12, "In review")])
         run([rec("development", "waiting_human")], github)
-        self.assertEqual(github.writes(), [])
-        github = FakeGitHub([issue_object(12, "Not planned", state="closed")])
-        run([rec("development", "waiting_human")], github)
         self.assertEqual([c[2] for c in github.writes()], [{"status": "In progress"}])
+        # A closed issue of a phase in progress is reopened, paused or not.
+        github = FakeGitHub([issue_object(12, "Not planned", state="closed")])
+        run([rec("development", "waiting_ci", paused=True)], github)
+        self.assertEqual(github.issues[12]["state"], "open")
+        self.assertEqual(github.issues[12]["status"]["name"], "In progress")
 
     def test_done_closes_the_issue_and_the_next_tick_leaves_it_closed(self):
         github = FakeGitHub([issue_object(12, "In review")])
@@ -200,7 +235,7 @@ class TestProjection(unittest.TestCase):
         # The refresh restarts the contribution in planning.
         run([rec("planning", "idle")], github)
         self.assertEqual([x["name"] for x in issue["labels"]], [INTAKE_LABEL])
-        self.assertEqual((issue["status"]["name"], issue["state"]), ("Todo", "open"))
+        self.assertEqual((issue["status"]["name"], issue["state"]), ("In progress", "open"))
 
     def test_a_closed_contribution_is_abandoned_and_a_resume_from_it_removes_the_label(self):
         github = FakeGitHub([issue_object(12, "In progress")])
@@ -217,7 +252,7 @@ class TestProjection(unittest.TestCase):
     def test_labels_are_set_for_a_paused_parked_contribution(self):
         github = FakeGitHub([issue_object(12, "In progress")])
         run([rec("parked", "idle", paused=True)], github)
-        self.assertEqual(github.issues[12]["status"]["name"], "In progress")
+        self.assertEqual(github.issues[12]["status"]["name"], "Not planned")
         self.assertIn(PARKED_LABEL, [x["name"] for x in github.issues[12]["labels"]])
 
     def test_the_preview_being_unavailable_skips_statuses_once_and_keeps_labels(self):
@@ -293,6 +328,79 @@ class TestProjection(unittest.TestCase):
         receipts, _ = run([old, new], github)
         self.assertEqual([r["contribution"] for r in receipts], ["example--proj/12"])
         self.assertEqual(github.issues[12]["status"]["name"], "In progress")
+
+
+class TestProjectBoard(unittest.TestCase):
+    """The `Status` field of the item in the project "Porting Agent" is the
+    issue status, under the project's name."""
+
+    def test_every_state_of_the_table_has_its_project_status(self):
+        self.assertEqual(set(issue_status.BOARD_STATE_STATUS), set(lifecycle.LIFECYCLE))
+        for key, status in issue_status.BOARD_STATE_STATUS.items():
+            self.assertEqual(status, PHASES[key.split(".")[0]][1], key)
+            if status is not None:
+                self.assertEqual(status.casefold(), issue_status.STATE_STATUS[key].casefold(), key)
+
+    def test_a_human_wait_and_a_pause_follow_the_phase(self):
+        github = FakeGitHub([issue_object(12, "In progress")], board={12: "Todo"})
+        run([rec("development", "waiting_human", paused=True)], github)
+        self.assertEqual(github.board[12], "In Progress")
+
+    def test_the_status_is_set_once_and_drift_is_set_back(self):
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})
+        receipts, warnings = run([rec("upstream_review", "waiting_ci")], github)
+        self.assertEqual(github.board_writes(), [("set", 12, "In Review")])
+        self.assertEqual((receipts[0]["board_result"], warnings), ("status_set", []))
+        github.board_calls.clear()
+        receipts, _ = run([rec("upstream_review", "waiting_ci")], github)
+        self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "unchanged"))
+        github.board[12] = "Done"
+        run([rec("upstream_review", "waiting_ci")], github)
+        self.assertEqual(github.board[12], "In Review")
+
+    def test_an_issue_not_on_the_project_is_added_with_its_status(self):
+        github = FakeGitHub([issue_object(12)])
+        receipts, _ = run([rec("queued", "idle")], github)
+        self.assertEqual(github.board_writes(), [("add", 12), ("set", 12, "Todo")])
+        self.assertTrue(receipts[0]["board_added"])
+
+    def test_released_is_done_and_parked_and_closed_keep_the_status(self):
+        github = FakeGitHub([issue_object(12, "Done", state="closed")], board={12: "In Review"})
+        run([rec("released", "idle")], github)
+        self.assertEqual(github.board[12], "Done")
+        for phase in ("parked", "closed"):
+            github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Progress"})
+            receipts, _ = run([rec(phase, "idle")], github)
+            self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "kept"))
+        # A kept status never adds the issue to the project.
+        github = FakeGitHub([issue_object(12)])
+        run([rec("closed", "idle")], github)
+        self.assertEqual(github.board_writes(), [])
+
+    def test_a_deleted_issue_is_not_added(self):
+        github = FakeGitHub([])
+        receipts, _ = run([rec("development", "waiting_ci")], github)
+        self.assertEqual(github.board_writes(), [])
+        self.assertEqual(receipts[0]["board_result"], "issue_deleted")
+
+    def test_an_unreadable_project_is_one_warning_and_the_issue_status_is_still_set(self):
+        github = FakeGitHub([issue_object(12)])
+
+        def failing(query, variables):
+            raise issue_status.StatusError("GraphQL failed: Resource not accessible by integration")
+        github.graphql = failing
+        receipts, warnings = run([rec("queued", "idle")], github)
+        self.assertEqual((receipts[0]["result"], receipts[0]["board_result"]), ("status_set", "unread"))
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("the project could not be read", warnings[0])
+
+    def test_the_adds_are_bounded_per_tick(self):
+        numbers = range(100, 100 + issue_status.BOARD_ADDS + 5)
+        github = FakeGitHub([issue_object(n) for n in numbers])
+        receipts, _ = run([rec("queued", "idle", number=n) for n in numbers], github)
+        results = [r["board_result"] for r in receipts]
+        self.assertEqual(results.count("deferred"), 5)
+        self.assertEqual(results.count("status_set"), issue_status.BOARD_ADDS)
 
 
 class TestClosedTrackingIssues(unittest.TestCase):

@@ -579,33 +579,33 @@ Terminal: no transition leaves this state.
 
 ## Tracking issue status
 
-The controller sets this status on the tracking issue of a contribution on every tick, when it differs and is not kept (`issue_status`). `Done` and `Not planned` close the issue. A paused contribution keeps the current status. The labels `upstreaming-parked` and `upstreaming-abandoned` follow the phase.
+The controller sets this status on the tracking issue of a contribution on every tick, when it differs (`issue_status`). It follows the phase alone, also in a human wait and while paused. `Done` and `Not planned` close the issue. The labels `upstreaming-parked` and `upstreaming-abandoned` follow the phase. The project status is the same status set on the `Status` field of the tracking issue in the organization project "Porting Agent", which has no `Not planned`: a parked or closed contribution keeps its project status. The controller adds the issue to the project when it is not on it.
 
-| State | Status | Label |
-|:------|:-------|:------|
-| `queued.idle` | Todo | none |
-| `queued.provisioning` | In progress | none |
-| `planning.idle` | Todo | none |
-| `planning.agent_running` | In progress | none |
-| `planning.waiting_human` | keep | none |
-| `queued.waiting_human` | keep | none |
-| `development.agent_running` | In progress | none |
-| `development.waiting_ci` | In progress | none |
-| `development.fix_needed` | In progress | none |
-| `development.waiting_human` | keep | none |
-| `handoff.awaiting_submission` | In progress | none |
-| `handoff.preparing` | In progress | none |
-| `handoff.waiting_human` | keep | none |
-| `handoff.waiting_upstream_pr` | In review | none |
-| `upstream_review.waiting_ci` | In review | none |
-| `upstream_review.fix_needed` | In review | none |
-| `upstream_review.agent_running` | In review | none |
-| `upstream_review.waiting_human` | keep | none |
-| `release_wait.idle` | Done | none |
-| `release_wait.waiting_human` | keep | none |
-| `released.idle` | keep | none |
-| `parked.idle` | Not planned | `upstreaming-parked` |
-| `closed.idle` | Not planned | `upstreaming-abandoned` |
+| State | Status | Label | Project status |
+|:------|:-------|:------|:---------------|
+| `queued.idle` | Todo | none | Todo |
+| `queued.provisioning` | Todo | none | Todo |
+| `planning.idle` | In progress | none | In Progress |
+| `planning.agent_running` | In progress | none | In Progress |
+| `planning.waiting_human` | In progress | none | In Progress |
+| `queued.waiting_human` | Todo | none | Todo |
+| `development.agent_running` | In progress | none | In Progress |
+| `development.waiting_ci` | In progress | none | In Progress |
+| `development.fix_needed` | In progress | none | In Progress |
+| `development.waiting_human` | In progress | none | In Progress |
+| `handoff.awaiting_submission` | In review | none | In Review |
+| `handoff.preparing` | In review | none | In Review |
+| `handoff.waiting_human` | In review | none | In Review |
+| `handoff.waiting_upstream_pr` | In review | none | In Review |
+| `upstream_review.waiting_ci` | In review | none | In Review |
+| `upstream_review.fix_needed` | In review | none | In Review |
+| `upstream_review.agent_running` | In review | none | In Review |
+| `upstream_review.waiting_human` | In review | none | In Review |
+| `release_wait.idle` | Done | none | Done |
+| `release_wait.waiting_human` | Done | none | Done |
+| `released.idle` | Done | none | Done |
+| `parked.idle` | Not planned | `upstreaming-parked` | keep |
+| `closed.idle` | Not planned | `upstreaming-abandoned` | keep |
 
 ## Budgets
 

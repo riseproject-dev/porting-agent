@@ -1372,7 +1372,9 @@ class TestControllerToken(unittest.TestCase):
             "owner": "riseproject-dev", "repositories": "porting-agent",
             "permission-contents": WRITE_UNLESS_READ_ONLY,
             "permission-actions": WRITE_UNLESS_READ_ONLY,
-            "permission-issues": WRITE_UNLESS_READ_ONLY})
+            "permission-issues": WRITE_UNLESS_READ_ONLY,
+            "permission-organization-projects":
+                "${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}"})
         self.assertNotIn("if", token)
         names = [step.get("id") for step in steps]
         self.assertLess(names.index("policy"), names.index("control-token"))
