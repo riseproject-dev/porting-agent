@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:54:14.576053+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "details": {
+    "fork": "riseproject-upstreaming/python-siphash24",
+    "from_state": "queued.provisioning",
+    "head": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49925267842
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

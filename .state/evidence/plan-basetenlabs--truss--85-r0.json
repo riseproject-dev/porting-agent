@@ -1,0 +1,903 @@
+{
+  "collected_at": "2026-12-16T22:54:14.576053+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "chainguard-actions/actions-checkout",
+              "sha": "37298d8de412b35988dd165ffae45f45b329d365",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "chainguard-actions/actions-setup-python",
+              "sha": "0da0320881f1ca4ae313c5c241535edf62047a40",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "chainguard-actions/PyO3-maturin-action",
+              "sha": "23815a064f2267de38d5031b668fde459a80a7e5",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "chainguard-actions/actions-upload-artifact",
+              "sha": "c91615377dcc230c6b156542d25044f9b8d80dd8",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "chainguard-actions/actions-download-artifact",
+              "sha": "d0056a87e7a5e15c79b2dc00f9a66d1aaf86907d",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "chainguard-actions/actions-attest-build-provenance",
+              "sha": "e525ec1a4156b85024a67fd8acc21021e8a3c9b6",
+              "version": "v4.2.2"
+            }
+          ],
+          "generator": "maturin generate-ci github (maturin v1.8.1, later hand-edited)",
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        platform:\n          - runner: ubuntu-22.04\n            target: x86_64\n            manylinux: auto\n            ft: true\n          - runner: ubuntu-22.04\n            target: x86\n            manylinux: auto\n            ft: true\n          - runner: ubuntu-22.04\n            target: aarch64\n            manylinux: manylinux_2_28\n            ft: false\n          - runner: ubuntu-22.04\n            target: armv7\n            manylinux: manylinux_2_28\n            ft: false\n            # - runner: ubuntu-22.04\n            #   target: s390x\n          - runner: ubuntu-22.04\n            target: ppc64le\n            manylinux: auto\n            ft: true",
+          "origin": "generated",
+          "path": ".github/workflows/build-maturin.yml",
+          "proposed_change": "--- a/.github/workflows/build-maturin.yml\n+++ b/.github/workflows/build-maturin.yml\n@@ -54,6 +54,10 @@ jobs:\n           - runner: ubuntu-22.04\n             target: ppc64le\n             manylinux: auto\n             ft: true\n+          - runner: ubuntu-22.04\n+            target: riscv64\n+            manylinux: auto\n+            ft: true",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "chainguard-actions/actions-setup-python",
+            "chainguard-actions/PyO3-maturin-action"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "chainguard-actions/actions-download-artifact",
+              "sha": "d0056a87e7a5e15c79b2dc00f9a66d1aaf86907d",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/baseten-performance-client-release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "chainguard-actions/actions-download-artifact",
+              "sha": "d0056a87e7a5e15c79b2dc00f9a66d1aaf86907d",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/truss-transfer-build-maturin.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: move Chainguard action pins off Node 20 (#2914)",
+          "ci: use PyPI Trusted Publishing for the performance client (#2860)",
+          "ci: use SHA-pinned Chainguard actions (#2785)",
+          "Migrate performance client bindings to PyO3 0.30 and napi-rs 3 (#2868)",
+          "fix(truss-transfer): Disable flaky HF truss-transfer test (#2501)"
+        ],
+        "observations": "Pull requests are squash-merged onto `main` with `(#NNNN)` appended by GitHub. Half of recent commits use conventional-commit prefixes (especially `ci:`, `feat:`, `fix:`, `chore:`, `perf:`), while the other half use plain imperative titles; `ci:` is standard for workflow edits. Zero of 150 commits end with a period or include a `Signed-off-by:` trailer. Slightly over half (81/150) include a commit body summarizing motivation and changes.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "chore:",
+            "ci:",
+            "perf:",
+            "misc:",
+            "test:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "3eb0c911c0b3..8b128b925e6d (last 150 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 150 non-merge commits (3eb0c911c0b3..8b128b925e6d) and 15 recent workflow commits on main.",
+            "url": "https://github.com/basetenlabs/truss/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 103,
+          "median": 60,
+          "p90": 76
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires adherence to CODE_OF_CONDUCT.md and states that Truss only accepts contributions from users of Truss based on their own usage. Documents local setup with asdf, uv sync, pre-commit, and running uv run pytest truss/tests.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "AGENTS.md",
+            "summary": "Development guide specifying uv for Python commands, ruff check/format before committing, no inline imports, and pytest invocations.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/AGENTS.md"
+          }
+        ],
+        "instructions": [
+          "Follow CODE_OF_CONDUCT.md and note the CONTRIBUTING.md policy limiting accepted contributions to Truss users based on their own use of the project.",
+          "Sign the Baseten CLA via CLA Assistant (cla-assistant.io/basetenlabs/truss) for all committers on a pull request.",
+          "Use the PR template sections: What, How, and Testing.",
+          "Keep GitHub Actions pinned by full commit SHA using Chainguard action mirrors where available and validate workflows with actionlint."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "docs/contribute/release.md",
+          "docs/contribute/base-images.md",
+          "DEVELOPMENT.md",
+          "AGENTS.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines the user-only contribution policy, code of conduct, uv/asdf local setup, pre-commit usage, and pytest command.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Defines uv-based ruff linting/formatting, pytest invocation, and no-inline-imports style rule.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/AGENTS.md"
+          },
+          {
+            "finding": "Confirms CLA Assistant (cla-assistant.io/basetenlabs/truss) runs on pull requests and requires all committers to sign the CLA.",
+            "url": "https://github.com/basetenlabs/truss/pull/2916#issuecomment-7782667265"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found single PR template requiring What, How, and Testing sections and linking the CONTRIBUTING.md contribution policy.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "<!--\n  We only accept contributions from Truss users based on their own usage of the project, see https://github.com/basetenlabs/truss/blob/main/CONTRIBUTING.md#contribution-policy.\n  Report security issues through our vulnerability disclosure policy at https://www.baseten.co/security/vdp/, not pull requests.\n-->\n\n<!--\n  What does this PR add, remove, and/or change?\n-->\n## :rocket: What\n\n<!--\n  How was the change described above implemented?\n-->\n## :computer: How\n\n<!--\n  How have I ensured release and ongoing quality of this change?\n-->\n## :microscope: Testing",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "## :rocket: What",
+              "## :computer: How",
+              "## :microscope: Testing"
+            ],
+            "url": "https://github.com/basetenlabs/truss/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep all GitHub Actions pinned by full commit SHA using existing Chainguard mirrors; do not introduce unpinned actions.",
+          "Validate workflow edits with actionlint and verify both baseten-performance-client-release.yml and truss-transfer-build-maturin.yml pass on pull_request CI.",
+          "Preserve PyPI Trusted Publishing and manual workflow_dispatch publish gates unchanged.",
+          "Provide clear PR description using What/How/Testing sections and sign CLA Assistant."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-maturin.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean actionlint validation, no regressions on existing wheel matrix targets, and verified CI wheel build runs.",
+                "login": "bdubayah",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826",
+                  "https://github.com/basetenlabs/truss/pull/2868#pullrequestreview-6199559833"
+                ],
+                "role": "Core maintainer approving build-maturin.yml and performance-client release PRs"
+              },
+              {
+                "expectations": "Expects SHA-pinned Chainguard actions, least-privilege permissions, and adherence to the CONTRIBUTING.md user-only policy.",
+                "login": "cretz",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513",
+                  "https://github.com/basetenlabs/truss/pull/2785#pullrequestreview-5923194302"
+                ],
+                "role": "Core maintainer reviewing CI/workflow security and action pinning"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/baseten-performance-client-release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects Trusted Publishing and manual workflow_dispatch safeguards to remain intact and wheel artifact merging to stay collision-free.",
+                "login": "bdubayah",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826"
+                ],
+                "role": "Core maintainer approving performance-client release workflow changes"
+              },
+              {
+                "expectations": "Expects `@michaelfeil` sign-off on performance-client release workflow edits and SHA-pinned actions.",
+                "login": "cretz",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2881#pullrequestreview-6283480562",
+                  "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513"
+                ],
+                "role": "Core maintainer reviewing PyPI release workflow changes"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/truss-transfer-build-maturin.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects Trusted Publishing and manual workflow_dispatch publish gates to remain intact.",
+                "login": "bdubayah",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826"
+                ],
+                "role": "Core maintainer approving truss-transfer release workflow changes"
+              },
+              {
+                "expectations": "Expects `@michaelfeil` sign-off on truss-transfer release workflow edits and SHA-pinned actions.",
+                "login": "cretz",
+                "review_urls": [
+                  "https://github.com/basetenlabs/truss/pull/2881#pullrequestreview-6283480562",
+                  "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513"
+                ],
+                "role": "Core maintainer reviewing truss-transfer release workflow changes"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #2914, #2881, #2868, #2860, #2785 touching build-maturin.yml and caller release workflows"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists at the repository root, .github/, or docs/.",
+            "url": "https://github.com/basetenlabs/truss/tree/main/.github"
+          },
+          {
+            "finding": "Bryce Dubayah (`@bdubayah`) approved changes to build-maturin.yml, baseten-performance-client-release.yml, and truss-transfer-build-maturin.yml.",
+            "url": "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826"
+          },
+          {
+            "finding": "Chad Retz (`@cretz`) reviewed release workflow changes and requested Michael Feil (`@michaelfeil`) review.",
+            "url": "https://github.com/basetenlabs/truss/pull/2881#pullrequestreview-6283480562"
+          },
+          {
+            "finding": "Chad Retz (`@cretz`) approved workflow action updates across build-maturin.yml and caller workflows.",
+            "url": "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "basetenlabs--truss/85",
+    "dependency_graph": {
+      "assessment": "Both target distributions are Level-0 Python packages with zero native Python runtime dependencies blocking riscv64. `project_graph_query` matches the checkout's `pyproject.toml` files: `baseten-performance-client` (`0.1.25`) depends only on pure-Python `requests` (transitively `certifi`, `idna`, `urllib3`, `charset-normalizer`, `chardet`, `pysocks`), and `truss-transfer` (`0.0.45`) has zero runtime Python dependencies. Build-time requirements (`maturin>=1.9.4,<2` and `maturin>=1.4,<2`) are not modeled in the runtime graph, but `maturin 1.16.0` ships `manylinux_2_31_riscv64` wheels on PyPI. Reverse dependencies in the graph are `langchain-baseten/0.2.7` (depending on `baseten-performance-client`) and `truss/0.18.48` (depending on `truss-transfer`).",
+      "canonical_project": "baseten-performance-client, truss-transfer (from basetenlabs/truss)",
+      "query": {
+        "dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?src ?dep ?tdep WHERE { VALUES ?src { <https://packagegraph.github.io/d/pkg/pypi/index/any/baseten-performance-client/0.1.25> <https://packagegraph.github.io/d/pkg/pypi/index/any/truss-transfer/0.0.45> <https://packagegraph.github.io/d/pkg/pypi/index/any/truss/0.18.48> } ?src core:directlyDependsOn ?dep . OPTIONAL { ?depVer core:isVersionOf ?dep . ?depVer core:directlyDependsOn ?tdep . } } LIMIT 300",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?target WHERE { VALUES ?target { <https://packagegraph.github.io/d/pkg/pypi/index/any/baseten-performance-client> <https://packagegraph.github.io/d/pkg/pypi/index/any/truss-transfer> } ?rev core:directlyDependsOn ?target . } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": {
+          "baseten-performance-client/0.1.25": [
+            "requests"
+          ],
+          "truss-transfer/0.0.45": [],
+          "truss/0.18.48": [
+            "truss-transfer",
+            "rich",
+            "watchfiles",
+            "boto3"
+          ]
+        },
+        "reverse_dependencies": {
+          "baseten-performance-client": [
+            "langchain-baseten/0.2.7"
+          ],
+          "truss-transfer": [
+            "truss/0.18.48"
+          ]
+        },
+        "transitive_dependencies": {
+          "baseten-performance-client/0.1.25": [
+            "certifi",
+            "idna",
+            "urllib3",
+            "charset-normalizer",
+            "chardet",
+            "pysocks"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`basetenlabs/truss` is a Python/Rust monorepo shipping `baseten-performance-client` and `truss-transfer` via PyO3/maturin.",
+      "Neither package ships riscv64 wheels on PyPI (`0.1.25` and `0.0.45`), though the Node.js addon already publishes `linux-riscv64-gnu` on npm.",
+      "Decision: `develop` (`configuration_integration`) to add a `riscv64` target row to `.github/workflows/build-maturin.yml`.",
+      "Upstream `CONTRIBUTING.md` restricts PRs to Truss users and requires CLA Assistant sign-off; weigh this before upstream submission."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Michael Feil (`@michaelfeil`)",
+        "role": "Primary author and maintainer of baseten-performance-client and truss-transfer; authors and reviews maturin/PyPI release PRs.",
+        "sources": [
+          "https://github.com/basetenlabs/truss/pull/2868",
+          "https://github.com/basetenlabs/truss/pull/2860",
+          "https://github.com/basetenlabs/truss/pull/2872#pullrequestreview-6228151331"
+        ]
+      },
+      {
+        "name": "Bryce Dubayah (`@bdubayah`)",
+        "role": "Core maintainer and frequent reviewer/approver of baseten-performance-client and build-maturin.yml workflow PRs.",
+        "sources": [
+          "https://github.com/basetenlabs/truss/pull/2868#pullrequestreview-6199559833",
+          "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826",
+          "https://github.com/basetenlabs/truss/pull/2909#pullrequestreview-6315321412"
+        ]
+      },
+      {
+        "name": "Chad Retz (`@cretz`)",
+        "role": "Core maintainer reviewing CI/workflow security changes and author of the CONTRIBUTING.md contribution policy (#2850).",
+        "sources": [
+          "https://github.com/basetenlabs/truss/pull/2850",
+          "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513",
+          "https://github.com/basetenlabs/truss/pull/2881#pullrequestreview-6283480562"
+        ]
+      },
+      {
+        "name": "Spencer Koch (`@sp3nx0r`)",
+        "role": "CI and release security maintainer handling Chainguard action pins and PyPI Trusted Publishing separation.",
+        "sources": [
+          "https://github.com/basetenlabs/truss/pull/2914",
+          "https://github.com/basetenlabs/truss/pull/2881"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python wheels for both `baseten-performance-client` (`baseten-performance-client/python_bindings`) and `truss-transfer` (`truss-transfer`) are built by the shared reusable workflow `.github/workflows/build-maturin.yml` via `chainguard-actions/PyO3-maturin-action` (`--release --out dist --find-interpreter` plus a free-threaded build step). Callers are `.github/workflows/baseten-performance-client-release.yml` (passing `free-threaded-python: \"3.15t\"`, `additional-free-threaded-python: \"3.14t\"`, `free-threaded-maturin: \"v1.16.0\"`) and `.github/workflows/truss-transfer-build-maturin.yml` (using defaults `free-threaded-python: \"3.13t\"`, `free-threaded-maturin: \"v1.8.1\"`).\n\nUnit and integration tests run on `ubuntu-latest` (`x86_64`) in:\n\n- `.github/workflows/baseten-performance-client-test.yml`: `maturin develop`, Python `pytest tests` with `fastapi==0.115.12`, `uvicorn`, `anyio`, `pytest`, plus `cargo test --release` and reverse-proxy tests.\n- `.github/workflows/truss-transfer-test.yml`: `maturin develop`, `truss_transfer.lazy_data_resolve` checks, static `x86_64-unknown-linux-musl` CLI build/test, and `cargo test --release`.\n- `.github/workflows/release.yml`: `uv build` for the pure-Python `truss` package (`hatchling`).",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "hatchling",
+        "napi-rs"
+      ],
+      "languages": [
+        "Python",
+        "Rust",
+        "TypeScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 0.1.25 publishes 27 wheels (cp310-abi3, cp314t, cp315t across macOS, Windows, and Linux x86_64/i686/aarch64/armv7l/ppc64le) plus 1 sdist; zero riscv64 wheels exist on PyPI.",
+          "kind": "pypi",
+          "name": "baseten-performance-client",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/baseten-performance-client/"
+        },
+        {
+          "evidence": "Latest PyPI release 0.0.45 publishes 21 wheels (cp38-abi3 and cp313t across macOS, Windows, and Linux x86_64/i686/aarch64/armv7l/ppc64le) plus 1 sdist; zero riscv64 wheels exist on PyPI.",
+          "kind": "pypi",
+          "name": "truss-transfer",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/truss-transfer/"
+        },
+        {
+          "evidence": "Latest PyPI release 0.18.49 publishes pure-Python wheel truss-0.18.49-py3-none-any.whl and sdist, which depends on truss-transfer>=0.0.45,<0.0.46.",
+          "kind": "pypi",
+          "name": "truss",
+          "riscv64": "not_applicable",
+          "url": "https://pypi.org/project/truss/"
+        },
+        {
+          "evidence": "npm package @basetenlabs/performance-client-linux-riscv64-gnu 0.1.25 is built and published for riscv64gc-unknown-linux-gnu by .github/workflows/baseten-performance-client-nodejs.yml.",
+          "kind": "npm",
+          "name": "@basetenlabs/performance-client",
+          "riscv64": "published",
+          "url": "https://www.npmjs.com/package/@basetenlabs/performance-client"
+        },
+        {
+          "evidence": "Source-only Rust crate (latest 0.1.13 on crates.io); compiles on Tier 2 target riscv64gc-unknown-linux-gnu.",
+          "kind": "crates_io",
+          "name": "baseten_performance_client_core",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/baseten_performance_client_core"
+        },
+        {
+          "evidence": ".github/workflows/truss-transfer-cli-release.yml builds and uploads only x86_64-unknown-linux-musl CLI binaries to GitHub Releases.",
+          "kind": "github_release",
+          "name": "basetenlabs/truss (truss-transfer-cli)",
+          "riscv64": "absent",
+          "url": "https://github.com/basetenlabs/truss/releases"
+        },
+        {
+          "evidence": ".github/workflows/release.yml builds baseten/truss-context-builder for linux/amd64,linux/arm64 only.",
+          "kind": "container_image",
+          "name": "baseten/truss-context-builder",
+          "riscv64": "absent",
+          "url": "https://hub.docker.com/r/baseten/truss-context-builder"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with official `rustup` host-less cross-compilation stdlib support, and `baseten-performance-client` already cross-compiles for it in `.github/workflows/baseten-performance-client-nodejs.yml`. `riscv64gc-unknown-linux-musl` is Tier 3 without official `rustup` stdlib binaries.\n\nBoth `baseten-performance-client` (`Cargo.lock`: `pyo3 0.30.1`, `ring 0.17.13`, `openssl 0.10.75` vendored, `zstd-sys`) and `truss-transfer` (`Cargo.lock`: `pyo3 0.24.2`, `ring 0.17.13`, `rustls-tls`, no `openssl-sys`) contain zero `target_arch` conditionals in their Rust sources and have no riscv64-incompatible `-sys` crates.\n\nFor Python packaging, `maturin 1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on PyPI, and `chainguard-actions/PyO3-maturin-action` (`v1.51.0`) maps `target: riscv64` with `manylinux: auto` to the x86_64 cross-compilation image `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. All runtime and test Python dependencies (`requests 2.34.2`, `pytest 9.2.0`, `anyio 4.16.0`) are pure-Python `py3-none-any` wheels on PyPI; no RISE extra index is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-maturin.yml",
+        ".github/workflows/baseten-performance-client-release.yml",
+        ".github/workflows/truss-transfer-build-maturin.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 4-line matrix addition in `.github/workflows/build-maturin.yml` on the `riscv64-dev` branch.",
+        "Run `actionlint` and verify both `baseten-performance-client-release.yml` and `truss-transfer-build-maturin.yml` succeed on pull-request CI, producing `wheels-linux-riscv64` artifacts for both packages.",
+        "Confirm with RISE maintainers whether to submit upstream given the `CONTRIBUTING.md` user-only contribution policy (`#2850`) and CLA Assistant requirement."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All Linux Python wheels for both `baseten-performance-client` and `truss-transfer` are built in the `linux` matrix of `.github/workflows/build-maturin.yml` via `chainguard-actions/PyO3-maturin-action`. Adding a `riscv64` platform entry (`runner: ubuntu-22.04`, `target: riscv64`, `manylinux: auto`, `ft: true`, or `ft: false` if free-threaded fails) builds `manylinux_2_31_riscv64` wheels for both packages.",
+          "paths": [
+            ".github/workflows/build-maturin.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Neither `.github/workflows/baseten-performance-client-test.yml` nor `.github/workflows/truss-transfer-test.yml` runs tests on non-`x86_64` architectures (`aarch64`, `armv7`, `ppc64le` are cross-compiled in `build-maturin.yml` without separate test jobs). No test workflow changes are required to match existing architecture precedent.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Both caller workflows invoke `.github/workflows/build-maturin.yml` and download `pattern: wheels-*` before publishing via `pypa/gh-action-pypi-publish`. Neither hardcodes architectures, so both automatically pick up `wheels-linux-riscv64`; they are included in `allowed_paths` in case per-package inputs (such as free-threaded toggles) need adjustment.",
+          "paths": [
+            ".github/workflows/baseten-performance-client-release.yml",
+            ".github/workflows/truss-transfer-build-maturin.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Both `baseten-performance-client/python_bindings/pyproject.toml` (`maturin>=1.9.4,<2`, `requires-python = \">=3.10\"`) and `truss-transfer/pyproject.toml` (`maturin>=1.4,<2`, `requires-python = \">=3.8\"`) and their `Cargo.toml` files are already architecture-agnostic and require no changes for `manylinux_2_31_riscv64` cross-compilation.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md`, `baseten-performance-client/README.md`, `truss-transfer/README.md`, nor `docs/` lists a supported wheel architecture matrix requiring updates.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Grep of `baseten-performance-client/` and `truss-transfer/` confirmed zero `target_arch` conditionals or architecture-specific assembly. `baseten-performance-client` already compiles and publishes `riscv64gc-unknown-linux-gnu` on npm, and both crates already build cleanly on riscv64 in RISE downstream recipes.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` to the shared reusable workflow `.github/workflows/build-maturin.yml` is a minimal, bounded configuration change that advances official PyPI `riscv64` wheel publication for both `baseten-performance-client` and `truss-transfer`.\n\n- **Architecture precedent:** Every Linux target in `.github/workflows/build-maturin.yml` (`x86_64`, `x86`, `aarch64`, `armv7`, `ppc64le`) runs on the shared `ubuntu-22.04` host using `chainguard-actions/PyO3-maturin-action` (`v1.51.0`) cross-compilation containers. In `PyO3/maturin-action` `v1.51.0`, `target: riscv64` with `manylinux: auto` automatically selects `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, matching the exact precedent of `ppc64le` (`runner: ubuntu-22.04`, `target: ppc64le`, `manylinux: auto`, `ft: true`). A native `ubuntu-24.04-riscv` runner is unnecessary and would diverge from the established topology.\n- **Build and dependency readiness:** Both packages compile cleanly for `riscv64gc-unknown-linux-gnu` with zero `target_arch` source conditionals (`baseten-performance-client` already publishes `@basetenlabs/performance-client-linux-riscv64-gnu` on npm, and RISE downstream recipes confirmed both Rust crates build on riscv64). All Python runtime and test dependencies are pure-Python on PyPI, so no `PIP_EXTRA_INDEX_URL` is needed.\n- **Release graph and fork guards:** Both `.github/workflows/baseten-performance-client-release.yml` and `.github/workflows/truss-transfer-build-maturin.yml` call `.github/workflows/build-maturin.yml`, trigger on `pull_request` for `.github/workflows/**`, have no fork guards, and download `pattern: wheels-*` for PyPI publishing on manual `workflow_dispatch`.\n- **Risks to verify during development and before upstream submission:** First, confirm in CI whether free-threaded wheels (`ft: true`) build cleanly in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for both `truss-transfer` (`3.13t` / `maturin v1.8.1`) and `baseten-performance-client` (`3.14t` + `3.15t` / `maturin v1.16.0`); if free-threaded fails on either, fall back to `ft: false` matching the existing `aarch64` and `armv7` precedent in `build-maturin.yml`. Second, `musllinux` is intentionally omitted for `riscv64` (matching `ppc64le`, which is only in `linux`, and avoiding Tier 3 `riscv64gc-unknown-linux-musl`). Third, note for human review prior to upstream submission that `CONTRIBUTING.md` (`#2850`) states maintainers only accept contributions from Truss users based on their own usage and PRs require CLA Assistant sign-off.",
+      "required_changes": [
+        "Add a `riscv64` entry (`runner: ubuntu-22.04`, `target: riscv64`, `manylinux: auto`, `ft: true`) to the `linux` job matrix in `.github/workflows/build-maturin.yml`.",
+        "If free-threaded builds fail in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for either package, set `ft: false` on the `riscv64` row (matching the `aarch64` and `armv7` precedent)."
+      ],
+      "why": [
+        "Both `baseten-performance-client` (`0.1.25`) and `truss-transfer` (`0.0.45`) lack `riscv64` wheels on PyPI.",
+        "A 4-line `riscv64` matrix entry in `.github/workflows/build-maturin.yml` enables `manylinux_2_31_riscv64` wheels for both packages at once.",
+        "All Linux targets already cross-compile on `ubuntu-22.04` via `PyO3-maturin-action` (`v1.51.0`), which natively supports `riscv64`.",
+        "Zero Rust source changes are needed; the repo already builds and publishes `linux-riscv64-gnu` for the Node.js client on npm."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the Baseten Performance Client launch blog linked from baseten-performance-client/README.md and searched baseten.co/blog for truss, truss-transfer, and performance-client posts."
+        },
+        "findings": "Baseten's engineering blog introduces `baseten-performance-client` as an open-source Rust/PyO3 Python library for high-concurrency inference clients and contains no architecture-support exclusions or RISC-V discussions.",
+        "queries": [
+          "fetch_content(https://www.baseten.co/blog/your-client-code-matters-10x-higher-embedding-throughput-with-python-and-rust/)",
+          "web_search('site:baseten.co/blog truss OR truss-transfer OR performance-client')"
+        ],
+        "sources": [
+          {
+            "finding": "Introduces baseten-performance-client as an open-source Rust/PyO3 Python library for high-throughput embedding requests; mentions no architecture restrictions.",
+            "url": "https://www.baseten.co/blog/your-client-code-matters-10x-higher-embedding-throughput-with-python-and-rust/"
+          },
+          {
+            "finding": "Highlights production use of baseten-performance-client; no discussion of packaging architectures or RISC-V.",
+            "url": "https://www.baseten.co/blog/sub-3-millisecond-named-entity-recognition-ner-inference/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in .github/workflows/, commit history for build-maturin.yml and both caller workflows, recent GitHub Actions runs, and PyO3/maturin-action v1.51.0 container mappings."
+        },
+        "findings": "All Linux Python wheel targets in `.github/workflows/build-maturin.yml` use a shared `ubuntu-22.04` host with cross-compilation containers managed by `chainguard-actions/PyO3-maturin-action` (`v1.51.0`): `x86_64`, `x86`, and `ppc64le` use `manylinux: auto` with `ft: true`, while `aarch64` and `armv7` use `manylinux: manylinux_2_28` with `ft: false` (`s390x` is commented out). `PyO3/maturin-action` `v1.51.0` maps `target: riscv64` + `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-22.04`.\n\nBoth `.github/workflows/baseten-performance-client-release.yml` and `.github/workflows/truss-transfer-build-maturin.yml` trigger on `pull_request` for `.github/workflows/**`, have no fork guards, and download `pattern: wheels-*` for PyPI publishing on manual `workflow_dispatch`. Separate test workflows (`baseten-performance-client-test.yml`, `truss-transfer-test.yml`) only run on `ubuntu-latest` (`x86_64`) and do not test other non-x86_64 targets. Meanwhile, `.github/workflows/baseten-performance-client-nodejs.yml` already cross-compiles and publishes `riscv64gc-unknown-linux-gnu`.",
+        "queries": [
+          "list_commits(basetenlabs/truss, path='.github/workflows/build-maturin.yml')",
+          "list_commits(basetenlabs/truss, path='.github/workflows/baseten-performance-client-release.yml')",
+          "list_commits(basetenlabs/truss, path='.github/workflows/truss-transfer-build-maturin.yml')",
+          "actions_list(list_workflow_runs, basetenlabs/truss, resource_id='baseten-performance-client-release.yml')",
+          "actions_list(list_workflow_runs, basetenlabs/truss, resource_id='truss-transfer-build-maturin.yml')",
+          "get_file_contents(PyO3/maturin-action, src/index.ts, ref='v1.51.0')"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable workflow running all Linux targets (x86_64, x86, aarch64, armv7, ppc64le) on ubuntu-22.04 with chainguard-actions/PyO3-maturin-action v1.51.0; no fork guards.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/.github/workflows/build-maturin.yml"
+          },
+          {
+            "finding": "Already cross-compiles riscv64gc-unknown-linux-gnu on ubuntu-latest using gcc-riscv64-linux-gnu and publishes @basetenlabs/performance-client-linux-riscv64-gnu to npm.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/.github/workflows/baseten-performance-client-nodejs.yml"
+          },
+          {
+            "finding": "Maps target alias riscv64 to riscv64gc-unknown-linux-gnu and manylinux: auto/2_31 to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 on x86_64 hosts.",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1.51.0/src/index.ts"
+          },
+          {
+            "finding": "Recent baseten-performance-client-release.yml PR run completed successfully, confirming build-maturin.yml runs cleanly on pull_request events.",
+            "url": "https://github.com/basetenlabs/truss/actions/runs/49921749526"
+          },
+          {
+            "finding": "Recent truss-transfer-build-maturin.yml PR run completed successfully on pull_request events.",
+            "url": "https://github.com/basetenlabs/truss/actions/runs/49920041718"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read root README, CONTRIBUTING.md, AGENTS.md, PR template, docs/contribute/*, and both subpackage READMEs in the repository checkout."
+        },
+        "findings": "Repository documentation does not document any architecture support matrix that would require updates when adding `riscv64` wheels. However, `CONTRIBUTING.md` (updated in `#2850` on 2026-12-04) and `.github/pull_request_template.md` explicitly state that maintainers only accept contributions from users of Truss (Baseten users) based on their own usage and may close unsolicited PRs from non-users.\n\nNo documentation files need to be modified for `riscv64` wheel support.",
+        "highlights": [
+          "`CONTRIBUTING.md` (updated in `#2850`) states maintainers only accept contributions from Truss users based on their own usage and may close unsolicited PRs.",
+          "`.github/pull_request_template.md` requires `What`, `How`, and `Testing` sections; PRs also require CLA Assistant sign-off.",
+          "Neither subpackage README nor `docs/` maintains an architecture table that needs updating for `riscv64` wheels."
+        ],
+        "queries": [
+          "read(fork/README.md, fork/CONTRIBUTING.md, fork/AGENTS.md, fork/.github/pull_request_template.md)",
+          "read(fork/docs/contribute/release.md, fork/docs/contribute/base-images.md)",
+          "read(fork/baseten-performance-client/README.md, fork/truss-transfer/README.md)"
+        ],
+        "sources": [
+          {
+            "finding": "States a strict contribution policy (added in #2850): only accepts contributions from Truss/Baseten users based on their own use of the project, and warns that unsolicited PRs may be closed.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires three sections (What, How, Testing) and repeats the user-only contribution policy link in a top HTML comment.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Documents Python, Node.js, and Rust installation and TLS trust stores (rustls + webpki-roots vs native-tls/OpenSSL); does not list a restricted architecture matrix.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/baseten-performance-client/README.md"
+          },
+          {
+            "finding": "Documents pip install and CLI usage; does not list a restricted architecture matrix.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/truss-transfer/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6571 lines of projects.yml for truss or baseten."
+        },
+        "findings": "No ecosystem report exists in `riseproject-dev/sw-ecosystem` for `basetenlabs/truss`, `baseten-performance-client`, or `truss-transfer`.",
+        "justification": "Verified by listing all 584 entries in riseproject-dev/sw-ecosystem/project-reports and scanning all 6571 lines of projects.yml with zero matches for truss or baseten.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching truss, truss-transfer, or baseten.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of all 6571 lines of projects.yml found zero entries referencing basetenlabs/truss, baseten-performance-client, or truss-transfer.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, pyproject.toml, and web search for any Truss mailing list, Google Group, Discourse, or public forum."
+        },
+        "findings": "No mailing list or public discussion forum exists for `basetenlabs/truss`; all public development discussion occurs via GitHub Issues and Pull Requests.",
+        "justification": "Discovery across README.md, CONTRIBUTING.md, pyproject.toml, and web search confirmed that basetenlabs/truss has no mailing list, Google Group, or Discourse forum and conducts project discussion solely on GitHub.",
+        "queries": [
+          "web_search('\"basetenlabs/truss\" mailing list OR google groups OR discourse OR discord')",
+          "read(fork/README.md, fork/CONTRIBUTING.md, fork/CODE_OF_CONDUCT.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel; project communication happens on GitHub issues and pull requests.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Links only to Baseten documentation, examples repo, and PyPI; no mailing list exists.",
+            "url": "https://github.com/basetenlabs/truss/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and comments across 10 recent PRs modifying .github/workflows/build-maturin.yml, caller release workflows, baseten-performance-client, truss-transfer, and CONTRIBUTING.md."
+        },
+        "findings": "Maintainers of `build-maturin.yml` and the Rust/Python packages are Michael Feil (`@michaelfeil`, author of both `baseten-performance-client` and `truss-transfer`), Bryce Dubayah (`@bdubayah`, frequent approver of performance-client release/workflow PRs), Chad Retz (`@cretz`, workflow/security reviewer and author of the contribution policy `#2850`), and Spencer Koch (`@sp3nx0r`, CI/release security maintainer).\n\nReviewers enforce SHA-pinned Chainguard actions (no unpinned third-party actions), `actionlint` cleanliness, minimal diffs, and dry-run/CI verification before merge.",
+        "highlights": [
+          "`@michaelfeil` owns `baseten-performance-client` and `truss-transfer`; `@bdubayah`, `@cretz`, and `@sp3nx0r` review CI and release workflow changes.",
+          "Reviewers strictly require SHA-pinned Chainguard actions (`#2785`, `#2914`), clean `actionlint` checks, and verified CI wheel builds.",
+          "`@cretz` authored `#2850` restricting PRs to Truss users, so any upstream PR must clearly explain real-world user need and pass CLA Assistant."
+        ],
+        "queries": [
+          "pull_request_read(get_reviews/get_review_comments, basetenlabs/truss, PRs 2914, 2881, 2872, 2869, 2868, 2860, 2858, 2850, 2785, 2501)"
+        ],
+        "sources": [
+          {
+            "finding": "Bryce Dubayah (`@bdubayah`) approved Michael Feil (`@michaelfeil`) moving baseten-performance-client and truss-transfer PyPI publishing to Trusted Publishing; PR included actionlint and twine check validation.",
+            "url": "https://github.com/basetenlabs/truss/pull/2860#pullrequestreview-6178142826"
+          },
+          {
+            "finding": "Chad Retz (`@cretz`) reviewed Spencer Koch (`@sp3nx0r`) workflow changes and explicitly requested `@michaelfeil` to review performance-client/truss-transfer release workflow edits.",
+            "url": "https://github.com/basetenlabs/truss/pull/2881#pullrequestreview-6283480562"
+          },
+          {
+            "finding": "Chad Retz (`@cretz`) approved Chainguard SHA-pinned action updates across all workflows including build-maturin.yml.",
+            "url": "https://github.com/basetenlabs/truss/pull/2914#pullrequestreview-6359267513"
+          },
+          {
+            "finding": "Chad Retz (`@cretz`) authored and merged the user-only contribution policy in CONTRIBUTING.md and the PR template.",
+            "url": "https://github.com/basetenlabs/truss/pull/2850"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON and simple indices for baseten-performance-client, truss-transfer, truss, and all build/runtime/test dependencies, plus RISE simple index, npm, crates.io, and GitHub Releases."
+        },
+        "findings": "All releases originate directly from `basetenlabs/truss` (there is no separate release repository). Both `baseten-performance-client` (`0.1.25`) and `truss-transfer` (`0.0.45`) publish to PyPI via OIDC Trusted Publishing on manual `workflow_dispatch` from `.github/workflows/baseten-performance-client-release.yml` and `.github/workflows/truss-transfer-build-maturin.yml`, and neither includes `riscv64` wheels on PyPI.\n\nAll Python build/runtime/test dependencies (`maturin 1.16.0`, `requests 2.34.2`, `anyio 4.16.0`, `pytest 9.2.0`) have riscv64 or `py3-none-any` wheels on public PyPI; `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "fetch_content(https://pypi.org/pypi/baseten-performance-client/0.1.25/json)",
+          "fetch_content(https://pypi.org/pypi/truss-transfer/0.0.45/json)",
+          "fetch_content(https://pypi.org/pypi/truss/0.18.49/json)",
+          "fetch_content(https://pypi.riseproject.dev/simple/baseten-performance-client/)",
+          "fetch_content(https://pypi.riseproject.dev/simple/truss-transfer/)",
+          "fetch_content(https://registry.npmjs.org/@basetenlabs/performance-client-linux-riscv64-gnu/latest)",
+          "fetch_content(https://crates.io/api/v1/crates/baseten_performance_client_core)",
+          "fetch_content(https://pypi.org/pypi/maturin/1.16.0/json)",
+          "fetch_content(https://pypi.org/pypi/requests/2.34.2/json, anyio/4.16.0/json, pytest/9.2.0/json)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 0.1.25 ships 27 wheels (cp310-abi3, cp314t, cp315t) + sdist across macOS, Windows, and Linux x86_64/i686/aarch64/armv7l/ppc64le; zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/baseten-performance-client/0.1.25/json"
+          },
+          {
+            "finding": "Latest release 0.0.45 ships 21 wheels (cp38-abi3, cp313t) + sdist across macOS, Windows, and Linux x86_64/i686/aarch64/armv7l/ppc64le; zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/truss-transfer/0.0.45/json"
+          },
+          {
+            "finding": "Pure-Python wheel truss-0.18.49-py3-none-any.whl depending on truss-transfer>=0.0.45,<0.0.46.",
+            "url": "https://pypi.org/pypi/truss/0.18.49/json"
+          },
+          {
+            "finding": "RISE hosts downstream riscv64 wheels for 0.1.13 and 0.1.14 (cp39-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64).",
+            "url": "https://pypi.riseproject.dev/simple/baseten-performance-client/"
+          },
+          {
+            "finding": "RISE hosts downstream riscv64 wheels for 0.0.43 and 0.0.44 (cp39-abi3-manylinux_2_39_riscv64).",
+            "url": "https://pypi.riseproject.dev/simple/truss-transfer/"
+          },
+          {
+            "finding": "npm already publishes @basetenlabs/performance-client-linux-riscv64-gnu 0.1.25 via GitHub OIDC Trusted Publishing.",
+            "url": "https://registry.npmjs.org/@basetenlabs/performance-client-linux-riscv64-gnu/latest"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue body, all issue comments (0 comments), task history (0 prior steering items/plans/attempts), and all linked downstream workflows and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#85` targets `basetenlabs/truss` for both `baseten-performance-client` and `truss-transfer` as a Level-0 candidate whose dependencies are all available on public PyPI. Task history is empty (generation 0, revision 0, no prior plans or steering overrides).\n\nDownstream recipes in `riseproject-dev/python-wheels` successfully built `cp39-abi3` `manylinux_2_39_riscv64` wheels for older versions (`baseten-performance-client` `0.1.13`-`0.1.16` and `truss-transfer` `0.0.43`-`0.0.44`), needing only a downstream-only `abi3-py39` patch because the native `manylinux_2_39_riscv64` image lacks CPython 3.8. Upstream has since upgraded `baseten-performance-client` to `0.1.25` with `pyo3 0.30` (`abi3-py310`, `requires-python = \">=3.10\"`) and `truss-transfer` to `0.0.45` (`pyo3 0.24.1`, `abi3-py38`).",
+        "queries": [
+          "issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=85)",
+          "issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=85)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-baseten-performance-client.yml)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-truss-transfer.yml)",
+          "get_file_contents(riseproject-dev/python-wheels, patches/baseten-performance-client/0.1.16/0001-python_bindings-bump-abi3-floor-to-py39.patch)",
+          "get_file_contents(riseproject-dev/python-wheels, patches/truss-transfer/0.0.44/0001-truss-transfer-bump-abi3-floor-to-py39.patch)"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 wheel upstreaming for baseten-performance-client and truss-transfer in basetenlabs/truss as a Level-0 candidate with all build/runtime/test dependencies available on pypi.org. No issue comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/85"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe for baseten-performance-client (0.1.14-0.1.16) on manylinux_riscv64 confirms the crate compiles cleanly with rustls and vendored native-tls (OpenSSL) on riscv64 once perl is present.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-baseten-performance-client.yml"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe for truss-transfer (0.0.43-0.0.44) confirms truss-transfer compiles and passes lazy_data_resolve tests on riscv64 without openssl-sys.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-truss-transfer.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in basetenlabs/truss via github-authenticated across four query sets covering RISC-V, Linux architectures, maturin wheels, and both subpackages."
+        },
+        "findings": "No upstream issues in `basetenlabs/truss` request, discuss, or reject RISC-V (`riscv64`) support or additional Linux wheel architectures for `baseten-performance-client` or `truss-transfer`.",
+        "queries": [
+          "search_issues(owner=basetenlabs, repo=truss, query='riscv riscv64 rv64')",
+          "search_issues(owner=basetenlabs, repo=truss, query='wheel aarch64 arm64 ppc64le s390x maturin')",
+          "search_issues(owner=basetenlabs, repo=truss, query='maturin wheel platform architecture')",
+          "search_issues(owner=basetenlabs, repo=truss, query='truss-transfer baseten-performance-client')"
+        ],
+        "sources": [
+          {
+            "finding": "Zero open or closed issues mention riscv, riscv64, rv64, maturin wheel architectures, or rejections of additional Linux wheel targets.",
+            "url": "https://github.com/basetenlabs/truss/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched open, closed, and merged pull requests in basetenlabs/truss via github-authenticated and inspected PR bodies and reviews for #2916, #2914, #2909, #2881, #2869, #2868, #2860, #2858, #2850, #2785, and #2501."
+        },
+        "findings": "No upstream pull request in `basetenlabs/truss` has attempted to add `riscv64` Python wheels to `.github/workflows/build-maturin.yml` (the 3 PRs returned by the `riscv` search only matched `Cargo.lock` or `yarn.lock` entries). Recent merged PRs (`#2860`, `#2868`, `#2869`, `#2881`, `#2909`, `#2914`) show active maintenance of `build-maturin.yml`, PyPI Trusted Publishing, and Chainguard SHA-pinned actions.\n\nOpen PR `#2916` proposes switching `baseten-performance-client` to `reqwest 0.13` (`rustls` + `aws-lc-rs`), which is worth monitoring for future compatibility, though `HEAD` (`8b128b925e6d`) still uses `reqwest 0.12` + `ring 0.17.13` + vendored `openssl 0.10.75`.",
+        "queries": [
+          "search_pull_requests(owner=basetenlabs, repo=truss, query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner=basetenlabs, repo=truss, query='maturin OR manylinux OR ppc64le OR s390x OR aarch64')",
+          "search_pull_requests(owner=basetenlabs, repo=truss, query='wheels OR arm64 OR armv7')"
+        ],
+        "sources": [
+          {
+            "finding": "Migrated baseten-performance-client to PyO3 0.30.1 and napi-rs 3.16.3, updating build-maturin.yml for free-threaded 3.14t/3.15t builds while keeping existing Linux cross-compilation matrix.",
+            "url": "https://github.com/basetenlabs/truss/pull/2868"
+          },
+          {
+            "finding": "Moved PyPI publishing for baseten-performance-client and truss-transfer to PyPI Trusted Publishing in their caller workflows, keeping shared maturin builds in build-maturin.yml.",
+            "url": "https://github.com/basetenlabs/truss/pull/2860"
+          },
+          {
+            "finding": "Updated all Chainguard-pinned GitHub Actions in build-maturin.yml and caller workflows off Node 20 to Node 24 equivalents.",
+            "url": "https://github.com/basetenlabs/truss/pull/2914"
+          },
+          {
+            "finding": "Open PR upgrading baseten-performance-client to reqwest 0.13 (rustls + aws-lc-rs instead of OpenSSL); confirms CLAassistant checks every PR.",
+            "url": "https://github.com/basetenlabs/truss/pull/2916"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official Truss documentation portal (docs.baseten.co/truss/overview, linked from pyproject.toml and README.md) and searched baseten.co for any RISC-V or platform-support documentation."
+        },
+        "findings": "The official documentation site (`https://docs.baseten.co/truss/overview`) and `baseten.co` contain no statements restricting Linux CPU architectures or discussing `riscv64` for `baseten-performance-client` or `truss-transfer`.",
+        "queries": [
+          "fetch_content(https://docs.baseten.co/truss/overview)",
+          "web_search('site:baseten.co riscv OR risc-v OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Truss documentation covers model packaging, config.yaml, and Baseten deployment; does not publish a wheel architecture support policy.",
+            "url": "https://docs.baseten.co/truss/overview"
+          },
+          {
+            "finding": "Only hardware-related content on baseten.co discusses datacenter GPU/accelerator inference options; no mention of RISC-V support or policy for Truss wheels.",
+            "url": "https://www.baseten.co/inference-engineering/book/03-hardware/other-datacenter-accelerator-options/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`basetenlabs/truss` is a monorepo containing the pure-Python `truss` package (`0.18.49`) and two Rust/PyO3 Python extension packages built with `maturin`: `baseten-performance-client` (`0.1.25`) and `truss-transfer` (`0.0.45`). Both Python extension packages delegate their wheel builds to the shared reusable workflow `.github/workflows/build-maturin.yml`, which already cross-compiles Linux wheels on `ubuntu-22.04` for `x86_64`, `x86`, `aarch64`, `armv7`, and `ppc64le` using `chainguard-actions/PyO3-maturin-action` (`v1.51.0`).\n\nPyPI currently publishes no `riscv64` wheels for either `baseten-performance-client` or `truss-transfer`, while the monorepo's own Node.js workflow (`.github/workflows/baseten-performance-client-nodejs.yml`) already cross-compiles and publishes `@basetenlabs/performance-client-linux-riscv64-gnu` (`0.1.25`) on npm. `PyO3/maturin-action` `v1.51.0` natively maps `target: riscv64` with `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, matching the exact shared `ubuntu-22.04` cross-compilation topology used by `aarch64`, `armv7`, and `ppc64le`. Adding a single `riscv64` entry to the `linux` matrix in `.github/workflows/build-maturin.yml` advances official `riscv64` wheel publication for both requested PyPI distributions without any Rust source modifications.",
+    "tracking_issue_description_digest": "ac2afb55ebe0c4cb96181ba5ecbbd2a6909b9080047b8f6bee4395d384765559"
+  },
+  "digests": {
+    "artifact": "sha256:09ce5a552b08c403c6d562b9ffdb12141dccb88bc3c0293841504083f7a66d43"
+  },
+  "evidence_id": "plan-basetenlabs--truss--85-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for baseten-performance-client (0.1.25) and truss-transfer (0.0.45) in basetenlabs/truss. Both packages lack riscv64 wheels on PyPI and share .github/workflows/build-maturin.yml, which cross-compiles Linux wheels on ubuntu-22.04 via chainguard-actions/PyO3-maturin-action v1.51.0 (which natively supports target: riscv64 via ghcr.io/rust-cross/manylinux_2_31-cross:riscv64). Recommending develop (configuration_integration) scoped to build-maturin.yml and its two caller release workflows; flagged upstream CONTRIBUTING.md user-only policy (#2850) and CLA Assistant requirement for human review before upstream submission."
+}
