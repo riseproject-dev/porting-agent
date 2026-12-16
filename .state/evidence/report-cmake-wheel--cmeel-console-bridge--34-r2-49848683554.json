@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-16T17:08:35.792008+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "artifact": {
+      "artifact_id": 17026377724,
+      "run_id": "49848683554"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "a72f8719c046eea13d30f2a62092d4e80e67c377",
+    "head_before": "c6b721e4181faa3b2f92c32ba15f206817587cb2",
+    "patch": {
+      "base": "c6b721e4181faa3b2f92c32ba15f206817587cb2",
+      "head": "a72f8719c046eea13d30f2a62092d4e80e67c377",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-console-bridge"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Tested `apt-get update && apt-get install -y --no-install-recommends pipx` in the riscv64 reproduction container.",
+          "evidence": "Exited 100 in the sandbox container because ports.ubuntu.com is blocked by the sandbox egress allowlist (403 Forbidden); also installs older Ubuntu 24.04 pipx 1.4.3 and requires sudo/apt-get update.",
+          "lesson": "Installing pipx from PyPI with `python3 -m pip install --user --break-system-packages pipx` is faster, needs no sudo or apt mirrors, installs current pipx 1.21.5 as pure-Python wheels, and is directly reproducible in the riscv64 container.",
+          "outcome": "abandoned",
+          "title": "Install pipx via apt-get on ubuntu-24.04-riscv"
+        },
+        {
+          "description": "Added an `if: matrix.os == 'ubuntu-24.04-riscv'` step running `python3 -m pip install --user --break-system-packages pipx` and `echo \"$HOME/.local/bin\" >> \"$GITHUB_PATH\"` before `pipx install cibuildwheel` in `.github/workflows/release.yml`.",
+          "evidence": "Commit a72f8719c046eea13d30f2a62092d4e80e67c377; riscv64 container reproduction installed pipx 1.21.5 and cibuildwheel 4.4.0 and printed `cp313-manylinux_riscv64` (exit 0, log sha256 8ae7c6b88c5b156ba02c163fd280f3f37bf742664a7e73dd40bce8ab89bdcc3b); YAML check exited 0 (log sha256 04b1234e6358c7079eaa9c52469a4e64231dd9d79130087fba31eb12c0a02dd2).",
+          "lesson": "The ubuntu-24.04-riscv runner has python3 (3.12.3), python3-pip, and python3-venv pre-installed but lacks pipx; installing pipx into ~/.local/bin and exporting it to GITHUB_PATH cleanly unblocks `pipx install cibuildwheel`.",
+          "outcome": "adopted",
+          "title": "Install pipx via pip and update GITHUB_PATH on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 49847599003 logs, workflow git history, sibling cmake-wheel/cmeel-urdfdom release.yml, and the ubuntu-24.04-riscv reproduction container environment.",
+          "why": "Identify why Build cp313 ubuntu-24.04-riscv failed and choose the smallest fix consistent with upstream cmake-wheel workflow conventions."
+        },
+        {
+          "what": "Added a conditional ubuntu-24.04-riscv step in .github/workflows/release.yml to install pipx via pip and append $HOME/.local/bin to $GITHUB_PATH, validated in the riscv64 container, and completed the 3-reviewer review loop.",
+          "why": "Make `pipx install cibuildwheel` and `cibuildwheel` succeed on ubuntu-24.04-riscv without altering ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, or macos-15."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "6a91a9db48e6d60ad5ebcac56e44a0714b74bf398e8082418691cb677dbc7230",
+      "open_items": [
+        "Live fork CI run on pushed commit a72f8719c046eea13d30f2a62092d4e80e67c377 must verify Build cp313 ubuntu-24.04-riscv, Test cp313 ubuntu-24.04-riscv, and check-macos-linux all pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Appending commit a72f8719c046eea13d30f2a62092d4e80e67c377 onto c6b721e4181faa3b2f92c32ba15f206817587cb2 leaves 2 commits ahead of base_sha, which meets max_commits: 2 but leaves commit 1 without the pipx fix until submission_rewrite squashes or reshapes the series.",
+            "resolution": "Deferred: append is explicitly permitted by task.json allowed_operations and max_commits: 2 for development_repair (upstream_facing: false); submission_rewrite will squash to a single clean commit before upstream submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Appended repair commit uses 2 of max_commits: 2 on development branch"
+          }
+        ],
+        "round_digests": [
+          "24579c11dd851e9e4696b8bed74057720ba28485a7aa2195660d907d61aff355"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series digest 24579c11dd851e9e4696b8bed74057720ba28485a7aa2195660d907d61aff355. Verdicts: 2 OK, 1 OK with notes (1 P2 note deferred). No P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired the failing fork CI job 'Build cp313 ubuntu-24.04-riscv' (run 49847599003, exit 127: pipx: command not found) by adding a conditional ubuntu-24.04-riscv step in .github/workflows/release.yml to install pipx via pip and add $HOME/.local/bin to GITHUB_PATH before running pipx install cibuildwheel.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container pipx + cibuildwheel install and build identifier check (uname -m == riscv64, cp313-manylinux_riscv64)",
+          "evidence": "exit 0, pipx 1.21.5, cibuildwheel 4.4.0, log sha256 8ae7c6b88c5b156ba02c163fd280f3f37bf742664a7e73dd40bce8ab89bdcc3b",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting checks on .github/workflows/release.yml",
+          "evidence": "exit 0, log sha256 04b1234e6358c7079eaa9c52469a4e64231dd9d79130087fba31eb12c0a02dd2",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions fork CI run (wheel, test-wheel, check-macos-linux)",
+          "evidence": "Runs automatically on fork PR after trusted push of commit a72f8719c046eea13d30f2a62092d4e80e67c377.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-console-bridge/34@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:36:52.297755+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49848683554"
+    }
+  },
+  "digests": {
+    "report": "3c6b2689a116026f8819011d7abfb2fefeaadaf62ff3a8240106291e24d70752"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-console-bridge--34-r2-49848683554",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired the failing fork CI job 'Build cp313 ubuntu-24.04-riscv' (run 49847599003, exit 127: pipx: command not found) by adding a conditional ubuntu-24.04-riscv step in .github/workflows/release.yml to install pipx via pip and add $HOME/.local/bin to GITHUB_PATH before running pipx install cibuildwheel."
+}
