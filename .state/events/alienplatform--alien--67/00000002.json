@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:31:42.318993+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "fork": "riseproject-upstreaming/alien",
+    "from_state": "queued.provisioning",
+    "head": "d577ecf2c87685e96d4f772a5218517f0e98691c",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49909777913
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
