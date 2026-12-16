@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-16T13:10:34.564177+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "approved_head": "85f786c77157a83917f923684d598f19de79350d",
+    "artifact": {
+      "artifact_id": 17002612246,
+      "expires_at": "2027-01-15T13:09:30Z",
+      "run_id": "49801857227"
+    },
+    "base_sha": "79dc2c0533685b893616c78160b5d9e40876e724",
+    "body": "## Summary\n\nAdd a `build_wheels_riscv64` job to `.github/workflows/build_wheels.yml` to build and test Linux `riscv64` wheels (`manylinux` and `musllinux`) for CPython 3.9 through 3.15t, mirroring `build_wheels_aarch64`. Relates to #502.\n\n## Changes\n\n- Add `build_wheels_riscv64` running `pypa/cibuildwheel` on the native `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the existing `python-version` matrix (`39` through `315t`).\n- Pin all external GitHub Actions in the new job to 40-character commit SHAs matching the rest of `.github/workflows/build_wheels.yml`.\n- Set `timeout-minutes: 120` so building both `manylinux` and `musllinux` Rust release wheels completes reliably on `ubuntu-24.04-riscv`.\n- Set `CIBW_TEST_ENVIRONMENT: PIP_PREFER_BINARY=true` so test dependency installation prefers binary wheels from public PyPI (such as `hypothesis` on `cp314t`) while preserving source fallback and without adding any external package index.\n- Upload wheel artifacts as `cibw-wheels-riscv64-${{ matrix.os }}-${{ strategy.job-index }}` and add `build_wheels_riscv64` to `join_artifacts.needs` so `scripts/wheel_download.py` picks them up.\n\n## Runner Prerequisite\n\nRunning the `ubuntu-24.04-riscv` runner in `openai/tiktoken` requires installing the free [RISE RISC-V GitHub Runners](https://github.com/apps/rise-risc-v-runners) GitHub App (see https://ci.riseproject.dev/).\n\n## Validation\n\n- All 9 Python matrix jobs (`py39`, `py310`, `py311`, `py312`, `py313`, `py314`, `py314t`, `py315`, `py315t`) built both `manylinux` and `musllinux` `riscv64` wheels and passed the full `pytest` suite via `cibuildwheel` on `ubuntu-24.04-riscv`.\n- `join_artifacts` merged the `cibw-wheels-riscv64-*` artifacts cleanly into `cibw-wheels`.\n",
+    "candidate_tree": "c0bf8f44368689d511524c34fdd6dda1a9cbcaab",
+    "clean_tree": "d7663f611ececbba8dd29f7e6e04e8eabc920973",
+    "commits": [
+      {
+        "message": "Build wheels on Linux riscv64\n\nAdd a build_wheels_riscv64 job mirroring build_wheels_aarch64 on the\nubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1], and wire\nit into join_artifacts.needs.\n\nSet CIBW_TEST_ENVIRONMENT: PIP_PREFER_BINARY=true so cp314t test runs\nprefer PyPI's binary hypothesis wheel over an sdist while preserving source\nfallback and using only public PyPI.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "82629b6731b23d6358b5aed14ad0772e7767cf51"
+      },
+      {
+        "message": "Increase timeout for riscv64 wheel builds\n\nBuilding both manylinux and musllinux Rust release wheels on the\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1] can exceed\nthe 60-minute job timeout. Raise build_wheels_riscv64 timeout-minutes\nto 120.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "d7663f611ececbba8dd29f7e6e04e8eabc920973"
+      }
+    ],
+    "head": "cfeba54987b175a9b6998c20a0903493c84689aa",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "0c670da5aa071da15220d964a5c1930c36dcfd3d20557ed826fcac9f0070b265",
+    "text_digest": "6a0ff0d7b411e6239d3099eb819c1335cb14a6fe4adc41964880e6b678091feb",
+    "title": "Build wheels on Linux riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "0c670da5aa071da15220d964a5c1930c36dcfd3d20557ed826fcac9f0070b265"
+  },
+  "evidence_id": "submission-rewrite-openai--tiktoken--14-r3-49801857227",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
