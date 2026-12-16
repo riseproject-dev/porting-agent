@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T15:11:35.833103+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "fork": "riseproject-upstreaming/cymem",
+    "from_state": "queued.provisioning",
+    "head": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49828429376
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
