@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-16T22:06:17.231555+00:00",
+  "cause": {
+    "id": "source-r0",
+    "type": "tick"
+  },
+  "contribution_id": "mrbitbucket--rl-accel-mirror/55",
+  "details": {
+    "base_ref": null,
+    "count": 4,
+    "from_state": "queued.idle",
+    "limit": 3,
+    "minutes": 60,
+    "pending_human_action": "upstream_unavailable",
+    "repository": "MrBitBucket/rl-accel-mirror",
+    "repository_failures": 4,
+    "since": "2026-12-16T21:01:30.006152+00:00",
+    "to_state": "queued.waiting_human",
+    "verb": "exhaust_github_failures",
+    "why": "GET https://api.github.com/repos/MrBitBucket/rl-accel-mirror: HTTP 404"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "exhaust_github_failures",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49916079333
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

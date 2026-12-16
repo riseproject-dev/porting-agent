@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-16T22:06:17.231555+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "artifact": {
+      "artifact_id": 17053746426,
+      "run_id": "49907392168"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e",
+    "head_before": "8c014360796ef3497b07b4327a6a008026b9f38d",
+    "patch": {
+      "base": "8c014360796ef3497b07b4327a6a008026b9f38d",
+      "head": "fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-GKlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to clean commit 61c37b5639e95b61ea67f27d618576f968ec7283 on base_sha d2a5b626839d4931476f3fc3da7005e3c784428b (preserving `- run: pipx install cibuildwheel` and adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel`), then committed `{debug} disable macos runners on fork` (fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e) so fork CI does not hit `no_runner` cancellations on macOS.",
+          "evidence": "YAML check exited 0 (log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d); end-to-end linux/riscv64 wheel build and simple503 install exited 0 (log sha256 b93baf4ae19f504321a843c871fea179aa963d8d1c91344b0185ae5d77f948ee); 3-reviewer round 1 returned OK with 0 findings on series digest 949cebb59fb910066da3a4445bf00a65fe82a4fe2e6478cbf31f136f0e34bf01.",
+          "lesson": "Rewriting from base_sha avoids leaving an obsolete workaround + revert commit pair in the upstream-facing history while keeping `{debug}` isolated at HEAD.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha to restore pipx install cibuildwheel and keep fork-only macOS debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote riscv64-dev from base_sha d2a5b626839d4931476f3fc3da7005e3c784428b keeping commit 61c37b5639e95b61ea67f27d618576f968ec7283 (`add riscv64 wheel build and test`) and reapplying `{debug} disable macos runners on fork` (fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e).",
+          "why": "Authority review comment 4952745973 from luhenry on PR #1 states `pipx should work on ubuntu-24.04-riscv now`, making the earlier commit 243a2418f6893e903d607eb9e0fbb84920747317 (`install cibuildwheel with pip`) unnecessary and allowing the upstream diff to stay a minimal 2-line matrix change."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gklib/35",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "517a6c2d2935a594da8a4f4b8b15c306420bc3b9a8d027cca5cb69093c49b1ea",
+      "open_items": [
+        "Verify in live fork CI after push that `pipx install cibuildwheel` succeeds on the updated `ubuntu-24.04-riscv` runner image."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "949cebb59fb910066da3a4445bf00a65fe82a4fe2e6478cbf31f136f0e34bf01"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI/security, simplicity/scope/conventions) against series digest 949cebb59fb910066da3a4445bf00a65fe82a4fe2e6478cbf31f136f0e34bf01; all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-cmake-wheel--cmeel-gklib--35-r1-49836441732 / ci-1499405408-49844206746-1",
+          "new_evidence": "Authority review comment review-1499405408-1-4952745973 from luhenry on https://github.com/riseproject-upstreaming/cmeel-GKlib/pull/1#discussion_r4952745973 states `pipx should work on ubuntu-24.04-riscv now`, justifying restoring upstream `- run: pipx install cibuildwheel`."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev on base_sha d2a5b626839d4931476f3fc3da7005e3c784428b to drop the setup-python/pip workaround and restore `pipx install cibuildwheel` per authority review comment 4952745973, while retaining the fork-only `{debug}` commit disabling macOS runners. Verified YAML and end-to-end linux/riscv64 wheel build and simple503 install in the reproduction image, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax, trailing whitespace, EOF newline, and matrix/step assertions in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, uname -m = riscv64, YAML_OK, log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end linux/riscv64 wheel build (`cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl`) and `simple503` install test in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, verified libGKlib.a and GKlib.h under cmeel.prefix, log sha256 b93baf4ae19f504321a843c871fea179aa963d8d1c91344b0185ae5d77f948ee",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of `pipx install cibuildwheel` on updated `ubuntu-24.04-riscv` runner",
+          "evidence": "Runs on GitHub Actions after trusted code pushes series.bundle to riseproject-upstreaming/cmeel-GKlib riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "49907392168"
+    }
+  },
+  "digests": {
+    "report": "a7bae5a89063004cde9ca0440d73e3599137dcc3cc3a88a2fce6146b5e1b02fa"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gklib--35-r8-49907392168",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev on base_sha d2a5b626839d4931476f3fc3da7005e3c784428b to drop the setup-python/pip workaround and restore `pipx install cibuildwheel` per authority review comment 4952745973, while retaining the fork-only `{debug}` commit disabling macOS runners. Verified YAML and end-to-end linux/riscv64 wheel build and simple503 install in the reproduction image, and passed a 3-reviewer review loop cleanly."
+}

@@ -1,0 +1,656 @@
+{
+  "collected_at": "2026-12-16T22:06:17.231555+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v4"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v3"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v3"
+            }
+          ],
+          "generator": "maturin v1.3.2 (maturin generate-ci github)",
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  linux:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]",
+          "origin": "generated",
+          "path": ".github/workflows/CI.yml",
+          "proposed_change": "--- a/.github/workflows/CI.yml\n+++ b/.github/workflows/CI.yml\n@@ -19,7 +19,7 @@ jobs:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]\n+        target: [x86_64, x86, aarch64, armv7, s390x, ppc64le, riscv64]\n     steps:\n       - uses: actions/checkout@v4\n       - uses: actions/setup-python@v5\n@@ -32,9 +32,9 @@ jobs:\n           sccache: 'true'\n           manylinux: auto\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-linux-${{ matrix.target }}\n           path: dist",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v4"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "error messages improved",
+          "(de-)serialization of timestamps and durations improved",
+          "PyO3 updated from 0.20 to 0.21",
+          "metadata added",
+          "initial commit"
+        ],
+        "observations": "All 5 commits on `main` are authored by Erik Friese (`@124C41p`). Titles are brief plain-English summaries (14 to 55 characters) with no conventional-commit prefixes, no trailing periods, and no DCO `Signed-off-by:` trailers. Only one commit (`b248b44f`) includes a one-line body; PR `#3` was merged with its commit history preserved. No CLA or DCO check is configured.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 5,
+          "range": "c2a768afbc61b7a85d368bbb8384db245cf800f8..a4ad4da4da637e3bd86e15d17361126c3e1e6072 (entire main branch history, 5 non-merge commits)"
+        },
+        "sources": [
+          {
+            "finding": "Inspected all 5 non-merge commits in `main` (`c2a768af` through `a4ad4da4`): short plain-English subjects without prefixes, trailing periods, or `Signed-off-by` trailers.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 55,
+          "median": 23,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/CONTRIBUTING.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/CI.yml` and no contributing guide.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/tree/main/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root repository listing contains only `.github`, `.gitignore`, `Cargo.lock`, `Cargo.toml`, `LICENSE`, `README.md`, `betterproto_rust_codec.pyi`, `pyproject.toml`, and `src`; no root PR template or `docs/` directory.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/CI.yml` and no pull request template file or directory.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/CI.yml",
+            "reviewers": []
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github-authenticated: pull_request_read(124C41p/betterproto-rust-codec, 3, method=get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec"
+          },
+          {
+            "finding": "The only pull request in the repository (`#3`) did not touch `.github/workflows/CI.yml` and had 0 reviews.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/pull/3"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "124c41p--betterproto-rust-codec/88",
+    "dependency_graph": {
+      "assessment": "`betterproto-rust-codec` has zero runtime dependencies and three recorded PyPI reverse dependencies (`betterproto-beta9`, `aristaproto`, `betterproto-fw`).\n\nComparing the project graph with the checkout:\n- **Runtime dependencies**: None in either the project graph or `pyproject.toml` (`requires_dist: null` on PyPI `0.1.1`).\n- **Build dependencies**: `pyproject.toml` specifies `maturin>=1.2,<2.0` (not modeled as a runtime edge in the PyPI graph); `Cargo.toml` specifies pure-Rust crates (`chrono 0.4.37`, `indoc 2.0.5`, `prost 0.12.3`, `pyo3 0.21.0`, `thiserror 1.0.58`).\n- **Optional reverse dependency omission**: `betterproto==2.0.0b7` declares `betterproto-rust-codec==0.1.1; extra == \"rust-codec\"` on PyPI, which is an optional extra and therefore not emitted as an unconditional `core:isDirectDependencyOf` edge in the graph.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-rust-codec",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?direction ?relation ?package ?version WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-rust-codec/0.1.1> ?relation ?package .\n    FILTER(?relation IN (core:dependsOn, core:hasDirectDependency, core:requires, core:buildDependsOn, pypi:requiresDist))\n    BIND(\"direct_dependency\" AS ?direction)\n    OPTIONAL { ?package core:hasVersion ?version }\n  }\n  UNION\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-rust-codec> core:isDirectDependencyOf ?package .\n    BIND(\"reverse_dependency\" AS ?direction)\n    BIND(core:isDirectDependencyOf AS ?relation)\n    OPTIONAL { ?package core:hasVersion ?version }\n  }\n  UNION\n  {\n    ?package core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-rust-codec/0.1.1> .\n    BIND(\"direct_dependency_inv\" AS ?direction)\n    BIND(core:isDirectDependencyOf AS ?relation)\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "relation",
+            "package",
+            "version"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-beta9/2.0.1"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/betterproto-beta9/2.0.1"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aristaproto/0.1.6"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/aristaproto/0.1.6"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/betterproto-fw/2.0.3"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/betterproto-fw/2.0.3"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "`betterproto-rust-codec` is a Rust/PyO3 extension (built with `maturin`) for fast Protobuf serialization of `betterproto` messages.",
+      "PyPI release `0.1.1` ships `cp37-abi3` wheels for six Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x`) but not `riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `.github/workflows/CI.yml` and upgrade deprecated artifact actions to `v4`.",
+      "`PyO3/maturin-action@v1` already supports `target: riscv64` on `ubuntu-latest` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` with `manylinux: auto`.",
+      "No `pypi.riseproject.dev` index is required: the package has zero runtime dependencies and `maturin` publishes official `riscv64` wheels on public PyPI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Erik Friese (`@124C41p`)",
+        "role": "Sole author, repository owner, committer, and PyPI package owner of `betterproto-rust-codec`.",
+        "sources": [
+          "https://github.com/124C41p/betterproto-rust-codec/blob/main/pyproject.toml",
+          "https://github.com/124C41p/betterproto-rust-codec/pull/3",
+          "https://pypi.org/pypi/betterproto-rust-codec/0.1.1/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdists are built by `maturin` (`maturin>=1.2,<2.0` in `pyproject.toml`) via `.github/workflows/CI.yml`, which runs `PyO3/maturin-action@v1` with `args: --release --out dist --find-interpreter` and `manylinux: auto` on `ubuntu-latest` (Linux), `windows-latest` (Windows), and `macos-latest` (macOS), plus an `sdist` job and a tag-triggered `release` job that uploads artifacts to PyPI with `maturin upload`.\n\nThe repository has no unit test suite and no CI test job. Downstream in `riseproject-dev/python-wheels`, the wheel is smoke-tested with `betterproto==2.0.0b7` by round-tripping a `betterproto.Message` through `betterproto_rust_codec.serialize` and `betterproto_rust_codec.deserialize`.",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release `0.1.1` (uploaded 2024-04-13) publishes 10 `cp37-abi3` wheels (`manylinux_2_17_{x86_64,aarch64,armv7l,ppc64le,s390x}`, `manylinux_2_5_i686`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win32`, `win_amd64`) and an sdist (`betterproto_rust_codec-0.1.1.tar.gz`), with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "betterproto-rust-codec",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/betterproto-rust-codec/"
+        }
+      ],
+      "riscv64_toolchain": "`riscv64gc-unknown-linux-gnu` is a Rust Tier 2 target with host tools, fully supported by the Rust 2021 edition and `Cargo.lock` dependencies (`pyo3 0.21.0` with `abi3-py37`, `prost 0.12.3`, `chrono 0.4.37`, `thiserror 1.0.58`, `indoc 2.0.5`). No `-sys` crates or native C libraries are linked on Linux.\n\n`PyO3/maturin-action@v1` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and resolves `manylinux: auto` to the cross-compilation container `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest`. On public PyPI, `maturin` publishes official `manylinux_2_31_riscv64` wheels (versions `1.9.3` through `1.16.0`), and `betterproto==2.0.0b7` plus its transitive dependencies (`grpclib`, `python-dateutil`, `typing-extensions`, `h2`, `multidict`) are pure Python or ship official `riscv64` wheels on PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/CI.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/CI.yml` change on the `riscv64-dev` fork branch and run GitHub Actions CI.",
+        "Confirm the `linux (riscv64)` artifact contains a valid `cp37-abi3` `manylinux_2_31_riscv64` wheel and that all sibling jobs remain green.",
+        "Prepare a minimal, clean upstream PR to `124C41p/betterproto-rust-codec` once fork CI passes."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/CI.yml` defines the `linux` wheel build matrix (`target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]`) using `PyO3/maturin-action@v1` on `ubuntu-latest`. Adding `riscv64` to this matrix and upgrading deprecated `actions/upload-artifact@v3` (plus `actions/checkout@v3` and `actions/setup-python@v4` if needed) enables building `cp37-abi3` `manylinux_2_31_riscv64` wheels.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The repository contains no test files and `.github/workflows/CI.yml` has no test job for any architecture; no existing test files require modification.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/CI.yml` downloads all wheel artifacts from `[linux, windows, macos, sdist]` and uploads them to PyPI via `PyO3/maturin-action@v1` (`command: upload`). Updating `actions/download-artifact@v3` to `v4` with `pattern: wheels-*` and `merge-multiple: true` ensures the new `riscv64` wheel artifact is collected and published on tags.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `Cargo.toml` are architecture-independent (`maturin>=1.2,<2.0`, `pyo3` with `abi3-py37`, `requires-python >= 3.7`) and require no changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is three lines with no platform or architecture table, and no `docs/` directory exists, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All Rust source files under `src/` are pure, safe Rust with zero `unsafe`, inline assembly, or `cfg(target_arch)` conditions; `riseproject-dev/python-wheels` already compiled `v0.1.1` on `riscv64` unmodified.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` patch to `.github/workflows/CI.yml` can add official `riscv64` `cp37-abi3` `manylinux_2_31_riscv64` wheel builds and publishing to `124C41p/betterproto-rust-codec`:\n\n- **Existing architecture precedent**: The `linux` job runs on a single shared `ubuntu-latest` runner with `matrix.target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]` and `PyO3/maturin-action@v1` (`manylinux: auto`). In `PyO3/maturin-action@v1`, `target: riscv64` maps directly to `riscv64gc-unknown-linux-gnu` and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. Adding `riscv64` to the shared `target` list follows the exact upstream precedent without introducing a custom `ubuntu-24.04-riscv` runner.\n- **Required CI modernization**: `.github/workflows/CI.yml` was generated by `maturin v1.3.2` and still uses `actions/upload-artifact@v3` and `actions/download-artifact@v3`, which GitHub Actions disabled in January 2025. Updating to `actions/upload-artifact@v4` with unique per-job/per-target artifact names (e.g. `wheels-linux-${{ matrix.target }}`, `wheels-windows-${{ matrix.target }}`, `wheels-macos-${{ matrix.target }}`, `wheels-sdist`) and `actions/download-artifact@v4` (`pattern: wheels-*`, `merge-multiple: true`) is necessary for the workflow to pass on both the fork and upstream.\n- **Zero dependency or source blockers**: The crate is pure Rust (`pyo3 0.21.0`, `prost 0.12.3`, `chrono 0.4.37`, `thiserror 1.0.58`, `indoc 2.0.5`) with no `unsafe` blocks, assembly, or architecture branches, and `riseproject-dev/python-wheels` already built and verified `betterproto-rust-codec==0.1.1` on `riscv64`. All build and test dependencies are on public PyPI, so no RISE index configuration is needed.\n- **Risks**: `sccache: 'true'` or `--find-interpreter` inside `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` should be verified in fork CI; if `maturin-action@v1` has a quirk with either flag on `riscv64`, it can be adjusted within `.github/workflows/CI.yml`. Repository maintenance has been quiet since April 2024, so upstream review latency is a non-technical risk.",
+      "required_changes": [
+        "Add `riscv64` to `jobs.linux.strategy.matrix.target` in `.github/workflows/CI.yml`.",
+        "Upgrade deprecated `actions/upload-artifact@v3` and `actions/download-artifact@v3` in `.github/workflows/CI.yml` to `@v4`, using unique per-job/per-target artifact names (`wheels-linux-${{ matrix.target }}`, etc.) and `pattern: wheels-*` with `merge-multiple: true` in the `release` job.",
+        "Verify in fork CI that the `linux (riscv64)` job builds a `cp37-abi3-manylinux_2_31_riscv64.whl` wheel cleanly alongside the existing targets."
+      ],
+      "why": [
+        "PyPI `0.1.1` ships Linux `cp37-abi3` wheels for six architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x`) but omits `riscv64`.",
+        "`.github/workflows/CI.yml` uses `PyO3/maturin-action@v1` on shared `ubuntu-latest`, which natively supports `target: riscv64` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+        "The Rust/PyO3 codebase has zero architecture-specific code and already builds and passes round-trip tests on `riscv64` in `riseproject-dev/python-wheels`.",
+        "Upgrading deprecated `actions/upload-artifact@v3`/`download-artifact@v3` to `v4` in `.github/workflows/CI.yml` is required alongside adding `riscv64` so CI runs cleanly."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for blog posts, release announcements, or articles mentioning `betterproto-rust-codec` or its author `@124C41p`."
+        },
+        "findings": "No project blog or official blog posts exist for `betterproto-rust-codec`.",
+        "justification": "Web search and repository metadata inspection found no project blog or author blog posts covering `betterproto-rust-codec` or its architecture support.",
+        "queries": [
+          "pi-web-access: web_search('\"124C41p\" \"betterproto-rust-codec\" blog OR website OR mailing list')",
+          "pi-web-access: web_search('\"betterproto-rust-codec\" riscv64 OR riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository and README link to no project blog or external announcement channel.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow `.github/workflows/CI.yml`, listed all GitHub Actions workflows and workflow runs, checked fork guards and tags, and verified `PyO3/maturin-action@v1` and `PyO3/maturin` CI generator behavior for `riscv64`."
+        },
+        "findings": "The repository has a single active workflow, `.github/workflows/CI.yml`, created in the initial commit (`c2a768af`) using `maturin v1.3.2`. Zero workflow runs remain in the GitHub Actions run history because the last push was 2024-04-13 (exceeding GitHub's log/run retention).\n\nKey CI findings:\n- **Architecture precedent**: All Linux targets (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) share a single `runs-on: ubuntu-latest` matrix job using `PyO3/maturin-action@v1` with `manylinux: auto`. Adding `riscv64` to this matrix directly matches the existing shared-host cross-compilation topology via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n- **Broken deprecated actions**: `CI.yml` uses `actions/upload-artifact@v3` and `actions/download-artifact@v3`, which GitHub Actions deprecated and disabled in January 2025. Upgrading to `actions/upload-artifact@v4` (with distinct artifact names per job/target, such as `wheels-linux-${{ matrix.target }}`) and `actions/download-artifact@v4` (with `merge-multiple: true` and `pattern: wheels-*`) is required for CI and release jobs to succeed.\n- **Fork guards**: None on `linux`, `windows`, `macos`, or `sdist`; `release` runs only on `startsWith(github.ref, 'refs/tags/')`.\n- **Local Docker check**: In the provided riscv64 reproduction image (`ubuntu-24.04-riscv`, Python 3.12.3, `rustc 1.100.1`), `python3 -m venv` timed out under QEMU emulation, so local container build execution is not counted as evidence; buildability is instead evidenced by the verified `riseproject-dev/python-wheels` `0.1.1` build.",
+        "queries": [
+          "github-authenticated: actions_list(124C41p/betterproto-rust-codec, method=list_workflows)",
+          "github-authenticated: actions_list(124C41p/betterproto-rust-codec, method=list_workflow_runs, perPage=30)",
+          "github-authenticated: get_file_contents(PyO3/maturin-action, src/index.ts)",
+          "github-authenticated: get_file_contents(PyO3/maturin-action, src/containers.ts)",
+          "github-authenticated: get_file_contents(PyO3/maturin, src/ci/github/render.rs)"
+        ],
+        "sources": [
+          {
+            "finding": "Autogenerated by `maturin v1.3.2`; builds Linux wheels on shared `ubuntu-latest` for `[x86_64, x86, aarch64, armv7, s390x, ppc64le]` with `PyO3/maturin-action@v1`, `manylinux: auto`, and deprecated `actions/upload-artifact@v3`/`actions/download-artifact@v3`. No fork guards on build jobs.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/blob/main/.github/workflows/CI.yml"
+          },
+          {
+            "finding": "`TARGET_ALIASES.manylinux.riscv64` maps `riscv64` to `riscv64gc-unknown-linux-gnu`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/index.ts"
+          },
+          {
+            "finding": "`CROSS_COMMON['riscv64gc-unknown-linux-gnu'].auto` resolves to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `x64` (`ubuntu-latest`) hosts.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          },
+          {
+            "finding": "Current `maturin generate-ci github` uploads per-target artifacts (unique names per matrix target) using modern `actions/upload-artifact` instead of v3's shared artifact name.",
+            "url": "https://github.com/PyO3/maturin/blob/main/src/ci/github/render.rs"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the complete repository tree and read every top-level documentation, packaging, and configuration file in `124C41p/betterproto-rust-codec`."
+        },
+        "findings": "The repository has minimal documentation: only a three-line `README.md` and `LICENSE` (MIT). There is no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, no PR template, and no supported-platform matrix in `README.md`. No documentation file requires updates for `riscv64` support.",
+        "highlights": [
+          "`README.md` is three lines with no platform support table, so no documentation file needs updating for `riscv64`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/`, or pull request template exists anywhere in the repository."
+        ],
+        "queries": [
+          "local checkout: find fork -maxdepth 4",
+          "local checkout: read fork/README.md, fork/pyproject.toml, fork/Cargo.toml, fork/.github/workflows/CI.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Three-line README describing the package and linking to `danielgtaylor/python-betterproto`; contains no platform support table or contributing section.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/blob/main/README.md"
+          },
+          {
+            "finding": "Declares `maturin>=1.2,<2.0` build backend, `requires-python = '>=3.7'`, MIT license, author Erik Friese, and `homepage`/`repository` pointing to the GitHub repo.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Declares Rust 2021 `cdylib` crate with `pyo3 0.21.0` (`abi3-py37`, `extension-module`, `chrono`), `prost 0.12.3`, `chrono 0.4.37`, `indoc 2.0.5`, and `thiserror 1.0.58`.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/blob/main/Cargo.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `betterproto`."
+        },
+        "findings": "No ecosystem report exists for `betterproto-rust-codec` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml`; no matching project or report is present.",
+        "queries": [
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains 584 reports and 0 entries matching `betterproto-rust-codec` or `betterproto`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` (6,572 lines) contains 0 matches for `betterproto` or `124C41p/betterproto-rust-codec`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub repository metadata (`has_discussions: false`, `has_wiki: false`), `README.md`, `pyproject.toml`, and web search for mailing lists or forums."
+        },
+        "findings": "No mailing list or discussion forum exists for `betterproto-rust-codec`.",
+        "justification": "Checked GitHub repository settings, `README.md`, `pyproject.toml`, and web search; the project is a single-author utility library with issues enabled on GitHub and no mailing list.",
+        "queries": [
+          "pi-web-access: web_search('\"124C41p\" \"betterproto-rust-codec\" blog OR website OR mailing list')",
+          "github-authenticated: search_repositories(query='betterproto-rust-codec user:124C41p', minimal_output=false)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has `has_discussions: false`, `has_wiki: false`, and lists no mailing list or community forum.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all commits (5), all PRs (`#3`), all issue comments (`#1`), PyPI ownership metadata, and related `danielgtaylor/python-betterproto` references."
+        },
+        "findings": "Erik Friese (`@124C41p`) is the sole author, committer (all 5 commits), repository owner, and PyPI package owner. There are no external PR reviews in the repository's history. The repository has been quiet since 2024-04-13 (not archived), and downstream `danielgtaylor/python-betterproto#641` noted work on pure-Python performance, though `betterproto` 2.0.0b7 and several forks still declare optional/direct dependencies on `betterproto-rust-codec`.",
+        "highlights": [
+          "Erik Friese (`@124C41p`) is the sole author, committer, and PyPI owner; no external PR reviews exist in repository history.",
+          "Repository activity paused after the `v0.1.1` release on 2024-04-13, though it is not archived and has no stated objection to `riscv64`."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(124C41p/betterproto-rust-codec, 3, method=get_reviews)",
+          "github-authenticated: issue_read(124C41p/betterproto-rust-codec, 1, method=get_comments)",
+          "github-authenticated: search_pull_requests(danielgtaylor/python-betterproto, query='betterproto-rust-codec')"
+        ],
+        "sources": [
+          {
+            "finding": "Opened and self-merged by solo maintainer `@124C41p` with no external reviews; confirms `@124C41p` is the sole committer and release owner.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/pull/3"
+          },
+          {
+            "finding": "`@124C41p` responded constructively to a user request (`#1`) and promptly updated PyO3 in `#3` to fix it.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/issues/1#issuecomment-2025282411"
+          },
+          {
+            "finding": "PyPI ownership lists `124C41p` as sole `Owner` and Erik Friese (`e.friese0@gmail.com`) as author.",
+            "url": "https://pypi.org/pypi/betterproto-rust-codec/0.1.1/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (`0.1.0` and `0.1.1`), RISE Python Wheels index, crates.io, GitHub tags/releases, and public PyPI availability of all build (`maturin`) and downstream test (`betterproto==2.0.0b7` and its transitive deps) packages on `riscv64`."
+        },
+        "findings": "PyPI is the sole official release channel; there are no GitHub Releases (only tags `v0.1.0` and `v0.1.1` triggering the PyPI upload job in `CI.yml`) and no crates.io publication.\n\nAll build and test dependencies are available on public PyPI for `riscv64` (`maturin` ships official `manylinux_2_31_riscv64` wheels; `betterproto==2.0.0b7` and its transitive dependencies are pure Python or ship official `riscv64` wheels). Therefore, neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed in upstream CI.",
+        "queries": [
+          "pi-web-access: fetch_content('https://pypi.org/pypi/betterproto-rust-codec/0.1.1/json')",
+          "pi-web-access: fetch_content('https://pypi.riseproject.dev/simple/betterproto-rust-codec/')",
+          "pi-web-access: fetch_content('https://crates.io/api/v1/crates/betterproto-rust-codec')",
+          "github-authenticated: list_releases(124C41p/betterproto-rust-codec)",
+          "github-authenticated: list_tags(124C41p/betterproto-rust-codec)",
+          "pypi API check for maturin, betterproto, grpclib, python-dateutil, typing-extensions, h2, multidict"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.1.1` ships 10 `cp37-abi3` wheels (`x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`) plus sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/betterproto-rust-codec/0.1.1/json"
+          },
+          {
+            "finding": "RISE wheel index hosts `betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/betterproto-rust-codec/"
+          },
+          {
+            "finding": "Build dependency `maturin` (`>=1.2,<2.0`) publishes official `manylinux_2_31_riscv64` wheels on public PyPI (e.g. `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`).",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "Downstream test dependency `betterproto==2.0.0b7` publishes pure-Python `betterproto-2.0.0b7-py3-none-any.whl`; its transitive dependencies (`grpclib`, `python-dateutil`, `typing-extensions`, `h2`, `multidict`) are pure Python or ship official `riscv64` wheels on PyPI.",
+            "url": "https://pypi.org/pypi/betterproto/2.0.0b7/json"
+          },
+          {
+            "finding": "Returns 404 (`crate betterproto-rust-codec does not exist`); the project is not published to crates.io.",
+            "url": "https://crates.io/api/v1/crates/betterproto-rust-codec"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), the pinned task history (0 prior plans, 0 steering items, 0 timeline entries), and both linked downstream `riseproject-dev/python-wheels` files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#88` requests upstream `riscv64` support for `124C41p/betterproto-rust-codec` (PyPI distribution `betterproto-rust-codec`). There are no comments on the tracking issue and no prior planning or development attempts in the task history.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` already built and verified `betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` from upstream tag `v0.1.1` without source patches, testing it against `betterproto==2.0.0b7`.",
+        "queries": [
+          "github-authenticated: issue_read(riseproject-dev/porting-agent, 88, method=get)",
+          "github-authenticated: issue_read(riseproject-dev/porting-agent, 88, method=get_comments)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-betterproto-rust-codec.yml)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, docs/packages/betterproto-rust-codec.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` identifying `124C41p/betterproto-rust-codec` (`0.1.1`) as a Level-0 riscv64 upstreaming candidate with no runtime dependencies and no need for `pypi.riseproject.dev`; 0 comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/88"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `cp37-abi3` `manylinux_riscv64` wheels from tag `v0.1.1` with standard rustup and tests round-trip `serialize`/`deserialize` using `betterproto==2.0.0b7`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-betterproto-rust-codec.yml"
+          },
+          {
+            "finding": "Records the released RISE wheel `betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built from tag `v0.1.1`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/betterproto-rust-codec.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues in `124C41p/betterproto-rust-codec` (3 total, all closed, `hasNextPage: false`) and read all descriptions and comments."
+        },
+        "findings": "The entire upstream issue tracker contains 3 closed issues (`#1`, `#2`, `#4`) and 0 open issues. None mention RISC-V, `riscv64`, `rv64`, architecture support, or wheel packaging constraints. There is no prior upstream objection to adding `riscv64` wheels.",
+        "queries": [
+          "github-authenticated: list_issues(124C41p/betterproto-rust-codec, perPage=100)",
+          "github-authenticated: search_issues(124C41p/betterproto-rust-codec, query='riscv riscv64 rv64')",
+          "github-authenticated: issue_read(124C41p/betterproto-rust-codec, 1, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue by `@atomicmac` requesting numpy ndarray support; `@124C41p` replied that ndarray serialization works except numpy booleans fixed in PyO3 0.21.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/issues/1"
+          },
+          {
+            "finding": "Closed enhancement by `@124C41p` tracking the PyO3 0.21 update for numpy boolean serialization (`PyO3/pyo3#3637`).",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/issues/2"
+          },
+          {
+            "finding": "Closed bug by `@124C41p` tracking precision loss when serializing large Python `timedelta` values.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/issues/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all pull requests in `124C41p/betterproto-rust-codec` across all states (1 total: `#3`) and read its diff, reviews, review threads, and comments."
+        },
+        "findings": "Only one pull request (`#3`) exists in the repository's history. It updated Rust dependencies (notably PyO3 0.20 to 0.21) and was self-merged by `@124C41p` without review comments. No pull request has ever addressed `riscv64` or modified `.github/workflows/CI.yml`.",
+        "queries": [
+          "github-authenticated: list_pull_requests(124C41p/betterproto-rust-codec, state=all, perPage=100)",
+          "github-authenticated: search_pull_requests(124C41p/betterproto-rust-codec, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: pull_request_read(124C41p/betterproto-rust-codec, 3, method=get_reviews|get_review_comments|get_comments|get_files)"
+        ],
+        "sources": [
+          {
+            "finding": "Sole PR in the repository: opened and self-merged by `@124C41p` on 2024-04-13 to update PyO3 0.20 -> 0.21 and fix `#2` and `#4`; 0 reviews and 0 comments; did not touch `.github/workflows/CI.yml`.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/pull/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml`, PyPI `project_urls`, GitHub repository metadata, and web search results for any dedicated project website."
+        },
+        "findings": "No separate project website exists; the GitHub repository is the project's declared homepage.",
+        "justification": "Authoritative project metadata (`pyproject.toml` and PyPI `project_urls`) sets `homepage` directly to the GitHub repository, and web search returned only GitHub, PyPI, piwheels, and RISE wheel index pages.",
+        "queries": [
+          "pi-web-access: web_search('\"betterproto-rust-codec\"')",
+          "local checkout: pyproject.toml [project.urls]"
+        ],
+        "sources": [
+          {
+            "finding": "Sets both `homepage` and `repository` to `https://github.com/124C41p/betterproto-rust-codec` with no separate website URL.",
+            "url": "https://github.com/124C41p/betterproto-rust-codec/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only the GitHub repository URL under Project URLs and no `docs_url` or external website.",
+            "url": "https://pypi.org/project/betterproto-rust-codec/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`124C41p/betterproto-rust-codec` is a small MIT-licensed Rust/PyO3 Python extension built with `maturin` (`abi3-py37`) that accelerates Protobuf wire-format serialization and deserialization for `betterproto` messages.\n\nPyPI `0.1.1` (tagged `v0.1.1`, released 2024-04-13) publishes `cp37-abi3` wheels for Linux `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, and `s390x`, macOS `x86_64` and `arm64`, Windows `win32` and `win_amd64`, plus an sdist, with no `riscv64` wheel. Upstream has no prior `riscv64` issues or pull requests.\n\nIts sole workflow, `.github/workflows/CI.yml` (generated by `maturin v1.3.2`), builds all Linux architectures on a shared `ubuntu-latest` runner via `PyO3/maturin-action@v1` with `manylinux: auto`. Current `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. However, `.github/workflows/CI.yml` still pins `actions/upload-artifact@v3` and `actions/download-artifact@v3`, which GitHub Actions disabled in January 2025.\n\nBecause the Rust codebase is architecture-independent (pure Rust with zero `unsafe`, assembly, or `target_arch` branches) and `riseproject-dev/python-wheels` already built and verified a working `0.1.1` `riscv64` wheel, the plan recommends `develop` (`configuration_integration`) scoped to `.github/workflows/CI.yml`.",
+    "tracking_issue_description_digest": "296d413f2f1021f1b3a6f71a3f01a21b2c35b1c8645028d5ea5e7723f77bd531"
+  },
+  "digests": {
+    "artifact": "sha256:3d73882e623ea7c8ff8180e1aa88df7e5f25a89c261d1c03347f5378d596f5f9"
+  },
+  "evidence_id": "plan-124c41p--betterproto-rust-codec--88-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) scoped to .github/workflows/CI.yml: add riscv64 to the shared ubuntu-latest PyO3/maturin-action@v1 Linux matrix (which resolves to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64) and upgrade deprecated actions/upload-artifact@v3 and actions/download-artifact@v3 to v4 with per-target artifact names. The Rust/PyO3 codebase has zero architecture-specific code, no runtime dependencies, and no need for pypi.riseproject.dev."
+}
