@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T23:20:26.569746+00:00",
+  "cause": {
+    "id": "49920194664",
+    "type": "result"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "branch_head": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+    "previous_head": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
+    "report_evidence_id": "report-arize-ai--phoenix--73-r1-49920194664",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49929962089
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

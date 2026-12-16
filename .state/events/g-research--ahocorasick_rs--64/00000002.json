@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:20:26.569746+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "fork": "riseproject-upstreaming/ahocorasick_rs",
+    "from_state": "queued.provisioning",
+    "head": "bccba473511f22f3deabfc7b7eaa142a44f53409",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49929962089
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

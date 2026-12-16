@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T23:20:26.569746+00:00",
+  "cause": {
+    "id": "branch:4533bb256fd0",
+    "type": "observation"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49929962089
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

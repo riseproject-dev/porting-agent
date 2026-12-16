@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-16T23:20:26.569746+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "artifact": {
+      "artifact_id": 17059901527,
+      "run_id": "49920194664"
+    },
+    "changed_files": [
+      ".github/workflows/phoenix-sqlean-build.yml",
+      "packages/phoenix-sqlean/README.md",
+      "packages/phoenix-sqlean/scripts/check-wheelhouse.py"
+    ],
+    "head_after": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+    "head_before": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
+    "patch": {
+      "base": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
+      "head": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/phoenix"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- ubuntu-24.04-riscv` to `.github/workflows/phoenix-sqlean-build.yml`, added `linux-riscv64` regex to `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py`, and updated Linux platforms in `packages/phoenix-sqlean/README.md`, keeping `cibuildwheel.toml` unchanged (`archs = [\"native\"]`).",
+          "evidence": "Commit 4533bb256fd00d9cdbd2a082f9a1b9741d036174; check-wheelhouse.py passed in riscv64 image (log sha256 079dffdc4e0e35fa119efa74a293ad5f6a7538d80405634d47540893e942fdfc); C extension build and 446 tests passed in riscv64 image (log sha256 c438e27c92190cd5f1611eb95da0b49eef4cea3fbec6ef28468ad5829a8802f8); 3-reviewer round 1 returned OK.",
+          "lesson": "Using CFLAGS=-g0 with parallel build_ext -j 4 avoids QEMU DWARF compilation timeouts on the 9MB sqlite3.c amalgamation while preserving full C compilation and test execution.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv runner row with synchronized check-wheelhouse.py and README"
+        },
+        {
+          "description": "Ran `python setup.py build_ext -i` without `-j` or `-g0` in the riscv64 reproduction container.",
+          "evidence": "Timed out after 1260s while compiling sqlite/sqlite3.c under QEMU user-mode emulation; switched to `CFLAGS=-g0` and `build_ext -i -j 4` which completed cleanly with exit 0.",
+          "lesson": "Compiling sqlite3.c with DWARF debug symbols single-threaded under QEMU riscv64 exceeds 20 minutes; parallel build with -g0 completes cleanly.",
+          "outcome": "abandoned",
+          "title": "Single-threaded default-CFLAGS (-g -O2 -O1) build of sqlite3.c under QEMU riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv runner, linux-riscv64 wheelhouse check, and README platform entry for arize-phoenix-sqlean",
+          "why": "Follow verified plan plan-arize-ai--phoenix--73-r0 and upstream native-runner precedent (#15137) so PR CI and publish.yaml build, test, and publish manylinux_2_39_riscv64 wheels for cp311-cp315."
+        },
+        {
+          "what": "Validate check-wheelhouse.py and compile/test packages/phoenix-sqlean inside the ubuntu-24.04-riscv reproduction image",
+          "why": "Verify linux/riscv64 C compilation, test suite passage, and wheelhouse validation before pushing to fork CI."
+        }
+      ],
+      "contribution_id": "arize-ai--phoenix/73",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "curl -sI https://sqlite.org/2026/sqlite-amalgamation-3550000.zip blocked after CONNECT by sandbox egress allowlist; used identical sqlite/ sources from PyPI arize-phoenix-sqlean 0.2.3 sdist instead.",
+          "what": "Direct download of sqlite amalgamation from sqlite.org in sandbox"
+        }
+      ],
+      "history_digest": "0387a1e043ae0b36b97dce58b805e2717a109c06265c8ee2f30ec15587852116",
+      "open_items": [
+        "Fork CI run of .github/workflows/phoenix-sqlean-ci.yml on ubuntu-24.04-riscv to verify full cp311-cp315 manylinux_2_39_riscv64 cibuildwheel build, tests, check-wheelhouse.py, and zizmor.yml."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a378c816c3b06568810549ececaa4f0a8a1946fe7f7b5e82d36e42ea9af1b49f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series digest a378c816c3b06568810549ececaa4f0a8a1946fe7f7b5e82d36e42ea9af1b49f; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel building, wheelhouse validation, and README documentation for arize-phoenix-sqlean in a single commit, verified on linux/riscv64 in the reproduction image and approved cleanly by 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "check-wheelhouse.py full 35-wheel + 1-sdist and --missing-only riscv64 check in linux/riscv64 image",
+          "evidence": "exit 0; log sha256 079dffdc4e0e35fa119efa74a293ad5f6a7538d80405634d47540893e942fdfc",
+          "result": "passed"
+        },
+        {
+          "check": "packages/phoenix-sqlean C extension build and python -m tests in linux/riscv64 image",
+          "evidence": "exit 0; 446 tests ran, OK (skipped=2); log sha256 c438e27c92190cd5f1611eb95da0b49eef4cea3fbec6ef28468ad5829a8802f8",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/phoenix-sqlean-build.yml",
+          "evidence": "python3 yaml.safe_load exited 0 (YAML OK)",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions phoenix-sqlean-ci.yml and zizmor.yml on fork PR",
+          "evidence": "Runs automatically on GitHub Actions after trusted push to riseproject-upstreaming/phoenix riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "arize-ai--phoenix/73@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:20:36.162807+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49920194664"
+    }
+  },
+  "digests": {
+    "report": "48e82f5d1190b9453fd39507164cd6bbed8a65333a59dcebc67971f36b8e79ad"
+  },
+  "evidence_id": "report-arize-ai--phoenix--73-r1-49920194664",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel building, wheelhouse validation, and README documentation for arize-phoenix-sqlean in a single commit, verified on linux/riscv64 in the reproduction image and approved cleanly by 3 independent reviewers."
+}
