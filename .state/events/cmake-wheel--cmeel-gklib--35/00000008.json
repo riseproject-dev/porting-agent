@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T16:21:29.218509+00:00",
+  "cause": {
+    "id": "branch:61c37b5639e9",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "61c37b5639e95b61ea67f27d618576f968ec7283",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49844445818
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

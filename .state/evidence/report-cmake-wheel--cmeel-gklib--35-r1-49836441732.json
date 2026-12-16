@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-16T16:21:29.218509+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "artifact": {
+      "artifact_id": 17020872307,
+      "run_id": "49836441732"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "61c37b5639e95b61ea67f27d618576f968ec7283",
+    "head_before": "d2a5b626839d4931476f3fc3da7005e3c784428b",
+    "patch": {
+      "base": "d2a5b626839d4931476f3fc3da7005e3c784428b",
+      "head": "61c37b5639e95b61ea67f27d618576f968ec7283",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-GKlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added \"ubuntu-24.04-riscv\" to matrix.os in both wheel and test-wheel jobs of .github/workflows/release.yml (+2/-2 lines). Left cibuildwheel to use its default quay.io/pypa/manylinux_2_39_riscv64 image and left existing triggers, release, and check-macos-linux jobs untouched.",
+          "evidence": "Commit 61c37b5639e95b61ea67f27d618576f968ec7283 (series sha256 9fef32b481560f4ed20a09aaacfc8482642d26cf38840f5558e7bbb89fea1b3e). Verified build+test in ubuntu-24.04-riscv container (exit 0, log sha256 261a2af0b7544c7edc15a96f8bf2129216ac7b9fd8aef168c176df380098651a) and 3/3 OK reviewer verdicts.",
+          "lesson": "Python 3.13.18 is preinstalled in /opt/hostedtoolcache/Python/3.13.18/riscv64 on ubuntu-24.04-riscv, and all build/test dependencies resolve as wheels from public PyPI without extra indexes.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix entries in release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to matrix.os in the wheel and test-wheel jobs of .github/workflows/release.yml",
+          "why": "Follow the verified plan and upstream PR #12 native-per-architecture runner topology to build, test, and release manylinux_2_39_riscv64 wheels for cmeel-gklib."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gklib/35",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "f458421e6a0333c1e95f1dc78b8d38ea44006984122c3eed48c0e67320ac4aa5",
+      "open_items": [
+        "Observe fork PR CI execution of Build cp313 ubuntu-24.04-riscv, Test cp313 ubuntu-24.04-riscv, and check-macos-linux after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9fef32b481560f4ed20a09aaacfc8482642d26cf38840f5558e7bbb89fea1b3e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/validation, simplicity/scope/security/conventions) against series sha256 9fef32b481560f4ed20a09aaacfc8482642d26cf38840f5558e7bbb89fea1b3e; all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build and test legs to .github/workflows/release.yml, verified end-to-end wheel build and simple503 install test in the ubuntu-24.04-riscv container, and completed a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and simple503 wheel install test in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, log sha256 261a2af0b7544c7edc15a96f8bf2129216ac7b9fd8aef168c176df380098651a; produced cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl and installed libGKlib.a, GKlib.h, and CMake config files.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit whitespace hygiene on .github/workflows/release.yml",
+          "evidence": "Python yaml.safe_load, trailing-whitespace, and end-of-file newline check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow run on fork PR",
+          "evidence": "Will execute on riseproject-upstreaming/cmeel-GKlib PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:41:37.312491+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49836441732"
+    }
+  },
+  "digests": {
+    "report": "2b9971634f8299d2cbd8ed5c2ea1970978b4806f608392d9a60ddfc105c193eb"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gklib--35-r1-49836441732",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build and test legs to .github/workflows/release.yml, verified end-to-end wheel build and simple503 install test in the ubuntu-24.04-riscv container, and completed a clean 3-reviewer review loop."
+}

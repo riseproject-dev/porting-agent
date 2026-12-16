@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-16T16:21:29.218509+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "artifact": {
+      "artifact_id": 17022425420,
+      "run_id": "49834047541"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+    "head_before": "0e377aae4f526a15269541f0639b4d86652e2dab",
+    "patch": {
+      "base": "0e377aae4f526a15269541f0639b4d86652e2dab",
+      "head": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-coinutils"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel in .github/workflows/release.yml, installed pipx and appended $HOME/.local/bin to $GITHUB_PATH when matrix.os == 'ubuntu-24.04-riscv', and passed the RISE python-versions mirror to actions/setup-python@v7 when matrix.os == 'ubuntu-24.04-riscv'.",
+          "evidence": "Commit 5909dfbc981e100d5d90f7073e3bd3b46a856e08 (patches.mbox sha256 442a5ee3237157febc2509a0a10dae4c7e93c53dfbd60c12742fa3dce326c0b6); riscv64 Docker build+test exit 0 (log sha256 8fb52195800b813b7fdcf6671cb3887e63e75e3c8e887c20d1a512e111112a75); 3/3 reviewers returned OK.",
+          "lesson": "Appending $HOME/.local/bin to $GITHUB_PATH alongside apt-get install pipx guarantees cibuildwheel is on PATH in the following step regardless of runner default PATH, and actions/setup-python@v7 falls back to DEFAULT_MIRROR when mirror is empty.",
+          "outcome": "adopted",
+          "title": "Add native ubuntu-24.04-riscv matrix entries with runner-scoped pipx and setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, actions/setup-python@v7 mirror handling, and cibuildwheel Python requirements, then added ubuntu-24.04-riscv to wheel and test-wheel in .github/workflows/release.yml.",
+          "why": "Follow the verified plan and the project's existing native per-architecture runner topology (ubuntu-24.04, ubuntu-24.04-arm, macOS) to build, test, and release riscv64 wheels."
+        },
+        {
+          "what": "Reproduced the full linux/riscv64 wheel build, simple503 local-index install, and libCoinUtils.so ctypes smoke test in the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Validate that cmeel-coinutils 2.11.13 builds and installs cleanly on linux/riscv64 using only public PyPI dependencies."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "09b594c6773ef79fe5472e6f6e8d9d0738bc6d82e85a2e25ed38a8d9363b972b",
+      "open_items": [
+        "Verify GitHub Actions CI run on the fork PR (Build cp314 ubuntu-24.04-riscv, Test cp314 ubuntu-24.04-riscv, existing OS jobs, and check-macos-linux) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "442a5ee3237157febc2509a0a10dae4c7e93c53dfbd60c12742fa3dce326c0b6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series sha256 442a5ee3237157febc2509a0a10dae4c7e93c53dfbd60c12742fa3dce326c0b6. All 3 returned OK with no findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build and test support to .github/workflows/release.yml, verified end-to-end linux/riscv64 wheel build and simple503 install in the pinned reproduction image, and passed a 3-reviewer round 1 review loop with zero findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, simple503 install, and ctypes libCoinUtils.so smoke test in pinned ubuntu-24.04-riscv image",
+          "evidence": "Exit 0; built cmeel_coinutils-2.11.13-0-py3-none-manylinux_2_39_riscv64.whl (2008700 bytes), verified libCoinUtils.so.3.11.13 and CoinFinite.hpp, loaded _Z10CoinFinited; log sha256 8fb52195800b813b7fdcf6671cb3887e63e75e3c8e887c20d1a512e111112a75.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting checks on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load parsed release.yml cleanly, confirmed ubuntu-24.04-riscv in wheel and test-wheel matrices, LF line endings, and single trailing newline.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer round 1 review loop",
+          "evidence": "Three fresh read-only reviewers (correctness/regressions, tests/security, simplicity/conventions) all returned OK with zero findings on series sha256 442a5ee3237157febc2509a0a10dae4c7e93c53dfbd60c12742fa3dce326c0b6.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run (check-macos-linux and pre-commit.ci)",
+          "evidence": "Runs remotely on GitHub Actions after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:30:07.232112+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49834047541"
+    }
+  },
+  "digests": {
+    "report": "d36407800109760d44616d902d95d9146d23b87d1b4a6030b17a2040971691f0"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r1-49834047541",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build and test support to .github/workflows/release.yml, verified end-to-end linux/riscv64 wheel build and simple503 install in the pinned reproduction image, and passed a 3-reviewer round 1 review loop with zero findings."
+}

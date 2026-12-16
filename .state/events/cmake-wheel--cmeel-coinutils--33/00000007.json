@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T16:21:29.218509+00:00",
+  "cause": {
+    "id": "49834047541",
+    "type": "result"
+  },
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "details": {
+    "branch_head": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+    "previous_head": "0e377aae4f526a15269541f0639b4d86652e2dab",
+    "report_evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r1-49834047541",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49844445818
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
