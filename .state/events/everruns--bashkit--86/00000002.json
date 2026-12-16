@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:59:02.595880+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "fork": "riseproject-upstreaming/bashkit",
+    "from_state": "queued.provisioning",
+    "head": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49926356539
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

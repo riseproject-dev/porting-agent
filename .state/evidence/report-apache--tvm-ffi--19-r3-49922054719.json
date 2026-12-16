@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-16T22:59:02.595880+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17058497266,
+      "run_id": "49922054719"
+    },
+    "changed_files": [
+      ".github/workflows/ci_test.yml"
+    ],
+    "head_after": "f215e5ab8cc1d43932b65b819744d1da67f192ab",
+    "head_before": "4d0335f04f96f3942aa75d411df64b414095cfd2",
+    "patch": {
+      "base": "4d0335f04f96f3942aa75d411df64b414095cfd2",
+      "head": "f215e5ab8cc1d43932b65b819744d1da67f192ab",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tvm-ffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added an idempotent local git tag step (`git rev-parse -q --verify refs/tags/v0.1.16 >/dev/null || git tag v0.1.16 e2179b2e82d39be91076da07d840720b6e706359`) after actions/checkout@v5 in jobs.lint in a separate {debug} commit on top of expected_head.",
+          "evidence": "Verified in ubuntu-24.04-riscv image (exit 0, log sha256 8e70f48570fd8b583a89ed41fb3ab6e9411c79cac27cca3f9993f585890576fb): check_version.py --cpp derived 0.1.17.dev8+gf215e5ab8 and passed; yamllint, check_asf_header.py, and check_file_type.py passed; 3-reviewer loop returned OK.",
+          "lesson": "Creating the known upstream release tag locally in a {debug} commit avoids network fetches and fork-scoped http.extraheader 403 failures while keeping check-version-consistency intact.",
+          "outcome": "adopted",
+          "title": "Restore missing v0.1.16 tag locally via {debug} step in jobs.lint"
+        },
+        {
+          "description": "Considered running `git fetch --tags https://github.com/apache/tvm-ffi.git` inside the lint job.",
+          "evidence": "actions/checkout@v5 configures a fork-scoped http.https://github.com/.extraheader in .git/config (visible in run 49920465005 cleanup logs), which can cause cross-repo HTTPS fetches to fail with 403 and adds unnecessary network dependency when e2179b2e82d39be91076da07d840720b6e706359 is already in local git history.",
+          "lesson": "Local tag creation at the known ancestor commit is deterministic, offline-safe, and immune to checkout auth headers.",
+          "outcome": "abandoned",
+          "title": "Fetch upstream tags over HTTPS from github.com/apache/tvm-ffi.git in jobs.lint"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 49920465005 logs, tests/lint/check_version.py, include/tvm/ffi/c_api.h, and git tags on apache/tvm-ffi vs riseproject-upstreaming/tvm-ffi.",
+          "why": "Identify why check-version-consistency failed with 0.1.0 vs 0.1.17 and blocked doc and test jobs (including ubuntu-24.04-riscv)."
+        },
+        {
+          "what": "Appended a {debug} commit to .github/workflows/ci_test.yml restoring lightweight tag v0.1.16 at upstream commit e2179b2e82d39be91076da07d840720b6e706359 in jobs.lint and validated in the ubuntu-24.04-riscv reproduction image.",
+          "why": "Enable fork CI lint to pass without weakening check-version-consistency or altering the upstream-bound [CI] commit, so doc and riscv64 test jobs can execute."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "e3de622e6a07cc40363aa2996abb5827756d853bcc4182584ce543649675ea4b",
+      "open_items": [
+        "Verify fork CI execution of ci_test.yml (lint, doc, and test matrix including ubuntu-24.04-riscv) after this {debug} repair is pushed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "24e66a7ae8e351215d25a1b89420eaa81fbfb962fcbf67c2ced996c133bc75ec"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions on series digest 24e66a7ae8e351215d25a1b89420eaa81fbfb962fcbf67c2ced996c133bc75ec. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the lint job failure in fork CI run 49920465005 as missing upstream git tags (v0.1.16) on riseproject-upstreaming/tvm-ffi causing setuptools-scm to derive 0.1.devN instead of 0.1.17.devN, and appended a {debug} commit to .github/workflows/ci_test.yml to restore v0.1.16 locally in jobs.lint.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Reproduce check_version.py --cpp failure without v0.1.16 tag in ubuntu-24.04-riscv image",
+          "evidence": "Reproduced 0.1.0 vs 0.1.17 mismatch matching CI run 49920465005 (log sha256 dc8839425faa27b7fdc6dfb15c1779fa5ad667f869c9c0fb8f19d586be32ac56)",
+          "result": "passed"
+        },
+        {
+          "check": "check_version.py --cpp with v0.1.16 tag + yamllint + check_asf_header.py + check_file_type.py in ubuntu-24.04-riscv image",
+          "evidence": "exit 0, derived 0.1.17.dev8+gf215e5ab8, 0 yamllint issues, 533 ASF-compliant files (log sha256 8e70f48570fd8b583a89ed41fb3ab6e9411c79cac27cca3f9993f585890576fb)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of ci_test.yml (lint, doc, test including ubuntu-24.04-riscv)",
+          "evidence": "Runs on riseproject-upstreaming/tvm-ffi after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:29:49.913754+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49922054719"
+    }
+  },
+  "digests": {
+    "report": "336de99234a2c351ddfadfcf1837d0081acf33bda341fd39aaf3721bf0ec7f73"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r3-49922054719",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the lint job failure in fork CI run 49920465005 as missing upstream git tags (v0.1.16) on riseproject-upstreaming/tvm-ffi causing setuptools-scm to derive 0.1.devN instead of 0.1.17.devN, and appended a {debug} commit to .github/workflows/ci_test.yml to restore v0.1.16 locally in jobs.lint."
+}
