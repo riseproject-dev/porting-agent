@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-16T22:20:36.162807+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "artifact": {
+      "artifact_id": 17053124178,
+      "run_id": "49907384459"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "9941b921689b0729726d1cc6bf76693f81aa8c15",
+    "head_before": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+    "patch": {
+      "base": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+      "head": "9941b921689b0729726d1cc6bf76693f81aa8c15",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-coinutils"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha 0e377aae4f526a15269541f0639b4d86652e2dab, created Commit 1 (0a173a6e8a7e4ed19b04961bf91cddc9b63fac63) adding ubuntu-24.04-riscv to wheel and test-wheel matrices and the RISE python-versions mirror to actions/setup-python@v7 without the apt-get pipx workaround, and reapplied Commit 2 (9941b921689b0729726d1cc6bf76693f81aa8c15) disabling macos-15-intel and macos-15 on the fork.",
+          "evidence": "git diff d7899428..9941b921 removes only the 4-line pipx step; linux/riscv64 build+test exited 0 (log sha256 7e88a082f1bfa2031c42abb4ccae08ceedcb2630e2ecca693b625017c05866fa); all 3 reviewers returned OK with 0 findings on digest 8d0fa5a9aa5b848bc8c92a39348c167f8ac6d0a97d5888e8997f0b6443f31c20.",
+          "lesson": "Using rewrite on base_sha keeps Commit 1 minimal (3 insertions, 2 deletions) and keeps the {debug} commit at the tip for clean submission_rewrite later.",
+          "outcome": "adopted",
+          "title": "Clean rewrite on base_sha removing the ubuntu-24.04-riscv pipx workaround"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json (steering seq 1-6 and timeline seq 1-12), fork git history, and upstream cmake-wheel/cmeel-coinutils PRs #17..#26.",
+          "why": "Identify the exact owner steering after revision 4's needs_clarification and verify workflow history and conventions."
+        },
+        {
+          "what": "Rewrote riscv64-dev cleanly on base_sha 0e377aae4f526a15269541f0639b4d86652e2dab as Commit 1 (0a173a6e, ci: build and test riscv64 wheels without pipx workaround) + Commit 2 (9941b921, {debug} disable macos runners on fork).",
+          "why": "Address luhenry's steering (seq 3-6) cleanly without add-then-remove commit churn or non-debug commits after a {debug} commit."
+        },
+        {
+          "what": "Ran end-to-end linux/riscv64 wheel build and simple503 install test in the pinned reproduction image and ran a 3-reviewer parallel review loop.",
+          "why": "Verify riscv64 wheel compilation, test installation, YAML/pre-commit formatting, scope, security, and steering compliance."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "Third run with 1800s timeout and corrected site-packages/cmeel.prefix/lib path passed with exit 0 (log sha256 7e88a082f1bfa2031c42abb4ccae08ceedcb2630e2ecca693b625017c05866fa).",
+          "what": "Initial linux/riscv64 Docker build+test attempt timed out at 900s during simple503 dependency download under QEMU; second attempt built and installed cmeel-coinutils cleanly but failed a post-install assert checking cmeel.__file__.parent/cmeel.prefix instead of site-packages/cmeel.prefix."
+        }
+      ],
+      "history_digest": "7a089ae2df0201f9fdd66f00a660f34c85712299d069cf35fcb8993c0aeb8c9f",
+      "open_items": [
+        "Live fork CI after push will confirm native pipx execution on the updated ubuntu-24.04-riscv runner image (riseproject-dev/riscv-runner#159)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8d0fa5a9aa5b848bc8c92a39348c167f8ac6d0a97d5888e8997f0b6443f31c20"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel (correctness/regressions/security, tests/CI/steering compliance, simplicity/scope/conventions) against series digest 8d0fa5a9aa5b848bc8c92a39348c167f8ac6d0a97d5888e8997f0b6443f31c20. All three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev on base_sha 0e377aae4f526a15269541f0639b4d86652e2dab to remove the ubuntu-24.04-riscv pipx workaround per owner steering (luhenry, riscv-runner#159), keeping native ubuntu-24.04-riscv wheel build/test, setup-python mirror, and the {debug} macOS fork commit; verified in linux/riscv64 Docker and passed a 3-reviewer round 1 review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Pinned linux/riscv64 reproduction image environment check",
+          "evidence": "exit 0; uname -m reported riscv64; CPython 3.14.10 present; log sha256 5a0c0ddfddce1b87d8debcc9d6b80cddeaf29061bcca19abd95845da9933d949.",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end linux/riscv64 wheel build and simple503 install test (CPython 3.14.10)",
+          "evidence": "exit 0; built cmeel_coinutils-2.11.13-0-py3-none-manylinux_2_39_riscv64.whl, installed via simple503, verified libCoinUtils.so.3.11.13; log sha256 7e88a082f1bfa2031c42abb4ccae08ceedcb2630e2ecca693b625017c05866fa.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit formatting check on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load succeeded; LF line endings and single trailing newline verified.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop round 1 (3 parallel fresh reviewer subagents)",
+          "evidence": "All 3 reviewers (correctness/security, tests/CI/steering, simplicity/scope/conventions) returned OK with zero findings on series digest 8d0fa5a9aa5b848bc8c92a39348c167f8ac6d0a97d5888e8997f0b6443f31c20.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r8:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 8,
+      "task": "development_patch",
+      "worker_run_id": "49907384459"
+    }
+  },
+  "digests": {
+    "report": "f462155ec0116cc302ec02fc7ab79b50c2935a11bc638110b81fb64bd4d19ef9"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r8-49907384459",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev on base_sha 0e377aae4f526a15269541f0639b4d86652e2dab to remove the ubuntu-24.04-riscv pipx workaround per owner steering (luhenry, riscv-runner#159), keeping native ubuntu-24.04-riscv wheel build/test, setup-python mirror, and the {debug} macOS fork commit; verified in linux/riscv64 Docker and passed a 3-reviewer round 1 review loop cleanly."
+}

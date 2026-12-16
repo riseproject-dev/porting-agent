@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -33,7 +33,13 @@
     "pytomlpp"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "name": "riseproject-upstreaming/pytomlpp",
+    "pr_number": null,
+    "repository_id": 1499871175
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +58,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +85,7 @@
     "number": 52,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/52"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-16T22:20:36.162807+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
