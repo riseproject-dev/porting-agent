@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T19:32:41.994747+00:00",
+  "cause": {
+    "id": "comment-7783113318",
+    "type": "command"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 7
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49885298630
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 8
+  }
+}
