@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-16T16:55:27.636909+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "artifact": {
+      "artifact_id": 17024981252,
+      "run_id": "49846423496"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "243a2418f6893e903d607eb9e0fbb84920747317",
+    "head_before": "61c37b5639e95b61ea67f27d618576f968ec7283",
+    "patch": {
+      "base": "61c37b5639e95b61ea67f27d618576f968ec7283",
+      "head": "243a2418f6893e903d607eb9e0fbb84920747317",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-GKlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced `- run: pipx install cibuildwheel` with `actions/setup-python@v7` (`python-version: 3.13`) and `- run: python -m pip install cibuildwheel` in `.github/workflows/release.yml` (+4/-1 lines), matching the existing setup-python pattern in `test-wheel`, `sdist`, and `test-sdist` across all 5 matrix runners without runner-specific conditionals.",
+          "evidence": "Commit 243a2418f6893e903d607eb9e0fbb84920747317 (series sha256 c6d9f6c27533accbeb31abc1093c77e0483f9d2cebeacd16aa713cbd5bdc7cf5). Verified in ubuntu-24.04-riscv container (exit 0, log sha256 94f2184203985f3e768651f61eae0f7d877be21d2880e0427cd9314ad52b05c8) and 3-reviewer loop (2 OK, 1 OK with notes; 0 P0/P1).",
+          "lesson": "The ubuntu-24.04-riscv runner omits pipx but provides Python 3.13.18 in /opt/hostedtoolcache/Python/3.13.18/riscv64; using actions/setup-python@v7 + python -m pip install cibuildwheel works uniformly across all runners.",
+          "outcome": "adopted",
+          "title": "Install cibuildwheel with actions/setup-python@v7 and pip"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Replace pipx install cibuildwheel in the wheel job of .github/workflows/release.yml with actions/setup-python@v7 (python-version: 3.13) and python -m pip install cibuildwheel.",
+          "why": "CI run 49844206746 failed on Build cp313 ubuntu-24.04-riscv with pipx: command not found (exit 127), causing test-wheel to be skipped and check-macos-linux to fail."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gklib/35",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "5f2d7c37c64ec137353dadcede7bd0b00697e6e7e82f766c856026d66db44ccf",
+      "open_items": [
+        "Observe live fork PR CI run of wheel, test-wheel, and check-macos-linux on riseproject-upstreaming/cmeel-GKlib after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "In /tmp/gh-aw/agent/repro.log, the final diagnostic print checked Path(cmeel.__file__).parent / 'cmeel.prefix' instead of parent.parent / 'cmeel.prefix', printing [] even though pip installed cmeel-gklib-0.0.1 and the wheel contained libGKlib.a and GKlib.h.",
+            "resolution": "Deferred; no change needed to .github/workflows/release.yml or the committed patch series.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Diagnostic path in local verification log post-install check"
+          }
+        ],
+        "round_digests": [
+          "c6d9f6c27533accbeb31abc1093c77e0483f9d2cebeacd16aa713cbd5bdc7cf5"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/validation, simplicity/scope/security/conventions) against series sha256 c6d9f6c27533accbeb31abc1093c77e0483f9d2cebeacd16aa713cbd5bdc7cf5; 2 returned OK and 1 returned OK with notes (0 P0, 0 P1, 1 optional P2 note on the local repro log print path)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Replaced pipx install cibuildwheel with actions/setup-python@v7 (Python 3.13) and python -m pip install cibuildwheel in .github/workflows/release.yml to fix the pipx: command not found failure on ubuntu-24.04-riscv in CI run 49844206746, verified on linux/riscv64, and completed a 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 cibuildwheel install, build identifier resolution, wheel build, and simple503 install test in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, log sha256 94f2184203985f3e768651f61eae0f7d877be21d2880e0427cd9314ad52b05c8; cibuildwheel==4.4.0 resolved cp313-manylinux_riscv64, built cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl, and installed via simple503.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit whitespace hygiene on .github/workflows/release.yml",
+          "evidence": "Python yaml.safe_load, trailing-whitespace, and EOF newline checks exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow run on fork PR",
+          "evidence": "Executes on riseproject-upstreaming/cmeel-GKlib after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:26:41.805191+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49846423496"
+    }
+  },
+  "digests": {
+    "report": "b650fc65b4d45882f9bd18062e65645156c9a208e686bb7214bb10511b92cd56"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gklib--35-r2-49846423496",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Replaced pipx install cibuildwheel with actions/setup-python@v7 (Python 3.13) and python -m pip install cibuildwheel in .github/workflows/release.yml to fix the pipx: command not found failure on ubuntu-24.04-riscv in CI run 49844206746, verified on linux/riscv64, and completed a 3-reviewer review loop with 0 P0/P1 findings."
+}
