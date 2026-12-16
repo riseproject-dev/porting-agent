@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-16T16:07:36.922147+00:00",
+  "cause": {
+    "id": "tick-r1",
+    "type": "tick"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49841469623
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "provisioning"
+  }
+}
