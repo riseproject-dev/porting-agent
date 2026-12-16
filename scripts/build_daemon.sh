@@ -24,7 +24,10 @@ checkout=${1:?checkout to share with the build daemon}
 [ -d "$checkout" ] || { echo "no checkout at $checkout" >&2; exit 1; }
 checkout=$(realpath "$checkout")
 
-daemon_image=docker.io/library/docker:29.10.2-dind-rootless@sha256:050be9f76fef6484506bdafa3ff56fe4632d37dbc0c6ae961cf85be06a89da1a
+# Docker Hub's official image through Google's pull-through mirror: Docker
+# Hub limits anonymous pulls per address, and runners that share one hit it
+# (HTTP 429 at auth.docker.io). The digest pins the same content either way.
+daemon_image=mirror.gcr.io/library/docker:29.10.2-dind-rootless@sha256:050be9f76fef6484506bdafa3ff56fe4632d37dbc0c6ae961cf85be06a89da1a
 reproduction=ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
 name=porting-buildd
 park=porting-buildd-park

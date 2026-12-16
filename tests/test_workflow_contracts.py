@@ -1454,7 +1454,7 @@ class TestIsolatedBuildDaemon(unittest.TestCase):
     def test_the_daemon_is_unprivileged_and_confined(self):
         script = self.SCRIPT.read_text()
         code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
-        self.assertRegex(code, r"daemon_image=docker\.io/library/docker:[0-9.]+-dind-rootless@sha256:[0-9a-f]{64}\n")
+        self.assertRegex(code, r"daemon_image=mirror\.gcr\.io/library/docker:[0-9.]+-dind-rootless@sha256:[0-9a-f]{64}\n")
         for forbidden in ("--privileged", "docker.sock:/var/run", "/var/run/docker.sock",
                           "GITHUB_ENV", "GITHUB_PATH", "--cap-add", "--network host", "--pid=", "--pid host"):
             self.assertNotIn(forbidden, code)
