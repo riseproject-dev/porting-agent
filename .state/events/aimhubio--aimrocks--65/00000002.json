@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:23:29.203363+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "aimhubio--aimrocks/65",
+  "details": {
+    "fork": "riseproject-upstreaming/aimrocks",
+    "from_state": "queued.provisioning",
+    "head": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49907585095
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
