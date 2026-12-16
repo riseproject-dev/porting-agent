@@ -40,6 +40,11 @@ engine:
   # `cloud-platform` token the proxy mints; the Gemini API does not.
   env:
     GEMINI_API_BASE_URL: https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/locations/global/publishers/google
+    # Replaces gh-aw's `github-actions[bot]` commit identity with the App's.
+    GIT_AUTHOR_NAME: riseproject-upstreaming[bot]
+    GIT_AUTHOR_EMAIL: 359135081+riseproject-upstreaming[bot]@users.noreply.github.com
+    GIT_COMMITTER_NAME: riseproject-upstreaming[bot]
+    GIT_COMMITTER_EMAIL: 359135081+riseproject-upstreaming[bot]@users.noreply.github.com
   # The api-proxy mints a Gemini token by GCP Workload Identity Federation.
   auth:
     type: github-oidc
