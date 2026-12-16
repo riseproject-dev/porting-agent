@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-16T13:13:03.870213+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "approved_head": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "artifact": {
+      "artifact_id": 17001598204,
+      "expires_at": "2027-01-15T13:11:33Z",
+      "run_id": "49802350494"
+    },
+    "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "body": "Add the `ubuntu-24.04-riscv` runner (provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to `strategy.matrix.os` in `.github/workflows/wheels.yml`, following the existing native Linux runner pattern (`ubuntu-24.04`, `ubuntu-24.04-arm`).\n\nOn `ubuntu-24.04-riscv`, set `CIBW_TEST_ENVIRONMENT_LINUX` to `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true` so test extras without `riscv64` wheels on PyPI (`numpy` and `cython`) can install prebuilt wheels during `cibuildwheel` testing while keeping source fallback.\n\n`pyproject.toml` and `.github/workflows/publish.yml` are unchanged; existing `manylinux` and `musllinux` targets remain intact and the `gmpy2-wheels` merge job includes the `ubuntu-24.04-riscv` artifacts automatically.\n\n### Verification\n\n- Fork CI (`wheels.yml`) passed on `ubuntu-24.04-riscv`, building and testing the Linux `riscv64` wheels with `pytest` and `test_cython/runtests.py`.",
+    "candidate_tree": "98cefe9d726de3b404d3e61497d5d4cf72e8b211",
+    "clean_tree": "3d836be5bf6b120966e04f017107341e564c6b15",
+    "commits": [
+      {
+        "message": "Build wheels for Linux RISC-V\n\nAdd the ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1]\nto the wheel build matrix in .github/workflows/wheels.yml, matching the\nexisting native Linux runner pattern (ubuntu-24.04, ubuntu-24.04-arm).\n\nSet CIBW_TEST_ENVIRONMENT_LINUX on ubuntu-24.04-riscv to configure\nPIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\nPIP_PREFER_BINARY=true so test extras lacking riscv64 wheels on PyPI\n(numpy and cython) resolve as prebuilt wheels while keeping source\nfallback.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3d836be5bf6b120966e04f017107341e564c6b15"
+      }
+    ],
+    "head": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "325fa3d282ffd3b2c15742294d7c41f046a636b1188c18583da431f1a354ebb3",
+    "text_digest": "ab53a82913949b888d83b009f67a379572cffb6d3cff7db5f7d886a70135ea5c",
+    "title": "Build wheels for Linux RISC-V",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "325fa3d282ffd3b2c15742294d7c41f046a636b1188c18583da431f1a354ebb3"
+  },
+  "evidence_id": "submission-rewrite-gmpy2--gmpy2--15-r4-49802350494",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

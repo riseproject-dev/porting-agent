@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T13:13:03.870213+00:00",
+  "cause": {
+    "id": "upstream-branch-cfeba54987b175a9b6998c20a0903493c84689aa",
+    "type": "tick"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build_wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "cfeba54987b175a9b6998c20a0903493c84689aa",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49804646134
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

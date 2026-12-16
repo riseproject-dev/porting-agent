@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 1,
+      "count": 0,
       "head_sha": "85f786c77157a83917f923684d598f19de79350d"
     },
     "spent_estimate_usd_cents": 0
@@ -37,10 +37,16 @@
       }
     ]
   },
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "cfeba54987b175a9b6998c20a0903493c84689aa",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build_wheels.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-16T13:13:03.870213+00:00",
+  "clean_head_sha": "cfeba54987b175a9b6998c20a0903493c84689aa",
   "contribution_id": "openai--tiktoken/14",
   "created_at": "2026-12-15T18:08:04.655690+00:00",
   "debug_commits": [],
@@ -125,7 +131,7 @@
     "number": 14,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/14"
   },
-  "updated_at": "2026-12-16T13:10:34.564177+00:00",
+  "updated_at": "2026-12-16T13:13:03.870213+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "79dc2c0533685b893616c78160b5d9e40876e724",
