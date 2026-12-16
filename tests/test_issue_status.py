@@ -14,6 +14,8 @@ from pathlib import Path
 import collect
 import controller
 import engine
+import intake
+import issue_links
 import issue_status
 import lifecycle
 import reconcile
@@ -35,10 +37,11 @@ PHASES = {
 EXPECTED = {key: PHASES[key.split(".")[0]][0] for key in lifecycle.LIFECYCLE}
 
 
-def issue_object(number, status="Backlog", labels=(INTAKE_LABEL,), state="open"):
+def issue_object(number, status="Backlog", labels=(INTAKE_LABEL,), state="open",
+                 body="### Upstream repository\n\nhttps://github.com/example/proj\n"):
     category = {"Backlog": "backlog", "Todo": "planned", "In progress": "started",
                 "In review": "started", "Done": "completed", "Not planned": "not_planned"}[status]
-    return {"id": 1000 + number, "number": number, "state": state,
+    return {"id": 1000 + number, "number": number, "state": state, "body": body,
             "labels": [{"name": name} for name in labels],
             "status": {"id": 1, "name": status, "category": category}}
 
@@ -48,8 +51,13 @@ class FakeGitHub:
     preview: setting Done or Not planned closes the issue, an open status
     reopens it."""
 
-    def __init__(self, issues, *, preview=True, fail_patch=(), list_status=True, board=None):
+    def __init__(self, issues, *, preview=True, fail_patch=(), list_status=True, board=None,
+                 fail_body=(), store_body=None, edit_after_list=None):
         self.issues = {i["number"]: copy.deepcopy(i) for i in issues}
+        # A body GitHub stores instead of the one written, and a description
+        # a human writes between the listing and the next read.
+        self.fail_body, self.store_body = set(fail_body), store_body
+        self.edit_after_list = edit_after_list
         self.preview, self.fail_patch, self.list_status = preview, set(fail_patch), list_status
         self.calls = []
         # The items of the project by issue number: their status name. An
@@ -93,7 +101,12 @@ class FakeGitHub:
         raise AssertionError(query)
 
     def writes(self):
-        return [c for c in self.calls if c[0] != "GET"]
+        """The status and label writes; the description writes are in
+        ``body_writes``."""
+        return [c for c in self.calls if c[0] != "GET" and "body" not in (c[2] or {})]
+
+    def body_writes(self):
+        return [c[2]["body"] for c in self.calls if c[0] == "PATCH" and "body" in (c[2] or {})]
 
     def request(self, method, path, body=None):
         self.calls.append((method, path, body))
@@ -106,6 +119,8 @@ class FakeGitHub:
             if not self.list_status:
                 for item in items:
                     item.pop("status", None)
+            for number_, text in (self.edit_after_list or {}).items():
+                self.issues[number_]["body"] = text
             return items
         number = int(path.split("/issues/")[1].split("/")[0])
         if number not in self.issues:
@@ -119,6 +134,11 @@ class FakeGitHub:
         if "/labels/" in path and method == "DELETE":
             issue["labels"] = [x for x in issue["labels"] if x["name"] != path.rsplit("/", 1)[1]]
             return issue["labels"]
+        if method == "PATCH" and "body" in body:
+            if number in self.fail_body:
+                raise issue_status.StatusError("HTTP 500", 500)
+            issue["body"] = body["body"] if self.store_body is None else self.store_body
+            return copy.deepcopy(issue)
         if method == "PATCH":
             if number in self.fail_patch:
                 raise issue_status.StatusError("HTTP 500", 500)
@@ -500,6 +520,86 @@ class TestClosedTrackingIssues(unittest.TestCase):
         self.assertEqual(collect.tracking_issues(Api(), records, []), {})
 
 
+class TestLinksFooter(unittest.TestCase):
+    DEV = "https://github.com/riseproject-upstreaming/proj/pull/1"
+    UP = "https://github.com/example/proj/pull/675"
+    TEXT = "### Upstream repository\n\nhttps://github.com/example/proj\n"
+
+    def upstream(self, **over):
+        return rec("upstream_review", "waiting_ci", upstream_pr={
+            "number": 675, "url": self.UP, "head_sha": "c" * 40, "base_ref": "main"}, **over)
+
+    def test_the_footer_names_the_development_pr_and_keeps_the_description(self):
+        github = FakeGitHub([issue_object(12, "In progress")])
+        receipts, warnings = run([rec("development", "waiting_ci")], github)
+        [body] = github.body_writes()
+        self.assertTrue(body.startswith(self.TEXT + issue_links.SEPARATOR + issue_links.START))
+        self.assertIn(f"- Development PR: {self.DEV}", body)
+        self.assertNotIn("Upstream PR", body)
+        self.assertTrue(body.endswith(issue_links.END))
+        self.assertEqual(issue_links.strip(body), self.TEXT)
+        self.assertEqual((receipts[0]["links"], warnings), ("set", []))
+        github.calls.clear()
+        receipts, _ = run([rec("development", "waiting_ci")], github)
+        self.assertEqual((github.body_writes(), receipts[0]["links"]), ([], "unchanged"))
+
+    def test_the_upstream_pr_is_added_to_the_footer_in_place(self):
+        github = FakeGitHub([issue_object(12, "In progress")])
+        run([rec("development", "waiting_ci")], github)
+        # A human appends a note after the footer.
+        github.issues[12]["body"] += "\n\nThanks!"
+        github.calls.clear()
+        run([self.upstream()], github)
+        [body] = github.body_writes()
+        self.assertEqual(body.count(issue_links.START), 1)
+        self.assertIn(f"- Development PR: {self.DEV}\n- Upstream PR: {self.UP}", body)
+        self.assertEqual(issue_links.strip(body), self.TEXT + "\n\nThanks!")
+
+    def test_an_edit_between_the_listing_and_the_write_is_kept(self):
+        edited = "A newer description a human wrote.\n"
+        github = FakeGitHub([issue_object(12, "In review")], edit_after_list={12: edited})
+        run([self.upstream()], github)
+        [body] = github.body_writes()
+        self.assertEqual(issue_links.strip(body), edited)
+
+    def test_a_record_without_a_pr_writes_no_footer_and_a_broken_footer_is_kept(self):
+        github = FakeGitHub([issue_object(12, "Todo")])
+        run([rec("queued", "idle", fork=None)], github)
+        self.assertEqual(github.body_writes(), [])
+        broken = self.TEXT + "\n\n" + issue_links.START + "\nhalf a footer"
+        github = FakeGitHub([issue_object(12, "In progress", body=broken)])
+        run([rec("development", "waiting_ci")], github)
+        [body] = github.body_writes()
+        self.assertTrue(body.startswith(broken + issue_links.SEPARATOR + issue_links.START))
+
+    def test_a_failed_footer_write_is_a_warning_and_the_status_is_still_set(self):
+        github = FakeGitHub([issue_object(12, "Backlog")], fail_body={12})
+        receipts, warnings = run([rec("development", "waiting_ci")], github)
+        self.assertEqual((receipts[0]["links"], receipts[0]["result"]), ("failed", "status_set"))
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("links footer", warnings[0])
+        github = FakeGitHub([issue_object(12, "In progress")], store_body="something else")
+        receipts, warnings = run([rec("development", "waiting_ci")], github)
+        self.assertEqual(receipts[0]["links"], "failed")
+        self.assertIn("readback", warnings[0])
+
+    def test_only_well_formed_links_are_rendered(self):
+        record = self.upstream()
+        record["fork"] = dict(record["fork"], name="evil/../x", pr_number=1)
+        record["upstream_pr"] = dict(record["upstream_pr"], number="675)](javascript:")
+        self.assertEqual(issue_links.links(record), [])
+        self.assertIsNone(issue_links.block(record))
+
+    def test_intake_parses_the_request_without_the_footer(self):
+        body = issue_links.with_footer(
+            "### Upstream repository\n\nhttps://github.com/example/proj\n\n"
+            "### Packages\n\nproj\n\n### Additional notes\n\nA note.", self.upstream())
+        issue = {"id": 1012, "number": 12, "title": "[upstreaming] example/proj",
+                 "body": body, "user": dict(OWNER)}
+        request = intake.parse_request(issue, POLICY)
+        self.assertEqual((request.notes, request.body), ("A note.", issue_links.strip(body)))
+
+
 class TestDeclarations(unittest.TestCase):
     def test_the_pipeline_labels_are_declared_and_agree_with_the_setup_record(self):
         settings = json.loads((ROOT / ".github/repository-settings.json").read_text())
@@ -522,7 +622,7 @@ class TestDeclarations(unittest.TestCase):
         import yaml
         controller_yml = yaml.safe_load((ROOT / ".github/workflows/controller.yml").read_text())
         step = next(s for s in controller_yml["jobs"]["reconcile"]["steps"]
-                    if s.get("name") == "Set the status and labels of the tracking issues")
+                    if s.get("name") == "Set the status, labels and links footer of the tracking issues")
         self.assertEqual(step["env"]["GH_TOKEN"],
                          "${{ steps.control-token.outputs.token }}")
         self.assertTrue(step["continue-on-error"])

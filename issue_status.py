@@ -1,13 +1,15 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Project the lifecycle of every contribution onto the status and the labels
-of its tracking issue, and onto the `Status` field of its item in the
-organization project "Porting Agent".
+"""Project the lifecycle of every contribution onto the status, the labels
+and the links footer of the description of its tracking issue, and onto
+the `Status` field of its item in the organization project "Porting Agent".
 
 The status (GitHub issue statuses, a public preview) and the labels are a
 view of the lifecycle table, never an input of it: every tick compares the
 status and the labels of each tracking issue with the ones the contribution's
-state maps to, and writes the difference ("lifecycle wins"). GitHub also moves
+state maps to, and writes the difference ("lifecycle wins"). The links
+footer (``issue_links``) names the development PR and the upstream PR the
+record names; the description before it is never rewritten. GitHub also moves
 statuses by itself (a linked pull request, an assignee), and a human may move
 one: the next tick corrects it. A status write can close or reopen the issue
 (`Done` and `Not planned` close it, an open status on a closed issue reopens
@@ -32,6 +34,7 @@ import urllib.request
 from pathlib import Path
 
 import intake
+import issue_links
 import lifecycle
 from common import ABANDONED_LABEL, CONTROL_REPO, INTAKE_LABEL, PARKED_LABEL
 
@@ -378,15 +381,37 @@ def tracking_records(root: Path) -> list[dict]:
     return [chosen[n] for n in sorted(chosen)]
 
 
+def project_links(api, number: int, issue: dict, record: dict) -> str:
+    """Bring the links footer of the description to the PRs the record names
+    (``issue_links``). The issue is read again right before the write, and
+    the footer is computed from that fresh description, so an edit of the
+    text a human wrote since the listing is kept: only the marked footer is
+    replaced. Returns ``unchanged`` or ``set``."""
+    if issue_links.with_footer(issue.get("body"), record) == (issue.get("body") or ""):
+        return "unchanged"
+    fresh = api.request("GET", f"/repos/{CONTROL_REPO}/issues/{number}")
+    if not isinstance(fresh, dict) or fresh.get("id") != issue.get("id"):
+        raise StatusError("the issue is malformed")
+    current = fresh.get("body") or ""
+    body = issue_links.with_footer(current, record)
+    if body == current:
+        return "unchanged"
+    done = api.request("PATCH", f"/repos/{CONTROL_REPO}/issues/{number}", {"body": body})
+    if not isinstance(done, dict) or (done.get("body") or "") != body:
+        raise StatusError("the description readback differs")
+    issue["body"] = body
+    return "set"
+
+
 def _annotation(message: str) -> str:
     text = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return f"::warning title=Issue status::{text}"
 
 
 def project(root: Path, api, *, emit=print) -> list[dict]:
-    """Bring the status and the labels of every tracking issue, and its project
-    status, to the ones its contribution maps to. Returns one receipt per
-    issue."""
+    """Bring the status, the labels and the links footer of every tracking
+    issue, and its project status, to the ones its contribution maps to.
+    Returns one receipt per issue."""
     records = tracking_records(root)
     receipts: list[dict] = []
 
@@ -448,6 +473,11 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
             for label in remove:
                 api.request("DELETE", f"/repos/{CONTROL_REPO}/issues/{number}/labels/{label}")
             receipt["result"] = "labels_updated" if add or remove else "unchanged"
+            try:
+                receipt["links"] = project_links(api, number, issue, record)
+            except StatusError as error:
+                receipt["links"] = "failed"
+                warn(f"issue #{number} ({cid}): the links footer: {error}; retried next tick")
             if not preview:
                 continue
             if "status" not in issue:

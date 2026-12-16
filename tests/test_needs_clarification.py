@@ -23,6 +23,7 @@ from pathlib import Path
 
 import commands
 import engine
+import issue_links
 import issue_status
 import lifecycle
 import status_ledger
@@ -326,7 +327,9 @@ class TestTheIssue(unittest.TestCase):
                          (issue_status.IN_PROGRESS, frozenset()))
         issue = {"number": 12, "labels": [{"name": "upstreaming-request"},
                                           {"name": issue_status.PARKED_LABEL}],
-                 "state": "closed", "status": {"category": "not_planned", "name": "Not planned"}}
+                 "state": "closed", "status": {"category": "not_planned", "name": "Not planned"},
+                 # The links footer is already the record's: no description write.
+                 "body": issue_links.with_footer("", waiting_for_answer)}
         api = _Api({12: issue})
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
