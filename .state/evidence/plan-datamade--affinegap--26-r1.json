@@ -1,0 +1,647 @@
+{
+  "collected_at": "2026-12-16T16:42:43.641157+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v2"
+            },
+            {
+              "name": "coverallsapp/github-action",
+              "sha": "57daa114ba54fd8e1c8563e8027325c0bf2f5e80"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.3.1"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "  wheels:\n    if: github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags')  \n    needs: test\n    name: Build wheels on ${{ matrix.os }}\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n        os: [windows-latest, macos-latest, ubuntu-latest]\n    steps:\n    - uses: actions/checkout@v1\n    - uses: actions/setup-python@v2\n    - name: Set up QEMU\n      if: runner.os == 'Linux'\n      uses: docker/setup-qemu-action@v1\n      with:\n        platforms: all    \n    - name: Build wheels\n      uses: pypa/cibuildwheel@v2.3.1\n      env:\n        CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n        CIBW_ARCHS_LINUX: auto aarch64",
+          "origin": "hand_written",
+          "path": ".github/workflows/pythonpackage.yml",
+          "proposed_change": "--- a/.github/workflows/pythonpackage.yml\n+++ b/.github/workflows/pythonpackage.yml\n@@ -60,15 +60,15 @@ jobs:\n       matrix:\n         os: [windows-latest, macos-latest, ubuntu-latest]\n     steps:\n-    - uses: actions/checkout@v1\n-    - uses: actions/setup-python@v2\n+    - uses: actions/checkout@v4\n+    - uses: actions/setup-python@v5\n     - name: Set up QEMU\n       if: runner.os == 'Linux'\n-      uses: docker/setup-qemu-action@v1\n+      uses: docker/setup-qemu-action@v3\n       with:\n         platforms: all\n     - name: Build wheels\n-      uses: pypa/cibuildwheel@v2.3.1\n+      uses: pypa/cibuildwheel@v3\n       env:\n         CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n-        CIBW_ARCHS_LINUX: auto aarch64\n+        CIBW_ARCHS_LINUX: auto aarch64 riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Bump pypa/cibuildwheel from 2.2.2 to 2.3.1",
+          "Update pythonpackage.yml",
+          "emit more useful error message, closes #4",
+          "github actions for ci",
+          "add missing elements of source build to MANIFEST",
+          "Fix a typo in Readme pip installation"
+        ],
+        "observations": "Commits use short, informal imperative or descriptive single-line subjects with no prefix convention and no trailing period. Issue references use GitHub keywords such as `closes #4` (`82299ee`). Pull requests are merged with standard merge commits (`0852890`, `b026308`). No DCO/Signed-off-by trailer or CLA is required.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "e7c7d19..6272895 (100 most recent non-merge commits on master, 2012-05-07 to 2022-01-01)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the latest 100 of 106 non-merge commits (`e7c7d19`..`6272895`, 2012-05-07 to 2022-01-01): short plain-English titles (median 27 chars, p90 52 chars, max 155 chars), 82% lowercase start, 0% trailing period, no conventional-commit prefixes, 2% with bodies, and 1% `Signed-off-by:` (Dependabot only).",
+            "url": "https://github.com/dedupeio/affinegap/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 155,
+          "median": 27,
+          "p90": 52
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Documents local development setup (`pip install -r requirements.txt`, `cython affinegap/*.pyx`, `python setup.py develop`, `pytest`) and a lightweight contribution workflow: fork the project, make the change on a topic branch, and open a pull request with a clear description. Mentions no CLA, DCO, or changelog requirement.",
+            "url": "https://github.com/dedupeio/affinegap/blob/085289053102fae7585a47ae12f752784b5a0bc6/README.md"
+          }
+        ],
+        "instructions": [
+          "Fork the project and develop changes on a topic branch.",
+          "Run the test suite with `pytest`.",
+          "Send a pull request with a clear description of the work."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 'To get set up for development' and 'Patches and Pull Requests' sections; no separate `CONTRIBUTING.md`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/dedupeio/affinegap/blob/085289053102fae7585a47ae12f752784b5a0bc6/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "dedupeio/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Top-level directory contains only `.github`, `LICENSE`, `MANIFEST.in`, `README.md`, `affinegap`, `pyproject.toml`, `requirements.txt`, `setup.py`, and `tests`; no PR template exists.",
+            "url": "https://github.com/dedupeio/affinegap/tree/085289053102fae7585a47ae12f752784b5a0bc6"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/pythonpackage.yml`; no `PULL_REQUEST_TEMPLATE.md` or `PULL_REQUEST_TEMPLATE/` directory exists, and `dedupeio/.github` returns 404.",
+            "url": "https://github.com/dedupeio/affinegap/tree/085289053102fae7585a47ae12f752784b5a0bc6/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use `pypa/cibuildwheel` with `docker/setup-qemu-action` on `ubuntu-latest` rather than a custom `docker run` wheel-building job (per `#10`).",
+          "Keep workflow changes minimal and test with `pytest`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pythonpackage.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers concise, idiomatic `pypa/cibuildwheel` configuration over bespoke Docker build jobs, and `pytest` for testing.",
+                "login": "fgregg",
+                "review_urls": [
+                  "https://github.com/dedupeio/affinegap/pull/10#issuecomment-1003475972",
+                  "https://github.com/dedupeio/affinegap/pull/12"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Pull requests touching .github/workflows/pythonpackage.yml (#10, #12)"
+        ],
+        "sources": [
+          {
+            "finding": "`@fgregg` reviewed and closed `#10` as superseded after adopting `pypa/cibuildwheel` + QEMU directly in `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/affinegap/pull/10"
+          },
+          {
+            "finding": "`@fgregg` merged Dependabot's `pypa/cibuildwheel` update to `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/affinegap/pull/12"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "datamade--affinegap/26",
+    "dependency_graph": {
+      "assessment": "`affinegap` is absent from the project-graph database (0 matching triples across `packageName`, `identityName`, `repository`, and `upstreamRepository`), while checkout and PyPI inspection confirm 0 runtime dependencies and 3 pure-Python build dependencies.\n\nOmissions and direct checkout comparison:\n- `project_graph_query` returned 0 bindings for `affinegap` and `dedupe` (only unrelated packages such as `affine` and `dynamic-dedupe` matched a broader substring query), though build dependency `Cython` is present in the graph (`https://packagegraph.github.io/d/pkg/pypi/index/any/cython/3.3.2`).\n- Checkout `setup.py` declares no `install_requires` (0 runtime dependencies), consistent with PyPI metadata `requires_dist: null`.\n- Checkout `pyproject.toml` declares build dependencies `setuptools`, `wheel`, and `cython`; `requirements.txt` declares test dependencies `pytest` and `pytest-cov` (which pulls in `coverage`).\n- All build and test dependencies install as `py3-none-any` or `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels directly from public PyPI, as verified in Docker on `linux/riscv64`.",
+      "canonical_project": "pypi:affinegap",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?s ?p ?o WHERE {\n  { ?s core:packageName ?name . FILTER(CONTAINS(LCASE(STR(?name)), \"affinegap\")) . ?s ?p ?o }\n  UNION\n  { ?s core:identityName ?id . FILTER(CONTAINS(LCASE(STR(?id)), \"affinegap\")) . ?s ?p ?o }\n  UNION\n  { ?s core:repository ?r . FILTER(CONTAINS(LCASE(STR(?r)), \"affinegap\")) . ?s ?p ?o }\n  UNION\n  { ?s core:upstreamRepository ?ur . FILTER(CONTAINS(LCASE(STR(?ur)), \"affinegap\")) . ?s ?p ?o }\n} LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "s",
+            "p",
+            "o"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "`affinegap` is a small Cython string-distance extension (`dedupeio/affinegap`, formerly `datamade/affinegap`) with zero runtime dependencies.",
+      "PyPI 1.12 ships `x86_64`, `i686`, and `aarch64` Linux wheels via `cibuildwheel` + QEMU on `ubuntu-latest`, with no `riscv64` wheels.",
+      "Verified on `linux/riscv64` in Docker: `affinegap` 1.12 compiles with Cython 3.3.2 on Python 3.12 and passes all `pytest` tests using public PyPI wheels.",
+      "Decision: `develop` (`configuration_integration`) to update `.github/workflows/pythonpackage.yml` to `cibuildwheel` v3+ with `riscv64` in `CIBW_ARCHS_LINUX`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Forest Gregg (`@fgregg`)",
+        "role": "Author, primary maintainer, and release owner of `dedupeio/affinegap` (merges PRs, tags releases, maintains `.github/workflows/pythonpackage.yml`).",
+        "sources": [
+          "https://github.com/dedupeio/affinegap/blob/085289053102fae7585a47ae12f752784b5a0bc6/README.md",
+          "https://github.com/dedupeio/affinegap/pull/10#issuecomment-1003475972",
+          "https://github.com/dedupeio/affinegap/pull/12",
+          "https://github.com/dedupeio/dedupe/commit/3f61e79102910bd355e920a2df7e44c14c9cb247"
+        ]
+      },
+      {
+        "name": "Derek Eder (`@derekeder`)",
+        "role": "DataMade co-founder and occasional committer to `dedupeio/affinegap` (`07fefcc`).",
+        "sources": [
+          "https://github.com/dedupeio/affinegap/commit/07fefcc",
+          "https://datamade.us/blog/introducing-dedupeio/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`pyproject.toml` declares `[build-system] requires = [\"setuptools\", \"wheel\", \"cython\"]` (using PEP 517's default `setuptools.build_meta:__legacy__` backend), and `setup.py` compiles `affinegap/affinegap.pyx` into the `affinegap.affinegap` C extension via `Cython.Build.cythonize`.\n\nIn `.github/workflows/pythonpackage.yml`:\n- `test` runs on `windows-latest`, `macos-latest`, and `ubuntu-latest` across Python `3.7` to `3.10`, installing `pip install -e .` and `pip install -r requirements.txt` (`pytest`, `pytest-cov`) and running `pytest`.\n- `wheels` runs on tag pushes (`startsWith(github.event.ref, 'refs/tags')`) after `test` on `windows-latest`, `macos-latest`, and `ubuntu-latest`, using `docker/setup-qemu-action@v1` on Linux and `pypa/cibuildwheel@v2.3.1` with `CIBW_ARCHS_LINUX: auto aarch64`, then builds an sdist and uploads `wheelhouse/*.whl` and `dist/*` to PyPI with `twine`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.12 (`https://pypi.org/simple/affinegap/`) contains 49 artifacts: `affinegap-1.12.tar.gz` plus 48 wheels for `cp36`-`cp39` and `pp37` across `manylinux`/`musllinux` (`x86_64`, `i686`, `aarch64`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`win32`, `win_amd64`). No `riscv64` wheel is published on PyPI. RISE's downstream index (`https://pypi.riseproject.dev/simple/affinegap/`) hosts 4 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`.",
+          "kind": "pypi",
+          "name": "affinegap",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/affinegap/"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython, GCC, Cython, and `setuptools` work natively on `linux/riscv64`. Verified in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3): `pip` installed pure-Python `py3-none-any` wheels from public PyPI for `cython-3.3.2`, `setuptools-84.2.1`, `wheel-0.48.0`, `pytest-9.2.0`, and `pytest_cov-7.1.0`, plus `coverage-7.18.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`. `affinegap-1.12-cp312-cp312-linux_riscv64.whl` compiled cleanly and both test methods in `tests/test_affinegap.py` passed (`2 passed in 0.51s`). For CI wheel building, `pypa/cibuildwheel` v3+ supports `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) under QEMU on `ubuntu-latest`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/pythonpackage.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/pythonpackage.yml` update on the fork branch `riscv64-dev`.",
+        "Verify in fork GitHub Actions that the `test` job and Linux `cibuildwheel` builds (including `riscv64` wheel build and `pytest` wheel verification) pass.",
+        "Prepare a clean, concise PR for `dedupeio/affinegap` referencing the `aarch64` precedent in `#9`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/pythonpackage.yml` defines the `wheels` job using `docker/setup-qemu-action@v1` and `pypa/cibuildwheel@v2.3.1` with `CIBW_ARCHS_LINUX: auto aarch64`; it must upgrade to `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v3` (plus `actions/checkout@v4` and `actions/setup-python@v5`) and add `riscv64` to `CIBW_ARCHS_LINUX`. `setup.py` and `pyproject.toml` already build cleanly on `riscv64` with no changes.",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/pythonpackage.yml` runs the `test` job (which `wheels` depends on via `needs: test`) using deprecated `actions/checkout@v1`, `actions/setup-python@v1`, and Python `3.7`, and does not configure `CIBW_TEST_COMMAND` in `wheels`. Updating `test` to current actions/Python versions and adding `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in `wheels` validates built `riscv64` wheels. `tests/test_affinegap.py` passes unmodified on `riscv64`.",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pythonpackage.yml` is the sole release workflow; its `Publish wheels to PyPI` step already uploads `wheelhouse/*.whl` with `twine upload --skip-existing`, so adding `riscv64` to `CIBW_ARCHS_LINUX` automatically publishes `riscv64` wheels on tag pushes while keeping `twine upload` tag-gated.",
+          "paths": [
+            ".github/workflows/pythonpackage.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture restrictions or platform-specific build logic and built a valid `affinegap-1.12-cp312-cp312-linux_riscv64.whl` unmodified in Docker.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is the only documentation file in the repository and contains no platform or architecture support table that would need updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`affinegap/affinegap.pyx` is 132 lines of portable Cython using only `libc.limits` and `libc.stdlib` (`malloc`/`free`) with no assembly, SIMD intrinsics, or architecture-specific conditionals; it compiled and passed all tests unmodified on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A concrete, bounded configuration patch to `.github/workflows/pythonpackage.yml` can add official `linux/riscv64` wheel building and testing to `dedupeio/affinegap`.\n\n- **Release coverage**: PyPI release `1.12` (`https://pypi.org/simple/affinegap/`) ships 49 artifacts (`sdist` plus wheels for `cp36`-`cp39` and `pp37` on Linux `x86_64`/`i686`/`aarch64`, macOS `x86_64`/`arm64`/`universal2`, and Windows `win32`/`win_amd64`), with no `riscv64` wheels.\n- **Build system and dependencies**: `pyproject.toml` requires `setuptools`, `wheel`, and `cython`, and `setup.py` declares zero runtime dependencies. All build and test dependencies (`cython-3.3.2`, `setuptools-84.2.1`, `wheel-0.48.0`, `pytest-9.2.0`, `pytest_cov-7.1.0`, and `coverage-7.18.0`) install as `py3-none-any` or `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels directly from public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- **Docker `riscv64` verification**: Built `affinegap-1.12-cp312-cp312-linux_riscv64.whl` inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3) and ran `pytest -v /workspace/tests`, with `2 passed in 0.51s`.\n- **Architecture precedent and topology**: In `#9` and `#10` (and commits `a36da25`..`ccab944`), `@fgregg` rejected a separate manual `docker run` job for `aarch64` and instead configured Linux architectures on a shared `ubuntu-latest` host using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: auto aarch64`. Adding `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 riscv64`) after upgrading `pypa/cibuildwheel` from `v2.3.1` to `v3` and `docker/setup-qemu-action` from `v1` to `v3` directly follows that precedent.\n- **CI modernization and fork guards**: `.github/workflows/pythonpackage.yml` has no `github.repository` fork guard, but triggers only on `push` (not `pull_request`), gates `wheels` on `refs/tags`, and uses deprecated `actions/checkout@v1`, `actions/setup-python@v1`/`v2`, and Python `3.7` in `test` (which `wheels` depends on via `needs: test`). The patch must also modernize the deprecated actions and Python test matrix so CI passes on current GitHub-hosted runners and exercises wheel building (while keeping PyPI `twine upload` gated on tag pushes) and wheel testing (`CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests`).\n- **Risks**: `dedupeio/affinegap` has had no commits since 2022-01-01, two Dependabot PRs (`#15`, `#28`) remain open, and `dedupe.io` shut down in January 2023. Maintainer review may therefore be slow, though the repository is not archived and `@fgregg` remained active in `dedupeio/dedupe` through July 2025.",
+      "required_changes": [
+        "Upgrade `actions/checkout`, `actions/setup-python`, `docker/setup-qemu-action`, and `pypa/cibuildwheel` (to `v3`) in `.github/workflows/pythonpackage.yml`.",
+        "Add `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 riscv64`) and configure `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in the `wheels` job.",
+        "Ensure `test` and `wheels` run on `pull_request` and `push` (keeping `twine upload` gated on tag pushes) and update the obsolete Python `3.7` matrix entry so CI passes on current GitHub-hosted runners."
+      ],
+      "why": [
+        "PyPI `affinegap` 1.12 has no `riscv64` wheels, yet the Cython extension builds and passes all `pytest` tests cleanly on `linux/riscv64` using public PyPI dependencies.",
+        "`.github/workflows/pythonpackage.yml` already builds `aarch64` wheels via `pypa/cibuildwheel` + QEMU on `ubuntu-latest`, so adding `riscv64` is a bounded workflow upgrade.",
+        "No source, packaging, or documentation changes are needed, and no `pypi.riseproject.dev` index override is required."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the DataMade blog (parent organization of Dedupe.io), fetched its index and Dedupe.io launch post, and searched for `affinegap`, `dedupe`, `riscv`, and `wheel`."
+        },
+        "findings": "DataMade's blog (`https://datamade.us/blog/`) has no posts discussing `affinegap`, Python wheel releases, or RISC-V support.",
+        "queries": [
+          "pi-web-access:web_search('\"dedupe.io\" blog OR datamade blog affinegap OR dedupe')",
+          "pi-web-access:fetch_content(https://datamade.us/blog/)",
+          "pi-web-access:fetch_content(https://datamade.us/blog/introducing-dedupeio/)"
+        ],
+        "sources": [
+          {
+            "finding": "DataMade blog index (active through 2026) focuses on civic tech projects; zero posts mention `affinegap` or `riscv`.",
+            "url": "https://datamade.us/blog/"
+          },
+          {
+            "finding": "2016 launch post for Dedupe.io; no packaging or architecture policy.",
+            "url": "https://datamade.us/blog/introducing-dedupeio/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (`1` file), full git history of `.github/workflows/pythonpackage.yml` (`5` commits from `b932d6a` to `6272895`), GitHub Actions run list (`0` retained runs), and sibling workflow in `dedupeio/dedupe`."
+        },
+        "findings": "GitHub Actions has 0 retained workflow runs because no commits have been pushed to `master` since 2022-01-01. The workflow `.github/workflows/pythonpackage.yml` has no fork guard (`github.repository` check), but its `wheels` job is gated on `github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags')` and `on: [push]` does not trigger on pull requests. Crucially, `actions/checkout@v1`, `actions/setup-python@v1`/`v2`, `docker/setup-qemu-action@v1`, `pypa/cibuildwheel@v2.3.1`, and Python 3.7 are obsolete on current GitHub-hosted runners and cannot build `riscv64` wheels; upgrading to `actions/checkout@v4`, `actions/setup-python@v5`, `docker/setup-qemu-action@v3`, and `pypa/cibuildwheel@v3` with `CIBW_ARCHS_LINUX: auto aarch64 riscv64` is required.",
+        "queries": [
+          "github-authenticated:actions_list(dedupeio/affinegap, method=list_workflows)",
+          "github-authenticated:actions_list(dedupeio/affinegap, method=list_workflow_runs, perPage=30)",
+          "git -C ./fork log -- .github/workflows/pythonpackage.yml",
+          "git -C ./fork diff a36da25^..ccab944 -- .github/workflows/pythonpackage.yml",
+          "github-authenticated:get_file_contents(dedupeio/dedupe, .github/workflows/pythonpackage.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `tests` triggered on `push` only (no `pull_request` trigger). `test` runs Python 3.7-3.10 on `windows-latest`, `macos-latest`, `ubuntu-latest` with deprecated `actions/checkout@v1` and `actions/setup-python@v1`. `wheels` runs on tag pushes (`refs/tags`), uses `docker/setup-qemu-action@v1` + `pypa/cibuildwheel@v2.3.1` with `CIBW_ARCHS_LINUX: auto aarch64`, and uploads via `twine`.",
+            "url": "https://github.com/dedupeio/affinegap/blob/085289053102fae7585a47ae12f752784b5a0bc6/.github/workflows/pythonpackage.yml"
+          },
+          {
+            "finding": "Commit `a36da25` (2021-12-18) migrated Linux wheel building from `datamade/python-wheels-manylinux-build` to `pypa/cibuildwheel` + `docker/setup-qemu-action@v1` with `CIBW_ARCHS_LINUX: auto aarch64`.",
+            "url": "https://github.com/dedupeio/affinegap/commit/a36da2519f76e0984402176c51c0f05efd502786"
+          },
+          {
+            "finding": "Sibling flagship repo `dedupeio/dedupe` (maintained by `@fgregg` through 2025) uses the same `pythonpackage.yml` structure with `pypa/cibuildwheel@v2.21.3`, `python -m build --sdist`, and Python `3.8`-`3.12`.",
+            "url": "https://github.com/dedupeio/dedupe/blob/main/.github/workflows/pythonpackage.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and packaging file in the repository checkout and checked the parent `docs.dedupe.io` documentation site."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no architecture support table. `README.md` contains the only project documentation, describing development with `pytest` and encouraging fork-and-PR contributions. No documentation file needs modification to add `riscv64` wheel builds.",
+        "highlights": [
+          "`README.md` is the sole doc file; it has no platform support matrix and asks for standard fork-and-PR contributions tested with `pytest`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/` directory, or PR template exists in `dedupeio/affinegap` or `dedupeio/.github`."
+        ],
+        "queries": [
+          "read(./fork/README.md)",
+          "read(./fork/setup.py)",
+          "read(./fork/pyproject.toml)",
+          "read(./fork/MANIFEST.in)",
+          "read(./fork/LICENSE)",
+          "pi-web-access:fetch_content(https://docs.dedupe.io/en/stable/)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install affinegap`), usage, local development setup (`pip install -r requirements.txt`, `cython affinegap/*.pyx`, `python setup.py develop`, `pytest`), and a simple PR workflow (fork, change, PR with description). Lists no platform or architecture support matrix.",
+            "url": "https://github.com/dedupeio/affinegap/blob/085289053102fae7585a47ae12f752784b5a0bc6/README.md"
+          },
+          {
+            "finding": "Official Dedupe documentation links `https://github.com/dedupeio/dedupe` and the Google Group `open-source-deduplication`; has no standalone `affinegap` platform support table.",
+            "url": "https://docs.dedupe.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `projects.yml` for `affine` and `dedupe`."
+        },
+        "findings": "No ecosystem report exists for `affinegap` (`dedupeio/affinegap` or `datamade/affinegap`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml` for `affine` and `dedupe`; neither contains an entry for `affinegap`.",
+        "queries": [
+          "github-authenticated:get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated:get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 entries; zero filenames matched `affine` or `dedupe`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched all 6,572 lines of `projects.yml`; zero lines matched `affine` or `dedupe`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official Dedupe mailing list (`open-source-deduplication` Google Group) from `docs.dedupe.io` and `pypi.org/project/dedupe/`, fetched the group index, and searched for `affinegap`, `riscv`, `aarch64`, and `wheel`."
+        },
+        "findings": "The Dedupe ecosystem's official mailing list (`open-source-deduplication` on Google Groups) has no discussions about `affinegap` packaging, `aarch64`, or `riscv64` support.",
+        "queries": [
+          "pi-web-access:web_search('\"dedupeio\" mailing list OR forum OR \"google groups\" OR discourse')",
+          "pi-web-access:fetch_content(https://groups.google.com/g/open-source-deduplication)"
+        ],
+        "sources": [
+          {
+            "finding": "Official `dedupe` Google Group (last visible threads from 2023); zero matches for `affinegap`, `riscv`, `aarch64`, or `wheel`.",
+            "url": "https://groups.google.com/g/open-source-deduplication"
+          },
+          {
+            "finding": "Identifies `https://groups.google.com/forum/#!forum/open-source-deduplication` as the official mailing list for the Dedupe ecosystem.",
+            "url": "https://docs.dedupe.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all human PR and issue comments in `dedupeio/affinegap` (`#4`, `#5`, `#6`, `#9`, `#10`, `#12`) and checked `@fgregg`'s recent commit activity in `dedupeio/dedupe`."
+        },
+        "findings": "Forest Gregg (`@fgregg`) is the sole active maintainer and release owner of `dedupeio/affinegap`. His prior decisions show a strong preference for minimal, standard `pypa/cibuildwheel` configuration over custom Docker build jobs (as seen when superseding `#10` to resolve `#9`), and terse reviews. While `dedupeio/affinegap` has had no commits since January 2022, `@fgregg` continued committing to `dedupeio/dedupe` through July 2025.",
+        "highlights": [
+          "`@fgregg` is the sole maintainer and prefers minimal `pypa/cibuildwheel` + QEMU configuration over custom Docker jobs (superseded `#10` to close `#9`).",
+          "`dedupeio/affinegap` has been quiet since 2022-01-01, but `@fgregg` remained active in `dedupeio/dedupe` through July 2025."
+        ],
+        "queries": [
+          "github-authenticated:pull_request_read(dedupeio/affinegap, 5/6/10/12, get_comments/get_reviews)",
+          "github-authenticated:issue_read(dedupeio/affinegap, 4/9, get_comments)",
+          "github-authenticated:list_commits(dedupeio/dedupe, perPage=10)"
+        ],
+        "sources": [
+          {
+            "finding": "`@fgregg` closed `@odidev`'s bespoke Docker `aarch64` PR `#10` as 'superseded' after adopting `pypa/cibuildwheel` + QEMU directly in `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/affinegap/pull/10#issuecomment-1003475972"
+          },
+          {
+            "finding": "`@fgregg` closed issue `#9` ('Add support to release aarch64 wheels') as 'done' once `cibuildwheel` built `aarch64` wheels for `v1.12`.",
+            "url": "https://github.com/dedupeio/affinegap/issues/9#issuecomment-1003475982"
+          },
+          {
+            "finding": "`@fgregg` merged Dependabot's 1-line `pypa/cibuildwheel` bump on 2022-01-01 without review comments.",
+            "url": "https://github.com/dedupeio/affinegap/pull/12"
+          },
+          {
+            "finding": "`@fgregg` remained active on GitHub in `dedupeio/dedupe` through July 2025 (and merged `cibuildwheel` Dependabot updates there in November 2024).",
+            "url": "https://github.com/dedupeio/dedupe/commit/3f61e79102910bd355e920a2df7e44c14c9cb247"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `affinegap` 1.12 artifacts, RISE's downstream wheel index and recipe, and every direct and transitive build/test dependency wheel tag on public PyPI and in a live `linux/riscv64` container."
+        },
+        "findings": "Official releases are published directly to PyPI from `.github/workflows/pythonpackage.yml` using `twine` on git tag pushes (`v1.12` is the latest, with 0 GitHub Releases). PyPI 1.12 has no `riscv64` wheels (and no Python 3.10+ wheels yet). Every direct and transitive build and test dependency (`cython`, `setuptools`, `wheel`, `packaging`, `pytest`, `pytest-cov`, `coverage`, `pluggy`, `iniconfig`, `pygments`) resolves to a compatible wheel on public PyPI for `linux/riscv64`, verified directly inside the `ubuntu-24.04-riscv` container. Neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required.",
+        "queries": [
+          "pi-web-access:fetch_content(https://pypi.org/simple/affinegap/)",
+          "pi-web-access:fetch_content(https://pypi.riseproject.dev/simple/affinegap/)",
+          "github-authenticated:get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-affinegap.yml)",
+          "github-authenticated:get_file_contents(riseproject-dev/python-wheels, docs/packages/affinegap.yaml)",
+          "pi-web-access:fetch_content(https://pypi.org/pypi/Cython/3.3.2/json, setuptools/84.2.1/json, wheel/0.48.0/json, pytest/9.2.0/json, pytest-cov/7.1.0/json)",
+          "docker run --platform linux/riscv64 pip install cython setuptools wheel pytest pytest-cov && build/test affinegap"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `1.12` (49 files): sdist `affinegap-1.12.tar.gz` plus wheels for `cp36`-`cp39` and `pp37` on `manylinux`/`musllinux` (`x86_64`, `i686`, `aarch64`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`win32`, `win_amd64`). Zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/affinegap/"
+          },
+          {
+            "finding": "RISE index publishes 4 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `affinegap` 1.12 (`cp312`, `cp313`, `cp314`, `cp314t`) built via `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/affinegap/"
+          },
+          {
+            "finding": "Downstream `cibuildwheel` recipe builds `affinegap` v1.12 on `riscv64` and tests via `python -m unittest discover -s \"{project}/tests\"` (noting `tests/` has no `__init__.py`, so `-t \"{project}\"` fails whereas `pytest` or bare `-s \"{project}/tests\"` passes).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-affinegap.yml"
+          },
+          {
+            "finding": "Public PyPI ships `cython-3.3.2-py3-none-any.whl`, `setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `pytest-9.2.0-py3-none-any.whl`, `pytest_cov-7.1.0-py3-none-any.whl`, and `coverage-7.18.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`. No `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is needed.",
+            "url": "https://pypi.org/pypi/Cython/3.3.2/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, its single comment, and the full task history file (`0` steering items, `0` earlier plans, `0` timeline entries)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#26` (opened by `@luhenry`) identifies `affinegap` 1.12 as a Level-0 upstreaming candidate whose build and test dependencies are available on public PyPI without `pypi.riseproject.dev`. The repository was transferred from `datamade/affinegap` to `dedupeio/affinegap` (already resolved in `task.json`). There are no prior plans, steering comments, or worker attempts in `history.json`.",
+        "queries": [
+          "github-authenticated:issue_read(riseproject-dev/porting-agent, 26, method=get)",
+          "github-authenticated:issue_read(riseproject-dev/porting-agent, 26, method=get_comments)",
+          "read(/tmp/gh-aw/agent/history.json)"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming `riscv64` support for `affinegap` (version 1.12, Level-0 candidate from `riseproject-dev/python-wheels@1fabedb`), noting no `riscv64` wheel on PyPI, build requirements `cython`, `setuptools`, `wheel`, zero runtime deps, and that it unblocks 1 downstream `python-wheels` port.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/26"
+          },
+          {
+            "finding": "Bot status comment noting that GitHub now names `datamade/affinegap` as `dedupeio/affinegap` after a repository transfer/rename; the task resolves `upstream` to `dedupeio/affinegap`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/26#issuecomment-7774721116"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 9 issues in `dedupeio/affinegap` (single page, `hasNextPage: false`, `totalCount: 9`) and read comments on all relevant issues (`#4`, `#8`, `#9`)."
+        },
+        "findings": "Across all 9 issues in `dedupeio/affinegap`, there are no RISC-V or `riscv64` issues. The sole architecture-support issue is `#9` (Linux `aarch64` wheels), which `@fgregg` resolved on 2022-01-01 by adopting `pypa/cibuildwheel` with `docker/setup-qemu-action` on `ubuntu-latest` and setting `CIBW_ARCHS_LINUX: auto aarch64`. No maintainer has opposed additional Linux architectures, though issues `#29` and `#30` from February 2023 have gone unanswered.",
+        "queries": [
+          "github-authenticated:list_issues(dedupeio/affinegap, perPage=100)",
+          "github-authenticated:search_issues(dedupeio/affinegap, query='riscv riscv64 rv64 wheel architecture')",
+          "github-authenticated:issue_read(dedupeio/affinegap, 9, method=get_comments)",
+          "github-authenticated:issue_read(dedupeio/affinegap, 8, method=get_comments)",
+          "github-authenticated:issue_read(dedupeio/affinegap, 4, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Issue `#9` ('Add support to release aarch64 wheels', opened by `@odidev` on 2021-07-06) asked `@fgregg` to release Linux `aarch64` wheels; `@fgregg` closed it on 2022-01-01 with comment 'done' after adding `aarch64` to `cibuildwheel` in `.github/workflows/pythonpackage.yml`.",
+            "url": "https://github.com/dedupeio/affinegap/issues/9"
+          },
+          {
+            "finding": "Most recent issue (`#30`, opened 2023-02-27 alongside duplicate `#29`) remains open with 0 comments, reflecting low recent maintainer activity on `dedupeio/affinegap`.",
+            "url": "https://github.com/dedupeio/affinegap/issues/30"
+          },
+          {
+            "finding": "Issue `#4` ('Divide by Zero') shows `@fgregg` directly implementing bug fixes and closing issues with commits (`82299ee`).",
+            "url": "https://github.com/dedupeio/affinegap/issues/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 22 pull requests in `dedupeio/affinegap` (all states: 2 open Dependabot PRs, 2 merged, 18 closed unmerged) and inspected diffs, comments, and reviews on `#5`, `#6`, `#10`, `#12`, `#15`, and `#28`."
+        },
+        "findings": "There are no RISC-V or `riscv64` pull requests in `dedupeio/affinegap`. The key architectural precedent is PR `#10`: `@fgregg` rejected a bespoke `docker run` job for `aarch64` in favor of adding `aarch64` to the shared `pypa/cibuildwheel` + `docker/setup-qemu-action` job on `ubuntu-latest`. That strongly favors adding `riscv64` to `CIBW_ARCHS_LINUX` in the existing `wheels` job rather than introducing a separate manual Docker job. Two Dependabot PRs (`#15`, `#28`) remain open since 2022-2023.",
+        "queries": [
+          "github-authenticated:list_pull_requests(dedupeio/affinegap, state=all, perPage=100)",
+          "github-authenticated:search_pull_requests(dedupeio/affinegap, query='riscv OR riscv64 OR aarch64 OR wheel')",
+          "github-authenticated:pull_request_read(dedupeio/affinegap, 10, get/get_comments/get_reviews/get_files)",
+          "github-authenticated:pull_request_read(dedupeio/affinegap, 12, get/get_comments/get_reviews)",
+          "github-authenticated:pull_request_read(dedupeio/affinegap, 5/6/15/28, get/get_comments/get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#10` ('Add linux aarch64 wheel build support.' by `@odidev`) proposed a custom 46-line `build_test_aarch64` job invoking `quay.io/pypa/manylinux2014_aarch64` via raw `docker run`. `@fgregg` closed it unmerged on 2022-01-01 with comment 'superseded' after switching `.github/workflows/pythonpackage.yml` to `pypa/cibuildwheel` + QEMU.",
+            "url": "https://github.com/dedupeio/affinegap/pull/10"
+          },
+          {
+            "finding": "PR `#12` ('Bump pypa/cibuildwheel from 2.2.2 to 2.3.1' by `dependabot[bot]`) was merged by `@fgregg` on 2022-01-01 and is the latest commit on `master` (`0852890`).",
+            "url": "https://github.com/dedupeio/affinegap/pull/12"
+          },
+          {
+            "finding": "Open Dependabot PR `#28` ('Bump pypa/cibuildwheel from 2.3.1 to 2.12.0', 2023-01-23) and PR `#15` ('Bump docker/setup-qemu-action from 1 to 2', 2022-05-09) remain unmerged, showing CI maintenance stalled after Jan 2022.",
+            "url": "https://github.com/dedupeio/affinegap/pull/28"
+          },
+          {
+            "finding": "PR `#6` was closed unmerged by `@fgregg` with a terse explanation ('DataMade now prefers pytest. updated README.') while PR `#5` (a 1-line README typo fix) was merged directly.",
+            "url": "https://github.com/dedupeio/affinegap/pull/6"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Dedupe.io website referenced in `README.md` and the official documentation site `docs.dedupe.io`."
+        },
+        "findings": "The official Dedupe.io cloud service website (`https://dedupe.io/`) announces that the commercial service shut down on January 31, 2023 so the team could focus on DataMade consulting. This explains the reduced maintenance cadence on `dedupeio/affinegap`, though the open-source repositories remain public and unarchived on GitHub.",
+        "queries": [
+          "pi-web-access:fetch_content(https://dedupe.io/)",
+          "pi-web-access:fetch_content(https://docs.dedupe.io/en/stable/)"
+        ],
+        "sources": [
+          {
+            "finding": "Displays a prominent banner: 'Dedupe.io was shut down Jan 31, 2023. The Dedupe.io team has decided to dedicate our focus to our consulting practice at DataMade'. Contains no RISC-V or wheel-packaging statements.",
+            "url": "https://dedupe.io/"
+          },
+          {
+            "finding": "Documents `dedupe` 3.0.2 and lists official community links (GitHub, Google Group `open-source-deduplication`, IRC `#dedupe`).",
+            "url": "https://docs.dedupe.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`dedupeio/affinegap` (formerly `datamade/affinegap`) is a single-module Cython implementation of the affine gap string distance algorithm with zero runtime dependencies and no architecture-specific source code. Its latest PyPI release (`1.12`, tagged `v1.12` on 2022-01-01) publishes `manylinux` and `musllinux` wheels for `x86_64`, `i686`, and `aarch64` using `pypa/cibuildwheel@v2.3.1` and `docker/setup-qemu-action@v1` on a shared `ubuntu-latest` runner, but publishes no `riscv64` wheels.\n\nAll build and test dependencies (`cython`, `setuptools`, `wheel`, `pytest`, `pytest-cov`, `coverage`) are available as pure-Python `py3-none-any` or `riscv64` wheels on public PyPI, so upstream CI does not need `pypi.riseproject.dev`. In a `linux/riscv64` Ubuntu 24.04 Docker container, `affinegap` 1.12 builds cleanly with Cython 3.3.2 and passes all tests in `tests/test_affinegap.py`. We recommend `develop` under `configuration_integration` scoped to `.github/workflows/pythonpackage.yml` to modernize the workflow actions and `pypa/cibuildwheel` to v3+ and add `riscv64` to `CIBW_ARCHS_LINUX`.",
+    "tracking_issue_description_digest": "6ac89cbbb721aec90727145f6e04d9a10a0699e86aa1959025ee73aa1dc1f8db"
+  },
+  "digests": {
+    "artifact": "sha256:935062c31dec2245f07d716b39c001501cff1b70c0ec91a488ef81dc8c86cc93"
+  },
+  "evidence_id": "plan-datamade--affinegap--26-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for dedupeio/affinegap (formerly datamade/affinegap) as develop/configuration_integration scoped to .github/workflows/pythonpackage.yml. PyPI 1.12 ships no riscv64 wheels, all build and test dependencies are available as wheels on public PyPI, and affinegap 1.12 builds and passes pytest cleanly on linux/riscv64 in Docker. Upgrading cibuildwheel to v3+ and adding riscv64 to CIBW_ARCHS_LINUX follows the existing aarch64 QEMU precedent (#9, #10)."
+}

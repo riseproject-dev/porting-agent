@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T16:42:43.641157+00:00",
+  "cause": {
+    "id": "49843117198",
+    "type": "result"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-datamade--affinegap--26-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49849276045
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 2
+  }
+}
