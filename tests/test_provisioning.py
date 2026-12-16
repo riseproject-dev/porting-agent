@@ -362,10 +362,9 @@ class TestProvisioning(unittest.TestCase):
             provisioning.preflight(Api(), recorded(repository_id=99), OPEN)
         self.assertEqual((raised.exception.failure, raised.exception.clash["case"]),
                          ("fork_mismatch", "id_changed"))
-        # The record names a fork that is not the fork of its upstream.
-        with self.assertRaises(provisioning.ProvisionError) as raised:
-            provisioning.preflight(Api(), recorded(name="riseproject-upstreaming/other"), OPEN)
-        self.assertEqual(raised.exception.failure, "fork_mismatch")
+        # The recorded fork keeps its name when the upstream is renamed.
+        renamed = dict(rec, upstream=dict(rec["upstream"], full_name="example/renamed"))
+        self.assertEqual(provisioning.fork_name(renamed), rec["fork"]["name"])
         # Its branch is gone: it is not created again either.
         missing = Api(head=None)
         with self.assertRaises(provisioning.ProvisionError) as raised:

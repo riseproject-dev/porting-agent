@@ -789,8 +789,7 @@ def github_exhaustion(ctx: Context) -> tuple[str, str] | str:
       window passed (``source_reads_spent``), `upstream_unavailable` when
       the caller found most failed reads could not read the repository
       itself (``upstream_repository_unread``), else
-      `base_branch_unavailable`. A renamed repository is a definitive answer
-      (`require_renamed_upstream`), never an exhaustion.
+      `base_branch_unavailable`.
     * A failed call, once the count reached the limit: of the provisioning
       pass (``provisioning_failed_temporarily``), of the development PR of a
       published head (``development_pr_due``; in `development.fix_needed`
@@ -798,8 +797,6 @@ def github_exhaustion(ctx: Context) -> tuple[str, str] | str:
       the effect of the step of `handoff.preparing` (``CALL_FAILURES``)."""
     counter = "github_failures"
     if _asserted(ctx, "base_branch_unread"):
-        if _asserted(ctx, "upstream_repository_renamed"):
-            return "GitHub answered for the repository under another name"
         if not source_reads_spent(ctx.record, ctx.policy, ctx.now):
             return "github_failures remains"
         if _asserted(ctx, "upstream_repository_unread"):
@@ -845,24 +842,11 @@ def _pending_kinds(ctx: Context, verb: str) -> tuple[str, ...]:
 @_record(lc.UPSTREAM_READ_WAIT, "upstream_read_wait")
 def _upstream_read_wait(ctx: Context) -> str | None:
     # Failed reads name the counter `github_failures` with a pending action of
-    # the upstream (the guard beside this one); `require_renamed_upstream`
-    # is the only row that records `upstream_unavailable` without a counter.
+    # the upstream (the guard beside this one).
     pending = ctx.record.get("pending_human_action") or {}
-    if pending.get("kind") in lc.UPSTREAM_READ_KINDS and pending.get("counter") in (
-            "github_failures", None):
+    if pending.get("kind") in lc.UPSTREAM_READ_KINDS and pending.get("counter") == "github_failures":
         return None
-    return ("the wait was entered neither because reads kept failing nor because GitHub named "
-            "the repository otherwise")
-
-
-@_record(lc.RENAME_CAUSED_WAIT, "rename_caused_wait")
-def _rename_caused_wait(ctx: Context) -> str | None:
-    # `require_renamed_upstream` is the only row that records
-    # `upstream_unavailable` without a counter.
-    pending = ctx.record.get("pending_human_action") or {}
-    if pending.get("kind") != lc.UPSTREAM_UNAVAILABLE or pending.get("counter") is not None:
-        return "the wait was not entered because GitHub named the repository otherwise"
-    return None
+    return "the wait was not entered because reads kept failing"
 
 
 def recovery_exhaustion(ctx: Context) -> tuple[str, str] | str:
@@ -1011,7 +995,6 @@ for _guard, _name in (
     (lc.BASE_BRANCH_GONE, "base_branch_missing"),
     (lc.BASE_RENAMED_IN_PR, "base_renamed_in_pr"),
     (lc.UPSTREAM_READ_AGAIN, "upstream_read_again"),
-    (lc.UPSTREAM_RENAMED, "upstream_repository_renamed"),
 ):
     _fact(_guard, _name)
 
@@ -1036,7 +1019,6 @@ CONTRADICTORY_FACTS = (("candidate_head_failed", "candidate_head_not_failed"),
                        ("submission_rewrite_passed", "submission_rewrite_failed"),
                        ("base_branch_unread", "base_branch_missing"),
                        ("upstream_repository_unread", "base_branch_missing"),
-                       ("upstream_repository_renamed", "base_branch_missing"),
                        ("upstream_read_again", "base_branch_unread"),
                        ("series_requirements_met", "series_requirements_unmet"))
 
@@ -1159,14 +1141,11 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_source_unavailable": "controller",
     "require_base_branch": "controller",
     "exhaust_github_failures": "controller",
-    "require_renamed_upstream": "controller",
     # A base branch the upstream renamed while the upstream PR is open: the
     # record follows the rename the verified PR shows.
     "follow_renamed_base": "controller",
     "resume_renamed_base": "controller",
-    # The wait that failed reads caused ends once the upstream is read again,
-    # and the wait a renamed repository caused once GitHub answers for it
-    # under its recorded name again.
+    # The wait that failed reads caused ends once the upstream is read again.
     "resume_upstream_read": "controller",
     # The fork and the development branch, which the controller creates
     # itself before planning: the outcome of its pass, the retries within
@@ -1939,6 +1918,9 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # The upstream identity and base, bound from trusted API data once.
     "upstream_identity_bound": ("upstream.repository_id", "upstream.base_ref",
                                 "upstream.base_sha"),
+    # GitHub answers for the recorded repository id under another name
+    # (renamed or transferred): the record follows the name.
+    "upstream_renamed": ("upstream.full_name",),
     # A tick that read the upstream starts `github_failures` again when it
     # counts failed reads only (``only_reads_counted``): it counts
     # consecutive failures.
@@ -2207,10 +2189,8 @@ handles("controller", "_bind_source", "pause_on_identity_change", D_OBS)
 handles("controller", "_follow_renamed_base", ("follow_renamed_base", "resume_renamed_base"),
         D_OBS, FACT_MISSING=SKIP)
 handles("controller", "_resume_upstream_read", "resume_upstream_read", D_TICK)
-handles("controller", "_replace_rename_wait", "require_base_branch", D_TICK)
 handles("controller", "_source_unavailable",
-        ("record_source_unavailable", "require_base_branch", "exhaust_github_failures",
-         "require_renamed_upstream"), D_TICK)
+        ("record_source_unavailable", "require_base_branch", "exhaust_github_failures"), D_TICK)
 handles("controller", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "record_reminder", D_TICK)

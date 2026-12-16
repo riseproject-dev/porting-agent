@@ -947,13 +947,6 @@ class TestLifecycleTable(unittest.TestCase):
                          ["github_failures"])
         undeclared = dataclasses.replace(edge.transition, exhausts=())
         self.assertEqual(lc.exhausted_budgets(edge._replace(transition=undeclared)), [])
-        # The definitive answer about a renamed repository is no exhaustion,
-        # and its wait names no counter.
-        renamed = lc.find_edge("queued.idle", "require_renamed_upstream")
-        self.assertEqual(lc.exhausted_budgets(renamed), [])
-        self.assertEqual(lc.counters_named(renamed), set())
-        self.assertFalse([s for s in renamed.transition.effects.sets
-                          if s.startswith(lc.PENDING_COUNTER)])
         self.assertEqual(lc.exhausted_budgets(lc.find_edge("queued.idle", "require_base_branch")),
                          [])
 
@@ -990,9 +983,9 @@ class TestConsistencyCheckViolations(unittest.TestCase):
 
     def test_a_declared_exhaustion_of_another_budget(self):
         self.assertReports(
-            self.with_row("queued.idle", "require_renamed_upstream", exhausts=("task_total",)),
-            "queued.idle --require_renamed_upstream--> queued.waiting_human: declares the "
-            "exhaustion of 'task_total', which does not name 'require_renamed_upstream'")
+            self.with_row("queued.idle", "require_base_branch", exhausts=("task_total",)),
+            "queued.idle --require_base_branch--> queued.waiting_human: declares the "
+            "exhaustion of 'task_total', which does not name 'require_base_branch'")
 
     def test_work_allocation_without_task_total(self):
         self.assertReports(
@@ -1408,7 +1401,7 @@ class TestDiagrams(unittest.TestCase):
         for d in (*DECISIONS, *FURTHER_CHANGES):
             self.assertTrue(d.text and not d.options and not d.candidates, d.title)
             self.assertTrue(d.highlighted, d.title)
-        self.assertEqual(len(SETTLED_OPEN_ITEMS), 49)
+        self.assertEqual(len(SETTLED_OPEN_ITEMS), 50)
         self.assertEqual(OPEN_ITEMS, ())
         for d in SETTLED_OPEN_ITEMS:
             self.assertTrue(d.text and d.highlighted and not d.options and not d.candidates, d.title)
