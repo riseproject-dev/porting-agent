@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-16T20:22:48.890582+00:00",
+  "cause": {
+    "id": "review-1498182432-1-7784528029",
+    "type": "observation"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "evidence_id": "review-1498182432-1-7784528029",
+    "from_state": "development.waiting_ci",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49895873296
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}
