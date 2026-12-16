@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-16T16:26:41.805191+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "d2a5b626839d4931476f3fc3da7005e3c784428b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-ca903d8fa33c3d68d67a9a3a8d40fa40",
+        "path": ".state/evidence/history-ca903d8fa33c3d68d67a9a3a8d40fa40.json",
+        "sha256": "5f2d7c37c64ec137353dadcede7bd0b00697e6e7e82f766c856026d66db44ccf"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499405408-49844206746-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build cp313 ubuntu-24.04-riscv' failed (failure)",
+            "job 'check-macos-linux' failed (failure)"
+          ],
+          "summary": ".github/workflows/release.yml run 49844206746 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-gklib` is not yet indexed in the SPARQL project graph, but its sole build and runtime dependency `cmeel` (`0.62.0`) is present and all transitive dependencies are available on public PyPI for `linux/riscv64`.\n\nQuerying `PackageIdentity` for `gklib` returned 0 bindings (the graph indexes 15 other `cmeel` packages such as `cmeel-assimp`, `cmeel-boost`, `cmeel-eigen`, and `cmeel-qhull`, but omits `cmeel-gklib` and `cmeel-metis`). Comparing with `pyproject.toml` and PyPI metadata for `cmeel-gklib==0.0.1`:\n- Runtime dependency: `cmeel` (pure Python `py3-none-any` wheel; `tomli` only on Python < 3.11).\n- Build dependency: `cmeel[build]`, which the graph and `cmake-wheel/cmeel/pyproject.toml` confirm resolves to `cmake>=3.31.2` (`manylinux_2_31_riscv64` wheel on PyPI), `git-archive-all` (`py2.py3-none-any`), `packaging>=24.2` (`py3-none-any`), and `wheel>=0.45.1` (`py3-none-any`).\n- Reverse dependency: `cmake-wheel/cmeel-metis` (confirmed via `DEPS: cmeel-gklib` in `cmake-wheel/cmeel-metis/.github/workflows/release.yml`, matching the tracking issue note that `cmeel-gklib` unblocks 1 downstream port)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/release.yml` drives `cibuildwheel` in the `wheel` job across `matrix.os`. Adding `ubuntu-24.04-riscv` to `matrix.os` builds the `manylinux_2_39_riscv64` wheel natively using `cibuildwheel`'s default `quay.io/pypa/manylinux_2_39_riscv64` image. `CMakeLists.txt` already sets `-DNO_X86=ON` for all non-x86 processors and was verified to build cleanly on `linux/riscv64` without changes.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/release.yml` tests built wheels in `test-wheel` across the same `matrix.os` list by indexing `wheelhouse/` with `simple503` and installing `cmeel` and `cmeel-gklib`. Adding `ubuntu-24.04-riscv` to `test-wheel` (and adjusting Python setup only if `actions/setup-python@v7` cannot provision `3.13` on `riscv64`) covers wheel installation testing and feeds directly into `check-macos-linux`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` depends on `[\"test-wheel\", \"test-sdist\"]`, downloads all artifacts with `merge-multiple: true`, creates a GitHub Release with `dist/cmeel_gklib*.{whl,tar.gz}`, and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Any new `artifact-ubuntu-24.04-riscv-cp313` wheel is automatically included in both GitHub Releases and PyPI.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `requires-python = \">= 3.8\"`, and `[tool.cmeel]` (`build-number = 0`, `has-sitelib = false`, `run-tests = false`), with no architecture restrictions. Verified in Docker on `linux/riscv64` that `cmeel==0.62.0` packages and tags `cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl` without any `pyproject.toml` changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is 6 lines long (title, PyPI/Release badges, and a link to `KarypisLab/GKlib`) and lists no supported architectures or platform matrix, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`cmake-wheel/cmeel-GKlib` contains no C/C++ source files; it fetches `KarypisLab/GKlib` at commit `6e7951358fd896e2abed7887196b6871aac9f2f8` via `CMakeLists.txt` `ExternalProject_Add` with `-DNO_X86=ON` on non-x86 hosts. A full `linux/riscv64` build in `ubuntu-24.04-riscv` verified that all 25 library sources and 11 apps compile cleanly with GCC 13.3.0 with no patches required.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-gklib--35-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-gklib--35-r0.json",
+            "sha256": "47cb382f09092346bb858e51e59395f72f2a1c7c1a2d20c51a643372830b3b15"
+          },
+          "summary": "Planned riscv64 wheel support for cmake-wheel/cmeel-GKlib (decision: develop, admission_class: configuration_integration, allowed_paths: [.github/workflows/release.yml]). Verified via reproduction build in ubuntu-24.04-riscv that current cmeel HEAD (pinning GKlib 6e7951358fd896e2abed7887196b6871aac9f2f8) builds cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl cleanly with zero source patches and all dependencies available on public PyPI."
+        }
+      ],
+      "requested_at": "2026-12-16T16:26:41.805191+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-GKlib\n\n### Packages\n\ncmeel-gklib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-gklib.yml (cibuildwheel)\n- version analysed: 0.0.1 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c4a08dd6551eec1dbb12962453b6c0e8683ae0e041df8520be5b78cf42856aa5",
+        "id": 6703360321,
+        "number": 35,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/35"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-gklib/35",
+    "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r2:development_repair",
+    "distributions": [
+      "cmeel-gklib"
+    ],
+    "expected_head": "61c37b5639e95b61ea67f27d618576f968ec7283",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-GKlib",
+    "fork_name": "cmeel-GKlib",
+    "fork_repository_id": 1499405408,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499405408-49844206746-1",
+      "plan-cmake-wheel--cmeel-gklib--35-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 35,
+    "upstream": "cmake-wheel/cmeel-gklib",
+    "upstream_facing": false,
+    "upstream_repository_id": 930475947
+  },
+  "digests": {
+    "task_id": "ca903d8fa33c3d68d67a9a3a8d40fa40ba5acf1598b32954994684f198b56dd1"
+  },
+  "evidence_id": "task-ca903d8fa33c3d68d67a9a3a8d40fa40",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cmake-wheel--cmeel-gklib/35@g0.r2:development_repair"
+}
