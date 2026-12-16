@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T17:19:11.840273+00:00",
+  "cause": {
+    "id": "49850051666",
+    "type": "result"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "branch_head": "ac661c9aa6895812820f7845ccbe815e8df67122",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "ac661c9aa6895812820f7845ccbe815e8df67122",
+    "previous_head": "085289053102fae7585a47ae12f752784b5a0bc6",
+    "report_evidence_id": "report-datamade--affinegap--26-r2-49850051666",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49857131531
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
