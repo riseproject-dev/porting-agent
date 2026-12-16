@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T16:36:52.297755+00:00",
+  "cause": {
+    "id": "zopefoundation--extensionclass/17@g0.r1:development_patch",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "development.fix_needed",
+    "task": "development_patch",
+    "to_state": "development.agent_running",
+    "verb": "request_patch",
+    "work": "zopefoundation--extensionclass/17@g0.r1:development_patch"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49847947752
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "agent_running"
+  }
+}

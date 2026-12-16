@@ -1,0 +1,855 @@
+{
+  "collected_at": "2026-12-16T16:36:52.297755+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "coverallsapp/github-action",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "generator": "zope.meta (src/zope/meta/c-code)",
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "      matrix:\n        include:\n          - os: ubuntu-latest\n            image: manylinux2014_x86_64\n            python-version: \"3.13\"\n          - os: ubuntu-latest\n            image: manylinux2014_i686\n            python-version: \"3.13\"\n          - os: ubuntu-24.04-arm\n            image: manylinux2014_aarch64\n            python-version: \"3.13\"",
+          "origin": "generated",
+          "path": ".github/workflows/tests.yml",
+          "proposed_change": "```diff\n           - os: ubuntu-24.04-arm\n             image: manylinux2014_aarch64\n             python-version: \"3.13\"\n+          - os: ubuntu-latest\n+            image: manylinux_2_39_riscv64\n+            python-version: \"3.13\"\n```",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix Windows test jobs: use python -m zipfile instead of unzip. (#99)",
+          "Fix manylinux2014_i686 (#96)",
+          "Update Python version support. (#95)",
+          "Configuring for c-code (#92)",
+          "Update zope.meta templates, support Windows/ARM64 and source dists (#91)"
+        ],
+        "observations": "Commit titles are concise, capitalized imperative sentences (52 capitalized, 2 lowercase, rest `- ` bullet style from older commits or version bumps), with no Conventional Commits prefix required. Trailing periods appear occasionally (10/100) and are tolerated. Only 15/100 commits include a body, and 0/100 include `Signed-off-by:`. PR merges typically squash-merge with `(#N)` appended to the title.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "b1b493a906d5..4235eb423d34 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `master` (`b1b493a906d5..4235eb423d34`): median title length 29 chars, p90 57 chars, max 68 chars, 0 `Signed-off-by:` trailers, predominantly capitalized imperative sentences with no required prefix.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/commits/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 29,
+          "p90": 57
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Welcomes bug reports, code improvements, documentation improvements, and PR reviews; requires signing the Zope Contributor Agreement for non-trivial changes and directs contributors to `zope.dev/developer/guidelines.html`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/blob/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/CONTRIBUTING.md"
+          },
+          {
+            "path": "zopefoundation/.github/CONTRIBUTING.md",
+            "summary": "Org-wide contributing guide matching the repo file plus a CC0 1.0 Universal public-domain marking option so a committer can adopt patches from non-signatories.",
+            "url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/CONTRIBUTING.md"
+          },
+          {
+            "path": "https://www.zope.dev/developer/guidelines.html",
+            "summary": "Specifies coding standards (PEP 8, 80-column Python limit), keeping `master` ready-to-release with updated `CHANGES.rst`, running `tox`, and avoiding vendored third-party code.",
+            "url": "https://www.zope.dev/developer/guidelines.html"
+          }
+        ],
+        "instructions": [
+          "Sign the Zope Contributor Agreement (https://www.zope.dev/developer/becoming-a-committer.html) for non-trivial changes, or mark the contribution as CC0 1.0 Universal per zopefoundation/.github/CONTRIBUTING.md.",
+          "Keep master ready-to-release by adding a change log entry in CHANGES.rst.",
+          "Run tests via tox (and pre-commit / flake8 / check-manifest / check-python-versions) before submitting a pull request.",
+          "Respect existing package conventions (zope.meta c-code template structure, PEP 8 with 80-column limit for Python).",
+          "Keep cosmetic and functional changes separate."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md",
+          "zopefoundation/.github/CONTRIBUTING.md",
+          "https://www.zope.dev/developer/guidelines.html",
+          "https://www.zope.dev/developer/becoming-a-committer.html"
+        ],
+        "sources": [
+          {
+            "finding": "Repo-local contributing guide requiring Zope Contributor Agreement and linking to `zope.dev` developer guidelines.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/blob/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Org-level contributing guide adding the CC0 1.0 public-domain contribution procedure for contributors who cannot sign the contributor agreement.",
+            "url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Developer guidelines specifying PEP 8 (max 80 columns for Python), ready-to-release `master` with updated changelogs, `tox` test execution, and separating cosmetic from code changes.",
+            "url": "https://www.zope.dev/developer/guidelines.html"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository `.github/` contains only `workflows/` (`tests.yml`, `pre-commit.yml`); no repo-local PR template or `docs/` directory exists.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/tree/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/.github"
+          },
+          {
+            "finding": "Organization-wide PR template inherited by all `zopefoundation` repositories including `ExtensionClass`.",
+            "url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I signed and returned the Zope Contributor Agreement, and received and accepted an invitation to join a team in the zopefoundation GitHub organization.",
+              "I verified there aren't any other open pull requests for the same change.",
+              "I followed the guidelines in Developer guidelines.",
+              "I successfully ran code quality checks on my changes locally.",
+              "I successfully ran tests on my changes locally.",
+              "If needed, I added new tests for my changes.",
+              "If needed, I added documentation for my changes.",
+              "I included a change log entry in my commits."
+            ],
+            "content": "- [ ] I signed and returned the [Zope Contributor Agreement](https://plone.org/foundation/contributors-agreement), and received and accepted an invitation to join a team in the zopefoundation GitHub organization.\n- [ ] I verified there aren't any other open pull requests for the same change.\n- [ ] I followed the guidelines in [Developer guidelines](https://www.zope.dev/developer/guidelines.html).\n- [ ] I successfully ran code quality checks on my changes locally.\n- [ ] I successfully ran tests on my changes locally.\n- [ ] If needed, I added new tests for my changes.\n- [ ] If needed, I added documentation for my changes.\n- [ ] I included a change log entry in my commits.\n\n-----\n\nIf your pull request closes an open issue, include the exact text below, immediately followed by the issue number. When your pull request gets merged, then that issue will close automatically.\n\nCloses #",
+            "path": "zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "All GitHub Actions jobs in `tests.yml` (including `manylinux`, `test`, and `release-check` with `check-python-versions`) and `pre-commit.yml` must pass.",
+          "Keep `.manylinux.sh` and `.manylinux-install.sh` minimal, parameterized, and compatible with `zope.meta` (`c-code` template).",
+          "Include a concise reStructuredText changelog bullet under `6.6 (unreleased)` in `CHANGES.rst`.",
+          "Do not introduce `cibuildwheel` (maintainers explicitly prefer the existing manylinux Docker script)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/tests.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps `tests.yml` clean, fast, and aligned with `zope.meta` `c-code` conventions; verifies artifact naming, cache keys, and Trusted Publishing filters.",
+                "login": "dataflake",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/99#pullrequestreview-6327161590",
+                  "https://github.com/zopefoundation/ExtensionClass/pull/96#pullrequestreview-5975639895",
+                  "https://github.com/zopefoundation/ExtensionClass/pull/95#pullrequestreview-5529210345"
+                ],
+                "role": "Maintainer and release manager"
+              },
+              {
+                "expectations": "Expects all CI matrix jobs to pass cleanly, `check-python-versions` in `release-check` to stay green, and changes to remain compatible with `zope.meta`.",
+                "login": "icemac",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/91#pullrequestreview-4194757558",
+                  "https://github.com/zopefoundation/ExtensionClass/pull/85#pullrequestreview-3409857338"
+                ],
+                "role": "Maintainer and zope.meta author"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".manylinux-install.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects clean wheel builds for all supported CPython versions, `auditwheel repair` skipping pure-Python wheels, and `tox` test execution for non-x86_64 architectures.",
+                "login": "dataflake",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/96#pullrequestreview-5975639895",
+                  "https://github.com/zopefoundation/ExtensionClass/pull/95#pullrequestreview-5529210345"
+                ],
+                "role": "Maintainer and release manager"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".manylinux.sh",
+            "reviewers": [
+              {
+                "expectations": "Keeps `.manylinux.sh` minimal and parameterized via environment variables (`DOCKER_IMAGE`, `DOCKER_ARGS`, `PRE_CMD`).",
+                "login": "dataflake",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/96#pullrequestreview-5975639895"
+                ],
+                "role": "Maintainer and release manager"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGES.rst",
+            "reviewers": [
+              {
+                "expectations": "Requires a concise bullet under the unreleased version heading (`6.6 (unreleased)`) describing user-visible or wheel-publishing changes.",
+                "login": "dataflake",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/95#pullrequestreview-5529210345"
+                ],
+                "role": "Maintainer and release manager"
+              },
+              {
+                "expectations": "Expects `CHANGES.rst` to stay in valid reStructuredText format (verified by `twine check` in `release-check`).",
+                "login": "icemac",
+                "review_urls": [
+                  "https://github.com/zopefoundation/ExtensionClass/pull/91#pullrequestreview-4194757558"
+                ],
+                "role": "Maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "zopefoundation/ExtensionClass PRs #99, #96, #95, #92, #91, #89, #85"
+        ],
+        "sources": [
+          {
+            "finding": "`@dataflake` reviewed and approved `.github/workflows/tests.yml` changes.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/99#pullrequestreview-6327161590"
+          },
+          {
+            "finding": "`@dataflake` reviewed and approved `.github/workflows/tests.yml`, `.manylinux.sh`, and `.manylinux-install.sh` changes.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/96#pullrequestreview-5975639895"
+          },
+          {
+            "finding": "`@dataflake` reviewed and approved `.github/workflows/tests.yml`, `.manylinux-install.sh`, and `CHANGES.rst` changes.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/95#pullrequestreview-5529210345"
+          },
+          {
+            "finding": "`@icemac` reviewed and approved `.github/workflows/tests.yml` and `CHANGES.rst` changes.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/91#pullrequestreview-4194757558"
+          },
+          {
+            "finding": "`@icemac` reviewed and approved `.github/workflows/tests.yml` manylinux arm64 runner changes.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/85#pullrequestreview-3409857338"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a changelog bullet under the unreleased version heading in `CHANGES.rst`, as required by the org PR template and developer guidelines.",
+          "id": "changelog-entry",
+          "paths": [
+            "CHANGES.rst"
+          ],
+          "source_url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/.github/PULL_REQUEST_TEMPLATE.md"
+        }
+      ]
+    },
+    "contribution_id": "zopefoundation--extensionclass/17",
+    "dependency_graph": {
+      "assessment": "`ExtensionClass` has zero runtime dependencies, one optional test dependency (`zope.testrunner`), and 15 direct reverse dependencies in the Zope/Plone ecosystem. Comparing the graph with `pyproject.toml` confirms `dependencies = []`, `[project.optional-dependencies].test = [\"zope.testrunner\"]`, and `[build-system].requires = [\"setuptools\", \"wheel\"]` (the graph records `zope-testrunner` as a `dependsOn` edge without separating optional extras from runtime deps). Transitive runtime dependencies of `zope.testrunner==8.4` are `zope.exceptions` (pure-Python) and `zope.interface` (C extension that compiles cleanly from its PyPI sdist on `riscv64`). No external index (`pypi.riseproject.dev`) is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/extensionclass/6.5",
+      "query": {
+        "sparql_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dir ?other ?otherName WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/extensionclass/6.5> core:directlyDependsOn ?other . BIND(\"depends_on\" AS ?dir) OPTIONAL { ?other core:packageName ?otherName } } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/extensionclass/6.5> core:hasDependency ?dep . BIND(\"has_dependency\" AS ?dir) BIND(?dep AS ?other) } } LIMIT 100",
+        "sparql_direct_and_reverse": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?revPkg ?revName WHERE { ?revPkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/extensionclass> . OPTIONAL { ?revPkg core:packageName ?revName } } ORDER BY ?revName LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/extensionclass/6.5",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/zope-testrunner"
+        ],
+        "requires_python": ">=3.11",
+        "reverse_dependencies": [
+          "AccessControl",
+          "Acquisition",
+          "DocumentTemplate",
+          "Missing",
+          "MultiMapping",
+          "Persistence",
+          "Products.BTreeFolder2",
+          "Products.ExternalMethod",
+          "Products.MailHost",
+          "Products.ZCatalog",
+          "Record",
+          "ZServer",
+          "Zope",
+          "five.formlib",
+          "plone.app.portlets"
+        ],
+        "transitive_test_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/zope-exceptions",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/zope-interface",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/zope-testing"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`zopefoundation/ExtensionClass` is a mature Zope Python package with three C extensions and a pure-Python fallback.",
+      "PyPI release `6.5` ships 49 binary wheels across Linux x86_64/i686/aarch64, macOS, and Windows, with no `riscv64` wheels.",
+      "All three C extensions compile cleanly and pass all 47 tests (`PURE_PYTHON=0` and `1`) on `linux/riscv64` using public PyPI alone.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_2_39_riscv64` wheel building, testing, and Trusted Publishing in CI.",
+      "Workflow files are generated by `zope.meta` (`c-code` template); `ExtensionClass` is an established testbed for `zope.meta` CI changes."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jens Vagelpohl (`@dataflake`)",
+        "role": "Primary maintainer, release manager, and reviewer for ExtensionClass and zopefoundation/meta CI/manylinux/Trusted Publishing.",
+        "sources": [
+          "https://github.com/zopefoundation/ExtensionClass/pull/85",
+          "https://github.com/zopefoundation/ExtensionClass/pull/91",
+          "https://github.com/zopefoundation/ExtensionClass/pull/99#pullrequestreview-6327161590"
+        ]
+      },
+      {
+        "name": "Michael Howitz (`@icemac`)",
+        "role": "Primary maintainer and reviewer for ExtensionClass and zopefoundation/meta c-code templates and manylinux fixes.",
+        "sources": [
+          "https://github.com/zopefoundation/ExtensionClass/pull/96",
+          "https://github.com/zopefoundation/ExtensionClass/pull/99",
+          "https://github.com/zopefoundation/ExtensionClass/pull/85#pullrequestreview-3409857338"
+        ]
+      },
+      {
+        "name": "Tres Seaver (`@tseaver`)",
+        "role": "Zope Foundation maintainer reviewing and authoring ExtensionClass API and C changes.",
+        "sources": [
+          "https://github.com/zopefoundation/ExtensionClass/issues/97",
+          "https://github.com/zopefoundation/ExtensionClass/pull/98"
+        ]
+      },
+      {
+        "name": "David Glick (`@davisagli`)",
+        "role": "Zope Foundation maintainer reviewing ExtensionClass C changes and zope.meta alignment.",
+        "sources": [
+          "https://github.com/zopefoundation/ExtensionClass/pull/89#pullrequestreview-3910997238"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use `setuptools` (`pyproject.toml` with `setuptools.build_meta` and `setup.py` declaring three C extensions: `ExtensionClass._ExtensionClass`, `ComputedAttribute._ComputedAttribute`, and `MethodObject._MethodObject`, skipped on PyPy). CI runs `.github/workflows/tests.yml` with jobs `build-package`, `test` (`zope.testrunner --test-path=src` under both `PURE_PYTHON=0` and `PURE_PYTHON=1` with `coverage`), `release-check` (`tox -e release-check`), `manylinux` (`.manylinux.sh` -> `.manylinux-install.sh` running `pip wheel`, `tox` on `aarch64`, and `auditwheel repair`), and `publish` (`pypa/gh-action-pypi-publish` on tag pushes). Linting runs in `.github/workflows/pre-commit.yml`.",
+      "build_systems": [
+        "setuptools",
+        "tox",
+        "manylinux (Docker + auditwheel)"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `ExtensionClass==6.5` lists 50 files: `extensionclass-6.5.tar.gz` plus 49 wheels for `cp311`-`cp315t` on `macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux2014_x86_64`, `manylinux2014_i686`, `manylinux2014_aarch64`, `win_amd64`, and `win_arm64`. Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "ExtensionClass",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ExtensionClass/"
+        }
+      ],
+      "riscv64_toolchain": "Standard GCC and CPython C API on `linux/riscv64` (glibc 2.39+ via `quay.io/pypa/manylinux_2_39_riscv64` or Ubuntu 24.04). Verified in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` with Python 3.12.3: `pip install --no-build-isolation -e \".[test]\"` compiled all three C extensions and `zope.interface==8.7` cleanly, and `zope.testrunner` passed 47/47 tests in both `PURE_PYTHON=0` (0.358s) and `PURE_PYTHON=1` (0.414s) modes."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/tests.yml",
+        ".manylinux-install.sh",
+        ".manylinux.sh",
+        "CHANGES.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add a `manylinux_2_39_riscv64` matrix entry on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: riscv64`) and `DOCKER_ARGS: --platform linux/riscv64` to the `manylinux` job in `.github/workflows/tests.yml`.",
+        "Update `.manylinux-install.sh` to install `libffi-devel` via `yum` or `libffi-dev` via `apt-get` depending on the container OS, and run `tox` tests when `uname -m` is `aarch64` or `riscv64`.",
+        "Add a changelog bullet under `6.6 (unreleased)` in `CHANGES.rst`.",
+        "Verify that all CI jobs (`manylinux`, `test`, `release-check`, `pre-commit`) pass on the fork and produce repaired `manylinux_*_riscv64.whl` artifacts."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Linux wheel builds run via `jobs.manylinux` in `.github/workflows/tests.yml`, invoking `.manylinux.sh` and `.manylinux-install.sh` inside `quay.io/pypa/*` containers. Adding `manylinux_2_39_riscv64` on `ubuntu-latest` with QEMU and `apt-get` support in `.manylinux-install.sh` covers the entire Linux `riscv64` build path. `setup.py` and `pyproject.toml` need no changes.",
+          "paths": [
+            ".github/workflows/tests.yml",
+            ".manylinux-install.sh",
+            ".manylinux.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Non-x86_64 Linux wheels are tested inside the manylinux container via `tox` in `.manylinux-install.sh` (currently gated on `uname -m == 'aarch64'`). Extending that condition to `riscv64` runs the full `zope.testrunner` suite on `riscv64` for every built Python interpreter. `tox.ini` and `src/*/tests.py` need no changes.",
+          "paths": [
+            ".manylinux-install.sh"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/tests.yml` already downloads all artifacts (`pattern: '*'`), deletes only `*none-any*` and `*linux_x86_64*`, and uploads all remaining wheels to PyPI via `pypa/gh-action-pypi-publish` on tag pushes. Adding the `manylinux_2_39_riscv64` matrix row automatically includes its `wheelhouse/*whl` artifact in PyPI releases.",
+          "paths": [
+            ".github/workflows/tests.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture-specific restrictions (`Operating System :: OS Independent`, standard `setuptools.Extension` definitions). Verified clean wheel and editable builds on `linux/riscv64` with zero packaging metadata changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "The org PR template and `zope.dev/developer/guidelines.html` require a changelog entry in `CHANGES.rst` under `6.6 (unreleased)`. `README.rst` has no architecture list and needs no change.",
+          "paths": [
+            "CHANGES.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected all C sources (`src/ExtensionClass/_ExtensionClass.c`, `ExtensionClass.h`, `_compat.h`, `pickle/pickle.c`, `src/ComputedAttribute/_ComputedAttribute.c`, `src/MethodObject/_MethodObject.c`): pure portable CPython C API code with zero architecture-specific `#ifdef`, assembly, or intrinsics. Verified clean compilation and 47/47 passing tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`zopefoundation/ExtensionClass` is a self-contained C-extension Python package with zero runtime dependencies and 15 direct reverse dependencies in the Zope/Plone ecosystem. Its latest PyPI release (`6.5`) ships wheels for Linux (`x86_64`, `i686`, `aarch64`), macOS, and Windows, but no `riscv64` wheels. Verification in the `linux/riscv64` reproduction container proved that the C sources contain no architecture-specific code, compile cleanly on `riscv64`, and pass 47/47 unit tests in both C-extension and pure-Python modes using public PyPI alone (`zope.interface==8.7` builds cleanly from sdist in seconds; no `pypi.riseproject.dev` index is needed).\n\nArchitecture precedent and runner topology:\n- In `.github/workflows/tests.yml`, the `manylinux` job runs `manylinux2014_x86_64` and `manylinux2014_i686` on `ubuntu-latest`, and `manylinux2014_aarch64` on `ubuntu-24.04-arm` (switched from QEMU on `ubuntu-latest` in `#85` once GitHub-hosted ARM64 runners became generally available).\n- GitHub does not provide a GitHub-hosted `ubuntu-24.04-riscv` runner for public upstream repositories. Using a custom `ubuntu-24.04-riscv` runner label would stall CI on `zopefoundation/ExtensionClass`. Therefore, the `manylinux_2_39_riscv64` matrix row must run on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: riscv64`) and `DOCKER_ARGS: --platform linux/riscv64` (passed through `.manylinux.sh`). Because `ExtensionClass` has only three tiny C files and 47 fast tests, QEMU build+test time is short and well within CI limits.\n- `.manylinux-install.sh` must handle both `yum` (`manylinux2014_*` CentOS 7) and `apt-get` (`manylinux_2_39_riscv64` Ubuntu 24.04, installing `libffi-dev`), and run `tox` tests when `uname -m` is `aarch64` or `riscv64`.\n- The existing `publish` job downloads all `manylinux_*_wheels.zip` artifacts, removes only `*none-any*` and `*linux_x86_64*`, and uploads the rest to PyPI via Trusted Publishing on tag pushes, so repaired `manylinux_2_39_riscv64` wheels will be published automatically with zero changes to `publish`.\n\nGovernance and risks:\n- `.github/workflows/tests.yml`, `.manylinux.sh`, and `.manylinux-install.sh` are generated from `zopefoundation/meta` (`src/zope/meta/c-code`). Maintainers frequently test `c-code` CI changes on `ExtensionClass` first (`#85`, `#87`, `#96`, `#99`); once validated, the same template delta can be contributed to `zopefoundation/meta` so future `zope.meta` runs preserve `riscv64`.\n- Upstream PR submission requires either a signed Zope Contributor Agreement or CC0 1.0 marking per `zopefoundation/.github/CONTRIBUTING.md`.\n- Risk: `quay.io/pypa/manylinux_2_39_riscv64` may not include every interpreter currently listed in `.manylinux-install.sh` (for example `pp311` or `cp315t`); the loop `for PYBIN in /opt/python/*/bin` naturally iterates only over installed interpreters, so the worker should verify which CPython wheels are produced and tested in CI.",
+      "required_changes": [
+        "`.github/workflows/tests.yml`: add `manylinux_2_39_riscv64` row to `jobs.manylinux.strategy.matrix.include` on `ubuntu-latest` (`python-version: \"3.13\"`), add conditional `docker/setup-qemu-action` step for `riscv64`, and pass `DOCKER_ARGS: --platform linux/riscv64`.",
+        "`.manylinux-install.sh`: guard `yum -y install libffi-devel` with a package-manager check falling back to `apt-get update && apt-get install -y libffi-dev`, and include `riscv64` alongside `aarch64` in the `uname -m` `tox` test check.",
+        "`.manylinux.sh`: keep minimal (already forwards `$DOCKER_ARGS`, allowed in scope in case platform quoting or cache permissions need adjustment on `manylinux_2_39_riscv64`).",
+        "`CHANGES.rst`: add a bullet under `6.6 (unreleased)` documenting Linux `riscv64` wheel builds."
+      ],
+      "why": [
+        "`ExtensionClass` `6.5` on PyPI publishes 49 binary wheels for Linux x86_64/i686/aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+        "All three C extensions compile cleanly and pass all 47 tests (`PURE_PYTHON=0` and `1`) on `linux/riscv64` using only public PyPI.",
+        "A small `configuration_integration` patch to `.github/workflows/tests.yml`, `.manylinux-install.sh`, and `CHANGES.rst` enables building, testing, and Trusted Publishing of `manylinux_2_39_riscv64` wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked zope.dev and community.html for an official Zope or ExtensionClass blog and searched web archives for announcements."
+        },
+        "findings": "Neither `ExtensionClass` nor `zopefoundation` maintains an active official project blog; announcements are posted to `mail.zope.dev` and `community.plone.org/c/zope`.",
+        "justification": "Confirmed via https://www.zope.dev/community.html and web search that neither zopefoundation nor ExtensionClass operates an active official blog; release news is distributed on mail.zope.dev.",
+        "queries": [
+          "fetch_content https://www.zope.dev/community.html",
+          "web_search site:zope.dev blog OR news",
+          "web_search '\"zopefoundation\" blog OR news OR announcements riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists mailing lists (`mail.zope.dev`), Plone forum (`community.plone.org/c/zope`), and GitHub (`github.com/zopefoundation`) as the official channels; no active Zope blog exists.",
+            "url": "https://www.zope.dev/community.html"
+          },
+          {
+            "finding": "Historical 2006 announcement of `planet.zope.org` (now defunct); current release announcements go to `mail.zope.dev` rather than a project blog.",
+            "url": "https://mail.zope.dev/pipermail/zope-announce/2006-September/002011.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows, the latest 10 runs of tests.yml, full contents of tests.yml, .manylinux.sh, .manylinux-install.sh, .meta.toml, and verified C build and test execution on linux/riscv64."
+        },
+        "findings": "CI on `master` is healthy (`tests.yml` run `49247444467` succeeded). The `manylinux` job has no fork-blocking guard: its `if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name` allows both fork push runs and cross-repo PR runs. Two concrete technical gaps prevent `manylinux_2_39_riscv64` from working out of the box:\n- `.github/workflows/tests.yml` has no `manylinux_2_39_riscv64` matrix entry or QEMU setup step (`docker/setup-qemu-action`).\n- `.manylinux-install.sh` hardcodes `yum -y install libffi-devel` (incompatible with Debian/Ubuntu-based `quay.io/pypa/manylinux_2_39_riscv64`, which uses `apt-get` and `libffi-dev`) and only runs `tox` tests when `uname -m == 'aarch64'`.\n\nIn the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), building with Python 3.12.3 and running `zope.testrunner` passed 47/47 tests for both `PURE_PYTHON=0` and `PURE_PYTHON=1`.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) zopefoundation/ExtensionClass",
+          "github-authenticated actions_list(list_workflow_runs) zopefoundation/ExtensionClass tests.yml perPage=10",
+          "Read fork/.github/workflows/tests.yml, fork/.github/workflows/pre-commit.yml, fork/.manylinux.sh, fork/.manylinux-install.sh, fork/.meta.toml",
+          "Docker riscv64 verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Active CI and Trusted Publishing workflow generated by `zope.meta` (`c-code`). `manylinux` job builds `manylinux2014_x86_64` and `manylinux2014_i686` on `ubuntu-latest` and `manylinux2014_aarch64` on `ubuntu-24.04-arm`. `publish` job downloads all artifacts matching `*`, removes `*none-any*` and `*linux_x86_64*`, and uploads the rest via `pypa/gh-action-pypi-publish` on tag pushes. No fork guard blocks PRs (`if` only skips duplicate PR runs for same-repo branches).",
+            "url": "https://github.com/zopefoundation/ExtensionClass/blob/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Runs `yum -y install libffi-devel` unconditionally (which will fail on Ubuntu-based `manylinux_2_39_riscv64`), builds wheels for `pp311` and `cp311`-`cp315t`, runs `tox` only when `uname -m == 'aarch64'`, and runs `auditwheel repair` skipping `*-none-any.whl`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/blob/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/.manylinux-install.sh"
+          },
+          {
+            "finding": "Latest `master` push run (commit `4235eb42`) completed with conclusion `success` in ~20 minutes across all `build-package`, `test`, `release-check`, and `manylinux` jobs.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/actions/runs/49247444467"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation, org-level .github contributing/PR template files, Zope developer and binary-wheel documentation on zope.dev, and zope.meta documentation."
+        },
+        "findings": "Zope Foundation documentation specifies that binary wheels are built and published exclusively by GitHub Actions `tests.yml` via PyPI Trusted Publishing (never locally), and that `c-code` package workflows are managed with `zope.meta`. Non-trivial contributions require either signing the Zope Contributor Agreement or licensing the patch under CC0 1.0 so a committer can adopt it. Every user-visible change requires a `CHANGES.rst` entry.",
+        "highlights": [
+          "Binary wheels are built and published solely via `tests.yml` (`zope.meta` `c-code` template) with PyPI Trusted Publishing on tag pushes.",
+          "Non-trivial contributions require the Zope Contributor Agreement (or CC0 1.0 public-domain marking per `zopefoundation/.github/CONTRIBUTING.md`).",
+          "Developer guidelines and the org PR template require an entry in `CHANGES.rst` and passing `tox` tests."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/CONTRIBUTING.md, fork/CHANGES.rst, fork/pyproject.toml, fork/tox.ini",
+          "github-authenticated get_file_contents zopefoundation/.github CONTRIBUTING.md and .github/PULL_REQUEST_TEMPLATE.md",
+          "fetch_content https://www.zope.dev/developer/guidelines.html, becoming-a-committer.html, binarywheels.html",
+          "fetch_content https://zopemeta.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Requires signing the Zope Contributor Agreement for non-trivial changes and points to `zope.dev/developer/guidelines.html` and `becoming-a-committer.html`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/blob/4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Org-wide contributing guide also documents a CC0 1.0 public-domain contribution option if a contributor cannot sign the Zope Contributor Agreement, allowing a committer to copy the code into a new PR.",
+            "url": "https://github.com/zopefoundation/.github/blob/e4d84009d0192717072e9d88edb3b8e1558b6208/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Official Zope binary-wheel guide states that all C-extension wheels are built and published exclusively via GitHub Actions `tests.yml` (maintained by `zope.meta` `c-code` template) using PyPI Trusted Publishing with `zopefoundation/release-managers` approval on tag pushes.",
+            "url": "https://www.zope.dev/developer/binarywheels.html"
+          },
+          {
+            "finding": "Requires keeping `master` ready-to-release (passing tests, updated `CHANGES.rst`), respecting package conventions, and running `tox` before submitting PRs.",
+            "url": "https://www.zope.dev/developer/guidelines.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for ExtensionClass or zopefoundation."
+        },
+        "findings": "No matching report exists in `riseproject-dev/sw-ecosystem/project-reports` or `projects.yml` for `zopefoundation/ExtensionClass`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching all 6,572 lines of projects.yml with zero matches for ExtensionClass or zopefoundation.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 files listed)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6,572 lines searched for extensionclass and zopefoundation)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report matching `ExtensionClass` or `zopefoundation`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of all 6,572 lines found zero entries for `ExtensionClass` or `zopefoundation`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official mailing list server (mail.zope.dev) and Plone/Zope forum (community.plone.org/c/zope) from zope.dev, and searched both archives for riscv64/riscv and ExtensionClass."
+        },
+        "findings": "Searches of `mail.zope.dev` (`zope-dev@zope.dev`, `zope@zope.dev`) and `community.plone.org/c/zope` found zero prior discussions about RISC-V or `riscv64` support for Zope or `ExtensionClass`.",
+        "queries": [
+          "fetch_content https://www.zope.dev/developer/mailing-lists.html",
+          "web_search site:mail.zope.dev riscv64 OR riscv OR ExtensionClass",
+          "web_search site:community.plone.org zope OR ExtensionClass riscv64 OR riscv",
+          "web_search '\"zope-dev\" riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `zope-dev@zope.dev` on `https://mail.zope.dev/mailman3/lists/zope-dev.zope.dev/` as the active developer mailing list.",
+            "url": "https://www.zope.dev/developer/mailing-lists.html"
+          },
+          {
+            "finding": "Recent Zope 6.3 release announcement (Oct 2026) by Jens Vagelpohl confirming active mailing-list usage on `mail.zope.dev`; searches of `mail.zope.dev` returned zero `riscv64` or `riscv` threads.",
+            "url": "https://mail.zope.dev/archives/list/zope@zope.dev/message/KBJGA24RL4MT7ZOEE2SYDB3SWCDJVMQN/"
+          },
+          {
+            "finding": "Forum discussion by `@icemac` on Zope C-extension maintenance; searches of `community.plone.org` returned zero `riscv64` or `riscv` threads for Zope or `ExtensionClass`.",
+            "url": "https://community.plone.org/t/help-needed-for-adapting-c-code-in-zope-to-upcoming-python-versions/14642"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review histories and comments across all recent CI, architecture, and C-extension PRs in zopefoundation/ExtensionClass and zopefoundation/meta."
+        },
+        "findings": "`@dataflake` (Jens Vagelpohl) and `@icemac` (Michael Howitz) are the primary maintainers and reviewers for `ExtensionClass` CI, packaging, and `zope.meta` templates, with `@tseaver` and `@davisagli` reviewing C/API changes. They keep CI fast and clean, avoid `cibuildwheel` in favor of `.manylinux.sh` / `.manylinux-install.sh`, require `CHANGES.rst` updates, and expect `zope.meta`-managed workflow changes to remain clean and portable back to `zopefoundation/meta`.",
+        "highlights": [
+          "`@dataflake` and `@icemac` review and merge all CI and manylinux changes in `ExtensionClass` and `zopefoundation/meta`.",
+          "Maintainers rejected `cibuildwheel` (`#39`, `zopefoundation/meta#167`) and use `.manylinux.sh` / `.manylinux-install.sh` + PyPI Trusted Publishing.",
+          "Reviewers expect clean artifact naming, architecture-scoped cache keys, passing `tox` tests, `CHANGES.rst` entries, and alignment with `zope.meta`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews) zopefoundation/ExtensionClass PRs #99, #98, #96, #95, #91, #89, #85",
+          "github-authenticated pull_request_read(get_reviews) zopefoundation/meta PR #407"
+        ],
+        "sources": [
+          {
+            "finding": "`@dataflake` approved `@icemac`'s direct `.github/workflows/tests.yml` fix (`python -m zipfile`).",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/99#pullrequestreview-6327161590"
+          },
+          {
+            "finding": "`@dataflake` approved `@icemac`'s `manylinux2014_i686` fix touching `.github/workflows/tests.yml`, `.manylinux.sh`, and `.manylinux-install.sh`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/96#pullrequestreview-5975639895"
+          },
+          {
+            "finding": "`@icemac` approved `@dataflake`'s native `ubuntu-24.04-arm` `manylinux2014_aarch64` PR ('Nice improvement!'), showing strong support for fast, reliable manylinux wheel builds.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/85#pullrequestreview-3409857338"
+          },
+          {
+            "finding": "`@davisagli` noted that CI/template updates should stay aligned with `zopefoundation/meta` (referencing `zopefoundation/meta#389`).",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/89#pullrequestreview-3910997238"
+          },
+          {
+            "finding": "`@dataflake` reviewed and approved an external contributor's (`@Harishmcw`) Windows ARM64 CI template PR after checking cache keys, artifact naming, and matrix exclusions.",
+            "url": "https://github.com/zopefoundation/meta/pull/407#pullrequestreview-4097707280"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 6.5 of ExtensionClass, GitHub Releases (none used), RISE simple index, and every direct and transitive build/test dependency on public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`ExtensionClass` publishes solely to PyPI (no GitHub Releases) from `.github/workflows/tests.yml` via Trusted Publishing on tag pushes; no separate release repository exists. Public PyPI `ExtensionClass==6.5` has zero `riscv64` wheels. All build dependencies (`setuptools`, `wheel`) and `tox` are pure-Python on public PyPI. The sole test extra (`zope.testrunner`) is pure-Python and depends on pure-Python `zope.exceptions` plus `zope.interface` (C extension with sdist on public PyPI that compiles cleanly on `riscv64` in seconds; RISE also hosts `zope_interface-8.7` `riscv64` wheels for `cp312`-`cp314t`, but upstream CI does not need `pypi.riseproject.dev`). Note that `cffi` (installed only in the non-manylinux `test` job, not in `.manylinux-install.sh`) has no `riscv64` wheel on public PyPI (RISE hosts `cffi==2.1.1` `riscv64` wheels), which does not affect the `manylinux` job.",
+        "queries": [
+          "PyPI JSON API https://pypi.org/pypi/ExtensionClass/json (version 6.5)",
+          "RISE index https://pypi.riseproject.dev/simple/extensionclass/, zope-interface/, cffi/, zope-testrunner/, tox/",
+          "PyPI JSON API for setuptools, wheel, zope.testrunner, zope.interface, zope.exceptions, coverage, cffi, tox, twine",
+          "github-authenticated list_releases zopefoundation/ExtensionClass"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `6.5` (2026-10-16) with 50 files: `extensionclass-6.5.tar.gz` and 49 wheels (`cp311`-`cp315t` for Linux `x86_64`/`i686`/`aarch64`, macOS `x86_64`/`arm64`, Windows `amd64`/`arm64`). No `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/ExtensionClass/json"
+          },
+          {
+            "finding": "RISE hosts 8 downstream wheels for `extensionclass` (`6.4` and `6.5` for `cp312`, `cp313`, `cp314`, `cp314t` tagged `manylinux_2_31_riscv64.manylinux_2_39_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/extensionclass/"
+          },
+          {
+            "finding": "`zope.interface==8.7` (transitive test dependency via `zope.testrunner`) has no `riscv64` wheel on public PyPI, only `zope_interface-8.7.tar.gz` (builds cleanly from source on `riscv64` in seconds). `pypi.riseproject.dev/simple/zope-interface/` also has `8.7` `riscv64` wheels for `cp312`-`cp314t`.",
+            "url": "https://pypi.org/pypi/zope.interface/json"
+          },
+          {
+            "finding": "`coverage==7.18.0` already publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI for `cp311`-`cp315t`.",
+            "url": "https://pypi.org/pypi/coverage/json"
+          },
+          {
+            "finding": "`zope.testrunner==8.4` (`py3-none-any.whl`), `zope.exceptions==6.1` (`py3-none-any.whl`), `setuptools` (`py3-none-any.whl`), `wheel` (`py3-none-any.whl`), `tox` (`py3-none-any.whl`), and `twine` (`py3-none-any.whl`) are all pure-Python on public PyPI.",
+            "url": "https://pypi.org/pypi/zope.testrunner/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description and all comments (0 comments) of riseproject-dev/porting-agent#17, the task history (0 steering items, 0 prior plans, 0 timeline entries), and the referenced riseproject-dev/python-wheels#1359 issue and build-extensionclass.yml recipe."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#17` requests upstream riscv64 wheel support for `zopefoundation/ExtensionClass` (`extensionclass`). There is no prior history, steering, or comments on `#17`. The downstream recipe in `riseproject-dev/python-wheels` already builds and tests `ExtensionClass` 6.4 and 6.5 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels cleanly on `cp312`, `cp313`, `cp314`, and `cp314t`.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#17",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#17",
+          "github-authenticated issue_read(get) riseproject-dev/python-wheels#1359",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-extensionclass.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` identifying `zopefoundation/ExtensionClass` (`extensionclass`, version 6.5) as a Level-0 riscv64 upstreaming candidate that unblocks 3 downstream python-wheels ports and has no runtime dependencies. Zero comments as of planning.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
+          },
+          {
+            "finding": "Downstream tracking issue in `riseproject-dev/python-wheels` linking merged PR `riseproject-dev/python-wheels#1338` which added `build-extensionclass.yml`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/1359"
+          },
+          {
+            "finding": "Downstream recipe builds riscv64 wheels for `ExtensionClass` using `cibuildwheel` with `cibw-test-extras: test`, `ZOPE_INTERFACE_STRICT_IRO=1`, and runs `zope.testrunner` under both `PURE_PYTHON=0` and `PURE_PYTHON=1`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-extensionclass.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 16 issues (open and closed) in zopefoundation/ExtensionClass and searched zopefoundation/meta for architecture and manylinux issues."
+        },
+        "findings": "No issue in `zopefoundation/ExtensionClass` has ever discussed RISC-V or `riscv64`. In `zopefoundation/meta`, maintainers have a clear precedent for Linux manylinux architecture builds: they use `.manylinux.sh` / `.manylinux-install.sh` rather than `cibuildwheel` (explicitly rejected for slowness in `zopefoundation/meta#167`), and prefer native runners when GitHub provides them (`ubuntu-24.04-arm` in `zopefoundation/meta#352`), while previously using QEMU on `ubuntu-latest` before native ARM64 runners existed.",
+        "queries": [
+          "github-authenticated list_issues zopefoundation/ExtensionClass (all states, perPage=100; totalCount=16, hasNextPage=false)",
+          "github-authenticated search_issues repo:zopefoundation/ExtensionClass query='riscv riscv64 rv64 wheel manylinux arm64 aarch64'",
+          "github-authenticated search_issues repo:zopefoundation/meta query='manylinux arm64 aarch64 riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 16 issues in `zopefoundation/ExtensionClass` (4 open: `#28`, `#33`, `#36`, `#97`; 12 closed). Zero issues mention `riscv64`, `riscv`, or `rv64`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/issues"
+          },
+          {
+            "finding": "Issue filed by `@icemac` proposing switching `manylinux2014_aarch64` from QEMU emulation to GitHub's native `ubuntu-24.04-arm` runners; `@dataflake` agreed and implemented it in `zopefoundation/meta#360` and `#85`.",
+            "url": "https://github.com/zopefoundation/meta/issues/352"
+          },
+          {
+            "finding": "Issue filed by `@dataflake` questioning slow emulated `manylinux2014_aarch64` builds on large C packages like `BTrees`; `@icemac` noted `cibuildwheel` experiment `#39`, `@dataflake` rejected `cibuildwheel` due to 6-hour runtimes on `BTrees`, and kept the custom manylinux script.",
+            "url": "https://github.com/zopefoundation/meta/issues/167"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 84 PRs (open, closed, merged, unmerged) in zopefoundation/ExtensionClass, searched org:zopefoundation PRs for riscv64, and inspected architecture-related PRs in zopefoundation/meta."
+        },
+        "findings": "No PR in `zopefoundation/ExtensionClass` or `zopefoundation/meta` has proposed `riscv64` support yet. Across `org:zopefoundation`, the only `riscv64` PR is `zopefoundation/persistent#238` (a test timeout bump, unrelated to wheel CI). Recent architecture additions (`#85` for Linux aarch64 native runner, `#91` and `zopefoundation/meta#407` for Windows ARM64, `#96` for manylinux i686) show that `ExtensionClass` is frequently used as the testbed for `zope.meta` `c-code` CI changes, and maintainers accept direct workflow PRs on `ExtensionClass` alongside or ahead of `zope.meta` template updates.",
+        "queries": [
+          "github-authenticated list_pull_requests zopefoundation/ExtensionClass state=all perPage=100 (84 PRs, complete corpus)",
+          "github-authenticated search_pull_requests repo:zopefoundation/ExtensionClass query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests query='org:zopefoundation riscv64'",
+          "github-authenticated search_pull_requests repo:zopefoundation/meta query='manylinux OR arm64 OR aarch64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@dataflake` (approved by `@icemac`) switching `manylinux2014_aarch64` from QEMU (`hypriot/qemu-register` on `ubuntu-latest`) to native `ubuntu-24.04-arm` while keeping `manylinux2014_x86_64` and `manylinux2014_i686` on `ubuntu-latest`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/85"
+          },
+          {
+            "finding": "Merged PR by `@dataflake` (approved by `@icemac`) applying `zope.meta` templates to add `windows-11-arm` (Windows/ARM64) wheel builds and sdist creation.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/91"
+          },
+          {
+            "finding": "Merged PR by `@icemac` (approved by `@dataflake`) fixing `manylinux2014_i686` DNS on `ubuntu-26.04` by passing `DOCKER_ARGS: --security-opt seccomp=unconfined` to `.manylinux.sh`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/96"
+          },
+          {
+            "finding": "Merged PR by `@icemac` (approved by `@dataflake`) directly editing `.github/workflows/tests.yml` to replace `unzip` with `python -m zipfile`.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/99"
+          },
+          {
+            "finding": "Closed unmerged PR by `@icemac` experimenting with `cibuildwheel`; abandoned because of PyPy pure-Python wheel friction and maintainer preference for the existing `zope.meta` manylinux workflow.",
+            "url": "https://github.com/zopefoundation/ExtensionClass/pull/39"
+          },
+          {
+            "finding": "Merged external PR by `@Harishmcw` (reviewed by `@dataflake`, merged by `@icemac`) adding `windows-11-arm` to the `zope.meta` `c-code` CI template, demonstrating that external contributors can also land architecture support in `zope.meta` after signing the Zope Contributor Agreement.",
+            "url": "https://github.com/zopefoundation/meta/pull/407"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Zope website (zope.dev) homepage, community page, developer pages, and searched zope.dev for RISC-V references."
+        },
+        "findings": "The official website (`https://www.zope.dev/`) documents Zope governance (Plone Foundation copyright holder), community channels, and binary wheel publishing via GitHub Actions, with no mention of RISC-V or `riscv64`.",
+        "queries": [
+          "fetch_content https://www.zope.dev/ and https://www.zope.dev/community.html",
+          "web_search site:zope.dev riscv64 OR riscv OR mailing list"
+        ],
+        "sources": [
+          {
+            "finding": "Official Zope project website listing Zope repositories under `github.com/zopefoundation`, release schedule, community channels, and developer documentation; no RISC-V policy or platform matrix published.",
+            "url": "https://www.zope.dev/"
+          },
+          {
+            "finding": "Lists official community channels: `mail.zope.dev` mailing lists, `community.plone.org/c/zope` forum category, and `github.com/zopefoundation` issue trackers; notes Zope Foundation merged into Plone Foundation in 2018.",
+            "url": "https://www.zope.dev/community.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`zopefoundation/ExtensionClass` provides the `ExtensionClass`, `ComputedAttribute`, and `MethodObject` Python C extensions (plus pure-Python fallbacks) used across the Zope and Plone stack. Its latest PyPI release (`6.5`, published October 2026) distributes an sdist and 49 wheels covering CPython 3.11 through 3.15 (including free-threaded `3.14t` and `3.15t`) on Linux (`x86_64`, `i686`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), but no `riscv64` wheels.\n\nDirect verification in the `linux/riscv64` reproduction container confirms that the C extensions contain no architecture-specific code, compile cleanly on `riscv64`, and pass all 47 tests in both C-extension (`PURE_PYTHON=0`) and pure-Python (`PURE_PYTHON=1`) modes using only public PyPI (`zope.interface` builds cleanly from sdist in seconds). Because GitHub does not provide a GitHub-hosted `ubuntu-24.04-riscv` runner for public upstream repositories, adding a `manylinux_2_39_riscv64` entry to the `manylinux` job in `.github/workflows/tests.yml` on `ubuntu-latest` with `docker/setup-qemu-action`, making `.manylinux-install.sh` support both `yum` and `apt-get` (`libffi-dev`) plus running `tox` tests on `riscv64`, and updating `CHANGES.rst` is a bounded `configuration_integration` change that automatically feeds into the existing `publish` job (PyPI Trusted Publishing).",
+    "tracking_issue_description_digest": "fcb1e139a92ae9246038612a877c6ca88a44022318c253af09a80d98ea2e0ac9"
+  },
+  "digests": {
+    "artifact": "sha256:53d9b9622cb2e405eb2c75c90f4db07f539c343e9b136e25511f21546efb6f87"
+  },
+  "evidence_id": "plan-zopefoundation--extensionclass--17-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration development for zopefoundation/ExtensionClass to build, test, and publish manylinux_2_39_riscv64 wheels in .github/workflows/tests.yml and .manylinux-install.sh (plus CHANGES.rst). Verified in the linux/riscv64 reproduction container that all three C extensions compile cleanly and pass 47/47 tests in both PURE_PYTHON=0 and PURE_PYTHON=1 modes using public PyPI alone."
+}

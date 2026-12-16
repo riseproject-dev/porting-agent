@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-16T16:36:52.297755+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "artifact": {
+      "artifact_id": 17022982142,
+      "run_id": "49834054013"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "c6b721e4181faa3b2f92c32ba15f206817587cb2",
+    "head_before": "6420d1d7aa55ebf6c4b0c94138c41c354b6e9052",
+    "patch": {
+      "base": "6420d1d7aa55ebf6c4b0c94138c41c354b6e9052",
+      "head": "c6b721e4181faa3b2f92c32ba15f206817587cb2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-console-bridge"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv beside ubuntu-24.04-arm in wheel and test-wheel, set CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64, and set actions/setup-python@v7 mirror conditionally for ubuntu-24.04-riscv.",
+          "evidence": "Commit c6b721e4181faa3b2f92c32ba15f206817587cb2; riscv64 build/install/ctypes reproduction exited 0 (log sha256 223334176214279b89145fb94ca73b6ee3724cacd7329d6d01ddc0ebfc7c1a6f); YAML check exited 0 (log sha256 6e24e8cbc9490999c8faed299181ebce32b756d4092adf358738e99b1be5e09d).",
+          "lesson": "Upgrading pip before installing cmeel[build] is required on Ubuntu 24.04 so pip resolves cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl instead of building cmake from sdist; test-wheel already runs pip install -U pip first.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-24.04-riscv to native-runner wheel and test-wheel matrices"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, actions/setup-python@v7 mirror input, and riscv64 wheel build/test on ubuntu-24.04-riscv.",
+          "why": "Confirm upstream native-runner topology, dependency availability on public PyPI, and exact workflow inputs before editing."
+        },
+        {
+          "what": "Updated .github/workflows/release.yml to add ubuntu-24.04-riscv to wheel and test-wheel matrices with CIBW_MANYLINUX_RISCV64_IMAGE and actions/setup-python@v7 mirror.",
+          "why": "Enable official riscv64 wheel building, testing, and release publication following the verified plan."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "4f9acfe6327b046bec60e14263dcf5bb96cb316384e243eb08b93e5843b1d62a",
+      "open_items": [
+        "Fork CI must verify pipx install cibuildwheel and actions/setup-python@v7 RISE mirror on the live ubuntu-24.04-riscv runner."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "actions/setup-python@v7 mirror expression falls back to https://raw.githubusercontent.com/actions/python-versions/main instead of empty string on existing runners.",
+            "resolution": "Deferred: verified in actions/setup-python@v7 action.yml that https://raw.githubusercontent.com/actions/python-versions/main is the exact documented default and matches plan.json verbatim.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Explicit default mirror URL on non-riscv64 runners in test-wheel"
+          }
+        ],
+        "round_digests": [
+          "2d8c0ba94c94a7967e042b72b08965221549013b2b72d57a69fced93a1896815"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series digest 2d8c0ba94c94a7967e042b72b08965221549013b2b72d57a69fced93a1896815. Verdicts: 2 OK, 1 OK with notes (1 P2 note deferred). No P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux/riscv64 wheel build and test support to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified wheel build, simple503 install, and ctypes library load on riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 container architecture check (uname -m == riscv64)",
+          "evidence": "exit 0, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build (cmeel 0.62.0 + cmake 4.5.1), simple503 install, and ctypes.CDLL load",
+          "evidence": "exit 0, built cmeel_console_bridge-1.0.2.2-3-py3-none-manylinux_2_39_riscv64.whl, log sha256 223334176214279b89145fb94ca73b6ee3724cacd7329d6d01ddc0ebfc7c1a6f",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting checks on .github/workflows/release.yml",
+          "evidence": "exit 0, log sha256 6e24e8cbc9490999c8faed299181ebce32b756d4092adf358738e99b1be5e09d",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions fork CI run (wheel, test-wheel, check-macos-linux)",
+          "evidence": "Will run automatically on the fork PR after trusted push of commit c6b721e4181faa3b2f92c32ba15f206817587cb2.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-console-bridge/34@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:30:07.232112+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49834054013"
+    }
+  },
+  "digests": {
+    "report": "c49484005ff283ac8ca7a43c119f45fc368db52f016b71a05572b59ea9de6473"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-console-bridge--34-r1-49834054013",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux/riscv64 wheel build and test support to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified wheel build, simple503 install, and ctypes library load on riscv64."
+}

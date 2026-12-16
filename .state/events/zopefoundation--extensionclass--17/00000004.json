@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T16:36:52.297755+00:00",
+  "cause": {
+    "id": "49834059629",
+    "type": "result"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-zopefoundation--extensionclass--17-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49847947752
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

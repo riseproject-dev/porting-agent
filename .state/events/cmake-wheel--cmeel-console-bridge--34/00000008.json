@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T16:36:52.297755+00:00",
+  "cause": {
+    "id": "branch:c6b721e4181f",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "c6b721e4181faa3b2f92c32ba15f206817587cb2",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49847947752
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
