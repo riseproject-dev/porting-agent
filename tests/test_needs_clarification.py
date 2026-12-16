@@ -234,6 +234,19 @@ class TestTheEntry(unittest.TestCase):
         for match in re.finditer(r"https?://\S+", details):
             self.assertEqual(details[match.start() - 2:match.start()], "](", match.group(0))
 
+    def test_an_option_named_in_the_question_stays_in_it(self):
+        rec = running("development")
+        text = ("QUESTION FOR A HUMAN: the resume after option (a) asked again. How to proceed?"
+                "\n\nOptions:\n(a) open the PR by hand.\n(b) change the pipeline.")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn("- **Question:** the resume after option (a) asked again. How to proceed?",
+                      visible)
+        options = [line for line in visible.splitlines() if line.startswith("  - ")]
+        self.assertEqual(options, ["  - (a) open the PR by hand.", "  - (b) change the pipeline."],
+                         visible)
+
     def test_the_question_cannot_render(self):
         rec = running("development")
         evil = "QUESTION FOR A HUMAN: <!-- x --> `code` <script>alert(1)</script> Options: (a) y"

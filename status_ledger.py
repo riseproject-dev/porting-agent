@@ -893,7 +893,8 @@ def _command(record: dict, verb: str) -> str:
 
 
 _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
-_OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
+_OPTIONS_LABEL = re.compile(r"\bOptions?\s*:\s*", re.I)
+_OPTIONS_START = re.compile(r"(?=\(a\)\s)")
 
 
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
@@ -924,7 +925,9 @@ def _question_bullets(details: dict) -> list[str]:
     marked = _QUESTION_MARK.search(text)
     if marked:
         text = text[marked.end():]
-    cut = _OPTIONS_MARK.search(text)
+    # An "Options:" label starts the options; an "(a)" starts them only in
+    # a question with no label, so "option (a)" in the question stays in it.
+    cut = _OPTIONS_LABEL.search(text) or _OPTIONS_START.search(text)
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
     bullets = []
     if _bound(question):
