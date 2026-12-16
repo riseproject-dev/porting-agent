@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-16T14:40:54.014679+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: `/upstreaming resume revision=5` after selecting option (a) re-dispatched `development_repair` (revisions 6 and 7), and revision 6's `blocked` outcome was silently rejected (`reject_patch_proposal`), looping back here. A `development_repair` worker holds no credentials and cannot bypass the `confirm_clean_head` CI gate or open an upstream PR, and `riseproject-upstreaming/gmpy2` still has 0 git tags (failing `test/test_misc.py::test_misc` on clean head `d65bbd18bca3379057d1435fcd68abd04e91a5b7` in run 49805380452) and no macOS runners. How would you like to proceed outside `development_repair`?\n\nOptions:\n(a) Post `/upstreaming pause revision=7` or `/upstreaming park revision=7` and open the upstream PR manually from `riseproject-upstreaming/gmpy2` branch `riscv64` (`d65bbd18bca3379057d1435fcd68abd04e91a5b7`) against `gmpy2/gmpy2:master` using the already-reviewed commit and PR text from `submission-rewrite-gmpy2--gmpy2--15-r4-49802350494`.\n(b) Update the pipeline in `riseproject-dev/porting-agent` so `confirm_clean_head` can bypass fork clean-head CI when fork-only `{debug}` commits were required (or sync upstream tags and tolerate `no_runner` macOS jobs), then resume.\n\nRecommendation: (a) to stop further `development_repair` loops and submit `gmpy2` immediately, followed by (b) as a pipeline fix.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r7:development_repair",
+      "generation": 0,
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "49819845247"
+    }
+  },
+  "evidence_id": "question-gmpy2--gmpy2--15-r7-49819845247",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: `/upstreaming resume revision=5` after selecting option (a) re-dispatched `development_repair` (revisions 6 and 7), and revision 6's `blocked` outcome was silently rejected (`reject_patch_proposal`), looping back here. A `development_repair` worker holds no credentials and cannot bypass the `confirm_clean_head` CI gate or open an upstream PR, and `riseproject-upstreaming/gmpy2` still has 0 git tags (failing `test/test_misc.py::test_misc` on clean head `d65bbd18bca3379057d1435fcd68abd04e91a5b7` in run 49805380452) and no macOS runners. How would you like to proceed outside `development_repair`?\n\nOptions:\n(a) Post `/upstreaming pause revision=7` or `/upstreaming park revision=7` and open the upstream PR manually from `riseproject-upstreaming/gmpy2` branch `riscv64` (`d65bbd18bca3379057d1435fcd68abd04e91a5b7`) against `gmpy2/gmpy2:master` using the already-reviewed commit and PR text from `submission-rewrite-gmpy2--gmpy2--15-r4-49802350494`.\n(b) Update the pipeline in `riseproject-dev/porting-agent` so `confirm_clean_head` can bypass fork clean-head CI when fork-only `{debug}` commits were required (or sync upstream tags and tolerate `no_runner` macOS jobs), then resume.\n\nRecommendation: (a) to stop further `development_repair` loops and submit `gmpy2` immediately, followed by (b) as a pipeline fix."
+}
