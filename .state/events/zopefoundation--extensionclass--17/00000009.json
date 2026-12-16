@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T17:26:50.352893+00:00",
+  "cause": {
+    "id": "ci-1499432973-49858499323-1",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "evidence_id": "ci-1499432973-49858499323-1",
+    "from_state": "development.waiting_ci",
+    "head": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+    "problems": [
+      "no job executed on this head"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49858883839
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

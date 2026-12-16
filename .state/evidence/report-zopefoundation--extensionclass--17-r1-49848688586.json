@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-16T17:26:50.352893+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17027343498,
+      "run_id": "49848688586"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yml",
+      ".manylinux-install.sh",
+      "CHANGES.rst"
+    ],
+    "head_after": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+    "head_before": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+    "patch": {
+      "base": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+      "head": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ExtensionClass"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added manylinux_2_39_riscv64 to jobs.manylinux.strategy.matrix.include on ubuntu-latest with docker/setup-qemu-action@v4 (platforms: riscv64) and a dedicated Build ExtensionClass (riscv64) step passing DOCKER_ARGS: --platform linux/riscv64, mirroring Build ExtensionClass (i686). Updated .manylinux-install.sh to detect yum vs apt-get for libffi-dev and run tox on aarch64 or riscv64. Updated CHANGES.rst under 6.6 (unreleased).",
+          "evidence": "Committed as a04c8114ecc8fe14b7e03dd73e672007dd268d08 (series sha256 02f67031bf7752c55fd3c968b95660f34b8f399c74abbde920350ae50677a95f). Reproduction on linux/riscv64 built wheel and passed 47/47 tests in PURE_PYTHON=0 and 1 (exit 0, log sha256 be2912445b6252c27f75078d12dad614e0a57a15cc487fa5fec329bc32cf0f02). check-manifest, check-python-versions, sphinx-lint, twine check passed. 3/3 reviewers OK.",
+          "lesson": "Using docker/setup-qemu-action@v4 matches the workflow's modern Node 24 action versions, and keeping .manylinux.sh unchanged keeps the patch minimal.",
+          "outcome": "adopted",
+          "title": "Add manylinux_2_39_riscv64 row on ubuntu-latest with docker/setup-qemu-action@v4 and apt-get support"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add manylinux_2_39_riscv64 matrix row with QEMU on ubuntu-latest in .github/workflows/tests.yml, add apt-get libffi-dev and riscv64 tox testing in .manylinux-install.sh, and add a changelog entry in CHANGES.rst.",
+          "why": "Follow the verified plan (plan-zopefoundation--extensionclass--17-r0), repository architecture precedent (PRs #85, #96), and zopefoundation contribution guidelines to build, test, and publish Linux riscv64 wheels."
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "94b591dc8b3a19796492dbf68ec5773c226e2f6a8686578074cb982e4007e334",
+      "open_items": [
+        "Verify full quay.io/pypa/manylinux_2_39_riscv64 matrix execution and pre-commit workflow on GitHub Actions CI after push to riscv64-dev."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "In .manylinux-install.sh:30, apt-get install -y --no-install-recommends libffi-dev does not prefix DEBIAN_FRONTEND=noninteractive. libffi-dev has no debconf prompts and docker run has no TTY so it will not hang, though debconf could emit dialog-fallback stderr noise.",
+            "resolution": "Deferred as an optional P2 note; libffi-dev is non-interactive and no hang is possible.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "apt-get install does not set DEBIAN_FRONTEND=noninteractive"
+          }
+        ],
+        "round_digests": [
+          "02f67031bf7752c55fd3c968b95660f34b8f399c74abbde920350ae50677a95f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) against series sha256 02f67031bf7752c55fd3c968b95660f34b8f399c74abbde920350ae50677a95f. Two returned OK with no findings and one returned OK with notes (1 optional P2 note on DEBIAN_FRONTEND=noninteractive, deferred). No P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux_2_39_riscv64 wheel build, test, and Trusted Publishing support in .github/workflows/tests.yml, .manylinux-install.sh, and CHANGES.rst. Verified wheel build and 47/47 unit tests (PURE_PYTHON=0 and 1) on linux/riscv64, release-check tools, and a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and zope-testrunner (PURE_PYTHON=0 and PURE_PYTHON=1)",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff... exited 0, built extensionclass-6.6.dev0-cp312-cp312-linux_riscv64.whl, ran 47/47 tests in both modes (log sha256 be2912445b6252c27f75078d12dad614e0a57a15cc487fa5fec329bc32cf0f02).",
+          "result": "passed"
+        },
+        {
+          "check": "tox -e py312 on linux/riscv64",
+          "evidence": "tox installed pure-Python deps and compiled zope.interface==8.7 from public PyPI, passing 47/47 tests in 0.437s.",
+          "result": "passed"
+        },
+        {
+          "check": "bash -n .manylinux-install.sh and YAML validation of .github/workflows/tests.yml",
+          "evidence": "Both exited 0 with no warnings or errors.",
+          "result": "passed"
+        },
+        {
+          "check": "release-check tools (check-manifest, check-python-versions, sphinx-lint, sdist build, twine check)",
+          "evidence": "All checks exited 0 on committed tree a04c8114; check-python-versions matched 3.11-3.15 + PyPy3 across all 4 files; twine check PASSED.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:36:52.297755+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49848688586"
+    }
+  },
+  "digests": {
+    "report": "c46723eab1419368807fb826428c5a40806b6858cf0930af95ea0a8511b07d71"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r1-49848688586",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux_2_39_riscv64 wheel build, test, and Trusted Publishing support in .github/workflows/tests.yml, .manylinux-install.sh, and CHANGES.rst. Verified wheel build and 47/47 unit tests (PURE_PYTHON=0 and 1) on linux/riscv64, release-check tools, and a 3-reviewer review loop."
+}
