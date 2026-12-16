@@ -1,0 +1,887 @@
+{
+  "collected_at": "2026-12-16T22:00:51.840112+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "jdx/mise-action",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "arduino/setup-protoc",
+              "version": "v3"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "./.github/actions/scan-artifact"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n            target: x86_64\n            manylinux: \"2014\"\n          - os: ubuntu-24.04-arm\n            target: aarch64\n            manylinux: \"2_28\"\n          - os: macos-15\n            target: aarch64\n            manylinux: \"off\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/python-bindings.yml",
+          "proposed_change": "@@ -99,6 +99,9 @@\n           - os: ubuntu-24.04-arm\n             target: aarch64\n             manylinux: \"2_28\"\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: \"2_31\"\n           - os: macos-15\n             target: aarch64\n             manylinux: \"off\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "jdx/mise-action@v5",
+            "actions/setup-python@v5",
+            "PyO3/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "jdx/mise-action",
+              "version": "v5"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "./.ci-tool-versions/.github/actions/scan-artifact"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "        include:\n          - runner: ubuntu-24.04\n            target: x86_64\n            manylinux: \"2014\"\n            artifact: linux-x86_64\n            smoke: true\n          - runner: ubuntu-24.04-arm\n            target: aarch64\n            manylinux: \"2_28\"\n            artifact: linux-aarch64\n            smoke: true\n          - runner: macos-15\n            target: aarch64\n            manylinux: \"off\"\n            artifact: macos-aarch64\n            smoke: true\n          - runner: macos-15\n            target: x86_64\n            manylinux: \"off\"\n            artifact: macos-x86_64\n            smoke: false",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "@@ -1021,6 +1021,11 @@\n             manylinux: \"2_28\"\n             artifact: linux-aarch64\n             smoke: true\n+          - runner: ubuntu-24.04\n+            target: riscv64\n+            manylinux: \"2_31\"\n+            artifact: linux-riscv64\n+            smoke: false\n           - runner: macos-15\n             target: aarch64\n             manylinux: \"off\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "jdx/mise-action@v5",
+            "PyO3/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+              "version": "v1.14.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release-stable.yml",
+          "proposed_change": "@@ -94,7 +94,7 @@\n               qualified-image-digests qualified-npm \\\n               qualified-python-linux-aarch64 qualified-python-linux-x86_64 \\\n-              qualified-python-macos-aarch64 qualified-python-macos-x86_64; do\n+              qualified-python-linux-riscv64 qualified-python-macos-aarch64 qualified-python-macos-x86_64; do\n@@ -239,8 +239,8 @@\n           wheels = sorted(glob.glob(\"dist/*.whl\"))\n-          if len(wheels) != 4:\n-              raise SystemExit(f\"expected four qualified wheels, found {wheels}\")\n+          if len(wheels) != 5:\n+              raise SystemExit(f\"expected five qualified wheels, found {wheels}\")",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: check that artifacts and caches never include env or key files (#1771)",
+          "ci(release): build the builder image natively per architecture (#1745)",
+          "ci(release): the npm publish step caches pnpm only when it installs dependencies (#1764)",
+          "fix: run Python bindings CI on macOS 15 (#1321)",
+          "fix: publish PyPI wheels from stable release workflow (#719)"
+        ],
+        "observations": "All PRs are squash-merged into `main` with the PR title becoming the commit subject (plus `(#N)` appended by GitHub). CI enforces the regex `^(feat|fix|refactor|chore|docs|test|ci|perf)(\\(.+\\))?!?: .+` on the PR title. Although `AGENTS.md` suggests ~72 chars, recent squash-merged titles on `main` have a median length of 84 chars (including PR number and optional Linear key), so no hard title length cap is enforced; keep our subject concise (~72 chars), lowercase after `ci:` or `ci(release):`, imperative mood, no trailing period, and no `Signed-off-by:` trailer.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "ci(release):",
+            "feat:",
+            "fix:",
+            "chore:",
+            "docs:",
+            "refactor:",
+            "test:",
+            "perf:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "64aeab0756..d577ecf2c8 (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`64aeab0756..d577ecf2c8`): 100% follow Conventional Commits (`fix:` 50, `feat:` 34, `chore:` 18, `ci:` 8, `test:` 5, `docs:` 3, `revert:` 2), 0% end with a period, 0% use `Signed-off-by:`, 109/120 lowercase first word after prefix.",
+            "url": "https://github.com/alienplatform/alien/commits/main"
+          },
+          {
+            "finding": "Documents Conventional Commits (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf`), imperative lowercase subject ~72 chars, no period, optional 72-char wrapped body.",
+            "url": "https://github.com/alienplatform/alien/blob/main/AGENTS.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 137,
+          "median": 84,
+          "p90": 108
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "AGENTS.md",
+            "summary": "Repository contributor guide specifying public open-source discipline, Conventional Commits (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf`), imperative lowercase subjects (~72 chars, no trailing period), optional 72-char wrapped bodies, `<type>/<short-description>` branch naming, and squash-merged PRs.",
+            "url": "https://github.com/alienplatform/alien/blob/main/AGENTS.md"
+          }
+        ],
+        "instructions": [
+          "Use Conventional Commits for PR titles and commit subjects: `<type>: <short summary>` with valid types `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf` (enforced by `ci-fork.yml` and `ci-fast.yml`).",
+          "Write commit titles in imperative mood, lowercase after the prefix, without a trailing period, targeting ~72 characters.",
+          "Keep every `actions/upload-artifact` step directly preceded by `./.github/actions/scan-artifact` (or `./.ci-tool-versions/.github/actions/scan-artifact` in `release.yml`) with matching `path` and `if` so `scripts/check-artifact-paths.py` passes.",
+          "Do not force-push to `main`; open a PR from a feature branch and expect squash-merge into `main`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "AGENTS.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributor guidelines document covering Conventional Commits, branch naming, PR squash-merge workflow, and coding/testing standards.",
+            "url": "https://github.com/alienplatform/alien/blob/main/AGENTS.md"
+          },
+          {
+            "finding": "Enforces Conventional Commits PR title regex `^(feat|fix|refactor|chore|docs|test|ci|perf)(\\(.+\\))?!?: .+` and runs `scripts/check-artifact-paths.py` on every fork pull request.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/ci-fork.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `RELEASING.md`, `artifact-allowlist.txt`, `actions/`, `scripts/`, and `workflows/`; no pull request template exists in root, `.github/`, or `docs/` (and `docs/` does not exist).",
+            "url": "https://github.com/alienplatform/alien/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use standard GitHub-hosted runners only (`ubuntu-24.04` / `ubuntu-latest`); do not introduce third-party runners (`#1623`).",
+          "Keep `./.github/actions/scan-artifact` (or `./.ci-tool-versions/.github/actions/scan-artifact`) directly before every `actions/upload-artifact` step so `scripts/check-artifact-paths.py` passes (`#1771`).",
+          "Update both `resolve`'s required artifact list and `publish-python`'s wheel count check in `.github/workflows/release-stable.yml` to preserve fail-closed PyPI publishing (`#719`).",
+          "Follow Conventional Commits for the PR title and commit message (`ci: ...` or `ci(release): ...`) so `ci-fork.yml` passes."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python-bindings.yml",
+            "reviewers": [
+              {
+                "expectations": "Use standard GitHub-hosted runners only (`#1623`), keep `scan-artifact` directly before `actions/upload-artifact` (`#1771`), and verify the wheel build passes on CI.",
+                "login": "alongubkin",
+                "review_urls": [
+                  "https://github.com/alienplatform/alien/pull/677#pullrequestreview-5268615191",
+                  "https://github.com/alienplatform/alien/pull/1623#pullrequestreview-6003919579"
+                ],
+                "role": "Primary maintainer and author of python-bindings.yml"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep qualification on GitHub-hosted runners, validate wheel identity (`alienplatform`, version, `-abi3-`), preserve `scan-artifact` before `actions/upload-artifact`, and set `smoke: false` only for cross-compiled rows (`macos-x86_64` precedent).",
+                "login": "alongubkin",
+                "review_urls": [
+                  "https://github.com/alienplatform/alien/pull/1623#pullrequestreview-6003919579",
+                  "https://github.com/alienplatform/alien/pull/1883#pullrequestreview-6312182796"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release-stable.yml",
+            "reviewers": [
+              {
+                "expectations": "Maintain strict fail-closed verification: update both the explicit `required` artifact list in `resolve` (`qualified-python-linux-riscv64`) and the exact wheel count assertion in `publish-python` (`len(wheels) != 5`).",
+                "login": "alongubkin",
+                "review_urls": [
+                  "https://github.com/alienplatform/alien/pull/719#issuecomment-5824175134",
+                  "https://github.com/alienplatform/alien/pull/1623#pullrequestreview-6003919579"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/python-bindings.yml, .github/workflows/release.yml, .github/workflows/release-stable.yml",
+          "PR reviews for #677, #719, #1321, #1623, #1745, #1764, #1771, #1883"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/alienplatform/alien/tree/main/.github"
+          },
+          {
+            "finding": "`@alongubkin` authored and merged `release-stable.yml` PyPI trusted publishing and fail-closed artifact verification.",
+            "url": "https://github.com/alienplatform/alien/pull/719"
+          },
+          {
+            "finding": "`@alongubkin` reviewed and merged the GitHub-hosted runner standardization across `python-bindings.yml`, `release.yml`, and `release-stable.yml`.",
+            "url": "https://github.com/alienplatform/alien/pull/1623"
+          },
+          {
+            "finding": "`@alongubkin` authored and merged `scripts/check-artifact-paths.py` enforcing `scan-artifact` before every artifact upload.",
+            "url": "https://github.com/alienplatform/alien/pull/1771"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "alienplatform--alien/67",
+    "dependency_graph": {
+      "assessment": "`alienplatform` is not indexed in the `project-graph` SPARQL database, while its build backend `maturin` is present (confirming the endpoint works). Checkout inspection of `crates/alien-bindings-python/pyproject.toml` and `Cargo.toml` supplies the complete dependency picture instead.\n\n- **Build dependency**: `maturin>=1.9,<2` (`maturin==1.16.0` publishes `manylinux_2_31_riscv64` wheels on public PyPI).\n- **Required runtime dependencies**: none (`requires_dist` has no unconditional dependencies).\n- **Optional `[worker]` runtime extra**: `grpcio>=1.84,<2` (no riscv64 wheel on public PyPI or RISE index for `>=1.84`) and `protobuf>=7.35.1,<8` (pure-Python `py3-none-any` on PyPI); not imported at module load and not required for building or validating the wheel.\n- **Test dependencies** (`[dependency-groups].test`): `pytest`, `pytest-asyncio`, `mypy`, `redis`, `types-grpcio`, `types-protobuf` are pure-Python on PyPI; `ruff` (`0.17.7`) has a `manylinux_2_31_riscv64` wheel on public PyPI; `grpcio-tools==1.84.0` has riscv64 wheels on the RISE index (`cp312`-`cp314`).\n- **Rust native crates**: `alien-bindings-python` depends on workspace crates (`alien-bindings`, `alien-ai-gateway`, `alien-core`, `alien-error`) plus `pyo3` (`0.29.2`, `abi3-py310`), `pyo3-async-runtimes`, `tokio`, `object_store`, `serde`, `serde_json`, and transitive `-sys` crates (`aws-lc-sys`, `zstd-sys`, `openssl-sys`), all of which already compiled cleanly for `linux/riscv64` in `riseproject-dev/python-wheels`.",
+      "canonical_project": "alienplatform",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?name ?repo WHERE {\n  ?pkg core:packageName ?name .\n  VALUES ?name { \"alienplatform\" \"maturin\" \"grpcio\" \"protobuf\" }\n  OPTIONAL { ?pkg core:repository ?repo }\n} LIMIT 30"
+      },
+      "result": {
+        "alienplatform_bindings_count": 0,
+        "endpoint_verified": true,
+        "maturin_bindings_sample_count": 30,
+        "queried_names": [
+          "alienplatform",
+          "alien-bindings-python",
+          "@alienplatform/sdk",
+          "maturin"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`alienplatform/alien` publishes the `alienplatform` PyO3/Maturin Python SDK (`cp310-abi3` wheels) on PyPI.",
+      "PyPI `3.3.80` ships four wheels (`x86_64` and `aarch64` Linux, `x86_64` and `arm64` macOS) with no `riscv64` wheel and no sdist.",
+      "Decision: `develop` (`configuration_integration`) to add a `manylinux_2_31` `riscv64` wheel build via `PyO3/maturin-action@v1` on `ubuntu-24.04`.",
+      "Next: update `.github/workflows/python-bindings.yml`, `.github/workflows/release.yml`, and `.github/workflows/release-stable.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Alon Gubkin (`@alongubkin`)",
+        "role": "Primary maintainer, release owner, and author of the Python bindings and CI/release workflows",
+        "sources": [
+          "https://github.com/alienplatform/alien/pull/677",
+          "https://github.com/alienplatform/alien/pull/719",
+          "https://github.com/alienplatform/alien/releases/tag/v3.3.79"
+        ]
+      },
+      {
+        "name": "Itamar Zand (`@ItamarZand88`)",
+        "role": "Core maintainer and reviewer across Rust crates, CLI, and Python examples",
+        "sources": [
+          "https://github.com/alienplatform/alien/pull/849",
+          "https://github.com/alienplatform/alien/pull/1877",
+          "https://github.com/alienplatform/alien/pull/1906"
+        ]
+      },
+      {
+        "name": "Lilienblum (`@lilienblum`)",
+        "role": "Core maintainer and reviewer across CI tooling pins and infrastructure crates",
+        "sources": [
+          "https://github.com/alienplatform/alien/pull/845",
+          "https://github.com/alienplatform/alien/pull/1222"
+        ]
+      },
+      {
+        "name": "sxlijin (`@sxlijin`)",
+        "role": "Core contributor on build tooling and security updates",
+        "sources": [
+          "https://github.com/alienplatform/alien/issues/1185",
+          "https://github.com/alienplatform/alien/pull/1904"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python wheels are built from `crates/alien-bindings-python/Cargo.toml` using `PyO3/maturin-action@v1` with Rust `1.99.0` (pinned in `mise.stable.toml` via `jdx/mise-action@v5` with `MISE_ENV=stable`) and `--manifest-path crates/alien-bindings-python/Cargo.toml --release --out dist --no-default-features --features all-platforms,platform-sdk`.\n\n- **CI wheel verification**: `.github/workflows/python-bindings.yml` (`wheels` job, called by `full-suite.yml` and `workflow_dispatch`).\n- **CI Python tests**: `.github/workflows/python-bindings.yml` (`test` job on `ubuntu-latest` and `macos-15` for Python 3.10 and 3.13, running `maturin build --no-default-features --features local`, `ruff`, `mypy`, `cargo fmt`, `cargo clippy`, and `pytest -q crates/alien-bindings-python/tests`).\n- **Release qualification & publish**: `.github/workflows/release.yml` (`build-python-wheels` job) builds, validates wheel metadata, smoke-tests native rows, runs `scan-artifact`, and uploads `qualified-python-*`; `.github/workflows/release-stable.yml` (`resolve` + `publish-python`) verifies all required wheel artifacts and publishes to PyPI via OIDC trusted publishing.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "pnpm"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "TypeScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `3.3.80` on https://pypi.org/pypi/alienplatform/json publishes 4 ABI3 wheels (`manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`) and no sdist or `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "alienplatform",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/alienplatform/"
+        },
+        {
+          "evidence": "Latest GitHub release `v3.3.79` and `.github/workflows/release.yml` ship CLI/runtime binaries for `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `aarch64-apple-darwin`, and `x86_64-pc-windows-msvc` only.",
+          "kind": "github_release",
+          "name": "alienplatform/alien",
+          "riscv64": "absent",
+          "url": "https://github.com/alienplatform/alien/releases"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` builds native Node addon prebuilds for `darwin-arm64`, `darwin-x64`, `linux-x64-gnu`, and `linux-arm64-gnu` only.",
+          "kind": "npm",
+          "name": "@alienplatform/sdk (and @alienplatform/bindings)",
+          "riscv64": "absent",
+          "url": "https://www.npmjs.com/package/@alienplatform/platform-api"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` and `builder-image.yml` publish multi-arch OCI images for `linux/amd64` and `linux/arm64` only.",
+          "kind": "container_image",
+          "name": "ghcr.io/alienplatform/alien-manager (and operator/worker/verifier images)",
+          "riscv64": "absent",
+          "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/release.yml"
+        },
+        {
+          "evidence": "Source-only Rust crates published to crates.io (`crates/alien-bindings-python` has `publish = false`).",
+          "kind": "crates_io",
+          "name": "alien-sdk (and workspace Rust crates)",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/release.yml"
+        }
+      ],
+      "riscv64_toolchain": "Rust `1.99.0` (pinned in `mise.stable.toml` for Python wheel builds) supports `riscv64gc-unknown-linux-gnu` as a Tier 2 target with host tools. `PyO3/maturin-action@v1` explicitly maps `target: riscv64` (`riscv64gc-unknown-linux-gnu`) with `manylinux: \"2_31\"` on `x64` Linux runners (`ubuntu-24.04` / `ubuntu-latest`) to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, providing a preconfigured riscv64 cross-compilation sysroot and GCC toolchain on x86_64 without QEMU emulation. `maturin` (`1.16.0`) and `pyo3` (`0.29.2`) both support `riscv64gc-unknown-linux-gnu` `cp310-abi3` wheels."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/python-bindings.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/release-stable.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the three workflow edits on the fork branch and run `python3 -I scripts/check-artifact-paths.py` to confirm artifact-scan policy compliance.",
+        "Trigger `.github/workflows/python-bindings.yml` via `workflow_dispatch` on the fork to verify `PyO3/maturin-action@v1` cross-compiles and uploads `alienplatform-*-cp310-abi3-manylinux_2_31_riscv64.whl` cleanly.",
+        "Install and smoke-test the built `riscv64` wheel (`import alienplatform; import alienplatform._native; alienplatform.storage('files')`) inside the `linux/riscv64` reproduction container."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Both workflows invoke `PyO3/maturin-action@v1` to build `alienplatform` ABI3 wheels (`crates/alien-bindings-python/Cargo.toml`) and each needs a `riscv64` matrix row (`runner`/`os`: `ubuntu-24.04`/`ubuntu-latest`, `target: riscv64`, `manylinux: \"2_31\"`).",
+          "paths": [
+            ".github/workflows/python-bindings.yml",
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `wheels` job in `.github/workflows/python-bindings.yml` verifies the release wheel matrix nightly and on demand; adding the `riscv64` row exercises the wheel build in CI without altering the `test` job's local-provider pytest matrix.",
+          "paths": [
+            ".github/workflows/python-bindings.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`release.yml` (`build-python-wheels`) builds, validates, scans, and uploads `qualified-python-linux-riscv64` (`smoke: false`, matching `macos-x86_64`); `release-stable.yml` must add `qualified-python-linux-riscv64` to `resolve`'s required artifact list and bump `publish-python`'s expected wheel count from 4 to 5.",
+          "paths": [
+            ".github/workflows/release.yml",
+            ".github/workflows/release-stable.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`crates/alien-bindings-python/pyproject.toml` and `crates/alien-bindings-python/Cargo.toml` already configure `maturin>=1.9,<2` and `pyo3` `abi3-py310` with no architecture filters or constraints.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `crates/alien-bindings-python/README.md`, `README.md`, nor `.github/RELEASING.md` enumerates supported Python wheel architectures, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`crates/alien-bindings-python/src/*.rs` contains no `target_arch` conditionals, and `alienplatform` `3.3.49` already compiled and passed import/handle smoke tests natively on `linux/riscv64` in `riseproject-dev/python-wheels` with zero architecture patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch across three workflow files can add official `manylinux_2_31_riscv64` ABI3 wheels to `alienplatform`'s CI, release qualification, and PyPI publication.\n\n- **Release coverage**: PyPI `alienplatform` `3.3.80` ships four ABI3 wheels (`manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`) and no sdist, so `pip install alienplatform` fails on `linux/riscv64` today. Build dependency `maturin>=1.9,<2` (`1.16.0`) has a `manylinux_2_31_riscv64` wheel on public PyPI and runtime dependencies are empty, so no RISE index configuration is needed.\n- **Architecture precedent and runner topology**: Upstream's `.github/workflows/python-bindings.yml` and `.github/workflows/release.yml` use native-per-architecture GitHub-hosted runners (`ubuntu-24.04` / `ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `macos-15` for `arm64`) plus cross-compilation on an existing GitHub-hosted runner for `macos-x86_64` (built on `macos-15` with `smoke: false`). Upstream explicitly prohibits third-party runners (`#1623`), `rustc` segfaults under QEMU (`#1745`), and `./.github/actions/scan-artifact` only ships pinned TruffleHog binaries for `Linux-X64`, `Linux-ARM64`, `macOS-ARM64`, `macOS-X64`, and `Windows-X64`. Therefore, `ubuntu-24.04-riscv` is NOT appropriate upstream; instead, cross-compiling `target: riscv64` with `manylinux: \"2_31\"` on `ubuntu-24.04` / `ubuntu-latest` via `PyO3/maturin-action@v1` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) runs natively on `Linux-X64`, requires no QEMU, satisfies `scan-artifact` and `scripts/check-artifact-paths.py`, and follows the exact `macos-x86_64` (`smoke: false`) precedent in `release.yml`.\n- **Release graph completeness**: Adding `riscv64` to `python-bindings.yml` and `release.yml` (`qualified-python-linux-riscv64`) also requires updating `.github/workflows/release-stable.yml` in two places: adding `qualified-python-linux-riscv64` to `resolve`'s `required` artifact list (lines 97-98) and updating `publish-python`'s assertion from `len(wheels) != 4` to `len(wheels) != 5` (line 242).\n- **Fork guards and verification**: `ci-fast.yml` skips fork PRs in favor of `ci-fork.yml` (which checks PR title and `scripts/check-artifact-paths.py`). `python-bindings.yml` has `workflow_dispatch:` with no repository fork guard, allowing the worker to run the new `riscv64` wheel build end-to-end on the fork and also verify the produced `.whl` inside the local `linux/riscv64` Docker reproduction image.\n- **Risks**: `alien-bindings-python` pulls in C/C++ `-sys` crates (`aws-lc-sys`, `zstd-sys`, `openssl-sys`) via `alien-bindings`; the worker must verify that `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` compiles and links them cleanly with Rust `1.99.0` (adjusting `PyO3/maturin-action` env/args only if cross-CC/cmake needs an explicit setting, and verifying `manylinux_2_31` vs `2_39` compatibility).",
+      "required_changes": [
+        "Add a `riscv64` matrix entry (`os: ubuntu-latest`, `target: riscv64`, `manylinux: \"2_31\"`) to the `wheels` job in `.github/workflows/python-bindings.yml`.",
+        "Add a `riscv64` matrix entry (`runner: ubuntu-24.04`, `target: riscv64`, `manylinux: \"2_31\"`, `artifact: linux-riscv64`, `smoke: false`) to `build-python-wheels` in `.github/workflows/release.yml`.",
+        "Add `qualified-python-linux-riscv64` to the required qualification artifact loop in `resolve` and update the wheel count check from `4` to `5` in `publish-python` in `.github/workflows/release-stable.yml`."
+      ],
+      "why": [
+        "PyPI `alienplatform` `3.3.80` publishes 4 ABI3 wheels (`x86_64`/`aarch64` Linux and macOS) with no `riscv64` wheel and no sdist.",
+        "`crates/alien-bindings-python` has zero architecture-specific Rust code and already built and passed smoke tests on `linux/riscv64` in `riseproject-dev/python-wheels`.",
+        "`PyO3/maturin-action@v1` natively cross-compiles `target: riscv64` (`manylinux: \"2_31\"`) on `ubuntu-24.04` without QEMU, respecting upstream's GitHub-hosted runner and `scan-artifact` rules."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked https://www.alien.dev/blog (HTTP 404), searched site:alien.dev for blog posts, and checked Hacker News launch threads for alien.dev."
+        },
+        "findings": "`https://www.alien.dev/blog` returns HTTP 404 and `site:alien.dev` search found no separate blog posts. Project announcements are published on `https://www.alien.dev/changelog` (covered under `website`) and Hacker News Show HN launch posts, none of which discuss RISC-V.",
+        "justification": "Fetching `https://www.alien.dev/blog` returned HTTP 404 and `site:alien.dev` search confirmed no standalone blog exists; announcements are instead hosted on `https://www.alien.dev/changelog`, which was searched under the `website` category.",
+        "queries": [
+          "pi-web-access fetch_content https://www.alien.dev/blog",
+          "pi-web-access web_search 'site:alien.dev blog OR changelog OR mailing list'",
+          "pi-web-access web_search 'site:news.ycombinator.com \"alienplatform\" OR \"alien.dev\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Returned HTTP 404; Alien publishes release updates at `https://www.alien.dev/changelog` rather than a separate blog.",
+            "url": "https://www.alien.dev/blog"
+          },
+          {
+            "finding": "Serves as the project's product announcement feed; contains no RISC-V posts.",
+            "url": "https://www.alien.dev/changelog"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 32 repository workflows, checked recent green runs of python-bindings.yml and release-stable.yml, read every workflow in the Python build/test/qualification/release chain, inspected scan-artifact and check-artifact-paths.py, and verified PyO3/maturin-action@v1 riscv64 container mappings."
+        },
+        "findings": "The Python wheel pipeline spans three workflows: `.github/workflows/python-bindings.yml` (nightly/on-demand/full-suite wheel verification), `.github/workflows/release.yml` (`build-python-wheels` qualification job), and `.github/workflows/release-stable.yml` (artifact-set verification and PyPI OIDC trusted publishing).\n\n`python-bindings.yml` and `release.yml` use `jdx/mise-action@v5` with `MISE_ENV=stable` (installing Rust `1.99.0` from `mise.stable.toml`), `PyO3/maturin-action@v1`, and `./.github/actions/scan-artifact`. `release.yml` already establishes the cross-compilation precedent via `macos-x86_64` built on `macos-15` with `smoke: false`. `PyO3/maturin-action@v1` natively maps `target: riscv64` and `manylinux: \"2_31\"` on `x64` (`ubuntu-24.04` / `ubuntu-latest`) to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, which runs on `Linux-X64` so `jdx/mise-action@v5`, `actions/setup-python@v5`, and `./.github/actions/scan-artifact` all work unchanged without QEMU or third-party runners.\n\nFork PRs run `ci-fork.yml` (not `ci-fast.yml`), which validates PR titles and `scripts/check-artifact-paths.py`. `python-bindings.yml` has `workflow_dispatch:` with no repository-name fork guard, so the riscv64 wheel build can be exercised directly on the fork.",
+        "queries": [
+          "github-authenticated actions_list list_workflows alienplatform/alien",
+          "github-authenticated actions_list list_workflow_runs python-bindings.yml and release-stable.yml",
+          "Local inspection of fork/.github/workflows/python-bindings.yml, release.yml, release-stable.yml, release-qualification.yml, ci-fast.yml, ci-fork.yml, full-suite.yml",
+          "Local inspection of fork/.github/actions/scan-artifact/action.yml and fork/scripts/check-artifact-paths.py",
+          "github-authenticated get_file_contents PyO3/maturin-action src/index.ts and src/containers.ts"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable workflow with `workflow_dispatch`; `wheels` job builds 3 matrices (`ubuntu-latest`/`x86_64`/`2014`, `ubuntu-24.04-arm`/`aarch64`/`2_28`, `macos-15`/`aarch64`/`off`) using `jdx/mise-action@v5` (Rust `1.99.0` via `mise.stable.toml`), `PyO3/maturin-action@v1`, and `./.github/actions/scan-artifact`.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/python-bindings.yml"
+          },
+          {
+            "finding": "`build-python-wheels` job builds 4 wheels during `stable_action == 'qualification'`: `linux-x86_64`, `linux-aarch64`, `macos-aarch64`, and cross-compiled `macos-x86_64` (on `macos-15` with `smoke: false`), validating wheel metadata (`alienplatform`, version, `-abi3-`) and scanning with `scan-artifact` before uploading `qualified-python-*`.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "`resolve` hardcodes required artifacts `qualified-python-linux-aarch64`, `qualified-python-linux-x86_64`, `qualified-python-macos-aarch64`, `qualified-python-macos-x86_64`; `publish-python` hardcodes `if len(wheels) != 4` before invoking `pypa/gh-action-pypi-publish` via OIDC.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/release-stable.yml"
+          },
+          {
+            "finding": "Downloads pinned TruffleHog `3.100.1` only for `Linux-X64`, `Linux-ARM64`, `macOS-ARM64`, `macOS-X64`, and `Windows-X64`; exits with error on any other `$RUNNER_OS-$RUNNER_ARCH`.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/actions/scan-artifact/action.yml"
+          },
+          {
+            "finding": "Maps `x64` host + `riscv64gc-unknown-linux-gnu` + `2_31` (or `auto`) to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, enabling native x86_64 cross-compilation of riscv64 manylinux wheels without QEMU.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          },
+          {
+            "finding": "Fork PRs bypass `ci-fast.yml` (`head.repo.fork != true`) and run `ci-fork.yml` on `ubuntu-24.04-arm`, checking Conventional Commits PR title and `scripts/check-artifact-paths.py`.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/workflows/ci-fork.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, Python bindings README, AGENTS.md, .github/RELEASING.md, online Python SDK reference docs, and llms.txt documentation index; verified absence of repo-local docs/ or CONTRIBUTING.md."
+        },
+        "findings": "Repository documentation lives in `README.md`, `AGENTS.md`, `.github/RELEASING.md`, `crates/alien-bindings-python/README.md`, and online at `https://www.alien.dev/docs`. `AGENTS.md` is the primary contributor guide and codifies Conventional Commits, branch naming, and Rust/testing conventions. Neither `crates/alien-bindings-python/README.md` nor `.github/RELEASING.md` enumerates supported Python wheel CPU architectures, so no documentation edits are required to add `riscv64` wheel builds.",
+        "highlights": [
+          "`AGENTS.md` serves as the contributor guide and mandates Conventional Commits (`feat|fix|refactor|chore|docs|test|ci|perf`), lowercase imperative titles without trailing periods, and squash merges.",
+          "`.github/RELEASING.md` describes the qualification-then-publish pipeline; no repository doc enumerates Python wheel architectures, so doc changes are not required."
+        ],
+        "queries": [
+          "Local read of fork/README.md, fork/AGENTS.md, fork/.github/RELEASING.md, fork/crates/alien-bindings-python/README.md",
+          "Local search for CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, docs/, PULL_REQUEST_TEMPLATE*",
+          "pi-web-access fetch_content https://alien.dev/docs/reference/sdk/python and https://www.alien.dev/llms.txt"
+        ],
+        "sources": [
+          {
+            "finding": "Defines contribution and git rules: Conventional Commits (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf`), imperative lowercase subject ~72 chars, no trailing period, optional 72-char wrapped body, squash-merge PRs.",
+            "url": "https://github.com/alienplatform/alien/blob/main/AGENTS.md"
+          },
+          {
+            "finding": "Documents two-step stable release process (Prepare -> Release qualification -> Publish), 30-day artifact retention, and resumable checksum-verified publication.",
+            "url": "https://github.com/alienplatform/alien/blob/main/.github/RELEASING.md"
+          },
+          {
+            "finding": "Documents `pip install alienplatform` (Python >=3.10), optional `[worker]` extra, and local `maturin develop` + `pytest` development commands; does not list supported CPU architectures.",
+            "url": "https://github.com/alienplatform/alien/blob/main/crates/alien-bindings-python/README.md"
+          },
+          {
+            "finding": "Official Python SDK reference confirms `alienplatform` wraps the shared Rust core, requires Python 3.10+, and links PyPI; no architecture restrictions or RISC-V notes.",
+            "url": "https://www.alien.dev/docs/reference/sdk/python"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire 6,572-line projects.yml file for alienplatform/alien."
+        },
+        "findings": "No matching ecosystem report exists for `alienplatform/alien` or `alienplatform` in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `projects.yml`; neither contains an entry for `alienplatform/alien` or `alienplatform`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 files listed and filtered for 'alien')",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines searched for 'alien')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; zero files match `alienplatform` or `alien`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched all 6,572 lines; only `Stebalien/tempfile` matched substring `alien`, confirming no entry for `alienplatform/alien`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md Community section, alien.dev site navigation/llms.txt, and web search for mailing lists, Google Groups, or Discourse forums."
+        },
+        "findings": "Alien does not operate a public mailing list or web forum; its official community channels listed in `README.md` are Slack, GitHub Issues, and X.",
+        "justification": "Authoritative project sources (`README.md` Community section and `https://www.alien.dev/llms.txt`) list only Slack, GitHub Issues, and X as community channels, and web search confirmed no public mailing list, Google Group, or Discourse forum exists for `alienplatform/alien`.",
+        "queries": [
+          "Read Community section of fork/README.md",
+          "pi-web-access web_search '\"alienplatform\" \"mailing list\" OR \"google groups\" OR \"discourse\" OR \"discord\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Community section lists only Slack (`https://alien.dev/slack`), GitHub Issues, and X (`https://x.com/alien`), with no mailing list or forum.",
+            "url": "https://github.com/alienplatform/alien/blob/main/README.md"
+          },
+          {
+            "finding": "Documentation index lists no mailing list, Google Group, or Discourse community channel.",
+            "url": "https://www.alien.dev/llms.txt"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected PR reviews, review threads, and merge activity across workflow, Python bindings, and release PRs, plus per-maintainer review searches."
+        },
+        "findings": "`@alongubkin` (Alon Gubkin) is the primary maintainer, release owner, and CI/Python bindings author (author of all GitHub Releases and PRs `#677`, `#719`, `#1321`, `#1745`, `#1764`, `#1771`, `#1883`). `@ItamarZand88` and `@lilienblum` are active core maintainers/reviewers, and `@greptile-apps[bot]` performs mandatory automated code review (`required-approval.yml`).\n\nReview history shows strong preferences for: (1) standard GitHub-hosted runners with no third-party runner services (`#1623`); (2) fail-closed artifact and hash verification in `release-stable.yml` (`#719`); (3) secret scanning via `./.github/actions/scan-artifact` before every `actions/upload-artifact` (`#1771`); and (4) Conventional Commits PR titles enforced by CI (`ci-fork.yml` / `ci-fast.yml`).",
+        "highlights": [
+          "`@alongubkin` owns releases, CI, and the Python bindings (`#677`, `#719`, `#1623`, `#1771`), with `@ItamarZand88` and `@lilienblum` as active core reviewers.",
+          "Reviews require standard GitHub-hosted runners (`#1623`), fail-closed artifact-count/hash checks in `release-stable.yml` (`#719`), and `scan-artifact` before every upload (`#1771`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews and get_review_comments for #410, #677, #719, #1321, #1623, #1771, #1828, #1883",
+          "github-authenticated search_pull_requests reviewed-by:alongubkin, reviewed-by:ItamarZand88, reviewed-by:sxlijin, reviewed-by:lilienblum"
+        ],
+        "sources": [
+          {
+            "finding": "`@alongubkin` authored and reviewed Python bindings PR `#677`, working through automated Greptile security/correctness review threads before merge.",
+            "url": "https://github.com/alienplatform/alien/pull/677#pullrequestreview-5268615191"
+          },
+          {
+            "finding": "`@alongubkin` insisted on strict fail-closed verification in `release-stable.yml` (checking all 25 required unexpired qualification artifacts and exact SHA-256 hash matches before PyPI publish).",
+            "url": "https://github.com/alienplatform/alien/pull/719#issuecomment-5824175134"
+          },
+          {
+            "finding": "`@alongubkin` reviewed and merged the GitHub-hosted runner migration (`#1623`), enforcing standard GitHub-hosted runners and pinning new actions.",
+            "url": "https://github.com/alienplatform/alien/pull/1623#pullrequestreview-6003919579"
+          },
+          {
+            "finding": "`@alongubkin` maintains CI approval workflows (`required-approval.yml` checking Greptile approval) and expects clean, focused workflow diffs.",
+            "url": "https://github.com/alienplatform/alien/pull/1883#pullrequestreview-6312182796"
+          },
+          {
+            "finding": "`@ItamarZand88` is an active maintainer and reviewer across core, CLI, and Python example PRs (`#849`, `#1875`, `#1877`, `#1906`).",
+            "url": "https://github.com/alienplatform/alien/pull/1877"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected live PyPI JSON for alienplatform and all build/optional/test dependencies, RISE wheel index for alienplatform/maturin/grpcio/grpcio-tools, GitHub Releases for alienplatform/alien, and release workflows for crates.io, npm, and GHCR."
+        },
+        "findings": "The `alienplatform` PyPI package is currently at `3.3.80` with four ABI3 wheels (`manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`) and no sdist or `riscv64` wheel. Build dependency `maturin` (`1.16.0`) already publishes `manylinux_2_31_riscv64` wheels on public PyPI, and `alienplatform` has zero required runtime dependencies, so building and installing the base wheel on riscv64 requires no `PIP_EXTRA_INDEX_URL`.\n\nFor the optional `[worker]` extra (`grpcio>=1.84,<2`, `protobuf>=7.35.1,<8`), `protobuf` is pure-Python on PyPI while `grpcio` has no `>=1.84` riscv64 wheel on public PyPI or the RISE index (RISE has up to `1.75.1`); this does not affect the `wheels` or `build-python-wheels` jobs, which build and validate the base wheel without installing `[worker]`. Test tools `pytest`, `pytest-asyncio`, `mypy`, `redis`, `types-grpcio`, and `types-protobuf` are pure-Python on PyPI, and `ruff` (`0.17.7`) publishes a `manylinux_2_31_riscv64` wheel on public PyPI.",
+        "queries": [
+          "HTTP GET https://pypi.org/pypi/alienplatform/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/alienplatform/",
+          "HTTP GET https://pypi.org/pypi/maturin/json and dependency packages (grpcio, protobuf, pytest, pytest-asyncio, mypy, ruff, redis, types-grpcio, types-protobuf, grpcio-tools)",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/maturin/, /simple/grpcio/, /simple/grpcio-tools/",
+          "github-authenticated list_releases alienplatform/alien"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `3.3.80` (57 total releases) with 4 ABI3 wheels (`manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`), no sdist, no `riscv64` wheel, no runtime dependencies, and optional `[worker]` extra (`grpcio>=1.84,<2`, `protobuf>=7.35.1,<8`).",
+            "url": "https://pypi.org/pypi/alienplatform/json"
+          },
+          {
+            "finding": "Hosts `alienplatform-3.3.49-cp310-abi3-manylinux_2_39_riscv64.whl` built downstream by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/alienplatform/"
+          },
+          {
+            "finding": "Build dependency `maturin==1.16.0` (matches `maturin>=1.9,<2`) publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` directly on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "Optional `[worker]` dependency `grpcio` lacks riscv64 wheels on public PyPI (`1.86.1` has sdist only); RISE index hosts riscv64 wheels up to `1.75.1` (below `>=1.84`), while `protobuf==7.37.0` is pure-Python on PyPI. Not needed for building or smoke-testing the base `alienplatform` wheel.",
+            "url": "https://pypi.riseproject.dev/simple/grpcio/"
+          },
+          {
+            "finding": "GitHub Releases (latest `v3.3.79` published 2026-11-29 by `@alongubkin`; `3.3.80` published on PyPI/npm) ship CLI/runtime binaries for Linux x86_64/aarch64, macOS arm64, and Windows x86_64; no riscv64 binaries.",
+            "url": "https://github.com/alienplatform/alien/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified zero comments on riseproject-dev/porting-agent#67, inspected history.json (0 steering items, 0 prior plans, 0 timeline entries), and read the linked downstream recipe, package manifest, and patch in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#67` has no comments and no prior planning/worker history (`history.json` has 0 steering items, 0 plans, and 0 timeline entries). It identifies `alienplatform` (`alienplatform/alien`) as a Level-0 riscv64 upstreaming candidate whose build and runtime dependencies require no external RISE index.\n\nDownstream evidence from `riseproject-dev/python-wheels` confirms that `crates/alien-bindings-python` builds cleanly on `linux/riscv64` and passes an import and `storage('files')` smoke test with no riscv64 source patches; the only downstream patch adjusted the PyO3 abi3 floor for RISE's CPython 3.11+ policy.",
+        "queries": [
+          "task.context.tracking_issue.description (riseproject-dev/porting-agent#67)",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#67",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-alienplatform.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/alienplatform.yaml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels patches/alienplatform/3.3.49/0001-alien-bindings-python-build-against-the-CPython-3.11-limited-API.patch"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue requests upstream riscv64 wheel support for `alienplatform` from `alienplatform/alien`, noting it is a Level-0 candidate (build requirement `maturin<2,>=1.9`, no runtime dependencies, no downstream test requirements) analysed at version `3.3.49` with 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/67"
+          },
+          {
+            "finding": "Downstream cibuildwheel workflow builds `crates/alien-bindings-python` for `manylinux_riscv64` at `3.3.49` (`b33b2c81540e1faeee91ef682f3e022039420bac`) using `nightly-2026-10-03` and smoke-tests `import alienplatform; alienplatform.storage('files')` without extra feature flags.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-alienplatform.yml"
+          },
+          {
+            "finding": "Only downstream patch is a RISE-specific bump of `pyo3` feature `abi3-py310` to `abi3-py311` (marked `Upstream-Status: Inappropriate`); zero riscv64 architecture or compilation patches were needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/d0774364af872224c609d55a6a144e4a1661f8e9/patches/alienplatform/3.3.49/0001-alien-bindings-python-build-against-the-CPython-3.11-limited-API.patch"
+          },
+          {
+            "finding": "Records published downstream wheel `alienplatform-3.3.49-cp310-abi3-manylinux_2_39_riscv64.whl` (`requires-python: '>=3.10'`, license `FSL-1.1-Apache-2.0`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/alienplatform.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire upstream issue corpus of alienplatform/alien (10 total issues across open and closed states, single page, hasNextPage=false), ran semantic search for RISC-V/architecture/platform/wheel/python, and read issue #39 in full."
+        },
+        "findings": "The entire upstream issue tracker for `alienplatform/alien` contains 10 issues across open and closed states. None mention RISC-V, `riscv64`, `rv64`, RVV, or Python wheel architecture coverage. The only platform-support issue is `#39` (OpenBSD Support), which has no maintainer response.",
+        "queries": [
+          "github-authenticated list_issues alienplatform/alien (all states, perPage=100)",
+          "github-authenticated search_issues alienplatform/alien query='riscv riscv64 rv64 architecture platform wheel python'",
+          "github-authenticated issue_read get and get_comments alienplatform/alien#39"
+        ],
+        "sources": [
+          {
+            "finding": "Total corpus is 10 issues (all fetched in one page); zero issues mention RISC-V, riscv64, rv64, RVV, or Python wheel architectures.",
+            "url": "https://github.com/alienplatform/alien/issues"
+          },
+          {
+            "finding": "Open issue `OpenBSD Support` filed by `@andrewlaack` on 2026-04-20 with 0 comments; the only OS/platform support request in the issue tracker.",
+            "url": "https://github.com/alienplatform/alien/issues/39"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in alienplatform/alien for RISC-V/riscv64/rv64/RVV (0 matches), Python/maturin/PyPI/wheel, and architecture/cross-compilation precedent; read full PR bodies, comments, and reviews for key Python bindings, release, and CI runner PRs."
+        },
+        "findings": "Zero upstream PRs mention RISC-V, `riscv64`, `rv64`, or RVV. Upstream PR history establishes four critical constraints for any riscv64 Python wheel contribution:\n\n- Python wheels were introduced in `#677` via `PyO3/maturin-action@v1` and wired to PyPI OIDC trusted publishing in `#719` (`release-stable.yml` explicitly validates the exact list and count of qualified wheel artifacts).\n- `#1623` standardized all workflows on GitHub-hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2025`) with no third-party runner services.\n- `#1745` documented that `rustc` segfaults under QEMU emulation, so cross-compilation without QEMU is strongly preferred over QEMU-emulated Rust builds.\n- `#1771` enforces via `scripts/check-artifact-paths.py` that every `actions/upload-artifact` step is directly preceded by `./.github/actions/scan-artifact`.",
+        "queries": [
+          "github-authenticated search_pull_requests alienplatform/alien query='riscv OR riscv64 OR rv64 OR rvv'",
+          "github-authenticated search_pull_requests alienplatform/alien query='python OR maturin OR pypi OR wheel'",
+          "github-authenticated search_pull_requests alienplatform/alien query='arm64 OR aarch64 OR linux-arm OR cross OR architecture'",
+          "github-authenticated list_pull_requests alienplatform/alien state=all perPage=100",
+          "github-authenticated pull_request_read get/get_reviews/get_comments for #410, #677, #719, #1321, #1606, #1623, #1745, #1764, #1771, #1828, #1883"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@alongubkin` introducing `crates/alien-bindings-python`, `.github/workflows/python-bindings.yml`, and ABI3 wheels via `PyO3/maturin-action@v1`.",
+            "url": "https://github.com/alienplatform/alien/pull/677"
+          },
+          {
+            "finding": "Merged PR by `@alongubkin` moving PyPI OIDC trusted publishing into top-level `.github/workflows/release-stable.yml` and verifying every required qualified artifact before upload.",
+            "url": "https://github.com/alienplatform/alien/pull/719"
+          },
+          {
+            "finding": "Merged PR by `@alongubkin` updating `python-bindings.yml` macOS runner from `macos-14` to `macos-15` after runner brownouts.",
+            "url": "https://github.com/alienplatform/alien/pull/1321"
+          },
+          {
+            "finding": "Merged PR migrating all workflows to standard GitHub-hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2025`) with explicit policy: no third-party runner or build service.",
+            "url": "https://github.com/alienplatform/alien/pull/1623"
+          },
+          {
+            "finding": "Merged PR by `@alongubkin` noting that `rustc` segfaults under QEMU (`qemu: uncaught target signal 11`) when building multi-arch builder images, reinforcing avoidance of QEMU-emulated Rust compilation.",
+            "url": "https://github.com/alienplatform/alien/pull/1745"
+          },
+          {
+            "finding": "Merged PR by `@alongubkin` adding `scripts/check-artifact-paths.py` requiring `./.github/actions/scan-artifact` directly before every `actions/upload-artifact` step.",
+            "url": "https://github.com/alienplatform/alien/pull/1771"
+          },
+          {
+            "finding": "Merged PR documenting `pip install alienplatform` from PyPI in `crates/alien-bindings-python/README.md` and `README.md`.",
+            "url": "https://github.com/alienplatform/alien/pull/1828"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched alien.dev homepage, llms.txt documentation map, full changelog page, and site-wide search endpoint for 'riscv'."
+        },
+        "findings": "The official website (`https://alien.dev`) hosts the product overview, documentation (`https://www.alien.dev/docs`), and changelog (`https://www.alien.dev/changelog`). Its built-in search endpoint (`https://www.alien.dev/.well-known/search?q=riscv`) returned zero matches, and the changelog mentions only `amd64` and `arm64` with no RISC-V discussion.",
+        "queries": [
+          "pi-web-access fetch_content https://alien.dev",
+          "pi-web-access fetch_content https://www.alien.dev/llms.txt",
+          "pi-web-access fetch_content https://www.alien.dev/changelog",
+          "pi-web-access fetch_content https://www.alien.dev/.well-known/search?q=riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Official project website describing Alien BYOC, Remote Operator, on-prem Linux machines, and linking docs, pricing, and changelog.",
+            "url": "https://alien.dev"
+          },
+          {
+            "finding": "Product changelog mentions `amd64` and `arm64` Kubernetes node architecture scheduling and Python sandbox/worker support, with zero mentions of `riscv` or `riscv64`.",
+            "url": "https://www.alien.dev/changelog"
+          },
+          {
+            "finding": "Official site-wide docs and blog search endpoint returned zero results for `riscv`.",
+            "url": "https://www.alien.dev/.well-known/search?q=riscv"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`alienplatform/alien` is an open-source (FSL-1.1-Apache-2.0) Rust, TypeScript, and Python monorepo for deploying and operating software in remote customer environments. Its Python SDK crate (`crates/alien-bindings-python`) builds the `alienplatform` PyPI package using `maturin>=1.9,<2` and `pyo3` (`abi3-py310`).\n\nLatest PyPI release `3.3.80` publishes four ABI3 wheels (`manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_x86_64`) and no sdist; `riscv64` is absent. Downstream `riseproject-dev/python-wheels` already built and smoke-tested `alienplatform` `3.3.49` for `linux/riscv64` with zero architecture patches, and `alien-bindings-python` has no architecture-specific Rust code. Upstream has no prior RISC-V issues or PRs and recently moved all workflows onto standard GitHub-hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2025`) with a mandatory TruffleHog `scan-artifact` gate that supports `Linux-X64` and `Linux-ARM64` (not `Linux-RISCV64`).\n\nBecause `PyO3/maturin-action@v1` natively supports cross-compiling `target: riscv64` (`riscv64gc-unknown-linux-gnu`) on `ubuntu-24.04` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU emulation, and `release.yml` already cross-compiles `macos-x86_64` with `smoke: false`, a bounded workflow-only patch (`configuration_integration`) across `.github/workflows/python-bindings.yml`, `.github/workflows/release.yml`, and `.github/workflows/release-stable.yml` can add official `manylinux_2_31_riscv64` wheels to CI, qualification, and PyPI publication.",
+    "tracking_issue_description_digest": "e13108560b065032d3e7d89895f711d11d09f1b9051fa9ab84da10006b6f06d4"
+  },
+  "digests": {
+    "artifact": "sha256:d67bcfe8c66f8e56e1165ebb66807402c6a5c8f035a877184f77b557403f3094"
+  },
+  "evidence_id": "plan-alienplatform--alien--67-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration riscv64 Python wheel support for alienplatform/alien (`alienplatform` PyPI package). Latest PyPI release 3.3.80 ships four ABI3 wheels (x86_64/aarch64 Linux and macOS) with no riscv64 wheel and no sdist. Downstream riseproject-dev/python-wheels already built and smoke-tested alienplatform 3.3.49 on linux/riscv64 with zero architecture patches. Adding a `target: riscv64`, `manylinux: \"2_31\"` cross-build row on `ubuntu-24.04`/`ubuntu-latest` via `PyO3/maturin-action@v1` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) across `.github/workflows/python-bindings.yml`, `.github/workflows/release.yml`, and `.github/workflows/release-stable.yml` respects upstream's GitHub-hosted runner policy (#1623), avoids QEMU rustc segfaults (#1745), satisfies `scan-artifact` (#1771), and preserves fail-closed PyPI publication (#719)."
+}
