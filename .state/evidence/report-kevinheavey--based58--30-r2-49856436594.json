@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-16T17:51:53.629240+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17030955379,
+      "run_id": "49856436594"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "ba548c647a473b221d0f0c23c32f846261909330",
+    "head_before": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+    "patch": {
+      "base": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+      "head": "ba548c647a473b221d0f0c23c32f846261909330",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated env.python_version to 3.12 for all jobs (including windows), added maturin-version: latest to build.yml and release.yml, and added {debug} if: false on macos.",
+          "evidence": "Round 1 review (series sha256 f8032ca10794699ce27b58820c9e89dc1622e877ddac017d697e0b53edee4c02) raised P0: Windows links python3.lib via pyo3-build-config 0.16.4 (max Python 3.10), so switching Windows from 3.9 to 3.12 would fail; also raised P2 that release.yml has no checkout step so maturin-version: latest there is redundant.",
+          "lesson": "Keep Windows on Python 3.9 (already cached on windows-latest and within pyo3 0.16.4's 3.7-3.10 window) while using Python 3.12 on Ubuntu 26.04.",
+          "outcome": "abandoned",
+          "title": "Round 1 series: global Python 3.12 in build.yml plus maturin-version: latest in build.yml and release.yml"
+        },
+        {
+          "description": "Updated env.python_version to 3.12, pinned windows setup-python to 3.9, added maturin-version: latest to all 8 messense/maturin-action@v1 steps in build.yml, left release.yml untouched, and isolated macos if: false in a separate {debug} commit.",
+          "evidence": "Commits 040846f5a9ca2fae3180a584da4ba22997512e90 and ba548c647a473b221d0f0c23c32f846261909330 (series sha256 9740c8489a829c0d007a0277e289ebadf3506b3e5de49fc3b6fd60b4a76d5ec8); YAML valid; Round 2 review loop 3/3 OK.",
+          "lesson": "Explicitly setting maturin-version: latest overrides pyproject.toml's maturin>=0.12,<0.13 pin in maturin-action@v1 without modifying pyproject.toml.",
+          "outcome": "adopted",
+          "title": "Round 2 series: Python 3.12 on Linux, Python 3.9 on Windows, maturin-version: latest in build.yml, and {debug} macos disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499413040-49851118996-1 logs, GitHub Actions runs 49851118775/49851118862/49851118996, and PyO3/maturin-action@v1 src/index.ts.",
+          "why": "Identify root causes of all Linux setup-python, Windows maturin, macos no_runner, and out-of-scope workflow failures."
+        },
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite in the linux/riscv64 Ubuntu 24.04 reproduction container.",
+          "why": "Verify Python 3.12 + maturin 1.16.0 + rustc 1.100.1 compatibility on riscv64 before modifying workflows."
+        },
+        {
+          "what": "Appended two commits to riscv64-dev fixing build.yml and disabling macos in a separate {debug} commit, validated through a 2-round review loop.",
+          "why": "Repair all in-scope build.yml failures and handle the no_runner macos cancellation per Rule 3 while catching regressions before push."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "subagent returned 'Forked subagent context requires a persisted parent session.'; applied accepted Round 1 fixes directly as instructed by the review loop fallback.",
+          "what": "Fix-pass worker subagent launch with context: fork failed."
+        }
+      ],
+      "history_digest": "a8e76194cc3b11b89755f9b8aed2777cde5313541b5f6bdb5c685a0101a087e5",
+      "open_items": [
+        "Verify all 15 active jobs of .github/workflows/build.yml (including linux-cross riscv64 and windows x64/x86) pass on GitHub Actions after push.",
+        "Pre-existing 2022 workflows .github/workflows/lint.yml and .github/workflows/nox.yml fail on Ubuntu 26.04 / retired v2 actions and are outside allowed_paths."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Cargo.toml/Cargo.lock pin pyo3-build-config 0.16.4 (max Python 3.10). On Windows, abi3 builds probe PYO3_PYTHON for python3.lib, so switching windows from Python 3.9 to 3.12 would fail.",
+            "resolution": "Pinned python-version: \"3.9\" in jobs.windows while keeping env.python_version: \"3.12\" for Ubuntu 26.04; confirmed FIXED by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Windows job switched to Python 3.12 breaks pyo3-build-config 0.16.4"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "release.yml has no actions/checkout step, so pyproject.toml is absent and maturin-action already defaults to latest.",
+            "resolution": "Reverted the 1-line edit to .github/workflows/release.yml so the repair series modifies only .github/workflows/build.yml; confirmed clean in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Redundant maturin-version: latest edit in release.yml"
+          }
+        ],
+        "round_digests": [
+          "f8032ca10794699ce27b58820c9e89dc1622e877ddac017d697e0b53edee4c02",
+          "9740c8489a829c0d007a0277e289ebadf3506b3e5de49fc3b6fd60b4a76d5ec8"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds with 3 fresh reviewers per round (correctness/regressions, tests/CI/repair completeness, simplicity/scope/security/conventions). Round 1 raised 1 P0 (Windows Python 3.12 vs pyo3-build-config 0.16.4) and 1 P2 (redundant release.yml edit). Both were fixed and confirmed FIXED by all 3 Round 2 reviewers with verdict OK and zero open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed all in-scope build.yml CI failures by updating env.python_version to 3.12 for Ubuntu 26.04 while pinning Windows to Python 3.9 for pyo3-build-config 0.16.4, adding maturin-version: latest across all 8 maturin-action steps, and isolating macos no_runner disablement in a {debug} commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and pytest suite",
+          "evidence": "Exit 0, log sha256 8f51d4832ef98d47aabb07404489430f859d53bdaaa771213980cb55c067776e; uname -m=riscv64, Python 3.12.3, maturin 1.16.0, 27/27 pytest passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load succeeded after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run after repair push",
+          "evidence": "Runs automatically after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T17:11:57.208582+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49856436594"
+    }
+  },
+  "digests": {
+    "report": "553f4233e5a43c6f9703026dc954584eead6a7900d36b2b7610ef94e9ab67c8a"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r2-49856436594",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed all in-scope build.yml CI failures by updating env.python_version to 3.12 for Ubuntu 26.04 while pinning Windows to Python 3.9 for pyo3-build-config 0.16.4, adding maturin-version: latest across all 8 maturin-action steps, and isolating macos no_runner disablement in a {debug} commit."
+}
