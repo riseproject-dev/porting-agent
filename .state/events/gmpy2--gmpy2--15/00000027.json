@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-16T14:26:26.894476+00:00",
+  "cause": {
+    "id": "49815225111",
+    "type": "result"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "failure_class": "validation",
+    "from_state": "development.agent_running",
+    "reason": "Owner steering (seq 2, `@luhenry`, 2026-12-16T14:02:57Z) answered the revision 5 question by selecting option (a): proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), without modifying the approved patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI including ubuntu-24.04-riscv wheels in run 49685102084). Executing option (a) requires operator or pipeline intervention (opening the upstre",
+    "report_evidence_id": "report-gmpy2--gmpy2--15-r6-49815225111",
+    "result_status": "rejected",
+    "to_state": "development.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 6
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49819242953
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}

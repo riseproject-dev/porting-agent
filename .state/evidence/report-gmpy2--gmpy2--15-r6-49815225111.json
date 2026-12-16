@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-16T14:26:26.894476+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17008084065,
+      "run_id": "49815225111"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "Owner steering (seq 2, `@luhenry`, 2026-12-16T14:02:57Z) answered the revision 5 question by selecting option (a): proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), without modifying the approved patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI including ubuntu-24.04-riscv wheels in run 49685102084). Executing option (a) requires operator or pipeline intervention (opening the upstream PR from riseproject-upstreaming/gmpy2 branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, or updating the pipeline's confirm_clean_head gate) and cannot be performed by a development_repair worker, which holds no credentials and cannot override trusted gates.\n\nConstraint checklist for ci-1498177417-49805380452-1 (.github/workflows/ci.yml run 49805380452 on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7):\n- [blocked] coverage / coverage (3.x, ubuntu-22.04): failed in test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 still has 0 git tags, so setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x (identical to base_sha run 49611450896). Fork-only {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce already resolves this on riscv64-dev, but confirm_clean_head strips {debug} commits. Verified in pinned ubuntu-24.04-riscv container (0 git tags) and via GitHub API (branch riscv64 still at d65bbd18bca3379057d1435fcd68abd04e91a5b7; no new workflow runs).\n- [blocked] coverage / coverage (pypy3.12, ubuntu-22.04): identical setuptools_scm tagless-fork failure ('0.1.dev2197+gd65bbd18b'.startswith('2.') is False).\n- [secondary blocker] wheels.yml on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 restores macos-15 and macos-15-intel (stripped {debug} commit d38b31838e1cc1d42265325cb6817410968f96e3), which hit cause no_runner on the fork in run 49654269542.\n\nWhy no code change or no_change rerun is appropriate:\n- No non-debug code change can fi [truncated: 648 more characters]",
+      "stage": "validation"
+    },
+    "head_after": null,
+    "head_before": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Owner steering selected option (a) (proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 or bypass the fork clean-head CI gate), which requires operator or pipeline action outside a development_repair worker's permissions.",
+          "Fork riseproject-upstreaming/gmpy2 still has 0 git tags, so clean-head CI run 49805380452 fails deterministically in coverage.yml (test/test_misc.py::test_misc gets 0.1.dev2197+gd65bbd18b from setuptools_scm) whenever fork-only {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce is stripped.",
+          "Stripping fork-only {debug} commit d38b31838e1cc1d42265325cb6817410968f96e3 on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 also restores macos-15 and macos-15-intel in .github/workflows/wheels.yml, which hit no_runner on the fork (run 49654269542)."
+        ],
+        "diagnosis": "Owner steering (seq 2, `@luhenry`, 2026-12-16T14:02:57Z) answered the revision 5 question by selecting option (a): proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), without modifying the approved patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI including ubuntu-24.04-riscv wheels in run 49685102084). Executing option (a) requires operator or pipeline intervention (opening the upstream PR from riseproject-upstreaming/gmpy2 branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, or updating the pipeline's confirm_clean_head gate) and cannot be performed by a development_repair worker, which holds no credentials and cannot override trusted gates.\n\nConstraint checklist for ci-1498177417-49805380452-1 (.github/workflows/ci.yml run 49805380452 on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7):\n- [blocked] coverage / coverage (3.x, ubuntu-22.04): failed in test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 still has 0 git tags, so setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x (identical to base_sha run 49611450896). Fork-only {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce already resolves this on riscv64-dev, but confirm_clean_head strips {debug} commits. Verified in pinned ubuntu-24.04-riscv container (0 git tags) and via GitHub API (branch riscv64 still at d65bbd18bca3379057d1435fcd68abd04e91a5b7; no new workflow runs).\n- [blocked] coverage / coverage (pypy3.12, ubuntu-22.04): identical setuptools_scm tagless-fork failure ('0.1.dev2197+gd65bbd18b'.startswith('2.') is False).\n- [secondary blocker] wheels.yml on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 restores macos-15 and macos-15-intel (stripped {debug} commit d38b31838e1cc1d42265325cb6817410968f96e3), which hit cause no_runner on the fork in run 49654269542.\n\nWhy no code change or no_change rerun is appropriate:\n- No non-debug code change can fi [truncated: 648 more characters]",
+        "expected_head": "d38b31838e1cc1d42265325cb6817410968f96e3",
+        "failure_cluster": "coverage / coverage (3.x, ubuntu-22.04)",
+        "operation": "none",
+        "outcome": "blocked",
+        "progress": "none",
+        "validation_not_performed": [
+          "No new patch or wheel rebuild was run because operation is none (blocked) per owner steering option (a); full riscv64 wheel build and test suite already passed on riscv64-dev in fork CI run 49685102084 and in earlier container reproductions."
+        ],
+        "validation_performed": [
+          "Read task history (steering seq 1-3, timeline seq 1-11) and verified owner steering seq 2 (`@luhenry`) selected option (a) to proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7.",
+          "Checked riseproject-upstreaming/gmpy2 workflow runs via GitHub API (latest run remains 49805382525 / 49805380452 on d65bbd18bca3379057d1435fcd68abd04e91a5b7) and verified branch riscv64 still points to d65bbd18bca3379057d1435fcd68abd04e91a5b7 (.github/workflows/wheels.yml +4/-2).",
+          "Verified in pinned ubuntu-24.04-riscv container (uname -m = riscv64, exit 0, log SHA-256 c9a9e1e27c22584f4d51c3f35c669848d78379de0c1cf2896c8527efc7581a5f) that ./fork HEAD is d38b31838e1cc1d42265325cb6817410968f96e3 with 0 git tags."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Record that owner steering chose option (a) (submit from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 or bypass fork clean-head CI), which requires operator or pipeline action outside worker permissions, leaving riscv64-dev at d38b31838e1cc1d42265325cb6817410968f96e3 unchanged.",
+          "evidence": "Steering seq 2 selected option (a); fork checkout still has 0 git tags (container check exit 0, log SHA-256 c9a9e1e27c22584f4d51c3f35c669848d78379de0c1cf2896c8527efc7581a5f); riseproject-upstreaming/gmpy2 branch riscv64 remains at d65bbd18bca3379057d1435fcd68abd04e91a5b7.",
+          "lesson": "When human steering approves bypassing a pipeline gate or submitting a clean head directly, a development_repair worker cannot execute it and must report blocked rather than looping on deterministic CI reruns or altering approved commits.",
+          "outcome": "adopted",
+          "title": "Report blocked with operation none per owner steering option (a)"
+        },
+        {
+          "description": "Considered returning outcome no_change so trusted code would rerun the failed coverage jobs of run 49805380452.",
+          "evidence": "riseproject-upstreaming/gmpy2 still has 0 git tags, so rerunning coverage.yml on d65bbd18bca3379057d1435fcd68abd04e91a5b7 will deterministically fail test/test_misc.py::test_misc with 0.1.dev2197+gd65bbd18b again.",
+          "lesson": "Do not trigger a CI rerun via no_change for a deterministic fork-environment failure that has not been changed.",
+          "outcome": "abandoned",
+          "title": "Deliver no_change to rerun run 49805380452"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read full task history (steering seq 1-3, timeline seq 1-11), current plan, and contribution state.",
+          "why": "Check the owner's answer to the revision 5 worker_question and determine what action is permitted within development_repair scope."
+        },
+        {
+          "what": "Query riseproject-upstreaming/gmpy2 workflow runs and branch riscv64 commit via GitHub API, and inspect ./fork inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm whether any tags or commits changed on the fork and verify clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 is intact."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "AssertionError in test/test_misc.py::test_misc ('0.1.dev2197+gd65bbd18b'.startswith('2.') is False) because riseproject-upstreaming/gmpy2 has 0 git tags once {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce is stripped; stripping d38b31838e1cc1d42265325cb6817410968f96e3 also restores macos-15/macos-15-intel (no_runner on fork).",
+          "what": "Clean-head fork CI run 49805380452 failed in coverage / coverage (3.x, ubuntu-22.04) and coverage / coverage (pypy3.12, ubuntu-22.04)"
+        }
+      ],
+      "history_digest": "52129a512c668545313368575556820432037136adc159d464dc66d66d9173e2",
+      "open_items": [
+        "Owner steering option (a) cannot be executed by a development_repair worker: an operator or pipeline change is needed to open the upstream PR from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass/adapt the fork confirm_clean_head CI gate)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Returned blocked with operation none on revision 6. Owner steering (seq 2, `@luhenry`) selected option (a) to proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), which a development_repair worker cannot execute. Verified the fork still has 0 git tags and branch riscv64 remains at d65bbd18bca3379057d1435fcd68abd04e91a5b7, so neither a non-debug code change nor a no_change rerun can satisfy confirm_clean_head.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub API check of riseproject-upstreaming/gmpy2 workflow runs and branch riscv64",
+          "evidence": "Latest runs remain 49805382525 and 49805380452 on d65bbd18bca3379057d1435fcd68abd04e91a5b7; branch riscv64 points to d65bbd18bca3379057d1435fcd68abd04e91a5b7 (.github/workflows/wheels.yml +4/-2).",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned ubuntu-24.04-riscv container verification of ./fork state",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, HEAD = d38b31838e1cc1d42265325cb6817410968f96e3, tags = 0, log SHA-256 c9a9e1e27c22584f4d51c3f35c669848d78379de0c1cf2896c8527efc7581a5f).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T14:03:12.489013+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "49815225111"
+    }
+  },
+  "digests": {
+    "report": "7a1f8cbd6f73cff8ebcfabd85592b8dabcfebfcf8518a8690e137f5599a9cf0c"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r6-49815225111",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Returned blocked with operation none on revision 6. Owner steering (seq 2, `@luhenry`) selected option (a) to proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), which a development_repair worker cannot execute. Verified the fork still has 0 git tags and branch riscv64 remains at d65bbd18bca3379057d1435fcd68abd04e91a5b7, so neither a non-debug code change nor a no_change rerun can satisfy confirm_clean_head."
+}
