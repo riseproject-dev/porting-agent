@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T18:17:24.994202+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "data": {
+    "artifact": {
+      "artifact_id": 17032753754,
+      "run_id": "49833150460"
+    },
+    "changed_files": [
+      ".github/actionlint.yml",
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+    "head_before": "e0c88c6027a3e1f5ebcedc515dc1f49bc77a8f5e",
+    "patch": {
+      "base": "e0c88c6027a3e1f5ebcedc515dc1f49bc77a8f5e",
+      "head": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chia_rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a dedicated matrix job (Python 3.11-3.14) on ubuntu-24.04-riscv that runs quay.io/pypa/manylinux_2_39_riscv64 with libssl-dev, pkg-config, rustup (1.92.0 via rust-toolchain.toml), and maturin --release --manylinux 2_39, then tests the wheel in a separate /test-venv after upgrading pip and uploads packages-Ubuntu-<py>-riscv64 for the upload job.",
+          "evidence": "Wheel build+import log sha256 c346355efdfbec81e57eeb10db3eebdd1bf73d8ccbe36e5744a9594774384fd6 (exit 0); 79 core pytest tests log sha256 efc6135544bcf4a4f062f0aa4dcb2005e67009aa68223b43fd0674e9bf4da7a6 (exit 0); actionlint v1.7.12 exit 0; prettier 3.9.10 exit 0.",
+          "lesson": "Upgrading pip in /test-venv is essential because older pip (e.g. Ubuntu 24.04 pip 24.0) does not recognize manylinux_2_39_riscv64 wheel tags, whereas pip 26.3.1 installs them cleanly.",
+          "outcome": "adopted",
+          "title": "Standalone build-wheels-riscv64 job using quay.io/pypa/manylinux_2_39_riscv64 on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add build-wheels-riscv64 job on ubuntu-24.04-riscv for Python 3.11-3.14 and wire into upload.needs in .github/workflows/build-wheels.yml",
+          "why": "Upstream publishes x86_64 and aarch64 manylinux_2_28 wheels to PyPI using dedicated native per-architecture runners, and has no riscv64 wheels on PyPI."
+        },
+        {
+          "what": "Register ubuntu-24.04-riscv in .github/actionlint.yml",
+          "why": "actionlint v1.7.12 rejected ubuntu-24.04-riscv as an unknown runner label."
+        },
+        {
+          "what": "Validate manylinux_2_39_riscv64 wheel build, binary-only installation, and pytest execution in the riscv64 reproduction image",
+          "why": "Verify native compilation, OpenSSL bundling, public PyPI wheel dependency resolution, and runtime correctness on riscv64."
+        }
+      ],
+      "contribution_id": "chia-network--chia_rs/32",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "repro-pass.log sha256 ba685518aa08427b631a0a428b17a4038b973633fa9a681748828f5540930f4c: pip 24.0 reported No matching distribution found for chia_rs because it lacked manylinux_2_39_riscv64 tag support; resolved by running pip install --upgrade pip in /test-venv.",
+          "what": "Initial test-venv wheel install failed under Ubuntu 24.04 bundled pip 24.0"
+        },
+        {
+          "evidence": "test_pos2.py, test_additions_and_removals.py, test_merkle_set_parity, and test_insert_delete_loads_all_keys exceeded QEMU wall-time budget (0 failures observed before timeout); verified 79 core tests in 98.93s (exit 0).",
+          "what": "Full pytest tests suite timed out under QEMU emulation on heavy tests"
+        }
+      ],
+      "history_digest": "49cfdc36373ee20037b54e029f40efb3e3b0c2d242fabed2b2629c27f8b3ea61",
+      "open_items": [
+        "Fork CI on native ubuntu-24.04-riscv needs to validate all four Python versions (3.11-3.14) inside quay.io/pypa/manylinux_2_39_riscv64 and the complete pytest tests suite.",
+        "Upstream [Linux, ARM64] self-hosted runner jobs in build-wheels.yml may remain queued or be cancelled as no_runner on the fork (expected per plan and issue #1287)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "build-wheels-riscv64 inherits top-level permissions (id-token: write, contents: read) from build-wheels.yml:17-19, matching build-wheels, build-sdist, fmt, clippy, and unit_tests; docker run only passes PY_TAG so OIDC env vars are not exposed to the container.",
+            "resolution": "Deferred as optional hardening; keeps build-wheels-riscv64 consistent with all other build jobs in build-wheels.yml.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "build-wheels-riscv64 inherits workflow-level id-token: write permission"
+          }
+        ],
+        "round_digests": [
+          "ffcac83db9f1138b891ee4f0aaa7a591440bce02a2eb3b6081dc03c9c7019d17"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series ffcac83db9f1138b891ee4f0aaa7a591440bce02a2eb3b6081dc03c9c7019d17. Verdicts: OK, OK, OK with notes (0 P0, 0 P1, 1 optional P2 deferred)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv manylinux_2_39_riscv64 wheel build, test, and PyPI release integration in .github/workflows/build-wheels.yml and registered ubuntu-24.04-riscv in .github/actionlint.yml; validated wheel build, binary install, 79 core pytest tests on riscv64, actionlint, Prettier, and a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build (maturin --release --manylinux 2_39), binary-only install, and import",
+          "evidence": "exit 0, built chia_rs-0.56.1-cp312-cp312-manylinux_2_39_riscv64.whl, log sha256 c346355efdfbec81e57eeb10db3eebdd1bf73d8ccbe36e5744a9594774384fd6",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 core pytest suite (79 tests across 8 test modules)",
+          "evidence": "exit 0, 79 passed in 98.93s, log sha256 efc6135544bcf4a4f062f0aa4dcb2005e67009aa68223b43fd0674e9bf4da7a6",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint v1.7.12 -color -shellcheck shellcheck",
+          "evidence": "exit 0 on ./fork after adding ubuntu-24.04-riscv to .github/actionlint.yml",
+          "result": "passed"
+        },
+        {
+          "check": "prettier@3.9.10 --config fork/.prettierrc.yml --check",
+          "evidence": "exit 0 on .github/workflows/build-wheels.yml and .github/actionlint.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest tests suite under QEMU emulation",
+          "evidence": "Heavy proof-of-space/fuzz tests timed out under QEMU; left for native ubuntu-24.04-riscv CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chia_rs/32@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:26:32.341655+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49833150460"
+    }
+  },
+  "digests": {
+    "report": "e7de2d012399a6f8fad7a56f8009a0c5ec02a1d95aee2f124a650a80d2b75f07"
+  },
+  "evidence_id": "report-chia-network--chia_rs--32-r1-49833150460",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv manylinux_2_39_riscv64 wheel build, test, and PyPI release integration in .github/workflows/build-wheels.yml and registered ubuntu-24.04-riscv in .github/actionlint.yml; validated wheel build, binary install, 79 core pytest tests on riscv64, actionlint, Prettier, and a 3-reviewer review loop."
+}

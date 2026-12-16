@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-16T18:17:24.994202+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "approved_head": "b5a3acda3113a11682c326ac190a1457c3ed8128",
+    "artifact": {
+      "artifact_id": 17033755748,
+      "expires_at": "2027-01-15T18:14:38Z",
+      "run_id": "49865630669"
+    },
+    "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "body": "## Summary\n\n- Add `{runner: ubuntu-26.04, target: riscv64}` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/CI.yaml`, alongside `s390x` and `ppc64le`. On this branch base (`8016f32`, pre-#210), `PyO3/maturin-action` cross-compiles `riscv64` in its `manylinux_2_31` cross image for all four existing ABI legs (`abi3`, `cp314t`, `abi3t`, and `pypy3.11`), and the `release` and `testpypi` jobs pick up the resulting `wheels-linux-riscv64-*` artifacts automatically via the existing `wheels-*` pattern.\n- Add `riscv64` to the Linux row of the supported platforms table in `docs/installation.rst`.\n- `musllinux` riscv64 is omitted, matching `s390x` and `ppc64le`.\n\n## Verification\n\n- **Fork CI run:** https://github.com/riseproject-upstreaming/resvg-py/actions/runs/49810009582 passed all four Linux `riscv64` wheel legs (`linux riscv64 abi3 (GIL 3.10+)`, `linux riscv64 cp314t (free-threaded 3.14)`, `linux riscv64 abi3t (3.15+, GIL and free-threaded)`, and `linux riscv64 pypy3.11`). Fork validation used temporary fork-only commits (omitted from this PR) to skip macOS jobs and pull in the PyPy 8.1 workflow update from #210 (moving PyPy into `jobs.pypy` with a `riscv64` `pypy311-pp73` row) on top of the `8016f32` branch base.\n- **Runtime testing on `riscv64`:** Installed the cross-built `manylinux_2_31_riscv64` wheels offline (wheel-only, no index) and ran `pytest` in a Linux `riscv64` container (`uname -m` = `riscv64`): `41 passed, 1 skipped` on each of CPython 3.10 (`abi3`), 3.14 (`abi3`), 3.14t (`cp314t`), 3.15 (`abi3t`), and 3.15t (`abi3t`). PyPy 3.11 (`pp73`) wheel builds and passes tag checks, but runtime tests were not run because no PyPy `riscv64` interpreter exists.\n",
+    "candidate_tree": "950ddfda9a00d5e10e2e0f021f78a7d95df4e3af",
+    "clean_tree": "b2a722ee07bba31fa2d575b6d589eb9f688a863a",
+    "commits": [
+      {
+        "message": "ci: build Linux riscv64 wheels\n\nAdd riscv64 to the cross-compiled linux platform list next to s390x and\nppc64le. maturin-action builds it on the shared ubuntu-26.04 runner in its\nmanylinux_2_31 riscv64 cross image, for the abi3, cp314t, abi3t and\npypy3.11 legs, and the release job publishes the new wheels-linux-riscv64-*\nartifacts with the existing wheels-* pattern. List riscv64 in the supported\nplatforms table.",
+        "tree": "b2a722ee07bba31fa2d575b6d589eb9f688a863a"
+      }
+    ],
+    "head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6",
+    "text_digest": "0f3b09f629cace998e821bdb6163ae6e06fd98d0c8b7e00b30596b6f29eb1040",
+    "title": "ci: build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6"
+  },
+  "evidence_id": "submission-rewrite-baseplate-admin--resvg-py--583-r8-49865630669",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T18:17:24.994202+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 17033755748,
+      "run_id": "49865630669"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "b5a3acda3113a11682c326ac190a1457c3ed8128",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "b5a3acda3113a11682c326ac190a1457c3ed8128"
+      },
+      "series": {
+        "bytes": 1724,
+        "sha256": "3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6",
+        "text": "From e57d9a1552782597a97bcccbcd4368b5dd8d6f5b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 1 Dec 2026 14:53:27 +0000\nSubject: [PATCH] ci: build Linux riscv64 wheels\n\nAdd riscv64 to the cross-compiled linux platform list next to s390x and\nppc64le. maturin-action builds it on the shared ubuntu-26.04 runner in its\nmanylinux_2_31 riscv64 cross image, for the abi3, cp314t, abi3t and\npypy3.11 legs, and the release job publishes the new wheels-linux-riscv64-*\nartifacts with the existing wheels-* pattern. List riscv64 in the supported\nplatforms table.\n---\n .github/workflows/CI.yaml | 2 ++\n docs/installation.rst     | 2 +-\n 2 files changed, 3 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/CI.yaml b/.github/workflows/CI.yaml\nindex 5134643..aed452e 100644\n--- a/.github/workflows/CI.yaml\n+++ b/.github/workflows/CI.yaml\n@@ -56,6 +56,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-26.04\n             target: ppc64le\n+          - runner: ubuntu-26.04\n+            target: riscv64\n         abi:\n           - { tag: abi3, name: \"abi3 (GIL 3.10+)\", interpreter: python3.14 }\n           - { tag: cp314t, name: \"cp314t (free-threaded 3.14)\", interpreter: python3.14t }\ndiff --git a/docs/installation.rst b/docs/installation.rst\nindex a3e7c5d..9a9bd00 100644\n--- a/docs/installation.rst\n+++ b/docs/installation.rst\n@@ -12,7 +12,7 @@ Requirements\n      - Arch\n      - Notes\n    * - Linux\n-     - x86\\_64, x86, aarch64, armv7, s390x, ppc64le\n+     - x86\\_64, x86, aarch64, armv7, s390x, ppc64le, riscv64\n      - manylinux **and** musllinux wheels\n    * - Windows\n      - x64, x86, ARM64\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 8016f32, cherry-picked 2dc65f4 (e57d9a1, tree b2a722ee07bba31fa2d575b6d589eb9f688a863a matching approved non-debug tree), kept existing Conventional Commit message 'ci: build Linux riscv64 wheels', and wrote concise ## Summary / ## Verification PR text.",
+          "evidence": "series.mbox sha256 3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6; text_digest 0f3b09f629cace998e821bdb6163ae6e06fd98d0c8b7e00b30596b6f29eb1040; Round 2 reviewers all OK.",
+          "lesson": "Providing the full CI evidence file (.state/evidence/ci-1479304563-49810009582-1.json) alongside history.json lets reviewers verify verbatim job names directly.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and draft PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the non-debug commit series on base_sha 8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a on branch rewrite",
+          "why": "Strip the two fork-only {debug} commits (88d1519 macOS skip and b5a3acd PR #210 cherry-pick) while preserving exact tree fidelity and commit conventions."
+        },
+        {
+          "what": "Write the upstream PR title and description matching upstream CI PR conventions and reviewer expectations",
+          "why": "Document the workflow/docs change, link the green fork CI run 49810009582, and summarize offline riscv64 pytest validation."
+        },
+        {
+          "what": "Run a 2-round independent review loop with 3 fresh read-only reviewers per round",
+          "why": "Verify commit rules, tree fidelity, attribution, PR text factual accuracy against CI evidence and history, and pass verdict."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "3e8a3328caa0c4b47bc98d42bf737215b83eaa180ff2b3298e5526f822d80e5b",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers flagged that text.md did not explain how PR #210 moved PyPy into jobs.pypy with a riscv64 pypy311-pp73 row during fork validation, and could not verify verbatim job names from history.json alone.",
+            "resolution": "Updated text.md to explain the omitted #210 fork-only commit (jobs.pypy riscv64 pypy311-pp73 row) and supplied ci-1479304563-49810009582-1.json in Round 2, confirming all four job names verbatim.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Clarify fork-vs-upstream diff for run 49810009582 and verify job names"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 task-2 noted that history.json records offline wheel install and pytest runs without the literal flags '--only-binary :all: --no-index --find-links' and 'pytest .'.",
+            "resolution": "Rephrased text.md to 'offline (wheel-only, no index) and ran pytest', confirmed accurate in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Avoid claiming unrecorded literal CLI flags in runtime testing summary"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 task-3 noted that upstream master merged #210 after frozen base 8016f32, so stating the base avoids reviewer confusion about jobs.pypy.",
+            "resolution": "Added explicit '(8016f32, pre-#210)' note to Summary and Verification in text.md, confirmed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Explicitly note pre-#210 branch base 8016f32 in PR summary"
+          }
+        ],
+        "round_digests": [
+          "3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6",
+          "3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) verified commit rules, tree fidelity, attribution, and pass verdict, and raised 1 P1 and 2 P2 findings on PR description phrasing. After updating text.md and supplying ci-1479304563-49810009582-1.json, Round 2 (3 fresh reviewers) confirmed all findings resolved and returned Verdict: OK with 0 findings.",
+        "text_digest": "0f3b09f629cace998e821bdb6163ae6e06fd98d0c8b7e00b30596b6f29eb1040"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite on base_sha 8016f32 by cherry-picking the single non-debug commit (2dc65f4 -> e57d9a1) onto branch rewrite, omitting both fork-only {debug} commits (88d1519 and b5a3acd), and drafting the PR title and body per project conventions. Passed 2 review rounds with 3 fresh reviewers each (Round 2: all OK, 0 findings).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree fidelity between rewrite HEAD and approved non-debug commit 2dc65f4",
+          "evidence": "Both resolve to tree b2a722ee07bba31fa2d575b6d589eb9f688a863a; diff touches only .github/workflows/CI.yaml (+2, CRLF preserved) and docs/installation.rst (+1/-1).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution hygiene",
+          "evidence": "Single commit 'ci: build Linux riscv64 wheels' matches commit_rules (ci: prefix, lowercase start, no trailing period, 30 chars, no Signed-off-by, no AI mentions, no U+2014).",
+          "result": "passed"
+        },
+        {
+          "check": "PR title/body digest and schema validation",
+          "evidence": "text_digest 0f3b09f629cace998e821bdb6163ae6e06fd98d0c8b7e00b30596b6f29eb1040 and series_digest 3895f88e105ee70ef5473baf8688ffb0c1c38d162bc10ac64277fe9a80f345f6 verified.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-16T17:54:49.799985+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "49865630669"
+    }
+  },
+  "digests": {
+    "report": "1835a11b55051c0839c3ecbc48c28b911591d390cf8df241585d735e59ae6635"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r8-49865630669",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite on base_sha 8016f32 by cherry-picking the single non-debug commit (2dc65f4 -> e57d9a1) onto branch rewrite, omitting both fork-only {debug} commits (88d1519 and b5a3acd), and drafting the PR title and body per project conventions. Passed 2 review rounds with 3 fresh reviewers each (Round 2: all OK, 0 findings)."
+}

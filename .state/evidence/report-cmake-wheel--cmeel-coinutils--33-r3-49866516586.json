@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T18:17:24.994202+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "artifact": {
+      "artifact_id": 17031274476,
+      "run_id": "49866516586"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6"
+      },
+      "series": {
+        "bytes": 2224,
+        "sha256": "319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f",
+        "text": "From 10dfaf9d8cf7d1cdd7f68bbc65b63d33c356cde7 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 15:55:31 +0000\nSubject: [PATCH] ci: build and test riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\nInstall pipx on ubuntu-24.04-riscv before running cibuildwheel and pass\nthe RISE python-versions mirror to actions/setup-python@v7 on that\nrunner.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 9 +++++++--\n 1 file changed, 7 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 2880b60..73071b4 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,12 +21,16 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/checkout@v7\n         with:\n           submodules: 'true'\n+      - if: matrix.os == 'ubuntu-24.04-riscv'\n+        run: |\n+          sudo apt-get update && sudo apt-get install -y pipx\n+          echo \"$HOME/.local/bin\" >> \"$GITHUB_PATH\"\n       - run: pipx install cibuildwheel\n       - run: cibuildwheel\n         env:\n@@ -47,7 +51,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/download-artifact@v8\n@@ -58,6 +62,7 @@ jobs:\n       - uses: actions/setup-python@v7\n         with:\n           python-version: ${{ env.PYTHON_VERSION }}\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}\n       - name: index\n         run: |\n           python -m pip install -U pip\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 5909dfbc981e100d5d90f7073e3bd3b46a856e08 onto 0e377aae4f526a15269541f0639b4d86652e2dab on branch rewrite (yielding 10dfaf9d8cf7d1cdd7f68bbc65b63d33c356cde7) without code changes, kept the compliant ci: commit message with Rule 8 reference, and wrote a factual PR description noting fork CI coverage and upstream runner prerequisites.",
+          "evidence": "Tree SHA b509ff33146930456ae6a5041cebf16733e60525 matches 5909dfbc981e100d5d90f7073e3bd3b46a856e08^{tree}; patches.mbox sha256 319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f; text_digest b946dc84b3bf4f6dc0e8d3e2e6f3ed5dd1e3ab1fd066a0ed7e3e8fb22d05cbc9; Round 2 3/3 reviewers OK.",
+          "lesson": "Explicitly noting that macos-15-intel and macos-15 were excluded on fork CI (and naming yaml.safe_load rather than check-yaml) keeps PR verification claims strictly accurate.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha with concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited history.json, plan.json, repository files (.mergify.yml, .pre-commit-config.yaml, README.md), and upstream PRs (#6, #17 in cmake-wheel/cmeel-coinutils; #30 in cmake-wheel/cmeel).",
+          "why": "Verify commit conventions, lack of PR template or CONTRIBUTING docs, and maintainer review expectations before shaping the upstream submission."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 0e377aae4f526a15269541f0639b4d86652e2dab and cherry-picked non-debug commit 5909dfbc981e100d5d90f7073e3bd3b46a856e08 (dropping {debug} commit d789942820c5cb6a1a14ed6a3c37fa927c357cd6).",
+          "why": "Produce the exact approved non-debug tree with no code changes, compliant commit message, and honest attribution."
+        },
+        {
+          "what": "Drafted PR title and body in /tmp/gh-aw/agent/review-loop/text.md and ran 2 rounds of 3 parallel independent read-only reviewers, fixing all 3 Round 1 text accuracy findings before Round 2.",
+          "why": "Ensure the delivered series and PR text satisfy every project convention, factual accuracy requirement, and policy rule."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "956aa71133a1485bf30f6caa8e6b56d53f5b07910f0bdce85ccb963387a25b24",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 19 listed passing fork CI jobs including check-macos-linux without stating that macos-15-intel and macos-15 were temporarily excluded on the fork CI run due to unavailable macOS runners.",
+            "resolution": "Added explicit parenthetical noting macos-15-intel and macos-15 were temporarily excluded on the fork CI run and remain unchanged in this PR; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI verification omitted macOS exclusion on fork run"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 20 cited backticked check-yaml (a .pre-commit-config.yaml hook ID) when only python3 yaml.safe_load and line-ending checks were run locally.",
+            "resolution": "Replaced check-yaml with yaml.safe_load to match actual local verification; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Verification bullet cited check-yaml hook instead of yaml.safe_load"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 15 stated 'release behavior are unchanged', which could be misread as meaning riscv64 wheels would not be published on tagged releases.",
+            "resolution": "Clarified that existing matrix entries and the release job definition are unchanged, and tagged releases will automatically include the new riscv64 wheel; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Ambiguous wording on release behavior unchanged"
+          }
+        ],
+        "round_digests": [
+          "319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f",
+          "319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh parallel read-only reviewers on series sha256 319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f. Round 1 returned OK from Reviewers 1 and 2 and OK with notes (2 P1, 1 P2 on text.md accuracy) from Reviewer 3. All 3 text.md findings were fixed without changing any code or commits, and Round 2 returned 3/3 OK with 0 findings on text_digest b946dc84b3bf4f6dc0e8d3e2e6f3ed5dd1e3ab1fd066a0ed7e3e8fb22d05cbc9.",
+        "text_digest": "b946dc84b3bf4f6dc0e8d3e2e6f3ed5dd1e3ab1fd066a0ed7e3e8fb22d05cbc9"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite on branch rewrite from base_sha 0e377aae4f526a15269541f0639b4d86652e2dab: cherry-picked the single non-debug commit (dropping the fork-only {debug} macOS commit), drafted PR title and description, and completed a 2-round independent review loop with all findings resolved.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+          "evidence": "git rev-parse HEAD^{tree} == git rev-parse 5909dfbc981e100d5d90f7073e3bd3b46a856e08^{tree} == b509ff33146930456ae6a5041cebf16733e60525.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and formatting checks on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load parsed release.yml cleanly; confirmed LF line endings, single trailing newline, and ubuntu-24.04-riscv, macos-15-intel, and macos-15 present in wheel and test-wheel.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 surfaced 2 P1 + 1 P2 accuracy notes on text.md (0 P0); after text fixes, Round 2 returned 3/3 OK with 0 findings on series 319fc2d0544bc0a6b02ff1ee42f7992ea2ab8e8a60dada7dd865818b9487870f and text_digest b946dc84b3bf4f6dc0e8d3e2e6f3ed5dd1e3ab1fd066a0ed7e3e8fb22d05cbc9.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-16T17:58:50.006389+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49866516586"
+    }
+  },
+  "digests": {
+    "report": "6aefb3e4705e1bfd336b7154f912aba5ca4d5727c7b996138ce04066d6d6fc6d"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r3-49866516586",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite on branch rewrite from base_sha 0e377aae4f526a15269541f0639b4d86652e2dab: cherry-picked the single non-debug commit (dropping the fork-only {debug} macOS commit), drafted PR title and description, and completed a 2-round independent review loop with all findings resolved."
+}

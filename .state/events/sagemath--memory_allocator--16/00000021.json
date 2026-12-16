@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T18:17:24.994202+00:00",
+  "cause": {
+    "id": "ci-1498185252-49804961110-1",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "clean_head": "5b57d797ccd5643eda6ffb3203c9961f56afaaff",
+    "evidence_id": "ci-1498185252-49804961110-1",
+    "from_state": "handoff.preparing",
+    "head": "f4b66681bb6f8740867eb33804681748cc691cf2",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49869556769
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}

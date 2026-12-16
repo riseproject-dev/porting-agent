@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T18:17:24.994202+00:00",
+  "cause": {
+    "id": "branch:bcafdecd70e8",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chia_rs/32",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49869556769
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
