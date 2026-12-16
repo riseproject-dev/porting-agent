@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:15:24.180626+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "adamchainz--time-machine/57",
+  "details": {
+    "fork": "riseproject-upstreaming/time-machine",
+    "from_state": "queued.provisioning",
+    "head": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49905906585
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

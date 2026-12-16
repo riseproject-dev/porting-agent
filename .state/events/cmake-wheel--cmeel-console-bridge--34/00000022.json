@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T21:15:24.180626+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49902902056",
+      "step": "Download container images",
+      "version": "2dafc4e7857beb3a6e7da15fde39411c27f6832d676a5d199afd7849d2c9b4e7"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "cmake-wheel--cmeel-console-bridge/34@g0.r7:development_repair",
+    "worker_run": "49902902056"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49905906585
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "revision": 8
+  }
+}
