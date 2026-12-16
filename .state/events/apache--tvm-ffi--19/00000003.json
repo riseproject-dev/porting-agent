@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T18:47:50.800710+00:00",
+  "cause": {
+    "id": "comment-7781826881",
+    "type": "command"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "queued.waiting_human",
+    "to_state": "queued.idle",
+    "verb": "resume_provisioning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 0
+  },
+  "kind": "resume_provisioning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49875965602
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "revision": 1
+  }
+}
