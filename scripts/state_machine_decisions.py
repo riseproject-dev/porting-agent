@@ -112,14 +112,14 @@ DECISIONS: tuple[Item, ...] = (
         "Resume targets of recorded human waits in upstream review",
         "Where a resume from `upstream_review.waiting_human` leads.",
         "Two verbs, each guarded by the pending action, so exactly one applies. "
-        "`resume_upstream_review` leads to `upstream_review.waiting_ci` after a closed PR that "
+        "`resume_upstream_review` leads to `upstream_review.waiting_ci_or_review` after a closed PR that "
         "is observed open again, after a reviewer was answered, and after a head change. "
         "`resume_upstream_revision` leads to `upstream_review.fix_needed` only when a revision "
         "task failed. Dispatch exhaustion does not park.",
         ("upstream_review.agent_running", "upstream_review.waiting_human",
-         "upstream_review.waiting_ci", "upstream_review.fix_needed"),
+         "upstream_review.waiting_ci_or_review", "upstream_review.fix_needed"),
         edges=(("upstream_review.agent_running", "exhaust_failed_tasks"),
-               ("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
+               ("upstream_review.waiting_ci_or_review", "record_pr_closed_unmerged"),
                ("upstream_review.waiting_human", "resume_upstream_review"),
                ("upstream_review.waiting_human", "resume_upstream_revision")),
         highlighted=(("upstream_review.waiting_human", "resume_upstream_review"),
@@ -135,7 +135,7 @@ DECISIONS: tuple[Item, ...] = (
         "retired. The reminder in `handoff.waiting_upstream_pr` states when an observed PR does "
         "not match.",
         ("development.waiting_ci", "handoff.awaiting_submission", "handoff.preparing",
-         "handoff.waiting_upstream_pr", "upstream_review.waiting_ci"),
+         "handoff.waiting_upstream_pr", "upstream_review.waiting_ci_or_review"),
         edges=(("development.waiting_ci", "nominate_for_handoff"),
                ("handoff.awaiting_submission", "submit_upstream"),
                ("handoff.waiting_upstream_pr", "record_reminder"),
@@ -325,7 +325,7 @@ DECISIONS: tuple[Item, ...] = (
         "`upstream_review.agent_running` has `allocate_task_retry` and "
         "`exhaust_failed_tasks`. Every exhaustion in upstream review leads to "
         "`upstream_review.waiting_human`.",
-        ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
+        ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed", "upstream_review.agent_running",
          "upstream_review.waiting_human"),
         edges=(("upstream_review.fix_needed", "request_upstream_revision"),
                ("upstream_review.agent_running", "record_pushed_revision"),
@@ -570,26 +570,26 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "Head change in upstream review",
-        "`upstream_review.waiting_ci` had no head-change row.",
+        "`upstream_review.waiting_ci_or_review` had no head-change row.",
         "A head change that the pipeline did not push takes `record_head_change` to "
         "`upstream_review.waiting_human`. The head a revision task of the pipeline pushed is "
         "recorded by `record_pushed_revision` (or by `reject_pushed_revision` when a check made "
         "after the push failed), at a new revision, from the head the controller read on the "
         "upstream branch; a push that did not land leaves the task without a usable Result.",
-        ("upstream_review.agent_running", "upstream_review.waiting_ci",
+        ("upstream_review.agent_running", "upstream_review.waiting_ci_or_review",
          "upstream_review.waiting_human"),
-        edges=(("upstream_review.waiting_ci", "record_head_change"),
+        edges=(("upstream_review.waiting_ci_or_review", "record_head_change"),
                ("upstream_review.agent_running", "record_pushed_revision")),
-        highlighted=(("upstream_review.waiting_ci", "record_head_change"),),
+        highlighted=(("upstream_review.waiting_ci_or_review", "record_head_change"),),
     ),
     Item(
         "Explanations in upstream review",
         "Replies to reviewers are only safe on the development PR.",
         "In `upstream_review`, `record_explanation` records the comment and links it from the "
         "event log of the website; nothing is posted on the upstream PR.",
-        ("upstream_review.waiting_ci",),
-        edges=(("upstream_review.waiting_ci", "record_explanation"),),
-        highlighted=(("upstream_review.waiting_ci", "record_explanation"),),
+        ("upstream_review.waiting_ci_or_review",),
+        edges=(("upstream_review.waiting_ci_or_review", "record_explanation"),),
+        highlighted=(("upstream_review.waiting_ci_or_review", "record_explanation"),),
     ),
     Item(
         "Infrastructure failure of the branch write",
@@ -623,7 +623,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "It has three: `verify_upstream_pr`, `retract_submission`, and `refresh_planning`, "
         "the last with the guards of `retract_submission` (exact revision, exact clean head). "
         "The check enforces the three exits.",
-        ("handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "development.fix_needed",
+        ("handoff.waiting_upstream_pr", "upstream_review.waiting_ci_or_review", "development.fix_needed",
          "queued.idle"),
         edges=(("handoff.waiting_upstream_pr", "verify_upstream_pr"),
                ("handoff.waiting_upstream_pr", "retract_submission"),
@@ -936,7 +936,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`record_actionable_review`, as a separate write of the collector, while "
         "`record_explanation` lists them among its effects.",
         "The row sets them. Every `record_actionable_review` row (at the submission gate, in "
-        "`development.waiting_ci`, `development.fix_needed`, and `upstream_review.waiting_ci`) "
+        "`development.waiting_ci`, `development.fix_needed`, and `upstream_review.waiting_ci_or_review`) "
         "sets `processed_review_ids`, `processed_review_comment_ids`, and "
         "`processed_pr_conversation_comment_ids` with the pending feedback, as every "
         "`record_explanation` row does, and the collector writes nothing beside it: the record "
@@ -1554,9 +1554,9 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "normally the author of the upstream PR (a User in the command authority, whom GitHub "
         "notifies of every review), who restates it on the upstream PR. No untrusted "
         "maintainer text drives a task.",
-        ("upstream_review.waiting_ci", "upstream_review.fix_needed"),
-        edges=(("upstream_review.waiting_ci", "record_actionable_review"),),
-        highlighted=(("upstream_review.waiting_ci", "record_actionable_review"),),
+        ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed"),
+        edges=(("upstream_review.waiting_ci_or_review", "record_actionable_review"),),
+        highlighted=(("upstream_review.waiting_ci_or_review", "record_actionable_review"),),
     ),
     Item(
         "What identifies a recorded upstream CI failure",
@@ -1570,11 +1570,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "failure names no job, the evidence ids are compared. Only `record_head_change` clears "
         "`last_ci_evidence_id` in upstream review. Development and handoff compare evidence "
         "ids.",
-        ("upstream_review.waiting_ci", "upstream_review.fix_needed",
+        ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed",
          "upstream_review.waiting_human"),
-        edges=(("upstream_review.waiting_ci", "record_upstream_ci_failure"),
-               ("upstream_review.waiting_ci", "record_head_change")),
-        highlighted=(("upstream_review.waiting_ci", "record_upstream_ci_failure"),),
+        edges=(("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),
+               ("upstream_review.waiting_ci_or_review", "record_head_change")),
+        highlighted=(("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),),
     ),
     Item(
         "A no_change report of a revision task",
@@ -1588,7 +1588,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "fails again is recorded anew. The pending action stays `answer_reviewer`; the row "
         "description tells the human what to do. This completes decision 16.",
         ("upstream_review.agent_running", "upstream_review.waiting_human",
-         "upstream_review.waiting_ci", "upstream_review.fix_needed"),
+         "upstream_review.waiting_ci_or_review", "upstream_review.fix_needed"),
         edges=(("upstream_review.agent_running", "require_reviewer_answer"),
                ("upstream_review.agent_running", "reject_patch_proposal"),
                ("upstream_review.waiting_human", "resume_upstream_review")),
@@ -1601,14 +1601,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "The upstream PR is read without any change in this wait and in `parked.idle` with an "
         "upstream PR, and the facts of a command come from that read of the same tick. The "
         "resume accepts a PR observed open again or merged, and the observation of "
-        "`upstream_review.waiting_ci` then takes `record_merge`; before, a PR merged while "
+        "`upstream_review.waiting_ci_or_review` then takes `record_merge`; before, a PR merged while "
         "the wait was open could never satisfy \"observed open again\" and the wait could only "
         "end in a park. A refresh from `parked.idle` still needs no open PR, and a merged PR "
         "is not open. This completes decision 3 and O12.",
-        ("upstream_review.waiting_human", "upstream_review.waiting_ci", "release_wait.idle",
+        ("upstream_review.waiting_human", "upstream_review.waiting_ci_or_review", "release_wait.idle",
          "parked.idle", "queued.idle"),
         edges=(("upstream_review.waiting_human", "resume_upstream_review"),
-               ("upstream_review.waiting_ci", "record_merge"),
+               ("upstream_review.waiting_ci_or_review", "record_merge"),
                ("parked.idle", "restart_generation")),
         highlighted=(("upstream_review.waiting_human", "resume_upstream_review"),),
     ),
@@ -1654,14 +1654,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "is unsupported and no run exists, else after 12 hours. In upstream review the "
         "recorded head is `upstream_pr.head_sha`, which `record_head_change` updates; "
         "`fork.head_sha` keeps the approved head of the development branch.",
-        ("handoff.preparing", "handoff.waiting_human", "upstream_review.waiting_ci",
+        ("handoff.preparing", "handoff.waiting_human", "upstream_review.waiting_ci_or_review",
          "upstream_review.waiting_human"),
         edges=(("handoff.preparing", "confirm_clean_head"),
                ("handoff.preparing", "require_clean_head_ci"),
                ("handoff.waiting_human", "resume_handoff"),
-               ("upstream_review.waiting_ci", "record_head_change")),
+               ("upstream_review.waiting_ci_or_review", "record_head_change")),
         highlighted=(("handoff.preparing", "require_clean_head_ci"),
-                     ("upstream_review.waiting_ci", "record_head_change")),
+                     ("upstream_review.waiting_ci_or_review", "record_head_change")),
     ),
     Item(
         "CI on the clean head by its tree",
@@ -2056,7 +2056,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "arbitrary content to one throwaway fork in riseproject-upstreaming; a human gate "
         "(`submit_upstream`) sits before any upstream PR. Committed events keep their old names (`lifecycle.HISTORIC_NAMES`).",
         ("development.agent_running", "development.waiting_ci", "development.fix_needed",
-         "upstream_review.agent_running", "upstream_review.waiting_ci",
+         "upstream_review.agent_running", "upstream_review.waiting_ci_or_review",
          "upstream_review.fix_needed"),
         edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_pushed_patch"),
@@ -2112,7 +2112,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`accept_submission_rewrite`), and when a human asks for complete planning again "
         "(`refresh_planning`). An actionable review recorded while CI is awaited and no failure "
         "is recorded for the head starts it again too (`record_actionable_review` in "
-        "`development.waiting_ci` and `upstream_review.waiting_ci`): the task that follows "
+        "`development.waiting_ci` and `upstream_review.waiting_ci_or_review`): the task that follows "
         "answers a review, not a failed test, so review rounds are bounded by `task_total` "
         "alone. So a pushed patch whose tests fail does not start it "
         "again, and the failing job no longer has a count of its own. `test_reruns` counts "
@@ -2127,7 +2127,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "failure. The earlier decisions on this page that name a counter read on these four.",
         ("development.fix_needed", "development.agent_running", "development.waiting_ci",
          "development.waiting_human", "handoff.awaiting_submission",
-         "upstream_review.waiting_ci"),
+         "upstream_review.waiting_ci_or_review"),
         edges=(("development.fix_needed", "request_repair"),
                ("development.agent_running", "record_pushed_patch"),
                ("development.waiting_ci", "nominate_for_handoff"),
@@ -2135,11 +2135,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                ("development.waiting_ci", "exhaust_test_reruns"),
                ("development.fix_needed", "exhaust_github_failures"),
                ("development.waiting_human", "resume_development"),
-               ("upstream_review.waiting_ci", "record_upstream_ci_pass")),
+               ("upstream_review.waiting_ci_or_review", "record_upstream_ci_pass")),
         highlighted=(("development.fix_needed", "exhaust_failed_tasks"),
                      ("development.waiting_ci", "exhaust_test_reruns"),
                      ("development.fix_needed", "exhaust_github_failures"),
-                     ("upstream_review.waiting_ci", "record_upstream_ci_pass")),
+                     ("upstream_review.waiting_ci_or_review", "record_upstream_ci_pass")),
     ),
 )
 
@@ -2314,23 +2314,23 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Resume after a reviewer was answered",
         "Where the resume leads when the pending action was to answer the reviewer.",
-        "Two verbs. `resume_upstream_review` leads to `upstream_review.waiting_ci` when the "
+        "Two verbs. `resume_upstream_review` leads to `upstream_review.waiting_ci_or_review` when the "
         "pending action is `pr_closed_unmerged` (the PR is observed open again), "
         "`answer_reviewer`, or `upstream_head_changed`, and clears the pending feedback: "
         "every resume that requests a task again keeps the pending feedback; "
         "`resume_upstream_review` is the one resume that clears it, because a human answered "
-        "it (the other two pending actions are entered from `upstream_review.waiting_ci`, "
+        "it (the other two pending actions are entered from `upstream_review.waiting_ci_or_review`, "
         "which holds none). `resume_upstream_revision` leads to `upstream_review.fix_needed` "
         "only when a revision task failed: dispatch, a task, or budget exhaustion. "
         "`record_upstream_ci_failure` fires once per head and CI run, so the failure that was "
         "answered does not request a revision again.",
-        ("upstream_review.waiting_ci", "upstream_review.fix_needed",
+        ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed",
          "upstream_review.agent_running", "upstream_review.waiting_human"),
-        edges=(("upstream_review.waiting_ci", "record_upstream_ci_failure"),
+        edges=(("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),
                ("upstream_review.agent_running", "require_reviewer_answer"),
                ("upstream_review.waiting_human", "resume_upstream_review"),
                ("upstream_review.waiting_human", "resume_upstream_revision")),
-        highlighted=(("upstream_review.waiting_ci", "record_upstream_ci_failure"),
+        highlighted=(("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),
                      ("upstream_review.waiting_human", "resume_upstream_review"),
                      ("upstream_review.waiting_human", "resume_upstream_revision")),
     ),
@@ -2894,7 +2894,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "again too.",
         ("development.agent_running", "development.fix_needed",
          "development.waiting_ci", "upstream_review.agent_running",
-         "upstream_review.waiting_ci"),
+         "upstream_review.waiting_ci_or_review"),
         edges=(("development.agent_running", "reject_patch_proposal"),
                ("development.agent_running", "reject_pushed_patch"),
                ("development.agent_running", "record_pushed_patch"),
@@ -2985,7 +2985,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         'The locked wait: the package, the author and the observations',
         'How are the package comment, the author of the upstream PR, and an observation that verifies nothing read in `handoff.waiting_upstream_pr`?',
         '`handoff_request.command_id` names the submission package comment, and the reminder links the comment the controller read back (`handoff_request.comment_url`). A compatible human author is a `User` account whose id is in `command_authority.actor_ids`; it need not be the human who requested the submission, and a draft pull request is open. An observation that does not verify the upstream PR is recorded by `record_audit_observation` once per distinct observation (fork head, failing candidates, several matching candidates); every reminder after it states the mismatch the observation of that tick finds.',
-        ('handoff.waiting_upstream_pr', 'upstream_review.waiting_ci'),
+        ('handoff.waiting_upstream_pr', 'upstream_review.waiting_ci_or_review'),
         edges=(('handoff.waiting_upstream_pr', 'record_audit_observation'), ('handoff.waiting_upstream_pr', 'verify_upstream_pr')),
         highlighted=(('handoff.waiting_upstream_pr', 'record_audit_observation'), ('handoff.waiting_upstream_pr', 'verify_upstream_pr')),
     ),

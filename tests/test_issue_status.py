@@ -220,7 +220,7 @@ class TestProjection(unittest.TestCase):
 
     def test_the_live_contribution_in_upstream_review_gets_in_review(self):
         github = FakeGitHub([issue_object(1, "In progress")])
-        run([rec("upstream_review", "waiting_ci", number=1)], github)
+        run([rec("upstream_review", "waiting_ci_or_review", number=1)], github)
         self.assertEqual([c[2] for c in github.writes()], [{"status": "In review"}])
 
     def test_drift_is_corrected_on_every_tick(self):
@@ -400,14 +400,14 @@ class TestProjectBoard(unittest.TestCase):
 
     def test_the_status_is_set_once_and_drift_is_set_back(self):
         github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})
-        receipts, warnings = run([rec("upstream_review", "waiting_ci")], github)
+        receipts, warnings = run([rec("upstream_review", "waiting_ci_or_review")], github)
         self.assertEqual(github.board_writes(), [("set", 12, "In Review")])
         self.assertEqual((receipts[0]["board_result"], warnings), ("status_set", []))
         github.board_calls.clear()
-        receipts, _ = run([rec("upstream_review", "waiting_ci")], github)
+        receipts, _ = run([rec("upstream_review", "waiting_ci_or_review")], github)
         self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "unchanged"))
         github.board[12] = "Done"
-        run([rec("upstream_review", "waiting_ci")], github)
+        run([rec("upstream_review", "waiting_ci_or_review")], github)
         self.assertEqual(github.board[12], "In Review")
 
     def test_an_issue_not_on_the_project_is_added_with_its_status(self):
@@ -558,7 +558,7 @@ class TestLinksFooter(unittest.TestCase):
     TEXT = "### Upstream repository\n\nhttps://github.com/example/proj\n"
 
     def upstream(self, **over):
-        return rec("upstream_review", "waiting_ci", upstream_pr={
+        return rec("upstream_review", "waiting_ci_or_review", upstream_pr={
             "number": 675, "url": self.UP, "head_sha": "c" * 40, "base_ref": "main"}, **over)
 
     def test_the_footer_names_the_development_pr_and_keeps_the_description(self):

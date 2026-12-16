@@ -141,7 +141,7 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
             rec("d-dev", "development", "waiting_ci"),
             rec("a-dev", "development", "waiting_human"),
             rec("a-handoff", "handoff", "awaiting_submission"),
-            rec("a-review", "upstream_review", "waiting_ci"),
+            rec("a-review", "upstream_review", "waiting_ci_or_review"),
             rec("a-wait", "release_wait", "idle"),
             rec("a-parked", "parked", "idle"),
             rec("z-released", "released", "idle"),

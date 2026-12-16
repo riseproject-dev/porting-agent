@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Upstream review and release on the table's rows.
 
-``upstream_review.waiting_ci`` is observed by its rows (merge, closure,
+``upstream_review.waiting_ci_or_review`` is observed by its rows (merge, closure,
 head change, explanation, actionable review, CI failure once per head and
 run); the Result of a revision task is folded by the rows of
 ``upstream_review.agent_running``; a revision task is allocated by the rows of
@@ -51,7 +51,7 @@ MERGE = {"merge_sha": "e" * 40, "merged_at": "2026-11-20T09:00:00+00:00", "targe
 REVISION_TASK = dict(WORK, task="upstream_revision", dedupe_key="example--proj/12@0:upstream_revision")
 
 
-def record(activity="waiting_ci", **fields):
+def record(activity="waiting_ci_or_review", **fields):
     rec = contribution(phase="upstream_review", activity=activity, plan_evidence_id="plan-1",
                        scope_paths=["a"], scope_coverage_complete=True,
                        upstream_pr=copy.deepcopy(UPSTREAM_PR), **fields)
@@ -189,11 +189,11 @@ class TestObservation(unittest.TestCase):
             "review": (dict(feedback=REVIEW, verdict="failed"), ["record_actionable_review"],
                        "upstream_review.fix_needed"),
             "explanation": (dict(feedback=INQUIRY, verdict="passed"), ["record_explanation"],
-                            "upstream_review.waiting_ci"),
+                            "upstream_review.waiting_ci_or_review"),
             "ci failed": (dict(verdict="failed"), ["record_upstream_ci_failure"],
                           "upstream_review.fix_needed"),
-            "ci passed": (dict(verdict="passed"), [], "upstream_review.waiting_ci"),
-            "ci pending": (dict(verdict="pending"), [], "upstream_review.waiting_ci"),
+            "ci passed": (dict(verdict="passed"), [], "upstream_review.waiting_ci_or_review"),
+            "ci pending": (dict(verdict="pending"), [], "upstream_review.waiting_ci_or_review"),
         }
         for name, (kwargs, verbs, state) in cases.items():
             with self.subTest(case=name):
@@ -211,7 +211,7 @@ class TestObservation(unittest.TestCase):
             out = tick(rec, verdict="pending")
             self.assertEqual(staged(out, "contributions"), [])
             rec = final(out, rec)
-        self.assertEqual(engine.state_key(rec), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(rec), "upstream_review.waiting_ci_or_review")
 
     def test_the_rows_record_what_the_table_says(self):
         rec = record()
@@ -251,7 +251,7 @@ class TestObservation(unittest.TestCase):
         rec = record(last_ci_evidence_id="ci-2-777-1")
         out = tick(rec, verdict="failed")
         self.assertEqual(kinds(out), [])
-        self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_ci_or_review")
 
     def test_feedback_from_outside_the_command_authority_is_not_recorded(self):
         def items(user):
@@ -280,10 +280,10 @@ class TestObservation(unittest.TestCase):
         # A new passing run has a higher id, and the failure is recorded.
         newer = run_snapshot((777, 1, 1, "failure"), (778, 1, 2, "success"),
                              (779, 1, 3, "success"))
-        waiting = dict(recorded, activity="waiting_ci")
+        waiting = dict(recorded, activity="waiting_ci_or_review")
         again = tick(waiting, snap=newer, evidence=store)
         self.assertEqual(kinds(again), [])
-        self.assertEqual(engine.state_key(final(again, waiting)), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(final(again, waiting)), "upstream_review.waiting_ci_or_review")
         # A rerun of the failing run has new job ids and fails again: recorded
         # anew, while the newest run is still 778.
         rerun = run_snapshot((777, 2, 5, "failure"), (778, 1, 2, "success"))
@@ -363,7 +363,7 @@ class TestObservation(unittest.TestCase):
                    comments=[{"issue_number": 12, "comment": {"id": 901, "body": resume,
                                                               "user": dict(OWNER)}}])
         self.assertIn("resume_upstream_review", kinds(out))
-        self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_ci_or_review")
 
     def test_a_closed_pr_merged_since_is_resumed_and_recorded(self):
         rec = final(tick(record(), pr=pull(state="closed")), record())
@@ -374,7 +374,7 @@ class TestObservation(unittest.TestCase):
                                                               "user": dict(OWNER)}}])
         self.assertEqual(kinds(out), ["resume_upstream_review"])
         resumed = final(out, rec)
-        self.assertEqual(engine.state_key(resumed), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(resumed), "upstream_review.waiting_ci_or_review")
         out = tick(resumed, pr=merged)
         self.assertEqual(kinds(out), ["record_merge"])
         self.assertEqual(engine.state_key(final(out, resumed)), "release_wait.idle")
@@ -405,7 +405,7 @@ class TestObservation(unittest.TestCase):
         self.assertTrue(apply_command(closed, body, upstream_pr={"state": "open"}).accepted)
         merged = apply_command(closed, body, upstream_pr={"state": "closed", "merged": True})
         self.assertTrue(merged.accepted, merged.reason)
-        self.assertEqual(engine.state_key(merged.record), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(merged.record), "upstream_review.waiting_ci_or_review")
         parked = contribution(phase="parked", activity="idle", parked_reason="x",
                               previous_phase="upstream_review",
                               upstream_pr=copy.deepcopy(UPSTREAM_PR))
@@ -428,7 +428,7 @@ class TestRevisionResults(unittest.TestCase):
 
     def test_each_publisher_result_takes_its_row(self):
         expected = {
-            "published": ("record_pushed_revision", "upstream_review.waiting_ci", True),
+            "published": ("record_pushed_revision", "upstream_review.waiting_ci_or_review", True),
             "pushed_rejected": ("reject_pushed_revision", "upstream_review.fix_needed", True),
             # A push that did not land leaves the task without a usable Result.
             "uncertain": ("allocate_task_retry", "upstream_review.agent_running", True),
@@ -523,7 +523,7 @@ class TestRevisionResults(unittest.TestCase):
         self.assertEqual(kinds(out), ["resume_upstream_review"])
         resumed = final(out, waiting)
         self.assertEqual((engine.state_key(resumed), resumed["last_ci_evidence_id"]),
-                         ("upstream_review.waiting_ci", "ci-2-777-1"))
+                         ("upstream_review.waiting_ci_or_review", "ci-2-777-1"))
         # The same failing run is not recorded again, so no revision is requested.
         out = tick(resumed, verdict="failed")
         self.assertEqual(kinds(out), [])
@@ -582,7 +582,7 @@ class TestRevisionResults(unittest.TestCase):
         out = apply_command(rec, commands.parse(
             f'/upstreaming resume revision={rec["revision"]} reason="answered"'))
         self.assertTrue(out.accepted, out.reason)
-        self.assertEqual(engine.state_key(out.record), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(out.record), "upstream_review.waiting_ci_or_review")
         self.assertEqual(out.record["pending_feedback_evidence_ids"], [])
         self.assertIsNone(out.record["active_task"])
 
@@ -608,13 +608,13 @@ class TestRevisionResults(unittest.TestCase):
         after = final(out, rec)
         self.assertEqual((engine.state_key(after), after["revision"],
                           after["pending_feedback_evidence_ids"], after["active_task"]),
-                         ("upstream_review.waiting_ci", rec["revision"] + 1, [], None))
+                         ("upstream_review.waiting_ci_or_review", rec["revision"] + 1, [], None))
         # The review stays fenced, so the collector reads nothing new and no
         # task is requested for it.
         self.assertEqual(after["processed_review_ids"], [77])
         again = tick(after, slots=True)
         self.assertEqual(kinds(again), [])
-        self.assertEqual(engine.state_key(final(again, after)), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(final(again, after)), "upstream_review.waiting_ci_or_review")
 
     def test_a_resume_that_requests_task_again_keeps_the_feedback(self):
         rec = self.waiting("task_failed")
@@ -641,7 +641,7 @@ class TestRevisionWork(unittest.TestCase):
     `upstream_review.fix_needed`; nothing parks without a command."""
 
     def test_a_revision_charges_task_total_only_whatever_drives_it(self):
-        rec = record("waiting_ci")
+        rec = record("waiting_ci_or_review")
         failed = tick(rec, verdict="failed")
         observed = final(failed, rec)
         self.assertEqual(engine.state_key(observed), "upstream_review.fix_needed")
@@ -679,7 +679,7 @@ class TestRevisionWork(unittest.TestCase):
         spent `failed_tasks` (`exhaust_task_total`, then
         `exhaust_failed_tasks`), and each resume starts only the counter the
         wait names again."""
-        rec = record("waiting_ci")
+        rec = record("waiting_ci_or_review")
         failed = tick(rec, verdict="failed")
         observed = final(failed, rec)
         evidence = {e["evidence_id"]: e for e in staged(failed, "evidence")}
@@ -734,14 +734,14 @@ class TestRevisionWork(unittest.TestCase):
     def test_passing_tests_on_the_upstream_pr_head_start_failed_tasks_again(self):
         """`record_upstream_ci_pass`: taken once, while the counter holds a
         count; the state, the revision and the CI evidence are kept."""
-        rec = record("waiting_ci")
+        rec = record("waiting_ci_or_review")
         rec["budget"] = dict(rec["budget"], failed_tasks=2)
         out = tick(rec, verdict="passed")
         self.assertEqual(kinds(out), ["record_upstream_ci_pass"])
         after = final(out, rec)
         self.assertEqual((engine.state_key(after), after["revision"],
                           after["last_ci_evidence_id"]),
-                         ("upstream_review.waiting_ci", rec["revision"],
+                         ("upstream_review.waiting_ci_or_review", rec["revision"],
                           rec["last_ci_evidence_id"]))
         self.assertEqual(after["budget"], dict(rec["budget"], failed_tasks=0))
         self.assertEqual(kinds(tick(after, verdict="passed")), [])
@@ -757,7 +757,7 @@ class TestRevisionWork(unittest.TestCase):
                     and edge.target == "parked.idle":
                 self.assertEqual(edge.transition.trigger, lifecycle.Trigger.COMMAND)
         park = commands.parse('/upstreaming park reason="x"')
-        for activity in ("waiting_ci", "fix_needed", "agent_running"):
+        for activity in ("waiting_ci_or_review", "fix_needed", "agent_running"):
             with self.subTest(state=activity):
                 out = apply_command(record(activity), park)
                 self.assertFalse(out.accepted)

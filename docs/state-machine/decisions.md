@@ -84,20 +84,20 @@ flowchart TB
 
 Where a resume from `upstream_review.waiting_human` leads.
 
-**Decision.** Two verbs, each guarded by the pending action, so exactly one applies. `resume_upstream_review` leads to `upstream_review.waiting_ci` after a closed PR that is observed open again, after a reviewer was answered, and after a head change. `resume_upstream_revision` leads to `upstream_review.fix_needed` only when a revision task failed. Dispatch exhaustion does not park.
+**Decision.** Two verbs, each guarded by the pending action, so exactly one applies. `resume_upstream_review` leads to `upstream_review.waiting_ci_or_review` after a closed PR that is observed open again, after a reviewer was answered, and after a head change. `resume_upstream_revision` leads to `upstream_review.fix_needed` only when a revision task failed. Dispatch exhaustion does not park.
 
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
     end
 
     upstream_agent_running -->|exhaust_failed_tasks| upstream_waiting_human
-    upstream_waiting_ci -->|record_pr_closed_unmerged| upstream_waiting_human
-    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    upstream_waiting_ci_or_review -->|record_pr_closed_unmerged| upstream_waiting_human
+    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human ==>|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
@@ -118,13 +118,13 @@ flowchart TB
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
     handoff_awaiting_submission ==>|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
     handoff_waiting_upstream_pr -->|record_reminder| handoff_waiting_upstream_pr
-    handoff_waiting_upstream_pr ==>|verify_upstream_pr| upstream_waiting_ci
+    handoff_waiting_upstream_pr ==>|verify_upstream_pr| upstream_waiting_ci_or_review
 ```
 
 ### 5. One terminal phase for work that is not needed
@@ -386,14 +386,14 @@ What happens when a revision task in upstream review is rejected or reports no c
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
-    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
     upstream_agent_running ==>|reject_patch_proposal| upstream_fix_needed
     upstream_agent_running ==>|reject_pushed_revision| upstream_fix_needed
     upstream_agent_running ==>|require_reviewer_answer| upstream_waiting_human
@@ -827,20 +827,20 @@ flowchart TB
 
 Where the resume leads when the pending action was to answer the reviewer.
 
-**Decision.** Two verbs. `resume_upstream_review` leads to `upstream_review.waiting_ci` when the pending action is `pr_closed_unmerged` (the PR is observed open again), `answer_reviewer`, or `upstream_head_changed`, and clears the pending feedback: every resume that requests a task again keeps the pending feedback; `resume_upstream_review` is the one resume that clears it, because a human answered it (the other two pending actions are entered from `upstream_review.waiting_ci`, which holds none). `resume_upstream_revision` leads to `upstream_review.fix_needed` only when a revision task failed: dispatch, a task, or budget exhaustion. `record_upstream_ci_failure` fires once per head and CI run, so the failure that was answered does not request a revision again.
+**Decision.** Two verbs. `resume_upstream_review` leads to `upstream_review.waiting_ci_or_review` when the pending action is `pr_closed_unmerged` (the PR is observed open again), `answer_reviewer`, or `upstream_head_changed`, and clears the pending feedback: every resume that requests a task again keeps the pending feedback; `resume_upstream_review` is the one resume that clears it, because a human answered it (the other two pending actions are entered from `upstream_review.waiting_ci_or_review`, which holds none). `resume_upstream_revision` leads to `upstream_review.fix_needed` only when a revision task failed: dispatch, a task, or budget exhaustion. `record_upstream_ci_failure` fires once per head and CI run, so the failure that was answered does not request a revision again.
 
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    upstream_waiting_ci ==>|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review ==>|record_upstream_ci_failure| upstream_fix_needed
     upstream_agent_running -->|require_reviewer_answer| upstream_waiting_human
-    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human ==>|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
@@ -1395,13 +1395,13 @@ flowchart TB
     end
     subgraph upstream_review["upstream_review"]
         upstream_agent_running["upstream_review.agent_running"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
     development_agent_running ==>|reject_patch_proposal| development_fix_needed
     development_agent_running -->|reject_pushed_patch| development_fix_needed
     development_agent_running ==>|record_pushed_patch| development_waiting_ci
-    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
 ```
 
 ### O37. The task a development allocation asks for
@@ -1526,11 +1526,11 @@ flowchart TB
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
     handoff_waiting_upstream_pr ==>|record_audit_observation| handoff_waiting_upstream_pr
-    handoff_waiting_upstream_pr ==>|verify_upstream_pr| upstream_waiting_ci
+    handoff_waiting_upstream_pr ==>|verify_upstream_pr| upstream_waiting_ci_or_review
 ```
 
 ### O44. The release of a contribution without a PyPI contract
@@ -1773,7 +1773,7 @@ flowchart TB
 
 ### Head change in upstream review
 
-`upstream_review.waiting_ci` had no head-change row.
+`upstream_review.waiting_ci_or_review` had no head-change row.
 
 **Change.** A head change that the pipeline did not push takes `record_head_change` to `upstream_review.waiting_human`. The head a revision task of the pipeline pushed is recorded by `record_pushed_revision` (or by `reject_pushed_revision` when a check made after the push failed), at a new revision, from the head the controller read on the upstream branch; a push that did not land leaves the task without a usable Result.
 
@@ -1781,12 +1781,12 @@ flowchart TB
 flowchart TB
     subgraph upstream_review["upstream_review"]
         upstream_agent_running["upstream_review.agent_running"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    upstream_waiting_ci ==>|record_head_change| upstream_waiting_human
-    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
+    upstream_waiting_ci_or_review ==>|record_head_change| upstream_waiting_human
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
 ```
 
 ### Explanations in upstream review
@@ -1798,10 +1798,10 @@ Replies to reviewers are only safe on the development PR.
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
-    upstream_waiting_ci ==>|record_explanation| upstream_waiting_ci
+    upstream_waiting_ci_or_review ==>|record_explanation| upstream_waiting_ci_or_review
 ```
 
 ### Infrastructure failure of the branch write
@@ -1851,7 +1851,7 @@ flowchart TB
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -1860,7 +1860,7 @@ flowchart TB
         queued_idle["queued.idle"]
     end
 
-    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci
+    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
     handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
     handoff_waiting_upstream_pr ==>|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
@@ -2091,7 +2091,7 @@ flowchart TB
 
 Whether the processed review and comment ids of a recorded review are written beside `record_actionable_review`, as a separate write of the collector, while `record_explanation` lists them among its effects.
 
-**Change.** The row sets them. Every `record_actionable_review` row (at the submission gate, in `development.waiting_ci`, `development.fix_needed`, and `upstream_review.waiting_ci`) sets `processed_review_ids`, `processed_review_comment_ids`, and `processed_pr_conversation_comment_ids` with the pending feedback, as every `record_explanation` row does, and the collector writes nothing beside it: the record is written once, by the engine, and a caller that does not give the fences is refused. A row the engine refuses leaves the comments unfenced, so they are read again by the next tick. The check reports a review or explanation row that does not set the three fences. No state, verb, budget, or record field changes.
+**Change.** The row sets them. Every `record_actionable_review` row (at the submission gate, in `development.waiting_ci`, `development.fix_needed`, and `upstream_review.waiting_ci_or_review`) sets `processed_review_ids`, `processed_review_comment_ids`, and `processed_pr_conversation_comment_ids` with the pending feedback, as every `record_explanation` row does, and the collector writes nothing beside it: the record is written once, by the engine, and a caller that does not give the fences is refused. A row the engine refuses leaves the comments unfenced, so they are read again by the next tick. The check reports a review or explanation row that does not set the three fences. No state, verb, budget, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -2723,11 +2723,11 @@ Whose review of the upstream PR steers a revision?
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
     end
 
-    upstream_waiting_ci ==>|record_actionable_review| upstream_fix_needed
+    upstream_waiting_ci_or_review ==>|record_actionable_review| upstream_fix_needed
 ```
 
 ### What identifies a recorded upstream CI failure
@@ -2739,13 +2739,13 @@ When is a failure of upstream CI "not yet recorded for this head and CI run"?
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    upstream_waiting_ci ==>|record_upstream_ci_failure| upstream_fix_needed
-    upstream_waiting_ci -->|record_head_change| upstream_waiting_human
+    upstream_waiting_ci_or_review ==>|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_head_change| upstream_waiting_human
 ```
 
 ### A no_change report of a revision task
@@ -2759,26 +2759,26 @@ flowchart TB
     subgraph upstream_review["upstream_review"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
     end
 
     upstream_agent_running ==>|require_reviewer_answer| upstream_waiting_human
     upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
-    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
 ```
 
 ### A closed upstream PR merged while a human is awaited
 
 What ends the wait after `pr_closed_unmerged` when the PR is merged after it was closed?
 
-**Change.** The upstream PR is read without any change in this wait and in `parked.idle` with an upstream PR, and the facts of a command come from that read of the same tick. The resume accepts a PR observed open again or merged, and the observation of `upstream_review.waiting_ci` then takes `record_merge`; before, a PR merged while the wait was open could never satisfy "observed open again" and the wait could only end in a park. A refresh from `parked.idle` still needs no open PR, and a merged PR is not open. This completes decision 3 and O12.
+**Change.** The upstream PR is read without any change in this wait and in `parked.idle` with an upstream PR, and the facts of a command come from that read of the same tick. The resume accepts a PR observed open again or merged, and the observation of `upstream_review.waiting_ci_or_review` then takes `record_merge`; before, a PR merged while the wait was open could never satisfy "observed open again" and the wait could only end in a park. A refresh from `parked.idle` still needs no open PR, and a merged PR is not open. This completes decision 3 and O12.
 
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
         upstream_waiting_human["upstream_review.waiting_human"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
     subgraph release_wait["release_wait"]
         release_wait_idle["release_wait.idle"]
@@ -2790,8 +2790,8 @@ flowchart TB
         queued_idle["queued.idle"]
     end
 
-    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
-    upstream_waiting_ci -->|record_merge| release_wait_idle
+    upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
     parked_idle -->|restart_generation<br/>/upstreaming refresh| queued_idle
 ```
 
@@ -2842,14 +2842,14 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
     handoff_preparing -->|confirm_clean_head| handoff_preparing
     handoff_preparing ==>|require_clean_head_ci| handoff_waiting_human
     handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
-    upstream_waiting_ci ==>|record_head_change| upstream_waiting_human
+    upstream_waiting_ci_or_review ==>|record_head_change| upstream_waiting_human
 ```
 
 ### CI on the clean head by its tree
@@ -3129,7 +3129,7 @@ flowchart TB
     end
     subgraph upstream_review["upstream_review"]
         upstream_agent_running["upstream_review.agent_running"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
     end
 
@@ -3138,7 +3138,7 @@ flowchart TB
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_agent_running -->|discard_stale_patch| development_fix_needed
     development_agent_running -->|allocate_task_retry| development_agent_running
-    upstream_agent_running ==>|record_pushed_revision| upstream_waiting_ci
+    upstream_agent_running ==>|record_pushed_revision| upstream_waiting_ci_or_review
     upstream_agent_running ==>|reject_pushed_revision| upstream_fix_needed
 ```
 
@@ -3170,7 +3170,7 @@ flowchart TB
 
 How many counters limit the retries of a contribution, and what each counts.
 
-**Change.** Four. `task_total` counts every agent task of the generation. `failed_tasks` counts the agent tasks in a row that did not end in a head whose tests pass, or in an accepted plan or rewrite: a rejected plan, a patch or a revision whether it was pushed or rejected, a rerun asked for instead of a patch, a rejected rewrite, and a task whose run ended without a usable Result. It starts again when tests pass on a head (`nominate_for_handoff`, `return_for_feedback`, `record_upstream_ci_pass`) or a plan or a rewrite is accepted (`admit_development`, `accept_submission_rewrite`), and when a human asks for complete planning again (`refresh_planning`). An actionable review recorded while CI is awaited and no failure is recorded for the head starts it again too (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci`): the task that follows answers a review, not a failed test, so review rounds are bounded by `task_total` alone. So a pushed patch whose tests fail does not start it again, and the failing job no longer has a count of its own. `test_reruns` counts the reruns of tests on one head for any reason, and `github_failures` the failed GitHub calls and reads in a row of the step the contribution is in; a failed read of the upstream keeps its spacing in time (`retries.source_unavailable_minutes`). Each counter has one exhaustion verb, a wait names one of the four in `pending_human_action.counter`, and every resume starts exactly that one again. A failure of the pipeline before the agent is still not counted (`reallocate_after_pipeline_failure`). Several unrelated failing jobs reach a human sooner than when each had its own count, and the limits are not tuned per kind of failure. The earlier decisions on this page that name a counter read on these four.
+**Change.** Four. `task_total` counts every agent task of the generation. `failed_tasks` counts the agent tasks in a row that did not end in a head whose tests pass, or in an accepted plan or rewrite: a rejected plan, a patch or a revision whether it was pushed or rejected, a rerun asked for instead of a patch, a rejected rewrite, and a task whose run ended without a usable Result. It starts again when tests pass on a head (`nominate_for_handoff`, `return_for_feedback`, `record_upstream_ci_pass`) or a plan or a rewrite is accepted (`admit_development`, `accept_submission_rewrite`), and when a human asks for complete planning again (`refresh_planning`). An actionable review recorded while CI is awaited and no failure is recorded for the head starts it again too (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci_or_review`): the task that follows answers a review, not a failed test, so review rounds are bounded by `task_total` alone. So a pushed patch whose tests fail does not start it again, and the failing job no longer has a count of its own. `test_reruns` counts the reruns of tests on one head for any reason, and `github_failures` the failed GitHub calls and reads in a row of the step the contribution is in; a failed read of the upstream keeps its spacing in time (`retries.source_unavailable_minutes`). Each counter has one exhaustion verb, a wait names one of the four in `pending_human_action.counter`, and every resume starts exactly that one again. A failure of the pipeline before the agent is still not counted (`reallocate_after_pipeline_failure`). Several unrelated failing jobs reach a human sooner than when each had its own count, and the limits are not tuned per kind of failure. The earlier decisions on this page that name a counter read on these four.
 
 ```mermaid
 flowchart TB
@@ -3184,7 +3184,7 @@ flowchart TB
         handoff_awaiting_submission["handoff.awaiting_submission"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
     development_fix_needed -->|request_repair| development_agent_running
@@ -3194,5 +3194,5 @@ flowchart TB
     development_waiting_ci ==>|exhaust_test_reruns| development_waiting_human
     development_fix_needed ==>|exhaust_github_failures| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
-    upstream_waiting_ci ==>|record_upstream_ci_pass| upstream_waiting_ci
+    upstream_waiting_ci_or_review ==>|record_upstream_ci_pass| upstream_waiting_ci_or_review
 ```

@@ -404,7 +404,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         details = {"result_status": "published", "task_revision": 0}
         for record in (contribution(phase="parked", activity="idle", parked_reason="x",
                                     previous_phase="development"),
-                       contribution(phase="upstream_review", activity="waiting_ci",
+                       contribution(phase="upstream_review", activity="waiting_ci_or_review",
                                     upstream_pr=copy.deepcopy(UPSTREAM_PR))):
             state = engine.state_key(record)
             event = engine.record_late_effect(record, policy=POLICY, now=NOW, cause_id="555",

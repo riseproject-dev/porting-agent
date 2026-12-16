@@ -67,7 +67,7 @@ flowchart TB
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
@@ -119,22 +119,22 @@ flowchart TB
     handoff_preparing -->|confirm_clean_head| handoff_preparing
     handoff_preparing -->|accept_clean_head_ci| handoff_preparing
     handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
-    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci
+    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
     handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
     handoff_awaiting_submission -->|record_explanation| handoff_awaiting_submission
     handoff_preparing -->|reject_submission_rewrite| development_fix_needed
     handoff_preparing -->|return_for_repair| development_fix_needed
     handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
-    upstream_waiting_ci -->|record_upstream_ci_failure| upstream_fix_needed
-    upstream_waiting_ci -->|record_actionable_review| upstream_fix_needed
-    upstream_waiting_ci -->|record_explanation| upstream_waiting_ci
+    upstream_waiting_ci_or_review -->|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_actionable_review| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_explanation| upstream_waiting_ci_or_review
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
     upstream_fix_needed -->|request_review_revision| upstream_agent_running
-    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
-    upstream_waiting_ci -->|record_pr_closed_unmerged| upstream_waiting_human
-    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_pr_closed_unmerged| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
-    upstream_waiting_ci -->|record_merge| release_wait_idle
+    upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
     release_wait_idle -->|require_release_intervention| release_wait_waiting_human
     release_wait_waiting_human -->|resume_release_observation<br/>/upstreaming resume| release_wait_idle
     release_wait_idle -->|verify_release| released_idle
@@ -685,7 +685,7 @@ flowchart TB
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
 
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
@@ -697,7 +697,7 @@ flowchart TB
     handoff_preparing -->|accept_clean_head_ci| handoff_preparing
     handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|record_reminder| handoff_waiting_upstream_pr
-    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci
+    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
 ```
 
 `submit-upstream` is the only submission command. The rewrite task reads the plan's contribution guidelines and the non-debug commits of the approved development series; the project's contributing instructions take precedence over the pipeline's for content and style. It returns the reshaped series and the upstream PR title and description written after the pull request template. Trusted code checks that every commit of the series is valid upstream, that its tree is the tree of the approved series without its debug commits, the attribution trailers, the plan's measurable commit rules, and the template's required sections. In the same run the worker reviewed that series and text with fresh reviewers (the review loop, at most 3 rounds) against the reviewers' expectations, and its report names no P0 finding left open. Trusted code then creates the upstream branch from the series, or replaces it under a lease, never while an upstream PR is open from it. The human follows the prefilled link and opens the PR under their own identity; observation verifies it before `upstream_review`. Both human steps are reminded.
@@ -776,7 +776,7 @@ The rewrite task, the lease write of the upstream branch, the reruns of interrup
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
     end
     subgraph release_wait["release_wait"]
         release_wait_idle["release_wait.idle"]
@@ -785,8 +785,8 @@ flowchart TB
         released_idle["released.idle"]
     end
 
-    start_1(( )) --> upstream_waiting_ci
-    upstream_waiting_ci -->|record_merge| release_wait_idle
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
     release_wait_idle -->|verify_release| released_idle
     released_idle --> end_2(( ))
 ```
@@ -798,20 +798,20 @@ Merge enters `release_wait`; it is not terminal success. Only verified release c
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_agent_running["upstream_review.agent_running"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    start_1(( )) --> upstream_waiting_ci
-    upstream_waiting_ci -->|record_upstream_ci_failure| upstream_fix_needed
-    upstream_waiting_ci -->|record_upstream_ci_pass| upstream_waiting_ci
-    upstream_waiting_ci -->|record_actionable_review| upstream_fix_needed
-    upstream_waiting_ci -->|record_explanation| upstream_waiting_ci
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_upstream_ci_pass| upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_actionable_review| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_explanation| upstream_waiting_ci_or_review
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
     upstream_fix_needed -->|request_review_revision| upstream_agent_running
-    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
     upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
     upstream_agent_running -->|reject_pushed_revision| upstream_fix_needed
     upstream_agent_running -->|replan_revision| upstream_fix_needed
@@ -819,11 +819,11 @@ flowchart TB
     upstream_agent_running -->|require_clarification| upstream_waiting_human
     upstream_fix_needed -->|exhaust_failed_tasks| upstream_waiting_human
     upstream_fix_needed -->|exhaust_task_total| upstream_waiting_human
-    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
-A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head; `request_review_revision` applies to a revision driven only by review feedback. Both charge `task_total`. An accepted pushed revision clears exactly the feedback its task carried. Every revision task is counted in `failed_tasks` until tests pass on the upstream PR head (`record_upstream_ci_pass`). When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
+A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head; `request_review_revision` applies to a revision driven only by review feedback. Both charge `task_total`. An accepted pushed revision clears exactly the feedback its task carried. Every revision task is counted in `failed_tasks` until tests pass on the upstream PR head (`record_upstream_ci_pass`). When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci_or_review` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
 
 ### Failure case 4: a revision task fails, or its push does not land
 
@@ -849,34 +849,34 @@ Every exhaustion in upstream review waits for a human in `upstream_review.waitin
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
     end
 
-    start_1(( )) --> upstream_waiting_ci
-    upstream_waiting_ci -->|record_pr_closed_unmerged| upstream_waiting_human
-    upstream_waiting_ci -->|record_head_change| upstream_waiting_human
-    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_pr_closed_unmerged| upstream_waiting_human
+    upstream_waiting_ci_or_review -->|record_head_change| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
-The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci` after a head change, and after a closed PR once it is observed open again or merged. `resume_upstream_revision` applies only when a revision task failed. Human triage either resumes or parks.
+The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci_or_review` after a head change, and after a closed PR once it is observed open again or merged. `resume_upstream_revision` applies only when a revision task failed. Human triage either resumes or parks.
 
 ### Failure case 6: the base branch is renamed while the upstream PR is open
 
 ```mermaid
 flowchart TB
     subgraph upstream_review["upstream_review"]
-        upstream_waiting_ci["upstream_review.waiting_ci"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
         upstream_fix_needed["upstream_review.fix_needed"]
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    start_1(( )) --> upstream_waiting_ci
-    upstream_waiting_ci -->|follow_renamed_base| upstream_waiting_ci
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|follow_renamed_base| upstream_waiting_ci_or_review
     upstream_fix_needed -->|follow_renamed_base| upstream_fix_needed
     upstream_waiting_human -->|resume_renamed_base| upstream_fix_needed
 ```
@@ -999,7 +999,7 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
 | `/upstreaming resume` | `resume_provisioning` | `queued.waiting_human` | `queued.idle` |
 | `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
-| `/upstreaming resume` | `resume_upstream_review` | `upstream_review.waiting_human` | `upstream_review.waiting_ci` |
+| `/upstreaming resume` | `resume_upstream_review` | `upstream_review.waiting_human` | `upstream_review.waiting_ci_or_review` |
 | `/upstreaming resume` | `resume_upstream_revision` | `upstream_review.waiting_human` | `upstream_review.fix_needed` |
 | `/upstreaming retract-pr` | `retract_submission` | `handoff.waiting_upstream_pr` | `development.fix_needed` |
 | `/upstreaming submit-upstream` | `submit_upstream` | `handoff.awaiting_submission` | `handoff.preparing` |

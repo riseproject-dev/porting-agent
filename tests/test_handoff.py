@@ -574,7 +574,7 @@ class TestLivePath(unittest.TestCase):
         world.gh.upstream = [upstream_pr()]
         out = world.tick(at(5))
         self.assertEqual(world.kinds(out), ["verify_upstream_pr"])
-        self.assertEqual(world.state, "upstream_review.waiting_ci")
+        self.assertEqual(world.state, "upstream_review.waiting_ci_or_review")
         self.assertEqual((world.record["upstream_pr"]["head_ref"],
                           world.record["upstream_pr"]["head_sha"]), ("riscv64", CLEAN))
         self.assertIsNone(world.record["pending_human_action"])
