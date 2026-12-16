@@ -35,6 +35,13 @@ PHASES = {
     "parked": ("Not planned", None), "closed": ("Not planned", None),
 }
 EXPECTED = {key: PHASES[key.split(".")[0]][0] for key in lifecycle.LIFECYCLE}
+# The states whose project status is not the one of their phase.
+BOARD_OVERRIDES = {
+    "queued.waiting_human": "Waiting for Human", "planning.waiting_human": "Waiting for Human",
+    "development.waiting_human": "Waiting for Human", "handoff.waiting_human": "Waiting for Human",
+    "upstream_review.waiting_human": "Waiting for Human",
+    "handoff.awaiting_submission": "Ready to Submit",
+}
 
 
 def issue_object(number, status="Backlog", labels=(INTAKE_LABEL,), state="open",
@@ -78,7 +85,8 @@ class FakeGitHub:
             nodes.append({"id": "item-other", "content": {"number": 12, "repository": {
                 "nameWithOwner": "riseproject-dev/elsewhere"}}, "fieldValueByName": None})
             options = [{"id": f"opt-{n}", "name": n}
-                       for n in ("Todo", "In Progress", "In Review", "Done")]
+                       for n in ("Todo", "In Progress", "In Review", "Done", "Waiting for Human",
+                                 "Ready to Submit")]
             return {"organization": {"projectV2": {
                 "id": "project", "field": {"id": "field", "options": options},
                 "items": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}}}
@@ -356,15 +364,39 @@ class TestProjectBoard(unittest.TestCase):
 
     def test_every_state_of_the_table_has_its_project_status(self):
         self.assertEqual(set(issue_status.BOARD_STATE_STATUS), set(lifecycle.LIFECYCLE))
+        self.assertLessEqual(set(BOARD_OVERRIDES), set(lifecycle.LIFECYCLE))
+        self.assertEqual(issue_status.BOARD_STATE_NAMES, BOARD_OVERRIDES)
         for key, status in issue_status.BOARD_STATE_STATUS.items():
+            if key in BOARD_OVERRIDES:
+                self.assertEqual(status, BOARD_OVERRIDES[key], key)
+                continue
             self.assertEqual(status, PHASES[key.split(".")[0]][1], key)
             if status is not None:
                 self.assertEqual(status.casefold(), issue_status.STATE_STATUS[key].casefold(), key)
 
-    def test_a_human_wait_and_a_pause_follow_the_phase(self):
-        github = FakeGitHub([issue_object(12, "In progress")], board={12: "Todo"})
-        run([rec("development", "waiting_human", paused=True)], github)
+    def test_a_human_wait_is_waiting_for_human_and_its_issue_follows_the_phase(self):
+        github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Progress"})
+        receipts, _ = run([rec("development", "waiting_human", paused=True)], github)
+        self.assertEqual(github.board[12], "Waiting for Human")
+        self.assertEqual(github.writes(), [])
+        self.assertEqual(receipts[0]["board_result"], "status_set")
+        # The resume moves it back to the status of the phase.
+        run([rec("development", "fix_needed")], github)
         self.assertEqual(github.board[12], "In Progress")
+
+    def test_the_submission_gate_is_ready_to_submit(self):
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})
+        run([rec("handoff", "awaiting_submission")], github)
+        self.assertEqual(github.board[12], "Ready to Submit")
+        self.assertEqual(github.writes(), [])
+
+    def test_the_waits_not_chosen_and_a_pause_follow_the_phase(self):
+        for phase, activity, status in (("release_wait", "waiting_human", "Done"),
+                                        ("handoff", "waiting_upstream_pr", "In Review"),
+                                        ("development", "waiting_ci", "In Progress")):
+            github = FakeGitHub([issue_object(12)], board={12: "Todo"})
+            run([rec(phase, activity, paused=True)], github)
+            self.assertEqual(github.board[12], status, (phase, activity))
 
     def test_the_status_is_set_once_and_drift_is_set_back(self):
         github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})

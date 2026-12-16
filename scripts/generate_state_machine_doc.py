@@ -383,8 +383,10 @@ def render_table(policy: dict) -> str:
               "`upstreaming-parked` and `upstreaming-abandoned` follow the phase. The project "
               "status is the same status set on the `Status` field of the tracking issue in the "
               "organization project \"Porting Agent\", which has no `Not planned`: a parked or "
-              "closed contribution keeps its project status. The controller adds the issue to "
-              "the project when it is not on it.", "",
+              "closed contribution keeps its project status. A wait on a human that the "
+              "contributors act on is `Waiting for Human` there, and the submission gate "
+              "`Ready to Submit`, while the issue status still follows the phase. The "
+              "controller adds the issue to the project when it is not on it.", "",
               "| State | Status | Label | Project status |",
               "|:------|:-------|:------|:---------------|"]
     for key in lc.LIFECYCLE:
