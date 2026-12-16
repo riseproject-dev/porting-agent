@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T20:53:47.694347+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49900808173",
+      "step": "Start the isolated build daemon",
+      "version": "af6982d57432bb1f231a453d220c2b02ac73399a77edb344a8ade65f21f00b11"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "pyca--bcrypt/20@g0.r3:development_patch",
+    "worker_run": "49900808173"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49901815511
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 4
+  }
+}

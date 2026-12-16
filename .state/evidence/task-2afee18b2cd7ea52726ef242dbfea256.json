@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-16T20:53:47.694347+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "0e377aae4f526a15269541f0639b4d86652e2dab",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2afee18b2cd7ea52726ef242dbfea256",
+        "path": ".state/evidence/history-2afee18b2cd7ea52726ef242dbfea256.json",
+        "sha256": "af6489c0c59817b43c0900758c81fb93338b67dcd31a56060ca0a2bc575ef641"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-coinutils` is absent from `project-graph`, while its sole runtime/build backend `cmeel` is indexed and cross-checking `pyproject.toml`, PyPI metadata, and `cmake-wheel/meta` confirms all dependencies are available on public PyPI for `riscv64`.\n\nSpecifically:\n- **Omission in `project-graph`**: querying `core:packageName` for `cmeel-coinutils` and `cmeel_coinutils` returned 0 bindings (only `cmeel` and 25 other `cmeel`/robotics packages appear, alongside Debian `coinor-*` packages).\n- **Checkout and PyPI metadata**: `pyproject.toml` declares `[build-system] requires = [\"cmeel[build]\"]` (which pulls `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`) and PyPI runtime metadata declares `requires_dist = [\"cmeel\"]`.\n- **Reverse dependencies**: `cmake-wheel/meta/distribution.gv` and `cmake-wheel/cmeel-clp/pyproject.toml` show `cmeel-clp` and `hpp-centroidal-dynamics` depend on `cmeel-coinutils`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to the `wheel` job `matrix.os` and ensure `cibuildwheel` can be installed/run on `ubuntu-24.04-riscv` where `pipx` is not preinstalled. `cibuildwheel` defaults to `quay.io/pypa/manylinux_2_39_riscv64` for `riscv64` without touching `CIBW_MANYLINUX_X86_64_IMAGE` or `CIBW_MANYLINUX_AARCH64_IMAGE`. `CMakeLists.txt` requires no changes.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add `ubuntu-24.04-riscv` to the `test-wheel` job `matrix.os` and pass `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main` to `actions/setup-python@v7` on `ubuntu-24.04-riscv`. `test-wheel` already upgrades `pip` (`python -m pip install -U pip`) before installing `wheel`, `simple503`, `cmeel`, and `cmeel-coinutils`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job already downloads all artifacts (`merge-multiple: true`) and publishes `dist/$(echo $PROJECT | tr - _)*.{whl,tar.gz}` to GitHub Releases and PyPI, and `check-macos-linux` aggregates `test-wheel` and `test-sdist`. Adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically includes the `riscv64` wheel in releases and required checks.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `cmeel` with `has-sitelib = false` and `requires-python = \">= 3.10\"` and has no platform or architecture restrictions. All `cmeel[build]` and runtime dependencies are available on public PyPI for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 3-line summary linking to `coin-or/CoinUtils` and does not list supported platforms or architectures; no documentation update is required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains no C/C++ sources; `CMakeLists.txt` fetches `coin-or/CoinUtils` 2.11.13, which already carries modern `config.guess`/`config.sub` recognizing `riscv64` and builds unmodified on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-coinutils--33-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-coinutils--33-r0.json",
+            "sha256": "99142ff099b38ee66bbe119dddd1c904d5dfc8a140f33a1e1d2e4ff0e08dd565"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) on `.github/workflows/release.yml` to add native `ubuntu-24.04-riscv` `cp314` wheel building and testing for `cmeel-coinutils` 2.11.13. All build, runtime, and test dependencies (`cmeel`, `cmake`, `packaging`, `wheel`, `simple503`, `cibuildwheel`) are available on public PyPI for `riscv64`, `CoinUtils` 2.11.13 requires no source patches, and `.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, macOS). Docker inspection of `ubuntu-24.04-riscv` identified that `pipx` is not preinstalled and `actions/setup-python@v7` should pass the RISE `mirror` input on `riscv64`."
+        }
+      ],
+      "requested_at": "2026-12-16T20:53:47.694347+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-coinutils\n\n### Packages\n\ncmeel-coinutils\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-coinutils.yml (cibuildwheel)\n- version analysed: 2.11.13 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "dc53bf39aab926820b02b69a9d919e4835d3e24b53b19d47b58f685723a8bf0b",
+        "id": 6703354981,
+        "number": 33,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/33"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+    "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r7:development_patch",
+    "distributions": [
+      "cmeel-coinutils"
+    ],
+    "expected_head": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-coinutils",
+    "fork_name": "cmeel-coinutils",
+    "fork_repository_id": 1499397205,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-coinutils--33-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 7,
+    "task": "development_patch",
+    "tracking_issue": 33,
+    "upstream": "cmake-wheel/cmeel-coinutils",
+    "upstream_facing": false,
+    "upstream_repository_id": 715615160
+  },
+  "digests": {
+    "task_id": "2afee18b2cd7ea52726ef242dbfea256a06c9931c88dca3b3de02943c4786d30"
+  },
+  "evidence_id": "task-2afee18b2cd7ea52726ef242dbfea256",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task cmake-wheel--cmeel-coinutils/33@g0.r7:development_patch"
+}
