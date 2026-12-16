@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T18:10:12.975903+00:00",
+  "cause": {
+    "id": "branch:144ec3c3bca9",
+    "type": "observation"
+  },
+  "contribution_id": "magicstack--asyncpg/29",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49868033710
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

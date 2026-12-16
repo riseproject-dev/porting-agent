@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-16T18:10:12.975903+00:00",
+  "contribution_id": "sagemath--memory_allocator/16",
+  "data": {
+    "approved_head": "f4b66681bb6f8740867eb33804681748cc691cf2",
+    "artifact": {
+      "artifact_id": 17032793992,
+      "expires_at": "2027-01-15T18:08:44Z",
+      "run_id": "49865635290"
+    },
+    "base_sha": "9d4cb6baf630ee2e937400eab75b25cd5c222d03",
+    "body": "This PR enables Linux `riscv64` wheel builds in `.github/workflows/dist.yml`:\n\n- Add `ubuntu-24.04-riscv` (from [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to the `build_wheels` matrix alongside `ubuntu-26.04-arm` so `pypa/cibuildwheel` builds and tests `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels automatically.\n- Remove `test-groups = [\"dev\"]` from `[tool.cibuildwheel]` in `pyproject.toml`. `test.py` and `cydoctest.py` only use the Python standard library, whereas installing the `dev` group pulls `pkgconf` from sdist on `riscv64`.\n\n## Verification\n\n- Built and ran `python3 test.py` (38/38 doctests passing) in a `linux/riscv64` Ubuntu 24.04 container.\n- Verified `uv.lock` and `[project]` metadata remain unchanged.",
+    "candidate_tree": "c22569a54bf752793223a2f067e886286edf6b12",
+    "clean_tree": "02f21dd49493a7159c56b146ff3b51f1194d425e",
+    "commits": [
+      {
+        "message": "Add riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the build_wheels\nmatrix in .github/workflows/dist.yml so cibuildwheel builds and tests\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels alongside the\nother native architecture runners.\n\nRemove test-groups = [\"dev\"] from [tool.cibuildwheel] in pyproject.toml:\ntest.py and cydoctest.py use only the Python standard library, and\ninstalling the dev group pulls pkgconf from sdist on riscv64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "02f21dd49493a7159c56b146ff3b51f1194d425e"
+      }
+    ],
+    "head": "5b57d797ccd5643eda6ffb3203c9961f56afaaff",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "bfb3bc4a3eab3350a6bcf0fa31aaf44048bcdea159f2115e8d2a2c3fa59d9618",
+    "text_digest": "79273131ac19fc1909fbaaaf25355c078f4eb6c255dde976c3c01123d078c036",
+    "title": "Add riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "bfb3bc4a3eab3350a6bcf0fa31aaf44048bcdea159f2115e8d2a2c3fa59d9618"
+  },
+  "evidence_id": "submission-rewrite-sagemath--memory_allocator--16-r4-49865635290",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

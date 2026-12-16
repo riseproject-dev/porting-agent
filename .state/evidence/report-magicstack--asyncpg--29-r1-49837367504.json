@@ -1,0 +1,167 @@
+{
+  "collected_at": "2026-12-16T18:10:12.975903+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "data": {
+    "artifact": {
+      "artifact_id": 17032121775,
+      "run_id": "49837367504"
+    },
+    "changed_files": [
+      ".github/workflows/install-krb5.sh",
+      ".github/workflows/install-postgres.sh",
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+    "head_before": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+    "patch": {
+      "base": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+      "head": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/asyncpg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added --platform linux --archs riscv64 on ubuntu-24.04 in .github/workflows/release.yml, a dedicated rocky branch with dnf install libpq-devel in .github/workflows/install-postgres.sh, and rocky matching in .github/workflows/install-krb5.sh.",
+          "evidence": "bash -n and yaml.safe_load passed (exit 0); riscv64 Docker build + 258 core tests passed (exit 0, log sha256 a720e8f6101f96f5731d4039e14357a88a77fdc88d0b08763f16bdb05d97d5de); Round 2 review passed 3/3 OK.",
+          "lesson": "Rocky Linux 10 (EL10) removed postgresql-devel in favor of libpq-devel, so a separate rocky branch in install-postgres.sh avoids breaking AlmaLinux 8.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to release.yml matrix on ubuntu-24.04 with Rocky 10 dnf/libpq-devel setup"
+        },
+        {
+          "description": "Initially added test-environment PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true for *-*linux_riscv64 in pyproject.toml.",
+          "evidence": "Round 1 reviewers 2 and 3 flagged this as P1 (contradicting plan.json and tracking issue #29, which require testing PyPI-only sdist builds first before introducing a third-party index).",
+          "lesson": "Do not add a third-party package index to upstream pyproject.toml until fork CI proves public-PyPI sdist compilation fails or times out.",
+          "outcome": "abandoned",
+          "title": "Add [[tool.cibuildwheel.overrides]] for pypi.riseproject.dev in pyproject.toml"
+        },
+        {
+          "description": "In Commit 2 ({debug}), set mode=dry_run on riseproject-upstreaming PRs excluding labeled/unlabeled actions and guarded the 3 gh-pages steps in build-docs.",
+          "evidence": "github-authenticated confirmed gh-pages does not exist on riseproject-upstreaming/asyncpg; yaml.safe_load passed; Round 2 reviewers verified zizmor compliance and fork/upstream isolation.",
+          "lesson": "Excluding labeled/unlabeled actions prevents redundant full-matrix runs on label edits, and checking gh-pages existence avoids fork build-docs failures.",
+          "outcome": "adopted",
+          "title": "Enable fork dry_run in {debug} commit with labeled/unlabeled and gh-pages guards"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add linux/riscv64 wheel matrix entries and Rocky Linux 10 container setup scripts in Commit 1 (dfe68fd1a3b14f50b8c089f5711e85d400ad9aae)",
+          "why": "Follow plan-magicstack--asyncpg--29-r0 to build and test 18 riscv64 wheel targets via cibuildwheel==4.2.1 on ubuntu-24.04 with QEMU and fix Rocky Linux 10 (manylinux_2_39_riscv64) PostgreSQL and Kerberos installation."
+        },
+        {
+          "what": "Add fork-only {debug} commit (144ec3c3bca9bce11077a5b5ab7ae87034363120) enabling release.yml dry_run on fork PRs and skipping gh-pages steps",
+          "why": "release.yml otherwise outputs mode=skip on unlabeled fork PRs without asyncpg/_version.py changes, and riseproject-upstreaming/asyncpg has no gh-pages branch."
+        },
+        {
+          "what": "Validate asyncpg build and test suite natively inside the ubuntu-24.04-riscv reproduction container",
+          "why": "Satisfy mandatory riscv64 reproduction and verify Cython/C extension compilation and PostgreSQL 16 integration on linux/riscv64."
+        }
+      ],
+      "contribution_id": "magicstack--asyncpg/29",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "377/378 tests passed (9 skipped) in 372.6s (exit 1, log sha256 53ca046e43f083efcdd8294fdd17bb640812c15836dad8e730df2aacc6adc90e); tests/test_connect.py:2152 uses a 0.2s TLS handshake timeout that expired under QEMU.",
+          "what": "Full tests/__init__.py suite under local QEMU riscv64 hit 1 timing failure in test_ssl_fallback_timeout_and_cancellation (mode='prefer', cancel=False)"
+        }
+      ],
+      "history_digest": "646cefbf3392acee4ea83bd0e698ee37d6b84ebc1c80b2c2cf288dca933996e7",
+      "open_items": [
+        "Verify all 18 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel jobs pass in fork release.yml dry-run CI, especially uvloop sdist compilation on cp39-cp315t under QEMU.",
+        "Monitor test_ssl_fallback_timeout_and_cancellation (0.2s TLS timeout) across the 18 QEMU riscv64 jobs in fork CI.",
+        "Verify tests.yml zizmor, flake8, and mypy checks pass on the fork PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewers 2 and 3 flagged adding pypi.riseproject.dev to pyproject.toml before fork CI tests pure-PyPI uvloop sdist builds, contradicting plan.json and tracking issue #29.",
+            "resolution": "Removed [[tool.cibuildwheel.overrides]] from pyproject.toml and its commit message paragraph; Round 2 reviewers verified pyproject.toml is untouched.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Speculative third-party PIP_EXTRA_INDEX_URL in pyproject.toml"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer 2 noted that setting mode=dry_run unconditionally when mode===skip would trigger full matrix runs on unrelated label edits or removals.",
+            "resolution": "Added context.payload.action !== 'labeled' && context.payload.action !== 'unlabeled' to the fork override in Commit 2; Round 2 reviewers verified.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Fork {debug} dry_run override triggered on labeled/unlabeled events"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 1 noted 1/378 test failed under local QEMU emulation due to the 0.2s timeout in tests/test_connect.py:2152 (outside allowed_paths).",
+            "resolution": "Deferred for observation in fork GitHub Actions CI; request scope extension only if it flakes on GitHub runners.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "QEMU 0.2s TLS timeout sensitivity in test_ssl_fallback_timeout_and_cancellation"
+          }
+        ],
+        "round_digests": [
+          "95e5d64568bc7c7f5c2424ea01f7aaad8b0462f07705b0a5d4bcbe022c8f2861",
+          "92dc3d57b5d7bfffcaf53940a19bad80e88c441c5053696467cda583097468d8"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds (3 fresh reviewers per round). Round 1 raised 1 P1 (speculative pypi.riseproject.dev override in pyproject.toml) and 2 P2s (labeled/unlabeled guard in {debug} commit; QEMU 0.2s timeout note). A fresh worker fixed the P1 and the {debug} P2, and Round 2 returned OK from all 3 reviewers with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) to .github/workflows/release.yml on ubuntu-24.04 with QEMU, added Rocky Linux 10 (ID=rocky) support to install-postgres.sh (using libpq-devel) and install-krb5.sh, and added a separate {debug} commit enabling dry_run CI on fork pull requests while skipping absent gh-pages steps.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build + 11 core unittest modules (258 tests) in ubuntu-24.04-riscv",
+          "evidence": "exit 0, Ran 258 tests in 169.231s OK (skipped=2), log sha256 a720e8f6101f96f5731d4039e14357a88a77fdc88d0b08763f16bdb05d97d5de",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 full tests/__init__.py suite (378 tests) in ubuntu-24.04-riscv",
+          "evidence": "exit 1, 377/378 passed (9 skipped), 1 QEMU 0.2s timeout flake in test_ssl_fallback_timeout_and_cancellation, log sha256 53ca046e43f083efcdd8294fdd17bb640812c15836dad8e730df2aacc6adc90e",
+          "result": "failed"
+        },
+        {
+          "check": "bash -n syntax check on install-postgres.sh and install-krb5.sh",
+          "evidence": "exit 0 on both scripts",
+          "result": "passed"
+        },
+        {
+          "check": "YAML/TOML parse check on release.yml and pyproject.toml",
+          "evidence": "exit 0 (yaml.safe_load and tomllib.load)",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify porting-out/series.bundle",
+          "evidence": "exit 0, HEAD 144ec3c3bca9bce11077a5b5ab7ae87034363120 requires 13b01910da3fe01b8241c31cc86eccb1301a2d39",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "magicstack--asyncpg/29@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:45:07.389714+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49837367504"
+    }
+  },
+  "digests": {
+    "report": "74776855aee8dde3052d2f995eced8262b557b75e9366a6fb48c0efba513be2d"
+  },
+  "evidence_id": "report-magicstack--asyncpg--29-r1-49837367504",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) to .github/workflows/release.yml on ubuntu-24.04 with QEMU, added Rocky Linux 10 (ID=rocky) support to install-postgres.sh (using libpq-devel) and install-krb5.sh, and added a separate {debug} commit enabling dry_run CI on fork pull requests while skipping absent gh-pages steps."
+}
