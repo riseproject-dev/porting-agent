@@ -1,0 +1,648 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+    "jobs": [
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632396241,
+        "name": "build_macos (macos-15, 3.15, no)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632396670,
+        "name": "build_macos (macos-15, 3.15t, yes)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632396695,
+        "name": "mypy",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632396842,
+        "name": "build_macos (macos-15, 3.15, yes)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632396916,
+        "name": "build_macos (macos-15, 3.15t, no)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632397079,
+        "name": "ruff",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632647743,
+        "name": "build_linux_riscv (3.15t, no)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647834,
+        "name": "build_linux_arm (3.15t, yes)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647837,
+        "name": "build_linux_arm (3.15, yes)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632647854,
+        "name": "build_linux_riscv (3.15t, yes)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647864,
+        "name": "test_c_linux (1, x32)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647877,
+        "name": "test_c_linux_arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632647893,
+        "name": "test_c_linux (0, x64)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153632647901,
+        "name": "test_c_linux_riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632647908,
+        "name": "build_linux_riscv (3.15, no)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153632647917,
+        "name": "build_linux_riscv (3.15, yes)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647935,
+        "name": "build_linux_arm (3.15t, no)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632647953,
+        "name": "build_linux_arm (3.15, no)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648041,
+        "name": "build_windows (windows-11-arm, 3.15t, yes)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648047,
+        "name": "build_windows (windows-latest, 3.15t, no)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648054,
+        "name": "test_c_linux (0, x32)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648063,
+        "name": "build_windows (windows-11-arm, 3.15, yes)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648065,
+        "name": "test_c_windows (windows-latest, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648073,
+        "name": "test_c_windows (windows-11-arm, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648092,
+        "name": "test_c_windows (windows-latest, win32)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648122,
+        "name": "build_windows (windows-latest, 3.15t, yes)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648124,
+        "name": "build_windows (windows-11-arm, 3.15t, no)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648154,
+        "name": "build_windows (windows-11-arm, 3.15, no)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648194,
+        "name": "build_windows (windows-latest, 3.15, yes)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648206,
+        "name": "test_c_linux (1, x64)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648229,
+        "name": "build_windows (windows-latest, 3.15, no)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648320,
+        "name": "build_linux (ubuntu-24.04, 3.11, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648350,
+        "name": "build_linux (ubuntu-24.04, 3.9, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648363,
+        "name": "build_linux (ubuntu-24.04, 3.10, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648373,
+        "name": "build_linux (ubuntu-24.04, 3.12, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648403,
+        "name": "build_linux (ubuntu-24.04, 3.15t, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648427,
+        "name": "build_linux (ubuntu-24.04, 3.9, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648433,
+        "name": "build_linux (ubuntu-24.04, 3.14, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648457,
+        "name": "build_linux (ubuntu-24.04, 3.10, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648481,
+        "name": "build_linux (ubuntu-24.04, 3.15t, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648485,
+        "name": "build_linux (ubuntu-24.04, 3.11, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648507,
+        "name": "build_linux (ubuntu-24.04, 3.13, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648529,
+        "name": "build_linux (ubuntu-24.04, pypy3.11, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648541,
+        "name": "build_linux (ubuntu-24.04, 3.15, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648546,
+        "name": "build_linux (ubuntu-24.04, pypy3.10, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648568,
+        "name": "build_linux (ubuntu-24.04, 3.15, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648605,
+        "name": "build_linux (ubuntu-24.04, 3.14, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648606,
+        "name": "build_linux (ubuntu-24.04, 3.13, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648693,
+        "name": "build_linux (ubuntu-24.04, pypy3.12, yes)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153632648764,
+        "name": "build_linux (ubuntu-24.04, 3.12, no)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633315484,
+        "name": "Analyze (python, none)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633316079,
+        "name": "Analyze (cpp, manual)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633318783,
+        "name": "Build Python 3 wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633319406,
+        "name": "Build Python 3 wheels on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633319548,
+        "name": "Build Python 3 wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633319642,
+        "name": "Build Python 3 wheels on windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153633319646,
+        "name": "Build Python 3 wheels on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633319665,
+        "name": "Build Python 3 wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153633319737,
+        "name": "Build source package",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pycryptodome",
+    "repository_id": 1499417135,
+    "run_attempt": 1,
+    "run_id": 49857571663,
+    "test_merge_sha": null,
+    "workflow_id": 456692293,
+    "workflow_path": ".github/workflows/wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T19:25:48.131809+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "debug_present": false,
+  "evidence_id": "ci-1499417135-49857571663-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test_c_linux_riscv' failed (failure)",
+    "job 'build_macos (macos-15, 3.15, no)' did not execute (cancelled)",
+    "job 'build_macos (macos-15, 3.15t, yes)' did not execute (cancelled)",
+    "job 'build_macos (macos-15, 3.15, yes)' did not execute (cancelled)",
+    "job 'build_linux_riscv (3.15t, no)' did not execute (cancelled)",
+    "job 'build_linux_riscv (3.15t, yes)' did not execute (cancelled)",
+    "job 'test_c_linux (0, x64)' did not execute (cancelled)",
+    "job 'build_linux_riscv (3.15, no)' did not execute (cancelled)",
+    "job 'build_linux_riscv (3.15, yes)' did not execute (cancelled)",
+    "job 'Build Python 3 wheels on macos-15' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/wheels.yml run 49857571663 attempt 1: failed"
+}

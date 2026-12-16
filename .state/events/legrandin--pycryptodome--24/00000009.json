@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T19:25:48.131809+00:00",
+  "cause": {
+    "id": "ci-1499417135-49857571663-1",
+    "type": "observation"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "evidence_id": "ci-1499417135-49857571663-1",
+    "from_state": "development.waiting_ci",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49883570593
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
