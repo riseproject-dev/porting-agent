@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-16T02:54:23.132849+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "artifact": {
+      "artifact_id": 16957560475,
+      "run_id": "49703324479"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "85f786c77157a83917f923684d598f19de79350d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "### CI Failure Diagnosis (Run 49682028503 on 85f786c77157a83917f923684d598f19de79350d)\n\nThe two cancelled jobs in `.github/workflows/build_wheels.yml` run `49682028503` (attempt 1) are transient runner/network hangs on `ubuntu-24.04-riscv`, not caused by the patch. Delivering `outcome: \"no_change\"` with `operation: \"none\"` per Rule 3 (`cause: \"unknown\"` not caused by the patch) so trusted code reruns the cancelled jobs.\n\n#### Constraint Checklist\n- **Cancelled job `py312 on ubuntu-24.04-riscv (riscv64)` (job `153033595313`, run `49682028503`, `cause: \"unknown\"`, runner `rise-riscv-runner-trbahjqek`)**: Started `2026-12-16T00:18:55Z` (`Build wheels` step `00:19:12Z`) and was cancelled at `02:19:08Z` after hitting `timeout-minutes: 120`. **Not caused by the patch**: on the exact same commit `85f786c7`, the concurrent `push` run `49682015890` passed `py312` in 25m 47s (job `153033551929`, `00:18:58Z`-`00:44:45Z`), and previous PR run `49647716625` (head `e858fbd5`, identical `Build wheels` step) passed `py312` in 26m 03s (job `152911648924`). **Action**: none (trusted code reruns failed/cancelled jobs).\n- **Cancelled job `py313 on ubuntu-24.04-riscv (riscv64)` (job `153033595320`, run `49682028503`, `cause: \"unknown\"`, runner `rise-riscv-runner-2n8h3joai`)**: Started `2026-12-16T00:30:36Z` (`Build wheels` step `00:30:53Z`) and was cancelled at `02:30:49Z` after hitting `timeout-minutes: 120`. **Not caused by the patch**: previous PR run `49647716625` (head `e858fbd5`, identical `Build wheels` step) passed `py313` in 21m 26s (job `152911649223`). **Action**: none (trusted code reruns failed/cancelled jobs).\n- **Skipped job `Join artifacts` (job `153101974508`, run `49682028503`)**: Skipped solely because `py312` and `py313` in `build_wheels_riscv64` were cancelled. All 44 other jobs in run `49682028503` succeeded (`sdist`, 27 `build_wheels` jobs, 9 `build_wheels_aarch64` jobs, and 7 of 9 `build_wheels_riscv64` jobs: `py39`, `py310`, `py311`, `py314`, `py314t`, `py315`,  [truncated: 1539 more characters]",
+        "expected_head": "85f786c77157a83917f923684d598f19de79350d",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run full pytest tests/test_encoding.py locally because tiktoken_ext/openai_public.py fetches BPE vocabularies from openaipublic.blob.core.windows.net which is blocked by sandbox egress; full cibuildwheel build and pytest execution already succeeded on ubuntu-24.04-riscv CI for all 9 Python versions (py39-py315t) across runs 49647716625, 49682015890, and 49682028503.",
+          "Did not run gh act because no workflow file was modified.",
+          "Did not inspect raw Actions logs for cancelled jobs 153033595313 and 153033595320 because no job-log download tool is exposed in github-authenticated and cancelled jobs have no cilog evidence file."
+        ],
+        "validation_performed": [
+          "Ran Rust build and unit tests (cargo test --no-default-features) inside pinned linux/riscv64 image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 (uname -m == riscv64, 2 passed, 0 failed, exit 0, log sha256 b16fec4345337d4fb78746871cf020a440861eeea0f712fc060ccaddc67ed421).",
+          "Verified .github/workflows/build_wheels.yml YAML structure, timeout-minutes=120 on build_wheels_riscv64, join_artifacts.needs wiring, and 40-char SHA pinning on all 13 action uses (exit 0).",
+          "Audited GitHub Actions job timelines across fork runs 49682028503 (PR), 49682015890 (push on same head 85f786c7), and 49647716625 (PR on e858fbd5) via github-authenticated."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Report the two cause:unknown 120-minute timeouts on py312 (job 153033595313) and py313 (job 153033595320) as external transient hangs not caused by the patch so trusted code reruns only the cancelled jobs and Join artifacts on run 49682028503.",
+          "evidence": "All 44 other jobs in run 49682028503 passed (7/9 riscv64 jobs in 22-27m); py312 passed in 25m47s on the same commit in push run 49682015890 (job 153033551929) and in 26m03s in run 49647716625; py313 passed in 21m26s in run 49647716625; local linux/riscv64 cargo test exited 0 (b16fec43).",
+          "lesson": "When a 21-27 minute native riscv64 wheel job hits a 120-minute timeout while the same Python version passes on another runner, it is a transient runner/network hang; rerunning only failed jobs avoids spawning 18 new riscv64 jobs.",
+          "outcome": "adopted",
+          "title": "Deliver no_change (operation: none) for transient ubuntu-24.04-riscv runner hangs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited job timelines and conclusions for fork CI run 49682028503 (PR), concurrent push run 49682015890 on the same head 85f786c7, and prior PR run 49647716625 on e858fbd5.",
+          "why": "Determine whether the two cause:unknown cancellations (py312 and py313 on ubuntu-24.04-riscv) were caused by the workflow patch or by transient external runner hangs."
+        },
+        {
+          "what": "Verified Rust build and unit tests in the pinned linux/riscv64 reproduction image and checked workflow YAML structure and action SHA pinning.",
+          "why": "Satisfy mandatory linux/riscv64 reproduction requirements for a no_change Result and confirm no workflow defect exists on 85f786c7."
+        }
+      ],
+      "contribution_id": "openai--tiktoken/14",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "Runner rise-riscv-runner-trbahjqek ran Build wheels 00:19:12Z-02:19:08Z (cause: unknown); same commit 85f786c7 passed py312 in 25m47s in push run 49682015890 (job 153033551929).",
+          "what": "Fork CI run 49682028503 job 'py312 on ubuntu-24.04-riscv (riscv64)' (153033595313) cancelled after 120 minutes"
+        },
+        {
+          "evidence": "Runner rise-riscv-runner-2n8h3joai ran Build wheels 00:30:53Z-02:30:49Z (cause: unknown); identical Build wheels step passed py313 in 21m26s in run 49647716625 (job 152911649223).",
+          "what": "Fork CI run 49682028503 job 'py313 on ubuntu-24.04-riscv (riscv64)' (153033595320) cancelled after 120 minutes"
+        }
+      ],
+      "history_digest": "d76f122798e47851a2b2edbade94d1729646db14c8426b87285f71980fe96b72",
+      "open_items": [
+        "Trusted code rerun of cancelled jobs py312 and py313 on ubuntu-24.04-riscv and skipped Join artifacts job in run 49682028503."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the two cancelled jobs (py312 and py313 on ubuntu-24.04-riscv) in fork CI run 49682028503 on 85f786c7 as transient 120-minute runner/network hangs not caused by the patch. All 44 other jobs in run 49682028503 succeeded, and all 9 Python versions (py39-py315t) have already succeeded in 21-27 minutes across runs 49647716625, 49682015890, and 49682028503. Delivered no_change so trusted code reruns only the two cancelled jobs and Join artifacts.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Rust unit tests (cargo test --no-default-features) in pinned linux/riscv64 container",
+          "evidence": "exit 0, uname -m == riscv64, 2 passed, 0 failed, log sha256 b16fec4345337d4fb78746871cf020a440861eeea0f712fc060ccaddc67ed421",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parse, timeout-minutes=120, join_artifacts.needs, and 40-char SHA pinning (13/13 uses)",
+          "evidence": "exit 0; 5 jobs, 13 pinned action uses",
+          "result": "passed"
+        },
+        {
+          "check": "Rerun of py312, py313 on ubuntu-24.04-riscv and Join artifacts in run 49682028503",
+          "evidence": "Handled by trusted code after accepting no_change Result",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "openai--tiktoken/14@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T02:37:39.331011+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49703324479"
+    }
+  },
+  "digests": {
+    "report": "a26268206682c2ec2dbffe3025ae1ff498f0a10b0abad423fb42ac6b901722be"
+  },
+  "evidence_id": "report-openai--tiktoken--14-r3-49703324479",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the two cancelled jobs (py312 and py313 on ubuntu-24.04-riscv) in fork CI run 49682028503 on 85f786c7 as transient 120-minute runner/network hangs not caused by the patch. All 44 other jobs in run 49682028503 succeeded, and all 9 Python versions (py39-py315t) have already succeeded in 21-27 minutes across runs 49647716625, 49682015890, and 49682028503. Delivered no_change so trusted code reruns only the two cancelled jobs and Join artifacts."
+}
