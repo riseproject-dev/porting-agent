@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T16:06:26.340568+00:00",
+  "cause": {
+    "id": "end-renamed-upstream-waits",
+    "type": "migration"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "from_state": "queued.waiting_human",
+    "to_state": "queued.idle"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 0
+  },
+  "kind": "record_renamed_upstream_wait_ended",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49841388323
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "revision": 1
+  }
+}
