@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-16T15:55:19.659355+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "artifact": {
+      "artifact_id": 17018003194,
+      "run_id": "49835741335"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Fork CI run 49834425620 failed in the unrelated `Build wheels on android` job (`runs-on: ubuntu-latest`) because `pypa/cibuildwheel@v3.1.4` runs Gradle 8.11.1 under Java 25.0.5.1 on current `ubuntu-latest` (`* What went wrong: 25.0.5.1`, matching `pypa/cibuildwheel#2950`), which also fails identically on the unmodified upstream base commit `6b2ee068` (run 49824452476) and cancels `Build wheels on linux` via default `fail-fast: true`. How should we handle this pre-existing Android CI failure so `Build wheels on linux` (`riscv64`) can be validated?\n\nOptions:\n(a) Add a fork-only `{debug}` commit in `.github/workflows/build-and-deploy.yml` to pin the `android` matrix row to `ubuntu-24.04` (Java 17 default) or disable `android` on the fork so `Build wheels on linux` runs to completion, while keeping the upstream PR strictly scoped to the 1-line `CIBW_ARCHS_LINUX` addition.\n(b) Include an upstream-facing fix in `.github/workflows/build-and-deploy.yml` alongside `riscv64`: pin the `android` runner from `ubuntu-latest` to `ubuntu-24.04` (smallest upstream change) so both fork and upstream PR CI pass.\n(c) Bump `pypa/cibuildwheel` from `v3.1.4` to `v4.4.0` (fixes Android Java 25 via `#2962`) in `.github/workflows/build-and-deploy.yml`, accepting a major action upgrade across all platforms.\n\nRecommendation: Option (a) if you want the upstream PR strictly scoped to `riscv64` with zero unrelated workflow changes; Option (b) if you want upstream PR CI to pass cleanly as well, since `@amitdev` has historically asked for green CI before merging (`#73`).",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream CI failure in 'Build wheels on android' (runs-on: ubuntu-latest with Java 25.0.5.1 incompatible with Gradle 8.11.1 in pypa/cibuildwheel@v3.1.4; fails identically on unmodified base commit 6b2ee068 in run 49824452476) cancels 'Build wheels on linux' via default fail-fast: true."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Fork CI run 49834425620 failed in the unrelated `Build wheels on android` job (`runs-on: ubuntu-latest`) because `pypa/cibuildwheel@v3.1.4` runs Gradle 8.11.1 under Java 25.0.5.1 on current `ubuntu-latest` (`* What went wrong: 25.0.5.1`, matching `pypa/cibuildwheel#2950`), which also fails identically on the unmodified upstream base commit `6b2ee068` (run 49824452476) and cancels `Build wheels on linux` via default `fail-fast: true`. How should we handle this pre-existing Android CI failure so `Build wheels on linux` (`riscv64`) can be validated?\n\nOptions:\n(a) Add a fork-only `{debug}` commit in `.github/workflows/build-and-deploy.yml` to pin the `android` matrix row to `ubuntu-24.04` (Java 17 default) or disable `android` on the fork so `Build wheels on linux` runs to completion, while keeping the upstream PR strictly scoped to the 1-line `CIBW_ARCHS_LINUX` addition.\n(b) Include an upstream-facing fix in `.github/workflows/build-and-deploy.yml` alongside `riscv64`: pin the `android` runner from `ubuntu-latest` to `ubuntu-24.04` (smallest upstream change) so both fork and upstream PR CI pass.\n(c) Bump `pypa/cibuildwheel` from `v3.1.4` to `v4.4.0` (fixes Android Java 25 via `#2962`) in `.github/workflows/build-and-deploy.yml`, accepting a major action upgrade across all platforms.\n\nRecommendation: Option (a) if you want the upstream PR strictly scoped to `riscv64` with zero unrelated workflow changes; Option (b) if you want upstream PR CI to pass cleanly as well, since `@amitdev` has historically asked for green CI before merging (`#73`).",
+        "expected_head": "16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1",
+        "failure_cluster": "ci_android_gradle_java25_preexisting",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full GitHub Actions 'Build wheels on linux' (riscv64 manylinux/musllinux under QEMU) run on fork: cancelled by matrix fail-fast when 'Build wheels on android' failed.",
+          "gh act workflow execution omitted because cibuildwheel requires Docker-in-Docker and QEMU."
+        ],
+        "validation_performed": [
+          "Direct linux/riscv64 build and pytest suite in Ubuntu 24.04 riscv64 container (uname -m riscv64, Python 3.12.3, 26 passed in 2.30s, exit 0, log sha256 f55c12fb2dfdd7916b43b965937472db643e5eba7d8899aa89c00a4b018ac4be).",
+          "Verified fork CI logs (cilog-ci-1499380773-49834425620-1) and compared PR run 49834425620 against unmodified base commit run 49824452476, confirming identical pre-existing failure in 'Build wheels on android' (Gradle 8.11.1 + Java 25.0.5.1, pypa/cibuildwheel#2950)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-amitdev--lru-dict--23-r2-49835741335",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that 'Build wheels on android' fails identically on unmodified upstream master (6b2ee068, run 49824452476) because ubuntu-latest defaults to Java 25.0.5.1 while pypa/cibuildwheel@v3.1.4 uses Gradle 8.11.1. Delivering no_change would only rerun the deterministic failure, while changing the android runner or bumping cibuildwheel to v4.x modifies unrelated platforms outside the strict riscv64 plan scope. Requested human guidance between a fork-only {debug} workaround, pinning android to ubuntu-24.04 upstream, or bumping cibuildwheel to v4.4.0.",
+          "evidence": "Run 49834425620 job 153550842911 log (cilog-ci-1499380773-49834425620-1) shows Gradle 8.11.1 failing with '25.0.5.1'; run 49824452476 job 153515489359 on unmodified base 6b2ee068 failed identically; pypa/cibuildwheel#2950 & #2962 confirm Java 25 incompatibility; local riscv64 Docker test exited 0 (26 passed, log sha256 f55c12fb2dfdd7916b43b965937472db643e5eba7d8899aa89c00a4b018ac4be).",
+          "lesson": "When a deterministic pre-existing upstream failure on an unrelated platform blocks CI via fail-fast and fix options have different scope tradeoffs, escalate via needs_clarification.",
+          "outcome": "adopted",
+          "title": "Escalate pre-existing Android Java 25 / Gradle 8.11.1 CI failure via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499380773-49834425620-1, cilog-ci-1499380773-49834425620-1, and prior fork runs (49824452476 on unmodified base 6b2ee068 and 49834317319 on 16a0e4fb).",
+          "why": "Identify whether the riscv64 change caused the CI failure or whether it is a pre-existing failure on upstream master."
+        },
+        {
+          "what": "Cross-referenced the Android Gradle failure ('* What went wrong: 25.0.5.1') with pypa/cibuildwheel#2950, pypa/cibuildwheel#2962, and gradle/gradle#35111, and verified linux/riscv64 build and pytest locally in Docker.",
+          "why": "Confirm root cause, check available remediation options and their scope impact, and confirm linux/riscv64 still builds and passes all tests."
+        }
+      ],
+      "contribution_id": "amitdev--lru-dict/23",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499380773-49834425620-1: gradlew (Gradle 8.11.1 from pypa/cibuildwheel@v3.1.4) failed with '* What went wrong: 25.0.5.1' (Java 25 on ubuntu-latest); pypa/cibuildwheel#2950, #2962.",
+          "what": "Fork CI job 'Build wheels on android' failed in run 49834425620 (and identically on unmodified base commit 6b2ee068 in run 49824452476), cancelling 'Build wheels on linux' via fail-fast."
+        }
+      ],
+      "history_digest": "aab524cb236fd71315b97a6f69094dc28b196c3955957882ff003ab18c4fdca5",
+      "open_items": [
+        "Await human decision on how to handle the pre-existing 'Build wheels on android' Java 25 / Gradle 8.11.1 failure: (a) fork-only {debug} commit, (b) upstream-facing ubuntu-24.04 pin for android, or (c) upstream cibuildwheel v4.4.0 bump.",
+        "Validate 'Build wheels on linux' (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) to completion in fork CI once the Android fail-fast blocker is resolved."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49834425620 failure in 'Build wheels on android' as a pre-existing upstream breakage (Gradle 8.11.1 in pypa/cibuildwheel@v3.1.4 incompatible with Java 25.0.5.1 on ubuntu-latest, cancelling 'Build wheels on linux' via fail-fast). Delivered needs_clarification for human decision on fork-only vs upstream-facing workaround.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest suite in Ubuntu 24.04 riscv64 container",
+          "evidence": "Exit 0; uname -m riscv64; Python 3.12.3; 26 passed in 2.30s; log sha256 f55c12fb2dfdd7916b43b965937472db643e5eba7d8899aa89c00a4b018ac4be.",
+          "result": "passed"
+        },
+        {
+          "check": "Comparison of PR CI run 49834425620 against unmodified base commit run 49824452476",
+          "evidence": "Both runs failed in 'Build wheels on android' (Build wheels step) and cancelled 'Build wheels on linux', 'windows', 'macos', and 'ios' via fail-fast.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions 'Build wheels on linux' job on fork",
+          "evidence": "Cancelled by matrix fail-fast after 'Build wheels on android' failed.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "amitdev--lru-dict/23@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:37:56.133705+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49835741335"
+    }
+  },
+  "digests": {
+    "report": "ab8b024d8b7a9d2b1444e8da3e3c26718645472034ad8b43bc8f5af7174770a4"
+  },
+  "evidence_id": "report-amitdev--lru-dict--23-r2-49835741335",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49834425620 failure in 'Build wheels on android' as a pre-existing upstream breakage (Gradle 8.11.1 in pypa/cibuildwheel@v3.1.4 incompatible with Java 25.0.5.1 on ubuntu-latest, cancelling 'Build wheels on linux' via fail-fast). Delivered needs_clarification for human decision on fork-only vs upstream-facing workaround."
+}

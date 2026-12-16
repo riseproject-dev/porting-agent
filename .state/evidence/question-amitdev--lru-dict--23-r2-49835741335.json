@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-16T15:55:19.659355+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Fork CI run 49834425620 failed in the unrelated `Build wheels on android` job (`runs-on: ubuntu-latest`) because `pypa/cibuildwheel@v3.1.4` runs Gradle 8.11.1 under Java 25.0.5.1 on current `ubuntu-latest` (`* What went wrong: 25.0.5.1`, matching `pypa/cibuildwheel#2950`), which also fails identically on the unmodified upstream base commit `6b2ee068` (run 49824452476) and cancels `Build wheels on linux` via default `fail-fast: true`. How should we handle this pre-existing Android CI failure so `Build wheels on linux` (`riscv64`) can be validated?\n\nOptions:\n(a) Add a fork-only `{debug}` commit in `.github/workflows/build-and-deploy.yml` to pin the `android` matrix row to `ubuntu-24.04` (Java 17 default) or disable `android` on the fork so `Build wheels on linux` runs to completion, while keeping the upstream PR strictly scoped to the 1-line `CIBW_ARCHS_LINUX` addition.\n(b) Include an upstream-facing fix in `.github/workflows/build-and-deploy.yml` alongside `riscv64`: pin the `android` runner from `ubuntu-latest` to `ubuntu-24.04` (smallest upstream change) so both fork and upstream PR CI pass.\n(c) Bump `pypa/cibuildwheel` from `v3.1.4` to `v4.4.0` (fixes Android Java 25 via `#2962`) in `.github/workflows/build-and-deploy.yml`, accepting a major action upgrade across all platforms.\n\nRecommendation: Option (a) if you want the upstream PR strictly scoped to `riscv64` with zero unrelated workflow changes; Option (b) if you want upstream PR CI to pass cleanly as well, since `@amitdev` has historically asked for green CI before merging (`#73`).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "amitdev--lru-dict/23@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49835741335"
+    }
+  },
+  "evidence_id": "question-amitdev--lru-dict--23-r2-49835741335",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Fork CI run 49834425620 failed in the unrelated `Build wheels on android` job (`runs-on: ubuntu-latest`) because `pypa/cibuildwheel@v3.1.4` runs Gradle 8.11.1 under Java 25.0.5.1 on current `ubuntu-latest` (`* What went wrong: 25.0.5.1`, matching `pypa/cibuildwheel#2950`), which also fails identically on the unmodified upstream base commit `6b2ee068` (run 49824452476) and cancels `Build wheels on linux` via default `fail-fast: true`. How should we handle this pre-existing Android CI failure so `Build wheels on linux` (`riscv64`) can be validated?\n\nOptions:\n(a) Add a fork-only `{debug}` commit in `.github/workflows/build-and-deploy.yml` to pin the `android` matrix row to `ubuntu-24.04` (Java 17 default) or disable `android` on the fork so `Build wheels on linux` runs to completion, while keeping the upstream PR strictly scoped to the 1-line `CIBW_ARCHS_LINUX` addition.\n(b) Include an upstream-facing fix in `.github/workflows/build-and-deploy.yml` alongside `riscv64`: pin the `android` runner from `ubuntu-latest` to `ubuntu-24.04` (smallest upstream change) so both fork and upstream PR CI pass.\n(c) Bump `pypa/cibuildwheel` from `v3.1.4` to `v4.4.0` (fixes Android Java 25 via `#2962`) in `.github/workflows/build-and-deploy.yml`, accepting a major action upgrade across all platforms.\n\nRecommendation: Option (a) if you want the upstream PR strictly scoped to `riscv64` with zero unrelated workflow changes; Option (b) if you want upstream PR CI to pass cleanly as well, since `@amitdev` has historically asked for green CI before merging (`#73`)."
+}
