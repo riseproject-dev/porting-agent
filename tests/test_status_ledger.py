@@ -224,6 +224,18 @@ class TestStatusLedger(unittest.TestCase):
             self.assertEqual([call[0] for call in api.calls], ["GET", "POST", "GET"])
             self.assertIn("Upstreaming r1", api.comment["body"])
 
+    def test_publish_links_each_evidence_record_the_entry_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); record, _event, path = self.records(root); api = FakeApi()
+            cpath = root / ".state/contributions/example--proj--12.json"
+            cpath.write_text(json.dumps(dict(record, parked_reason="No patch, see [plan-1] and plan-2")))
+            (root / ".state/evidence").mkdir()
+            (root / ".state/evidence/plan-1.json").write_text("{}")
+            with patch("status_ledger.Api", return_value=api):
+                status_ledger.publish(root, {"written": [path]}, "token", "https://github.com/run")
+            self.assertIn("see [[`plan-1`](https://github.com/riseproject-dev/porting-agent/blob/main/"
+                          ".state/evidence/plan-1.json)] and plan-2", api.comment["body"])
+
     def test_next_tick_backfills_event_after_post_commit_projection_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -157,6 +157,38 @@ def _refs(repo: str | None):
     return lambda line: _SKIP_REF.sub(swap, line)
 
 
+LEDGER_REPO = "riseproject-dev/porting-agent"
+LEDGER_BRANCH = "main"
+# A record identifier (``common.safe_id``) standing as a word of its own, or
+# held whole in a code span; links, URLs and HTML comments are left alone.
+_SKIP_ID = re.compile(
+    r"(?P<link>\[[^\]\n]*\]\([^)\s]*\))|(?P<comment><!--.*?-->)|(?P<url>" + _URL.pattern + r")"
+    r"|`(?P<code>[^`\n]*)`"
+    r"|(?<![\w./`-])(?P<bare>[A-Za-z0-9][\w.-]*[A-Za-z0-9_])(?![\w-]|\.[\w-])")
+
+
+def evidence_url(evidence_id: str) -> str:
+    """The page of the evidence record ``evidence_id`` in the ledger."""
+    return f"https://github.com/{LEDGER_REPO}/blob/{LEDGER_BRANCH}/.state/evidence/{evidence_id}.json"
+
+
+def link_evidence(text: str, evidence_ids) -> str:
+    """``text`` with each identifier of an evidence record in
+    ``evidence_ids`` outside a fenced block, a Markdown link, a URL and an
+    HTML comment made a code span linked to the record in the ledger: a bare
+    identifier, and a code span that holds exactly one."""
+    known = set(evidence_ids)
+    if not known:
+        return text
+
+    def swap(match: re.Match) -> str:
+        name = match.group("bare") or match.group("code")
+        if name is None or name not in known:
+            return match.group(0)
+        return f"[`{name}`]({evidence_url(name)})"
+    return _outside_fences(text, lambda line: _SKIP_ID.sub(swap, line))
+
+
 def link_references(text: str, repo: str | None = None) -> str:
     """``text`` with each GitHub reference outside a fenced block and an HTML
     comment made a code span linked to its page, so a reader can open it
