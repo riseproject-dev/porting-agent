@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-16T13:40:33.973455+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 17006161971,
+      "run_id": "49800893533"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yaml"
+    ],
+    "head_after": "b5a3acda3113a11682c326ac190a1457c3ed8128",
+    "head_before": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+    "patch": {
+      "base": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+      "head": "b5a3acda3113a11682c326ac190a1457c3ed8128",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/resvg-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Applied upstream .github/workflows/CI.yaml from 3000e48b0f4d0578c1460e952678db6198a19795 (splitting PyPy into jobs.pypy, adding pypy312-pp81, pinning setup-uv@v10.4.2 to 0.13.15, restricting wheel-coverage-linux to CPython), retained riscv64 in jobs.linux, added riscv64 pypy311-pp73 in jobs.pypy, and preserved if: false on macOS jobs and CRLF line endings.",
+          "evidence": "Commit b5a3acda3113a11682c326ac190a1457c3ed8128; YAML and CRLF checks passed; cross-built abi3 and pypy3.11 riscv64 wheels (log sha256 d9629d3570844dc3133e8e26fbcdb58fe82d750f4257f4aa2f822c858e199ecf); riscv64 pytest 41 passed, 1 skipped (log sha256 20e8d54e169d063dd52d8c71fb86c0ee12ab7d645faf95214ae7c1d890c71224); 3 reviewers returned OK.",
+          "lesson": "Keeping riscv64 in both jobs.linux and jobs.pypy ensures all 4 riscv64 legs remain validated while fixing the frozen-base PyPy 8.1 failure.",
+          "outcome": "adopted",
+          "title": "Cherry-pick upstream PR #210 (3000e48) as a {debug} commit with riscv64 in jobs.pypy"
+        },
+        {
+          "description": "Attempted pip install 'maturin>=1.9.3,<2.0' inside ubuntu-24.04-riscv to build natively.",
+          "evidence": "Timed out after 900s compiling maturin from source under QEMU; switched to cross-building in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 (matching CI.yaml) and testing the wheel in ubuntu-24.04-riscv.",
+          "lesson": "Cross-build with the CI manylinux_2_31-cross:riscv64 container (native x86_64 rustc) and run pytest in ubuntu-24.04-riscv.",
+          "outcome": "failed",
+          "title": "Install maturin inside riscv64 QEMU container for native wheel build"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Cherry-pick upstream commit 3000e48b0f4d0578c1460e952678db6198a19795 (PR #210) as a {debug} commit on 88d1519",
+          "why": "Owner steering (seq 7-8) directed cherry-picking the upstream PyPy 8.1 CI fix as a {debug} commit to fix fork CI run 49541775309."
+        },
+        {
+          "what": "Cross-build cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels, run the jobs.pypy tag guard, and run pytest in the exact riscv64 image",
+          "why": "Verify both wheel builds, the new jobs.pypy wheel-tag regex on riscv64, and full runtime test pass on riscv64."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "Building maturin from sdist under QEMU exceeded 900s; resolved by cross-building wheels in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "what": "Native pip install maturin inside ubuntu-24.04-riscv timed out after 900s"
+        },
+        {
+          "evidence": "exit 1, log sha256 d11317e5aadff5d32a301fab3e186375690bf504558e4538ed3c9437393220de; resolved by upgrading pip in /tmp/venv before installing the wheel.",
+          "what": "Ubuntu 24.04 system pip 24.0 (vendored packaging 21.3) did not recognize manylinux_2_31_riscv64 wheel tag"
+        }
+      ],
+      "history_digest": "2356a35d7a303bc7845725d4cba495f2a1e0f4cbb3bab88b2ae80a22b3056c2e",
+      "open_items": [
+        "Confirm fork CI run on head b5a3acda3113a11682c326ac190a1457c3ed8128 passes across all Linux (including all 4 riscv64 legs), PyPy, Windows, Android, and sdist jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3e5f963a841561edcc27cfc9c0542954891ea2b7af370e20ecd19dd48ddaec4b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1: three fresh read-only reviewers (correctness/regressions, tests/CI validation, simplicity/security/scope/conventions) reviewed series.mbox (sha256 3e5f963a841561edcc27cfc9c0542954891ea2b7af370e20ecd19dd48ddaec4b). All three returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit cherry-picking upstream commit 3000e48b0f4d0578c1460e952678db6198a19795 (PR #210, with astral-sh/setup-uv@v10.4.2 and uv 0.13.15) into .github/workflows/CI.yaml per owner steering (seq 7-8) to fix the wheel-coverage-linux pypy@3.12 (pypy312_pp81) failure in fork CI run 49541775309. Kept riscv64 in jobs.linux, added the riscv64 pypy311-pp73 row to jobs.pypy, preserved macOS if: false and CRLF line endings, verified cross-built riscv64 wheels and pytest (41 passed, 1 skipped) in the exact riscv64 image, and passed a 3-reviewer round cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and CRLF line ending preservation on .github/workflows/CI.yaml",
+          "evidence": "yaml.safe_load passed; 625 CRLF lines, 0 LF-only lines; jobs.macos.if and jobs.wheel-coverage-macos.if are False.",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-build cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels and run jobs.pypy tag regex",
+          "evidence": "exit 0 in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, log sha256 d9629d3570844dc3133e8e26fbcdb58fe82d750f4257f4aa2f822c858e199ecf.",
+          "result": "passed"
+        },
+        {
+          "check": "Install cp310-abi3 riscv64 wheel and run pytest in exact ubuntu-24.04-riscv image",
+          "evidence": "uname -m = riscv64, exit 0, 41 passed 1 skipped, log sha256 20e8d54e169d063dd52d8c71fb86c0ee12ab7d645faf95214ae7c1d890c71224.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run on head b5a3acda3113a11682c326ac190a1457c3ed8128",
+          "evidence": "Runs after trusted publication.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T12:50:26.743104+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "49800893533"
+    }
+  },
+  "digests": {
+    "report": "4665960a0e9bbd1ac6907b4342074dec3597e84460e90511d5f40076f533417d"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r7-49800893533",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit cherry-picking upstream commit 3000e48b0f4d0578c1460e952678db6198a19795 (PR #210, with astral-sh/setup-uv@v10.4.2 and uv 0.13.15) into .github/workflows/CI.yaml per owner steering (seq 7-8) to fix the wheel-coverage-linux pypy@3.12 (pypy312_pp81) failure in fork CI run 49541775309. Kept riscv64 in jobs.linux, added the riscv64 pypy311-pp73 row to jobs.pypy, preserved macOS if: false and CRLF line endings, verified cross-built riscv64 wheels and pytest (41 passed, 1 skipped) in the exact riscv64 image, and passed a 3-reviewer round cleanly."
+}

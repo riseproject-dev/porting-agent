@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -95,14 +95,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-16T13:17:38.193218+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-openai--tiktoken--14-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -138,12 +132,24 @@
     "number": 14,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/14"
   },
-  "updated_at": "2026-12-16T13:17:38.193218+00:00",
+  "updated_at": "2026-12-16T13:40:33.973455+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "79dc2c0533685b893616c78160b5d9e40876e724",
     "full_name": "openai/tiktoken",
     "repository_id": 573203730
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1498179875,
+    "head_sha": "cfeba54987b175a9b6998c20a0903493c84689aa",
+    "id": 5866156751,
+    "number": 675,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/openai/tiktoken/pull/675"
+  }
 }
