@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-16T13:30:33.473786+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Clean-head CI on the fork (run 49805380452 on branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, after stripping the two {debug} commits) failed in coverage.yml on test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 has no git tags (setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x, the same pre-existing failure as run 49611450896 on base_sha). Even if tags were present, stripping the {debug} commits also restores macos-15/macos-15-intel in wheels.yml, which hit no_runner on the fork in run 49654269542. Neither issue is caused by our patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI on riscv64-dev in run 49685102084 with both {debug} commits) nor fixable in a non-debug upstream commit without reverting upstream setuptools_scm versioning or dropping macOS wheels. How should we proceed?\n\nOptions:\n(a) Proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), since riscv64-dev already passed full fork CI including ubuntu-24.04-riscv wheels (run 49685102084) and upstream gmpy2/gmpy2 has both v2.3.2 tags (runs 49615918427, 49039931093) and macOS runners.\n(b) Sync upstream git tags (including v2.3.2) into riseproject-upstreaming/gmpy2 and update the pipeline's confirm_clean_head check to account for fork-only {debug} runner workarounds before re-running submission.\n\nRecommendation: (a) for this contribution, combined with (b) as a pipeline fix so future tagless-fork clean-head checks do not fail on setuptools_scm projects.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r5:development_repair",
+      "generation": 0,
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "49806054712"
+    }
+  },
+  "evidence_id": "question-gmpy2--gmpy2--15-r5-49806054712",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Clean-head CI on the fork (run 49805380452 on branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, after stripping the two {debug} commits) failed in coverage.yml on test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 has no git tags (setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x, the same pre-existing failure as run 49611450896 on base_sha). Even if tags were present, stripping the {debug} commits also restores macos-15/macos-15-intel in wheels.yml, which hit no_runner on the fork in run 49654269542. Neither issue is caused by our patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI on riscv64-dev in run 49685102084 with both {debug} commits) nor fixable in a non-debug upstream commit without reverting upstream setuptools_scm versioning or dropping macOS wheels. How should we proceed?\n\nOptions:\n(a) Proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), since riscv64-dev already passed full fork CI including ubuntu-24.04-riscv wheels (run 49685102084) and upstream gmpy2/gmpy2 has both v2.3.2 tags (runs 49615918427, 49039931093) and macOS runners.\n(b) Sync upstream git tags (including v2.3.2) into riseproject-upstreaming/gmpy2 and update the pipeline's confirm_clean_head check to account for fork-only {debug} runner workarounds before re-running submission.\n\nRecommendation: (a) for this contribution, combined with (b) as a pipeline fix so future tagless-fork clean-head checks do not fail on setuptools_scm projects."
+}

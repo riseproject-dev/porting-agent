@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-16T13:30:33.473786+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17004079834,
+      "run_id": "49806054712"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Clean-head CI on the fork (run 49805380452 on branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, after stripping the two {debug} commits) failed in coverage.yml on test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 has no git tags (setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x, the same pre-existing failure as run 49611450896 on base_sha). Even if tags were present, stripping the {debug} commits also restores macos-15/macos-15-intel in wheels.yml, which hit no_runner on the fork in run 49654269542. Neither issue is caused by our patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI on riscv64-dev in run 49685102084 with both {debug} commits) nor fixable in a non-debug upstream commit without reverting upstream setuptools_scm versioning or dropping macOS wheels. How should we proceed?\n\nOptions:\n(a) Proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), since riscv64-dev already passed full fork CI including ubuntu-24.04-riscv wheels (run 49685102084) and upstream gmpy2/gmpy2 has both v2.3.2 tags (runs 49615918427, 49039931093) and macOS runners.\n(b) Sync upstream git tags (including v2.3.2) into riseproject-upstreaming/gmpy2 and update the pipeline's confirm_clean_head check to account for fork-only {debug} runner workarounds before re-running submission.\n\nRecommendation: (a) for this contribution, combined with (b) as a pipeline fix so future tagless-fork clean-head checks do not fail on setuptools_scm projects.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Fork riseproject-upstreaming/gmpy2 has 0 git tags, so setuptools_scm resolves 0.1.dev2197+gd65bbd18b on clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 and fails test/test_misc.py::test_misc in coverage.yml (run 49805380452), skipping wheels.yml.",
+          "Stripping {debug} commits on the clean head also restores macos-15 and macos-15-intel in .github/workflows/wheels.yml, which previously cancelled with cause no_runner on the fork (run 49654269542).",
+          "Neither blocker can be fixed in a non-debug upstream commit without violating upstream conventions (PR #627 / issue #611 setuptools_scm versioning and macOS wheel support), and both fork-only {debug} workarounds are already present on riscv64-dev (d8c86cd12946f91be21a97877d000f84a763e5ce and d38b31838e1cc1d42265325cb6817410968f96e3)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Clean-head CI on the fork (run 49805380452 on branch riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7, after stripping the two {debug} commits) failed in coverage.yml on test/test_misc.py::test_misc because riseproject-upstreaming/gmpy2 has no git tags (setuptools_scm resolves 0.1.dev2197+gd65bbd18b instead of 2.x, the same pre-existing failure as run 49611450896 on base_sha). Even if tags were present, stripping the {debug} commits also restores macos-15/macos-15-intel in wheels.yml, which hit no_runner on the fork in run 49654269542. Neither issue is caused by our patch (9581c7b130736158b57b75c4531233c11a97b17c, which already passed full fork CI on riscv64-dev in run 49685102084 with both {debug} commits) nor fixable in a non-debug upstream commit without reverting upstream setuptools_scm versioning or dropping macOS wheels. How should we proceed?\n\nOptions:\n(a) Proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 (or bypass the fork clean-head CI gate), since riscv64-dev already passed full fork CI including ubuntu-24.04-riscv wheels (run 49685102084) and upstream gmpy2/gmpy2 has both v2.3.2 tags (runs 49615918427, 49039931093) and macOS runners.\n(b) Sync upstream git tags (including v2.3.2) into riseproject-upstreaming/gmpy2 and update the pipeline's confirm_clean_head check to account for fork-only {debug} runner workarounds before re-running submission.\n\nRecommendation: (a) for this contribution, combined with (b) as a pipeline fix so future tagless-fork clean-head checks do not fail on setuptools_scm projects.",
+        "expected_head": "d38b31838e1cc1d42265325cb6817410968f96e3",
+        "failure_cluster": "coverage / coverage (3.x, ubuntu-22.04)",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch or build/test re-execution performed because operation is none (needs_clarification); full riscv64 wheel build and test suite already passed on riscv64-dev in fork CI run 49685102084 and earlier container reproduction."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1498177417-49805380452-1 and workflow runs on riseproject-upstreaming/gmpy2 (49805380452, 49805382525, 49685102084, 49654269542, 49641624567, 49611450896) and upstream gmpy2/gmpy2 (49615918427, 49039931093).",
+          "Verified upstream git history for pyproject.toml (commit 0102d146, PR #627, issue #611) and test/test_misc.py (commit 194a6dba).",
+          "Verified in pinned ubuntu-24.04-riscv container (uname -m = riscv64) that fork checkout has 0 git tags and confirmed wheels.yml matrix.os on HEAD vs non-debug commit 9581c7b130736158b57b75c4531233c11a97b17c."
+        ]
+      }
+    },
+    "question_evidence_id": "question-gmpy2--gmpy2--15-r5-49806054712",
+    "report": {
+      "approaches": [
+        {
+          "description": "Report the exact root cause and options to a human operator with outcome needs_clarification and operation none, leaving expected_head d38b31838e1cc1d42265325cb6817410968f96e3 unchanged.",
+          "evidence": "Run 49805380452 failed on test_misc with 0.1.dev2197+gd65bbd18b (identical to base_sha run 49611450896); riscv64-dev already passed full CI in run 49685102084; upstream master passed in runs 49615918427 and 49039931093; container check exited 0 (log SHA-256 b5dbc24219a0d70c3db32dca0535fa7454bd51c052d07451f3b9c4930fee30d8).",
+          "lesson": "When confirm_clean_head runs CI on a tagless fork after stripping required fork-only {debug} commits, no code change on riscv64-dev can resolve it; a human/pipeline decision is required.",
+          "outcome": "adopted",
+          "title": "Deliver needs_clarification for clean-head fork CI gate conflict"
+        },
+        {
+          "description": "Considered modifying pyproject.toml in a non-debug commit (hardcoded version or fallback_version).",
+          "evidence": "Upstream intentionally migrated to setuptools_scm in PR #627 / commit 0102d146 (issue #611); setuptools_scm fallback_version does not apply when .git is present without tags; hardcoding version reverts upstream behavior and still leaves macos-15 no_runner on clean head.",
+          "lesson": "Fork-only environment defects (missing git tags, unavailable macOS runners) cannot be worked around in non-debug upstream commits.",
+          "outcome": "abandoned",
+          "title": "Non-debug change to pyproject.toml for setuptools_scm versioning"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI failure evidence ci-1498177417-49805380452-1, contribution events 17-23, and fork/upstream workflow runs.",
+          "why": "Determine why coverage.yml failed after revision 4 submission_rewrite passed and confirm whether the failure was caused by our non-debug commit."
+        },
+        {
+          "what": "Review upstream git history and PR/issue history for pyproject.toml (setuptools_scm) and test/test_misc.py.",
+          "why": "Confirm whether any upstream-acceptable non-debug change could resolve tagless-fork setuptools_scm versioning without reverting upstream design."
+        },
+        {
+          "what": "Verify tagless fork state and wheels.yml matrix on HEAD vs non-debug commit in the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm exact clean-head vs riscv64-dev state on riscv64 before delivering needs_clarification."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "AssertionError in test/test_misc.py::test_misc: '0.1.dev2197+gd65bbd18b'.startswith('2.') is False because riseproject-upstreaming/gmpy2 has no git tags and clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 strips {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce.",
+          "what": "Clean-head fork CI run 49805380452 failed in coverage / coverage (3.x, ubuntu-22.04) and coverage / coverage (pypy3.12, ubuntu-22.04)"
+        }
+      ],
+      "history_digest": "1080951ab6e2655ed005412617ed3834acf8ddcaed932eb24335976071bafbab",
+      "open_items": [
+        "Human/operator decision needed on whether to proceed with upstream submission from clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 or sync upstream tags and update confirm_clean_head handling for fork-only {debug} workarounds."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed clean-head CI failure (run 49805380452 on riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7): stripping {debug} commits exposed the tagless fork (0 git tags -> setuptools_scm version 0.1.dev2197+gd65bbd18b -> test/test_misc.py::test_misc failure) and restored macos-15 runners (no_runner on fork). Delivered needs_clarification with operation none because neither issue is caused by our patch nor fixable in a non-debug upstream commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Compare fork CI runs (49611450896, 49641624567, 49654269542, 49685102084, 49805380452) and upstream CI runs (49615918427, 49039931093)",
+          "evidence": "Confirmed base_sha and clean head fail identically on tagless fork; riscv64-dev with {debug} commits passed completely (49685102084); upstream master passes with v2.3.2 tags.",
+          "result": "passed"
+        },
+        {
+          "check": "Container verification on pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, tags: 0, verified wheels.yml matrix on HEAD vs 9581c7b130736158b57b75c4531233c11a97b17c; log SHA-256 b5dbc24219a0d70c3db32dca0535fa7454bd51c052d07451f3b9c4930fee30d8).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T13:17:38.193218+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "49806054712"
+    }
+  },
+  "digests": {
+    "report": "e07530eada8126310419241b4cc69c2c4ddd0cf3f920d04ab4119448b843ad18"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r5-49806054712",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed clean-head CI failure (run 49805380452 on riscv64 at d65bbd18bca3379057d1435fcd68abd04e91a5b7): stripping {debug} commits exposed the tagless fork (0 git tags -> setuptools_scm version 0.1.dev2197+gd65bbd18b -> test/test_misc.py::test_misc failure) and restored macos-15 runners (no_runner on fork). Delivered needs_clarification with operation none because neither issue is caused by our patch nor fixable in a non-debug upstream commit."
+}
