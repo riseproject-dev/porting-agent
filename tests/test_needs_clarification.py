@@ -202,17 +202,18 @@ class TestTheEntry(unittest.TestCase):
                 self.assertIn("**Your action:** Answer in a comment on this issue", visible)
                 self.assertIn(f'```text\n{"  " if phase == "development" else ""}/upstreaming '
                               f'resume revision={record["revision"]} reason="..."', visible)
-                bullets = [line for line in visible.splitlines() if line.startswith("- ")]
-                self.assertEqual(len(bullets), 2, visible)
+                # Paragraphs, not bullets, so that a quote reply keeps them whole.
+                self.assertFalse([line for line in visible.splitlines() if line.startswith("- ")],
+                                 visible)
                 # Only development can make the plan again for an answer.
                 self.assertEqual(phase == "development",
                                  "post this instead:\n\n  ```text\n  /upstreaming refresh "
                                  f'revision={record["revision"]} reason="..."' in visible, visible)
-                self.assertTrue(bullets[0].startswith("- **Question:** fork CI job"), bullets[0])
-                self.assertEqual(bullets[1], "- **Options:**", bullets[1])
-                options = [line for line in visible.splitlines() if line.startswith("  - ")]
-                self.assertTrue(options[0].startswith("  - (a) accept"), options)
-                self.assertTrue(options[1].startswith("  - (b) pin the job"), options)
+                self.assertIn("\n\n**Question:** fork CI job", visible)
+                self.assertIn("\n\n**Options:**\n\n1. accept", visible)
+                options = [line for line in visible.splitlines() if re.match(r"\d\. ", line)]
+                self.assertTrue(options[0].startswith("1. accept"), options)
+                self.assertTrue(options[1].startswith("2. pin the job"), options)
 
     def test_only_a_github_url_is_shown(self):
         _record, _event, text = self.entry()
@@ -241,10 +242,10 @@ class TestTheEntry(unittest.TestCase):
         out = tick(rec, [asked(rec, reason=text)])
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
-        self.assertIn("- **Question:** the resume after option (a) asked again. How to proceed?",
+        self.assertIn("**Question:** the resume after option (a) asked again. How to proceed?",
                       visible)
-        options = [line for line in visible.splitlines() if line.startswith("  - ")]
-        self.assertEqual(options, ["  - (a) open the PR by hand.", "  - (b) change the pipeline."],
+        options = [line for line in visible.splitlines() if re.match(r"\d\. ", line)]
+        self.assertEqual(options, ["1. open the PR by hand.", "2. change the pipeline."],
                          visible)
 
     def test_the_question_of_gmpy2_15_renders_as_the_worker_wrote_it(self):
@@ -264,28 +265,51 @@ class TestTheEntry(unittest.TestCase):
         out = tick(rec, [asked(rec, reason=text)])
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
-        bullets = [line for line in visible.splitlines() if line.startswith("- ")]
-        self.assertEqual(bullets, [
-            "- **Question:** `/upstreaming resume revision=5` after selecting option (a) "
-            "re-dispatched `development_repair` (revisions 6 and 7). How would you like to "
-            "proceed outside `development_repair`?",
-            "- **Options:**"], visible)
         self.assertIn(
-            "- **Options:**\n"
-            "  - (a) Post `/upstreaming park revision=7` and open the upstream PR manually.\n"
-            "  - (b) Update the pipeline in `riseproject-dev/porting-agent`, then resume.\n\n"
-            "  **Recommendation:** (a) to stop further `development_repair` loops, followed by "
-            "(b) as a pipeline fix.\n", visible)
+            "\n\n**Question:** `/upstreaming resume revision=5` after selecting option (a) "
+            "re-dispatched `development_repair` (revisions 6 and 7). How would you like to "
+            "proceed outside `development_repair`?\n\n"
+            "**Options:**\n\n"
+            "1. Post `/upstreaming park revision=7` and open the upstream PR manually.\n"
+            "2. Update the pipeline in `riseproject-dev/porting-agent`, then resume.\n\n"
+            "**Recommendation:** 1 to stop further `development_repair` loops, followed by "
+            "2 as a pipeline fix.\n", visible)
 
-    def test_a_recommendation_without_options_is_the_second_bullet(self):
+    def test_a_recommendation_without_options_follows_the_question(self):
         rec = running("development")
         out = tick(rec, [asked(rec, reason="QUESTION FOR A HUMAN: keep the job? "
                                            "Recommendation: keep it.")])
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
-        bullets = [line for line in visible.splitlines() if line.startswith("- ")]
-        self.assertEqual(bullets, ["- **Question:** keep the job?",
-                                   "- **Recommendation:** keep it."], visible)
+        self.assertIn("\n\n**Question:** keep the job?\n\n**Recommendation:** keep it.\n",
+                      visible)
+
+    def test_the_recommendation_is_its_own_paragraph(self):
+        rec = running("development")
+        text = ("QUESTION FOR A HUMAN: which?\n\nOptions:\n(a) one.\n(b) two.\n\n"
+                "Recommendation: Option (b), not (a); (c) is no option.")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn("**Options:**\n\n1. one.\n2. two.\n\n"
+                      "**Recommendation:** Option 2, not 1; (c) is no option.", visible)
+
+    def test_a_ci_run_named_by_its_number_links_to_the_fork(self):
+        rec = running("development")
+        fork = rec["fork"]["name"]
+        text = ("QUESTION FOR A HUMAN: Fork CI run 123456789 failed, as on the base (run "
+                "#223456789); `run 323456789` is code and "
+                f"https://github.com/{fork}/actions/runs/423456789 a link. Options: (a) x (b) y")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn(f"Fork CI [run 123456789](https://github.com/{fork}/actions/runs/123456789)"
+                      " failed", visible)
+        self.assertIn(f"([run 223456789](https://github.com/{fork}/actions/runs/223456789))",
+                      visible)
+        self.assertIn("`run 323456789`", visible)
+        self.assertIn(f"[run 423456789](https://github.com/{fork}/actions/runs/423456789) a link",
+                      visible)
 
     def test_the_question_cannot_render(self):
         rec = running("development")
@@ -298,7 +322,7 @@ class TestTheEntry(unittest.TestCase):
         self.assertNotIn("<script>", visible)
         self.assertIn("&lt;script&gt;", visible)
         self.assertIn("`code`", visible)   # recorded Markdown renders
-        self.assertIn("- **Question:** ", visible)
+        self.assertIn("**Question:** ", visible)
 
     def test_mentions_and_references_notify_nothing(self):
         rec = running("development")
@@ -312,7 +336,7 @@ class TestTheEntry(unittest.TestCase):
         self.assertIn("x@y.z", visible)
         self.assertNotIn("`@y", visible)
         self.assertIn(" *x*\n", visible)   # emphasis renders
-        self.assertIn("  - (a) one (e) two\n  - (b) three", visible)
+        self.assertIn("1. one (e) two\n2. three", visible)
 
 
 class TestResume(unittest.TestCase):
