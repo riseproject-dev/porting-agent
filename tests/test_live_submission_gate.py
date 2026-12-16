@@ -153,6 +153,25 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(self.final(output, record), record)
                 self.assertEqual(output.report["effects"], [])
 
+    def test_abandon_ends_the_gate_in_one_command(self):
+        # The upstream merged the support another way: the change is no longer
+        # needed, and one command ends the contribution at the gate.
+        record = gate_record()
+        body = '/upstreaming abandon revision=6 reason="upstream merged a different enablement"'
+        output = self.tick(record, comments=[comment(body)])
+        receipt = next(r for kind, r in output.staged if kind == "commands")
+        self.assertEqual((receipt["verb"], receipt["result"]), ("abandon", "accepted"))
+        after = self.final(output, record)
+        self.assertEqual(engine.state_key(after), "closed.idle")
+        self.assertEqual((after["terminal_reason"], after["revision"]), ("abandoned", 6))
+        self.assertIsNone(after["active_task"])
+        # The fork, the development PR, and the evidence are left as they are.
+        self.assertEqual((after["fork"], after["last_ci_evidence_id"]), (FORK, CI_EVIDENCE))
+        events = [e for kind, e in output.staged if kind == "events"]
+        self.assertEqual([e["kind"] for e in events], ["abandon"])
+        self.assertEqual(events[0]["details"]["reason"], "upstream merged a different enablement")
+        self.assertIsNone(engine.state_problem(after))
+
     def test_retired_and_inapplicable_commands_are_rejected_and_change_nothing(self):
         record = gate_record()
         cases = (
@@ -160,9 +179,6 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
             (f"/upstreaming request-handoff revision=6 head={HEAD}", "`request-handoff` is retired"),
             ("/upstreaming register-upstream-pr revision=6 url=https://github.com/closeio/ciso8601/pull/9",
              "`register-upstream-pr` is retired"),
-            ('/upstreaming abandon revision=6 reason="x"',
-             "`/upstreaming abandon` does not apply in `handoff.awaiting_submission`; it applies "
-             "in `parked.idle`"),
             ('/upstreaming restart revision=6 reason="x"', "`restart` is retired"),
             ('/upstreaming block revision=6 reason="x"', "`block` is retired"),
             ('/upstreaming resume revision=6 reason="x"', "not paused"),

@@ -590,6 +590,7 @@ _C, _O, _R, _K = (Trigger.COMMAND, Trigger.OBSERVATION, Trigger.RESULT, Trigger.
 _E = Effects
 
 PARK = "/upstreaming park"
+ABANDON = "/upstreaming abandon"
 RESUME = "/upstreaming resume"
 REFRESH = "/upstreaming refresh"
 
@@ -2000,10 +2001,6 @@ LIFECYCLE: dict[str, State] = {
                             "`upstream.base_ref` is the optional `branch` of the command, else "
                             "the target branch the request asked for at intake, else none (the "
                             "upstream default branch is bound). Accepted while paused."),
-            ("abandon", "closed.idle"): Transition(
-                _C, "/upstreaming abandon", (ANY_REVISION,), _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
-                description="Accepted while paused; it ends the pause. `terminal_reason` is `abandoned`; the reason the human gave, if any, is kept in the "
-                            "event only."),
         }),
     "closed.idle": State(
         "terminal", False, False, "No further work: withdrawn, not applicable, already satisfied, or abandoned. The reason is `terminal_reason`."),
@@ -2192,6 +2189,22 @@ RULES: dict[str, Rule] = {
         "`release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human`",
         kinds=("auto_wait", "running", "human_wait", "gate", "locked"),
         exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"), include=("upstream_review.waiting_human",)),
+    "abandon": Rule(
+        "closed.idle",
+        Transition(
+            _C, ABANDON,
+            (ANY_REVISION,),
+            _E(task="clear", sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
+            description="Ends the contribution in one step, without a park first: for a change "
+                        "that is no longer needed, such as one whose support the upstream merged "
+                        "another way. `terminal_reason` is `abandoned`; the reason the human "
+                        "gave, if any, is kept in the event only. The requested task and the "
+                        "held Result are cleared; a run of the cleared task that still delivers "
+                        "a Result is recorded as a late effect. The fork and the development PR "
+                        "are left as they are. Accepted while paused; it ends the pause."),
+        "every state in which `park_contribution` applies, and `parked.idle`",
+        kinds=("auto_wait", "running", "human_wait", "gate", "locked", "generation_end"),
+        exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"), include=("upstream_review.waiting_human",)),
     "record_reminder": Rule(
         SELF,
         Transition(
@@ -2336,7 +2349,7 @@ _REQUIRE_RENAMED_UPSTREAM = Transition(
                 "still named otherwise waits again at once. Once it is answered for under its "
                 "recorded name but its base branch is missing, `require_base_branch` replaces "
                 "the wait. A repository that moved is a new request: the contribution is "
-                "parked, then abandoned.")
+                "abandoned.")
 for _state, _wait in BASE_BRANCH_WAITS.items():
     _rows = {"require_base_branch": _REQUIRE_BASE_BRANCH,
              "require_renamed_upstream": _REQUIRE_RENAMED_UPSTREAM}
@@ -2787,7 +2800,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                          "prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development "
                          "patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the "
                          "submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is "
-                         "answered automatically. Transitions that apply in many states (`park_contribution`, `record_reminder`, "
+                         "answered automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, "
                          "`record_late_effect`) are drawn once, under the rules below."),
         ),
     ),
@@ -3140,7 +3153,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still "
                      "named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says "
                      "that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base "
-                     "branch. A repository that moved is parked and abandoned, and a new request names its new name."),
+                     "branch. A repository that moved is abandoned, and a new request names its new name."),
             Diagram(
                 "Failure case 4: park, then restart as a clean generation or abandon",
                 ("development.fix_needed", "parked.idle", "queued.idle", "closed.idle"),
@@ -3332,12 +3345,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     ),
     DiagramSection(
         "Rules that apply in many states",
-        "Five transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single "
+        "Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single "
         "node that stands for every state the rule applies in.",
         (
             Diagram(
                 "Rule: park by command", ("parked.idle",), (), rule="park_contribution",
                 text="Nothing parks from `upstream_review` automatically, and `handoff.waiting_upstream_pr` and `release_wait` cannot be parked."),
+            Diagram(
+                "Rule: abandon by command", ("closed.idle",), (), rule="abandon",
+                text="Every state that can be parked, and `parked.idle` itself: a contribution that is no longer needed ends in one command. "
+                     "`handoff.waiting_upstream_pr` and `release_wait` cannot be abandoned."),
             Diagram(
                 "Rule: reminders of a pending human step", (), (), rule="record_reminder",
                 text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In `handoff.waiting_upstream_pr` the reminder text carries the "

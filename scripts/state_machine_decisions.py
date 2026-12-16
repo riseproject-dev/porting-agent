@@ -345,8 +345,8 @@ DECISIONS: tuple[Item, ...] = (
         "Which commands become table rows and which are retired.",
         "Retired: `request-handoff`, `approve-handoff`, `register-upstream-pr`, "
         "`approve-scope`, `provision`, `restart`, `clarify`, `revise-scope`, and "
-        "`force-develop`. `abandon` leads from `parked.idle` to `closed.idle` with "
-        "`terminal_reason=abandoned`. `/upstreaming refresh` from `parked.idle` accepts an "
+        "`force-develop`. `abandon` leads to `closed.idle` with "
+        "`terminal_reason=abandoned`, from `parked.idle` and from every state that can be parked. `/upstreaming refresh` from `parked.idle` accepts an "
         "optional class, paths, and reason, stored as `admission_override`; "
         "`restart_generation` still runs the complete planning, and `admit_development` "
         "accepts a verified plan decision develop, or a decision park with a recorded "

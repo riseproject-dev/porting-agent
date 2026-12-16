@@ -82,7 +82,7 @@ class TestLifecycleTable(unittest.TestCase):
                          lc.find_edge("handoff.waiting_upstream_pr", "retract_submission").transition.guard)
 
     def test_rules_expand_into_the_table(self):
-        self.assertEqual(set(lc.RULES), {"park_contribution", "record_reminder",
+        self.assertEqual(set(lc.RULES), {"park_contribution", "abandon", "record_reminder",
                                          "record_late_effect", "record_source_unavailable",
                                          "withdraw_deleted_issue"})
         # `handoff.preparing` reads the base only before its rewrite task is

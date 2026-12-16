@@ -520,8 +520,8 @@ def _unavailable_guidance(record: dict, event: dict) -> str:
         return ""
     revision = record["revision"]
     by_reads = pending.get("counter") == "github_failures"
-    moved = (" A repository that was renamed or transferred is a new request: park, then "
-             "abandon, and file a request for its new name.")
+    moved = (" A repository that was renamed or transferred is a new request: abandon this "
+             "one, and file a request for its new name.")
     if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE and by_reads:
         return (" The pipeline keeps reading it and continues on its own once it can be read "
                 "again; a resume reads it again at once." + moved)
@@ -1074,7 +1074,7 @@ def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
         what = _reminder(what)
     if details.get("renamed_repository"):
         action = Steps("This is a new request.",
-                       (("First post:", "park"), ("Then post:", "abandon"),
+                       (("First post:", "abandon"),
                         ("Then file a request for the new name.", None)))
     elif (waiting and pending.get("counter") == "github_failures") \
             or kind in (READS_EXHAUSTED, REPOSITORY_EXHAUSTED):

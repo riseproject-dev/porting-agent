@@ -331,7 +331,7 @@ class TestRestartGeneration(unittest.TestCase):
                                      "`parked.idle`")
         self.assertEqual(out.record, parked)
 
-    def test_abandon_closes_only_a_parked_contribution(self):
+    def test_abandon_closes_a_contribution(self):
         rec = self.parked(paused=True, paused_at=NOW, paused_by="human", paused_reason="hold")
         out = apply(rec, f'/upstreaming abandon contribution={CID} revision=5 reason="not needed"')
         self.assertTrue(out.accepted, out.reason)
@@ -351,14 +351,22 @@ class TestRestartGeneration(unittest.TestCase):
         refused = apply(closed, f"/upstreaming resume contribution={CID} revision=8 reason=r")
         self.assertFalse(refused.accepted)
         self.assertEqual(refused.record, closed)
-        for rec in (contribution(activity="waiting_ci"), contribution(activity="idle"),
-                    contribution(phase="queued", activity="idle")):
+        # A contribution that is no longer needed ends in one command, without
+        # a park first.
+        for rec in (contribution(activity="waiting_ci"), contribution(phase="queued", activity="idle")):
+            with self.subTest(state=f"{rec['phase']}.{rec['activity']}"):
+                ended = apply(rec, f"/upstreaming abandon contribution={CID} revision={rec['revision']} reason=r")
+                self.assertTrue(ended.accepted, ended.reason)
+                self.assertEqual((ended.record["phase"], ended.record["activity"]), ("closed", "idle"))
+                self.assertEqual(ended.record["terminal_reason"], "abandoned")
+        # Not where the upstream PR is awaited or merged.
+        for rec in (contribution(phase="handoff", activity="waiting_upstream_pr"),
+                    contribution(phase="release_wait", activity="idle")):
             with self.subTest(state=f"{rec['phase']}.{rec['activity']}"):
                 refused = apply(rec, f"/upstreaming abandon contribution={CID} reason=r")
                 self.assertFalse(refused.accepted)
                 self.assertEqual(refused.record, rec)
-                self.assertTrue(refused.reason.endswith("; it applies in `parked.idle`"),
-                                refused.reason)
+                self.assertIn("`parked.idle`", refused.reason)
 
 
 class TestHandoff(unittest.TestCase):

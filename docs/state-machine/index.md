@@ -144,7 +144,7 @@ flowchart TB
     closed_idle --> end_3(( ))
 ```
 
-On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
+On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
 
 ## Provisioning and planning failure cases
 
@@ -650,7 +650,7 @@ flowchart TB
     upstream_waiting_human -->|require_base_branch| upstream_waiting_human
 ```
 
-When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, `exhaust_github_failures`, leads to the same waits with the counter `github_failures`. Either wait is still read: once GitHub answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base branch. A repository that moved is parked and abandoned, and a new request names its new name.
+When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, `exhaust_github_failures`, leads to the same waits with the counter `github_failures`. Either wait is still read: once GitHub answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base branch. A repository that moved is abandoned, and a new request names its new name.
 
 ### Failure case 4: park, then restart as a clean generation or abandon
 
@@ -917,7 +917,7 @@ Release observation waits without invoking a worker until the evidence satisfies
 
 ## Rules that apply in many states
 
-Five transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
+Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
 
 ### Rule: park by command
 
@@ -932,6 +932,20 @@ flowchart TB
 ```
 
 Nothing parks from `upstream_review` automatically, and `handoff.waiting_upstream_pr` and `release_wait` cannot be parked.
+
+### Rule: abandon by command
+
+```mermaid
+flowchart TB
+    any["every state in which park_contribution applies, and parked.idle"]
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    any -->|abandon<br/>/upstreaming abandon| closed_idle
+```
+
+Every state that can be parked, and `parked.idle` itself: a contribution that is no longer needed ends in one command. `handoff.waiting_upstream_pr` and `release_wait` cannot be abandoned.
 
 ### Rule: reminders of a pending human step
 
@@ -984,7 +998,7 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 
 | Command | Verb | From | To |
 |:--------|:-----|:-----|:---|
-| `/upstreaming abandon` | `abandon` | `parked.idle` | `closed.idle` |
+| `/upstreaming abandon` | `abandon` | every state in which `park_contribution` applies, and `parked.idle` | `closed.idle` |
 | `/upstreaming park` | `park_contribution` | every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, `release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human` | `parked.idle` |
 | `/upstreaming pause` | `pause` | every non-terminal state | same state |
 | `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr` | `queued.idle` |
