@@ -20,8 +20,10 @@ commit with the control App's issue token. They are best effort and never
 block the lifecycle: a failed write is retried by the next tick and reported
 as a warning.
 
-The project status follows the phase only (``BOARD_PHASE_STATUS``), through
-the GraphQL API with the same token (organization projects write): a tracking
+The project status follows the phase (``BOARD_NAMES``), but for the states in
+``BOARD_STATE_NAMES``: `Waiting for Human` for the waits on a human, and
+`Ready to Submit` at the submission gate. It is set through the
+GraphQL API with the same token (organization projects write): a tracking
 issue that is not an item of the project yet is added to it, and a status the
 project's own workflows or a human moved is set back by the next tick.
 """
@@ -76,6 +78,15 @@ BOARD_OWNER, BOARD_NUMBER, BOARD_FIELD = "riseproject-dev", 25, "Status"
 # so a parked or closed contribution keeps its project status.
 BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Progress", IN_REVIEW: "In Review",
                DONE: "Done", NOT_PLANNED: None}
+# The project status of the states that wait for a human to act, whatever
+# their phase maps to. The issue status still follows the phase.
+BOARD_WAITING_HUMAN, BOARD_READY_TO_SUBMIT = "Waiting for Human", "Ready to Submit"
+BOARD_STATE_NAMES = {
+    **dict.fromkeys(("queued.waiting_human", "planning.waiting_human",
+                     "development.waiting_human", "handoff.waiting_human",
+                     "upstream_review.waiting_human"), BOARD_WAITING_HUMAN),
+    "handoff.awaiting_submission": BOARD_READY_TO_SUBMIT,
+}
 # Items of the project read per tick (pages of 100), and tracking issues added
 # to it per tick.
 BOARD_PAGES = 10
@@ -114,8 +125,11 @@ STATE_STATUS = {key: status_of_state(key) for key in lifecycle.LIFECYCLE}
 
 
 def board_status_of_state(key: str) -> str | None:
-    """The project status of the lifecycle state ``key``: its issue status
-    under the project's name; ``None`` keeps the current one."""
+    """The project status of the lifecycle state ``key``: the one
+    ``BOARD_STATE_NAMES`` gives it, else its issue status under the project's
+    name; ``None`` keeps the current one."""
+    if key in BOARD_STATE_NAMES:
+        return BOARD_STATE_NAMES[key]
     return BOARD_NAMES[status_of_state(key)]
 
 
