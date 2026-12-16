@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T15:17:29.076647+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "fork": "riseproject-upstreaming/pycryptodome",
+    "from_state": "queued.provisioning",
+    "head": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49830298700
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

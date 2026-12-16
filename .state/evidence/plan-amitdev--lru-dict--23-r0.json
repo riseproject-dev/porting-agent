@@ -1,0 +1,818 @@
+{
+  "collected_at": "2026-12-16T15:17:29.076647+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v3.1.4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "        env:\n          # configure cibuildwheel to build native archs ('auto'), and some emulated ones\n          CIBW_PLATFORM: ${{ matrix.os }}\n          CIBW_ARCHS_LINUX: auto aarch64 ppc64le\n          CIBW_ARCHS_MACOS: x86_64 arm64 universal2",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-deploy.yml",
+          "proposed_change": "--- a/.github/workflows/build-and-deploy.yml\n+++ b/.github/workflows/build-and-deploy.yml\n@@ -39,7 +39,7 @@ jobs:\n         env:\n           # configure cibuildwheel to build native archs ('auto'), and some emulated ones\n           CIBW_PLATFORM: ${{ matrix.os }}\n-          CIBW_ARCHS_LINUX: auto aarch64 ppc64le\n+          CIBW_ARCHS_LINUX: auto aarch64 ppc64le riscv64\n           CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n           CIBW_ARCHS_IOS: arm64_iphoneos arm64_iphonesimulator x86_64_iphonesimulator\n           CIBW_ARCHS_ANDROID: x86_64 arm64_v8a",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v3.1.4",
+            "actions/setup-python@v5"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Android to build/deploy matrix.",
+          "Add iOS cibuildwheel configuration.",
+          "Bump cibuildwheel version; hard-code iOS environment to macos-14.",
+          "Enable pypy for cibuildwheel",
+          "Update readme to call for maintainers"
+        ],
+        "observations": "Commit messages on `master` are short and descriptive without an enforced Conventional Commits or DCO policy. Recent CI/platform commits by `@freakboy3742` and `@remyroy` use imperative sentence-case titles (e.g., `Add Android to build/deploy matrix.`, `Add iOS cibuildwheel configuration.`), while `@AndreMiras` used gitmoji prefixes. No CLA or `Signed-off-by:` trailer is required. Pull requests are typically merged with 1 to a few clean commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "HEAD~100..HEAD (last 100 non-merge commits on master up to 6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (out of 117 total non-merge commits): informal, concise titles with median length 27, p90 59, max 770 (one historical long commit), mixed capitalization (66 upper, 25 lower, 9 punctuation/emoji), 17 trailing periods, 22 with bodies, and only 3 with `Signed-off-by:` trailers.",
+            "url": "https://github.com/amitdev/lru-dict/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 770,
+          "median": 27,
+          "p90": 59
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.github/`, `.gitignore`, `LICENSE`, `MANIFEST.in`, `README.rst`, `pyproject.toml`, `setup.py`, `src/`, and `test/` with no `CONTRIBUTING*`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/amitdev/lru-dict/tree/master"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/` (`build-and-deploy.yml` and `tests.yml`) and no pull request template files.",
+            "url": "https://github.com/amitdev/lru-dict/tree/master/.github"
+          },
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/amitdev/lru-dict/tree/master"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow diffs minimal and strictly scoped to `riscv64` wheel building without unrelated churn or stray files.",
+          "Ensure the `Build and deploy` CI workflow passes and produces tested `manylinux` and `musllinux` `riscv64` wheels.",
+          "Explain the `cibuildwheel` change concisely in the PR description for maintainers unfamiliar with `cibuildwheel` internals."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-and-deploy.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects CI workflows to pass cleanly without build errors, and prefers minimal, self-explanatory `cibuildwheel` changes because the maintainer is not deeply familiar with `cibuildwheel` internals.",
+                "login": "amitdev",
+                "review_urls": [
+                  "https://github.com/amitdev/lru-dict/pull/41#issuecomment-1381346307",
+                  "https://github.com/amitdev/lru-dict/pull/73#issuecomment-3016193768",
+                  "https://github.com/amitdev/lru-dict/pull/74"
+                ],
+                "role": "Repository owner and sole maintainer who merges workflow PRs."
+              },
+              {
+                "expectations": "Expects no stray files, focused diffs without unrelated churn, and clear inline comments for non-`cibuildwheel` experts.",
+                "login": "AndreMiras",
+                "review_urls": [
+                  "https://github.com/amitdev/lru-dict/pull/41#pullrequestreview-1247154600",
+                  "https://github.com/amitdev/lru-dict/pull/41#discussion_r1069125305"
+                ],
+                "role": "Historical CI and `cibuildwheel` reviewer for Linux multi-arch wheel changes."
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/build-and-deploy.yml (#41, #54, #69, #73, #74)"
+        ],
+        "sources": [
+          {
+            "finding": "`@AndreMiras` reviewed and approved `#41`, requesting removal of stray files (`.DS_Store`), minimal scope, and a brief explanatory comment on `CIBW_ARCHS_LINUX`.",
+            "url": "https://github.com/amitdev/lru-dict/pull/41#pullrequestreview-1247154600"
+          },
+          {
+            "finding": "`@amitdev` reviewed `#73` and requested green CI builds before merging.",
+            "url": "https://github.com/amitdev/lru-dict/pull/73#issuecomment-3016193768"
+          },
+          {
+            "finding": "`@amitdev` merged `#74` (Android wheel addition to `.github/workflows/build-and-deploy.yml`) directly once CI passed.",
+            "url": "https://github.com/amitdev/lru-dict/pull/74"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "amitdev--lru-dict/23",
+    "dependency_graph": {
+      "assessment": "`lru-dict` `1.4.1` has zero runtime dependencies, one optional test dependency (`pytest`), one pure-Python build dependency (`setuptools==80.9.0`), and 6 direct reverse dependencies in `project-graph`.\n\n- Graph vs. checkout comparison: `project-graph` records `pytest` as a direct dependency of `lru-dict` `1.4.1` without distinguishing optional extras, whereas `pyproject.toml` confirms `dependencies = []` (no runtime dependencies), `optional-dependencies.test = [\"pytest\"]`, and `build-system.requires = [\"setuptools==80.9.0\"]` (which `project-graph` does not record as a runtime edge).\n- Transitive test dependencies: installing `lru-dict[test]` on `linux/riscv64` (Python 3.12.3) resolved `pytest==9.2.0` and its runtime dependencies (`iniconfig==2.3.1`, `packaging==26.4`, `pluggy==1.7.0`, `pygments==2.21.0`), all as pure-Python `py3-none-any` wheels from public PyPI.\n- Reverse dependencies in `project-graph`: `bleak-esphome` (`4.1.0`), `earthkit-data` (`1.4.0`), `homeassistant` (`2026.12.2`), `nvidia-modelopt` (`0.49.0`), `py-evm` (`0.12.1b1`), and `yalexs-ble` (`10.0.0`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?ver ?dep ?revDep WHERE {\n  ?id a core:PackageIdentity ;\n      core:identityName \"lru-dict\" ;\n      core:hasPackage ?pkg .\n  ?pkg a core:Package ;\n       core:hasVersion ?v .\n  ?v core:versionString ?ver .\n  FILTER(?ver = \"1.4.1\")\n  OPTIONAL { ?pkg core:directlyDependsOn ?dep . }\n  OPTIONAL { ?id core:isDirectDependencyOf ?revDep . }\n} ORDER BY ?revDep"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkg",
+            "ver",
+            "dep",
+            "revDep"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bleak-esphome/4.1.0"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/earthkit-data/1.4.0"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/homeassistant/2026.12.2"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/nvidia-modelopt/0.49.0"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/py-evm/0.12.1b1"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lru-dict/1.4.1"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/yalexs-ble/10.0.0"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "1.4.1"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`amitdev/lru-dict` is a small C-extension Python LRU cache (`src/lru/_lru.c`) with zero runtime dependencies.",
+      "PyPI `lru-dict` `1.4.1` ships Linux `x86_64`, `aarch64`, and `ppc64le` wheels but no `riscv64` wheels; RISE hosts downstream `cp312`-`cp314t` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build-and-deploy.yml`.",
+      "Verified locally on `linux/riscv64` (Python 3.12.3): builds cleanly from source and all 26 `pytest` tests pass using public PyPI pure-Python dependencies."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Amit Dev (`@amitdev`)",
+        "role": "Repository owner, primary author, and sole active maintainer with merge and PyPI release permissions.",
+        "sources": [
+          "https://github.com/amitdev/lru-dict/issues/77",
+          "https://github.com/amitdev/lru-dict/pull/69",
+          "https://github.com/amitdev/lru-dict/pull/73"
+        ]
+      },
+      {
+        "name": "Andre Miras (`@AndreMiras`)",
+        "role": "Historical CI and `cibuildwheel` contributor and reviewer (authored `#37`, `#38`, `#40`, `#54`; reviewed `#41`).",
+        "sources": [
+          "https://github.com/amitdev/lru-dict/pull/41#pullrequestreview-1247154600",
+          "https://github.com/amitdev/lru-dict/pull/54"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The package uses PEP 517 `setuptools.build_meta` (`requires = [\"setuptools==80.9.0\"]` in `pyproject.toml`) with `setup.py` declaring a single C extension module `Extension(\"lru._lru\", [\"src/lru/_lru.c\"])`.\n\n- Local build and test: `python -m pip install .[test]` followed by `python -m pytest -v` (runs `test/test_lru.py`, 26 `unittest.TestCase` tests).\n- CI test workflow (`.github/workflows/tests.yml`): runs `test` (`pip install .[test]` and `python -m pytest`) and `install` (`pip install .` and `python -c \"from lru import LRU\"`) on `ubuntu-22.04` across CPython 3.9-3.14 and PyPy 3.9-3.11.\n- CI wheel build and test workflow (`.github/workflows/build-and-deploy.yml`): runs `pypa/cibuildwheel@v3.1.4` across `linux`, `windows`, `macos`, `ios`, and `android`, executing `[tool.cibuildwheel]` `test-extras = [\"test\"]`, `test-sources = [\"test\"]`, and `test-command = \"python -m pytest -v\"` inside each target container.\n- Docker `linux/riscv64` verification (using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): `pip install --no-cache-dir \".[test]\"` built `lru_dict-1.4.1-cp312-cp312-linux_riscv64.whl` from source and `python -m pytest -v` passed all 26 tests in 2.59s.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.4.1 (https://pypi.org/pypi/lru-dict/1.4.1/json) publishes 96 files (95 wheels across Linux x86_64/aarch64/ppc64le, macOS, Windows, iOS, Android, plus 1 sdist lru_dict-1.4.1.tar.gz) and zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "lru-dict",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/lru-dict/"
+        },
+        {
+          "evidence": "GitHub Releases (latest tag v1.5.0 published 2025-11-02) contain release notes and source archives only, with no binary release assets attached.",
+          "kind": "github_release",
+          "name": "amitdev/lru-dict",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/amitdev/lru-dict/releases"
+        }
+      ],
+      "riscv64_toolchain": "Standard C toolchain (GCC/Clang) compiling ~570 lines of portable C in `src/lru/_lru.c` against `<Python.h>` with no architecture-specific assembly, intrinsics, or platform switches.\n\n- `pypa/cibuildwheel@v3.1.4` already defines `[riscv64]` Linux container images (`quay.io/pypa/manylinux_2_39_riscv64:2025.08.15-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.08.15-1`) and build targets for CPython 3.9 through 3.14 (including `cp313t` and `cp314t`). PyPy has no `riscv64` targets in `cibuildwheel`, so `CIBW_ENABLE: pypy` skips PyPy on `riscv64` automatically.\n- Build dependency `setuptools==80.9.0` publishes `setuptools-80.9.0-py3-none-any.whl` on public PyPI.\n- Test dependency `pytest` and all of its runtime dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) publish pure-Python `py3-none-any` wheels on public PyPI (verified during `linux/riscv64` Docker install of `pytest==9.2.0`). No RISE PyPI extra index (`PIP_EXTRA_INDEX_URL`) is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-and-deploy.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `CIBW_ARCHS_LINUX` change on the fork branch and run `.github/workflows/build-and-deploy.yml`.",
+        "Confirm all `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels build and pass `pytest -v` in `cibuildwheel`.",
+        "Submit a concise, focused upstream pull request to `amitdev/lru-dict` with CI build evidence."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build-and-deploy.yml` enables `cibuildwheel@v3.1.4` to build `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels under the existing `docker/setup-qemu-action@v3` setup. If `ubuntu-22.04` is retired on GitHub Actions, updating `runs-on` for the `linux` matrix entry in the same file is also covered.",
+          "paths": [
+            ".github/workflows/build-and-deploy.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` automatically executes `test-command = \"python -m pytest -v\"` (configured in `pyproject.toml`) inside each built `riscv64` container during the `build_wheels` job in `.github/workflows/build-and-deploy.yml`. `.github/workflows/tests.yml` only tests x86_64 Linux via `actions/setup-python` and needs no changes.",
+          "paths": [
+            ".github/workflows/build-and-deploy.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `build_wheels` job uploads `./wheelhouse/*.whl` to `artifacts-linux`, and `pypi_upload` downloads `pattern: artifacts-*` and publishes all wheels to PyPI on tag push. No separate release repository or publish-job change is needed beyond `.github/workflows/build-and-deploy.yml`.",
+          "paths": [
+            ".github/workflows/build-and-deploy.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture-specific constraints, compilers, or exclusions (`requires-python = \">=3.9\"`, `setuptools==80.9.0`, and `[tool.cibuildwheel]` test settings work unmodified on `riscv64`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` does not maintain a list of supported CPU architectures or wheel platforms, and there is no `docs/` directory or changelog file to update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lru/_lru.c` is ~570 lines of portable C using only `<Python.h>` with no architecture-specific code, assembly, or intrinsics. Verified to compile cleanly and pass all 26 `pytest` tests natively on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`amitdev/lru-dict` is an ideal candidate for a minimal, upstream-ready `configuration_integration` contribution.\n\n- Release coverage: PyPI `1.4.1` publishes 95 wheels across Linux (`x86_64`, `aarch64`, `ppc64le` for `manylinux` and `musllinux`), macOS, Windows, iOS, and Android, plus an sdist, but zero `riscv64` wheels. RISE's `pypi.riseproject.dev` currently maintains downstream `cp312`-`cp314t` `manylinux` `riscv64` wheels from unmodified upstream sources.\n- Architecture precedent and release graph: `.github/workflows/build-and-deploy.yml` builds all Linux architectures on one shared Linux runner (`ubuntu-22.04`) using `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.1.4` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le`. `cibuildwheel@v3.1.4` already defines `quay.io/pypa/manylinux_2_39_riscv64:2025.08.15-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.08.15-1` for CPython 3.9-3.14 and 3.13t/3.14t, runs `python -m pytest -v` inside each wheel container via `[tool.cibuildwheel]` in `pyproject.toml`, uploads `./wheelhouse/*.whl` as `artifacts-linux`, and publishes all `artifacts-*` to PyPI on tag push via `pypi_upload`. Following the shared-host precedent, adding `riscv64` to `CIBW_ARCHS_LINUX` automatically enables building, testing, and publishing `riscv64` wheels without adding a separate runner row or modifying `pypi_upload`.\n- Build and test dependencies: `setuptools==80.9.0` and `pytest` (with `iniconfig`, `packaging`, `pluggy`, `pygments`) are all pure-Python `py3-none-any` wheels on public PyPI. No RISE extra index (`PIP_EXTRA_INDEX_URL`) is needed. Native `linux/riscv64` Docker verification built `lru_dict-1.4.1-cp312-cp312-linux_riscv64.whl` and passed all 26 tests.\n- Fork guards and risks: Neither workflow has fork guards. Two risks to watch during development: (1) `ubuntu-22.04` is pinned as the Linux runner in `build-and-deploy.yml`, and if GitHub Actions has retired `ubuntu-22.04`, updating that `runs-on` entry to `ubuntu-latest` or `ubuntu-24.04` within `.github/workflows/build-and-deploy.yml` may be required for CI to execute; (2) QEMU emulation runtime for `riscv64` across all CPython 3.9-3.14/3.13t/3.14t manylinux and musllinux targets should be verified in fork CI to confirm it completes comfortably within job timeout limits. Upstream merge latency is a non-technical risk because `@amitdev` is seeking a new maintainer (`#77`).",
+      "required_changes": [
+        "Add `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 ppc64le riscv64`) in `.github/workflows/build-and-deploy.yml`.",
+        "If fork CI shows `ubuntu-22.04` is unavailable, update the `linux` matrix entry's `runs-on` in `.github/workflows/build-and-deploy.yml`."
+      ],
+      "why": [
+        "PyPI `lru-dict` `1.4.1` has no `riscv64` wheels, while `src/lru/_lru.c` already builds cleanly and passes all 26 `pytest` tests on `linux/riscv64`.",
+        "`.github/workflows/build-and-deploy.yml` already uses `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v3.1.4`, which includes `riscv64` manylinux and musllinux targets.",
+        "Adding `riscv64` to `CIBW_ARCHS_LINUX` is a 1-line change matching the existing shared Linux precedent (`auto aarch64 ppc64le`) with zero extra index dependencies."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for project blogs, release announcements, or maintainer blog posts mentioning lru-dict or riscv64."
+        },
+        "findings": "No project blog or maintainer engineering blog exists for `amitdev/lru-dict`; release notes are published only on GitHub Releases.",
+        "justification": "Web search and repository metadata confirm `amitdev/lru-dict` does not maintain a project blog or external release announcement feed.",
+        "queries": [
+          "pi-web-access web_search('\"lru-dict\" amitdev blog OR website OR \"mailing list\"')",
+          "pi-web-access web_search('\"lru-dict\" amitdev riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published solely as brief GitHub Release notes (e.g., v1.3.0, v1.4.0, v1.5.0) rather than on an external blog.",
+            "url": "https://github.com/amitdev/lru-dict/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 2 active workflows in full, workflow commit history in ./fork, recent GitHub Actions runs and jobs, and verified cibuildwheel@v3.1.4 riscv64 container image and target definitions."
+        },
+        "findings": "The repository has two active workflows (`.github/workflows/build-and-deploy.yml` and `.github/workflows/tests.yml`), neither of which has fork guards. The established Linux wheel precedent is a single shared Linux host (`ubuntu-22.04`) running `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.1.4` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le`. `cibuildwheel@v3.1.4` already includes `riscv64` manylinux and musllinux images and CPython 3.9-3.14/3.13t/3.14t targets. Note that `ubuntu-22.04` is pinned in `build-and-deploy.yml`; if GitHub Actions has retired `ubuntu-22.04` on the fork, updating the `linux` row's `runs-on` to `ubuntu-latest` (or `ubuntu-24.04`) inside `build-and-deploy.yml` will be needed.",
+        "queries": [
+          "github-authenticated actions_list(owner='amitdev', repo='lru-dict', method='list_workflows')",
+          "github-authenticated actions_list(owner='amitdev', repo='lru-dict', method='list_workflow_runs', resource_id='build-and-deploy.yml')",
+          "github-authenticated actions_list(owner='amitdev', repo='lru-dict', method='list_workflow_jobs', resource_id='36027697300' & '36027697349')",
+          "github-authenticated get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/pinned_docker_images.cfg' & 'build-platforms.toml', ref='refs/tags/v3.1.4')",
+          "Local git log -n 20 --no-merges -- .github/workflows/ in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels on `ubuntu-22.04` (linux), `windows-2022`, `macos-latest`, `macos-14` (ios), and `ubuntu-latest` (android). Uses `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.1.4` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le`. No fork guards exist; `pypi_upload` runs only on tag pushes (`github.event_name == 'push' && startsWith(github.ref, 'refs/tags')`).",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/.github/workflows/build-and-deploy.yml"
+          },
+          {
+            "finding": "Runs `test` and `install` jobs on `ubuntu-22.04` using `actions/setup-python@v5` for CPython 3.9-3.14 and PyPy 3.9-3.11. Has no architecture matrix and no fork guards.",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v3.1.4` already defines `[riscv64]` images: `quay.io/pypa/manylinux_2_39_riscv64:2025.08.15-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.08.15-1`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.1.4/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v3.1.4` defines `riscv64` CPython build identifiers from `cp38` through `cp314` plus `cp313t` and `cp314t` for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.1.4/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "Recent PR #79 `Build and deploy` run (2026-09-24) concluded `failure` with 0 jobs recorded (`total_count: 0`), indicating a workflow/runner initialization issue (potentially related to `ubuntu-22.04` or `macos-14` runner retirement or workflow validation on PR #79).",
+            "url": "https://github.com/amitdev/lru-dict/actions/runs/36027697300"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and metadata file in the repository checkout (there is no docs/ directory, CONTRIBUTING file, or external ReadTheDocs site) and confirmed via web search."
+        },
+        "findings": "Documentation consists solely of `README.rst` and metadata in `pyproject.toml`. There is no `docs/` directory, no platform/architecture support matrix to update, and no `CONTRIBUTING` or governance file. `README.rst` prominently notes that the project is stable and production ready while looking for a lead maintainer.",
+        "highlights": [
+          "`README.rst` is the only documentation file; there is no `docs/` directory, architecture support matrix, or contributing guide.",
+          "`README.rst` carries a `maintainers-wanted` notice stating the project is stable and seeking a lead maintainer.",
+          "`pyproject.toml` holds the shared `[tool.cibuildwheel]` test config and requires no changes for `riscv64`."
+        ],
+        "queries": [
+          "Inspected all files in ./fork checkout (README.rst, pyproject.toml, setup.py, LICENSE, MANIFEST.in)",
+          "pi-web-access web_search('\"amitdev/lru-dict\" documentation OR docs')"
+        ],
+        "sources": [
+          {
+            "finding": "Project README documents API usage, pip installation, and benchmark vs pylru; includes a maintainers-wanted badge and note stating the project is stable and production ready but looking for a lead maintainer. Lists no supported-architecture table.",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/README.rst"
+          },
+          {
+            "finding": "Declares PEP 517 build system (`setuptools==80.9.0`), `requires-python = \">=3.9\"`, zero runtime dependencies, `test` extra (`pytest`), and `[tool.cibuildwheel]` test configuration (`test-command = \"python -m pytest -v\"`).",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports/ directory and scanned projects.yml in riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for lru-dict or lru."
+        },
+        "findings": "No ecosystem report exists for `amitdev/lru-dict` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Both the `project-reports/` directory listing and `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` were checked in full and contain no matching entry for `lru-dict`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "github-authenticated list_commits(owner='riseproject-dev', repo='sw-ecosystem', perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports/` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` contains no file matching `lru-dict` or `lru`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` contains zero entries matching `lru` or `lru-dict`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, web search, and the Python Discourse thread linked from issue #77."
+        },
+        "findings": "`amitdev/lru-dict` has no project mailing list. The only external forum discussion found is a general Python Packaging Discourse thread (`discuss.python.org/t/finding-a-maintainer-for-a-mature-package-lru-dict/104121`) about finding a new maintainer.",
+        "justification": "Repository documentation and web discovery confirm `amitdev/lru-dict` has no dedicated mailing list or community forum; all development discussion takes place on GitHub Issues and Pull Requests.",
+        "queries": [
+          "Inspected README.rst, pyproject.toml, and issue #77 links",
+          "pi-web-access web_search('\"lru-dict\" amitdev blog OR website OR \"mailing list\"')",
+          "pi-web-access fetch_content('https://discuss.python.org/t/finding-a-maintainer-for-a-mature-package-lru-dict/104121')"
+        ],
+        "sources": [
+          {
+            "finding": "README lists no mailing list, Google Group, Matrix/Discord channel, or forum; all project discussion occurs in GitHub Issues and PRs.",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/README.rst"
+          },
+          {
+            "finding": "General Python Packaging Discourse thread started by `@remyroy` (2025-10-02) asking how to find a new maintainer for `lru-dict`; does not discuss RISC-V or wheel architectures.",
+            "url": "https://discuss.python.org/t/finding-a-maintainer-for-a-mature-package-lru-dict/104121"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all PR reviews, review threads, and issue comments on every recent CI and platform-support PR (#41, #54, #69, #73, #74, #79)."
+        },
+        "findings": "Reviews across `#41`, `#54`, `#69`, `#73`, and `#74` show that `@amitdev` is receptive to adding new `cibuildwheel` architectures and platforms as long as CI builds pass cleanly and the diff is small and well-explained. In `#41`, `@AndreMiras` specifically asked for a short comment explaining `CIBW_ARCHS_LINUX` (which is already present) and for avoiding unrelated changes or stray files. Because `@amitdev` has limited availability, keeping the PR strictly scoped and demonstrating passing CI on the fork is important.",
+        "highlights": [
+          "`@amitdev` is the sole repository maintainer with merge and PyPI release rights, and merges clean platform-support PRs once CI passes.",
+          "Past CI reviewer `@AndreMiras` asked for minimal, focused workflow diffs with clear comments for non-`cibuildwheel` experts and no stray files.",
+          "Maintainer bandwidth is limited (`#77`, `README.rst`, and unreviewed `#79`), so a minimal 1-line workflow diff with clear CI evidence is essential."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(owner='amitdev', repo='lru-dict', pullNumber=41|54|69|73|74|79, method='get_reviews'|'get_comments'|'get_review_comments')",
+          "Inspected git log authors and committers in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`@amitdev` noted unfamiliarity with `cibuildwheel` details and welcomed `@AndreMiras`'s review before merging multi-arch Linux wheel support.",
+            "url": "https://github.com/amitdev/lru-dict/pull/41#issuecomment-1381346307"
+          },
+          {
+            "finding": "`@AndreMiras` approved `#41`, requested removing accidental files (`.DS_Store`), keeping changes scoped, and adding a short explanatory comment above `CIBW_ARCHS_LINUX` for non-cibuildwheel experts.",
+            "url": "https://github.com/amitdev/lru-dict/pull/41#pullrequestreview-1247154600"
+          },
+          {
+            "finding": "`@amitdev` stated willingness to merge platform-support PRs once CI build errors are resolved (`I'm happy to merge this if you can fix the build errors`).",
+            "url": "https://github.com/amitdev/lru-dict/pull/73#issuecomment-3016193768"
+          },
+          {
+            "finding": "`@amitdev` merged `#69` after several weeks due to limited maintainer time, consistent with the `maintainers-wanted` notice.",
+            "url": "https://github.com/amitdev/lru-dict/pull/69#issuecomment-2803742426"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 96 files of PyPI release 1.4.1, RISE simple index entries for lru-dict, GitHub Releases/tags, and public PyPI wheel availability for build/test dependencies."
+        },
+        "findings": "There is no separate release repository; PyPI publishing runs directly from `.github/workflows/build-and-deploy.yml` on tag pushes (`refs/tags/*`), collecting all `artifacts-*` wheel sets and the sdist before running `pypa/gh-action-pypi-publish@release/v1`. Public PyPI `lru-dict` `1.4.1` has zero `riscv64` wheels, while RISE's downstream index currently fills the gap for CPython 3.12-3.14t.",
+        "queries": [
+          "pi-web-access fetch_content('https://pypi.org/pypi/lru-dict/1.4.1/json', mode='raw')",
+          "pi-web-access fetch_content('https://pypi.riseproject.dev/simple/lru-dict/', mode='raw')",
+          "pi-web-access fetch_content('https://pypi.org/pypi/setuptools/80.9.0/json', mode='raw')",
+          "github-authenticated list_releases(owner='amitdev', repo='lru-dict')",
+          "github-authenticated list_tags(owner='amitdev', repo='lru-dict')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `1.4.1` with 96 files: 95 binary wheels covering CPython 3.9-3.14, cp314t, and PyPy 3.10-3.11 across Linux (x86_64, aarch64, ppc64le for manylinux and musllinux), macOS, Windows, iOS, and Android, plus `lru_dict-1.4.1.tar.gz`. Contains 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/lru-dict/1.4.1/json"
+          },
+          {
+            "finding": "RISE index currently hosts 4 downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `lru-dict` `1.4.1` (`cp312`, `cp313`, `cp314`, `cp314t`).",
+            "url": "https://pypi.riseproject.dev/simple/lru-dict/"
+          },
+          {
+            "finding": "Releases are triggered from this repository via git tag push (`refs/tags/*`) in `.github/workflows/build-and-deploy.yml` (`pypi_upload` job using `pypa/gh-action-pypi-publish@release/v1`); there is no separate release repository.",
+            "url": "https://github.com/amitdev/lru-dict/releases"
+          },
+          {
+            "finding": "Build dependency `setuptools==80.9.0` publishes `setuptools-80.9.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/80.9.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, confirmed 0 steering items and 0 prior plans in history.json, fetched all comments on riseproject-dev/porting-agent#23 (0 comments), and inspected the linked python-wheels downstream recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#23` identifies `amitdev/lru-dict` as a Level-0 `riscv64` upstreaming candidate with zero runtime dependencies and only `setuptools==80.9.0` as a build requirement. There are no comments on the tracking issue and no prior steering or plans in `history.json`. The linked downstream recipe in `riseproject-dev/python-wheels` builds `lru-dict` `1.4.1` cleanly with stock `cibuildwheel` and no patches.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=23, method='get_comments')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-lru-dict.yml')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/lru-dict.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue requests upstreaming riscv64 wheel support for amitdev/lru-dict (package lru-dict, version 1.4.1 analyzed as a Level-0 candidate needing no pypi.riseproject.dev dependencies and unblocking 2 downstream python-wheels ports). Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/23"
+          },
+          {
+            "finding": "Downstream RISE recipe builds lru-dict 1.4.1 (pinned at commit 5dcddb167a66777bc641361bfa1ae02cd94a7cb5 because 1.4.1 was released to PyPI without a git tag) using cibuildwheel with no patches or extra dependencies, and verifies lru/_lru*.so inside each wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-lru-dict.yml"
+          },
+          {
+            "finding": "Downstream package manifest records published manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for lru-dict 1.4.1 on CPython 3.12, 3.13, 3.14, and 3.14t.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/lru-dict.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire upstream issue corpus (34 issues total across open and closed states, single page with hasNextPage=false), ran targeted semantic search for riscv64/risc-v/rv64, and read full discussions on maintainer and release issues (#76, #77)."
+        },
+        "findings": "All 34 upstream issues (open and closed) were inspected. None mention RISC-V or `riscv64`, and no objections to additional wheel architectures exist. Issue `#77` documents that `@amitdev` is looking for a new lead maintainer, and `#76` notes that the latest GitHub tag `v1.5.0` published version `1.4.1` to PyPI because `pyproject.toml` was not bumped from `1.4.1`.",
+        "queries": [
+          "github-authenticated list_issues(owner='amitdev', repo='lru-dict', perPage=100) [all states, 34 total issues, hasNextPage=false]",
+          "github-authenticated search_issues(owner='amitdev', repo='lru-dict', query='riscv64 risc-v rv64 architecture wheel')",
+          "github-authenticated issue_read(owner='amitdev', repo='lru-dict', issue_number=77, method='get' & 'get_comments')",
+          "github-authenticated issue_read(owner='amitdev', repo='lru-dict', issue_number=76, method='get' & 'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 34 issues (open and closed) confirms zero issues mention RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/amitdev/lru-dict/issues"
+          },
+          {
+            "finding": "Maintainer search discussion where `@yorickdowne` linked a Python Discourse thread and reported Home Assistant (`@bdraco`, home-assistant-libs) expressed interest in taking over maintenance; `@amitdev` replied that a release with latest changes was published and asked who is interested.",
+            "url": "https://github.com/amitdev/lru-dict/issues/77"
+          },
+          {
+            "finding": "Release issue noting version discrepancy: PyPI has 1.4.1 while the GitHub release tag is v1.5.0 (because pyproject.toml remained at 1.4.1 when v1.5.0 was tagged).",
+            "url": "https://github.com/amitdev/lru-dict/issues/76"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 47 pull requests (open, closed, and merged) in amitdev/lru-dict, searched specifically for riscv64/risc-v/rv64, and inspected details, files, and diffs of every architecture and CI pull request (#41, #54, #69, #73, #74, #79)."
+        },
+        "findings": "All 47 upstream pull requests were reviewed. There are no prior `riscv64` PRs. The repository has a clear, consistent history of accepting community PRs that expand `cibuildwheel` platform and architecture coverage: Linux `aarch64` and `ppc64le` (`#41`), macOS `arm64` (`#54`), Python 3.13/PyPy 3.11 (`#69`), iOS (`#73`), and Android (`#74`). Open PR `#79` (Windows ARM64) has been awaiting maintainer review since September 2026.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner='amitdev', repo='lru-dict', state='all', perPage=100) [47 total PRs]",
+          "github-authenticated search_pull_requests(owner='amitdev', repo='lru-dict', query='riscv64 OR risc-v OR rv64')",
+          "github-authenticated pull_request_read(owner='amitdev', repo='lru-dict', pullNumber=41|54|69|73|74|79, method='get'|'get_files'|'get_diff')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 47 pull requests confirms zero PRs mention RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/amitdev/lru-dict/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Merged PR by `@mgiessing` that established multi-architecture Linux wheel builds by adding docker/setup-qemu-action and `CIBW_ARCHS_LINUX: auto aarch64 ppc64le` in `.github/workflows/build-and-deploy.yml`.",
+            "url": "https://github.com/amitdev/lru-dict/pull/41"
+          },
+          {
+            "finding": "Merged PR by `@AndreMiras` adding Apple Silicon (`arm64`) macOS wheel support and updating CI matrix and action versions.",
+            "url": "https://github.com/amitdev/lru-dict/pull/54"
+          },
+          {
+            "finding": "Merged PR by `@remyroy` updating `cibuildwheel`, switching macOS to an arm64 runner, enabling PyPy 3.11, and adding Python 3.13 targets.",
+            "url": "https://github.com/amitdev/lru-dict/pull/69"
+          },
+          {
+            "finding": "Merged PR by `@freakboy3742` adding iOS wheel builds via cibuildwheel 3.0, moving cibuildwheel test settings into `pyproject.toml`, and locking `setuptools==80.9.0`.",
+            "url": "https://github.com/amitdev/lru-dict/pull/73"
+          },
+          {
+            "finding": "Merged PR by `@freakboy3742` adding Android wheels via `cibuildwheel@v3.1.4` and fixing `artifacts-*` download pattern in `pypi_upload`.",
+            "url": "https://github.com/amitdev/lru-dict/pull/74"
+          },
+          {
+            "finding": "Open PR by `@ndabas` (2026-09-24) proposing Windows ARM64 wheel builds on `windows-11-arm`; still unreviewed/unmerged, showing current maintainer response latency.",
+            "url": "https://github.com/amitdev/lru-dict/pull/79"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, README.rst, PyPI project URLs, and web search results for any separate official website."
+        },
+        "findings": "No separate project website exists; the GitHub repository `https://github.com/amitdev/lru-dict` is the sole official project homepage.",
+        "justification": "Authoritative project metadata in `pyproject.toml` and on PyPI sets `Homepage` to `https://github.com/amitdev/lru-dict`, and web search confirms no standalone website or documentation portal exists.",
+        "queries": [
+          "Inspected pyproject.toml [project.urls] and PyPI project metadata",
+          "pi-web-access web_search('\"lru-dict\" amitdev blog OR website OR \"mailing list\"')"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI metadata lists only `Homepage: https://github.com/amitdev/lru-dict` with no separate project website.",
+            "url": "https://pypi.org/project/lru-dict/"
+          },
+          {
+            "finding": "`[project.urls]` defines only `Homepage = \"https://github.com/amitdev/lru-dict\"`.",
+            "url": "https://github.com/amitdev/lru-dict/blob/master/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`amitdev/lru-dict` is a mature, self-contained C extension for Python implementing a fixed-size LRU dictionary (`src/lru/_lru.c`, ~570 lines of portable C using only `<Python.h>`). Its latest PyPI release (`1.4.1`) publishes 95 binary wheels across Linux (`x86_64`, `aarch64`, `ppc64le` for both `manylinux` and `musllinux`), macOS, Windows, iOS, and Android, plus an sdist, but no `riscv64` wheels.\n\nThe project already builds multi-architecture Linux wheels on a single shared Linux runner in `.github/workflows/build-and-deploy.yml` using `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.1.4`, with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le`. `cibuildwheel@v3.1.4` already ships `riscv64` support (`quay.io/pypa/manylinux_2_39_riscv64:2025.08.15-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.08.15-1` for CPython 3.9 through 3.14 and free-threaded 3.13t/3.14t). All build (`setuptools==80.9.0`) and test (`pytest` and its dependencies) packages are pure-Python `py3-none-any` wheels on public PyPI, so no RISE extra index is required. A native `linux/riscv64` Docker verification built `lru_dict-1.4.1-cp312-cp312-linux_riscv64.whl` and passed all 26 `pytest` tests without source changes. Adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build-and-deploy.yml` is a minimal, bounded `configuration_integration` change that follows the repository's established Linux wheel precedent.",
+    "tracking_issue_description_digest": "e53a29368bf0d63c238f9e808f7fa8740f8aa28bacbfbfc710fd87bf9e38ecd2"
+  },
+  "digests": {
+    "artifact": "sha256:019b6b92730b7d8cc9e17ce93cbfbaaab3d02b37d86713f5a03050e13dbaf3ee"
+  },
+  "evidence_id": "plan-amitdev--lru-dict--23-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for amitdev/lru-dict (decision: develop, admission_class: configuration_integration, allowed_paths: ['.github/workflows/build-and-deploy.yml']). PyPI 1.4.1 lacks riscv64 wheels while the C extension builds cleanly and passes all 26 pytest tests on linux/riscv64 using public PyPI pure-Python build and test dependencies. Adding riscv64 to CIBW_ARCHS_LINUX in .github/workflows/build-and-deploy.yml matches the existing shared Linux QEMU + cibuildwheel@v3.1.4 precedent."
+}
