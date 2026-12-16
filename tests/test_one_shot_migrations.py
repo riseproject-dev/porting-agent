@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 """A one-shot migration runs once: the migration job removes its file, and
 its test, in the one commit that publishes the state it wrote."""
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -179,6 +181,30 @@ class TestOneShotMigrations(unittest.TestCase):
         self.assertEqual(migrate.run(self.repo, self.p, now=self.now), [])
         with self.assertRaises(state.StateError):
             state.StateStore(self.repo, self.p).load_all("contributions")
+
+
+    def test_validate_checks_the_state_a_pending_migration_leaves(self):
+        """While a one-shot migration is pending, `state validate` validates
+        the state as that migration leaves it, on a copy: the record in the
+        earlier shape is accepted once the migration rewrites it, and the
+        checkout is not changed."""
+        legacy = dict(self.rec)
+        del legacy["paused_reason"]
+        self.rec = legacy
+        self.commit({})
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(state.main(["validate", str(self.repo)]), 1)
+        restore = ("import state\n\n\ndef migrate(root, policy, *, now, run=None):\n"
+                   "    store = state.StateStore(root, policy, run=run)\n"
+                   "    for rel, record in state._read_kind(root, \"contributions\"):\n"
+                   "        store.stage(\"contributions\", dict(record, paused_reason=None))\n"
+                   "    return store.write_staged()\n")
+        self.commit({"migrations/restore_reason.py": restore})
+        before = (self.repo / self.path).read_text()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(state.main(["validate", str(self.repo)]), 0)
+        self.assertEqual((self.repo / self.path).read_text(), before)
+        self.assertTrue((self.repo / "migrations/restore_reason.py").is_file())
 
 
 if __name__ == "__main__":
