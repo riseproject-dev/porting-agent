@@ -324,8 +324,9 @@ def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
     if not plan["create"] or creator is None:
         raise ProvisionError("fork disappeared; not authorized to recreate it",
                              failure="fork_mismatch")
+    # Copy the tags too: a version read from git tags needs them.
     result = creator.write("POST", f"/repos/{plan['upstream']}/forks",
-                           {"organization": FORK_ORG, "name": plan["fork_name"], "default_branch_only": True})
+                           {"organization": FORK_ORG, "name": plan["fork_name"], "default_branch_only": False})
     check_fork(result, plan)
     for attempt in range(FORK_POLL_ATTEMPTS):
         if attempt:

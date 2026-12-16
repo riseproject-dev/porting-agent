@@ -167,7 +167,7 @@ class TestProvisioning(unittest.TestCase):
         self.assertEqual((plan["created"], plan["fork_id"]), (True, 2))
         outcome = provisioning.initialize(api, plan)
         self.assertEqual((outcome["status"], outcome["head_sha"], outcome["actions_read_only"]), ("provisioned", SHA_C, True))
-        self.assertIn(("POST", f"/repos/{UP}/forks", {"organization": "riseproject-upstreaming", "name": "proj", "default_branch_only": True}), api.writes)
+        self.assertIn(("POST", f"/repos/{UP}/forks", {"organization": "riseproject-upstreaming", "name": "proj", "default_branch_only": False}), api.writes)
         self.assertIn(("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-dev", "sha": SHA_C}), api.writes)
         self.assertIn(".github/workflows/publish.yml", outcome["disabled_workflows"])
         self.assertIn(".github/workflows/wheels.yml", outcome["enabled_workflows"])
@@ -176,6 +176,15 @@ class TestProvisioning(unittest.TestCase):
         toggles = [body["enabled"] for method, path, body in api.writes
                    if path == f"/repos/{FORK}/actions/permissions"]
         self.assertEqual(toggles, [False, True])
+
+    def test_the_fork_copies_the_upstream_tags(self):
+        # gmpy2/gmpy2#15: without tags setuptools_scm fails on the fork.
+        api = Api(exists=False)
+        plan = provisioning.preflight(api, request(), OPEN)
+        provisioning.create_or_reuse(api, api, plan, sleep=self.fail)
+        bodies = [body for method, path, body in api.writes if path == f"/repos/{UP}/forks"]
+        self.assertEqual(len(bodies), 1, api.writes)
+        self.assertIs(bodies[0]["default_branch_only"], False, bodies)
 
     def test_existing_fork_is_adopted_not_claimed_as_created(self):
         rec = request()

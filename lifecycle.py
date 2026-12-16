@@ -1277,7 +1277,8 @@ LIFECYCLE: dict[str, State] = {
                 (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED),
                 _E(sets=("fork",), clears=(GITHUB_FAILURES,)),
                 description="In one pass, the controller creates the fork of the bound upstream "
-                            "in the fork organization (`POST /repos/{upstream}/forks`), waits "
+                            "in the fork organization (`POST /repos/{upstream}/forks`, with its "
+                            "tags), waits "
                             "in its run, for at most 15 minutes, until the fork answers with its "
                             "git data, sets its Actions to read-only "
                             "and disables the inherited workflows that must not run, creates the "
