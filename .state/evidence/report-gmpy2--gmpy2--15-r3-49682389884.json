@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-16T00:38:10.620229+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 16946904256,
+      "run_id": "49682389884"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "head_before": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+    "patch": {
+      "base": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+      "head": "d38b31838e1cc1d42265325cb6817410968f96e3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from strategy.matrix.os in .github/workflows/wheels.yml in commit d38b31838e1cc1d42265325cb6817410968f96e3, leaving all Linux (ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv) and Windows (windows-2022, windows-11-arm) entries and CIBW_TEST_ENVIRONMENT_LINUX unchanged.",
+          "evidence": "Commit d38b31838e1cc1d42265325cb6817410968f96e3; pinned ubuntu-24.04-riscv container YAML/matrix validation exited 0 (uname -m = riscv64, log SHA-256 e6d09025c06efc6631ce623ea779b59f913c0d54782718aabce00e2ee9684a49); 3/3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Disabling all macos-* matrix entries in a separate {debug} commit cleanly resolves fork no_runner cancellations on macOS while keeping the non-debug commit untouched for upstream submission.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling all macos-* entries in wheels.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI run 49654269542 jobs, artifacts, and evidence ci-1498177417-49654269542-1.",
+          "why": "Confirm whether any non-cancelled job failed or whether wheels / merge was skipped solely because wheels / Build wheel on macos-15 was cancelled with cause no_runner."
+        },
+        {
+          "what": "Append a fork-only {debug} commit d38b31838e1cc1d42265325cb6817410968f96e3 removing macos-15-intel and macos-15 from strategy.matrix.os in .github/workflows/wheels.yml.",
+          "why": "Rule 3 requires disabling every macos-* entry of the matrix in one {debug} commit when a GitHub-hosted macos-* runner is cancelled with no_runner, so fork CI completes wheels / merge without altering upstream macOS builds."
+        },
+        {
+          "what": "Validate .github/workflows/wheels.yml and .github/workflows/ci.yml in the pinned ubuntu-24.04-riscv container and run Round 1 of the 3-reviewer review loop.",
+          "why": "Confirm YAML validity, matrix contents, riscv64 test environment preservation, and independent reviewer sign-off before delivering the series."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "apt-get update failed with 403 Forbidden from ports.ubuntu.com (exit 100, log SHA-256 d9e2d42b13202ef7590740046bf63002451afee465d87f35528566a8c173587b) and building without mpfr.h failed (exit 1, log SHA-256 12142ee0e38b99068a93ffd3a0805749bbdd1ff9bb4705976d60afac33b5437f). No C sources or pyproject.toml changed in this commit, and ubuntu-24.04-riscv wheel build already passed in CI run 49654269542.",
+          "what": "Initial local container attempt to install libmpfr-dev/libmpc-dev via apt-get and rebuild gmpy2 C extension"
+        }
+      ],
+      "history_digest": "2fec84ef602be90181fed453eb979f49b50ebf1d049231302b8651a784ef521f",
+      "open_items": [
+        "Confirm fork GitHub Actions CI run of ci.yml / wheels.yml executes and passes wheels / merge after macos-* runners are disabled on the fork."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "803589a510c1724358d35a766922c592d9e95533559cc2e5d2c2b29c4d844ad4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/conventions on series 803589a510c1724358d35a766922c592d9e95533559cc2e5d2c2b29c4d844ad4. All 3 returned verdict OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49654269542 where all 9 executed jobs (including wheels / Build wheel on ubuntu-24.04-riscv) passed, while wheels / Build wheel on macos-15 was cancelled with cause no_runner and caused wheels / merge to be skipped. Appended a fork-only {debug} commit removing macos-15-intel and macos-15 from strategy.matrix.os in .github/workflows/wheels.yml per Rule 3, validated the workflow YAML in the pinned ubuntu-24.04-riscv container, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 49654269542 job and artifact inspection",
+          "evidence": "All 9 executed jobs succeeded including wheels / Build wheel on ubuntu-24.04-riscv (job 152937235315, artifact wheels-ubuntu-24.04-riscv 21709377 bytes); only macos-15 (job 152937235356) was cancelled with no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and matrix validation in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, matrix.os has 4 Linux/Windows runners and 0 macos-* entries, log SHA-256 e6d09025c06efc6631ce623ea779b59f913c0d54782718aabce00e2ee9684a49).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run with macos-* disabled",
+          "evidence": "Runs automatically after trusted push of commit d38b31838e1cc1d42265325cb6817410968f96e3 to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T00:18:59.024380+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49682389884"
+    }
+  },
+  "digests": {
+    "report": "ff032d1c6e6403c8284235fd239da51ea25f700c93a4473e77154aae1ebce28a"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r3-49682389884",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49654269542 where all 9 executed jobs (including wheels / Build wheel on ubuntu-24.04-riscv) passed, while wheels / Build wheel on macos-15 was cancelled with cause no_runner and caused wheels / merge to be skipped. Appended a fork-only {debug} commit removing macos-15-intel and macos-15 from strategy.matrix.os in .github/workflows/wheels.yml per Rule 3, validated the workflow YAML in the pinned ubuntu-24.04-riscv container, and passed 1 round of 3-reviewer independent review cleanly."
+}
