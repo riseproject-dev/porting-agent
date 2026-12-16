@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-16T17:42:08.548904+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "artifact": {
+      "artifact_id": 17027823619,
+      "run_id": "49857273033"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yml"
+    ],
+    "head_after": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+    "head_before": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+    "patch": {
+      "base": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+      "head": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cymem"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (cf5155cd) removes macos-latest and its macOS-only exclusions from tests.yml (Rule 3). Commit 2 (575d28df) excludes (ubuntu-latest, 3.9) and includes (ubuntu-24.04, 3.9) so Python 3.9 remains tested on Ubuntu while leaving upstream commit b5cd28f untouched.",
+          "evidence": "actions/python-versions versions-manifest.json (SHA da5c27bfed40eba9f756f8d76f547dc630820144) confirms Python 3.9.25 is available for Ubuntu 24.04 x64; yaml.safe_load exited 0; Docker riscv64 build+test exited 0 (log sha256 ef64fa6516fe91da775d3e17ee7e3bd3777c51f7405d5827669cda968bc55d94); Round 1 review returned 3/3 OK.",
+          "lesson": "Separating the Rule 3 macOS no_runner {debug} commit from the Ubuntu 24.04 Python 3.9 {debug} commit keeps each fork workaround clean, preserves Python 3.9 coverage, and leaves the upstream-bound commit untouched.",
+          "outcome": "adopted",
+          "title": "Two dedicated {debug} commits on .github/workflows/tests.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed ci-1499409598-49850370088-1 failure logs, cancelled jobs, fork workflow states, and actions/python-versions manifest",
+          "why": "Identify exact root causes of the failing Test (ubuntu-latest, 3.9) job and 6 cancelled macos-latest jobs before editing"
+        },
+        {
+          "what": "Verified linux/riscv64 wheel build and pytest suite in the pinned Ubuntu 24.04 riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm cymem builds and passes tests cleanly on riscv64"
+        },
+        {
+          "what": "Appended two separate {debug} commits to .github/workflows/tests.yml (cf5155cd disabling macos-latest, 575d28df mapping Python 3.9 to ubuntu-24.04)",
+          "why": "Follow Rule 3 strictly for no_runner macOS cancellations and fix Ubuntu 26.04 Python 3.9 unavailability without skipping tests or altering the upstream commit"
+        }
+      ],
+      "contribution_id": "explosion--cymem/21",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "f904f03539397b7213a4f6213dbbcabf3b3dbe349f763667f632b2a338b1cfed",
+      "open_items": [
+        "Observe fork PR #1 CI run of .github/workflows/tests.yml after push to confirm all 18 jobs (including Test (ubuntu-24.04, 3.9)) pass.",
+        "Note that .github/workflows/cibuildwheel.yml is disabled_manually on riseproject-upstreaming/cymem (disabled by open_development_pr because explosion/gha-cibuildwheel requests contents: write)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7f3bd74a2fe55856a81457a06d8e5e9cf75af1a617c2df23eecc75a5564f09f8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh independent reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series.mbox (SHA-256 7f3bd74a2fe55856a81457a06d8e5e9cf75af1a617c2df23eecc75a5564f09f8). All 3 reviewers returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired failing fork CI (.github/workflows/tests.yml run 49850370088) by appending two {debug} commits on riscv64-dev: (1) disabling macos-latest runners in tests.yml after 6 no_runner cancellations per Rule 3, and (2) running Python 3.9 on ubuntu-24.04 instead of ubuntu-latest (Ubuntu 26.04) so Python 3.9 remains tested on Ubuntu without touching the upstream commit. Verified linux/riscv64 wheel build and pytest in Docker and passed Round 1 review (3/3 OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest (--pyargs cymem -Werror -v)",
+          "evidence": "Exit 0; uname -m=riscv64; built cymem-2.0.16-cp312-cp312-linux_riscv64.whl; 2 passed in 0.11s; log sha256 ef64fa6516fe91da775d3e17ee7e3bd3777c51f7405d5827669cda968bc55d94.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix validation on .github/workflows/tests.yml",
+          "evidence": "python3 yaml.safe_load exited 0 after each commit; matrix has os=[ubuntu-latest, windows-latest], exclude=[(ubuntu-latest, 3.9)], include=[(ubuntu-24.04, 3.9)].",
+          "result": "passed"
+        },
+        {
+          "check": "actions/python-versions manifest check for Python 3.9 on Ubuntu 24.04",
+          "evidence": "versions-manifest.json (SHA da5c27bfed40eba9f756f8d76f547dc630820144) lists 3.9.25 for Ubuntu 22.04 and 24.04 (x64, arm64), not 26.04.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions tests.yml run on updated head 575d28df",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/cymem riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--cymem/21@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T17:15:32.741384+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49857273033"
+    }
+  },
+  "digests": {
+    "report": "975803033f2ebd8757ca5e15645fd914292af050b5cef56cb7b9449b5c6134d2"
+  },
+  "evidence_id": "report-explosion--cymem--21-r2-49857273033",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired failing fork CI (.github/workflows/tests.yml run 49850370088) by appending two {debug} commits on riscv64-dev: (1) disabling macos-latest runners in tests.yml after 6 no_runner cancellations per Rule 3, and (2) running Python 3.9 on ubuntu-24.04 instead of ubuntu-latest (Ubuntu 26.04) so Python 3.9 remains tested on Ubuntu without touching the upstream commit. Verified linux/riscv64 wheel build and pytest in Docker and passed Round 1 review (3/3 OK)."
+}
