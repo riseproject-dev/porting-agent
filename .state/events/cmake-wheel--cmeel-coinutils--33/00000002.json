@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T15:01:43.125546+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "details": {
+    "fork": "riseproject-upstreaming/cmeel-coinutils",
+    "from_state": "queued.provisioning",
+    "head": "0e377aae4f526a15269541f0639b4d86652e2dab",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49826086493
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
