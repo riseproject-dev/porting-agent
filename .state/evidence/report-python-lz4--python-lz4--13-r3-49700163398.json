@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-16T03:00:42.770058+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 16956004816,
+      "run_id": "49700163398"
+    },
+    "changed_files": [
+      ".github/workflows/build_dist.yml"
+    ],
+    "head_after": "6e9871b399049c83a16a63e26c62fd705763424a",
+    "head_before": "6f7b580597e0fa76cc218aaca1cb7f35f0d15bb8",
+    "patch": {
+      "base": "6f7b580597e0fa76cc218aaca1cb7f35f0d15bb8",
+      "head": "6e9871b399049c83a16a63e26c62fd705763424a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-lz4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced `- ubuntu-latest` with `- ubuntu-24.04 # ubuntu-26.04 Docker 29.4.2 blocks i686 socketcall` in `.github/workflows/build_dist.yml` (`addf53b`), keeping `a349d95` and `ebc8453` unchanged and re-applying `{debug} Disable macOS runners on fork` (`6e9871b`) on top.",
+          "evidence": "Series SHA-256 `e38a8bbec5a896e5e908098ed0d770376c072cc6453c4d4e39c06d3a7c5fdda2`; YAML valid (exit 0); Docker `linux/riscv64` wheel build + `tox 4.69.1` passed 15 tests (exit 0, log `9e76b281bb...`); Round 1 reviewers returned `OK`, `OK with notes` (1 P2), `OK`; matches upstream PR `python-lz4/python-lz4#355` and `actions/runner-images#15312`.",
+          "lesson": "Pinning `ubuntu-24.04` resolves the `ubuntu-26.04` Docker 29.4.2 `i686` `socketcall(2)` DNS failure while keeping `wheels` aligned with `wheels_linux_arm` (`ubuntu-24.04-arm`).",
+          "outcome": "adopted",
+          "title": "Pin `wheels` Linux runner to `ubuntu-24.04` before `{debug}` commit via `rewrite`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all 8 failing `ubuntu-latest` jobs in fork CI run 49689987458 (`ci-1498182432-49689987458-1`).",
+          "why": "Every `ubuntu-24.04-arm` (8/8), `windows-latest` (8/8), and `sdist` job passed, while all 8 `ubuntu-latest` jobs failed with `[Errno -2] Name or service not known` inside 32-bit `manylinux_2_28_i686`."
+        },
+        {
+          "what": "Pinned `jobs.wheels.strategy.matrix.os` from `ubuntu-latest` to `ubuntu-24.04` in commit `addf53b` and re-applied `{debug} Disable macOS runners on fork` at `6e9871b` via `rewrite` from `base_sha`.",
+          "why": "`ubuntu-latest` resolves to `ubuntu-26.04` (Docker 29.4.2, `actions/runner-images#14790`), whose seccomp profile blocks `socketcall(2)` for i386 glibc; placing `addf53b` before `{debug}` avoids future submission-rewrite rebase conflicts."
+        },
+        {
+          "what": "Validated `linux/riscv64` wheel build and `tox` tests in the pinned `ubuntu-24.04-riscv` Docker image and ran a 3-reviewer parallel review loop.",
+          "why": "Confirm riscv64 build/test integrity and independent review sign-off before publishing."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "Log `/tmp/gh-aw/agent/repro-logs/02-wheel-and-tox.log` (timed out at 600s after building `lz4-0.1.dev484+g6e9871b39-cp312-cp312-linux_riscv64.whl` and starting `tox` `.pkg: build_editable`). Resolved in retry with `--no-cov` and 900s bound (completed in 342s, 15 passed, exit 0, log `9e76b281bb...`).",
+          "what": "Initial Docker `linux/riscv64` `tox` command timed out at 600s under QEMU when running with default `--cov` and extra `pip install -U pip` steps."
+        }
+      ],
+      "history_digest": "f9b00c13f1296a04769837d38cff13502cdf3283c81f9d629ae6ef4909ef2da6",
+      "open_items": [
+        "Confirm on the next fork GitHub Actions run that `ubuntu-24.04` resolves `manylinux_2_28_i686` networking and that QEMU `manylinux_2_39_riscv64` builds and `tox` tests complete within runner timeouts across `cp39-*` through `cp314t-*` (especially free-threaded `cp313t-*`/`cp314t-*`)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Prior CI runs failed on i686 DNS before reaching riscv64; native x86_64 cp313t-* with --parallel-threads=4 took ~25.6 min, so QEMU riscv64 wall-time across cp39-*..cp314t-* must be observed on fork CI.",
+            "resolution": "Deferred to fork CI observation; do not weaken tests or split jobs speculatively before measuring.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "End-to-end QEMU riscv64 wall-time on free-threaded cp313t/cp314t unverified until fork CI"
+          }
+        ],
+        "round_digests": [
+          "e38a8bbec5a896e5e908098ed0d770376c072cc6453c4d4e39c06d3a7c5fdda2"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series `e38a8bbec5a896e5e908098ed0d770376c072cc6453c4d4e39c06d3a7c5fdda2` with 3 independent reviewers (correctness/regressions: OK; tests/CI coverage: OK with notes [1 P2]; simplicity/scope/security/conventions: OK). 0 P0, 0 P1, 1 deferred P2 note."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49689987458 by pinning the Linux wheels job in `.github/workflows/build_dist.yml` from `ubuntu-latest` to `ubuntu-24.04` (commit `addf53b`) to avoid Docker 29.4.2 on `ubuntu-26.04` blocking `socketcall(2)` inside 32-bit `manylinux_2_28_i686` containers, and rebuilt the series cleanly on `base_sha` so `{debug}` stays at the tip (`6e9871b`).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker `linux/riscv64` environment check (`uname -m`, Python 3.12.3, gcc 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 `6af243cb75ee60f5687c5d18664db4a656461fce59ab509e2d6a4a97b3bf4827`.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker `linux/riscv64` wheel build (`PYLZ4_USE_SYSTEM_LZ4=False`) + isolated-venv `tox 4.69.1` (`--no-cov -k \"test_block_1 or test_frame_8\"`)",
+          "evidence": "Exit 0; built `lz4-0.1.dev484+g6e9871b39-cp312-cp312-linux_riscv64.whl`, 15 passed in 17.10s; log SHA-256 `9e76b281bbf68a8191a1d7345798a688d00ee4c6cd890d5464b74a62d7fe00c3`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of `.github/workflows/build_dist.yml`",
+          "evidence": "`python3 -c 'import yaml; ...'` exited 0 with `matrix.os == ['ubuntu-24.04', 'windows-latest']`.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork GitHub Actions `build_dist.yml` matrix on `ubuntu-24.04` (`x86_64`, `i686`, `riscv64` across `cp39-*`..`cp314t-*`)",
+          "evidence": "Deferred to fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T02:15:50.636904+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49700163398"
+    }
+  },
+  "digests": {
+    "report": "9b4f3af54dd16e25c918472222fd9506427b4561e881978607dd0e38fb9452ce"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r3-49700163398",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49689987458 by pinning the Linux wheels job in `.github/workflows/build_dist.yml` from `ubuntu-latest` to `ubuntu-24.04` (commit `addf53b`) to avoid Docker 29.4.2 on `ubuntu-26.04` blocking `socketcall(2)` inside 32-bit `manylinux_2_28_i686` containers, and rebuilt the series cleanly on `base_sha` so `{debug}` stays at the tip (`6e9871b`)."
+}
