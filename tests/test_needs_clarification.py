@@ -247,6 +247,46 @@ class TestTheEntry(unittest.TestCase):
         self.assertEqual(options, ["  - (a) open the PR by hand.", "  - (b) change the pipeline."],
                          visible)
 
+    def test_the_question_of_gmpy2_15_renders_as_the_worker_wrote_it(self):
+        # The question recorded as question-gmpy2--gmpy2--15-r7-49819845247:
+        # it names "option (a)" before its Options label and ends with a
+        # Recommendation label. The comment posted for it split the question
+        # at that first "(a)", which pushed the whole question into option
+        # (a), and folded the recommendation into option (b).
+        text = ("QUESTION FOR A HUMAN: `/upstreaming resume revision=5` after selecting option (a) "
+                "re-dispatched `development_repair` (revisions 6 and 7). How would you like to "
+                "proceed outside `development_repair`?\n\nOptions:\n"
+                "(a) Post `/upstreaming park revision=7` and open the upstream PR manually.\n"
+                "(b) Update the pipeline in `riseproject-dev/porting-agent`, then resume.\n\n"
+                "Recommendation: (a) to stop further `development_repair` loops, followed by (b) "
+                "as a pipeline fix.")
+        rec = running("development")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        bullets = [line for line in visible.splitlines() if line.startswith("- ")]
+        self.assertEqual(bullets, [
+            "- **Question:** `/upstreaming resume revision=5` after selecting option (a) "
+            "re-dispatched `development_repair` (revisions 6 and 7). How would you like to "
+            "proceed outside `development_repair`?",
+            "- **Options:**"], visible)
+        self.assertIn(
+            "- **Options:**\n"
+            "  - (a) Post `/upstreaming park revision=7` and open the upstream PR manually.\n"
+            "  - (b) Update the pipeline in `riseproject-dev/porting-agent`, then resume.\n\n"
+            "  **Recommendation:** (a) to stop further `development_repair` loops, followed by "
+            "(b) as a pipeline fix.\n", visible)
+
+    def test_a_recommendation_without_options_is_the_second_bullet(self):
+        rec = running("development")
+        out = tick(rec, [asked(rec, reason="QUESTION FOR A HUMAN: keep the job? "
+                                           "Recommendation: keep it.")])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        bullets = [line for line in visible.splitlines() if line.startswith("- ")]
+        self.assertEqual(bullets, ["- **Question:** keep the job?",
+                                   "- **Recommendation:** keep it."], visible)
+
     def test_the_question_cannot_render(self):
         rec = running("development")
         evil = "QUESTION FOR A HUMAN: <!-- x --> `code` <script>alert(1)</script> Options: (a) y"

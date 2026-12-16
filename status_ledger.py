@@ -876,6 +876,7 @@ def _command(record: dict, verb: str) -> str:
 _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_LABEL = re.compile(r"\bOptions?\s*:\s*", re.I)
 _OPTIONS_START = re.compile(r"(?=\(a\)\s)")
+_RECOMMENDATION_LABEL = re.compile(r"\bRecommendation\s*:\s*", re.I)
 
 
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
@@ -899,9 +900,11 @@ def _options(text: str) -> list[str]:
 def _question_bullets(details: dict) -> list[str]:
     """The question a worker asked a human as at most two bullets: the
     question, and the options it offers when it lists them, one sub-item per
-    option. The text is recorded worker output, shown as readable Markdown
-    (:func:`_markdown`): nothing in it notifies, links an issue, loads an
-    image, or is HTML."""
+    option. The recommendation it ends with is a paragraph of its own after
+    the options (or the second bullet when it lists none), so it is not read
+    as part of the last option. The text is recorded worker output,
+    shown as readable Markdown (:func:`_markdown`): nothing in it notifies,
+    links an issue, loads an image, or is HTML."""
     text = str(details.get("question") or "")
     marked = _QUESTION_MARK.search(text)
     if marked:
@@ -910,12 +913,28 @@ def _question_bullets(details: dict) -> list[str]:
     # a question with no label, so "option (a)" in the question stays in it.
     cut = _OPTIONS_LABEL.search(text) or _OPTIONS_START.search(text)
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
+    # A "Recommendation:" label ends the options, or the question when it
+    # lists none.
+    if cut:
+        advice = _RECOMMENDATION_LABEL.search(options)
+        options, recommendation = ((options[:advice.start()], options[advice.end():]) if advice
+                                   else (options, ""))
+    else:
+        advice = _RECOMMENDATION_LABEL.search(question)
+        question, recommendation = ((question[:advice.start()], question[advice.end():]) if advice
+                                    else (question, ""))
     bullets = []
     if _bound(question):
         bullets.append("**Question:** " + _markdown(question))
     items = [_markdown(o) for o in _options(" ".join(options.split())) if _bound(o)]
+    advice = "**Recommendation:** " + _markdown(recommendation) if _bound(recommendation) else ""
     if items:
-        bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items))
+        # The recommendation closes the options bullet, as a paragraph of
+        # its own after the list, so the entry keeps its two bullets.
+        bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items)
+                       + (f"\n\n  {advice}" if advice else ""))
+    elif advice:
+        bullets.append(advice)
     return bullets
 
 
