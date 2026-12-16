@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T15:30:07.232112+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "fork": "riseproject-upstreaming/ExtensionClass",
+    "from_state": "queued.provisioning",
+    "head": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49833173784
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
