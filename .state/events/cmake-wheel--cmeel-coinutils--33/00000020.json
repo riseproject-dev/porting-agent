@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T18:37:27.371347+00:00",
+  "cause": {
+    "id": "comment-7781598953",
+    "type": "command"
+  },
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "to_state": "development.fix_needed",
+    "verb": "retract_submission"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff",
+    "revision": 3
+  },
+  "kind": "retract_submission",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49873909738
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  }
+}
