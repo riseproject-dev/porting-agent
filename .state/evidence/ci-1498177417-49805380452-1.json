@@ -1,0 +1,72 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "candidate_head_sha": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "event": "workflow_dispatch",
+    "expected_wheels": [],
+    "head_sha": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153448025032,
+        "name": "coverage / coverage (3.x, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153448025752,
+        "name": "coverage / coverage (pypy3.12, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153449142084,
+        "name": "coverage / merge-coverage",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153449144560,
+        "name": "wheels",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/gmpy2",
+    "repository_id": 1498177417,
+    "run_attempt": 1,
+    "run_id": 49805380452,
+    "test_merge_sha": null,
+    "workflow_id": 455471139,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T13:17:38.193218+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "debug_present": false,
+  "evidence_id": "ci-1498177417-49805380452-1",
+  "kind": "ci",
+  "limitations": [
+    "CI ran on the clean head d65bbd18bca3379057d1435fcd68abd04e91a5b7 of `riscv64`: the series of d38b31838e1cc1d42265325cb6817410968f96e3 on `riscv64-dev` without its debug commits",
+    "see problems",
+    "job 'coverage / coverage (3.x, ubuntu-22.04)' failed (failure)",
+    "job 'coverage / coverage (pypy3.12, ubuntu-22.04)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49805380452 attempt 1: failed"
+}
