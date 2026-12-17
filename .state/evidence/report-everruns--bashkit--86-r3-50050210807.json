@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-17T12:51:34.909937+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17117707543,
+      "run_id": "50050210807"
+    },
+    "changed_files": [
+      ".github/workflows/publish-python.yml",
+      ".github/workflows/python.yml"
+    ],
+    "head_after": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "head_before": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+    "patch": {
+      "base": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+      "head": "d3e62c738658173eaa5da6569f379431b135eac6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bashkit"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt 3 commits on base_sha 8a7f29ac30: (1) non-debug commit updating publish-python.yml with ubuntu-24.04-riscv row + Rule 10 setup-python mirror and updating both platform docs to 8 native wheels; (2) {debug} commit disabling macos-latest in ci.yml (using exclude on jq-native to preserve test_experimental_jq_ci.py); (3) {debug} commit adding build-wheel-riscv64 (build + offline install + BashTool smoke test) to active python.yml.",
+          "evidence": "Commits 0390b958, ba915557, d3e62c73; passed check_workflow_parity.py, check_okf.py, check_doc_links.py, and 84 unit tests in ubuntu-24.04-riscv (exit 0, log sha256 c62830dbe58b208bc3bfbf663b800e46088ca337bcae1d0f289164e8c3ab35cb); passed all 307 host scripts/tests; passed 2-round review loop (Round 2: 3/3 OK).",
+          "lesson": "Use matrix exclude for macos-latest on jq-native so test_experimental_jq_ci.py stays green, and avoid pip install twine on ubuntu-24.04-riscv (pulls sdist-only cryptography/cffi) in favor of offline wheel install and native BashTool smoke test.",
+          "outcome": "adopted",
+          "title": "Rewrite series with Rule 10 setup-python mirror, {debug} macos-latest disable in ci.yml, and {debug} riscv64 wheel build + smoke test in python.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Replace if: matrix.os != 'linux' on actions/setup-python in .github/workflows/publish-python.yml with Rule 10's runner-gated mirror expression",
+          "why": "Address luhenry's CHANGES_REQUESTED review on PR #1 line 109 while complying with Rule 10 (riseproject-dev/python-versions mirror for ubuntu-24.04-riscv, empty string fallback for all other runners)."
+        },
+        {
+          "what": "Add a {debug} commit disabling macos-latest runners in .github/workflows/ci.yml",
+          "why": "Fix the 7 macos-latest jobs cancelled with cause=no_runner in fork CI run 49962054417 per Rule 3 while keeping scripts/tests/test_experimental_jq_ci.py passing via matrix exclude on jq-native."
+        },
+        {
+          "what": "Drop the ineffective {debug} trigger on disabled_manually publish-python.yml and add a {debug} build-wheel-riscv64 job to active .github/workflows/python.yml",
+          "why": "publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, so a {debug} job in active python.yml is required to execute actions/setup-python + PyO3/maturin-action + wheel smoke testing on native ubuntu-24.04-riscv in fork PR CI."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417; fixed upstream in everruns/bashkit#3146 (9ea412d5da). Advancing base_sha or editing site/ is outside worker scope and allowed_paths, and Rule 5 forbids disabling Audit.",
+          "what": "Pre-existing ci.yml Audit job failure on frozen base_sha 8a7f29ac30 (site/pnpm-lock.yaml GHSA-rfgr-cjwv-66j6)"
+        },
+        {
+          "evidence": "log sha256 bbc29ced3f87848d9ef0ba780b9e9c7361ec3c1f27a218bda1125ceb515a6716 (306/307 passed in container; all 307/307 passed on host with node).",
+          "what": "Full scripts/tests discovery inside ubuntu-24.04-riscv failed on 1 unrelated test (test_wasm_package_gates) because node is not installed in the minimal riscv64 image"
+        }
+      ],
+      "history_digest": "c97baae49665193c045084f150f23ab1d9215cf38640f5d3175127df7478fca6",
+      "open_items": [
+        "Advance base_sha onto everruns/bashkit main (>= 9ea412d5da, everruns/bashkit#3146) as luhenry selected in Option 1, since worker scope cannot advance base_sha or edit site/pnpm-lock.yaml and ci.yml Audit will otherwise remain red on 8a7f29ac30.",
+        "Verify native ubuntu-24.04-riscv wheel build and BashTool smoke test in fork PR CI (.github/workflows/python.yml build-wheel-riscv64) once pushed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In .github/workflows/python.yml:382-385, pip install twine pulls sdist-only cryptography/cffi on riscv64 without a host Rust toolchain, and the job did not install or smoke-test the built cp39-abi3 wheel.",
+            "resolution": "Replaced the twine step in Patch 3/3 with Verify and smoke-test wheel (ls dist/*.whl, offline pip install --no-index --find-links, and BashTool().execute_sync('echo hello') smoke test). Confirmed fixed in Round 2 by all 3 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "build-wheel-riscv64 ran pip install twine on ubuntu-24.04-riscv and omitted wheel smoke test"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 Reviewer 3 questioned setting mirror: on actions/setup-python@v7.1.0 for ubuntu-24.04-riscv.",
+            "resolution": "Worker Rule 10 mandates mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main for ubuntu-24.04-riscv ('' otherwise) since actions/python-versions has no riscv64 builds. Confirmed OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "mirror input on actions/setup-python for ubuntu-24.04-riscv"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "ci.yml Audit will still fail on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6) until base_sha is advanced outside worker scope.",
+            "resolution": "Deferred (outside worker scope); documented in proposal blockers and report open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Frozen base_sha 8a7f29ac30 precedes upstream Audit fix 9ea412d5da"
+          }
+        ],
+        "round_digests": [
+          "0ac710c6242fb26aa83de917451b626a32354dfd9e47e53d535b917b46c98e44",
+          "284d6176983bdb6bcae44560b1abb579328778acecacfdde636934b97082ba87"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 fresh read-only reviewers on series 0ac710c6) identified 1 actionable P1 in Patch 3/3 (pip install twine on ubuntu-24.04-riscv + missing wheel smoke test), 1 Rule-10 clarification on setup-python mirror, and 1 out-of-scope P2 (frozen base_sha Audit). Fixed the P1 in Patch 3/3, re-ran riscv64 validation (exit 0), and ran Round 2 (3 fresh read-only reviewers on series 284d6176): all 3 returned Verdict: OK with 0 P0 and 0 P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64 series on base_sha 8a7f29ac30 to address luhenry's PR #1 review comment (replacing if: matrix.os != 'linux' with Rule 10's actions/setup-python@v7.1.0 mirror input for ubuntu-24.04-riscv), disable the 7 no_runner macos-latest jobs in ci.yml via a {debug} commit per Rule 3, and add a {debug} ubuntu-24.04-riscv wheel build and native smoke-test job in active python.yml because publish-python.yml is disabled_manually on the fork.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv uname -m, check_workflow_parity, check_okf, check_doc_links, and 84 workflow/supply-chain/release/doc unit tests on HEAD d3e62c73",
+          "evidence": "exit 0, log sha256 c62830dbe58b208bc3bfbf663b800e46088ca337bcae1d0f289164e8c3ab35cb",
+          "result": "passed"
+        },
+        {
+          "check": "Host full scripts/tests unittest discovery",
+          "evidence": "307 tests ran in 18.2s, OK (2 Windows-only skipped)",
+          "result": "passed"
+        },
+        {
+          "check": "riseproject-dev/python-versions versions-manifest.json check for Python 3.12 riscv64",
+          "evidence": "Confirmed 3.12.0 through 3.12.16 linux-24.04-riscv64 tarballs present",
+          "result": "passed"
+        },
+        {
+          "check": "Native ubuntu-24.04-riscv maturin-action wheel build and smoke test",
+          "evidence": "Deferred to fork PR CI build-wheel-riscv64 job in .github/workflows/python.yml (local QEMU full Rust build timed out at 2400s in r1)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:07:45.800328+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50050210807"
+    }
+  },
+  "digests": {
+    "report": "24656bbdf680e04596c2271e6460ecd3f3944761b3d926c05d4d417cf122387f"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r3-50050210807",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64 series on base_sha 8a7f29ac30 to address luhenry's PR #1 review comment (replacing if: matrix.os != 'linux' with Rule 10's actions/setup-python@v7.1.0 mirror input for ubuntu-24.04-riscv), disable the 7 no_runner macos-latest jobs in ci.yml via a {debug} commit per Rule 3, and add a {debug} ubuntu-24.04-riscv wheel build and native smoke-test job in active python.yml because publish-python.yml is disabled_manually on the fork."
+}

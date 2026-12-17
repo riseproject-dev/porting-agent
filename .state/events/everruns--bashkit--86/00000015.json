@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T12:51:34.909937+00:00",
+  "cause": {
+    "id": "branch:d3e62c738658",
+    "type": "observation"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50056778801
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 4
+  }
+}
