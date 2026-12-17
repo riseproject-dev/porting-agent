@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T05:52:26.770879+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-datamade--affinegap--26-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 26,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/26"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T11:54:00.216480+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "085289053102fae7585a47ae12f752784b5a0bc6",
     "full_name": "dedupeio/affinegap",
     "repository_id": 26876276
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499484545,
+    "head_sha": "4de03d4375f4d1a9c7940b4b63a547ca52dbf377",
+    "id": 5885914070,
+    "number": 31,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/dedupeio/affinegap/pull/31"
+  }
 }

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T11:54:00.216480+00:00",
+  "cause": {
+    "id": "upstream-pr-5885902847",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "1aa4e0e961e457b114dda2fa2bec2f15b5555c44",
+    "pr_number": 21,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50045575367
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}
