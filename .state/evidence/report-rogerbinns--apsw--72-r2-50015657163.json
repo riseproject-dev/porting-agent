@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-17T09:17:02.024744+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "artifact": {
+      "artifact_id": 17098977060,
+      "run_id": "50015657163"
+    },
+    "changed_files": [
+      ".github/workflows/build-testpypi.yml"
+    ],
+    "head_after": "46817bf81ba070be84144af6478e32627730a05c",
+    "head_before": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+    "patch": {
+      "base": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+      "head": "46817bf81ba070be84144af6478e32627730a05c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/apsw"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 46817bf81ba070be84144af6478e32627730a05c (`{debug} Disable macOS runners in build-testpypi workflow`) removing `macos-15-intel` and `macos-15` from `jobs.binary.strategy.matrix.os` in `.github/workflows/build-testpypi.yml` while leaving `.github/workflows/build-pypi.yml` and all non-macOS runners untouched.",
+          "evidence": "CI run 49979642708 had 0 failing jobs, 52 passing jobs (including all 7 ubuntu-24.04-riscv jobs with uploaded artifacts), and 1 cancelled job (`binary (macos-15, cp312)`, cause `no_runner`). Container YAML validation exited 0 (log sha256 8d5a3d20be1b072cdd25c16695e9876869af710b8eb31a8a26b133f4145ee6d3); 3/3 reviewers returned Verdict: OK.",
+          "lesson": "Isolating hosted macOS runner disablement in a dedicated {debug} commit unblocks fork PR CI without altering upstream-facing workflow parity.",
+          "outcome": "adopted",
+          "title": "Disable hosted macOS runners in build-testpypi.yml via a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited CI evidence ci-1499986405-49979642708-1, workflow history, and run 49979642708 artifacts",
+          "why": "Confirm the exact cause of the CI failure and verify whether any riscv64 or non-macOS jobs failed."
+        },
+        {
+          "what": "Appended {debug} commit 46817bf81ba070be84144af6478e32627730a05c removing macos-15-intel and macos-15 from .github/workflows/build-testpypi.yml",
+          "why": "Rule 3 requires disabling every macos-* entry of that matrix in a single {debug} commit when a GitHub-hosted macos-* job is cancelled with cause no_runner."
+        },
+        {
+          "what": "Validated workflow YAML and matrix configuration in the ubuntu-24.04-riscv reproduction container and ran a 3-reviewer review loop",
+          "why": "Confirm valid workflow syntax, intact riscv64/non-macOS matrix entries, preserved build-pypi.yml, and security/scope compliance."
+        }
+      ],
+      "contribution_id": "rogerbinns--apsw/72",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "abf9936bb46bc5de60df8a79afb0b7425ab734270b75accd61e590c76747165e",
+      "open_items": [
+        "Fork PR CI must re-run .github/workflows/build-testpypi.yml on head 46817bf81ba070be84144af6478e32627730a05c and complete green across all 35 binary, 3 pyodide, and 1 source jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cc1f951a3275af5163efc79a070e2cde4b346951fa5c228f9a2415f613161627"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series cc1f951a3275af5163efc79a070e2cde4b346951fa5c228f9a2415f613161627 with 3 independent reviewers (correctness/regressions, tests/validation/CI/security, simplicity/scope/conventions). All 3 returned Verdict: OK with 0 findings; no changes were made after review."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49979642708 (binary (macos-15, cp312) cancelled with cause no_runner while all 52 other executed jobs including all 7 ubuntu-24.04-riscv jobs succeeded), appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in .github/workflows/build-testpypi.yml per Rule 3, validated YAML in ubuntu-24.04-riscv, and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML syntax and matrix validation in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m = riscv64, YAML_VALIDATION_OK, log sha256 8d5a3d20be1b072cdd25c16695e9876869af710b8eb31a8a26b133f4145ee6d3.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 reviewed digest cc1f951a3275af5163efc79a070e2cde4b346951fa5c228f9a2415f613161627; 3/3 reviewers returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Containerized cibuildwheel@v4.3 workflow run",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to GitHub Actions PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rogerbinns--apsw/72@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:54:36.528865+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50015657163"
+    }
+  },
+  "digests": {
+    "report": "af592eb5ade4e3b3c95ebcfad1e3e9578a6b24f3e4e3f7e849ba913a380547f2"
+  },
+  "evidence_id": "report-rogerbinns--apsw--72-r2-50015657163",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49979642708 (binary (macos-15, cp312) cancelled with cause no_runner while all 52 other executed jobs including all 7 ubuntu-24.04-riscv jobs succeeded), appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in .github/workflows/build-testpypi.yml per Rule 3, validated YAML in ubuntu-24.04-riscv, and passed a 1-round 3-reviewer review loop cleanly."
+}
