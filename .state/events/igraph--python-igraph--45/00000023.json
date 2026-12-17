@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T17:18:38.946487+00:00",
+  "cause": {
+    "id": "50108848422",
+    "type": "result"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: Upstream maintainer `@szhorvat` commented on https://github.com/igraph/python-igraph/pull/915#issuecomment-7813726549 asking to check the copyright assignment box at the end of the PR description of https://github.com/igraph/python-igraph/pull/915 (\"By submitting this pull request, I assign the copyright of my contribution to _The igraph development team_.\"). No code changes were requested and fork CI passed (https://github.com/riseproject-upstreaming/python-igraph/actions/runs/49994365369). Because assigning copyright is a legal decision and the worker cannot edit the upstream PR description, how would you like to proceed?\n\nOptions:\n1. Edit the description of https://github.com/igraph/python-igraph/pull/915 on GitHub to check the copyright assignment box (`- [x]`), reply to `@szhorvat`, and let the upstream review continue with no branch changes.\n2. Decline the copyright assignment and close or withdraw https://github.com/igraph/python-igraph/pull/915 (and park this contribution).\n\nRecommendation: Option 1, if you are authorized and willing to assign copyright of this contribution to The igraph development team; otherwise Option 2.",
+    "question_evidence_id": "question-igraph--python-igraph--45-r4-50108848422",
+    "reason": "QUESTION FOR A HUMAN: Upstream maintainer `@szhorvat` commented on https://github.com/igraph/python-igraph/pull/915#issuecomment-7813726549 asking to check the copyright assignment box at the end of the PR description of https://github.com/igraph/python-igraph/pull/915 (\"By submitting this pull request, I assign the copyright of my contribution to _The igraph development team_.\"). No code changes were requested and fork CI passed (https://github.com/riseproject-upstreaming/python-igraph/actions/",
+    "report_evidence_id": "report-igraph--python-igraph--45-r4-50108848422",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50110962762
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

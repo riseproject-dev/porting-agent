@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T17:18:38.946487+00:00",
+  "cause": {
+    "id": "package-comment-7814364060",
+    "type": "tick"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "6538ddffdb64d69cc29a8ce795b63e34052a6fe2",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/13#issuecomment-7814364060",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50110962762
+  },
+  "schema_version": 1,
+  "sequence": 51,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
