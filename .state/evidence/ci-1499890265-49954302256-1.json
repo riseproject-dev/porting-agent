@@ -1,0 +1,113 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "99496acee3e6878312393b64e21bce5c5c913254",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576393,
+        "name": "build (src, 3.14)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576483,
+        "name": "build (3.14, lib)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153973576495,
+        "name": "build (3.14, src)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576825,
+        "name": "build-riscv64 (src)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576864,
+        "name": "build (3.14, lib)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576916,
+        "name": "build (3.14, src)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576942,
+        "name": "build-riscv64 (lib)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153973576969,
+        "name": "wheels-riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cvxopt",
+    "repository_id": 1499890265,
+    "run_attempt": 1,
+    "run_id": 49954302256,
+    "test_merge_sha": null,
+    "workflow_id": 457179898,
+    "workflow_path": ".github/workflows/linux_build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T06:46:27.965914+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "debug_present": false,
+  "evidence_id": "ci-1499890265-49954302256-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'build (3.14, src)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/linux_build.yml run 49954302256 attempt 1: not_executed"
+}

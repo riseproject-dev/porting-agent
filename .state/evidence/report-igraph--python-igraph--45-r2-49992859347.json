@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T06:46:27.965914+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "artifact": {
+      "artifact_id": 17088960861,
+      "run_id": "49992859347"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "d24a2724a941710830c4c90706ff24e46448554b",
+    "head_before": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+    "patch": {
+      "base": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+      "head": "d24a2724a941710830c4c90706ff24e46448554b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-igraph"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false directly under build_wheel_macos in .github/workflows/build.yml in commit d24a2724a941710830c4c90706ff24e46448554b ('{debug} disable macOS wheel jobs on fork'), appended on top of fb01b0e16e53affba717d11b3dc8a0814df6dfd7.",
+          "evidence": "CI run 49955353318 had 14/16 jobs succeed (including riscv64 manylinux and musllinux) and only the two macos-latest jobs cancelled with cause no_runner. Post-edit YAML validation in riscv64 container exited 0 (log sha256 a1732c15ce332ed42dda60b23e115b2d7672f4c91242a52db020ec7ba80dcc6f); all 3 reviewers returned OK.",
+          "lesson": "When a job sets runs-on: macos-latest at job level and only varies arch in strategy.matrix, job-level if: false disables all matrix legs cleanly without creating an invalid empty matrix.",
+          "outcome": "adopted",
+          "title": "Job-level if: false on build_wheel_macos in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 49955353318 jobs, artifacts, and history evidence for fb01b0e16e53affba717d11b3dc8a0814df6dfd7.",
+          "why": "Confirm whether any non-macOS job failed and verify that both riscv64 jobs succeeded and uploaded wheels."
+        },
+        {
+          "what": "Appended a 1-line {debug} commit adding if: false to build_wheel_macos in .github/workflows/build.yml, validated in the riscv64 reproduction image, and ran the 3-reviewer review loop.",
+          "why": "Resolve the no_runner cancellations on macos-latest per Rule 3 without modifying the approved riscv64 implementation commit."
+        }
+      ],
+      "contribution_id": "igraph--python-igraph/45",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "6117ad26df5ff70714d095b34b5f636d8c54db2682dc237a1e7edfca3a945c12",
+      "open_items": [
+        "Re-verify fork CI passes cleanly with build_wheel_macos skipped and all 14 remaining jobs (including riscv64 manylinux and musllinux) succeeding.",
+        "Human confirmation of .github/pull_request_template.md copyright assignment before upstream PR submission."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "aac08d7661788e250102faa3a4e9a8bef3ba6c71a35ca74c2df5f0b7f2bc55b2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, CI/repair completeness, simplicity/scope/security) against series digest aac08d7661788e250102faa3a4e9a8bef3ba6c71a35ca74c2df5f0b7f2bc55b2. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a fork-only {debug} commit setting if: false on build_wheel_macos in .github/workflows/build.yml to resolve the two macos-latest no_runner cancellations in CI run 49955353318 while preserving all 14 passing jobs (including both riscv64 wheel jobs).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pre-edit riscv64 container probe and YAML parse",
+          "evidence": "uname -m == riscv64, exit 0, log sha256 ca03cfcd2954b4da4d80f406d269f7c146daf1967e4013078450aad15db3f974",
+          "result": "passed"
+        },
+        {
+          "check": "Post-edit riscv64 container workflow YAML and if: false assertion",
+          "evidence": "11 jobs parsed, build_wheel_macos.if == False, both riscv64 jobs present; exit 0, log sha256 a1732c15ce332ed42dda60b23e115b2d7672f4c91242a52db020ec7ba80dcc6f",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and patches.mbox sha256 consistency",
+          "evidence": "bundle verified for fb01b0e16e53affba717d11b3dc8a0814df6dfd7..d24a2724a941710830c4c90706ff24e46448554b; patches.mbox sha256 aac08d7661788e250102faa3a4e9a8bef3ba6c71a35ca74c2df5f0b7f2bc55b2",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 fresh reviewers (correctness/regressions, CI/repair completeness, simplicity/scope/security) returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "igraph--python-igraph/45@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:26:39.706536+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49992859347"
+    }
+  },
+  "digests": {
+    "report": "1279d88a8d86b545133d50a7d4a84cb9bc8d4a95878ba211cba3b97eac5d892f"
+  },
+  "evidence_id": "report-igraph--python-igraph--45-r2-49992859347",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a fork-only {debug} commit setting if: false on build_wheel_macos in .github/workflows/build.yml to resolve the two macos-latest no_runner cancellations in CI run 49955353318 while preserving all 14 passing jobs (including both riscv64 wheel jobs)."
+}

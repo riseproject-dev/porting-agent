@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T06:46:27.965914+00:00",
+  "cause": {
+    "id": "49992859347",
+    "type": "result"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "branch_head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "previous_head": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+    "report_evidence_id": "report-igraph--python-igraph--45-r2-49992859347",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49994657397
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

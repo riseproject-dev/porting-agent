@@ -1,0 +1,185 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361071,
+        "name": "system (netbsd, 11.0, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154070361290,
+        "name": "direct (macos/x86, 3.11)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361306,
+        "name": "system (freebsd, 15.1, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361405,
+        "name": "sdist (ubuntu, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361409,
+        "name": "sdist (macos, 3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154070361491,
+        "name": "direct (linux/riscv, 3.12)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361522,
+        "name": "direct (linux/x86, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361544,
+        "name": "direct (linux/x86, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361548,
+        "name": "conda (ubuntu, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361557,
+        "name": "direct (linux/arm, 3.13)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154070361576,
+        "name": "direct (macos, 3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154070361639,
+        "name": "direct (macos, 3.15)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361691,
+        "name": "direct (linux/x86, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154070361714,
+        "name": "direct (macos, 3.9)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154070361838,
+        "name": "direct (linux/x86, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pysam",
+    "repository_id": 1499973156,
+    "run_attempt": 1,
+    "run_id": 49983622346,
+    "test_merge_sha": null,
+    "workflow_id": 457271282,
+    "workflow_path": ".github/workflows/ci.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T06:46:27.965914+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "debug_present": false,
+  "evidence_id": "ci-1499973156-49983622346-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'direct (linux/riscv, 3.12)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yaml run 49983622346 attempt 1: failed"
+}

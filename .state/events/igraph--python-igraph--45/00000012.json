@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T06:46:27.965914+00:00",
+  "cause": {
+    "id": "branch:d24a2724a941",
+    "type": "observation"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49994657397
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
