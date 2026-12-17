@@ -38,6 +38,9 @@ jobs:
       - name: Validate committed state
         run: uv run --locked python -m state validate
 
+      - name: The history reference of the reading-state skill matches the schemas
+        run: uv run --locked python scripts/generate_history_doc.py --check
+
       - name: Python lint
         run: uv run --locked ruff check .
 

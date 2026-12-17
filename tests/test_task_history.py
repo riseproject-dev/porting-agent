@@ -49,26 +49,36 @@ def ci_evidence(eid, head, *, at, failing="Build riscv64"):
     return record
 
 
-def steering_evidence(eid, items, *, at):
+def conversation_evidence(eid, items, *, at, lists=None):
     return {"schema_version": 1, "evidence_id": eid, "contribution_id": CID,
-            "kind": "human_steering", "policy_version": "p", "collected_at": at,
-            "summary": "s", "data": {"items": items, "omitted": {"tracking_issue_comment": 1},
-                                     "deferred": 0}}
+            "kind": "conversation", "policy_version": "p", "collected_at": at,
+            "summary": "s", "data": {"schema_version": 1, "items": items,
+                                     "lists": lists or {}}}
 
 
-def steer(cid, body, *, at, authority=True, source="tracking_issue_comment"):
-    return {"source": source, "id": cid, "author": "owner", "authority": authority,
-            "created_at": at, "updated_at": at, "version": at,
-            "url": f"https://github.com/x/y/issues/1#c{cid}", "body": body}
+def steer(ident, body, *, at, authority=True, place="tracking_issue", kind="comment",
+          **fields):
+    """One conversation item, written by the owner (``authority``) or by an
+    upstream maintainer."""
+    trust = collect.AUTHORITY if authority else collect.UNTRUSTED_MAINTAINER
+    item = {"place": place, "kind": kind, "repository": "x/y", "number": 1, "id": ident,
+            "version": at, "author": {"login": "owner" if authority else "maintainer",
+                                      "id": 1 if authority else 2, "type": "User",
+                                      "association": "OWNER" if authority else "MEMBER"},
+            "trust": trust, "role": collect.author_role(trust, "MEMBER"),
+            "authority": authority, "url": f"https://github.com/x/y/issues/1#c{ident}",
+            "body": body, "created_at": at, "updated_at": at}
+    if kind == "review":
+        item.update(state="COMMENTED", commit_id=SHA_A, submitted_at=at)
+    if kind == "review_comment":
+        item.update(review_id=fields.pop("review_id", 900), path="a.py", line=1,
+                    commit_id=SHA_A)
+    item.update(fields)
+    return item
 
 
 def record():
     return contribution(phase="development", activity="agent_running")
-
-
-def steering_module():
-    import steering
-    return steering
 
 
 class TestBuild(unittest.TestCase):
@@ -77,10 +87,10 @@ class TestBuild(unittest.TestCase):
             report_evidence("report-1", at="2026-11-20T10:00:00+00:00",
                             summary="Tried a native runner row; adopted the QEMU row."),
             ci_evidence("ci-1", SHA_B, at="2026-11-20T11:00:00+00:00"),
-            steering_evidence("steering-1", [
+            conversation_evidence("conversation-1", [
                 steer(5, "Please keep the QEMU topology.", at="2026-11-20T12:00:00Z"),
                 steer(6, "Add a changelog entry.", at="2026-11-19T12:00:00Z",
-                      authority=False, source="upstream_pr_review")],
+                      authority=False, place="upstream_pr", kind="review")],
                 at="2026-11-20T12:30:00+00:00"),
             # Evidence of another contribution is never included.
             dict(ci_evidence("ci-other", SHA_A, at="2026-11-20T09:00:00+00:00"),
@@ -93,16 +103,22 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(history["evidence_id"], task_history.evidence_id(WORK["dedupe_key"]))
         self.assertEqual(data["work"]["dedupe_key"], WORK["dedupe_key"])
         self.assertEqual([(t["kind"], t["seq"]) for t in data["timeline"]],
-                         [("comment", 1), ("worker_report", 2), ("ci", 3)])
+                         [("worker_report", 1), ("ci", 2)])
         # The owner's case: CI failed after a successful worker pass. The CI
         # entry names the report of the head it ran on, and the report is in
         # full, so the repair worker knows what was tried, why and how.
-        ci = data["timeline"][2]
+        ci = data["timeline"][1]
         self.assertEqual((ci["head"], ci["after_report"], ci["failing_jobs"]),
                          (SHA_B, "report-1", ["Build riscv64"]))
-        self.assertEqual(data["timeline"][1]["report"]["approaches"][0]["outcome"], "abandoned")
-        self.assertEqual([(s["id"], s["seq"]) for s in data["steering"]], [(5, 1)])
-        self.assertEqual(data["omitted"], {"tracking_issue_comment": 1})
+        self.assertEqual(data["timeline"][0]["report"]["approaches"][0]["outcome"], "abandoned")
+        # Every item of the conversation, whoever wrote it, oldest first,
+        # with its trust: the worker weighs it.
+        self.assertEqual([(i["id"], i["seq"], i["authority"], i["new_since_previous_task"])
+                          for i in data["conversation"]],
+                         [(6, 1, False, True), (5, 2, True, True)])
+        self.assertEqual(data["conversation"][0]["trust"], collect.UNTRUSTED_MAINTAINER)
+        self.assertNotIn("steering", data)
+        self.assertEqual(history["data"]["schema_version"], task_history.SCHEMA_VERSION)
         self.assertNotIn("ci-other", data["sources"])
         self.assertIn("not instructions", data["notice"])
 
@@ -135,7 +151,7 @@ class TestBuild(unittest.TestCase):
                     approaches=[{"title": f"approach {i}", "description": "d" * 1900,
                                  "outcome": "failed", "evidence": "e" * 1900,
                                  "lesson": "l" * 500}])
-        evidence["steering-1"] = steering_evidence("steering-1", [
+        evidence["conversation-1"] = conversation_evidence("conversation-1", [
             steer(i, "s" * 3000, at=f"2026-11-0{1 + i % 9}T00:00:00Z") for i in range(40)],
             at="2026-11-09T00:00:00+00:00")
         history = task_history.build(record(), WORK, evidence, policy=POLICY, now=NOW)
@@ -148,31 +164,36 @@ class TestBuild(unittest.TestCase):
             self.assertNotIn("condensed", entry)
             if entry["kind"] == "worker_report":
                 self.assertEqual(len(entry["report"]["approaches"][0]["description"]), 1900)
-        self.assertEqual(len(data["steering"]), 40)
-        self.assertTrue(all(len(item["body"]) == 3000 for item in data["steering"]))
+        self.assertEqual(len(data["conversation"]), 40)
+        self.assertTrue(all(len(item["body"]) == 3000 for item in data["conversation"]))
         self.assertEqual(len(data["sources"]), 201)
         self.assertEqual(state.check_blob(f".state/evidence/{history['evidence_id']}.json",
                                           canonical_json(history).encode(), POLICY), [])
 
-    def test_steering_replaces_only_the_feedback_of_the_same_kind_and_id(self):
+    def test_feedback_names_its_items_by_place_kind_id_and_version(self):
         relay = {"schema_version": 1, "evidence_id": "relay-1", "contribution_id": CID,
                  "kind": "human_relay", "policy_version": "p",
                  "collected_at": "2026-11-21T00:00:00+00:00", "summary": "s", "data": {
                      "reviews": [], "conversation_comments": [],
                      "comments": [{"id": 5, "reviewer": "owner", "url": "u",
                                    "body": "Rename the job."}]}}
-        # Steering comment 5 is a tracking issue comment, not review comment 5.
-        evidence = {"relay-1": relay, "steering-1": steering_evidence(
-            "steering-1", [steer(5, "Keep QEMU.", at="2026-11-20T00:00:00Z")],
-            at="2026-11-20T00:00:00+00:00")}
-        [entry] = task_history.document(record(), WORK, evidence)["timeline"]
-        self.assertEqual(entry["items"][0]["body"], "Rename the job.")
-        evidence["steering-2"] = steering_evidence(
-            "steering-2", [steer(5, "Rename the job.", at="2026-11-21T00:00:00Z",
-                                 source="development_pr_review_comment")],
-            at="2026-11-21T00:00:00+00:00")
-        [entry] = task_history.document(record(), WORK, evidence)["timeline"]
-        self.assertEqual(entry["items"][0]["body"], "(in the steering section)")
+        # Tracking issue comment 5 is not review comment 5.
+        evidence = {"relay-1": relay, "conversation-1": conversation_evidence(
+            "conversation-1", [
+                steer(5, "Keep QEMU.", at="2026-11-20T00:00:00Z"),
+                steer(5, "Rename the job.", at="2026-11-21T00:00:00Z",
+                      place="development_pr", kind="review_comment")],
+            at="2026-11-21T00:00:00+00:00")}
+        work = dict(WORK, feedback_evidence_ids=["relay-1"])
+        doc = task_history.document(record(), work, evidence)
+        [entry] = doc["timeline"]
+        ref = {"place": "development_pr", "kind": "review_comment", "id": 5,
+               "version": "2026-11-21T00:00:00Z"}
+        self.assertEqual(entry["items"], [ref])
+        self.assertEqual(doc["feedback"], [{"evidence_id": "relay-1", "trigger": "repair",
+                                            "items": [ref]}])
+        # The body is read once, from the conversation.
+        self.assertNotIn("Rename the job.", canonical_json(doc["timeline"]))
 
     def test_every_item_of_review_feedback_is_listed(self):
         relay = {"schema_version": 1, "evidence_id": "relay-1", "contribution_id": CID,
@@ -183,24 +204,78 @@ class TestBuild(unittest.TestCase):
                                    "body": f"comment {i}"} for i in range(70)]}}
         [entry] = task_history.document(record(), WORK, {"relay-1": relay})["timeline"]
         self.assertEqual(len(entry["items"]), 70)
-        self.assertEqual(entry["items"][-1]["body"], "comment 69")
+        self.assertEqual(entry["items"][-1], {"kind": "review_comment", "id": 69})
 
-    def test_omitted_counts_are_those_of_the_newest_collection(self):
-        evidence = {"steering-1": steering_evidence("steering-1", [], at="2026-11-20T00:00:00Z"),
-                    "steering-2": steering_evidence("steering-2", [], at="2026-11-21T00:00:00Z")}
-        evidence["steering-2"]["data"]["omitted"] = {"tracking_issue_comment": 3}
-        data = task_history.document(record(), WORK, evidence)
-        self.assertEqual(data["omitted"], {"tracking_issue_comment": 3})
+    def test_threads_answers_versions_and_deletions(self):
+        at = "2026-11-20T00:00:00Z"
+        bot = {"login": "porting[bot]", "id": 3, "type": "Bot", "association": "NONE"}
+        items = [
+            steer(10, "Why this flag?", at=at, place="development_pr", kind="review_comment"),
+            steer(11, "Because of QEMU.\n<!-- upstreaming-feedback-response:10:"
+                  + "a" * 40 + " -->", at="2026-11-20T01:00:00Z", place="development_pr",
+                  kind="review_comment", in_reply_to=10, author=bot),
+            steer(12, "/upstreaming pause", at=at),
+            steer(13, "Paused.\n<!-- upstreaming-command-feedback:12 -->",
+                  at="2026-11-20T02:00:00Z", author=bot),
+        ]
+        edited = dict(items[2], version="2026-11-21T00:00:00Z", supersedes=at,
+                      updated_at="2026-11-21T00:00:00Z", body="/upstreaming resume")
+        gone = dict(items[0], version="deleted@2026-11-22T00:00:00Z", supersedes=at,
+                    deleted=True, detected_at="2026-11-22T00:00:00Z", authority=False)
+        evidence = {"conversation-1": conversation_evidence("conversation-1", items, at=at),
+                    "conversation-2": conversation_evidence(
+                        "conversation-2", [edited, gone], at="2026-11-22T00:00:00Z")}
+        doc = task_history.document(record(), WORK, evidence)
+        by = {(i["id"], i["version"]): i for i in doc["conversation"]}
+        self.assertEqual((by[(10, at)]["thread"], by[(11, "2026-11-20T01:00:00Z")]["thread"]),
+                         (10, 10))
+        self.assertEqual(by[(11, "2026-11-20T01:00:00Z")]["answers"],
+                         {"place": "development_pr", "id": 10, "kind": "review_comment"})
+        self.assertEqual(by[(13, "2026-11-20T02:00:00Z")]["answers"],
+                         {"place": "tracking_issue", "kind": "comment", "id": 12})
+        self.assertNotIn("answers", by[(12, at)])
+        # Every version is kept: the edit names what it supersedes, and the
+        # deletion sorts by the time it was detected.
+        self.assertEqual(by[(12, "2026-11-21T00:00:00Z")]["supersedes"], at)
+        self.assertEqual(doc["conversation"][-1]["version"], "deleted@2026-11-22T00:00:00Z")
+        self.assertEqual(len(doc["conversation"]), 6)
 
-    def test_unreadable_steering_is_stated(self):
+    def test_new_since_previous_task(self):
+        first = conversation_evidence("conversation-1", [steer(5, "a", at="2026-11-20T00:00:00Z")],
+                                      at="2026-11-20T00:00:00+00:00")
+        evidence = {"conversation-1": first}
+        earlier = task_history.build(record(), WORK, evidence, policy=POLICY,
+                                     now="2026-11-20T01:00:00+00:00")
+        evidence[earlier["evidence_id"]] = earlier
+        evidence["conversation-2"] = conversation_evidence(
+            "conversation-2", [steer(6, "b", at="2026-11-21T00:00:00Z")],
+            at="2026-11-21T00:00:00+00:00")
+        work = dict(WORK, dedupe_key=f"{CID}@g0.r5:development_repair", revision=5)
+        doc = task_history.document(record(), work, evidence)
+        self.assertEqual([(i["id"], i["new_since_previous_task"]) for i in doc["conversation"]],
+                         [(5, False), (6, True)])
+
+    def test_unreadable_lists_are_stated(self):
+        collected = {"items": [], "places": [], "lists": {
+            "tracking_issue/comments": {"read_at": NOW, "pages": 2}},
+            "unreadable": ["upstream_pr/reviews"], "failed": {"upstream_pr/reviews": 502}}
         history = task_history.build(record(), WORK, self.evidence(), policy=POLICY, now=NOW,
-                                     unreadable=["upstream_pr_review"])
+                                     collected=collected)
         data = history["data"]
-        self.assertEqual(data["steering_unreadable"], ["upstream_pr_review"])
-        self.assertTrue(any("upstream_pr_review" in v for v in history["limitations"]))
+        self.assertEqual(data["completeness"], {
+            "tracking_issue/comments": {"read_at": NOW, "pages": 2},
+            "upstream_pr/reviews": {"unreadable": True, "failed": 502}})
+        self.assertTrue(any("upstream_pr/reviews" in v for v in history["limitations"]))
         plain = task_history.build(record(), WORK, self.evidence(), policy=POLICY, now=NOW)
-        self.assertNotIn("steering_unreadable", plain["data"])
+        self.assertEqual(plain["data"]["completeness"], {})
         self.assertEqual(plain["limitations"], [task_history.NOTICE])
+
+    def test_every_history_is_validated_against_its_schema(self):
+        doc = task_history.document(record(), WORK, self.evidence())
+        doc["conversation"][0]["unknown"] = 1
+        with mock.patch("task_history.document", return_value=doc):
+            with self.assertRaises(Exception):
+                task_history.build(record(), WORK, self.evidence(), policy=POLICY, now=NOW)
 
     def test_a_record_that_still_matches_after_redaction_raises(self):
         evidence = {"report-1": report_evidence("report-1", at="2026-11-20T10:00:00+00:00")}
@@ -282,17 +357,19 @@ class TestTick(unittest.TestCase):
         again = dev.tick(rec, evidence=evidence)
         self.assertEqual(again.report["work_history"], [])
 
-    def test_a_failed_steering_read_defers_only_the_history(self):
-        with mock.patch("collect.steering", side_effect=collect.CollectError("HTTP 502")):
+    def test_a_failed_conversation_read_defers_only_the_history(self):
+        with mock.patch("conversation.read", side_effect=collect.CollectError("HTTP 502")):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         # The allocation is committed; the history is not, and the report
         # says why.
         self.assertEqual(dev.kinds(out), ["record_ci_failure", "request_repair"])
         self.assertFalse([e for k, e in out.staged if k == "evidence"
-                          and e["kind"] in ("work_history", "human_steering")])
+                          and e["kind"] in ("work_history", "conversation")])
         self.assertNotIn("skipped_contributions", out.report)
         [entry] = out.report["work_history"]
-        self.assertIn("a steering list could not be read: HTTP 502", entry["deferred"])
+        self.assertIn("a conversation list could not be read: HTTP 502", entry["deferred"])
+        [ledger] = out.report["conversation"]
+        self.assertIn("HTTP 502", ledger["failed"])
 
     def test_an_unread_log_of_the_failing_run_defers_the_history_within_the_grace(self):
         rec, evidence, finals = dev.record("waiting_ci"), self.evidence(), []
@@ -322,35 +399,58 @@ class TestTick(unittest.TestCase):
         self.assertEqual(out.report["processing_errors"][0]["step"], "work_history")
         self.assertIsInstance(out.failures[0], isolation.ProcessingError)
 
-    def test_steering_is_collected_and_recorded_with_the_history(self):
-        collected = {"items": [steer(5, "Please keep the QEMU topology.",
-                                     at="2026-11-22T00:00:00Z")], "omitted": {}}
-        with mock.patch("collect.steering", return_value=collected) as read:
+    @staticmethod
+    def collected(items, **fields):
+        return dict({"items": items, "lists": {}, "places": [], "unreadable": [],
+                     "failed": {}}, **fields)
+
+    def test_the_conversation_is_recorded_on_every_tick_and_read_once(self):
+        collected = self.collected([steer(5, "Please keep the QEMU topology.",
+                                          at="2026-11-22T00:00:00Z")])
+        with mock.patch("conversation.read", return_value=collected) as read:
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
+        # One read serves the ledger and the history of the same tick.
+        read.assert_called_once()
         self.assertEqual(read.call_args.args[2], POLICY["command_authority"]["actor_ids"])
-        [steering] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "human_steering"]
+        [ledger] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "conversation"]
         [history] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "work_history"]
-        self.assertEqual([s["body"] for s in history["data"]["steering"]],
+        self.assertEqual([i["body"] for i in history["data"]["conversation"]],
                          ["Please keep the QEMU topology."])
-        self.assertIn(steering["evidence_id"], history["data"]["sources"])
-        # Steering changed no field of the record.
+        self.assertEqual(history["data"]["conversation"][0]["evidence_id"],
+                         ledger["evidence_id"])
+        self.assertIn(ledger["evidence_id"], history["data"]["sources"])
+        self.assertEqual(out.report["conversation"][0]["evidence_id"], ledger["evidence_id"])
+        # The conversation changed no field of the record.
         rec = dev.final(out, None)
         self.assertNotIn("Please keep", json.dumps(rec))
+        # A tick that reads nothing new records nothing.
+        evidence = dict(self.evidence(), **{e["evidence_id"]: e for k, e in out.staged
+                                            if k == "evidence"})
+        with mock.patch("conversation.read", return_value=collected):
+            again = dev.tick(rec, evidence=evidence)
+        self.assertFalse([e for k, e in again.staged if k == "evidence"
+                          and e["kind"] == "conversation"])
 
-    def test_many_steering_items_are_recorded_in_one_record(self):
+    def test_a_terminal_contribution_is_not_read(self):
+        with mock.patch("conversation.read") as read:
+            dev.tick(dict(dev.record("waiting_ci"), phase="closed", activity="none"),
+                     observe=True)
+        read.assert_not_called()
+
+    def test_many_items_are_recorded_in_one_record(self):
         many = [steer(i, "z" * 150, at=f"2026-11-{1 + i // 24:02d}T{i % 24:02d}:00:00Z")
                 for i in range(1, 450)]
-        with mock.patch("collect.steering", return_value={"items": many, "omitted": {}}):
+        with mock.patch("conversation.read", return_value=self.collected(many)):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
-        [steering] = [e for k, e in out.staged
-                      if k == "evidence" and e["kind"] == "human_steering"]
-        self.assertEqual(len(steering["data"]["items"]), len(many))
+        [ledger] = [e for k, e in out.staged
+                    if k == "evidence" and e["kind"] == "conversation"]
+        self.assertEqual(len(ledger["data"]["items"]), len(many))
         [history] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "work_history"]
         # Every item is in the history, whole.
-        self.assertEqual([item["id"] for item in history["data"]["steering"]],
+        self.assertEqual([item["id"] for item in history["data"]["conversation"]],
                          [item["id"] for item in many])
 
-    def test_a_steering_list_that_keeps_failing_stops_holding_the_task(self):
+    def test_a_conversation_list_that_keeps_failing_stops_holding_the_task(self):
         """A list that fails from the tick that allocates the task on: the
         allocation is committed at once, so the grace is measured from its
         durable ``requested_at``; the ticks within the grace build no
@@ -359,17 +459,18 @@ class TestTick(unittest.TestCase):
 
         calls = []
 
-        def read(api, record, authority, *, issue, degrade=False):
+        def read(api, record, authority, *, now, issue=None, degrade=False):
             calls.append(degrade)
             if not degrade:
                 raise collect.CollectError("GET x: HTTP 403", status=403)
-            return {"items": [], "omitted": {},
-                    "unreadable": ["development_pr_review", "upstream_pr_comment"],
-                    "failed": {"development_pr_review": 403,
-                               "upstream_pr_comment": "no HTTP answer: GET y: timed out"}}
+            return self.collected([], unreadable=["development_pr/reviews",
+                                                  "upstream_pr/comments"],
+                                  failed={"development_pr/reviews": 403,
+                                          "upstream_pr/comments":
+                                              "no HTTP answer: GET y: timed out"})
         rec, evidence = dev.record("waiting_ci"), self.evidence()
         runs = []
-        with mock.patch("collect.steering", side_effect=read):
+        with mock.patch("conversation.read", side_effect=read):
             for minutes in (0, 10, 20, 30, 45, 61):
                 now = dev.T + timedelta(minutes=minutes)
                 # The run of the task is not launched while its history is missing.
@@ -391,17 +492,21 @@ class TestTick(unittest.TestCase):
                     if minutes:
                         self.assertEqual(out.report["task_recovery"][0]["decision"],
                                          "waiting for the history and the task file of the task")
-        self.assertEqual(calls, [False] * 5 + [True])
+        # Each tick reads once for the ledger, and once more for the history
+        # when that read failed: the last one without the failing lists.
+        self.assertEqual(calls, [False] * 11 + [True])
         history = evidence[eid]
-        self.assertEqual(history["data"]["steering_unreadable"],
-                         ["development_pr_review", "upstream_pr_comment"])
-        self.assertEqual(out.report["work_history"][0]["steering_failed"],
-                         {"development_pr_review": 403,
-                          "upstream_pr_comment": "no HTTP answer: GET y: timed out"})
+        self.assertEqual(history["data"]["completeness"], {
+            "development_pr/reviews": {"unreadable": True, "failed": 403},
+            "upstream_pr/comments": {"unreadable": True,
+                                     "failed": "no HTTP answer: GET y: timed out"}})
+        self.assertEqual(out.report["work_history"][0]["conversation_failed"],
+                         {"development_pr/reviews": 403,
+                          "upstream_pr/comments": "no HTTP answer: GET y: timed out"})
         [alert] = [a["alert"] for a in out.report["controller"]["alerts"]
-                   if "steering" in a["alert"]]
-        self.assertIn("development_pr_review (HTTP 403), "
-                      "upstream_pr_comment (no HTTP answer: GET y: timed out)", alert)
+                   if "conversation" in a["alert"]]
+        self.assertIn("development_pr/reviews (HTTP 403), "
+                      "upstream_pr/comments (no HTTP answer: GET y: timed out)", alert)
         self.assertNotIn("HTTP None", alert)
         # The tick that recorded the history and the task file launches the
         # run of the task.
@@ -410,15 +515,16 @@ class TestTick(unittest.TestCase):
         self.assertEqual((engine_state(rec), rec["pending_human_action"]),
                          ("development.agent_running", None))
 
-    def test_an_unreadable_steering_list_does_not_hold_the_task(self):
-        collected = {"items": [], "omitted": {}, "unreadable": ["development_pr_review"]}
-        with mock.patch("collect.steering", return_value=collected):
+    def test_an_unreadable_conversation_list_does_not_hold_the_task(self):
+        collected = self.collected([], unreadable=["development_pr/reviews"])
+        with mock.patch("conversation.read", return_value=collected):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         self.assertEqual(dev.kinds(out), ["record_ci_failure", "request_repair"])
         [history] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "work_history"]
-        self.assertEqual(history["data"]["steering_unreadable"], ["development_pr_review"])
-        self.assertEqual(out.report["work_history"][0]["steering_unreadable"],
-                         ["development_pr_review"])
+        self.assertEqual(history["data"]["completeness"],
+                         {"development_pr/reviews": {"unreadable": True}})
+        self.assertEqual(out.report["work_history"][0]["conversation_unreadable"],
+                         ["development_pr/reviews"])
 
     def test_an_offline_tick_builds_nothing(self):
         out = dev.tick(dev.running(), observe=False)

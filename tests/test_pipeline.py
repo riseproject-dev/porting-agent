@@ -59,11 +59,19 @@ class FakeApi:
         if path.startswith("/repos/") and path.count("/") == 3:
             name = path[len("/repos/"):]
             return {"id": 2, "full_name": name, "default_branch": "main"}
+        if "/issues/" in path and path.rsplit("/", 1)[1].isdigit():
+            # The description read of the conversation ledger.
+            return {}
         if "/pulls/" in path:
             number = int(path.rsplit("/", 1)[1])
             return {"number": number, "head": {"ref": "riscv64-dev", "repo": {"id": 2}},
                     "base": {"ref": "main"}}
         raise AssertionError(path)
+
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
 
     def paginate(self, path, key=None, max_pages=10):
         if "check-runs" in path:

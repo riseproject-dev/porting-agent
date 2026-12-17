@@ -143,6 +143,11 @@ class TestThePost(unittest.TestCase):
 class TestEveryCommentIsFeedback(unittest.TestCase):
     def test_a_question_on_the_development_pr_is_feedback(self):
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **kw):
                 if "/issues/" in path:
                     return [{"id": 32, "body": "Why not use `pipx install cibuildwheel`?",
@@ -167,6 +172,11 @@ class TestCommentOfAReviewOnTheHead(unittest.TestCase):
 
     def feedback(self, review_commit):
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **kw):
                 if path.endswith("/reviews?per_page=100"):
                     return [{"id": 7, "commit_id": review_commit, "state": "CHANGES_REQUESTED",

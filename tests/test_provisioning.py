@@ -24,6 +24,7 @@ from tests.helpers import (
     SHA_B,
     SHA_C,
     contribution,
+    description,
     policy,
     steering_list,
 )
@@ -71,6 +72,8 @@ class Api:
     def get(self, path):
         if self.fail_reads:
             raise collect.CollectError(f"GET {path}: HTTP 502")
+        if description(path) is not None:
+            return description(path)
         if path == f"/repos/{UP}":
             return dict(self.source)
         if path == f"/repos/{UP}/git/commits/{SHA_C}":
@@ -112,6 +115,11 @@ class Api:
                         "jobs: {release: {runs-on: ubuntu-latest, steps: []}}\n")
             return {"type": "file", "encoding": "base64", "content": base64.b64encode(text.encode()).decode()}
         raise AssertionError(path)
+
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
 
     def paginate(self, path, **_kwargs):
         # The steering lists read for the task the controller allocates.

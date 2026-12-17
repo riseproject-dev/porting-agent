@@ -22,6 +22,7 @@ import copy
 import http.client
 import io
 import json
+import re
 import ssl
 import tempfile
 import unittest
@@ -632,8 +633,12 @@ class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
             elif url.endswith("/repos/riseproject-upstreaming/ciso8601"):
                 value = {"id": 1467208233, "full_name": "riseproject-upstreaming/ciso8601",
                          "default_branch": "master", "fork": True}
-            elif "/reviews" in url or "/comments" in url or "/statuses" in url:
+            elif "/reviews" in url or "/comments" in url or "/statuses" in url \
+                    or "/timeline" in url:
                 value = []
+            elif re.search(r"/(?:issues|pulls)/[0-9]+$", url):
+                # The description read of the conversation ledger.
+                value = {}
             else:
                 raise AssertionError(f"unexpected read {url}")
             return Response(body=json.dumps(value).encode())

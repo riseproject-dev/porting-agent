@@ -61,6 +61,11 @@ class FakeGitHub:
         return {"ahead_by": self.ahead, "behind_by": 0, "commits": self.commits,
                 "files": [{"filename": f} for f in self.files]}
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **_kwargs):
         # The (empty) steering lists of the development task a return
         # allocates.
@@ -70,6 +75,8 @@ class FakeGitHub:
         return found
 
     def get(self, path):
+        if helpers.description(path) is not None:
+            return helpers.description(path)
         sha = path.rsplit("/", 1)[1]
         self.read.append(sha)
         return {"sha": sha, "files": [{"filename": f} for f in self.by_commit[sha]]}

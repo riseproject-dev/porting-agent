@@ -528,6 +528,11 @@ class TestClosedTrackingIssues(unittest.TestCase):
             def __init__(self):
                 self.paths = []
 
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **kwargs):
                 self.paths.append(path)
                 if "/comments" in path:

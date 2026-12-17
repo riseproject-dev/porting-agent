@@ -378,11 +378,12 @@ class TestResume(unittest.TestCase):
         rec = running("development")
         out = tick(rec, [asked(rec)])
         question = [r for kind, r in out.staged if kind == "evidence"][0]
-        answer = {"evidence_id": "steer-1", "kind": "human_steering",
+        answer = {"evidence_id": "conversation-1", "kind": "conversation",
                   "contribution_id": rec["contribution_id"], "collected_at": NOW,
-                  "schema_version": 1, "policy_version": "t", "summary": "x"}
-        _steer, timeline, _omitted, sources, _plans = task_history._entries(
-            rec, {question["evidence_id"]: question, "steer-1": answer})
+                  "schema_version": 1, "policy_version": "t", "summary": "x",
+                  "data": {"schema_version": 1, "items": [], "lists": {}}}
+        _items, timeline, sources, _plans = task_history._entries(
+            rec, {question["evidence_id"]: question, "conversation-1": answer})
         entries = [e for e in timeline if e["kind"] == "worker_question"]
         self.assertEqual(len(entries), 1)
         self.assertIn("QUESTION FOR A HUMAN", entries[0]["question"])

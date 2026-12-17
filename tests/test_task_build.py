@@ -196,7 +196,7 @@ class TestTick(unittest.TestCase):
     def test_a_deferred_history_defers_the_task_file(self):
 
         import collect
-        with mock.patch("collect.steering", side_effect=collect.CollectError("HTTP 502")):
+        with mock.patch("conversation.read", side_effect=collect.CollectError("HTTP 502")):
             out = self.allocate()
         self.assertFalse([e for k, e in out.staged if k == "evidence" and e["kind"] == "task"])
         [entry] = out.report["work_task"]

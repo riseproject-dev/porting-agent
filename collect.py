@@ -100,7 +100,10 @@ HTTP_CACHE_ENV = "PORTING_HTTP_CACHE"
 # Entries older than this are dropped when the cache is opened, and a file
 # larger than the size bound is emptied: the cache is only an optimization.
 HTTP_CACHE_MAX_AGE = timedelta(days=7)
-HTTP_CACHE_MAX_BYTES = 64 * 1024 * 1024
+HTTP_CACHE_MAX_BYTES = 256 * 1024 * 1024
+# The share of the bound a cache above it is brought back to, by dropping its
+# oldest entries first.
+HTTP_CACHE_TRIM = 0.75
 # Never part of a cache key and never stored in a cached request.
 _SECRET_PARAMETERS = ("Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie",
                       "X-API-Key", "X-Auth-Token", "X-API-Token", "X-Access-Token",
@@ -180,6 +183,42 @@ def _prune(session: requests.Session) -> None:
     cache.responses.vacuum()
 
 
+def _trim(session: requests.Session, file: Path) -> None:
+    """Bring a cache file above ``HTTP_CACHE_MAX_BYTES`` back under
+    ``HTTP_CACHE_TRIM`` of it by dropping its oldest entries first, so the
+    entries the last runs used are kept: the file is never emptied whole."""
+    cache = session.cache
+    for _ in range(8):
+        if not file.exists() or file.stat().st_size <= HTTP_CACHE_MAX_BYTES * HTTP_CACHE_TRIM:
+            return
+        ages = []
+        for key in list(cache.responses.keys()):
+            try:
+                ages.append((cache.responses[key].created_at, key))
+            except Exception:  # an entry that cannot be read is dropped
+                del cache.responses[key]
+        if not ages:
+            return
+        ages.sort()
+        for _created, key in ages[:max(1, len(ages) // 4)]:
+            del cache.responses[key]
+        cache.responses.vacuum()
+
+
+# What the reads of this process sent: requests, and the answers the HTTP
+# cache revalidated (a 304, which does not count against the rate limit).
+HTTP_STATS = {"requests": 0, "revalidated": 0}
+
+
+def http_cache_report() -> dict:
+    """The reads of this process and the size of the cache file, for the
+    report of a controller run."""
+    path = http_cache_path()
+    size = Path(path).stat().st_size if path and Path(path).exists() else None
+    return {**HTTP_STATS, "enabled": bool(path) and not _CACHE_DISABLED, "bytes": size,
+            "max_bytes": HTTP_CACHE_MAX_BYTES}
+
+
 def _cached_session(path: str) -> requests.Session:
     """A session whose GETs are cached in the SQLite file ``path``.
 
@@ -206,11 +245,10 @@ def _cached_session(path: str) -> requests.Session:
     for attempt in (0, 1):
         session = None
         try:
-            if file.exists() and file.stat().st_size > HTTP_CACHE_MAX_BYTES:
-                file.unlink()
             session = open_session()
             session.auth = lambda request: request
             _prune(session)
+            _trim(session, file)
             return session
         except Exception:  # whatever is wrong with the file: it is dropped, once
             if session is not None:
@@ -311,7 +349,10 @@ class Api:
         # read GitHub. Only the transport and the decoding of the body are
         # converted; what the caller does with a well-formed response is not.
         def read(session):
+            HTTP_STATS["requests"] += 1
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
+                if getattr(r, "from_cache", False):
+                    HTTP_STATS["revalidated"] += 1
                 if 300 <= r.status_code < 400 and not self._follow:
                     raise self._redirected(url, r.status_code)
                 if not 200 <= r.status_code < 300:
@@ -476,6 +517,46 @@ class Api:
             url = nxt
         return [item for page in pages for item in page]
 
+    def paginate_all(self, path: str, *, key: str | None = None,
+                     report: dict | None = None) -> list:
+        """Every item of the list at ``path``, every page, in the order of
+        the list: nothing is left unread, whatever its length. GitHub bounds
+        its own lists. A page GitHub answers with a gateway error is read
+        again with pages of ``GATEWAY_PAGE_SIZE`` items, and a ``next`` link
+        that leaves the API host or names a page already read is a failed
+        read. When ``report`` is a dict, ``report["pages"]`` is set to the
+        number of pages read."""
+        try:
+            return self._every_page(path, key=key, report=report)
+        except CollectError as e:
+            size = re.search(r"([?&])per_page=([0-9]+)", path)
+            if e.status not in GATEWAY_STATUSES or not size or int(size.group(2)) <= GATEWAY_PAGE_SIZE:
+                raise
+            smaller = path[:size.start()] + f"{size.group(1)}per_page={GATEWAY_PAGE_SIZE}" + path[size.end():]
+            return self._every_page(smaller, key=key, report=report)
+
+    def _every_page(self, path: str, *, key: str | None, report: dict | None) -> list:
+        if not _PATH_RE.match(path) or ".." in path:
+            raise CollectError(f"refusing unexpected API path {path!r}")
+        url = self.base + path
+        items: list = []
+        seen: set[str] = set()
+        while True:
+            seen.add(url)
+            data, headers = self._request(url)
+            items.extend(_page(url, data, key))
+            nxt = _link(headers.get("Link") or headers.get("link") or "", "next")
+            if not nxt:
+                break
+            if not nxt.startswith(self.base + "/"):
+                raise CollectError("pagination left the API host")
+            if nxt in seen:
+                raise CollectError(f"GET {url}: the next page names a page already read")
+            url = nxt
+        if report is not None:
+            report["pages"] = len(seen)
+        return items
+
     def _backwards(self, url: str, *, key: str | None, max_pages: int) -> list:
         """``max_pages`` pages read from ``url`` (the last page) backwards,
         in the order of the list."""
@@ -632,7 +713,8 @@ def upstream_review_feedback(api: Api, record: dict, authority: Iterable[int]) -
     by an account in the command authority, as on the development PR, or by
     an upstream maintainer (``MAINTAINER_ASSOCIATIONS``, not a bot), whose
     items are marked ``untrusted`` (``UNTRUSTED_MAINTAINER``). The text of
-    every other account is stored by ``steering`` and drives no task."""
+    every other account is recorded in the conversation ledger
+    (``conversation``) and drives no task."""
     pr = record.get("upstream_pr") or {}
     if record.get("phase") != "upstream_review" or not pr.get("number") or not pr.get("head_sha"):
         return None
@@ -691,107 +773,39 @@ def author_role(trust: str, association: str | None) -> str:
     return f"public ({words})"
 
 
-def _trust_fields(trust: str, raw: dict) -> dict:
-    """The fields that name who wrote a feedback item: its author's id, the
-    association GitHub gives, the trust level and the role; an item that is
-    not the command authority's is ``untrusted`` too."""
-    association = raw.get("author_association")
-    fields = {"reviewer_id": (raw.get("user") or {}).get("id"), "author_association": association,
-              "trust": trust, "role": author_role(trust, association)}
-    if trust != AUTHORITY:
-        fields["untrusted"] = True
-    return fields
-
-
-def _feedback_trust(raw: dict, allowed: set[int], upstream: bool) -> str | None:
-    """The trust level of ``raw`` when it is feedback that drives a task
-    (the command authority, or an upstream maintainer), else ``None``."""
-    trust = trust_level(raw, allowed, upstream=upstream)
-    return trust if trust in (AUTHORITY, UNTRUSTED_MAINTAINER) else None
-
-
 def _review_feedback(api: Api, record: dict, repository: str, number: int, head: str,
                      authority: Iterable[int], *, maintainers: bool = False,
                      classify: bool = True) -> dict | None:
     """The new authorized review feedback and inquiries on the pull request
-    ``number`` of ``repository`` bound to ``head``, or ``None``. With
-    ``maintainers`` the upstream maintainers are authorized too, each of
-    their items marked untrusted (``trust_level``). With ``classify`` false
-    (the development PR) no comment is sorted out as an inquiry: every one is
-    feedback, and the worker of the task that carries it decides whether it
-    asks a question, which it answers, or a change, which it makes."""
-    def intent(body: str) -> str:
-        return review_comment_intent(body) if classify else "repair"
+    ``number`` of ``repository`` bound to ``head``, or ``None``: its
+    reviews, inline review comments and conversation comments are read in
+    full (``conversation.read_place``) and judged by
+    ``conversation.feedback_for_head``, the rules the ledger records them
+    by. With ``maintainers`` (the upstream PR) the upstream maintainers are
+    authorized too, each of their items marked untrusted (``trust_level``).
+    With ``classify`` false (the development PR) no comment is sorted out as
+    an inquiry: every one is feedback, and the worker of the task that
+    carries it decides whether it asks a question, which it answers, or a
+    change, which it makes."""
+    import conversation
+
     allowed = {int(value) for value in authority}
-    seen_reviews = set(record.get("processed_review_ids") or [])
-    seen_comments = set(record.get("processed_review_comment_ids") or [])
-    seen_conversation = set(record.get("processed_pr_conversation_comment_ids") or [])
-    reviews = api.paginate(f"/repos/{repository}/pulls/{number}/reviews?per_page=100", max_pages=3)
-    comments = api.paginate(f"/repos/{repository}/pulls/{number}/comments?per_page=100", max_pages=5)
-    conversation = api.paginate(f"/repos/{repository}/issues/{number}/comments?per_page=100", max_pages=5)
+    place = "upstream_pr" if maintainers else "development_pr"
+    read = conversation.read_place(api, place, repository, number, allowed,
+                                   now=datetime.now(timezone.utc).isoformat(),
+                                   kinds=("review", "review_comment", "comment"))
+    items = list(conversation.latest(read["items"]).values())
     head_at = None
-    if conversation:
+    if any(i.get("kind") == "comment" for i in items):
         commit = api.get(f"/repos/{repository}/commits/{head}")
         head_at = datetime.fromisoformat(
             ((commit.get("commit") or {}).get("committer") or {})["date"].replace("Z", "+00:00"))
-    review_items = []
-    for review in reviews:
-        body = (review.get("body") or "").strip()
-        trust = _feedback_trust(review, allowed, maintainers)
-        if review.get("id") in seen_reviews or review.get("commit_id") != head or trust is None \
-                or review.get("state") != "CHANGES_REQUESTED" or not body:
-            continue
-        review_items.append({"id": review["id"], "body": body[:8000], "url": review.get("html_url"),
-                             "reviewer": (review.get("user") or {}).get("login"), "commit_id": head,
-                             **_trust_fields(trust, review)})
-    # A review comment written from the view of one commit of the pull
-    # request names that commit, not the head, while the review that
-    # submits it names the head: it is bound to the head by its review.
-    head_reviews = {review.get("id") for review in reviews if review.get("commit_id") == head}
-    comment_items = []
-    for comment in comments:
-        body = (comment.get("body") or "").strip()
-        trust = _feedback_trust(comment, allowed, maintainers)
-        on_head = comment.get("commit_id") == head \
-            or comment.get("pull_request_review_id") in head_reviews
-        if comment.get("id") in seen_comments or not on_head or trust is None or not body:
-            continue
-        comment_items.append({"id": comment["id"], "body": body[:8000], "url": comment.get("html_url"),
-                              "review_id": comment.get("pull_request_review_id"),
-                              "reviewer": (comment.get("user") or {}).get("login"),
-                              "path": comment.get("path"), "line": comment.get("line") or comment.get("original_line"),
-                              "commit_id": comment.get("commit_id") or head, "intent": intent(body),
-                              **_trust_fields(trust, comment)})
-    conversation_items = []
-    for comment in conversation:
-        body = (comment.get("body") or "").strip()
-        created = comment.get("created_at")
-        trust = _feedback_trust(comment, allowed, maintainers)
-        if comment.get("id") in seen_conversation or trust is None \
-                or not body or not created or head_at is None \
-                or datetime.fromisoformat(created.replace("Z", "+00:00")) < head_at:
-            continue
-        conversation_items.append({"id": comment["id"], "body": body[:8000],
-                                   "url": comment.get("html_url"),
-                                   "reviewer": (comment.get("user") or {}).get("login"),
-                                   "created_at": created, "commit_id": head,
-                                   "intent": intent(body),
-                                   **_trust_fields(trust, comment)})
-    if not review_items and not comment_items and not conversation_items:
-        return None
-    inquiry_comments = [item for item in comment_items if item["intent"] == "inquiry"]
-    inquiry_conversation = [item for item in conversation_items if item["intent"] == "inquiry"]
-    repair_comments = [item for item in comment_items if item["intent"] == "repair"]
-    repair_conversation = [item for item in conversation_items if item["intent"] == "repair"]
-    return {"reviews": review_items, "comments": repair_comments,
-            "conversation_comments": repair_conversation,
-            "review_ids": [item["id"] for item in review_items],
-            "comment_ids": [item["id"] for item in repair_comments],
-            "conversation_comment_ids": [item["id"] for item in repair_conversation],
-            "inquiry_comments": inquiry_comments,
-            "inquiry_conversation_comments": inquiry_conversation,
-            "inquiry_comment_ids": [item["id"] for item in inquiry_comments],
-            "inquiry_conversation_comment_ids": [item["id"] for item in inquiry_conversation]}
+    return conversation.feedback_for_head(
+        items, head=head, head_at=head_at,
+        seen_reviews=record.get("processed_review_ids") or [],
+        seen_comments=record.get("processed_review_comment_ids") or [],
+        seen_conversation=record.get("processed_pr_conversation_comment_ids") or [],
+        maintainers=maintainers, classify=classify)
 
 
 def _commands_by_issue(comments: Iterable[dict], policy: dict,
@@ -883,190 +897,17 @@ def base_contained(api: Api, record: dict, ref: str) -> bool:
     return _branch_contains(api, upstream["full_name"], ref, upstream["base_sha"])
 
 
-# The bound of every list read for steering: pages of 100, the newest.
-STEERING_PAGES = 5
-# The ``omitted`` key suffix of a steering list read in full: the list may
-# hold older items than were read (an earlier collection read them while the
-# list was shorter, unless it grew past the bound between two collections).
-STEERING_CAP_SUFFIX = "_list_cap_reached"
-# The HTTP statuses of a steering list that no retry will read: the
+# The HTTP statuses of a conversation list that no retry will read: the
 # repository or pull request is gone, private to the App, or unavailable for
 # legal reasons. Such a list is recorded as unreadable instead of holding the
 # contribution on every tick.
-STEERING_GONE = (404, 410, 451)
-# Review states kept with an empty body: the verdict itself is the feedback.
-STEERING_REVIEW_STATES = ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")
+LIST_GONE = (404, 410, 451)
 # The associations with the upstream repository of an upstream maintainer:
 # whoever may have write access to it (``CONTRIBUTOR`` included, since an
 # organization member whose membership is private shows as one). Their
 # review feedback on the upstream PR drives a revision, marked untrusted
 # (``trust_level``); it never steers.
 MAINTAINER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR")
-
-
-# The steering sources on which accounts outside the command authority can
-# edit the text of an authority account: the upstream PR, whose maintainers
-# have write access to the upstream repository.
-UNVERIFIED_EDIT_PREFIX = "upstream_pr_"
-
-
-def edits_unverified(source: str) -> bool:
-    """Whether an edit of the text of an authority account on ``source``
-    may be by an account outside the command authority, so that the edited
-    version never steers."""
-    return str(source).startswith(UNVERIFIED_EDIT_PREFIX)
-
-
-def _steering_item(source: str, item: dict, *, authority: bool, trust: str = AUTHORITY,
-                   body_key: str = "body", created_key: str = "created_at",
-                   updated_key: str = "updated_at") -> dict:
-    user = item.get("user") or {}
-    return {"source": source, "id": item.get("id"), "author": user.get("login"),
-            "author_id": user.get("id"), "authority": authority, "trust": trust,
-            "role": author_role(trust, item.get("author_association")),
-            "author_association": item.get("author_association"),
-            "created_at": item.get(created_key), "updated_at": item.get(updated_key),
-            "url": item.get("html_url"), "commit_id": item.get("commit_id"),
-            "path": item.get("path"), "line": item.get("line") or item.get("original_line"),
-            "in_reply_to": item.get("in_reply_to_id"), "review_state": item.get("state"),
-            "body": item.get(body_key) or ""}
-
-
-def steering(api: Api, record: dict, authority: Iterable[int], *, issue: dict | None,
-             degrade: bool = False) -> dict:
-    """The human text a worker is steered by, read for one contribution.
-
-    Read, each list bounded to its newest ``STEERING_PAGES`` pages of 100
-    (review comments sorted newest first, every other list read from its
-    last page backwards): the current
-    tracking issue description (``issue``, the collected issue; only when
-    it differs from the description frozen at intake and the issue author is
-    in the command authority), the tracking issue comments, and the reviews,
-    review comments and conversation comments of the development PR and of
-    the upstream PR when the record names them.
-
-    Every account is kept, each item with its author (login and id), the
-    association GitHub gives, its trust level (``trust_level``) and its role
-    in words (``author_role``). Accounts whose immutable id is in
-    ``authority`` are kept with ``authority`` true, on every source; every
-    other account (an upstream maintainer, a bot, anyone else) with
-    ``authority`` false: recorded text, never steering.
-    On the upstream PR (``edits_unverified``), a comment of an authority
-    account that was edited after it was written (``updated_at`` differs
-    from ``created_at``) is kept with ``authority`` false and
-    ``edit_unverified`` true: the upstream maintainers, who are not in the
-    command authority, can edit it, and GitHub does not say who edited it
-    last, so it is shown as data and never steers. On the control
-    repository and the fork, whose write access is part of the command
-    authority's trust (as for the edited tracking issue description), an
-    edited comment steers like any other.
-    A review with an empty body is kept when its state is a verdict
-    (``STEERING_REVIEW_STATES``); its version is its submission time and the
-    digest of its state and body, since GitHub gives an edited review no new
-    time. An empty body is counted per source in ``omitted``, and so is an
-    edited tracking issue description by an author outside the command
-    authority; a list that holds more pages than were read
-    (whatever the number of items on its last page) is flagged there with
-    ``STEERING_CAP_SUFFIX``, since its older items are unread.
-    Returns ``{"items": [...], "omitted": {...}, "unreadable": [...],
-    "failed": {...}}``; the text is untrusted and is bounded where it is
-    stored. A list GitHub answers with a status of ``STEERING_GONE`` is
-    named in ``unreadable``; any other failed read raises ``CollectError``,
-    unless ``degrade`` is true (the task has waited for its history too
-    long): then the list is named in ``unreadable`` too, and in ``failed``
-    the HTTP status GitHub answered, or, for a read GitHub never answered,
-    what failed (``no HTTP answer: ...``)."""
-    from common import sha256_text
-
-    allowed = {int(value) for value in authority}
-    items: list[dict] = []
-    omitted: dict[str, int] = {}
-    unreadable: list[str] = []
-    failed: dict[str, int | str] = {}
-
-    def keep(source: str, raw: dict, *, maintainers: bool, review: bool = False,
-             **keys) -> None:
-        body = raw.get(keys.get("body_key", "body")) or ""
-        trust = trust_level(raw, allowed, upstream=maintainers)
-        trusted = trust == AUTHORITY
-        verdict = review and raw.get("state") in STEERING_REVIEW_STATES
-        if not isinstance(body, str) or not (body.strip() or verdict):
-            omitted[source] = omitted.get(source, 0) + 1
-            return
-        edited = trusted and not review and edits_unverified(source) \
-            and raw.get("updated_at") and raw.get("updated_at") != raw.get("created_at")
-        item = _steering_item(source, raw, authority=trusted and not edited, trust=trust, **keys)
-        if edited:
-            item["edit_unverified"] = True
-        if review:
-            digest = sha256_text(f"{raw.get('state')}\n{body}")[:16]
-            item["version"] = f"{raw.get('submitted_at')}#{digest}"
-        items.append(item)
-
-    def read(source: str, path: str, *, newest: bool = True) -> list:
-        # The newest pages of each list are read; one that fills every page
-        # may hold older items than were read, which is recorded, never
-        # silent.
-        pagination: dict = {}
-        try:
-            raws = api.paginate(path, max_pages=STEERING_PAGES, newest=newest,
-                                report=pagination)
-        except CollectError as error:
-            status = getattr(error, "status", None)
-            if status not in STEERING_GONE and not degrade:
-                raise
-            unreadable.append(source)
-            if status not in STEERING_GONE:
-                # What failed: the HTTP status GitHub answered, or the
-                # failure of a read GitHub never answered (a transport
-                # error, a body that is not the list).
-                failed[source] = status if isinstance(status, int) \
-                    else f"no HTTP answer: {str(error)[:200]}"
-            return []
-        # A client that does not report truncation is judged by the number
-        # of items read.
-        if pagination.get("truncated", len(raws) >= STEERING_PAGES * 100):
-            omitted[source + STEERING_CAP_SUFFIX] = 1
-        return raws
-
-    tracking = record["tracking_issue"]
-    if isinstance(issue, dict) and issue.get("id") == tracking.get("id"):
-        body = issue.get("body") or ""
-        # The links footer the pipeline appends is not a human edit.
-        body = issue_links.strip(body) if isinstance(body, str) else body
-        if isinstance(body, str) and sha256_text(body) != tracking.get("description_digest"):
-            if (issue.get("user") or {}).get("id") in allowed and body.strip():
-                item = _steering_item("tracking_issue_description", dict(issue, body=body),
-                                      authority=True)
-                item["version"] = sha256_text(body)
-                items.append(item)
-            else:
-                omitted["tracking_issue_description"] = 1
-    for raw in read("tracking_issue_comment",
-                    f"/repos/{CONTROL_REPO}/issues/{int(tracking['number'])}/comments"
-                    "?per_page=100"):
-        keep("tracking_issue_comment", raw, maintainers=False)
-    pulls = []
-    fork = record.get("fork") or {}
-    if fork.get("name") and fork.get("pr_number"):
-        pulls.append(("development_pr", fork["name"], int(fork["pr_number"]), False))
-    upstream_pr = record.get("upstream_pr") or {}
-    if upstream_pr.get("number"):
-        pulls.append(("upstream_pr", record["upstream"]["full_name"], int(upstream_pr["number"]),
-                      True))
-    for prefix, repository, number, maintainers in pulls:
-        for raw in read(f"{prefix}_review",
-                        f"/repos/{repository}/pulls/{number}/reviews?per_page=100"):
-            keep(f"{prefix}_review", raw, maintainers=maintainers, review=True,
-                 created_key="submitted_at", updated_key="submitted_at")
-        for raw in read(f"{prefix}_review_comment",
-                        f"/repos/{repository}/pulls/{number}/comments?per_page=100"
-                        "&sort=created&direction=desc", newest=False):
-            keep(f"{prefix}_review_comment", raw, maintainers=maintainers)
-        for raw in read(f"{prefix}_comment",
-                        f"/repos/{repository}/issues/{number}/comments?per_page=100"):
-            keep(f"{prefix}_comment", raw, maintainers=maintainers)
-    return {"items": items, "omitted": omitted, "unreadable": unreadable, "failed": failed}
 
 
 def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dict], policy: dict,

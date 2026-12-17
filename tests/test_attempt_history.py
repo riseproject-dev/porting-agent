@@ -315,16 +315,16 @@ class TestHistory(unittest.TestCase):
         evidence = self.evidence()
         items = [th.steer(i, f"comment {i}", at=f"2026-11-1{i}T10:00:00+00:00")
                  for i in range(1, 6)]
-        evidence["steering-1"] = th.steering_evidence("steering-1", items[:3],
-                                                      at="2026-11-19T10:00:00+00:00")
-        evidence["steering-2"] = th.steering_evidence("steering-2", items[3:],
-                                                      at="2026-11-22T10:00:00+00:00")
+        evidence["conversation-1"] = th.conversation_evidence(
+            "conversation-1", items[:3], at="2026-11-19T10:00:00+00:00")
+        evidence["conversation-2"] = th.conversation_evidence(
+            "conversation-2", items[3:], at="2026-11-22T10:00:00+00:00")
         record = dict(th.record(), generation=1, plan_evidence_id=None)
         work = {"dedupe_key": f"{CID}@g1.r9:planning", "task": "planning", "generation": 1,
                 "revision": 9}
         doc = self.build(evidence, record, work)
-        # Every comment of an authorized account, whatever its generation.
-        self.assertEqual([i["body"] for i in doc["steering"]],
+        # Every comment, whatever its generation.
+        self.assertEqual([i["body"] for i in doc["conversation"]],
                          [f"comment {i}" for i in range(1, 6)])
         self.assertEqual(len(doc["plans"]), 2)
         self.assertEqual({t["generation"] for t in doc["timeline"]

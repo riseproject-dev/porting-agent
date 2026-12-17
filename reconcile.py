@@ -40,6 +40,7 @@ import ci_logs
 import ci_rerun
 import collect
 import controller
+import conversation
 import effects
 import engine
 import handoff
@@ -53,7 +54,6 @@ import provisioning
 import schemas
 import state
 import status_ledger
-import steering
 import submission
 import task_build
 import task_history
@@ -2352,19 +2352,26 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     out.report["requested_effects"] = res.requested_effects
     out.report["provisioning"] = res.report["provisioning"]
     out.report["effects"] = res.report["effects"]
+    # 4b. The conversation ledger of every contribution that is not ended:
+    # every list of the tracking issue, the development PR and the upstream
+    # PR is read in full (through the HTTP cache), and what is new or
+    # changed is recorded. The reads are kept for the histories below.
     # 5. The history of every requested task that has none yet, normally
-    # recorded in the tick that allocates it: the new human steering of the
-    # contribution, then the history built from all its evidence. A failed
-    # steering read defers only the history: the allocation is committed and
-    # its run is not launched until a later tick records its history;
-    # a steering list that is gone for good is recorded as unreadable, and
-    # one that still fails once the task has waited
-    # ``STEERING_FAILURE_GRACE`` is read without. The log of the failing CI
-    # run the task repairs is waited for the same way.
+    # recorded in the tick that allocates it, built from all the evidence of
+    # the contribution. A failed conversation read defers only the history:
+    # the allocation is committed and its run is not launched until a later
+    # tick records its history; a list that is gone for good is recorded as
+    # unreadable, and one that still fails once the task has waited
+    # ``CONVERSATION_FAILURE_GRACE`` is read without. The log of the failing
+    # CI run the task repairs is waited for the same way.
+    reads: dict[str, dict] = {}
     if observe:
+        out.report["conversation"] = conversation_ledger(
+            api, contributions, out, snap, policy=policy, now=iso,
+            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
         out.report["work_history"] = task_histories(
             api, contributions, out, snap, policy=policy, now=iso,
-            tracking_issues=tracking_issues or {}, skip=skip)
+            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
         out.report["work_task"] = task_files(
             contributions, out, snap, policy=policy, now=iso, skip=skip)
     # 6. The runs of the tasks whose task file is committed with this tick,
@@ -2375,6 +2382,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # 7. The run ids a tick launched and did not publish.
     out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
     out.staged = observe_ci.dedupe(out.staged)
+    out.report["http_cache"] = collect.http_cache_report()
     return out
 
 
@@ -2397,14 +2405,14 @@ def listed_run_ids(evidence: dict[str, dict], runs: list[dict] | None
     return [("evidence", record) for record in staged.values()]
 
 
-# How long a task waits for its history while a steering list fails with an
+# How long a task waits for its history while a conversation list fails with an
 # error that is not final (a 403, a 5xx, a rate limit): after that, the list
 # is recorded as unreadable and the task proceeds without it.
-STEERING_FAILURE_GRACE = timedelta(hours=1)
+CONVERSATION_FAILURE_GRACE = timedelta(hours=1)
 # How long a requested task waits for its history and its task file before
 # an alert says they are not recorded (its run is not launched without
-# them): the steering grace and a margin for the ticks that build them.
-HISTORY_WAIT = STEERING_FAILURE_GRACE + timedelta(hours=1)
+# them): the conversation grace and a margin for the ticks that build them.
+HISTORY_WAIT = CONVERSATION_FAILURE_GRACE + timedelta(hours=1)
 
 
 def _waited(record: dict, now: str) -> timedelta:
@@ -2417,28 +2425,82 @@ def _waited(record: dict, now: str) -> timedelta:
         return timedelta(0)
 
 
-def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOutput,
-                   snap: Snapshot, *, policy: dict, now: str, tracking_issues: dict,
-                   skip: frozenset[str]) -> list[dict]:
-    """Stage the ``work_history`` evidence of every requested task that has
-    none yet (``task_history.evidence_id`` of its task id), with the
-    ``human_steering`` evidence of the text collected for it first, and the
-    ``ci_log`` evidence of the failing CI runs whose log is not recorded yet
-    (``ci_logs``). The
-    record as this tick leaves it is used, so a task allocated in this tick is
-    covered. A steering list that fails with an error that is not final
-    defers the history, never the allocation, which the tick commits; it is
-    read without, with an alert, once the task has waited
-    ``STEERING_FAILURE_GRACE`` since its committed ``requested_at``, so one
-    failing list never holds the task. The run of a task is launched only
-    once its history and its task file are committed (``task_launches``)."""
+def _latest_records(contributions: dict[str, dict], out: TickOutput) -> dict[str, dict]:
     latest = {c["contribution_id"]: c for c in contributions.values()}
     for kind, record in out.staged:
         if kind == "contributions":
             latest[record["contribution_id"]] = record
+    return latest
+
+
+def _tick_evidence(snap: Snapshot, out: TickOutput) -> dict[str, dict]:
     evidence = dict(snap.evidence)
     evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
+    return evidence
+
+
+def conversation_ledger(api: collect.Api, contributions: dict[str, dict], out: TickOutput,
+                        snap: Snapshot, *, policy: dict, now: str, tracking_issues: dict,
+                        skip: frozenset[str], reads: dict[str, dict]) -> list[dict]:
+    """Stage the ``conversation`` evidence of every contribution that is not
+    ended (``lifecycle.TERMINAL``): every list of its places is read in full
+    (``conversation.read``), and the item versions not recorded yet are
+    recorded. A read that fails is reported and read again on the next
+    tick; it holds nothing else. The reads that succeeded are kept in
+    ``reads``, by contribution, for the histories of the same tick."""
+    latest = _latest_records(contributions, out)
+    evidence = _tick_evidence(snap, out)
     authority = policy["command_authority"]["actor_ids"]
+    report = []
+    for cid in sorted(latest):
+        record = latest[cid]
+        if cid in skip or record.get("phase") in lifecycle.TERMINAL:
+            continue
+        with isolation.contribution(cid, "conversation"):
+            try:
+                collected = conversation.read(
+                    api, record, authority, now=now,
+                    issue=tracking_issues.get(record["tracking_issue"]["number"]))
+            except collect.CollectError as error:
+                report.append({"contribution": cid,
+                               "failed": isolation.clean_text(error)})
+                continue
+            reads[cid] = collected
+            new = conversation.new_evidence(record, collected, evidence, policy=policy,
+                                            now=now)
+            entry = {"contribution": cid, "lists": len(collected["lists"]),
+                     "items": len(collected["items"])}
+            if collected.get("unreadable"):
+                entry["unreadable"] = sorted(collected["unreadable"])
+            if new is not None:
+                evidence[new["evidence_id"]] = new
+                out.staged.append(("evidence", new))
+                entry["evidence_id"] = new["evidence_id"]
+                entry["new"] = len(new["data"]["items"])
+            report.append(entry)
+    return report
+
+
+def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOutput,
+                   snap: Snapshot, *, policy: dict, now: str, tracking_issues: dict,
+                   skip: frozenset[str], reads: dict[str, dict] | None = None) -> list[dict]:
+    """Stage the ``work_history`` evidence of every requested task that has
+    none yet (``task_history.evidence_id`` of its task id), built from the
+    conversation read of this tick (``conversation_ledger``, kept in
+    ``reads``; read here again when it failed there), and the
+    ``ci_log`` evidence of the failing CI runs whose log is not recorded yet
+    (``ci_logs``). The
+    record as this tick leaves it is used, so a task allocated in this tick is
+    covered. A conversation list that fails with an error that is not final
+    defers the history, never the allocation, which the tick commits; it is
+    read without, with an alert, once the task has waited
+    ``CONVERSATION_FAILURE_GRACE`` since its committed ``requested_at``, so one
+    failing list never holds the task. The run of a task is launched only
+    once its history and its task file are committed (``task_launches``)."""
+    latest = _latest_records(contributions, out)
+    evidence = _tick_evidence(snap, out)
+    authority = policy["command_authority"]["actor_ids"]
+    reads = reads if reads is not None else {}
     report = []
     for cid in sorted(latest):
         if cid in skip:
@@ -2452,10 +2514,10 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
             if eid in evidence:
                 continue
             waited = _waited(record, now)
-            degrade = waited >= STEERING_FAILURE_GRACE
+            degrade = waited >= CONVERSATION_FAILURE_GRACE
             try:
-                collected = collect.steering(
-                    api, record, authority,
+                collected = reads.get(cid) or conversation.read(
+                    api, record, authority, now=now,
                     issue=tracking_issues.get(record["tracking_issue"]["number"]),
                     degrade=degrade)
             except collect.CollectError as error:
@@ -2466,10 +2528,10 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                 # history (without that list once the grace is over).
                 report.append({
                     "contribution": cid, "work": request["dedupe_key"],
-                    "deferred": "a steering list could not be read: "
+                    "deferred": "a conversation list could not be read: "
                                 f"{isolation.clean_text(error)}; the task has waited "
                                 f"{int(waited.total_seconds()) // 60} minutes, and once it "
-                                f"has waited {STEERING_FAILURE_GRACE} its history is built "
+                                f"has waited {CONVERSATION_FAILURE_GRACE} its history is built "
                                 "without the lists that still fail"})
                 continue
             staged = []
@@ -2485,41 +2547,42 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
             if log_report["unread"] and isinstance(last_ci, str) \
                     and last_ci in ci_logs.unread_ids(cid, evidence):
                 # The log of the run the task repairs could not be read: the
-                # history waits for it like for a steering list, and after
+                # history waits for it like for a conversation list, and after
                 # the grace the failed read is recorded as unavailable.
                 out.staged.extend(staged)
                 report.append({
                     "contribution": cid, "work": request["dedupe_key"],
                     "deferred": "the log of the failing CI run could not be read; the task "
                                 f"has waited {int(waited.total_seconds()) // 60} minutes, and "
-                                f"once it has waited {STEERING_FAILURE_GRACE} its history is "
+                                f"once it has waited {CONVERSATION_FAILURE_GRACE} its history is "
                                 "built with the log recorded as unavailable"})
                 continue
-            new = steering.new_evidence(record, collected, evidence, policy=policy, now=now)
+            new = conversation.new_evidence(record, collected, evidence, policy=policy,
+                                            now=now)
             if new is not None:
                 evidence[new["evidence_id"]] = new
                 staged.append(("evidence", new))
             history = task_history.build(record, record["active_task"], evidence,
-                                         policy=policy, now=now,
-                                         unreadable=collected.get("unreadable") or [])
+                                         policy=policy, now=now, collected=collected)
             evidence[eid] = history
             out.staged.extend(staged)
             out.staged.append(("evidence", history))
             data = history["data"]
             entry = {"contribution": cid, "work": request["dedupe_key"],
-                     "evidence_id": eid, "steering": len(data["steering"]),
+                     "evidence_id": eid, "conversation": len(data["conversation"]),
                      "timeline": len(data["timeline"]),
-                     "steering_evidence_ids": [new["evidence_id"]] if new is not None else [],
+                     "conversation_evidence_ids": [new["evidence_id"]] if new is not None
+                     else [],
                      "ci_log_evidence_ids": [log["evidence_id"] for log in logs],
-                     "steering_unreadable": list(collected.get("unreadable") or [])}
+                     "conversation_unreadable": list(collected.get("unreadable") or [])}
             if log_report["unread"] or log_report["deferred"]:
                 entry["ci_logs_not_read"] = log_report
             if collected.get("failed"):
-                entry["steering_failed"] = dict(collected["failed"])
+                entry["conversation_failed"] = dict(collected["failed"])
                 out.report["controller"]["alerts"].append({
                     "contribution": cid,
-                    "alert": "steering lists failing for longer than "
-                             f"{STEERING_FAILURE_GRACE}, read without them: "
+                    "alert": "conversation lists failing for longer than "
+                             f"{CONVERSATION_FAILURE_GRACE}, read without them: "
                              + ", ".join(f"{k} (HTTP {v})" if isinstance(v, int)
                                          else f"{k} ({v})"
                                          for k, v in sorted(collected["failed"].items()))})
@@ -2533,7 +2596,7 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
     whose history is recorded and that has no task file yet, in the commit
     that records the history: the record as this tick leaves it is used, so
     a task allocated in this tick is covered. A task whose history is not
-    recorded (a steering read failed) gets its task file with it in a later
+    recorded (a conversation read failed) gets its task file with it in a later
     tick, and one whose task cannot be built raises an alert. The run of the
     task is launched in the tick that commits its task file, or later when
     no run slot is free (``task_launches``)."""

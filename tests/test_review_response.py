@@ -60,6 +60,32 @@ class TestReviewResponse(unittest.TestCase):
         self.assertIn("@maintainer Added riscv64", reply[2]["body"])
         self.assertTrue(any(call[0] == "GRAPHQL" and "resolveReviewThread" in call[1] for call in api.calls))
 
+    def test_an_answer_outside_the_feedback_answers_only_the_command_authority(self):
+        record, task, proposal, outcome = self.values()
+        proposal["feedback_responses"] += [
+            {"comment_id": 40, "summary": "Kept the QEMU row, as asked."},
+            {"comment_id": 41, "summary": "Done."},
+            {"comment_id": 42, "summary": "Done."}]
+
+        class Api(FakeApi):
+            def call(self, method, path, data=None, attempts=5):
+                if method == "GET" and "/issues/1/comments" in path:
+                    self.calls.append((method, path, data))
+                    return [{"id": 40, "user": {"id": 1, "login": "owner"}, "body": "Keep it."},
+                            {"id": 41, "user": {"id": 2, "login": "someone"}, "body": "x"}]
+                return super().call(method, path, data, attempts)
+        api = Api()
+        with mock.patch("review_response.authority_ids", return_value={1}):
+            actions = review_response.apply(api, record=record, task=task, proposal=proposal,
+                                            outcome=outcome)
+        refused = [a["comment_id"] for a in actions if a["action"] == "refused"]
+        self.assertEqual(refused, [41, 42])
+        self.assertIn({"comment_id": 40, "action": "replied"}, actions)
+        posted = [data["body"] for method, path, data in api.calls
+                  if method == "POST" and path.endswith("/issues/1/comments")]
+        self.assertTrue(any("@owner Kept the QEMU row" in body for body in posted))
+        self.assertFalse(any("Done." in body for body in posted))
+
     def test_marker_makes_reply_idempotent_but_unresolved_thread_is_retried(self):
         record, task, proposal, outcome = self.values()
         tag = review_response.marker(20, outcome["head"])

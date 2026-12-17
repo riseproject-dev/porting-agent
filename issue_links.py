@@ -7,7 +7,7 @@ The footer is a view of the record, appended after the description the human
 wrote, between two HTML comment markers. Only the marked block is ever
 written: the text before it is kept byte for byte. Every reader of the
 description that compares it with the one frozen at intake, or parses it
-(the steering collection, intake, the frozen task context), reads it with the
+(the conversation ledger, intake, the frozen task context), reads it with the
 footer stripped (``strip``), so the footer never reads as a human edit of the
 description.
 """

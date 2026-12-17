@@ -75,6 +75,29 @@ class Feedback:
     id: int
     kind: str
     reviewer: str | None
+    # Whether the task carried the item as feedback: only such an inline
+    # thread is resolved; another comment the worker answers stays open.
+    carried: bool = True
+
+
+def every_page(api: Api, path: str) -> list[dict]:
+    """Every item of a list of the development PR, page after page."""
+    items: list[dict] = []
+    page = 1
+    while True:
+        batch = api.call("GET", f"{path}?per_page=100&page={page}") or []
+        items.extend(item for item in batch if isinstance(item, dict))
+        if len(batch) < 100:
+            return items
+        page += 1
+
+
+def authority_ids() -> set[int]:
+    """The immutable ids of the command authority, from the policy of the
+    checkout the push job runs in."""
+    from common import load_policy
+
+    return {int(value) for value in load_policy()["command_authority"]["actor_ids"]}
 
 
 def feedback_items(task: dict) -> dict[int, Feedback]:
@@ -149,9 +172,24 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
         raise ResponseError(f"missing feedback responses: {sorted(missing)}")
     owner, name = repository.split("/", 1)
     head = task["expected_head"] if answered else outcome["head"]
-    inline_comments = api.call("GET", f"/repos/{repository}/pulls/{number}/comments?per_page=100")
-    conversation = api.call("GET", f"/repos/{repository}/issues/{number}/comments?per_page=100")
+    inline_comments = every_page(api, f"/repos/{repository}/pulls/{number}/comments")
+    conversation = every_page(api, f"/repos/{repository}/issues/{number}/comments")
     existing_bodies = [item.get("body") or "" for item in inline_comments + conversation]
+    # A response to a comment the task did not carry as feedback answers a
+    # comment of the command authority on the development PR, and nothing
+    # else: the comment is read here, and one of anyone else is refused.
+    allowed = authority_ids() if set(responses) - set(feedback) else set()
+    for comment_id in sorted(set(responses) - set(feedback)):
+        found = next(((kind, raw) for kind, items in (("inline", inline_comments),
+                                                      ("conversation", conversation))
+                      for raw in items if raw.get("id") == comment_id), None)
+        user = (found[1].get("user") or {}) if found else {}
+        if found is None or user.get("id") not in allowed:
+            actions.append({"comment_id": comment_id, "action": "refused",
+                            "reason": "not a comment of the command authority on the "
+                                      "development PR"})
+            continue
+        feedback[comment_id] = Feedback(comment_id, found[0], user.get("login"), carried=False)
     threads = review_threads(api, owner, name, int(number)) \
         if not answered and any(x.kind == "inline" for x in feedback.values()) else []
     for comment_id in sorted(feedback):
@@ -166,7 +204,7 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
                 api.call("POST", f"/repos/{repository}/issues/{number}/comments", {"body": body}, attempts=1)
             existing_bodies.append(body)
             actions.append({"comment_id": comment_id, "action": "replied"})
-        if item.kind == "inline" and not answered:
+        if item.kind == "inline" and not answered and item.carried:
             thread = next((thread for thread in threads if any(
                 comment.get("databaseId") == comment_id for comment in thread["comments"]["nodes"])), None)
             if thread is None:

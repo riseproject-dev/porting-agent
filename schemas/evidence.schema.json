@@ -45,7 +45,7 @@
         "human_inquiry",
         "worker_report",
         "worker_question",
-        "human_steering",
+        "conversation",
         "work_history",
         "series_requirements",
         "task",
@@ -247,5 +247,88 @@
         "type": "string"
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "conversation"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_version",
+              "items",
+              "lists"
+            ],
+            "properties": {
+              "schema_version": {
+                "const": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "conversation_item.schema.json"
+                }
+              },
+              "lists": {
+                "description": "The lists read in full by the read that recorded these items, by `<place>/<list>`: `read_at` and `pages`.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "read_at",
+                    "pages"
+                  ],
+                  "properties": {
+                    "read_at": {
+                      "type": "string"
+                    },
+                    "pages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "work_history"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "work_history.schema.json"
+          }
+        }
+      }
+    }
+  ]
 }
