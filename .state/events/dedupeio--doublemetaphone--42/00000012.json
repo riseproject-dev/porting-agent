@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T00:59:14.051369+00:00",
+  "cause": {
+    "id": "branch:baa5dc2d810d",
+    "type": "observation"
+  },
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49945955276
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

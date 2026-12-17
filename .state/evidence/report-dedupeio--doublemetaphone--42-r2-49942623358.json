@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-17T00:59:14.051369+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "artifact": {
+      "artifact_id": 17067597055,
+      "run_id": "49942623358"
+    },
+    "changed_files": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "head_after": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+    "head_before": "b6cca8fa1f76a83cb63070356b73ed02c76dd108",
+    "patch": {
+      "base": "b6cca8fa1f76a83cb63070356b73ed02c76dd108",
+      "head": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/doublemetaphone"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended `{debug}` commit `baa5dc2d810d3aa1b753be43dcb9997ec2d76663` on top of `b6cca8fa` to exclude `{os: ubuntu-latest, python-version: 3.9}` and include `{os: ubuntu-24.04, python-version: 3.9}` in `jobs.test.strategy.matrix`.",
+          "evidence": "`actions/python-versions` `versions-manifest.json` confirms `linux 24.04` has Python 3.9 while `linux 26.04` (`ubuntu-latest`) does not. YAML matrix validation verified 15 jobs preserved; `linux/riscv64` wheel build + 20/20 `pytest` passed (exit 0, log sha256 `8466af4123eb60d82bb903a5913282dae3faf2eb052eafe3d03eee14c099cc25`); 3/3 reviewers returned OK.",
+          "lesson": "Routing only `(ubuntu-latest, 3.9)` to `ubuntu-24.04` in a `{debug}` commit fixes Ubuntu 26.04 runner drift on fork CI without dropping Python 3.9 tests or altering the upstream diff.",
+          "outcome": "adopted",
+          "title": "Fork-only `{debug}` matrix exclude/include routing Linux Python 3.9 to `ubuntu-24.04`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed fork CI run 49941194544 (`ci-1499894204-49941194544-1`) and checked `actions/python-versions` `versions-manifest.json`.",
+          "why": "Determine why `test (ubuntu-latest, 3.9)` failed and which runner labels support Python 3.9-3.13 across Linux, macOS, and Windows."
+        },
+        {
+          "what": "Ran native `linux/riscv64` wheel build and `pytest` in the pinned reproduction image.",
+          "why": "Re-verify `doublemetaphone` builds and passes all 20 tests on `riscv64` with pure-Python public PyPI dependencies."
+        },
+        {
+          "what": "Appended `{debug}` commit `baa5dc2d` routing `(ubuntu-latest, 3.9)` to `(ubuntu-24.04, 3.9)` in `.github/workflows/pythonpackage.yml` and ran the review loop.",
+          "why": "Unblock fork CI `test` and `wheels` jobs without removing/weakening any tests or modifying the minimal 3-line upstream commit `64d0c594`."
+        }
+      ],
+      "contribution_id": "dedupeio--doublemetaphone/42",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "First `docker run` hit 300s timeout right after building `doublemetaphone-1.2-cp312-cp312-linux_riscv64.whl` and downloading `pytest`. Re-ran with 600s limit and completed cleanly (exit 0, 20/20 tests passed in 0.43s, log sha256 `8466af4123eb60d82bb903a5913282dae3faf2eb052eafe3d03eee14c099cc25`).",
+          "what": "Initial `linux/riscv64` reproduction container command timed out at 300s during `pip install` of test dependencies under QEMU emulation."
+        }
+      ],
+      "history_digest": "d44b3a53e11d9b391058f7a4ea434ddc14def558c3b36812bbf9bb53623270c1",
+      "open_items": [
+        "Await fork GitHub Actions CI run on `baa5dc2d810d3aa1b753be43dcb9997ec2d76663` to verify all 15 `test` jobs pass and `wheels` builds and tests `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "45f342b33703bafdaaa5d52175771e90675ea9c778bf661593170335f657c140"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round of 3 parallel independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) reviewing `series.mbox` (`45f342b33703bafdaaa5d52175771e90675ea9c778bf661593170335f657c140`). All 3 reviewers confirmed the matrix `exclude`/`include` fix, full 15-job test preservation, `{debug}` scope isolation, and security compliance, returning 3/3 OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork PR CI failure in test (ubuntu-latest, 3.9) by appending a `{debug}` commit routing only the Linux Python 3.9 test matrix entry from `ubuntu-latest` (Ubuntu 26.04, which lacks Python 3.9 in `actions/python-versions`) to `ubuntu-24.04`, preserving all 15 test jobs and unblocking the `wheels` job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Check `actions/python-versions` `versions-manifest.json` for Python 3.9-3.13 platform coverage",
+          "evidence": "SHA `da5c27bfed40eba9f756f8d76f547dc630820144`: Python 3.9 supports `linux 24.04`, `darwin`, `win32` (not `linux 26.04`); Python 3.10-3.13 support `linux 26.04`, `darwin`, `win32`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and 15-job matrix expansion check of `.github/workflows/pythonpackage.yml`",
+          "evidence": "`python3` + `yaml.safe_load` exited 0; confirmed `(ubuntu-latest, 3.9)` replaced by `(ubuntu-24.04, 3.9)` with 15 total jobs and matching float `3.9` scalar.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (`pip wheel --no-deps`), venv install, and `pytest -v` in reproduction image",
+          "evidence": "exit 0; `uname -m`=riscv64, Python 3.12.3, g++ 13.3.0; built `doublemetaphone-1.2-cp312-cp312-linux_riscv64.whl`, 20/20 tests passed in 0.43s; log sha256 `8466af4123eb60d82bb903a5913282dae3faf2eb052eafe3d03eee14c099cc25`.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on `baa5dc2d810d3aa1b753be43dcb9997ec2d76663`",
+          "evidence": "Deferred to fork PR CI after trusted push of `series.bundle`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dedupeio--doublemetaphone/42@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:30:27.075237+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49942623358"
+    }
+  },
+  "digests": {
+    "report": "1b8f89e3cb8dc6b94684c6c59ece21c6fb4009e729b025482823dffc67951adb"
+  },
+  "evidence_id": "report-dedupeio--doublemetaphone--42-r2-49942623358",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork PR CI failure in test (ubuntu-latest, 3.9) by appending a `{debug}` commit routing only the Linux Python 3.9 test matrix entry from `ubuntu-latest` (Ubuntu 26.04, which lacks Python 3.9 in `actions/python-versions`) to `ubuntu-24.04`, preserving all 15 test jobs and unblocking the `wheels` job."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:59:14.051369+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "fork": "riseproject-upstreaming/apsw",
+    "from_state": "queued.provisioning",
+    "head": "8a467481e508c933ccd64c08670bc3bb75db005d",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49945955276
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
