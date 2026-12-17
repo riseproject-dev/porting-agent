@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "approved_head": "d589774ec442d4538cee8112920bf9f2714e9af2",
+    "artifact": {
+      "artifact_id": 17089344475,
+      "expires_at": "2027-01-16T07:14:36Z",
+      "run_id": "49996748047"
+    },
+    "base_sha": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",
+    "body": "## Summary\n\n- Add `riscv64` to the `linux-cross` matrix in `.github/workflows/release.yml` (alongside `aarch64`, `armv7`, `s390x`, `ppc64le`, and `ppc64`) so `PyO3/maturin-action@v1` builds `cp37-abi3-manylinux_2_31_riscv64` wheels (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) and `uraimo/run-on-arch-action@v3.0.1` smoke-tests wheel installation and `import aliyun_log_fastpb` on `ubuntu20.04`. Downstream `pre-release` and `release` jobs already collect `wheels-*` and preserve the sdist-only GitHub Release behavior.\n- Pin `jobs.linux` to `ubuntu-24.04` because `linux (i686)` fails on `ubuntu-latest` (Ubuntu 26.04 with Docker 29.4.2; see `actions/runner-images#14790` and `PyO3/maturin-action#484`), where seccomp denies `socketcall(2)` in 32-bit glibc containers and breaks `yum` DNS resolution inside `manylinux2014_i686`.\n\n## Verification\n\n- Fork CI (`Release` workflow): `linux-cross (riscv64)` built the `manylinux_2_31_riscv64` wheel and passed the `ubuntu20.04` QEMU install-and-import smoke test; `linux (x86_64)` and `linux (i686)` passed on `ubuntu-24.04`; `Pre-Release Check` collected all built sdist, Linux, and Windows artifacts (macOS jobs were skipped on the fork because macOS runners were unavailable).\n- Direct `linux/riscv64` testing: `cargo test --verbose` (14/14 passed), `maturin develop`, and `pytest -v tests/` (50/50 passed).\n- Note: `.github/workflows/release.yml` triggers on `v*` tags and `workflow_dispatch`, so maintainers can verify the release workflow via `workflow_dispatch` with an empty `draft_version`.",
+    "candidate_tree": "1839f3529a989ef34c00bee1767183209635985b",
+    "clean_tree": "0fc02095e4b8a8141aaa9e75a6a1ad7f65f486f9",
+    "commits": [
+      {
+        "message": "ci: add riscv64 wheel build and pin linux to ubuntu-24.04\n\nAdd riscv64 to the linux-cross matrix in .github/workflows/release.yml\nso PyO3/maturin-action builds manylinux_2_31_riscv64 cp37-abi3 wheels\nand smoke-tests them via uraimo/run-on-arch-action alongside the other\ncross-compiled Linux architectures.\n\nPin jobs.linux to ubuntu-24.04 because linux (i686) fails on\nubuntu-latest (Ubuntu 26.04 with Docker 29.4.2,\nactions/runner-images#14790 and PyO3/maturin-action#484) where seccomp\ndenies socketcall(2) in 32-bit glibc containers, breaking yum DNS\nresolution in manylinux2014_i686.",
+        "tree": "0fc02095e4b8a8141aaa9e75a6a1ad7f65f486f9"
+      }
+    ],
+    "head": "e8602671fca100b8206cc24dd30007976139b47d",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e",
+    "text_digest": "54114e489a9134fb3e7910457b6404bfa212abd2fd724353eb1b3204997e4c5e",
+    "title": "ci: add riscv64 wheel build and pin linux to ubuntu-24.04",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e"
+  },
+  "evidence_id": "submission-rewrite-aliyun--aliyun-log-python-fastpb--68-r5-49996748047",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

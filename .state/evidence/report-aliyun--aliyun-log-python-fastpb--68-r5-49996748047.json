@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "artifact": {
+      "artifact_id": 17089344475,
+      "run_id": "49996748047"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d589774ec442d4538cee8112920bf9f2714e9af2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d589774ec442d4538cee8112920bf9f2714e9af2"
+      },
+      "series": {
+        "bytes": 1574,
+        "sha256": "f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e",
+        "text": "From 607fed2fbd23afb543b8947d979f2c99c80a9843 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 05:59:36 +0000\nSubject: [PATCH] ci: add riscv64 wheel build and pin linux to ubuntu-24.04\n\nAdd riscv64 to the linux-cross matrix in .github/workflows/release.yml\nso PyO3/maturin-action builds manylinux_2_31_riscv64 cp37-abi3 wheels\nand smoke-tests them via uraimo/run-on-arch-action alongside the other\ncross-compiled Linux architectures.\n\nPin jobs.linux to ubuntu-24.04 because linux (i686) fails on\nubuntu-latest (Ubuntu 26.04 with Docker 29.4.2,\nactions/runner-images#14790 and PyO3/maturin-action#484) where seccomp\ndenies socketcall(2) in 32-bit glibc containers, breaking yum DNS\nresolution in manylinux2014_i686.\n---\n .github/workflows/release.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex c497a01..f56c4d8 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -95,7 +95,7 @@ jobs:\n           overwrite: true\n \n   linux:\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     strategy:\n       matrix:\n         target: [x86_64, i686]\n@@ -127,7 +127,7 @@ jobs:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]\n     steps:\n       - uses: actions/checkout@v5\n       - uses: actions/setup-python@v6\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 02aff915, cherry-picked 32b1ddf94c256f7d57a58123cb50ae8276342671 (keeping commit 607fed2f with identical tree 0fc02095e4b8a8141aaa9e75a6a1ad7f65f486f9), omitted {debug} commits bf21ac51 and d589774e, and refined PR text after Round 1 review.",
+          "evidence": "git rev-parse rewrite^{tree} == 32b1ddf9^{tree} (0fc02095e4b8a8141aaa9e75a6a1ad7f65f486f9); mbox sha256 f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e; Round 2 3/3 OK.",
+          "lesson": "Qualifying fork CI scope (macOS skipped due to unavailable runners) and distinguishing matrix targets from ppc64 smoke-test exclusions keeps PR descriptions strictly factual.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single approved non-debug commit onto base_sha on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json, fork git history, repository files, and upstream PRs #1-#6",
+          "why": "Verify commit conventions, absence of PR templates/CONTRIBUTING guides, reviewer expectations, and exact non-debug commit range."
+        },
+        {
+          "what": "Cherry-picked non-debug commit 32b1ddf9 onto base_sha 02aff915 on new branch rewrite and wrote PR title and body",
+          "why": "Produce the upstream-ready single-commit series with identical tree to the approved series minus {debug} commits."
+        },
+        {
+          "what": "Ran 2 rounds of parallel 3-reviewer review loop on series.mbox and text.md",
+          "why": "Validate commit conventions, attribution, tree equivalence, workflow safety, and PR text accuracy before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "a02b01d4c314b9bbe00ae00b153e1a2e14115008da1af59a721bd503fc407fe7",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated Pre-Release Check collected all wheel artifacts without noting macOS jobs were skipped on the fork due to unavailable macOS runners.",
+            "resolution": "Qualified text.md to state Pre-Release Check collected all built sdist, Linux, and Windows artifacts and noted macOS jobs were skipped on the fork; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated Pre-Release Check artifact coverage in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md attached the existing target list (including ppc64) to the uraimo/run-on-arch-action smoke-test clause even though ppc64 skips that step (if: matrix.target != 'ppc64').",
+            "resolution": "Moved the existing target list to the linux-cross matrix addition clause; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Imprecise phrasing implying ppc64 runs the QEMU smoke test"
+          }
+        ],
+        "round_digests": [
+          "f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e",
+          "f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 f44969e93038a87af2c268209f2df6b5c4e70431a260719e8141d7dded8f561e) and initial text.md with 3 parallel reviewers: 2 OK, 1 BLOCK with 1 P1 and 1 P2 on text.md factual precision. Fixed both in text.md without altering the commit. Round 2 ran 3 fresh parallel reviewers on series.mbox and final text.md (text_digest 54114e489a9134fb3e7910457b6404bfa212abd2fd724353eb1b3204997e4c5e): all 3 returned OK with 0 findings.",
+        "text_digest": "54114e489a9134fb3e7910457b6404bfa212abd2fd724353eb1b3204997e4c5e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved non-debug commit (32b1ddf9) onto base_sha (02aff915) on branch rewrite, dropping both fork-only {debug} commits (bf21ac51, d589774e), drafted the upstream PR title and description, and cleared 2 rounds of independent 3-reviewer checks with all findings resolved.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD (607fed2f) and approved non-debug commit (32b1ddf9)",
+          "evidence": "Both resolve to tree 0fc02095e4b8a8141aaa9e75a6a1ad7f65f486f9; git diff 32b1ddf9 rewrite is empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance",
+          "evidence": "1 commit (max_commits: 1), ci: prefix, no trailing period, no Signed-off-by, author matches checkout config, no AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (2 rounds)",
+          "evidence": "Round 1 flagged 1 P1 and 1 P2 in PR text; both fixed; Round 2 returned 3/3 OK with 0 findings on final mbox and text.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "aliyun--aliyun-log-python-fastpb/68@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "49996748047"
+    }
+  },
+  "digests": {
+    "report": "e822455c18c4592745aea6fc30c81d55311dbb8f016baef31bb7326be6e24219"
+  },
+  "evidence_id": "report-aliyun--aliyun-log-python-fastpb--68-r5-49996748047",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved non-debug commit (32b1ddf9) onto base_sha (02aff915) on branch rewrite, dropping both fork-only {debug} commits (bf21ac51, d589774e), drafted the upstream PR title and description, and cleared 2 rounds of independent 3-reviewer checks with all findings resolved."
+}

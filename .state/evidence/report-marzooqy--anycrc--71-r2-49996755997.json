@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "marzooqy--anycrc/71",
+  "data": {
+    "artifact": {
+      "artifact_id": 17089859271,
+      "run_id": "49996755997"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63"
+      },
+      "series": {
+        "bytes": 1135,
+        "sha256": "ecdf95e596ee8ea341fcf0d57218d26e183b3a79c5e1446eb398fc52ac12256d",
+        "text": "From 396b17c4444c06ed05c597da55f6967afe219908 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:27:02 +0000\nSubject: [PATCH] Build for RISC-V Linux\n\nAdd ubuntu-24.04-riscv to the wheel build matrix in github-deploy.yml\nusing RISC-V GitHub Runners [1] to publish Linux riscv64 wheels to PyPI\nwith pypa/cibuildwheel.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/github-deploy.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/github-deploy.yml b/.github/workflows/github-deploy.yml\nindex e07a77d..3b2985e 100644\n--- a/.github/workflows/github-deploy.yml\n+++ b/.github/workflows/github-deploy.yml\n@@ -11,7 +11,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm]\n+        os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv]\n \n     steps:\n       - uses: actions/checkout@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha (bd29fd599564eccb0321908ea852a25e404c9b79) and cherry-picked non-debug commit 96bd337329b9e7ab65d655b604a98a4f2b93a6eb ('Build for RISC-V Linux'), omitting {debug} commit d97b8bb054e13302d6587c7f04b3f87aa5583e63. Kept the commit message intact (already conforms to commit_rules, upstream precedent 71cd0279, and Rule 8 RISC-V GitHub Runners reference) and wrote a concise PR title and description with no @ mentions.",
+          "evidence": "Tree SHA equality verified (a2bf38275bf909249525ac7205d301766ed46a1a for both HEAD and 96bd3373). series.mbox sha256 ecdf95e596ee8ea341fcf0d57218d26e183b3a79c5e1446eb398fc52ac12256d. All 3 Round 1 reviewers returned OK with zero findings.",
+          "lesson": "When the non-debug commit already follows upstream commit conventions and Rule 8, cherry-picking it cleanly onto base_sha preserves exact tree identity and yields a minimal upstream PR.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick on rewrite branch with concise upstream PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits of bd29fd59..d97b8bb0 onto base_sha on branch rewrite and draft upstream PR title/body",
+          "why": "Prepare a clean upstream PR for marzooqy/anycrc matching the repository's commit conventions, lack of PR template/CONTRIBUTING guide, and maintainer expectations without modifying any code."
+        }
+      ],
+      "contribution_id": "marzooqy--anycrc/71",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "b88d78516749a333ed894244a701c3f6281ba560f753ded45d2f75376e16a72d",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ecdf95e596ee8ea341fcf0d57218d26e183b3a79c5e1446eb398fc52ac12256d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh independent reviewers (tree identity/correctness/debug-removal, commit conventions/attribution/series rules, and PR text/template/contributing guidelines/reviewer expectations). Note: the third reviewer in the initial parallel batch failed with a transient gateway max_cache_misses_exceeded error and was re-launched as a fresh reviewer on the identical series.mbox and text.md. All 3 completed reviews returned OK with zero findings.",
+        "text_digest": "845a544a0d8452887a5485b6162222dbeaf96f58f0b7bd15d04ca434c370ebc6"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for marzooqy/anycrc by cherry-picking the single non-debug commit (96bd3373, 'Build for RISC-V Linux') onto base_sha (bd29fd59) on branch rewrite, dropping the {debug} fork-validation commit (d97b8bb0), and drafting a concise PR title and description aligned with upstream conventions. Verified exact tree equivalence and passed a 1-round independent review loop across 3 reviewers with zero findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equivalence between rewrite HEAD and approved non-debug commit 96bd3373",
+          "evidence": "git -C fork rev-parse HEAD^{tree} and 96bd3373^{tree} both equal a2bf38275bf909249525ac7205d301766ed46a1a; riscv64 branch remains untouched at d97b8bb054e13302d6587c7f04b3f87aa5583e63.",
+          "result": "passed"
+        },
+        {
+          "check": "Repository check for PR templates, CONTRIBUTING docs, and recent human PRs (#2, #3, #22)",
+          "evidence": "Verified ./fork and ./.github contain no PR template, CONTRIBUTING, CODEOWNERS, or docs/; inspected PRs #2, #3, #22 and commit 71cd0279.",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; verified series_digest and text_digest match.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "marzooqy--anycrc/71@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49996755997"
+    }
+  },
+  "digests": {
+    "report": "f24275eee26e7773c0e82b83e8420768cfea63e8c8b26df7864251e92a6de6f6"
+  },
+  "evidence_id": "report-marzooqy--anycrc--71-r2-49996755997",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for marzooqy/anycrc by cherry-picking the single non-debug commit (96bd3373, 'Build for RISC-V Linux') onto base_sha (bd29fd59) on branch rewrite, dropping the {debug} fork-validation commit (d97b8bb0), and drafting a concise PR title and description aligned with upstream conventions. Verified exact tree equivalence and passed a 1-round independent review loop across 3 reviewers with zero findings."
+}

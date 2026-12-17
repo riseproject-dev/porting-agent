@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "artifact": {
+      "artifact_id": 17090391335,
+      "run_id": "49996761129"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "6ad70a6282973cfb8471cf564899f7ddb92d7792"
+      },
+      "series": {
+        "bytes": 1156,
+        "sha256": "ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028",
+        "text": "From 8ad0819ec905196fc41b9548918df03114207b8b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:19:46 +0000\nSubject: [PATCH] Add Linux RISC-V 64 wheels\n\nAdd the ubuntu-24.04-riscv native runner from RISC-V GitHub Runners [1]\nto build_wheels in .github/workflows/deploy.yml so cibuildwheel builds\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels for Linux\nriscv64.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/deploy.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml\nindex 04ba199..9b79776 100644\n--- a/.github/workflows/deploy.yml\n+++ b/.github/workflows/deploy.yml\n@@ -12,7 +12,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-26-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-26-intel, macos-latest]\n \n     steps:\n       - uses: actions/checkout@v5\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 9a30841994df862b715cf72d024da9f4785b4de2 onto base_sha on branch rewrite (new commit 8ad0819ec905196fc41b9548918df03114207b8b) without modifying its already-compliant message or tree, and wrote a minimal PR description with fork deploy.yml run 49988877837 evidence.",
+          "evidence": "Tree SHA b4065e9088489cb3ebb2e341b1db744b3be7040e matches approved non-debug commit 9a30841 verbatim; series_digest ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028; text_digest 9bff0b0d033edc6a3b8245647dafb1ed77dd3bc5ccf1d4d2fffd9507d77087cd; 3/3 reviewers OK.",
+          "lesson": "Keeping the commit message aligned with commit_rules and Rule 8 during development allows a clean zero-reword cherry-pick rewrite.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit rewrite and concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json (schema_version 4), history.json, fork/readme.md, upstream PRs #34/#38/#40, and fork Actions run 49988877837.",
+          "why": "Verify commit conventions, absence of a PR template, contributing instructions, maintainer expectations, and exact fork wheel-build verification URLs."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 200487f70a33e6b346c93431ed9254d1f72b13b0 and cherry-picked non-debug commit 9a30841994df862b715cf72d024da9f4785b4de2 (omitting {debug} commits d8def14 and 6ad70a6).",
+          "why": "Preserve the exact approved non-debug tree (b4065e9088489cb3ebb2e341b1db744b3be7040e) and satisfy commit_rules (max_commits: 1, concise imperative title <= 72 chars, no trailing period, Rule 8 RISC-V GitHub Runners reference)."
+        },
+        {
+          "what": "Drafted PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 3-reviewer parallel review loop against series.mbox and text.md.",
+          "why": "Independently verify tree fidelity, commit conventions, attribution, contributing instructions, and maintainer expectations before writing porting-out/."
+        }
+      ],
+      "contribution_id": "mkuranowski--aiocsv/66",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "868fdc3495c28577d6b0b1ffad2801a5d2a9225c19fedf4468da20833a196198",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (tree fidelity/correctness/scope, commit conventions/attribution/policy, PR text/template/contributing/reviewer expectations) against series digest ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028 and text digest 9bff0b0d033edc6a3b8245647dafb1ed77dd3bc5ccf1d4d2fffd9507d77087cd; all 3 returned OK with 0 findings.",
+        "text_digest": "9bff0b0d033edc6a3b8245647dafb1ed77dd3bc5ccf1d4d2fffd9507d77087cd"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for MKuranowski/aiocsv on branch rewrite from base_sha 200487f70a33e6b346c93431ed9254d1f72b13b0. Cherry-picked the single non-debug commit (Add Linux RISC-V 64 wheels), stripped both fork-only {debug} commits, drafted the concise PR title and description citing #34, #40, and passing fork deploy.yml run 49988877837, and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 9a30841994df862b715cf72d024da9f4785b4de2",
+          "evidence": "git -C fork rev-parse HEAD^{tree} 9a30841994df862b715cf72d024da9f4785b4de2^{tree} both returned b4065e9088489cb3ebb2e341b1db744b3be7040e",
+          "result": "passed"
+        },
+        {
+          "check": "Fork deploy.yml wheel build run for ubuntu-24.04-riscv",
+          "evidence": "https://github.com/riseproject-upstreaming/aiocsv/actions/runs/49988877837 job 154087438446 succeeded and uploaded artifact cibw-wheels-ubuntu-24.04-riscv-2 (701603 bytes)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1: 3/3 reviewers (tree fidelity/correctness, commit conventions/attribution, PR text/contributing/reviewer expectations) returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mkuranowski--aiocsv/66@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49996761129"
+    }
+  },
+  "digests": {
+    "report": "cd403461bc50b13c209bdeaefd799245d76749f9a29a7e5e470af6270a8d21eb"
+  },
+  "evidence_id": "report-mkuranowski--aiocsv--66-r3-49996761129",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for MKuranowski/aiocsv on branch rewrite from base_sha 200487f70a33e6b346c93431ed9254d1f72b13b0. Cherry-picked the single non-debug commit (Add Linux RISC-V 64 wheels), stripped both fork-only {debug} commits, drafted the concise PR title and description citing #34, #40, and passing fork deploy.yml run 49988877837, and passed a 1-round 3-reviewer review loop cleanly."
+}

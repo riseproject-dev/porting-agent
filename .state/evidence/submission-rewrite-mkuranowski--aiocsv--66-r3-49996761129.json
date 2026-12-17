@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "approved_head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "artifact": {
+      "artifact_id": 17090391335,
+      "expires_at": "2027-01-16T07:13:26Z",
+      "run_id": "49996761129"
+    },
+    "base_sha": "200487f70a33e6b346c93431ed9254d1f72b13b0",
+    "body": "Add `ubuntu-24.04-riscv` (from [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/deploy.yml`, following the same single-line native runner pattern used for Linux ARM64 (#34) and Windows ARM64 (#40).\n\nWith `pypa/cibuildwheel@v4.3.4` (`CIBW_ARCHS: auto`, `CIBW_BUILD: cp3*-*`), this builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.11 through 3.15t without any changes to the C extension or workflow steps.\n\n### Verification\n\n- Fork `deploy.yml` wheel build run: https://github.com/riseproject-upstreaming/aiocsv/actions/runs/49988877837 (`Build wheels on ubuntu-24.04-riscv` succeeded and uploaded `cibw-wheels-ubuntu-24.04-riscv-2`: https://github.com/riseproject-upstreaming/aiocsv/actions/runs/49988877837/job/154087438446).\n- Built from source and ran `pytest` in a `linux/riscv64` Ubuntu 24.04 container: 59 passed, 2 skipped.\n",
+    "candidate_tree": "fb1d4a607ff191f70402bd52e81595a99b1b7063",
+    "clean_tree": "b4065e9088489cb3ebb2e341b1db744b3be7040e",
+    "commits": [
+      {
+        "message": "Add Linux RISC-V 64 wheels\n\nAdd the ubuntu-24.04-riscv native runner from RISC-V GitHub Runners [1]\nto build_wheels in .github/workflows/deploy.yml so cibuildwheel builds\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels for Linux\nriscv64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "b4065e9088489cb3ebb2e341b1db744b3be7040e"
+      }
+    ],
+    "head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028",
+    "text_digest": "9bff0b0d033edc6a3b8245647dafb1ed77dd3bc5ccf1d4d2fffd9507d77087cd",
+    "title": "Add Linux RISC-V 64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ae2b9aca792dd0ab6c4b6244ddc2098facb9471ac820dbcab7427208b7db3028"
+  },
+  "evidence_id": "submission-rewrite-mkuranowski--aiocsv--66-r3-49996761129",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

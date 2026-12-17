@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "approved_head": "f1261701ad2710aeee056b08a5cf5722cbfa9f0d",
+    "artifact": {
+      "artifact_id": 17089942021,
+      "expires_at": "2027-01-16T07:12:28Z",
+      "run_id": "49996752152"
+    },
+    "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+    "body": "Add Linux `riscv64` wheel building to the tag-gated `wheels` job in `.github/workflows/ci.yml`:\n\n- Add a `riscv64` matrix entry on `ubuntu-latest` using `docker/setup-qemu-action@v3` (`platforms: riscv64`) and `pypa/cibuildwheel@v4.4.0`.\n- Add `cp*-manylinux_riscv64` to `CIBW_BUILD` and set `CIBW_ARCHS_LINUX` per Linux matrix entry so `x86_64` and `riscv64` wheels build in parallel.\n- Use unique artifact names (`wheels-${{ matrix.os }}-${{ matrix.arch }}`), matching the `publish` job's `wheels-*` download pattern.\n- Increase `wheels` `timeout-minutes` from 15 to 45 to accommodate QEMU builds.\n\nNotes:\n- Routine push/PR `lint`, `build`, and `test` jobs are unchanged, adding no push/PR CI overhead.\n- `pyproject.toml` is unchanged, preserving `-O3 -DNDEBUG` and `pytest tests` across all Linux wheel builds.\n- All build, runtime, and test dependencies resolve from public PyPI on `riscv64`.\n\nSuccessful fork CI run (with the tag-only guard on `wheels` temporarily removed and `macos-latest` omitted due to fork runner availability): https://github.com/riseproject-upstreaming/dnaio/actions/runs/49980579370\n- `wheels (ubuntu-latest, riscv64)` built and tested the `manylinux_riscv64` wheels and uploaded the `wheels-ubuntu-latest-riscv64` artifact, alongside passing `lint`, `build`, `test`, `wheels (ubuntu-latest, x86_64)`, and `wheels (windows-latest, amd64)` jobs.\n",
+    "candidate_tree": "5b6237bcecb24c86e04b91a2a586328563243c77",
+    "clean_tree": "fb8ccf24ce30d49b36e33f2ae2868a01fba59275",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 wheels\n\nAdd a riscv64 matrix entry to the tag-gated wheels job on ubuntu-latest\nusing docker/setup-qemu-action@v3 and pypa/cibuildwheel@v4.4.0. Scope\nCIBW_ARCHS_LINUX per Linux matrix entry, give each matrix job a unique\nwheels-* artifact name, and increase the wheels job timeout to 45\nminutes to accommodate QEMU builds.",
+        "tree": "fb8ccf24ce30d49b36e33f2ae2868a01fba59275"
+      }
+    ],
+    "head": "b46ce0396dab5244060602fc205d780c800cf3d4",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "605a451b14e1064cbcf05ab81e2b272ad054f7728e875181344ae8d531f3d22a",
+    "text_digest": "243aced0486742d740221cdd8b3d7ec335c63069fd4a820df5eb23e71c553266",
+    "title": "Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "605a451b14e1064cbcf05ab81e2b272ad054f7728e875181344ae8d531f3d22a"
+  },
+  "evidence_id": "submission-rewrite-marcelm--dnaio--41-r3-49996752152",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

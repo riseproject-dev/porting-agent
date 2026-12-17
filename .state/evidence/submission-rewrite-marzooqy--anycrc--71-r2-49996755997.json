@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T07:15:06.595079+00:00",
+  "contribution_id": "marzooqy--anycrc/71",
+  "data": {
+    "approved_head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "artifact": {
+      "artifact_id": 17089859271,
+      "expires_at": "2027-01-16T07:14:15Z",
+      "run_id": "49996755997"
+    },
+    "base_sha": "bd29fd599564eccb0321908ea852a25e404c9b79",
+    "body": "Add `ubuntu-24.04-riscv` to the `build_wheels` runner matrix in `.github/workflows/github-deploy.yml` so releases also build and publish Linux `riscv64` wheels to PyPI using [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n\nThis follows the existing native per-architecture runner pattern (`ubuntu-24.04-arm`, `windows-11-arm`) and requires no source or packaging changes:\n\n- `setup.py` already defines `DISABLE_SIMD` on non-`x86_64`/`aarch64` architectures, selecting the portable table-based CRC implementation in `lib/crc-clmul`.\n- `pypa/cibuildwheel` v4.3.5 natively supports `ubuntu-24.04-riscv` with `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images covering the configured `[tool.cibuildwheel]` targets (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t`).\n- All build and optional test dependencies (`setuptools`, `cython`, and `bitarray`) are available as wheels on PyPI for `riscv64`.\n\n### Verification\n\nTested on `ubuntu-24.04-riscv` with `pypa/cibuildwheel` v4.3.5 (with `submodules: recursive`), building all configured `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels and running `python test.py` with `bitarray` inside each wheel environment.",
+    "candidate_tree": "8171fd4f0783de16613123277c537e66e0519460",
+    "clean_tree": "a2bf38275bf909249525ac7205d301766ed46a1a",
+    "commits": [
+      {
+        "message": "Build for RISC-V Linux\n\nAdd ubuntu-24.04-riscv to the wheel build matrix in github-deploy.yml\nusing RISC-V GitHub Runners [1] to publish Linux riscv64 wheels to PyPI\nwith pypa/cibuildwheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "a2bf38275bf909249525ac7205d301766ed46a1a"
+      }
+    ],
+    "head": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ecdf95e596ee8ea341fcf0d57218d26e183b3a79c5e1446eb398fc52ac12256d",
+    "text_digest": "845a544a0d8452887a5485b6162222dbeaf96f58f0b7bd15d04ca434c370ebc6",
+    "title": "Build wheels for RISC-V Linux",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ecdf95e596ee8ea341fcf0d57218d26e183b3a79c5e1446eb398fc52ac12256d"
+  },
+  "evidence_id": "submission-rewrite-marzooqy--anycrc--71-r2-49996755997",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
