@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 2
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499946138-49962065826-1",
-    "head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "command_id": "package-comment-7798717518",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/71#issuecomment-7798717518",
+    "head": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
     "revision": 2
   },
   "last_ci_evidence_id": "ci-1499946138-49962065826-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T07:33:24.665154+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-marzooqy--anycrc--71-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 71,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/71"
   },
-  "updated_at": "2026-12-17T07:27:19.145308+00:00",
+  "updated_at": "2026-12-17T07:33:24.665154+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "bd29fd599564eccb0321908ea852a25e404c9b79",

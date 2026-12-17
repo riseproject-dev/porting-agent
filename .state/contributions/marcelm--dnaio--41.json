@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499941909-49980579370-1",
-    "head": "f1261701ad2710aeee056b08a5cf5722cbfa9f0d",
+    "command_id": "package-comment-7798716501",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/41#issuecomment-7798716501",
+    "head": "b46ce0396dab5244060602fc205d780c800cf3d4",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1499941909-49980579370-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T07:33:24.665154+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-marcelm--dnaio--41-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 41,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/41"
   },
-  "updated_at": "2026-12-17T07:27:19.145308+00:00",
+  "updated_at": "2026-12-17T07:33:24.665154+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",

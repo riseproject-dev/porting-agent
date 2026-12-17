@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499832617-49988972239-1",
-    "head": "d589774ec442d4538cee8112920bf9f2714e9af2",
+    "command_id": "package-comment-7798713516",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/68#issuecomment-7798713516",
+    "head": "e8602671fca100b8206cc24dd30007976139b47d",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1499832617-49988972239-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T07:33:24.665154+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-aliyun--aliyun-log-python-fastpb--68-r0",
   "prerequisite_ids": [],
@@ -117,7 +124,7 @@
     "number": 68,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/68"
   },
-  "updated_at": "2026-12-17T07:27:19.145308+00:00",
+  "updated_at": "2026-12-17T07:33:24.665154+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",

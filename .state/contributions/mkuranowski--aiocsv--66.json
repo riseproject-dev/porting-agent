@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499952905-49988877849-1",
-    "head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "command_id": "package-comment-7798718573",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/66#issuecomment-7798718573",
+    "head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1499952905-49988877849-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T07:33:24.665154+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-mkuranowski--aiocsv--66-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 66,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/66"
   },
-  "updated_at": "2026-12-17T07:27:19.145308+00:00",
+  "updated_at": "2026-12-17T07:33:24.665154+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "200487f70a33e6b346c93431ed9254d1f72b13b0",

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T07:33:24.665154+00:00",
+  "cause": {
+    "id": "package-comment-7798713516",
+    "type": "tick"
+  },
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "e8602671fca100b8206cc24dd30007976139b47d",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/68#issuecomment-7798713516",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50001094055
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

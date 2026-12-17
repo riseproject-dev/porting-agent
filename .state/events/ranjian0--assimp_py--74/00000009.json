@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-17T07:33:24.665154+00:00",
+  "cause": {
+    "id": "ci-1499977328-49969713724-1",
+    "type": "observation"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build wheels on MacOS (universal2)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build (macos-latest, 3.13)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build (macos-latest, 3.14)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build (macos-latest, 3.12)"
+      }
+    ],
+    "evidence_id": "ci-1499977328-49969713724-1",
+    "from_state": "development.waiting_ci",
+    "head": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50001094055
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
