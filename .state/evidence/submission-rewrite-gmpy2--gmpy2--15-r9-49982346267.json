@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:32:41.992181+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "approved_head": "a6403b7bf09261791b451ec33dfd145dd1cbc66f",
+    "artifact": {
+      "artifact_id": 17084895875,
+      "expires_at": "2027-01-16T05:32:23Z",
+      "run_id": "49982346267"
+    },
+    "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "body": "Add the `ubuntu-24.04-riscv` runner (provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to `strategy.matrix.os` in `.github/workflows/wheels.yml`, following the existing native Linux runner pattern (`ubuntu-24.04`, `ubuntu-24.04-arm`).\n\nOn `ubuntu-24.04-riscv`, set `CIBW_TEST_ENVIRONMENT_LINUX` to `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true` so test extras without `riscv64` wheels on PyPI (`numpy` and `cython`) resolve as prebuilt wheels during `cibuildwheel` testing while keeping source fallback.\n\n`pyproject.toml`, `scripts/cibw_before_all.sh`, and `.github/workflows/publish.yml` are unchanged; existing `manylinux` and `musllinux` targets remain intact and the `gmpy2-wheels` merge job includes the `ubuntu-24.04-riscv` artifacts automatically.\n\n### Verification\n\n- Fork CI (`.github/workflows/ci.yml`: `coverage.yml` and `wheels.yml`) passed, including the `ubuntu-24.04-riscv` job building and testing the Linux `riscv64` wheels with `pytest` and `test_cython/runtests.py`.",
+    "candidate_tree": "56aa4ebf6952cd7cb8005b5d1de231998fc9d006",
+    "clean_tree": "3d836be5bf6b120966e04f017107341e564c6b15",
+    "commits": [
+      {
+        "message": "Build wheels for Linux RISC-V\n\nAdd the ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1]\nto the wheel build matrix in .github/workflows/wheels.yml, matching the\nexisting native Linux runner pattern (ubuntu-24.04, ubuntu-24.04-arm).\n\nSet CIBW_TEST_ENVIRONMENT_LINUX on ubuntu-24.04-riscv to configure\nPIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\nPIP_PREFER_BINARY=true so test extras lacking riscv64 wheels on PyPI\n(numpy and cython) resolve as prebuilt wheels while keeping source\nfallback.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3d836be5bf6b120966e04f017107341e564c6b15"
+      }
+    ],
+    "head": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "623555e7a8c4bd3126b7ce79d9754524932e21bdc62d90e78605736e9f0324ec",
+    "text_digest": "b25f08740da53eebc20c8f74896cc11a57fea30b48a73ba99eac02c8409ffa08",
+    "title": "Build wheels for Linux RISC-V",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "623555e7a8c4bd3126b7ce79d9754524932e21bdc62d90e78605736e9f0324ec"
+  },
+  "evidence_id": "submission-rewrite-gmpy2--gmpy2--15-r9-49982346267",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

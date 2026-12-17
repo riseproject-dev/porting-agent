@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T05:32:41.992181+00:00",
+  "cause": {
+    "id": "49963772313",
+    "type": "result"
+  },
+  "contribution_id": "pysam-developers--pysam/51",
+  "details": {
+    "branch_head": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+    "previous_head": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "report_evidence_id": "report-pysam-developers--pysam--51-r1-49963772313",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49984352412
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

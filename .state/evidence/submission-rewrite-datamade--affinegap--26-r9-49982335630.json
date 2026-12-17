@@ -1,0 +1,58 @@
+{
+  "collected_at": "2026-12-17T05:32:41.992181+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "approved_head": "4cc48439a6a30ae8919711e3745247feb2d93c95",
+    "artifact": {
+      "artifact_id": 17083702306,
+      "expires_at": "2027-01-16T05:25:42Z",
+      "run_id": "49982335630"
+    },
+    "base_sha": "085289053102fae7585a47ae12f752784b5a0bc6",
+    "body": "## Summary\n\nAdd Linux `riscv64` wheel builds and tests to `.github/workflows/pythonpackage.yml` using the existing `ubuntu-latest` + QEMU + `pypa/cibuildwheel` workflow, following the existing `aarch64` setup. No changes to the Cython source or packaging configuration are required.\n\n## Changes\n\nThe series is split into focused commits, with CI modernization first and `riscv64` enablement last:\n\n1. **Upgrade deprecated GitHub Actions**: Update `actions/checkout` to `v4`, `actions/setup-python` to `v5`, and `docker/setup-qemu-action` to `v3` (replacing actions on retired Node.js runtimes), and pin Python `3.12` in the `wheels` job so `pip install` in the sdist step does not hit PEP 668 externally-managed system Python on `ubuntu-latest`.\n2. **Update Python test matrix**: Replace end-of-life Python 3.7-3.9 with supported Python 3.10-3.13 (`3.7` is no longer available on current GitHub-hosted runners).\n3. **Remove broken Coveralls step and `finish` job**: Remove the `Coveralls` step and `finish` job because `https://github.com/bboe/coveralls-python/archive/github_actions.zip` returns HTTP 404, `coverallsapp/github-action@57daa114ba54fd8e1c8563e8027325c0bf2f5e80` uses the retired `node12` runtime, and `pytest` is invoked without `--cov`.\n4. **Upgrade `pypa/cibuildwheel` to `v4.4.0`**: Update from `v2.3.1` to `v4.4.0` to support current Python versions and modern manylinux/musllinux images, including `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n5. **Run CI and wheel tests on pull requests**: Add `pull_request` to the workflow triggers, move the `refs/tags` condition from the `wheels` job to the `Publish wheels to PyPI` step (keeping PyPI uploads tag-gated), and run `pytest {project}/tests` against built wheels via `CIBW_TEST_REQUIRES` and `CIBW_TEST_COMMAND`.\n6. **Add `riscv64` to `CIBW_ARCHS_LINUX`**: Append `riscv64` to `CIBW_ARCHS_LINUX` alongside `auto` and `aarch64`.\n\n## Verification\n\n- Verified `affinegap` builds and passes `pytest` on `linux/riscv64` directly in an Ubuntu 24.04 `riscv64` container with all build and test dependencies resolved from public PyPI.\n- Verified `.github/workflows/pythonpackage.yml` builds and tests `riscv64` wheels with `pytest` in GitHub Actions on `ubuntu-latest` via QEMU and `pypa/cibuildwheel@v4.4.0`, and passes on `windows-latest` as well.",
+    "candidate_tree": "b8b4fca92d5cb8cd94aa70f3d3663b8dc7d6ba65",
+    "clean_tree": "aae7fb65640bf8f0122363f2e89ff33bce8af86f",
+    "commits": [
+      {
+        "message": "upgrade deprecated github actions in ci workflow\n\nUpgrade actions/checkout to v4, actions/setup-python to v5, and\ndocker/setup-qemu-action to v3 because v1/v2 actions used retired\nNode.js runtimes that no longer execute on GitHub-hosted runners.\n\nPin python-version to 3.12 in the wheels job so pip install in the\nBuild sdist step runs inside a managed Python environment rather than\nhitting PEP 668 externally-managed system Python on ubuntu-latest.",
+        "tree": "dae9bc799a110cd077276c7c48c218878b2b1547"
+      },
+      {
+        "message": "update python versions in test matrix\n\nReplace end-of-life Python 3.7-3.9 entries with supported Python\n3.10-3.13 versions because Python 3.7 is no longer available on current\nGitHub-hosted runners.",
+        "tree": "f1f0a0655916a162b55ce971be775ae870f422be"
+      },
+      {
+        "message": "remove broken coveralls ci step and finish job\n\nRemove the Coveralls step from test and the finish job because both are\nnon-functional on current GitHub Actions runners:\n\n- https://github.com/bboe/coveralls-python/archive/github_actions.zip\n  returns HTTP 404 (the bboe/coveralls-python repository no longer\n  exists on GitHub).\n- coverallsapp/github-action@57daa114ba54fd8e1c8563e8027325c0bf2f5e80\n  uses the retired node12 action runtime.\n- The Test with pytest step runs pytest without --cov, so no .coverage\n  data is collected for Coveralls to upload.",
+        "tree": "65c475cc20b67913c4fb49b31dc1799804685f42"
+      },
+      {
+        "message": "upgrade pypa/cibuildwheel to v4.4.0\n\nUpgrade pypa/cibuildwheel from v2.3.1 to v4.4.0 to support current\nPython versions and modern manylinux/musllinux images (including\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64).",
+        "tree": "9ec0e10dab83cf7c819929cd78ba85e8065940c3"
+      },
+      {
+        "message": "run ci and wheel tests on pull requests\n\nTrigger the workflow on pull_request in addition to push, move the\nrefs/tags guard from the wheels job to the Publish wheels to PyPI step\nso wheel builds are validated on pull requests while keeping PyPI\nuploads tag-gated, and run pytest against built wheels via\nCIBW_TEST_REQUIRES and CIBW_TEST_COMMAND.",
+        "tree": "d7a2a5abbbd9c25d9a0433d2b4ffe1bd14ed0174"
+      },
+      {
+        "message": "add riscv64 to linux cibuildwheel architectures\n\nAdd riscv64 to CIBW_ARCHS_LINUX in the existing ubuntu-latest QEMU\ncibuildwheel job, following the existing aarch64 precedent.",
+        "tree": "aae7fb65640bf8f0122363f2e89ff33bce8af86f"
+      }
+    ],
+    "head": "4de03d4375f4d1a9c7940b4b63a547ca52dbf377",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "73b8718269cc48227927de8c60e75f2f23f7926fb2fda8cb6132af2c1ca5921a",
+    "text_digest": "1567b61628859126ce44f2e2bbd509b7decfc77e4eb973cc70714f7f92035122",
+    "title": "Build and test Linux riscv64 wheels in CI",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "73b8718269cc48227927de8c60e75f2f23f7926fb2fda8cb6132af2c1ca5921a"
+  },
+  "evidence_id": "submission-rewrite-datamade--affinegap--26-r9-49982335630",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

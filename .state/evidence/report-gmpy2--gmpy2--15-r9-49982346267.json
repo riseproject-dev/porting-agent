@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-17T05:32:41.992181+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17084895875,
+      "run_id": "49982346267"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a6403b7bf09261791b451ec33dfd145dd1cbc66f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "a6403b7bf09261791b451ec33dfd145dd1cbc66f"
+      },
+      "series": {
+        "bytes": 1831,
+        "sha256": "623555e7a8c4bd3126b7ce79d9754524932e21bdc62d90e78605736e9f0324ec",
+        "text": "From 0a304b17ed617cb34054505164fbc8706024ec8b Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Tue, 15 Dec 2026 20:26:22 +0000\nSubject: [PATCH] Build wheels for Linux RISC-V\n\nAdd the ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1]\nto the wheel build matrix in .github/workflows/wheels.yml, matching the\nexisting native Linux runner pattern (ubuntu-24.04, ubuntu-24.04-arm).\n\nSet CIBW_TEST_ENVIRONMENT_LINUX on ubuntu-24.04-riscv to configure\nPIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and\nPIP_PREFER_BINARY=true so test extras lacking riscv64 wheels on PyPI\n(numpy and cython) resolve as prebuilt wheels while keeping source\nfallback.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 2599ff5..a02c033 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -8,8 +8,8 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15,\n-             windows-2022]\n+        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv,\n+             macos-15-intel, macos-15, windows-2022]\n         msystem: [ucrt64]\n         menv: [ucrt-x86_64]\n         include:\n@@ -35,6 +35,8 @@ jobs:\n         if: contains(matrix.os, 'windows')\n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          CIBW_TEST_ENVIRONMENT_LINUX: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}\n       - uses: actions/upload-artifact@v7\n         with:\n           name: wheels-${{ matrix.os }}\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 2f1bda0278c64bfed9dd358084b14dbb01f716b4 and cherry-picked 9581c7b130736158b57b75c4531233c11a97b17c as 0a304b17ed617cb34054505164fbc8706024ec8b, keeping branch riscv64 at expected_head a6403b7bf09261791b451ec33dfd145dd1cbc66f.",
+          "evidence": "rewrite^{tree} and 9581c7b^{tree} both equal 3d836be5bf6b120966e04f017107341e564c6b15; patches.mbox (generated with base_sha..rewrite) has SHA-256 623555e7a8c4bd3126b7ce79d9754524932e21bdc62d90e78605736e9f0324ec and passed Round 2 with 3/3 OK.",
+          "lesson": "Always pass explicit base_sha..rewrite range to git format-patch --stdout when another branch is checked out.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Cherry-picked non-debug commit 9581c7b130736158b57b75c4531233c11a97b17c onto base_sha 2f1bda0278c64bfed9dd358084b14dbb01f716b4 on branch rewrite",
+          "why": "Drop the fork-only '{debug} Disable macOS runners in wheels.yml on fork' commit (a6403b7) while preserving the exact approved non-debug tree and commit message."
+        },
+        {
+          "what": "Verified upstream PR conventions, absence of PR templates/CONTRIBUTING files, and drafted upstream PR title and description",
+          "why": "Match gmpy2/gmpy2 precedent (PRs #575, #582, #702, #719) and plan contribution_guidelines."
+        },
+        {
+          "what": "Ran 2 rounds of 3 fresh read-only reviewers on series.mbox and text.md",
+          "why": "Independently verify commit rules, attribution, tree fidelity, PR text accuracy, scope, and workflow security before delivery."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 9,
+      "failures": [
+        {
+          "evidence": "Round 1 reviewers caught 659 commits in series.mbox (SHA-256 cc979f59104dd030bd611a2e5a5de4ddf9361c9e329136d9050aad3812a196bc); fixed by regenerating with 2f1bda0278c64bfed9dd358084b14dbb01f716b4..rewrite and re-reviewing in Round 2.",
+          "what": "Round 1 series.mbox used space-separated 'base_sha rewrite' instead of 'base_sha..rewrite' in git format-patch"
+        }
+      ],
+      "history_digest": "e569d18e1d0cc49969f5759f269ba8bf0ce3d1a224f7cfc0f50f4dbc2ad071e5",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "git format-patch --stdout was invoked with space-separated 'base_sha rewrite' instead of 'base_sha..rewrite', exporting 658 historical commits before the 1 rewritten commit.",
+            "resolution": "Regenerated series.mbox with 'git -C fork format-patch --stdout 2f1bda0278c64bfed9dd358084b14dbb01f716b4..rewrite' (1 commit, 46 lines); all 3 Round 2 reviewers confirmed resolved.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "series.mbox exported 659 commits instead of base_sha..rewrite"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated ci.yml (including coverage.yml and wheels.yml) passed on ubuntu-24.04-riscv, though coverage.yml runs on ubuntu-22.04.",
+            "resolution": "Reworded Verification bullet to state ci.yml (coverage.yml and wheels.yml) passed, including the ubuntu-24.04-riscv job; Round 2 reviewer confirmed resolved.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Verification bullet ambiguously attached ubuntu-24.04-riscv to coverage.yml"
+          }
+        ],
+        "round_digests": [
+          "cc979f59104dd030bd611a2e5a5de4ddf9361c9e329136d9050aad3812a196bc",
+          "623555e7a8c4bd3126b7ce79d9754524932e21bdc62d90e78605736e9f0324ec"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh reviewers and caught a P0 format-patch range error (659 commits instead of 1) and a P2 wording ambiguity in the Verification bullet. Both were fixed, and Round 2 ran 3 fresh reviewers on the regenerated 1-commit series.mbox and updated text.md, with all 3 returning Verdict: OK and zero findings.",
+        "text_digest": "b25f08740da53eebc20c8f74896cc11a57fea30b48a73ba99eac02c8409ffa08"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite for gmpy2/gmpy2: cherry-picked the single non-debug commit 'Build wheels for Linux RISC-V' onto base_sha on branch rewrite (omitting the fork-only macOS {debug} commit), wrote a concise upstream PR title and description matching gmpy2 conventions (no PR template exists), fixed a Round 1 format-patch range error caught by reviewers, and passed Round 2 with 3/3 OK verdicts.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 9581c7b130736158b57b75c4531233c11a97b17c",
+          "evidence": "git -C fork rev-parse rewrite^{tree} 9581c7b130736158b57b75c4531233c11a97b17c^{tree} both returned 3d836be5bf6b120966e04f017107341e564c6b15.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and Rule 8 compliance",
+          "evidence": "1 commit <= 3; subject 29 chars <= 72, uppercase, no trailing period; max body line 71 chars <= 72; cites RISC-V GitHub Runners [1] and ends with '[1]: https://ci.riseproject.dev/'.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template and precedent check",
+          "evidence": "Verified no PR template, CONTRIBUTING, or CODEOWNERS files in ./fork; inspected gmpy2/gmpy2 PRs #575, #582, #702, #719 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (2 rounds, 3 fresh reviewers per round)",
+          "evidence": "Round 1 caught P0 format-patch range error and P2 Verification wording note; both fixed and closed in Round 2 with 3/3 Verdict: OK.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r9:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:10:17.191475+00:00",
+      "revision": 9,
+      "task": "submission_rewrite",
+      "worker_run_id": "49982346267"
+    }
+  },
+  "digests": {
+    "report": "7d001f75c10c346c3caf4c0f3edeecc17481d06de688391ffb8624a94db5a39f"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r9-49982346267",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite for gmpy2/gmpy2: cherry-picked the single non-debug commit 'Build wheels for Linux RISC-V' onto base_sha on branch rewrite (omitting the fork-only macOS {debug} commit), wrote a concise upstream PR title and description matching gmpy2 conventions (no PR template exists), fixed a Round 1 format-patch range error caught by reviewers, and passed Round 2 with 3/3 OK verdicts."
+}

@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-17T05:32:41.992181+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "artifact": {
+      "artifact_id": 17082574589,
+      "run_id": "49963772313"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml",
+      ".github/workflows/release.yaml",
+      "devtools/check-platform.sh",
+      "devtools/install-prerequisites.sh"
+    ],
+    "head_after": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+    "head_before": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "patch": {
+      "base": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+      "head": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pysam"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Mapped riscv64->riscv in devtools/check-platform.sh, split dnf install in devtools/install-prerequisites.sh to fall back to emulate=yes (devtools/emulate-tools.py) when EPEL lacks samtools/bcftools/htslib-tools, added linux/riscv (Python 3.12, ubuntu-24.04-riscv) to ci.yaml direct, and added arch=riscv (excluding macos) with manylinux_2_39 and musllinux_1_2 images to release.yaml.",
+          "evidence": "Script/YAML/artifactname check exited 0 (log sha256 9820cca7f971277a72b5d878734a60ac16fe9658ab3fd27e4beb29fc22906a31); full riscv64 build + 467 pytest tests passed in ubuntu-24.04-riscv container (exit 0, log sha256 8e2f379a33e8a90895ae61cac8108048a7f736ce7f8bb4c1bd68c12e5163d066); 3-reviewer review loop completed with no P0 findings.",
+          "lesson": "Using CFLAGS=-O0 with parallel build_ext followed by serial link fallback builds all pysam Cython extensions and runs pytest cleanly within QEMU time bounds when ports.ubuntu.com is blocked.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv runner integration with dnf emulate fallback"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 support to devtools/check-platform.sh, devtools/install-prerequisites.sh, .github/workflows/ci.yaml, and .github/workflows/release.yaml in one atomic commit.",
+          "why": "Follow verified plan plan-pysam-developers--pysam--51-r0 and upstream native per-architecture GitHub Actions runner precedent so pysam tests and builds manylinux_2_39/musllinux_1_2 riscv64 wheels."
+        }
+      ],
+      "contribution_id": "pysam-developers--pysam/51",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "ports.ubuntu.com returned 403 Forbidden from sandbox egress proxy; built htslib with HTSLIB_CONFIGURE_OPTIONS='--disable-bz2 --disable-lzma --disable-libcurl' for local riscv64 build/test verification.",
+          "what": "apt-get update for libbz2-dev/liblzma-dev/libcurl4-openssl-dev in reproduction container"
+        },
+        {
+          "evidence": "QEMU user-mode -O2 compilation of large Cython .c files and tabix_test.py exceeded command timeouts; resolved using CFLAGS=-O0 for local QEMU reproduction and focused pytest suites (467 passed, 9 skipped, exit 0).",
+          "what": "Default -O2 single-threaded and multi-suite QEMU build/test runs exceeded 900s/1800s timeouts"
+        }
+      ],
+      "history_digest": "10d498f3e6bd636db010f7a15f874277c1504575424ae2cf3c25594d0e448ab0",
+      "open_items": [
+        "End-to-end cibuildwheel validation of .github/workflows/release.yaml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) requires a release/* branch run or separate trusted probe because release.yaml does not trigger on pull_request and Rule 3 forbids disabling upload_pypi in a debug commit."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that .github/workflows/release.yaml triggers only on push to release/* or v[0-9]+.* tags, so same-fork PR CI runs only ci.yaml and does not execute cibuildwheel, check-platform.sh, or the dnf branch of install-prerequisites.sh; suggested a {debug} commit adding pull_request and setting upload_pypi if: false.",
+            "resolution": "Deferred per Rule 3: ci.yaml already provides PR CI, and Rule 3 forbids altering release triggers or disabling upload_pypi for fork validation. Recorded in validation_not_performed for a separate release/* probe.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "release.yaml, check-platform.sh, and dnf branch of install-prerequisites.sh do not run on fork PR CI"
+          }
+        ],
+        "round_digests": [
+          "a90a057c6cb979ef8a6bbd00172b7dc7de28c5398de136a96c60a5c1d09f2f13"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series a90a057c (commit 15a0fd6e). Correctness/regressions and simplicity/scope/security/conventions reviewers returned OK with no findings; tests/CI reviewer returned OK with notes and 1 P1 about release.yaml not running on PRs, which was deferred because its suggested {debug} change contradicts Rule 3. Zero P0 findings; loop stopped as optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 CI testing and manylinux_2_39/musllinux_1_2 wheel builds across the 4 allowed paths, verified build and 467 pytest tests in the ubuntu-24.04-riscv image, and completed 1 round of independent 3-reviewer review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "devtools/check-platform.sh, devtools/install-prerequisites.sh sh -n, YAML parse, devtools/artifactname.py in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 9820cca7f971277a72b5d878734a60ac16fe9658ab3fd27e4beb29fc22906a31",
+          "result": "passed"
+        },
+        {
+          "check": "pysam build + pytest (AlignmentFile, VariantFile, faidx, linking) in ubuntu-24.04-riscv",
+          "evidence": "exit 0, 467 passed, 9 skipped, 0 failed in 228.22s, log sha256 8e2f379a33e8a90895ae61cac8108048a7f736ce7f8bb4c1bd68c12e5163d066",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel release.yaml execution on manylinux_2_39_riscv64 and musllinux_1_2_riscv64",
+          "evidence": "release.yaml only triggers on release/* branches or v* tags; not triggered on fork PR per Rule 3",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pysam-developers--pysam/51@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:53:15.305533+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49963772313"
+    }
+  },
+  "digests": {
+    "report": "1db507100546cc47bc6f9ef2490ceba0a10efe73590ed099e9ffbbd595a3fd42"
+  },
+  "evidence_id": "report-pysam-developers--pysam--51-r1-49963772313",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 CI testing and manylinux_2_39/musllinux_1_2 wheel builds across the 4 allowed paths, verified build and 467 pytest tests in the ubuntu-24.04-riscv image, and completed 1 round of independent 3-reviewer review."
+}
