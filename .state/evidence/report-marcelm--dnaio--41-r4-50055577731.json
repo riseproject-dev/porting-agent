@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-17T13:14:37.290078+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "artifact": {
+      "artifact_id": 17119417108,
+      "run_id": "50055577731"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "090079614a39303719a1ae795b8b8c35c2230a0c",
+    "head_before": "b46ce0396dab5244060602fc205d780c800cf3d4",
+    "patch": {
+      "base": "b46ce0396dab5244060602fc205d780c800cf3d4",
+      "head": "090079614a39303719a1ae795b8b8c35c2230a0c",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/dnaio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated .github/workflows/ci.yml:94 from docker/setup-qemu-action@v3 to docker/setup-qemu-action@v4 in an appended commit on riscv64, keeping platforms: riscv64 and all other workflow settings intact, and supplied PR motivation text in feedback_responses for comment 7806157073.",
+          "evidence": "GitHub API confirmed docker/setup-qemu-action v4 and v4.4.0 both point to commit 99012661954931238ded8c8b007157a8430204e1 with inputs.platforms intact; YAML parsed cleanly; linux/riscv64 container passed 643/643 pytest tests (log sha256 7e347a6090b8c2dd00901a73e7963dbf2b48e5a20a63c9996926bbb1e21fe524); all 3 reviewers returned OK with notes.",
+          "lesson": "Using @v4 matches marcelm/dnaio's @vN convention for major-tagged actions and docker/setup-qemu-action's README while resolving to v4.4.0.",
+          "outcome": "adopted",
+          "title": "Bump docker/setup-qemu-action to @v4 (floating major tag resolving to v4.4.0)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched docker/setup-qemu-action v4/v4.4.0 compatibility and marcelm/dnaio action-pinning conventions, and verified dnaio build and 643 pytest tests in the pinned linux/riscv64 reproduction container.",
+          "why": "Confirm @v4 resolves to v4.4.0 with unchanged platforms: riscv64 input, matches upstream @vN pinning style, and satisfies mandatory riscv64 reproduction."
+        },
+        {
+          "what": "Appended commit 090079614a39303719a1ae795b8b8c35c2230a0c bumping docker/setup-qemu-action@v3 to @v4 in .github/workflows/ci.yml and ran 1 round of the 3-reviewer review loop.",
+          "why": "Resolve inline review comment 4962254049 without {debug} commits on the upstream-facing riscv64 branch and verify via independent review."
+        }
+      ],
+      "contribution_id": "marcelm--dnaio/41",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "1f2a7427388693fc2f64c57c4514ee14ccae1c60e55fd7af1a0bd3877a45910d",
+      "open_items": [
+        "Human PR author (@luhenry) should update the upstream PR description on marcelm/dnaio#162 to include the background/motivation requested in comment 7806157073 and update the docker/setup-qemu-action@v3 reference to @v4, then reply to @marcelm.",
+        "docker/setup-qemu-action@v4 in the tag-gated wheels job will execute on the next tag push (prior fork CI run 49980579370 exercised @v3; {debug} commits are forbidden on upstream_facing branches)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "jobs.wheels is gated on tag pushes and {debug} commits are forbidden on upstream_facing branches; prior fork CI run 49980579370 validated @v3.",
+            "resolution": "Deferred as expected upstream behavior; documented in validation_not_performed and open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Bumped docker/setup-qemu-action@v4 not exercised by push/PR CI"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Comment 7806157073 asks for background/motivation in the upstream PR description of marcelm/dnaio#162, which also still mentions @v3.",
+            "resolution": "Deferred to human PR author; provided ready-to-use motivation text in feedback_responses for 7806157073 and recorded in open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "PR description motivation and @v3 reference require human update"
+          }
+        ],
+        "round_digests": [
+          "993ca15b369a9c0d4d67af93f634cffb55a59a364651af9fa8c95beed43db866"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series digest 993ca15b369a9c0d4d67af93f634cffb55a59a364651af9fa8c95beed43db866. All 3 returned OK with notes (0 P0, 0 P1, 2 deferred P2 notes); loop stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed upstream maintainer feedback on marcelm/dnaio#162 by appending a commit updating docker/setup-qemu-action from @v3 to @v4 (currently v4.4.0) in .github/workflows/ci.yml, and prepared suggested motivation text for the human to add to the upstream PR description.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Mandatory linux/riscv64 Docker build and pytest suite",
+          "evidence": "uname -m == riscv64, 643 passed in 20.45s, exit 0, log sha256 7e347a6090b8c2dd00901a73e7963dbf2b48e5a20a63c9996926bbb1e21fe524.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load on ./fork/.github/workflows/ci.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream docker/setup-qemu-action v4/v4.4.0 tag and action.yml check",
+          "evidence": "v4 and v4.4.0 both resolve to 99012661954931238ded8c8b007157a8430204e1; action.yml retains platforms input on node24.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions execution of jobs.wheels with @v4",
+          "evidence": "jobs.wheels is tag-gated (refs/tags/*) and {debug} commits are forbidden when upstream_facing is true.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "marcelm--dnaio/41@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:37:10.613331+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50055577731"
+    }
+  },
+  "digests": {
+    "report": "00d082a6bbc55f9634fc0d842d3fd4b036211b1622e609a7ce4c80ce140f60e8"
+  },
+  "evidence_id": "report-marcelm--dnaio--41-r4-50055577731",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed upstream maintainer feedback on marcelm/dnaio#162 by appending a commit updating docker/setup-qemu-action from @v3 to @v4 (currently v4.4.0) in .github/workflows/ci.yml, and prepared suggested motivation text for the human to add to the upstream PR description."
+}
