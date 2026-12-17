@@ -302,8 +302,9 @@ def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
     inherited workflows are configured, and the PR is closed and reopened,
     which starts the runs of its head. Read first: the fork identity, the
     branch head (which must be the recorded head), and the recorded PR,
-    which must be the one open PR of the branch and carry the marker. A run
-    that exists for the head by now is found, and nothing is written. The
+    which must be the one open PR of the branch and carry the marker. A
+    `pull_request` run that exists for the head by now is found, and nothing
+    is written; a `push` run of another workflow is no CI start. The
     PR is read back open at the head."""
     api = api or Api(token=token)
     fork = record["fork"]
@@ -319,7 +320,7 @@ def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
             or prefix not in (pulls[0].get("body") or ""):
         raise DevPRError("recorded development PR is missing, ambiguous or unrelated")
     number = int(pulls[0]["number"])
-    query = urllib.parse.urlencode({"head_sha": head, "per_page": 1})
+    query = urllib.parse.urlencode({"head_sha": head, "event": "pull_request", "per_page": 1})
     runs = (api.get(f"/repos/{repo['full_name']}/actions/runs?{query}") or {}).get("workflow_runs")
     written = False
     configured = {"enabled": [], "disabled": []}

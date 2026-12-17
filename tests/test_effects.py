@@ -509,7 +509,7 @@ class TestRun(PassCase):
                                return_value={"pr_number": 1, "reopened": True}) as bootstrap:
             out = self.run_pass(rec)
         self.assertEqual(self.reader.calls,
-                         [f"/repos/{FORK}/actions/runs?head_sha={SHA_A}&per_page=1"])
+                         [f"/repos/{FORK}/actions/runs?head_sha={SHA_A}&event=pull_request&per_page=1"])
         bootstrap.assert_called_once_with(rec, "token-1")
         self.assert_one_mint_for_the_fork()
         self.assertEqual(out[rec["contribution_id"]], {

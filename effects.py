@@ -250,8 +250,10 @@ def _development_pr(record: dict, reader, token: Callable[[], str]) -> dict | No
 def _ci_bootstrap(record: dict, reader, token: Callable[[], str]) -> dict | None:
     fork = record["fork"]
     head = fork["head_sha"]
-    runs = (reader.get(f"/repos/{fork['name']}/actions/runs?head_sha={head}&per_page=1")
-            or {}).get("workflow_runs")
+    # Only a `pull_request` run is a CI start: a `push` run of another
+    # workflow (a lint on every branch) leaves the PR workflows untested.
+    runs = (reader.get(f"/repos/{fork['name']}/actions/runs?head_sha={head}"
+                       f"&event=pull_request&per_page=1") or {}).get("workflow_runs")
     if runs:
         return None
     done = dev_pr.bootstrap_ci(record, token())

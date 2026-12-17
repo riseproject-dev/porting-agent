@@ -395,6 +395,8 @@ class TestBootstrapCI(unittest.TestCase):
         paths = [path for _m, path in api.calls]
         runs = next(i for i, path in enumerate(paths) if "/actions/runs?head_sha=" in path)
         self.assertIn(f"head_sha={SHA_B}", paths[runs])
+        # A push run of another workflow is no CI start: only PR runs count.
+        self.assertIn("event=pull_request", paths[runs])
         first_write = next(i for i, (method, _p) in enumerate(api.calls) if method != "GET")
         self.assertLess(runs, first_write)
         self.assertEqual(api.calls[-1], ("GET", f"/repos/{FORK}/pulls/4"))
