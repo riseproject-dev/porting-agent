@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T04:15:30.323349+00:00",
+  "cause": {
+    "id": "49971406524",
+    "type": "result"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "branch_head": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "previous_head": "adc5f2d627e3e054d20cad80e52a92b24ee67d44",
+    "report_evidence_id": "report-terpstra--atomic-dict--79-r3-49971406524",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49974061445
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

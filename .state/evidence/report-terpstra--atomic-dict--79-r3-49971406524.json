@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-17T04:15:30.323349+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "data": {
+    "artifact": {
+      "artifact_id": 17079057324,
+      "run_id": "49971406524"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "head_before": "adc5f2d627e3e054d20cad80e52a92b24ee67d44",
+    "patch": {
+      "base": "adc5f2d627e3e054d20cad80e52a92b24ee67d44",
+      "head": "4fa9e46af522836052b938b1006a0e4e9864230e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/atomic-dict"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced uses: pypa/cibuildwheel@v3 with uses: pypa/cibuildwheel@v4.4.0 in .github/workflows/wheels.yml (commit 4fa9e46af522836052b938b1006a0e4e9864230e appended to adc5f2d627e3e054d20cad80e52a92b24ee67d44).",
+          "evidence": "get_commit confirmed v4.4.0 -> c00fd09edf27d24e38c7ca523f71e198115bee93 while v4 failed resolution; YAML check exited 0; linux/riscv64 reproduction exited 0 (log sha256 044650cb0dd0c04bfc98d3bc0643db04c6176289e5a79d82e27dd61e730dccea); Round 1 review loop returned 0 P0, 0 P1, 1 deferred P2.",
+          "lesson": "pypa/cibuildwheel only publishes exact semver tags (such as v4.4.0) and never floating major-version tags like v3 or v4.",
+          "outcome": "adopted",
+          "title": "Pin pypa/cibuildwheel action to v4.4.0"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed failing GitHub Actions run 49969719907, verified pypa/cibuildwheel release tags and riscv64 defaults, updated .github/workflows/wheels.yml to pypa/cibuildwheel@v4.4.0, and re-verified linux/riscv64 build and test.",
+          "why": "Both build_wheels (x86_64) and build_wheels (riscv64) failed immediately during action resolution because pypa/cibuildwheel does not publish a floating v3 tag."
+        }
+      ],
+      "contribution_id": "terpstra--atomic-dict/79",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "ba704c83a3dc2b77d082aede0a7d19980070edc15acd777573d3e0f072f7f599",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Commit 4fa9e46 is appended on top of adc5f2d on riscv64-dev rather than squashed into a single commit as planned for upstream submission.",
+            "resolution": "Deferred to submission_rewrite, which squashes the approved series for upstream submission; append is permitted and clean for development_repair.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fixup commit appended rather than squashed"
+          }
+        ],
+        "round_digests": [
+          "ae88d32862a3a762a85f6a027570966da096a193bda4534b1e49f8615d3a26f7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers covering correctness/regressions, tests/workflow security, and simplicity/scope/conventions on series sha256 ae88d32862a3a762a85f6a027570966da096a193bda4534b1e49f8615d3a26f7. Two returned OK and one returned OK with notes (one optional P2 note to squash during upstream preparation). No P0 or P1 findings; loop stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed CI failure ci-1500000621-49969719907-1 in .github/workflows/wheels.yml by replacing the nonexistent floating tag pypa/cibuildwheel@v3 with pypa/cibuildwheel@v4.4.0, re-verified the linux/riscv64 wheel build and tests in the reproduction container, and passed a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub action tag verification via github-authenticated get_commit",
+          "evidence": "pypa/cibuildwheel@v4.4.0, actions/checkout@v4, docker/setup-qemu-action@v3, and actions/upload-artifact@v4 all resolved to valid commit SHAs",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/wheels.yml",
+          "evidence": "python3 yaml.safe_load exited 0 and confirmed uses == pypa/cibuildwheel@v4.4.0",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and test in exact reproduction container",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, GCC 13.3.0, built atomic_dict-0.5.0-cp312-cp312-linux_riscv64.whl, tests/test_atomic_dict.py printed OK!, log sha256 044650cb0dd0c04bfc98d3bc0643db04c6176289e5a79d82e27dd61e730dccea",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel reviewer subagents (correctness/regressions, tests/security, simplicity/scope/conventions) returned 2 OK and 1 OK with notes (0 P0, 0 P1, 1 deferred P2) on series sha256 ae88d32862a3a762a85f6a027570966da096a193bda4534b1e49f8615d3a26f7",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of .github/workflows/wheels.yml",
+          "evidence": "Runs on the fork PR after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "terpstra--atomic-dict/79@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T03:48:18.424497+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49971406524"
+    }
+  },
+  "digests": {
+    "report": "b16a1b9097db3e820f4db317c5e02b2a59fe051187c8a8d3916f7054824b95d1"
+  },
+  "evidence_id": "report-terpstra--atomic-dict--79-r3-49971406524",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed CI failure ci-1500000621-49969719907-1 in .github/workflows/wheels.yml by replacing the nonexistent floating tag pypa/cibuildwheel@v3 with pypa/cibuildwheel@v4.4.0, re-verified the linux/riscv64 wheel build and tests in the reproduction container, and passed a 3-reviewer review loop."
+}

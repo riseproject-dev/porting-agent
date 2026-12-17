@@ -1,0 +1,205 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "f8648f1174c9582bf848e340b4dc74614659c92a",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005646729,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005646924,
+        "name": "windows (x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647378,
+        "name": "linux (i686)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154005647385,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647422,
+        "name": "musllinux (x86_64-unknown-linux-musl)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647447,
+        "name": "nox (3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647489,
+        "name": "linux (x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647607,
+        "name": "musllinux (i686-unknown-linux-musl)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647681,
+        "name": "macos_x86_64",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647781,
+        "name": "linux-cross (aarch64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647845,
+        "name": "linux-cross (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647891,
+        "name": "linux-cross (s390x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647917,
+        "name": "macos_universal2",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005647930,
+        "name": "linux-cross (ppc64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154005647994,
+        "name": "nox (3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154005648179,
+        "name": "linux-cross (armv7)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/anchorpy-core",
+    "repository_id": 1499933591,
+    "run_attempt": 1,
+    "run_id": 49963936505,
+    "test_merge_sha": null,
+    "workflow_id": 457230092,
+    "workflow_path": ".github/workflows/build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T04:15:30.323349+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "debug_present": false,
+  "evidence_id": "ci-1499933591-49963936505-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'nox (3.9)' failed (failure)",
+    "job 'lint' failed (failure)",
+    "job 'windows (x64)' failed (failure)",
+    "job 'linux (i686)' failed (failure)",
+    "job 'musllinux (x86_64-unknown-linux-musl)' failed (failure)",
+    "job 'linux (x86_64)' failed (failure)",
+    "job 'musllinux (i686-unknown-linux-musl)' failed (failure)",
+    "job 'macos_x86_64' failed (failure)",
+    "job 'linux-cross (aarch64)' failed (failure)",
+    "job 'linux-cross (riscv64)' failed (failure)",
+    "job 'linux-cross (s390x)' failed (failure)",
+    "job 'macos_universal2' failed (failure)",
+    "job 'linux-cross (ppc64)' failed (failure)",
+    "job 'linux-cross (armv7)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build.yml run 49963936505 attempt 1: failed"
+}
