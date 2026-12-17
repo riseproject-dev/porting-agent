@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-17T05:18:07.444511+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/main.yml",
+      "pyproject.toml",
+      "docs/changelog.rst"
+    ],
+    "base_ref": "main",
+    "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6fc327331547931f6ac47af19b4ee605",
+        "path": ".state/evidence/history-6fc327331547931f6ac47af19b4ee605.json",
+        "sha256": "849171104077b94f5edf65606cbe35ae383afcd2aefc0a2287791d2c82731d4e"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`time-machine 3.6.0` has zero mandatory runtime dependencies, two optional pure-Python extras (`python-dateutil`, `tokenize-rt`), and 13 direct reverse dependencies in the project graph. Comparing the graph against `fork/pyproject.toml`: the two `core:directlyDependsOn` edges (`python-dateutil` for `[dateutil]` and `tokenize-rt` for `[cli]`) are both optional extras rather than required runtime dependencies, and both ship pure-Python wheels on PyPI. The graph omits build-system (`setuptools>=77`) and test-group (`coverage`, `freezegun`, `hypothesis`, `pytest`, `pytest-randomly`) dependencies, which were verified separately from `pyproject.toml` and PyPI. The graph also confirms all 56 PyPI wheels of `3.6.0` target `x86_64` or `aarch64` with zero `riscv64` wheels."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/main.yml",
+                "pyproject.toml",
+                "docs/changelog.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/main.yml` defines the `build` job matrix and `runs-on` expression where adding `{ os: linux, arch: riscv64 }` with `ubuntu-24.04-riscv` enables native riscv64 wheel builds; `pyproject.toml` holds `[tool.cibuildwheel]` (`archs = [\"auto64\"]` and the `cp311`-`cp315t` target list), included in case any riscv64-specific cibuildwheel override is needed during CI validation.",
+                  "paths": [
+                    ".github/workflows/main.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Upstream runs its `tests` and 100% `coverage` jobs on `ubuntu-24.04` (`x86_64`) and does not run `cibuildwheel` wheel tests; no test file changes are needed for riscv64 wheel builds (the downstream `tests/test_fuzz.py` patch in `riseproject-dev/python-wheels` is marked inappropriate for upstreaming).",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/main.yml` downloads `pattern: dist-*` with `merge-multiple: true` and publishes to PyPI via `pypa/gh-action-pypi-publish`; uploading `dist-linux-riscv64` from the new `build` matrix row feeds directly into `release` with no separate release workflow.",
+                  "paths": [
+                    ".github/workflows/main.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` configures `setuptools>=77`, package metadata, optional extras (`cli`, `dateutil`), and `[tool.cibuildwheel]`; `setup.py` already probes `-mno-omit-leaf-frame-pointer` dynamically (`#692`) and needs no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/installation.rst` and `README.rst` do not list supported CPU architectures; `docs/changelog.rst` is where release-facing wheel additions (such as `#655`) are documented.",
+                  "paths": [
+                    "docs/changelog.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/_time_machine.c` uses only portable CPython C APIs and POSIX `pthread_mutex_t` with no architecture-specific assembly or intrinsics, verified by compiling and smoke-testing natively in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-adamchainz--time-machine--57-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-adamchainz--time-machine--57-r0.json",
+            "sha256": "91142c73e281bb8fc868e16d0cbec61d84ae5e299100e9a3061fecc86d8c2100"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `adamchainz/time-machine`: `3.6.0` publishes 56 x86_64/ARM64 wheels on PyPI with no `riscv64` wheels, `_time_machine.c` compiles and runs natively on `linux/riscv64` without source changes, and adding `{ os: linux, arch: riscv64 }` with `ubuntu-24.04-riscv` to `.github/workflows/main.yml` follows upstream's native per-architecture runner topology with `cibuildwheel 4.3.4`."
+        },
+        {
+          "evidence_id": "ci-1499814318-49938860992-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/main.yml run 49938860992 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T05:18:07.444511+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/adamchainz/time-machine\n\n### Packages\n\ntime-machine\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-time-machine.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/time-machine\n- version analysed: 3.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=77`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-time-machine`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "f8feeedcc1370f990f16e27da1573526b057ff76e3975519a037b2ccdb1ba210",
+        "id": 6703421675,
+        "number": 57,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
+      }
+    },
+    "contribution_id": "adamchainz--time-machine/57",
+    "dedupe_key": "adamchainz--time-machine/57@g0.r3:submission_rewrite",
+    "distributions": [
+      "time-machine"
+    ],
+    "expected_head": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/time-machine",
+    "fork_name": "time-machine",
+    "fork_repository_id": 1499814318,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-adamchainz--time-machine--57-r0",
+      "ci-1499814318-49938860992-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 57,
+    "upstream": "adamchainz/time-machine",
+    "upstream_facing": false,
+    "upstream_repository_id": 259841110
+  },
+  "digests": {
+    "task_id": "6fc327331547931f6ac47af19b4ee605e797dd97f0dfb1f2acfec7f828d33d7c"
+  },
+  "evidence_id": "task-6fc327331547931f6ac47af19b4ee605",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task adamchainz--time-machine/57@g0.r3:submission_rewrite"
+}

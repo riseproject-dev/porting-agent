@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-17T05:18:07.444511+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/dists.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-f631ecbacd27e421fb9f20743b52d415",
+        "path": ".state/evidence/history-f631ecbacd27e421fb9f20743b52d415.json",
+        "sha256": "85ccdb3c4033db405c696032716748ef59ae0b731d2feece14525150d8cc0892"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Zero runtime dependencies and two direct reverse dependents (`flowtask/5.13.13`, `navconfig/3.1.1`) confirm `pytomlpp` is a clean Level-0 leaf package.\n\nThe project graph matches `pyproject.toml`: `pytomlpp 1.1.0` has zero runtime dependencies (`pg:hasDependency` returned 0 bindings) and 36 published PyPI wheels across `cp38`-`cp313`, none for `riscv64`. Build dependencies (`setuptools>=61.0`, `wheel`, `pybind11>=2.10,<3.0`) and test dependencies (`pytest`, `python-dateutil`) are not modeled as runtime edges in the graph; direct PyPI inspection confirms every one of them (and their transitive dependencies) ships pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/dists.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/dists.yml` pins `cibuildwheel==3.0.0` (predating `riscv64` support) and does not configure QEMU or `CIBW_ARCHS_LINUX`. `setup.py` (`-std=c++17`) and `pyproject.toml` already build cleanly on `linux/riscv64` with no changes.",
+                  "paths": [
+                    ".github/workflows/dists.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/dists.yml` runs `CIBW_BEFORE_TEST: pip install -r tests/requirements.txt` and `CIBW_TEST_COMMAND: pytest {project}/tests` inside every built wheel container, including `riscv64`. `tests/requirements.txt` and `tests/python-tests/test_api.py` passed 254/254 active tests (7 skipped) on `linux/riscv64` with no changes.",
+                  "paths": [
+                    ".github/workflows/dists.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/dists.yml` downloads `pattern: dist-*` and uploads to PyPI via `pypa/gh-action-pypi-publish@master` on `v1.*` tag pushes. Any `riscv64` wheels produced by `build` and uploaded as `dist-*` will automatically publish.",
+                  "paths": [
+                    ".github/workflows/dists.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-independent and require no changes; all build requirements (`setuptools>=61.0`, `wheel`, `pybind11>=2.10,<3.0`) are pure-Python wheels on public PyPI.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` describes platform support generically (Linux, macOS, Windows) without listing Linux CPU architectures, and `PACKAGING.md` covers PEP 517/518/621 layout only, so no documentation changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/pytomlpp.cpp`, `src/type_casters.cpp`, `src/encoding_decoding.cpp`, `include/pytomlpp/pytomlpp.hpp`, and `include/pytomlpp/compilers.hpp` contain portable C++17 + `pybind11` + `toml++` code with zero architecture-specific macros, assembly, or intrinsics, verified by source scan and successful `linux/riscv64` compilation and test execution.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-bobfang1992--pytomlpp--52-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-bobfang1992--pytomlpp--52-r0.json",
+            "sha256": "aee6b7ed348f832bf8829231092aaf0f944e481af6181624edb591906a8744b7"
+          },
+          "summary": "Planned riscv64 wheel support for bobfang1992/pytomlpp: develop (configuration_integration) scoped to .github/workflows/dists.yml. PyPI 1.1.0 lacks riscv64 Linux wheels; all build and test dependencies are pure-Python wheels on public PyPI; pytomlpp 1.1.0 built cleanly and passed 254/254 tests (7 skipped) on linux/riscv64 in Docker; upgrading cibuildwheel from 3.0.0 to 3.4.1 with QEMU and CIBW_ARCHS_LINUX enables official riscv64 wheel builds, tests, and PyPI publishing."
+        },
+        {
+          "evidence_id": "ci-1499871175-49936774002-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/dists.yml run 49936774002 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T05:18:07.444511+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/bobfang1992/pytomlpp\n\n### Packages\n\npytomlpp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pytomlpp.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pytomlpp\n- version analysed: 1.0.13 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "a9e708e01ebfb83de8d133fe91f7189d625b6505768281f95d645a0a15b740eb",
+        "id": 6703406583,
+        "number": 52,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/52"
+      }
+    },
+    "contribution_id": "bobfang1992--pytomlpp/52",
+    "dedupe_key": "bobfang1992--pytomlpp/52@g0.r2:submission_rewrite",
+    "distributions": [
+      "pytomlpp"
+    ],
+    "expected_head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pytomlpp",
+    "fork_name": "pytomlpp",
+    "fork_repository_id": 1499871175,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-bobfang1992--pytomlpp--52-r0",
+      "ci-1499871175-49936774002-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 52,
+    "upstream": "bobfang1992/pytomlpp",
+    "upstream_facing": false,
+    "upstream_repository_id": 268834889
+  },
+  "digests": {
+    "task_id": "f631ecbacd27e421fb9f20743b52d415ef09b9081ae901abb1e059bd5cacaf93"
+  },
+  "evidence_id": "task-f631ecbacd27e421fb9f20743b52d415",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task bobfang1992--pytomlpp/52@g0.r2:submission_rewrite"
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T05:18:07.444511+00:00",
+  "cause": {
+    "id": "49980427786",
+    "type": "result"
+  },
+  "contribution_id": "fonttools--pyclipper/47",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: In fork CI run https://github.com/riseproject-upstreaming/pyclipper/actions/runs/49976177154 on commit https://github.com/riseproject-upstreaming/pyclipper/commit/817b3305de5fec3060e9b81a5577e5d08278de5a, `Build wheels on Linux riscv64` (https://github.com/riseproject-upstreaming/pyclipper/actions/runs/49976177154/job/154046069757) and all other jobs passed, leaving only a pre-existing deterministic upstream `main` failure in `manylinux2014 auto64 on ubuntu-latest` (https://github.com/riseproject-upstreaming/pyclipper/actions/runs/49976177154/job/154046069487) because unpinned `cibuildwheel` (>= 4.3) requests `pp311-pypy311_pp80` from the EOL `manylinux2014` image (introduced on `main` in https://github.com/fonttools/pyclipper/commit/3548bd4320901cf46a905f1f7d2322178d2228cd and already addressed in open upstream PRs fonttools/pyclipper#68 and fonttools/pyclipper#64). How should we handle this unrelated upstream CI failure?\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling the broken `manylinux2014` PyPy row on the fork so fork CI turns green for submission, while keeping the upstream commit (https://github.com/riseproject-upstreaming/pyclipper/commit/f17056307fb2b702b735c9c6efa0e6f1919bfa40) strictly scoped to `build_arch_wheels`.\n2. Pause and wait for upstream to fix the `manylinux2014` PyPy failure on `main` (e.g., via fonttools/pyclipper#68 or fonttools/pyclipper#64), then rebase onto updated `main`.\n3. Include a fix for the `ubuntu-latest` `manylinux2014` PyPy build in our upstream series (outside riscv64 scope and overlapping with fonttools/pyclipper#68 and fonttools/pyclipper#64).\n\nRecommendation: Option 1, because `Build wheels on Linux riscv64` and `Build wheels on Linux arm64` already pass cleanly on the fork and keeping the upstream commit scoped to `build_arch_wheels` avoids conflicting with open upstream PRs fonttools/pyclipper#68 and fonttools/pyclipper#64.",
+    "question_evidence_id": "question-fonttools--pyclipper--47-r3-49980427786",
+    "reason": "QUESTION FOR A HUMAN: In fork CI run https://github.com/riseproject-upstreaming/pyclipper/actions/runs/49976177154 on commit https://github.com/riseproject-upstreaming/pyclipper/commit/817b3305de5fec3060e9b81a5577e5d08278de5a, `Build wheels on Linux riscv64` (https://github.com/riseproject-upstreaming/pyclipper/actions/runs/49976177154/job/154046069757) and all other jobs passed, leaving only a pre-existing deterministic upstream `main` failure in `manylinux2014 auto64 on ubuntu-latest` (https:/",
+    "report_evidence_id": "report-fonttools--pyclipper--47-r3-49980427786",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49982364411
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

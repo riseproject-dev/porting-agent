@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-17T05:18:07.444511+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "comment_ids": [
+      4957617148
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "This change should not be in a `{debug}` commit if we want to have a chance for the land to be tested and land upstream",
+        "commit_id": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db",
+        "id": 4957617148,
+        "intent": "repair",
+        "line": 100,
+        "path": ".github/workflows/release.yml",
+        "review_id": 6385547247,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/aliyun-log-python-fastpb/pull/1#discussion_r4957617148"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db"
+  },
+  "evidence_id": "review-1499832617-1-4957617148",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "This change should not be in a `{debug}` commit if we want to have a chance for the land to be tested and land upstream"
+}
