@@ -96,7 +96,8 @@ jobs:
   migrate:
     needs: filter
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # A one-shot migration may crawl GitHub for every contribution.
+    timeout-minutes: 60
     concurrency:
       group: porting-agent-controller
       cancel-in-progress: false
@@ -117,8 +118,28 @@ jobs:
       - name: Is the policy read-only?
         id: policy
         run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
+      - name: Is a one-shot migration pending?
+        id: pending
+        run: echo "pending=$(uv run --locked python -m migrate --pending)" >> "$GITHUB_OUTPUT"
+      # Minted once, when a one-shot migration is pending: the migration
+      # reads GitHub with it (read only), and the publication below pushes
+      # with it. A failed mint fails the job; no other token is ever used.
+      - name: Mint the control App token
+        id: control-token
+        if: steps.pending.outputs.pending == 'true'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
+          permission-actions: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
+          permission-issues: read
       - name: Migrate the committed state
         id: migrate
+        env:
+          PORTING_MIGRATION_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           uv run --locked python -m migrate | tee migrated.out
@@ -132,17 +153,6 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           rm -f migrated.out
-      - name: Mint the control App token
-        id: control-token
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: write
-          permission-actions: write
       - name: Publish the migration as one validated commit on main
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
@@ -361,9 +371,11 @@ jobs:
             cat report.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      # Saved only when the reconcile step succeeded: a failed run hands on no file.
+      # Saved whenever the reconcile step ran, also after it failed: the
+      # entries it revalidated are kept for the next run, and every entry is
+      # checked again when the file is opened (collect._prune).
       - name: Save the HTTP cache
-        if: success()
+        if: ${{ !cancelled() }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/porting-http-cache

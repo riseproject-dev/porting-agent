@@ -127,12 +127,15 @@ ANSWER_TASKS = ("development_repair",)
 def answers_only(task: dict, proposal: dict) -> bool:
     """Whether ``proposal`` answers every feedback item ``task`` carries and
     changes nothing: a `no_change` outcome of a development task that carries
-    feedback, with one response for each item."""
+    feedback, with a response for each item. A further response answers an
+    item of the conversation the task did not carry as feedback; the push job
+    posts it only for a comment of the command authority on the development
+    PR, and refuses any other (``review_response.apply``)."""
     if task.get("task") not in ANSWER_TASKS or proposal.get("outcome") != "no_change":
         return False
     feedback = review_response.feedback_items(task)
     responses = proposal.get("feedback_responses") or []
-    return bool(feedback) and {int(item["comment_id"]) for item in responses} == set(feedback)
+    return bool(feedback) and {int(item["comment_id"]) for item in responses} >= set(feedback)
 
 
 def _answers(task: dict, proposal: dict, operation: str, report_path: Path | None) -> dict:

@@ -43,7 +43,7 @@ import reconcile
 import status_ledger
 import submission
 from common import CONTROL_REPO
-from tests.helpers import OWNER, STRANGER, policy, refusal, steering_list, take
+from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
     CI_EVIDENCE,
     CID,
@@ -135,7 +135,15 @@ class FakeGitHub:
             return {"id": FORK["repository_id"], "full_name": FORK["name"],
                     "default_branch": "master", "fork": True,
                     "parent": {"full_name": "closeio/ciso8601", "id": UPSTREAM_ID}}
+        if description(path) is not None:
+            # The description read of the conversation ledger.
+            return description(path)
         raise collect.CollectError(f"GET {path}: HTTP 404")
+
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
 
     def paginate(self, path: str, *, key=None, max_pages=10, **_kwargs):
         # The steering lists of a task the controller allocates: no human text.
@@ -2452,6 +2460,9 @@ class TestPackageComment(unittest.TestCase):
 
     def test_a_second_pass_discovers_the_first_comment(self):
         world = through(PACKAGE_STATE)
+        # The ticks that led here read the conversation; only the calls of
+        # the pass that posts are checked.
+        start = len(world.gh.calls)
         first = self.post(world)
         [posted] = world.gh.comments.values()
         self.assertEqual(first, {
@@ -2461,7 +2472,7 @@ class TestPackageComment(unittest.TestCase):
         # The read comes first: the comments are listed before the post, and
         # the posted comment is read back by its id.
         control = f"/repos/{CONTROL_REPO}/issues"
-        calls = [c for c in world.gh.calls if c[1].startswith(control)]
+        calls = [c for c in world.gh.calls[start:] if c[1].startswith(control)]
         self.assertEqual(calls, [("GET", f"{control}/1/comments"), ("POST", f"{control}/1/comments"),
                                  ("GET", f"{control}/comments/{posted['id']}")])
         second = self.post(world)

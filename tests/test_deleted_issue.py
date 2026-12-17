@@ -41,6 +41,11 @@ class GoneApi:
             raise collect.CollectError(f"GET {path}: HTTP 410", status=410)
         return {"id": 5000 + self._number(path), "number": self._number(path), "labels": []}
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **_kwargs):
         self.calls.append(("GET", path))
         n = self._number(path)

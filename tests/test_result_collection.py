@@ -85,6 +85,11 @@ class FakeApi:
             raise self.error
         return self.run
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **_kwargs):
         self.calls.append(path)
         return list(self.artifacts)

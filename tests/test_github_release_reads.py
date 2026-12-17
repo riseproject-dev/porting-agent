@@ -15,6 +15,11 @@ class Api:
         self.pages, self.routes, self.compare, self.base = pages, routes or {}, compare, "https://api.github.com"
         self.paths = []
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **kwargs):
         self.paths.append(path)
         return list(self.pages)

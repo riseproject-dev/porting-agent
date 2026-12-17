@@ -107,11 +107,11 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** not a row of the table; the post changes no state.
 - **Required:** nothing, by the owner's decision that a failed post is only logged.
 
-## Steering edits whose last editor is unknown
+## Edits whose last editor is unknown, and thread state
 
-- **Where:** `collect.steering`, `collect.edits_unverified` and `steering.new_evidence`.
-- **Today:** the REST API does not name who last edited a comment, a review or an issue description, and the collector reads no GraphQL (whose `userContentEdits` would name the editor). On the control repository and the fork, write access is part of the command authority's trust: an edited description, comment or review of an authority account steers whoever edited it. On the upstream PR, an authority account's comment or review comment edited after it was written, and a new version of its review, is recorded with `authority` false (`edit_unverified`) and never steers, even when the owner edited it: the owner steers again by writing a new comment, and the version recorded before the edit still steers. A comment there edited before it was first collected is not trusted either (its `updated_at` differs from its `created_at`), but a review carries no edit time, so one edited before it was first collected looks unedited and is trusted.
-- **Required:** a read of the last editor (GraphQL `userContentEdits` with the workflow token) so that an edit on the upstream PR by the author steers and an edit by anyone else does not.
+- **Where:** `conversation.fresh_items` and `conversation.read_place`.
+- **Today:** the REST API does not name who last edited a comment, a review or a description, and the collector reads no GraphQL (whose `userContentEdits` would name the editor). On the control repository and the fork, write access is part of the command authority's trust: an edited description, comment or review of an authority account steers whoever edited it. On the upstream PR, an authority account's comment or inline comment edited after it was written, and a new version of its review or description, is recorded with `authority` false (`edit_unverified`) and never steers, even when the owner edited it: the owner steers again by writing a new comment, and the version recorded before the edit still steers. A comment there edited before it was first recorded is not trusted either (its `updated_at` differs from its `created_at`), but a review carries no edit time, so one edited before it was first recorded looks unedited and is trusted. The state GitHub gives only through GraphQL (whether a review thread is resolved or outdated, whether a comment was hidden as off-topic or spam) is not in the conversation ledger.
+- **Required:** a read of the last editor (GraphQL `userContentEdits`) so that an edit on the upstream PR by the author steers and an edit by anyone else does not, and a read of the thread and hidden state, recorded as new versions of their items.
 
 ## Failed GitHub calls are counted across effects
 
@@ -130,7 +130,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 ## The HTTP cache is restored from a cache every job on main can write
 
 - **Where:** the "Restore the HTTP cache" step of the `reconcile` job in `controller.yml`; `collect.py` (`PORTING_HTTP_CACHE`).
-- **Today:** the cache of the controller's reads is restored from `actions/cache`, which jobs running on `main` can write. AWF excludes the Actions runtime token from Pi, but cache entries still lack trusted-producer authentication and runner compromise remains a risk. An entry planted with a real validator (`ETag` or `Last-Modified`) and a forged body is served after a 304. The open-time checks of `collect.py` (rows without validators, null or future expiry, unreadable rows, redirect aliases, the 64 MiB bound) do not detect it. The owner accepted this risk.
+- **Today:** the cache of the controller's reads is restored from `actions/cache`, which jobs running on `main` can write. AWF excludes the Actions runtime token from Pi, but cache entries still lack trusted-producer authentication and runner compromise remains a risk. An entry planted with a real validator (`ETag` or `Last-Modified`) and a forged body is served after a 304. The open-time checks of `collect.py` (rows without validators, null or future expiry, unreadable rows, redirect aliases, the 256 MiB bound) do not detect it. The owner accepted this risk.
 - **Table:** not a row of the table.
 - **Required:** a signature over the file, made and checked with a key only the `reconcile` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
 

@@ -16,16 +16,27 @@ import collect
 import lifecycle
 from common import load_policy
 
-# The list reads of ``collect.steering``: the comments of the tracking issue
-# and the reviews and comments of the development and upstream PRs.
-STEERING_LIST = re.compile(r"^/repos/[^/]+/[^/]+/(?:issues|pulls)/[0-9]+/(?:comments|reviews)"
-                           r"\?per_page=100(?:&sort=created&direction=desc)?$")
+# The list reads of ``conversation.read``: the comments and the timeline of
+# the tracking issue and of each pull request, and the reviews and inline
+# comments of each pull request, every page.
+STEERING_LIST = re.compile(r"^/repos/[^/]+/[^/]+/(?:issues|pulls)/[0-9]+/"
+                           r"(?:comments|reviews|timeline)"
+                           r"\?per_page=100(?:&sort=created&direction=(?:asc|desc))?$")
+# The description reads of ``conversation.read``: the issue or pull request.
+DESCRIPTION = re.compile(r"^/repos/[^/]+/[^/]+/(?:issues|pulls)/[0-9]+$")
 
 
 def steering_list(path: str) -> list | None:
-    """``[]`` for a steering list read (no human text by default), ``None``
-    for any other path."""
+    """``[]`` for a conversation list read (no human text by default),
+    ``None`` for any other path."""
     return [] if STEERING_LIST.match(path) else None
+
+
+def description(path: str) -> dict | None:
+    """An issue or pull request without an id (nothing recorded) for a
+    description read of ``conversation.read``, ``None`` for any other
+    path."""
+    return {} if DESCRIPTION.match(path) else None
 
 
 class NoReadApi:
@@ -35,6 +46,11 @@ class NoReadApi:
     def __init__(self):
         self.calls: list[str] = []
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **_kwargs):
         self.calls.append(path)
         found = steering_list(path)
@@ -43,7 +59,11 @@ class NoReadApi:
         return found
 
     def get(self, path):
-        raise collect.CollectError(f"GET {path}: not expected in this test")
+        found = description(path)
+        if found is None:
+            raise collect.CollectError(f"GET {path}: not expected in this test")
+        return found
+
 
 def committed_history(record: dict, policy_: dict | None = None) -> dict[str, dict]:
     """The committed ``work_history`` and ``task`` evidence of the record's

@@ -306,6 +306,11 @@ class TestFreeformAndAcceptance(unittest.TestCase):
         import collect
 
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, max_pages=3):
                 return [{"event": "labeled", "label": {"name": "upstreaming-request"}, "actor": {"id": 99}},
                         {"event": "labeled", "label": {"name": "upstreaming-request"}, "actor": dict(OWNER)}]

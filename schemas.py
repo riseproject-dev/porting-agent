@@ -9,27 +9,42 @@ from functools import lru_cache
 from typing import Any
 
 import jsonschema
+import referencing
 
 from common import SCHEMA_DIR
 
 KNOWN = ("contribution", "project", "command", "event",
          "evidence", "proposal", "policy", "plan", "submission_rewrite", "worker_report",
-         "task")
+         "task", "work_history", "conversation_item")
 
 
 class SchemaError(ValueError):
     pass
 
 
-@lru_cache(maxsize=None)
-def _validator(kind: str) -> jsonschema.protocols.Validator:
+def load(kind: str) -> dict:
+    """The schema of ``kind``, as stored."""
     if kind not in KNOWN:
         raise SchemaError(f"unknown schema kind {kind!r}")
     with open(SCHEMA_DIR / f"{kind}.schema.json", encoding="utf-8") as f:
-        schema = json.load(f)
+        return json.load(f)
+
+
+@lru_cache(maxsize=None)
+def _registry() -> referencing.Registry:
+    """Every schema by its file name, so that one schema refers to another
+    (``"$ref": "conversation_item.schema.json"``)."""
+    return referencing.Registry().with_resources(
+        (f"{kind}.schema.json", referencing.Resource.from_contents(load(kind)))
+        for kind in KNOWN)
+
+
+@lru_cache(maxsize=None)
+def _validator(kind: str) -> jsonschema.protocols.Validator:
+    schema = load(kind)
     cls = jsonschema.validators.validator_for(schema)
     cls.check_schema(schema)
-    return cls(schema, format_checker=cls.FORMAT_CHECKER)
+    return cls(schema, format_checker=cls.FORMAT_CHECKER, registry=_registry())
 
 
 def errors(kind: str, record: Any) -> list[str]:

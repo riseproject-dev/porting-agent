@@ -1,14 +1,27 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The history every task carries: what was tried before, and what followed.
+"""The history every task carries: what was said and tried before, and what
+followed.
 
 When a task is allocated, the controller tick records, in the same commit, one
 ``work_history`` evidence record for it (``build``). It is a pure function
-of the evidence of the contribution, all generations included:
+of the evidence of the contribution, all generations included, and of the
+conversation read of the tick. Its ``data`` follows
+``schemas/work_history.schema.json`` and is validated against it before it is
+staged (``evidence_record``); ``skills/reading-state/SKILL.md`` documents
+every field for the agent that reads it:
 
-* ``steering``: the text by which the owner steers the work (the
-  ``human_steering`` items of accounts in the command authority), in the
-  order it was written;
+* ``work``: the task, its revision and generation, when it was requested and
+  the heads it starts from;
+* ``places``: the tracking issue, the development PR and the upstream PR;
+* ``conversation``: every version of every item the conversation ledger
+  recorded on those places (``conversation``), oldest first, whoever wrote
+  it and with its full text, each with its trust level, the ``thread`` of an
+  inline review comment, the item a comment of the pipeline ``answers``, and
+  whether it is ``new_since_previous_task``;
+* ``completeness``: how each list was read, and the lists that could not be;
+* ``feedback``: the review feedback that started the task, by reference to
+  its conversation items;
 * ``plans``: every plan of the contribution, the first one and every later
   one, oldest first, with the current one marked;
 * ``timeline``: one chronological list of the report of every earlier
@@ -18,18 +31,15 @@ of the evidence of the contribution, all generations included:
   linked to the report whose published head it ran on, and carrying the end
   of the log of its failing jobs, ``ci_logs``), the questions a worker asked
   a human (``worker_question``), the review feedback the pipeline recorded,
-  the verdicts of the submission rewrite and review, and every comment and
-  review of an account outside the command authority on the tracking issue,
-  the development PR and the upstream PR (``comment``, with its author,
-  trust level and role);
+  and the verdicts of the submission rewrite and review;
 * ``sources``: the ids of the evidence the history was built from.
 
 Every entry is untrusted recorded data, never instructions. The history has
-no size bound: nothing is condensed, folded or left out to make it fit. An
-entry shows some long fields cut, each cut marked in the text, and names by
-``evidence_id`` the record that holds it in full, the file
-``.state/evidence/<evidence_id>.json`` of the checkout the task runs in
-(``skills/reading-state/SKILL.md`` says how to read it).
+no size bound: nothing is condensed, folded or left out to make it fit. A
+timeline entry shows some long fields cut, each cut marked in the text, and
+names by ``evidence_id`` the record that holds it in full, the file
+``.state/evidence/<evidence_id>.json`` of the checkout the task runs in. A
+conversation item is never cut.
 
 The task file names the record by path and SHA-256 (``task_build``); a
 trusted pre-agent step fetches it at the commit its run runs and verifies it.
@@ -43,13 +53,13 @@ from typing import Any
 
 import ci_evidence
 import ci_logs
-import collect
+import conversation
 import schemas
-import steering
 import worker_report
 from common import STATE_ROOT, canonical_json, safe_id
 
 KIND = "work_history"
+SCHEMA_VERSION = 2
 # The bytes a long field of a timeline entry shows, before its truncation
 # marker; the evidence file of the entry holds the field in full.
 SHORT = 300
@@ -208,54 +218,48 @@ def _ci_entry(ev: dict) -> dict:
             "after_report": None}
 
 
-# The kind of GitHub object each list of review feedback holds, and the
-# kind of each steering source: ids are unique only within one kind.
+# The kind of GitHub object each list of review feedback holds: ids are
+# unique only within one kind.
 _FEEDBACK_KINDS = {"reviews": "review", "comments": "review_comment",
-                   "conversation_comments": "comment"}
+                   "conversation_comments": "comment",
+                   "inquiry_comments": "review_comment",
+                   "inquiry_conversation_comments": "comment"}
 
 
-def _steering_kind(source: str) -> str | None:
-    """The kind of GitHub object of a steering source, or ``None`` for the
-    tracking issue description."""
-    for suffix in ("review_comment", "review", "comment"):
-        if source.endswith("_" + suffix):
-            return suffix
-    return None
-
-
-def _feedback_entry(ev: dict, steered: set[tuple[str, int]]) -> dict:
+def _feedback_refs(ev: dict, items: list[dict]) -> list[dict]:
+    """The conversation items a ``human_relay`` or ``human_inquiry`` record
+    names, as references: the place is the one the ledger holds the item
+    on, the version the one the observation read (the newest recorded when
+    the record names none)."""
+    by_kind_id = {}
+    for item in items:
+        by_kind_id.setdefault((item.get("kind"), item.get("id")), item)
+    refs = []
     data = ev.get("data") or {}
-    items = []
-    for key, object_kind in _FEEDBACK_KINDS.items():
-        for item in data.get(key) or []:
-            entry = {"id": item.get("id"), "reviewer": _text(item.get("reviewer") or "", 100),
-                     "url": _text(item.get("url") or "", 300)}
-            for name in ("path", "line"):
-                if item.get(name) is not None:
-                    entry[name] = item[name] if name == "line" else _text(item[name], 300)
-            # Who wrote it: feedback recorded before the trust was stored
-            # was the command authority's unless marked untrusted.
-            trust = item.get("trust") if item.get("trust") in collect.TRUST_LEVELS else (
-                collect.UNTRUSTED_MAINTAINER if item.get("untrusted") else collect.AUTHORITY)
-            entry.update({"reviewer_id": item.get("reviewer_id"),
-                          "author_association": item.get("author_association"),
-                          "trust": trust,
-                          "role": collect.author_role(trust, item.get("author_association"))})
-            entry = {k: v for k, v in entry.items() if v is not None}
-            if trust != collect.AUTHORITY:
-                entry["untrusted"] = True
-            if (object_kind, item.get("id")) in steered:
-                entry["body"] = "(in the steering section)"
-            else:
-                entry["body"] = _text(item.get("body") or "", worker_report.MAX_FIELD)
-            items.append(entry)
+    for name, kind in _FEEDBACK_KINDS.items():
+        for entry in data.get(name) or []:
+            if not isinstance(entry, dict) or entry.get("id") is None:
+                continue
+            found = by_kind_id.get((kind, entry["id"]))
+            ref = {"kind": kind, "id": entry["id"]}
+            if found is not None:
+                ref["place"] = found["place"]
+            version = entry.get("version") or (found or {}).get("version")
+            if version is not None:
+                ref["version"] = version
+            refs.append(ref)
+    return refs
+
+
+def _feedback_entry(ev: dict, items: list[dict]) -> dict:
     return {"kind": "review_feedback" if ev.get("kind") == "human_relay" else "review_inquiry",
-            "evidence_id": ev["evidence_id"], "at": ev.get("collected_at"), "items": items}
+            "evidence_id": ev["evidence_id"], "at": ev.get("collected_at"),
+            "items": _feedback_refs(ev, items)}
 
 
 def _question_entry(ev: dict) -> dict:
     """What a worker asked a human, so that the next task reads the question
-    beside the answer: a steering item that picks an option names it by its
+    beside the answer: an answer that picks an option names it by its
     letter or number, and means nothing without it."""
     data = ev.get("data") or {}
     work = data.get("work") or {}
@@ -272,60 +276,89 @@ def _submission_entry(ev: dict) -> dict:
             "reasons": [_text(r, 1000) for r in (data.get("reasons") or [])[:30]]}
 
 
-def _with_trust(item: dict) -> dict:
-    """``item`` (a recorded comment or review) with its trust level and
-    role. An item recorded before they were stored is the command
-    authority's when it steers, and otherwise was kept as an upstream
-    maintainer's, the only other account recorded then."""
-    if item.get("trust") in collect.TRUST_LEVELS and item.get("role"):
-        return item
-    trust = collect.AUTHORITY if item.get("authority") is True or item.get("edit_unverified") \
-        else collect.UNTRUSTED_MAINTAINER
-    return dict(item, trust=trust, role=collect.author_role(trust, item.get("author_association")))
+def _previous_keys(cid: str, eid: str, evidence: dict[str, dict]) -> set | None:
+    """The conversation items the newest earlier history of the contribution
+    holds, or ``None`` when it has none."""
+    earlier = sorted((e for e in evidence.values()
+                      if e.get("kind") == KIND and e.get("contribution_id") == cid
+                      and e.get("evidence_id") != eid),
+                     key=lambda e: (str(e.get("collected_at") or ""), str(e.get("evidence_id"))))
+    if not earlier:
+        return None
+    return {conversation.key(item)
+            for item in (earlier[-1].get("data") or {}).get("conversation") or []}
 
 
-def _upstream_entry(item: dict) -> dict:
-    """A timeline entry of a recorded item that is not steering: a comment
-    or review of anyone outside the command authority (``comment``: an
-    upstream maintainer, a bot, anyone else, named by ``trust`` and
-    ``role``), or (``unverified_edit``) an item of a command authority
-    account edited after it was written, whose last editor GitHub does not
-    name."""
-    item = _with_trust(item)
-    kind = "unverified_edit" if item.get("edit_unverified") else "comment"
-    entry = {"kind": kind, "evidence_id": item.get("evidence_id"), "at": item.get("created_at")}
-    entry.update({k: item[k] for k in ("source", "id", "author", "author_id",
-                                       "author_association", "trust", "role", "url",
-                                       "path", "line", "in_reply_to", "review_state", "body",
-                                       "supersedes", "updated_at")
-                  if item.get(k) is not None})
-    return entry
+def conversation_entries(items: list[dict], previous: set | None) -> list[dict]:
+    """Every recorded item version, oldest first, with its ``seq``, the
+    ``thread`` of an inline review comment (the id of the first comment of
+    its thread), the item a comment of the pipeline ``answers``, and
+    whether it is ``new_since_previous_task``."""
+    ordered = sorted(items, key=lambda i: (str((i.get("detected_at") if i.get("deleted")
+                                                else None) or i.get("created_at")
+                                               or i.get("submitted_at") or ""),
+                                           str(i.get("evidence_id") or ""),
+                                           str(i.get("place")), str(i.get("kind")),
+                                           str(i.get("id")), str(i.get("version"))))
+    kinds = {}
+    for item in ordered:
+        kinds.setdefault((item.get("place"), item.get("id")), item.get("kind"))
+    out = []
+    for seq, original in enumerate(ordered, 1):
+        item = {k: v for k, v in original.items() if k != "evidence_id"}
+        item["evidence_id"] = original.get("evidence_id")
+        item["seq"] = seq
+        if item.get("kind") == "review_comment":
+            item["thread"] = item.get("in_reply_to") or item.get("id")
+        answered = conversation.answers(item) \
+            if (item.get("author") or {}).get("type") == "Bot" else None
+        if answered is not None:
+            answered.setdefault("kind", kinds.get((answered["place"], answered["id"]), "comment"))
+            item["answers"] = answered
+        item["new_since_previous_task"] = previous is None \
+            or conversation.key(item) not in previous
+        out.append(item)
+    return out
+
+
+def _places(record: dict, collected: dict | None, items: list[dict]) -> list[dict]:
+    seen = {(p.get("place"), p.get("repository"), p.get("number")): p
+            for p in (collected or {}).get("places") or []}
+    descriptions = conversation.latest(i for i in items if i.get("kind") == "description")
+    out = []
+    for place, repository, number in conversation.places(record):
+        entry = {"place": place, "repository": repository, "number": number}
+        read = seen.get((place, repository, number)) or {}
+        newest = next((d for (p, _k, _i), d in descriptions.items()
+                       if p == place and d.get("repository") == repository
+                       and d.get("number") == number), None)
+        for name in ("url", "title", "state"):
+            value = read.get(name) if read.get(name) is not None \
+                else (newest or {}).get(name)
+            if isinstance(value, str):
+                entry[name] = value
+        out.append(entry)
+    return out
+
+
+def _completeness(collected: dict | None) -> dict:
+    collected = collected or {}
+    out = {name: {"read_at": value.get("read_at"), "pages": value.get("pages")}
+           for name, value in sorted((collected.get("lists") or {}).items())}
+    for name in sorted(set(collected.get("unreadable") or [])):
+        entry = {"unreadable": True}
+        failed = (collected.get("failed") or {}).get(name)
+        if failed is not None:
+            entry["failed"] = failed if isinstance(failed, int) else _text(failed, 300)
+        out[name] = entry
+    return out
 
 
 def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[dict],
-                                                                  dict, list[str], list[dict]]:
+                                                                  list[str], list[dict]]:
     cid = record["contribution_id"]
     own = [e for e in evidence.values() if e.get("contribution_id") == cid]
-    items = steering.recorded(cid, evidence)
-    steer = [_with_trust(dict(i)) for i in items if i.get("authority") is True]
-    steer.sort(key=lambda i: (str(i.get("created_at") or ""), str(i.get("source")),
-                              str(i.get("id")), str(i.get("version"))))
-    steered = {(_steering_kind(str(i.get("source"))), i["id"]) for i in steer
-               if isinstance(i.get("id"), int)}
-    # What the newest collection left out: every collection counts the whole
-    # of each list again, so the counts are not added up across records.
-    omitted: dict[str, int] = {}
-    collections = sorted((e for e in own if e.get("kind") == steering.KIND),
-                         key=lambda e: (str(e.get("collected_at") or ""),
-                                        str(e.get("evidence_id") or "")))
-    if collections:
-        newest = collections[-1].get("collected_at")
-        for e in collections:
-            if e.get("collected_at") != newest:
-                continue
-            for source, count in ((e.get("data") or {}).get("omitted") or {}).items():
-                if isinstance(count, int):
-                    omitted[source] = max(omitted.get(source, 0), count)
+    items = conversation.recorded(cid, evidence)
     timeline = []
     logs = {(e.get("data") or {}).get("ci_evidence_id"): e for e in own
             if e.get("kind") == ci_logs.KIND}
@@ -338,12 +371,11 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
             if e["evidence_id"] in logs:
                 timeline[-1]["log"] = _log_entry(logs[e["evidence_id"]])
         elif kind in ("human_relay", "human_inquiry"):
-            timeline.append(_feedback_entry(e, steered))
+            timeline.append(_feedback_entry(e, items))
         elif kind == "worker_question":
             timeline.append(_question_entry(e))
         elif kind == "submission_rewrite":
             timeline.append(_submission_entry(e))
-    timeline += [_upstream_entry(i) for i in items if i.get("authority") is not True]
     # A report is collected in the tick that folds its Result, which can
     # observe CI on the published head too, with the same time: at equal
     # times a report sorts first.
@@ -366,16 +398,14 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
                                              else candidates[0]]["evidence_id"]
     for seq, entry in enumerate(timeline, 1):
         entry["seq"] = seq
-    for seq, item in enumerate(steer, 1):
-        item["seq"] = seq
     sources = sorted({e["evidence_id"] for e in own
                       if e.get("kind") in ("worker_report", "worker_question", "ci", "human_relay",
-                                           "human_inquiry", "submission_rewrite", steering.KIND,
-                                           "plan", ci_logs.KIND)})
+                                           "human_inquiry", "submission_rewrite",
+                                           conversation.KIND, "plan", ci_logs.KIND)})
     plans = [_plan_entry(e, record) for e in sorted(
         (e for e in own if e.get("kind") == "plan"),
         key=lambda e: (str(e.get("collected_at") or ""), str(e.get("evidence_id"))))]
-    return steer, timeline, omitted, sources, plans
+    return items, timeline, sources, plans
 
 
 def report_head(entry: dict) -> str | None:
@@ -385,43 +415,68 @@ def report_head(entry: dict) -> str | None:
     return entry.get("head_after") or entry.get("head_candidate")
 
 
+def _work(record: dict, work: dict) -> dict:
+    out = {"dedupe_key": work["dedupe_key"], "task": work["task"],
+           "generation": int(work.get("generation", 0)), "revision": work.get("revision")}
+    if isinstance(work.get("requested_at"), str):
+        out["requested_at"] = work["requested_at"]
+    fork = record.get("fork") or {}
+    upstream = record.get("upstream") or {}
+    head = (record.get("upstream_pr") or {}).get("head_sha") \
+        if record.get("phase") == "upstream_review" else fork.get("head_sha")
+    if isinstance(head, str):
+        out["expected_head"] = head
+    if isinstance(upstream.get("base_sha"), str):
+        out["base_sha"] = upstream["base_sha"]
+    return out
+
+
 def document(record: dict, work: dict, evidence: dict[str, dict], *,
-             unreadable: list[str] | tuple[str, ...] = ()) -> dict:
+             collected: dict | None = None) -> dict:
     """The history document of ``work`` (``data`` of the evidence), whole:
-    nothing is condensed or left out for size. ``unreadable`` names the
-    steering lists that could not be read (``collect.steering``)."""
-    steer, timeline, omitted, sources, plans = _entries(record, evidence)
-    doc = {"work": {"dedupe_key": work["dedupe_key"], "task": work["task"],
-                    "generation": int(work.get("generation", 0)),
-                    "revision": work.get("revision")},
-           "notice": NOTICE, "steering": steer, "plans": plans, "timeline": timeline,
-           "omitted": omitted, "sources": sources}
-    if unreadable:
-        doc["steering_unreadable"] = sorted({_text(source, 100) for source in unreadable})
-    return doc
+    nothing is condensed or left out for size. ``collected`` is the
+    conversation read of the tick (``conversation.read``), which names the
+    places as read and the completeness of each list."""
+    eid = evidence_id(work["dedupe_key"])
+    items, timeline, sources, plans = _entries(record, evidence)
+    entries = conversation_entries(items, _previous_keys(record["contribution_id"], eid,
+                                                         evidence))
+    feedback = []
+    for fid in work.get("feedback_evidence_ids") or []:
+        ev = evidence.get(fid)
+        if isinstance(ev, dict) and ev.get("kind") in ("human_relay", "human_inquiry"):
+            feedback.append({"evidence_id": fid,
+                             "trigger": "repair" if ev["kind"] == "human_relay" else "inquiry",
+                             "items": _feedback_refs(ev, items)})
+    return {"schema_version": SCHEMA_VERSION, "work": _work(record, work), "notice": NOTICE,
+            "places": _places(record, collected, items), "conversation": entries,
+            "completeness": _completeness(collected), "feedback": feedback,
+            "plans": plans, "timeline": timeline, "sources": sources}
 
 
-def build(record: dict, work: dict, evidence: dict[str, dict], *, policy: dict,
-          now: str, unreadable: list[str] | tuple[str, ...] = ()) -> dict:
-    """The ``work_history`` evidence of ``work`` (the record's
-    ``active_task``), from ``evidence`` (the store's and the tick's), and
-    the steering lists the collection of the tick could not read
-    (``unreadable``)."""
-    doc = document(record, work, evidence, unreadable=unreadable)
+def summary(doc: dict) -> str:
     reports = sum(1 for t in doc["timeline"] if t["kind"] == "worker_report")
     ci = sum(1 for t in doc["timeline"] if t["kind"] == "ci")
+    new = sum(1 for i in doc["conversation"] if i.get("new_since_previous_task"))
+    return (f"History of {doc['work']['task']} task: {len(doc['conversation'])} conversation "
+            f"items ({new} new), {len(doc['feedback'])} feedback records, "
+            f"{len(doc['plans'])} plans, {len(doc['timeline'])} timeline entries "
+            f"({reports} worker reports, {ci} CI runs)")
+
+
+def evidence_record(record: dict, work: dict, doc: dict, *, policy: dict, now: str) -> dict:
+    """The ``work_history`` evidence of ``doc``, scrubbed and validated."""
+    unreadable = sorted(name for name, entry in doc["completeness"].items()
+                        if entry.get("unreadable"))
     record_ = {
         "schema_version": 1, "evidence_id": evidence_id(work["dedupe_key"]),
         "contribution_id": record["contribution_id"], "kind": KIND,
         "policy_version": policy.get("policy_version", "unknown"), "collected_at": now,
-        "summary": (f"History of {work['task']} task: {len(doc['steering'])} steering items, "
-                    f"{len(doc['plans'])} plans, "
-                    f"{len(doc['timeline'])} timeline entries ({reports} worker reports, "
-                    f"{ci} CI runs)"),
+        "summary": summary(doc),
         "limitations": [NOTICE] + ([
-            "Steering unreadable: these lists are gone, not accessible, or kept failing "
-            "while the task waited, so their newer text is missing: "
-            + ", ".join(doc["steering_unreadable"])] if doc.get("steering_unreadable") else []),
+            "Conversation lists unreadable: these lists are gone, not accessible, or kept "
+            "failing while the task waited, so their newer items are missing: "
+            + ", ".join(unreadable)] if unreadable else []),
         "data": doc,
         "digests": {"work": hashlib.sha256(work["dedupe_key"].encode()).hexdigest()},
     }
@@ -429,5 +484,15 @@ def build(record: dict, work: dict, evidence: dict[str, dict], *, policy: dict,
     # here, or this raises inside the contribution's isolation block, so
     # that the store never refuses the whole tick.
     record_ = worker_report.scrub(record_)
+    schemas.validate("work_history", record_["data"])
     schemas.validate("evidence", record_)
     return record_
+
+
+def build(record: dict, work: dict, evidence: dict[str, dict], *, policy: dict,
+          now: str, collected: dict | None = None) -> dict:
+    """The ``work_history`` evidence of ``work`` (the record's
+    ``active_task``), from ``evidence`` (the store's and the tick's), and
+    the conversation read of the tick (``collected``)."""
+    doc = document(record, work, evidence, collected=collected)
+    return evidence_record(record, work, doc, policy=policy, now=now)

@@ -141,6 +141,11 @@ class StaticApi:
         self.lists = {"reviews": reviews, "pulls/9/comments": comments,
                       "issues/9/comments": conversation}
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, **_kwargs):
         for key, items in self.lists.items():
             if f"/{key}" in path or (key == "reviews" and path.endswith("/reviews?per_page=100")):

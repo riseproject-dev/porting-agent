@@ -70,6 +70,11 @@ class TestTheHandEditedRecord(unittest.TestCase):
         paths = []
 
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 paths.append(path)
                 return []
@@ -81,7 +86,7 @@ class TestTheHandEditedRecord(unittest.TestCase):
         self.assertIsNone(collect.development_review_feedback(Api(), record(), [1]))
         self.assertEqual(sorted(paths), sorted([
             f"/repos/{FORK}/pulls/2/reviews?per_page=100",
-            f"/repos/{FORK}/pulls/2/comments?per_page=100",
+            f"/repos/{FORK}/pulls/2/comments?per_page=100&sort=created&direction=asc",
             f"/repos/{FORK}/issues/2/comments?per_page=100"]))
 
     def test_the_submission_and_the_guard_proceed(self):
@@ -132,15 +137,14 @@ class TestTheLiveRecordAndItsHistory(unittest.TestCase):
                 world.evidence[value["evidence_id"]] = value
         return world
 
-    def test_a_tick_stages_nothing_new_and_reads_no_steering(self):
+    def test_a_tick_stages_nothing_new_and_builds_no_history(self):
         world = self.world()
         before = copy.deepcopy(world.record)
-        with mock.patch("collect.steering") as steering:
-            out = world.tick(at(0))
-        steering.assert_not_called()
+        out = world.tick(at(0))
         self.assertEqual(out.report["work_history"], [])
+        # The conversation is read on every tick; nothing new is recorded.
         self.assertEqual([r["kind"] for k, r in out.staged if k == "evidence"
-                          and r["kind"] in ("work_history", "human_steering", "worker_report")],
+                          and r["kind"] in ("work_history", "conversation", "worker_report")],
                          [])
         self.assertEqual((world.kinds(out), world.record), ([], before))
 
@@ -163,5 +167,6 @@ class TestTheLiveRecordAndItsHistory(unittest.TestCase):
         self.assertGreaterEqual(len(history["data"]["timeline"]), 4)
         self.assertEqual(sorted(p.split("?")[0] for p in paths), sorted([
             "/repos/riseproject-dev/porting-agent/issues/1/comments",
+            "/repos/riseproject-dev/porting-agent/issues/1/timeline",
             f"/repos/{FORK}/pulls/2/reviews", f"/repos/{FORK}/pulls/2/comments",
-            f"/repos/{FORK}/issues/2/comments"]))
+            f"/repos/{FORK}/issues/2/comments", f"/repos/{FORK}/issues/2/timeline"]))

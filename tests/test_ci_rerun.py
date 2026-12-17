@@ -79,6 +79,11 @@ class FakeApi:
                     "fork": True, "parent": {"full_name": "example/proj", "id": self.parent_id}}
         raise collect.CollectError(f"GET {path}: HTTP 404")
 
+    def paginate_all(self, path, **kwargs):
+        if kwargs.get("report") is not None:
+            kwargs["report"]["pages"] = 1
+        return self.paginate(path)
+
     def paginate(self, path, *, key=None, max_pages=10):
         if path.startswith(f"/repos/{FORK}/actions/runs?head_sha="):
             return [copy.deepcopy(r) for r in self.runs.values()]
@@ -433,6 +438,11 @@ class TestRunnerLoss(unittest.TestCase):
         reads = []
 
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, *, key=None, max_pages=10):
                 reads.append(path)
                 if path.startswith(f"/repos/{FORK}/check-runs/1/"):
@@ -493,6 +503,11 @@ class TestCancelCause(unittest.TestCase):
         causes = {1: "fail_fast", 2: "no_runner", 3: "unsupported_runner", 4: "concurrency"}
 
         class Api:
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, *, key=None, max_pages=10):
                 reads.append(path)
                 cause = causes.get(int(path.split("/check-runs/")[1].split("/")[0]))

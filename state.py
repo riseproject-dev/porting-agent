@@ -442,7 +442,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
             if (root / part).is_dir():
                 shutil.copytree(root / part, copy_root / part, symlinks=True)
         written, _ = migrate.run_one_shot(
-            copy_root, policy, now=datetime.now(timezone.utc).isoformat())
+            copy_root, policy, now=datetime.now(timezone.utc).isoformat(), offline=True)
         print(f"pending one-shot migrations: validated as they leave the state "
               f"({len(written)} paths rewritten on a copy)")
         return _validate(copy_root, policy)

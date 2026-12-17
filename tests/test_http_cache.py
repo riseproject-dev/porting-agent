@@ -392,6 +392,40 @@ class TestBounds(CacheCase):
             self.api()
         self.assertEqual(query(self.path, "select count(*) from responses"), [(0,)])
 
+    def test_a_file_over_the_size_bound_keeps_its_newest_entries(self):
+        """Above the bound the oldest entries go first, until the file is
+        under ``HTTP_CACHE_TRIM`` of the bound: the file is never emptied
+        whole."""
+
+        class Entry:
+            def __init__(self, created_at):
+                self.created_at = created_at
+
+        class Responses(dict):
+            def vacuum(self):
+                pass
+
+        responses = Responses({f"k{i}": Entry(f"2026-11-{10 + i:02d}") for i in range(8)})
+        session = mock.Mock()
+        session.cache.responses = responses
+        file = mock.Mock()
+        file.exists.return_value = True
+        file.stat.side_effect = lambda: mock.Mock(st_size=1000 * len(responses))
+        with mock.patch.object(collect, "HTTP_CACHE_MAX_BYTES", 4000):
+            collect._trim(session, file)
+        self.assertEqual(sorted(responses), ["k5", "k6", "k7"])
+
+    def test_the_report_counts_the_requests_and_the_revalidations(self):
+        before = dict(collect.HTTP_STATS)
+        api = self.api()
+        api.get("/doc")
+        api.get("/doc")
+        report = collect.http_cache_report()
+        self.assertEqual(report["requests"] - before["requests"], 2)
+        self.assertEqual(report["revalidated"] - before["revalidated"], 1)
+        self.assertTrue(report["enabled"])
+        self.assertGreater(report["bytes"], 0)
+
     def test_a_damaged_file_does_not_fail_the_read(self):
         Path(self.path).parent.mkdir(parents=True)
         Path(self.path).write_bytes(b"this is not a database" * 100)

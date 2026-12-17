@@ -160,6 +160,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
             self.paths.append(path)
             return {"id": 7, "full_name": "example/project", "default_branch": "main"}
 
+        def paginate_all(self, path, **kwargs):
+            if kwargs.get("report") is not None:
+                kwargs["report"]["pages"] = 1
+            return self.paginate(path)
+
         def paginate(self, path, **_kwargs):
             self.paths.append(path)
             if "check-runs" in path:
@@ -200,6 +205,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         outer = self
 
         class Api(self.Api):
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 self.paths.append(path)
                 if "/actions/runs?" in path:
@@ -222,6 +232,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         outer = self
 
         class Api(self.Api):
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 self.paths.append(path)
                 if "check-runs" in path:
@@ -249,6 +264,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         outer = self
 
         class Api(self.Api):
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 self.paths.append(path)
                 if "check-runs" in path:
@@ -280,6 +300,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         own = {"full_name": "example/project"}
 
         class Api(self.Api):
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 self.paths.append(path)
                 if "check-runs" in path:
@@ -321,6 +346,11 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         own = {"full_name": "example/project"}
 
         class Api(self.Api):
+            def paginate_all(self, path, **kwargs):
+                if kwargs.get("report") is not None:
+                    kwargs["report"]["pages"] = 1
+                return self.paginate(path)
+
             def paginate(self, path, **_kwargs):
                 self.paths.append(path)
                 if "check-runs" in path:
@@ -590,7 +620,9 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         rec = self.record()
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)):
+             mock.patch("observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)), \
+             mock.patch("conversation.read", return_value={
+                 "items": [], "lists": {}, "places": [], "unreadable": [], "failed": {}}):
             output = reconcile.tick(
                 object(), reconcile.Snapshot({"c": rec}, {}, {}, {}), policy=policy(), now=T,
                 publications=[])
@@ -687,6 +719,11 @@ class TestRelease(unittest.TestCase):
 
 class TestDevelopmentReviewFeedback(unittest.TestCase):
     class Api:
+        def paginate_all(self, path, **kwargs):
+            if kwargs.get("report") is not None:
+                kwargs["report"]["pages"] = 1
+            return self.paginate(path)
+
         def paginate(self, path, **kw):
             if path.endswith("/reviews?per_page=100"):
                 return [{"id": 10, "state": "CHANGES_REQUESTED", "body": "Please follow the existing QEMU architecture list.",
@@ -855,6 +892,9 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         # On the development PR the same comment is feedback, which the
         # worker answers (tests/test_answer_feedback.py).
         class InquiryApi(self.Api):
+            def paginate_all(inner, path, **kw):
+                return inner.paginate(path)
+
             def paginate(inner, path, **kw):
                 if "/issues/" in path:
                     return [{"id": 32, "body": "Explain why it failed. Do not change anything.",
