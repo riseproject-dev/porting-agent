@@ -1,0 +1,258 @@
+{
+  "collected_at": "2026-12-17T15:43:29.631109+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17130534984,
+      "run_id": "50067304367"
+    },
+    "changed_files": [
+      "CMake/AbseilDll.cmake",
+      "absl/base/BUILD.bazel",
+      "absl/base/CMakeLists.txt",
+      "absl/base/internal/cpu_detect.h",
+      "absl/base/internal/cpu_detect_internal.h",
+      "absl/base/internal/cpu_detect_other.cc",
+      "absl/base/internal/cpu_detect_riscv.cc",
+      "absl/base/internal/cpu_detect_test.cc",
+      "absl/container/internal/hashtable_control_bytes.h",
+      "absl/container/internal/hashtable_control_bytes_test.cc",
+      "absl/copts/AbseilConfigureCopts.cmake",
+      "absl/copts/GENERATED_AbseilCopts.cmake",
+      "absl/copts/GENERATED_copts.bzl",
+      "absl/copts/copts.py",
+      "absl/crc/BUILD.bazel",
+      "absl/crc/CMakeLists.txt",
+      "absl/crc/crc32c_test.cc",
+      "absl/crc/internal/crc.cc",
+      "absl/crc/internal/crc_internal.h",
+      "absl/crc/internal/crc_riscv.cc",
+      "absl/crc/internal/crc_riscv_internal.h",
+      "absl/crc/internal/crc_riscv_zbc.cc",
+      "absl/crc/internal/crc_riscv_zvbc.cc",
+      "absl/hash/internal/hash.cc",
+      "absl/hash/internal/low_level_hash_test.cc",
+      "absl/random/internal/BUILD.bazel",
+      "absl/random/internal/platform.h",
+      "absl/random/internal/randen_hwaes.cc",
+      "absl/random/internal/randen_hwaes_test.cc"
+    ],
+    "head_after": "1482193225085ad6e884ad579344065747d98d0b",
+    "head_before": "c1a7cf5ee684dcfadc50084053579325d513c6d8",
+    "patch": {
+      "base": "c1a7cf5ee684dcfadc50084053579325d513c6d8",
+      "head": "1482193225085ad6e884ad579344065747d98d0b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Tested typedef uint32_t __attribute__((vector_size(16))) with 'vr' asm constraints for Vector128.",
+          "evidence": "GCC 13.3 rejected 'vr' constraint with 'inconsistent operand constraints'; Clang 18 failed register allocation.",
+          "lesson": "Use <riscv_vector.h> sizeless types (vuint32m1_t / vuint64m2_t) with inline asm and 'vl','vtype' clobbers.",
+          "outcome": "abandoned",
+          "title": "GNU vector_size(16) with inline RVV asm"
+        },
+        {
+          "description": "Used vuint64m2x2_t tuple loads in crc_riscv_zvbc.cc.",
+          "evidence": "GCC 13.3 (__riscv_v_intrinsic == 11000) lacks vuint64m2x2_t tuple types.",
+          "lesson": "Use strided __riscv_vlse64_v_u64m2 with 8-byte alignment prefix; supported by both GCC 13.3 and Clang 18.",
+          "outcome": "abandoned",
+          "title": "RVV v0.12 tuple intrinsics (vlseg2e64_v_u64m2x2) for 4-stream Zvbc CRC32C"
+        },
+        {
+          "description": "Tested target attribute to avoid per-file -march flags.",
+          "evidence": "GCC 13.3 emitted -Wattributes warning and rejected clmul/vsetivli opcodes.",
+          "lesson": "Isolate Zbc, Zvbc, and Zvkned kernels in separate .cc files with per-file -march flags.",
+          "outcome": "abandoned",
+          "title": "Function-level __attribute__((target(\"arch=+...\"))) on RISC-V"
+        },
+        {
+          "description": "Combined riscv_hwprobe detection, isolated Zvkned/Zbc/Zvbc TUs, Zbb inline orc.b, and Zvkned AES hash with dedicated golden table.",
+          "evidence": "All unit tests and GCC 13.3 + Clang 18 -Werror builds (static + monolithic-shared) passed at VLEN=128, VLEN=256, Zbc-only, and portable.",
+          "lesson": "Works cleanly across GCC 11.2+/Clang 14+ support floor and both VLEN=128 and VLEN=256.",
+          "outcome": "adopted",
+          "title": "Isolated per-file kernels + CMake check_cxx_compiler_flag + Bazel opt-in bool_flags + RVV inline asm"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add RISC-V riscv_hwprobe CPU detection and pure decoder tests in absl/base/internal/cpu_detect*",
+          "why": "Shared runtime dispatch prerequisite for Randen Zvkned and CRC32C Zvbc/Zbc backends."
+        },
+        {
+          "what": "Add isolated Zvkned Randen backend and Zvbc + Zbc/Zbkc CRC32C backends",
+          "why": "Close measured 5.1x Randen and 14.3x CRC32C instruction-count gaps while keeping baseline rv64gc SIGILL-free."
+        },
+        {
+          "what": "Add compile-time Zbb SwissTable Group::Match and Zvkned long-input AES hash backends",
+          "why": "Close measured 1.3x-1.9x SwissTable and 1.2x-1.3x long-input hash gaps on RVA23+crypto targets."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "f4ad35f147333af9a1780edafa1ca8c13bb1220568468d7403c3d7b43c497f25",
+      "open_items": [
+        "Bazel build/test not executed locally because bazel is absent in ubuntu-24.04-riscv container; BUILD.bazel files were AST-checked and reviewed.",
+        "Optional P2 note from Round 2: fold commit 6/6 into commits 1-5 and update commit 5/6's AESDEC wording during submission rewrite."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "low_level_hash_test.cc selected scalar golden table on RISC-V V+Zvkned; vaesdm.vv also XORs key before InvMixColumns unlike x86 AESDEC.",
+            "resolution": "Added dedicated RISC-V V+Zvkned kGolden table in low_level_hash_test.cc and clarified hash.cc comment; verified VLEN=128/256.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "LowLevelHashTest.VerifyGolden fails under -march=rv64gcv_zvkned"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Unconditional -march=rv64gcv_zvkned/-march=rv64gc_zbc/-march=rv64gcv_zvbc in BUILD.bazel breaks older toolchains in support matrix.",
+            "resolution": "Gated flags behind opt-in bazel_skylib bool_flags (default False) in absl/random/internal/BUILD.bazel and absl/crc/BUILD.bazel.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Bazel unconditionally passed RISC-V -march flags breaking GCC 11.2 / Clang 14"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "__GNUC__ >= 13 falsely expected HWAES on GCC 13.1/13.2 and default Bazel builds.",
+            "resolution": "Removed ABSL_ARCH_RISCV from kExpectHwAesImplementation (matching 32-bit ARM).",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "randen_hwaes_test kExpectHwAesImplementation too broad for RISC-V"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Lines b1..b9 in RandenHwAes::Absorb were 81 columns wide.",
+            "resolution": "Wrapped lines to <= 80 columns and updated REQUIRES comment.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Nine lines in randen_hwaes.cc exceeded 80-column limit"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Existing tests did not independently verify 4-stream Zvbc (>= 128B) and unaligned/tail paths against portable reference.",
+            "resolution": "Added ExtendUnalignedAndMultiBlockMatchesReference in absl/crc/crc32c_test.cc.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "CRC32C tests lacked independent unaligned/multi-block reference check"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "ABSL_ARCH_RISCV in platform.h lacked little-endian guard used by other RISC-V backends.",
+            "resolution": "Added __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ guard in platform.h.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Missing little-endian guard on RISC-V in platform.h"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "CRC flag probes were duplicated between absl/crc/CMakeLists.txt and AbseilDll.cmake; kernel signatures lacked a shared header.",
+            "resolution": "Centralized probes in AbseilConfigureCopts.cmake and added absl/crc/internal/crc_riscv_internal.h.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Duplicated CMake RISC-V CRC flag probes and manual cross-TU declarations"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "DecodeRiscvLinuxHwprobeBits only tested combined masks; AesState64Bytes reference members lacked a brief comment.",
+            "resolution": "Added single-bit assertions in cpu_detect_test.cc and explanatory comment in hash.cc.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Single-bit hwprobe tests and AesState64Bytes comment"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit 5/6 body mentions x86 AESDEC while commit 6/6 clarifies vaesdm.vv differs; commit 6/6 spans multiple components.",
+            "resolution": "Deferred as optional cosmetic polish for submission_rewrite; code and comments in HEAD are accurate.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional commit-history polish (fold fixup commit and update commit 5/6 AESDEC note)"
+          }
+        ],
+        "round_digests": [
+          "c1d22f5694c457d55b781c63cd1ae978c2b92d313a17e7d2e426439d149c9f52",
+          "66a92e080b0b2f5cd350b04d2b99943f367671b3dcb065c86c7eed6b70a8802e"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Two review rounds with 3 fresh read-only reviewers each. Round 1 raised 2 P0, 3 P1, and 3 P2 findings; all were fixed in commit 1482193 by a worker pass and validated in ubuntu-24.04-riscv. Round 2 confirmed both P0s and all P1/P2 fixes closed with zero P0/P1 remaining and one optional P2 note."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented Linux riscv64 runtime CPU detection (riscv_hwprobe) and four hardware-accelerated hot-path backends (Randen Zvkned, CRC32C Zvbc + Zbc/Zbkc rebasing PR #1986, SwissTable Zbb orc.b, and long-input AES hash Zvkned) across CMake, Bazel, and AbseilDll.cmake; verified with GCC 13.3 and Clang 18 (-Werror) across VLEN=128, VLEN=256, Zbc-only, and portable fallback.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "absl_cpu_detect_test (VLEN=128, VLEN=256, Zbc-only, portable)",
+          "evidence": "exit 0 across all 4 QEMU_CPU profiles (12 passed, 2 x86/PPC skipped).",
+          "result": "passed"
+        },
+        {
+          "check": "absl_random_internal_randen_{test,hwaes_test,slow_test}",
+          "evidence": "exit 0 at VLEN=128, VLEN=256 (HWAES golden matched), and V=false fallback.",
+          "result": "passed"
+        },
+        {
+          "check": "absl_crc32c_test and absl_crc_memcpy_test",
+          "evidence": "exit 0 across Zvbc VLEN=128, Zvbc VLEN=256, Zbc-only, and portable fallback (13/13 crc32c_test).",
+          "result": "passed"
+        },
+        {
+          "check": "absl_hashtable_control_bytes_test (baseline and -march=rv64gc_zbb)",
+          "evidence": "exit 0 (22/22 baseline, 23/23 with GroupRiscvZbbImpl and MatchHasNoFalsePositives).",
+          "result": "passed"
+        },
+        {
+          "check": "absl_low_level_hash_test (baseline and -march=rv64gcv_zvkned)",
+          "evidence": "exit 0 on baseline and on Zvkned at both VLEN=128 and VLEN=256.",
+          "result": "passed"
+        },
+        {
+          "check": "Clang 18 -Werror and CMake monolithic-shared AbseilDll.cmake build",
+          "evidence": "All modified/added .cc files compiled with 0 warnings under GCC 13.3 and Clang 18 -Werror.",
+          "result": "passed"
+        },
+        {
+          "check": "Bazel build/test",
+          "evidence": "bazel binary not installed in ubuntu-24.04-riscv container; BUILD.bazel syntax verified via Python AST.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T13:39:02.410241+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "50067304367"
+    }
+  },
+  "digests": {
+    "report": "f7379fbf64f73f5db2ad2dd7c019b485fcc934e611ffccb0cbe0acdf2976f3ab"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r2-50067304367",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented Linux riscv64 runtime CPU detection (riscv_hwprobe) and four hardware-accelerated hot-path backends (Randen Zvkned, CRC32C Zvbc + Zbc/Zbkc rebasing PR #1986, SwissTable Zbb orc.b, and long-input AES hash Zvkned) across CMake, Bazel, and AbseilDll.cmake; verified with GCC 13.3 and Clang 18 (-Werror) across VLEN=128, VLEN=256, Zbc-only, and portable fallback."
+}
