@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-17T17:51:44.058374+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/CI.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-c9bbe1fb65043793ce4e8c345e22e27e",
+        "path": ".state/evidence/history-c9bbe1fb65043793ce4e8c345e22e27e.json",
+        "sha256": "140df509c7b74dbfc935ab1f9df7acb9470a08da6bdd2ad3923ba5edecd35117"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`betterproto-rust-codec` has zero runtime dependencies and three recorded PyPI reverse dependencies (`betterproto-beta9`, `aristaproto`, `betterproto-fw`).\n\nComparing the project graph with the checkout:\n- **Runtime dependencies**: None in either the project graph or `pyproject.toml` (`requires_dist: null` on PyPI `0.1.1`).\n- **Build dependencies**: `pyproject.toml` specifies `maturin>=1.2,<2.0` (not modeled as a runtime edge in the PyPI graph); `Cargo.toml` specifies pure-Rust crates (`chrono 0.4.37`, `indoc 2.0.5`, `prost 0.12.3`, `pyo3 0.21.0`, `thiserror 1.0.58`).\n- **Optional reverse dependency omission**: `betterproto==2.0.0b7` declares `betterproto-rust-codec==0.1.1; extra == \"rust-codec\"` on PyPI, which is an optional extra and therefore not emitted as an unconditional `core:isDirectDependencyOf` edge in the graph."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/CI.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/CI.yml` defines the `linux` wheel build matrix (`target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]`) using `PyO3/maturin-action@v1` on `ubuntu-latest`. Adding `riscv64` to this matrix and upgrading deprecated `actions/upload-artifact@v3` (plus `actions/checkout@v3` and `actions/setup-python@v4` if needed) enables building `cp37-abi3` `manylinux_2_31_riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The repository contains no test files and `.github/workflows/CI.yml` has no test job for any architecture; no existing test files require modification.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/CI.yml` downloads all wheel artifacts from `[linux, windows, macos, sdist]` and uploads them to PyPI via `PyO3/maturin-action@v1` (`command: upload`). Updating `actions/download-artifact@v3` to `v4` with `pattern: wheels-*` and `merge-multiple: true` ensures the new `riscv64` wheel artifact is collected and published on tags.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `Cargo.toml` are architecture-independent (`maturin>=1.2,<2.0`, `pyo3` with `abi3-py37`, `requires-python >= 3.7`) and require no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is three lines with no platform or architecture table, and no `docs/` directory exists, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All Rust source files under `src/` are pure, safe Rust with zero `unsafe`, inline assembly, or `cfg(target_arch)` conditions; `riseproject-dev/python-wheels` already compiled `v0.1.1` on `riscv64` unmodified.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-124c41p--betterproto-rust-codec--88-r1",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-124c41p--betterproto-rust-codec--88-r1.json",
+            "sha256": "cab3103f64a599eebe0dadffa6dc50c9004d151a0e31ba50a88df164db928ad8"
+          },
+          "summary": "Planned develop (configuration_integration) scoped to .github/workflows/CI.yml: add riscv64 to the shared ubuntu-latest PyO3/maturin-action@v1 Linux matrix (which resolves to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64) and upgrade deprecated actions/upload-artifact@v3 and actions/download-artifact@v3 to v4 with per-target artifact names. The Rust/PyO3 codebase has zero architecture-specific code, no runtime dependencies, and no need for pypi.riseproject.dev."
+        },
+        {
+          "evidence_id": "ci-1499806284-50092577824-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/CI.yml run 50092577824 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T17:51:44.058374+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/124C41p/betterproto-rust-codec\n\n### Packages\n\nbetterproto-rust-codec\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-betterproto-rust-codec.yml (cibuildwheel)\n- version analysed: 0.1.1 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.2`\n- runtime dependencies: none\n- test requirements used downstream: `betterproto==2.0.0b7`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "296d413f2f1021f1b3a6f71a3f01a21b2c35b1c8645028d5ea5e7723f77bd531",
+        "id": 6703565038,
+        "number": 88,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/88"
+      }
+    },
+    "contribution_id": "124c41p--betterproto-rust-codec/88",
+    "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r6:submission_rewrite",
+    "distributions": [
+      "betterproto-rust-codec"
+    ],
+    "expected_head": "e32fd5f947c0df4168126bfd892e2963c5b72217",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/betterproto-rust-codec",
+    "fork_name": "betterproto-rust-codec",
+    "fork_repository_id": 1499806284,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-124c41p--betterproto-rust-codec--88-r1",
+      "ci-1499806284-50092577824-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 6,
+    "task": "submission_rewrite",
+    "tracking_issue": 88,
+    "upstream": "124C41p/betterproto-rust-codec",
+    "upstream_facing": false,
+    "upstream_repository_id": 723656355
+  },
+  "digests": {
+    "task_id": "c9bbe1fb65043793ce4e8c345e22e27e51d544102165703a01b7862f4a43d1fa"
+  },
+  "evidence_id": "task-c9bbe1fb65043793ce4e8c345e22e27e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task 124c41p--betterproto-rust-codec/88@g0.r6:submission_rewrite"
+}
