@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-17T03:06:15.573371+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073774868,
+      "run_id": "49962851984"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/79ab79a74d92149fbd88a54825e033515922e66e, `pool.join()` fixed the deterministic i686 `cp313t` failure (25/26 jobs passed in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733), but `Build wheels on ubuntu-24.04 CIBW_BUILD=cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733/job/153825414868) segfaulted (`py: FAIL code -11`) on QEMU `riscv64`. The same commit passed `cp314t-*` in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911352514 (where `cp313t-*` hung >4.5h), making 2/4 recent QEMU `cp314t` runs segfault (also https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49706079502 vs https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49706087787). How should we handle free-threaded `riscv64` testing?\n\nOptions:\n1. Keep `riscv64` in the QEMU `wheels` job with `--parallel-threads=4` and rerun the failed job as-is, accepting intermittent QEMU segfaults/hangs.\n2. Split `riscv64` into its own QEMU job in `.github/workflows/build_dist.yml` running `tox -c {project}` without `pytest-run-parallel` (matching upstream `wheels_linux_arm` since https://github.com/python-lz4/python-lz4/commit/e000ef843a760998462f9a7b10b52d6bddbb8532) or with `--parallel-threads=1`, leaving `x86_64`, `i686`, and Windows at `--parallel-threads=4`.\n3. Move `riscv64` to a native `ubuntu-24.04-riscv` job (`wheels_linux_riscv`, mirroring `wheels_linux_arm`), avoiding QEMU flakiness and 60+ min runtimes but requiring RISE runners upstream.\n\nRecommendation: Option 2 to stay on GitHub-hosted QEMU runners (matching upstream's `wheels_linux_arm` precedent), or Option 3 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "79ab79a74d92149fbd88a54825e033515922e66e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Human decision required on whether to rerun the flaky QEMU cp314t job as-is, split riscv64 to disable pytest-run-parallel (matching upstream wheels_linux_arm commit e000ef84), or switch riscv64 to a native ubuntu-24.04-riscv job."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/79ab79a74d92149fbd88a54825e033515922e66e, `pool.join()` fixed the deterministic i686 `cp313t` failure (25/26 jobs passed in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733), but `Build wheels on ubuntu-24.04 CIBW_BUILD=cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733/job/153825414868) segfaulted (`py: FAIL code -11`) on QEMU `riscv64`. The same commit passed `cp314t-*` in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911352514 (where `cp313t-*` hung >4.5h), making 2/4 recent QEMU `cp314t` runs segfault (also https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49706079502 vs https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49706087787). How should we handle free-threaded `riscv64` testing?\n\nOptions:\n1. Keep `riscv64` in the QEMU `wheels` job with `--parallel-threads=4` and rerun the failed job as-is, accepting intermittent QEMU segfaults/hangs.\n2. Split `riscv64` into its own QEMU job in `.github/workflows/build_dist.yml` running `tox -c {project}` without `pytest-run-parallel` (matching upstream `wheels_linux_arm` since https://github.com/python-lz4/python-lz4/commit/e000ef843a760998462f9a7b10b52d6bddbb8532) or with `--parallel-threads=1`, leaving `x86_64`, `i686`, and Windows at `--parallel-threads=4`.\n3. Move `riscv64` to a native `ubuntu-24.04-riscv` job (`wheels_linux_riscv`, mirroring `wheels_linux_arm`), avoiding QEMU flakiness and 60+ min runtimes but requiring RISE runners upstream.\n\nRecommendation: Option 2 to stay on GitHub-hosted QEMU runners (matching upstream's `wheels_linux_arm` precedent), or Option 3 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream.",
+        "expected_head": "79ab79a74d92149fbd88a54825e033515922e66e",
+        "failure_cluster": "qemu-riscv64-cp314t-segfault",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local reproduction of free-threaded cp314t under QEMU user-mode emulation (the pinned ubuntu-24.04-riscv image only includes GIL-enabled Python 3.12.3)."
+        ],
+        "validation_performed": [
+          "Inspected failing CI run https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733 (job 153825414868) and parallel push run https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911352514 on head 79ab79a74d92149fbd88a54825e033515922e66e.",
+          "Reviewed upstream .github/workflows/build_dist.yml git history including commits 61957cb, 689440c, and e000ef843a760998462f9a7b10b52d6bddbb8532.",
+          "Verified pinned linux/riscv64 Docker reproduction image environment (riscv64, Python 3.12.3, gcc 13.3.0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-python-lz4--python-lz4--13-r12-49962851984",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated three options (rerun flaky QEMU job as-is, split `riscv64` to drop `pytest-run-parallel` matching upstream `wheels_linux_arm` commit `e000ef84`, or move `riscv64` to a native `ubuntu-24.04-riscv` job). Because each option has distinct policy/cost tradeoffs (flakiness vs weakening free-threading tests vs requiring RISE runners upstream) and steering #3 reverted `--parallel-threads=2` back to `4`, escalated via `needs_clarification`.",
+          "evidence": "PR run 49911368733: 25/26 jobs passed (`cp313t-*` passed), `cp314t-*` failed with `py: FAIL code -11` after 1288.32s. Push run 49911352514 on identical commit `79ab79a74d92149fbd88a54825e033515922e66e`: `cp314t-*` passed (65m08s), `cp313t-*` hung `in_progress` >4.5h.",
+          "lesson": "With `pool.join()` confirmed to fix i686, the remaining failure is intermittent QEMU user-mode emulation instability under free-threaded `cp314t`/`cp313t` with `--parallel-threads=4`, requiring an owner policy choice.",
+          "outcome": "adopted",
+          "title": "Request human decision (`needs_clarification`) on free-threaded `riscv64` QEMU instability"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history, authority steering, plan `plan-python-lz4--python-lz4--13-r0`, CI evidence `ci-1498182432-49911368733-1`, and CI log `cilog-ci-1498182432-49911368733-1`.",
+          "why": "Identify the exact cause of the `Build wheels on ubuntu-24.04 CIBW_BUILD=cp314t-*` failure and confirm whether `pool.join()` resolved the i686 failure."
+        },
+        {
+          "what": "Queried GitHub Actions jobs for PR run 49911368733 and parallel push run 49911352514 on the same head `79ab79a74d92149fbd88a54825e033515922e66e`.",
+          "why": "Determine whether the `cp314t` SIGSEGV is deterministic or intermittent under QEMU user-mode emulation."
+        },
+        {
+          "what": "Inspected upstream `python-lz4/python-lz4` `.github/workflows/build_dist.yml` git history (`61957cb`, `689440c`, `e000ef84`) and PRs (#300, #346, #355).",
+          "why": "Check upstream precedent for handling free-threaded `pytest-run-parallel` and non-x86 architectures (`wheels_linux_arm`)."
+        },
+        {
+          "what": "Verified pinned `ubuntu-24.04-riscv` Docker reproduction image environment.",
+          "why": "Confirm local `linux/riscv64` reproduction environment status before returning `needs_clarification`."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 12,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49911368733/job/153825414868 (`py: FAIL code -11 (624.11=setup[350.78]+cmd[273.33] seconds)`, `flake8: OK`, `docs: OK`, total 1288.32s); identical commit passed `cp314t-*` in run 49911352514.",
+          "what": "Fork CI job `Build wheels on ubuntu-24.04 CIBW_BUILD=cp314t-*` failed with `py: FAIL code -11` (SIGSEGV)"
+        }
+      ],
+      "history_digest": "603cb2411dd0653e93c3b429c97de4897737eee11ce3e4c8c002109fe31c3b9c",
+      "open_items": [
+        "Await owner decision on Option 1 (rerun flaky QEMU `cp314t-*` job as-is), Option 2 (split `riscv64` QEMU job without `pytest-run-parallel` or with `--parallel-threads=1`, matching upstream `wheels_linux_arm` commit `e000ef84`), or Option 3 (dedicated native `ubuntu-24.04-riscv` job)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed failing fork CI run 49911368733 on head 79ab79a74d92149fbd88a54825e033515922e66e: `pool.join()` resolved the deterministic i686 `cp313t` thread-exhaustion failure, leaving only the intermittent QEMU user-mode `riscv64` `cp314t` SIGSEGV (`py: FAIL code -11`), which passed on the same commit in push run 49911352514 (where `cp313t` instead hung for 4.5+ hours). Requested human clarification on how to handle free-threaded `riscv64` testing.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker `linux/riscv64` environment check (`uname -m`, Python 3.12.3, gcc 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 `eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429`.",
+          "result": "passed"
+        },
+        {
+          "check": "Local reproduction of free-threaded `cp314t` under QEMU user-mode emulation",
+          "evidence": "Pinned `ubuntu-24.04-riscv` image only provides GIL-enabled Python 3.12.3.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r12:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:45:58.998338+00:00",
+      "revision": 12,
+      "task": "development_repair",
+      "worker_run_id": "49962851984"
+    }
+  },
+  "digests": {
+    "report": "661e0d18b571d690efb1f316465274b1d32226a7fe2713d59a066994a7b5db70"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r12-49962851984",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed failing fork CI run 49911368733 on head 79ab79a74d92149fbd88a54825e033515922e66e: `pool.join()` resolved the deterministic i686 `cp313t` thread-exhaustion failure, leaving only the intermittent QEMU user-mode `riscv64` `cp314t` SIGSEGV (`py: FAIL code -11`), which passed on the same commit in push run 49911352514 (where `cp313t` instead hung for 4.5+ hours). Requested human clarification on how to handle free-threaded `riscv64` testing."
+}

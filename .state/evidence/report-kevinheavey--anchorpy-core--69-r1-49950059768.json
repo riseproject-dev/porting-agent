@@ -1,0 +1,154 @@
+{
+  "collected_at": "2026-12-17T03:06:15.573371+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073764066,
+      "run_id": "49950059768"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "f8648f1174c9582bf848e340b4dc74614659c92a",
+    "head_before": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",
+    "patch": {
+      "base": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",
+      "head": "f8648f1174c9582bf848e340b4dc74614659c92a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/anchorpy-core"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip install maturin jsonalias pytest without upgrading pip first; pip 24.0 downloaded maturin-1.16.0.tar.gz instead of the prebuilt riscv64 wheel and compiled maturin from source under QEMU.",
+          "evidence": "Timed out after 2400s while compiling maturin from sdist.",
+          "lesson": "Upgrade pip first (pip install -U pip) in Ubuntu 24.04 riscv64 venvs so pip resolves maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl.",
+          "outcome": "failed",
+          "title": "Build maturin from sdist with default Ubuntu 24.04 pip 24.0 inside riscv64 container"
+        },
+        {
+          "description": "Upgraded pip to 26.3.1 inside a venv, installed maturin 1.16.0 riscv64 wheel plus jsonalias and pytest, built anchorpy_core with PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1, installed the wheel, and ran pytest -v.",
+          "evidence": "Exit 0, log sha256 d143e5b50be867a0ccf34eb741fc5c1dad9ab77a04a196fa6c0729b01091971f; built anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl in 29m13s and passed 4/4 pytest tests in 1.16s.",
+          "lesson": "Prebuilt maturin riscv64 wheel avoids compiling maturin under QEMU; anchorpy_core compiles and passes all tests cleanly on linux/riscv64.",
+          "outcome": "adopted",
+          "title": "Upgrade pip first, install prebuilt riscv64 maturin wheel, build anchorpy_core wheel and run pytest"
+        },
+        {
+          "description": "Added riscv64 to jobs.linux-cross.strategy.matrix.target, upgraded actions/upload-artifact@v3 to @v4 with unique wheels-* names, switched macos-13 to macos-15-intel with target: universal2-apple-darwin, and updated release.yml to dawidd6/action-download-artifact@v8 + flattening.",
+          "evidence": "Commit f8648f1174c9582bf848e340b4dc74614659c92a, YAML valid, review loop round 1 passed with 0 P0 findings.",
+          "lesson": "Matches upstream shared-runner topology and maintainer precedent in kevinheavey/solders.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to linux-cross and modernize upload-artifact/macos-13/release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, PyO3/maturin-action riscv64 container mappings, and maintainer @kevinheavey's sibling repo kevinheavey/solders",
+          "why": "Confirm upstream runner topology, artifact naming convention for upload-artifact@v4, and macOS runner/maturin updates before editing"
+        },
+        {
+          "what": "Built anchorpy_core wheel and ran pytest inside the linux/riscv64 reproduction image",
+          "why": "Satisfy mandatory riscv64 build and test reproduction on Ubuntu 24.04 riscv64"
+        },
+        {
+          "what": "Updated .github/workflows/build.yml and .github/workflows/release.yml in a single commit and ran a 3-reviewer review loop",
+          "why": "Enable official riscv64 wheel builds and release collection while keeping changes minimal and within allowed_paths"
+        }
+      ],
+      "contribution_id": "kevinheavey--anchorpy-core/69",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Command timed out after 2400s building maturin-1.16.0.tar.gz; resolved by upgrading pip to 26.3.1 so the prebuilt manylinux_2_31_riscv64 wheel was installed.",
+          "what": "Initial riscv64 reproduction timed out compiling maturin from source under pip 24.0"
+        }
+      ],
+      "history_digest": "cbf2c6471f26435fad8ace319ad141582601e6288965b55297a15aef86c9887b",
+      "open_items": [
+        "Verify RUSTFLAGS=\"-D warnings\" with toolchain: nightly on fork PR CI (rustc 1.100.1 emitted one mismatched_lifetime_syntaxes warning at src/idl.rs:1336, which is outside allowed_paths).",
+        "Verify legacy actions (actions/checkout@v2, actions/setup-python@v2, actions-rs/toolchain@v1) succeed on fork PR CI as they do in kevinheavey/solders."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "build.yml sets RUSTFLAGS: \"-D warnings\" and toolchain: nightly; rustc 1.100.1 emitted mismatched_lifetime_syntaxes on src/idl.rs:1336 (outside allowed_paths).",
+            "resolution": "Deferred per plan guidance to verify on fork PR CI first rather than weakening -D warnings proactively.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "RUSTFLAGS=\"-D warnings\" with toolchain: nightly may fail on newer rustc lints"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "actions/checkout@v2, actions/setup-python@v2 (Python 3.9), and actions-rs/toolchain@v1 remain untouched in build.yml and release.yml.",
+            "resolution": "Deferred to keep diff minimal; verified those exact actions passed on 2026-10-26 in kevinheavey/solders run 40314921126. Will upgrade only if fork CI fails.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Legacy Node 12 actions remain in build.yml and release.yml"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "linux-cross builds wheels without QEMU pytest matching existing non-x86 targets, and lint.yml/nox.yml are outside allowed_paths.",
+            "resolution": "Noted; matches existing linux-cross precedent and scope boundaries.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "linux-cross (riscv64) has no QEMU pytest step; out-of-scope lint.yml/nox.yml use legacy actions"
+          }
+        ],
+        "round_digests": [
+          "a561c71f5900f9b224d4716a7d54a82594c31e082a9dd3b5a09b3a2ada70c53e"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent reviewers on series a561c71f5900f9b224d4716a7d54a82594c31e082a9dd3b5a09b3a2ada70c53e: correctness/regressions (OK), simplicity/scope/security/conventions (OK), and tests/validation/CI (OK with notes: 2 P1 and 1 P2 notes, all deferred with justification). Zero P0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the linux-cross matrix in .github/workflows/build.yml, modernized retired actions/upload-artifact@v3 (with unique wheels-* names) and macos-13 (macos-15-intel + target: universal2-apple-darwin), and synchronized .github/workflows/release.yml with dawidd6/action-download-artifact@v8. Verified riscv64 wheel build and pytest in the riscv64 reproduction image and completed a 3-reviewer review loop with 0 P0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, built anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl, pytest 4 passed in 1.16s, log sha256 d143e5b50be867a0ccf34eb741fc5c1dad9ab77a04a196fa6c0729b01091971f",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "PyYAML parsed .github/workflows/build.yml (7 jobs) and .github/workflows/release.yml (2 jobs) cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions fork PR CI",
+          "evidence": "Will run automatically after trusted code pushes commit f8648f1174c9582bf848e340b4dc74614659c92a to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--anchorpy-core/69@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:18:01.082903+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49950059768"
+    }
+  },
+  "digests": {
+    "report": "5be0c0071b35471282376d18d4f8b1f44697af1414fd495e014062a699667c0b"
+  },
+  "evidence_id": "report-kevinheavey--anchorpy-core--69-r1-49950059768",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the linux-cross matrix in .github/workflows/build.yml, modernized retired actions/upload-artifact@v3 (with unique wheels-* names) and macos-13 (macos-15-intel + target: universal2-apple-darwin), and synchronized .github/workflows/release.yml with dawidd6/action-download-artifact@v8. Verified riscv64 wheel build and pytest in the riscv64 reproduction image and completed a 3-reviewer review loop with 0 P0 findings."
+}

@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T03:06:15.573371+00:00",
+  "cause": {
+    "id": "ci-1499845231-49956203348-1",
+    "type": "observation"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49964616007
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
