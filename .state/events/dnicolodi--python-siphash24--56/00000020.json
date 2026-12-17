@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:33:08.346139+00:00",
+  "cause": {
+    "id": "upstream-branch-5f957efb65856abd5209628335dc861ee05c5801",
+    "type": "tick"
+  },
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/tests.yml, .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "5f957efb65856abd5209628335dc861ee05c5801",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50126472975
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

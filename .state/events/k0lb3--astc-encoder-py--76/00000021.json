@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:33:08.346139+00:00",
+  "cause": {
+    "id": "upstream-branch-d8991c2c051f27fe1870d0f0e1fc71bc16106c03",
+    "type": "tick"
+  },
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "d8991c2c051f27fe1870d0f0e1fc71bc16106c03",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50126472975
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}

@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/buildwheels.yml, .github/workflows/test.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T18:33:08.346139+00:00",
+  "clean_head_sha": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
   "contribution_id": "ezibenroc--pyroaringbitmap/50",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -108,7 +114,7 @@
     "number": 50,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/50"
   },
-  "updated_at": "2026-12-17T18:25:42.611141+00:00",
+  "updated_at": "2026-12-17T18:33:08.346139+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b337cfb266140f0c16296f7f606391e514f1583d",

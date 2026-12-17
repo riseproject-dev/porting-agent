@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:33:08.346139+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "approved_head": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "artifact": {
+      "artifact_id": 17149147298,
+      "expires_at": "2027-01-16T18:25:26Z",
+      "run_id": "50123956874"
+    },
+    "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "body": "This PR adds native Linux `riscv64` wheel builds to `.github/workflows/release.yml`.\n\n## Changes\n\n- Add `ubuntu-24.04-riscv` ([RISC-V GitHub Runners](https://ci.riseproject.dev/)) to `jobs.release.strategy.matrix.os`, matching the existing native per-architecture runner matrix (`ubuntu-24.04-arm`, `windows-11-arm`).\n- Upgrade `actions/setup-python` from `v6` to `v7` (which adds the `mirror` input in `v7.1.0`) and set `mirror` conditionally to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` only on `ubuntu-24.04-riscv` so CPython 3.14 resolves on `linux/riscv64`. All other runners keep the default source (`mirror: ''`).\n\n## Notes\n\n- No C++ backend, packaging (`setup.py`, `pyproject.toml`), or `CHANGELOG.md` changes are needed: `glcontext/x11.cpp` and `glcontext/egl.cpp` already load GL/X11/EGL dynamically at runtime per the Development Guide in `README.md` and compile cleanly on `riscv64`.\n- All build dependencies (`cibuildwheel==3.4.1`, `build`, `pip`, `wheel`, `setuptools`) are pure-Python wheels on PyPI.\n\n## Verification\n\n- Fork CI run: https://github.com/riseproject-upstreaming/glcontext/actions/runs/50089814486 (executed with temporary fork-only workflow adjustments excluded from this PR: a `pull_request` trigger and macOS runners omitted due to fork runner availability). `Build on ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/glcontext/actions/runs/50089814486/job/154432663336) succeeded alongside `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, and `windows-11-arm`, and `Merge Artifacts` merged the wheels into `glcontext-3.2.0`.\n- Verified `cibuildwheel==3.4.1` build identifiers and compiling/importing `glcontext/egl.cpp` on `linux/riscv64` in Docker.\n",
+    "candidate_tree": "c2a01066c67db56bf942a1ec687d6dcaf591b24d",
+    "clean_tree": "588fc5ed00c910e7d4a2c320f75a98122d838c1e",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to the release workflow matrix to build Linux\nriscv64 wheels with cibuildwheel on RISC-V GitHub Runners [1].\n\nUpgrade actions/setup-python from v6 to v7 (v7.1.0+) so the\nubuntu-24.04-riscv row can use the mirror input with\nriseproject-dev/python-versions for CPython 3.14 on linux/riscv64,\nwhile leaving the default source unchanged for all other runners.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "588fc5ed00c910e7d4a2c320f75a98122d838c1e"
+      }
+    ],
+    "head": "6ce40bd554ad90f0014f77de0db524c126a3d5dd",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4",
+    "text_digest": "26cb08ed1ee20c89da381cd9232596c0317fca804ba86fded9ce49e1b8df47f6",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4"
+  },
+  "evidence_id": "submission-rewrite-moderngl--glcontext--44-r5-50123956874",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

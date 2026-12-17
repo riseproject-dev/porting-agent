@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "07e983b7de637199fbbdd641de26d863676fcc55",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yaml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T18:33:08.346139+00:00",
+  "clean_head_sha": "07e983b7de637199fbbdd641de26d863676fcc55",
   "contribution_id": "pysam-developers--pysam/51",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -112,7 +118,7 @@
     "number": 51,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/51"
   },
-  "updated_at": "2026-12-17T18:25:42.611141+00:00",
+  "updated_at": "2026-12-17T18:33:08.346139+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",

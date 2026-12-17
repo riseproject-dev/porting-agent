@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-17T18:33:08.346139+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "artifact": {
+      "artifact_id": 17149147298,
+      "run_id": "50123956874"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "2be4917c64adccab921972059e52f0a1d86e3f4c"
+      },
+      "series": {
+        "bytes": 1695,
+        "sha256": "1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4",
+        "text": "From 42b048411eaf2fec88773a9001a62551a5c2f79a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 14:35:45 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to the release workflow matrix to build Linux\nriscv64 wheels with cibuildwheel on RISC-V GitHub Runners [1].\n\nUpgrade actions/setup-python from v6 to v7 (v7.1.0+) so the\nubuntu-24.04-riscv row can use the mirror input with\nriseproject-dev/python-versions for CPython 3.14 on linux/riscv64,\nwhile leaving the default source unchanged for all other runners.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 7d5f39b..20ddb21 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -10,13 +10,14 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n \n     steps:\n       - uses: actions/checkout@v6\n-      - uses: actions/setup-python@v6\n+      - uses: actions/setup-python@v7\n         with:\n           python-version: '3.14'\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}\n \n       - name: deps\n         run: python -m pip install -U cibuildwheel==3.4.1 build pip wheel setuptools\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked approved non-debug commit c20fedf7d40d29637a7b86ca8f4105d0ef4ab7a0 onto base_sha 4e4cda6454f07ba69c7fba52952a1694a10e4431 on branch rewrite (new commit 42b048411eaf2fec88773a9001a62551a5c2f79a), retaining its compliant commit message and Rule 8 reference, and wrote a concise PR title/description with fork CI run 50089814486 evidence and no PR template (none exists in repo).",
+          "evidence": "Tree SHA 588fc5ed00c910e7d4a2c320f75a98122d838c1e matches c20fedf7d40d29637a7b86ca8f4105d0ef4ab7a0^{tree} identically; series.mbox sha256 1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4; all 3 reviewers returned OK.",
+          "lesson": "Keeping the single non-debug commit satisfies commit_rules.max_commits=1 and matches moderngl/glcontext's minimal single-commit workflow PR style.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit with concise upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits from base_sha..expected_head onto base_sha on branch rewrite in ./fork",
+          "why": "Drop the two fork-only {debug} commits (pull_request trigger and disabled macOS runners) while preserving the exact approved non-debug tree and commit conventions."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify against README.md, plan contribution_guidelines, and recent upstream PRs",
+          "why": "Ensure the upstream submission matches moderngl/glcontext norms, reviewer expectations, and factual CI evidence."
+        },
+        {
+          "what": "Run a 3-reviewer parallel review loop on series.mbox and text.md",
+          "why": "Independently verify commit conventions, attribution, tree integrity, PR text accuracy, scope, security, and steering compliance before delivery."
+        }
+      ],
+      "contribution_id": "moderngl--glcontext/44",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "274d3a5a331afc3c999f9e8ff944b28844341ee9db52f3d65a490beb912e4476",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewers on series.mbox (sha256 1e14decb8a8af7457292b1f305310d7984f7f85a77953eb50f6762493f79d9a4) and text.md (sha256 26cb08ed1ee20c89da381cd9232596c0317fca804ba86fded9ce49e1b8df47f6) covering commit conventions/attribution/integrity, PR text/template/contributing guidelines/reviewer expectations, and scope/correctness/security/steering; all 3 returned OK with 0 findings.",
+        "text_digest": "26cb08ed1ee20c89da381cd9232596c0317fca804ba86fded9ce49e1b8df47f6"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the single approved non-debug commit (Add Linux riscv64 wheel builds) onto base_sha on branch rewrite without code changes, drafted the upstream PR title and description matching repository norms and reviewer expectations, and passed a 3-reviewer round with 0 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit c20fedf7d40d29637a7b86ca8f4105d0ef4ab7a0",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == c20fedf7d40d29637a7b86ca8f4105d0ef4ab7a0^{tree} == 588fc5ed00c910e7d4a2c320f75a98122d838c1e",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and Rule 8 verification on series.mbox",
+          "evidence": "1 commit (<= max_commits 1), title 30 chars (<= 72), no trailing period, mentions RISC-V GitHub Runners [1] and ends with [1]: https://ci.riseproject.dev/, no {debug} commits or AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR/history check via github-authenticated and fork CI run 50089814486 job/artifact check",
+          "evidence": "Checked moderngl/glcontext PRs #21, #23, #44, #46 and confirmed all 6 jobs in run 50089814486 succeeded and produced artifact glcontext-3.2.0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel reviewers (commit conventions/attribution/integrity, PR text/guidelines/expectations, scope/correctness/security/steering) all returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "moderngl--glcontext/44@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:09:40.911027+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "50123956874"
+    }
+  },
+  "digests": {
+    "report": "8f94bb2a75ab13a52b9c5a7a418dc6a291454692c2058fd18d9d136d6d136764"
+  },
+  "evidence_id": "report-moderngl--glcontext--44-r5-50123956874",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the single approved non-debug commit (Add Linux riscv64 wheel builds) onto base_sha on branch rewrite without code changes, drafted the upstream PR title and description matching repository norms and reviewer expectations, and passed a 3-reviewer round with 0 findings."
+}
