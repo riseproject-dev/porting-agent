@@ -1,0 +1,158 @@
+{
+  "collected_at": "2026-12-17T10:54:38.287889+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/linux_build.yml",
+      ".ci-support/before_all_linux.sh",
+      "pyproject.toml",
+      "setup.py",
+      "INSTALL"
+    ],
+    "base_ref": "master",
+    "base_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-fd1284af0da695cd9fb8cf9d1fcc7733",
+        "path": ".state/evidence/history-fd1284af0da695cd9fb8cf9d1fcc7733.json",
+        "sha256": "576719142d471c7c907d947f356648b661126b087932d219b79e4ebdd2a047c1"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "CVXOPT 1.3.3 has zero Python runtime dependencies and 14 direct reverse dependents in the package graph, confirming it is a Level-0 leaf package on PyPI.\n\n- Runtime dependencies: none in both `project_graph_query` and checkout `pyproject.toml`.\n- Build dependencies (from `pyproject.toml`, not modeled as runtime edges in the graph): `setuptools>=77.0.3` (`setuptools-84.2.1-py3-none-any.whl`) and `setuptools-scm>=8` (`setuptools_scm-10.3.4-py3-none-any.whl`), both pure-Python on PyPI.\n- Test dependencies (from `pyproject.toml` and `linux_build.yml`): `pytest` (`pytest-9.2.0-py3-none-any.whl`), `pytest-cov` (`pytest_cov-7.1.0-py3-none-any.whl`), `build` (`build-1.6.1-py3-none-any.whl`), `wheel` (`wheel-0.48.0-py3-none-any.whl`), and `coverage` (which publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI). No RISE index (`PIP_EXTRA_INDEX_URL`) is required.\n- Native C dependencies (not in the PyPI graph): OpenBLAS, SuiteSparse (UMFPACK, CHOLMOD, AMD, COLAMD, SuiteSparse_config), plus optional FFTW3, GLPK, GSL, and DSDP 5.8.\n- Reverse dependencies: 14 packages including `cvxpy`, `cvxpy-base`, `qpsolvers`, `pot`, `pennylane`, `qutip`, `control`, `pyportfolioopt`, and `passagemath-standard`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/linux_build.yml",
+                ".ci-support/before_all_linux.sh",
+                "pyproject.toml",
+                "setup.py",
+                "INSTALL"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`setup.py` hardcodes `x86_64-linux-gnu`/`aarch64-linux-gnu` and requires `libsuitesparse*` to detect `/usr/lib64`; `.ci-support/before_all_linux.sh` rejects `riscv64` and installs RPM packages unavailable on Rocky 10 `riscv64`; `.github/workflows/linux_build.yml` builds only on `ubuntu-latest`.",
+                  "paths": [
+                    "setup.py",
+                    ".ci-support/before_all_linux.sh",
+                    ".github/workflows/linux_build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/linux_build.yml` runs `pytest --cov=cvxopt tests` and extension import checks only on `ubuntu-latest` (`x86_64`). Adding `ubuntu-24.04-riscv` coverage executes the full `tests/` suite on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/linux_build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Linux PyPI wheels are configured via `[tool.cibuildwheel.linux]` in `pyproject.toml` and `.ci-support/before_all_linux.sh` (macOS and Windows wheels live in `cvxopt/cvxopt-wheels`). Adding `riscv64` (`manylinux_2_39` and `musllinux_1_2`) enables upstream `cibuildwheel` wheel builds for `riscv64`, verified in `.github/workflows/linux_build.yml`.",
+                  "paths": [
+                    "pyproject.toml",
+                    ".ci-support/before_all_linux.sh",
+                    ".github/workflows/linux_build.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds the `setuptools` and `cibuildwheel` package metadata and `setup.py` configures extension library/include discovery for Linux `riscv64`.",
+                  "paths": [
+                    "pyproject.toml",
+                    "setup.py"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`INSTALL` explicitly enumerates Linux wheel architectures (`x86_64, aarch64`) and can be updated to reflect `riscv64` support once wheel building is in place.",
+                  "paths": [
+                    "INSTALL"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all C source files in `src/C/` (`amd.c`, `base.c`, `blas.c`, `cholmod.c`, `dense.c`, `dsdp.c`, `fftw.c`, `glpk.c`, `gsl.c`, `lapack.c`, `misc_solvers.c`, `sparse.c`, `umfpack.c`, and headers); there is no architecture-specific assembly, intrinsics, or `#ifdef` gating, and `cvxopt` 1.3.3 already builds unmodified on `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cvxopt--cvxopt--40-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cvxopt--cvxopt--40-r0.json",
+            "sha256": "41a09e354648f631e3c20c83b884076d807c72cecc592cb8566a94343c9dd05c"
+          },
+          "summary": "Planned riscv64 support for cvxopt/cvxopt (decision: develop, admission_class: configuration_integration). PyPI 1.3.3 publishes Linux x86_64 and aarch64 wheels via cibuildwheel configured in pyproject.toml and .ci-support/before_all_linux.sh, but no riscv64 wheels. All Python build/test dependencies are available on public PyPI for riscv64 with zero runtime dependencies, src/C/ has no architecture-specific code, and riseproject-dev/python-wheels has already verified cvxopt 1.3.3 builds on riscv64. Scoped allowed_paths to .github/workflows/linux_build.yml, .ci-support/before_all_linux.sh, pyproject.toml, setup.py, and INSTALL."
+        },
+        {
+          "evidence_id": "ci-1499890265-49997532191-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/windows_build.yml run 49997532191 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T10:54:38.287889+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cvxopt/cvxopt\n\n### Packages\n\ncvxopt\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cvxopt.yml (cibuildwheel)\n- version analysed: 1.3.3 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-scm>=8`, `setuptools>=64`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-cvxopt`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "be9de9a3ecb4faf36eb08ce518775d4bc560a00676f07d3b1878f2a15f9d0a90",
+        "id": 6703372774,
+        "number": 40,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/40"
+      }
+    },
+    "contribution_id": "cvxopt--cvxopt/40",
+    "dedupe_key": "cvxopt--cvxopt/40@g0.r3:submission_rewrite",
+    "distributions": [
+      "cvxopt"
+    ],
+    "expected_head": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cvxopt",
+    "fork_name": "cvxopt",
+    "fork_repository_id": 1499890265,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cvxopt--cvxopt--40-r0",
+      "ci-1499890265-49997532191-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 40,
+    "upstream": "cvxopt/cvxopt",
+    "upstream_facing": false,
+    "upstream_repository_id": 8366991
+  },
+  "digests": {
+    "task_id": "fd1284af0da695cd9fb8cf9d1fcc773377146b0a37c0783b76f6e6c2f16a2afa"
+  },
+  "evidence_id": "task-fd1284af0da695cd9fb8cf9d1fcc7733",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cvxopt--cvxopt/40@g0.r3:submission_rewrite"
+}
