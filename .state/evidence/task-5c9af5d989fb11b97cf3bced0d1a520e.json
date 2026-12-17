@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-17T12:15:00.779989+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/CI.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "a3c350545a1507952585d7355fcbf51df3b88bdc",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-5c9af5d989fb11b97cf3bced0d1a520e",
+        "path": ".state/evidence/history-5c9af5d989fb11b97cf3bced0d1a520e.json",
+        "sha256": "84693187e3d0220460abebaa8e70053f36ca5c7853ce9cd6fb5d6f8339776847"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499991162-49975224160-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Tests (3.8 / gil)' failed (failure)",
+            "job 'windows-free-threaded' failed (failure)",
+            "job 'macos-free-threaded' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/CI.yml run 49975224160 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`atomicx` is absent from the project-graph database (0 triples matched), so its dependency audit relies on the upstream checkout and PyPI verification. A control query against `core:packageName \"maturin\"` returned PyPI package nodes (`https://packagegraph.github.io/d/pkg/pypi/index/any/maturin/...`), confirming the graph is populated for PyPI packages and `atomicx` is simply not indexed (no direct dependencies or reverse dependencies recorded in the graph).\n\nFrom `pyproject.toml`, `Cargo.toml`, and `Cargo.lock` in the upstream checkout:\n- Runtime Python dependencies: none.\n- Build Python dependency: `maturin>=1.4,<2.0` (public PyPI publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`).\n- Test Python dependency: `pytest` (public PyPI publishes `py3-none-any` wheels for `pytest` and all transitive dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`).\n- Direct Rust crate dependencies: `num = \"0.4.3\"`, `portable-atomic = { version = \"1.9.0\", features = [\"std\", \"float\"] }`, and `pyo3 = { version = \"0.23\", default-features = false, features = [\"extension-module\", \"macros\"] }` (27 total crates in `Cargo.lock`, all pure Rust / standard `libc` with `riscv64` support)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/CI.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/CI.yml` defines all wheel build jobs (`linux-gil`, `linux-free-threaded`, etc.) and must be updated to build Linux `riscv64` `cp38-abi3` wheels via `PyO3/maturin-action@v1`.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/CI.yml` defines the `tests` job (currently `ubuntu-latest` `x86_64` only) and must be updated to verify the built `riscv64` wheel with `pytest tests -q` on `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/CI.yml` explicitly lists build jobs in `needs:` and collects `wheels-*` artifacts for PyPI upload, so the new `riscv64` build job must be wired into `release.needs`.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.4,<2.0`, `requires-python = \">=3.8\"`) and `Cargo.toml` (`num`, `portable-atomic`, `pyo3` 0.23 with `gil-abi3`) have no architecture restrictions and require no changes for `cp38-abi3` `riscv64` wheels.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` and `DOCS.md` describe Linux, macOS, and Windows wheel support without listing specific CPU architectures, so no documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs` and `src/exposure.rs` use only portable Rust atomics (`std::sync::atomic` and `portable-atomic`) with zero `#[cfg(target_arch)]` branches or inline assembly, so no source changes are needed.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "GitHub Actions availability of `ubuntu-24.04-riscv` on upstream `RuneBlaze/atomicx`: if `ubuntu-24.04-riscv` is not enabled for public repos or upstream prefers standard runners only, testing can be checked on the fork or fall back to building via `PyO3/maturin-action@v1` on `ubuntu-latest`.",
+                "Upstream maintenance cadence is intermittent (issue `#4` has no maintainer reply since January 2026), so PR review may take time.",
+                "Free-threaded `cp314t` wheels remain blocked across all architectures by `pyo3 = \"0.23\"` (`#4`), and `manylinux_2_39_riscv64` does not ship `cp313t`."
+              ]
+            }
+          },
+          "evidence_id": "plan-runeblaze--atomicx--80-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-runeblaze--atomicx--80-r0.json",
+            "sha256": "210efc138a52b85f57b36ab2601b4f8cdf132dcedae847072f6912022cd9dffb"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `RuneBlaze/atomicx` scoped to `.github/workflows/CI.yml`. PyPI `0.0.15` lacks `riscv64` wheels, all Rust sources are architecture-independent, all build/test dependencies (`maturin`, `pytest`, and transitive deps) resolve from public PyPI wheels on `linux/riscv64`, and `PyO3/maturin-action@v1` supports `riscv64-unknown-linux-gnu` (`manylinux: 2_31` cross-compilation without QEMU) paired with native `pytest` verification on `ubuntu-24.04-riscv`."
+        }
+      ],
+      "requested_at": "2026-12-17T12:15:00.779989+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/RuneBlaze/atomicx\n\n### Packages\n\natomicx\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-atomicx.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/atomicx\n- version analysed: 0.0.15 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.4`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "5289064b7b755c29ec435379ee98ca4c6638800db1b429d86bfc61b0a39d1576",
+        "id": 6703485275,
+        "number": 80,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/80"
+      }
+    },
+    "contribution_id": "runeblaze--atomicx/80",
+    "dedupe_key": "runeblaze--atomicx/80@g0.r3:development_repair",
+    "distributions": [
+      "atomicx"
+    ],
+    "expected_head": "de23e36b769074abf40432d1545220eb39b0cce0",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/atomicx",
+    "fork_name": "atomicx",
+    "fork_repository_id": 1499991162,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499991162-49975224160-1",
+      "plan-runeblaze--atomicx--80-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 80,
+    "upstream": "RuneBlaze/atomicx",
+    "upstream_facing": false,
+    "upstream_repository_id": 655452902
+  },
+  "digests": {
+    "task_id": "5c9af5d989fb11b97cf3bced0d1a520e0f74cf6b7030695a16f56882e59c9caf"
+  },
+  "evidence_id": "task-5c9af5d989fb11b97cf3bced0d1a520e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task runeblaze--atomicx/80@g0.r3:development_repair"
+}

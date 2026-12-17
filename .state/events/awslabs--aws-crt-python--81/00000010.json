@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T12:15:00.779989+00:00",
+  "cause": {
+    "id": "comment-7805426126",
+    "type": "command"
+  },
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.waiting_ci",
+    "verb": "resume_ci"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_ci",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50050268287
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "waiting_ci",
+    "revision": 3
+  }
+}

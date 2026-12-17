@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T12:15:00.779989+00:00",
+  "cause": {
+    "id": "comment-7805473126",
+    "type": "command"
+  },
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50050268287
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 3
+  }
+}

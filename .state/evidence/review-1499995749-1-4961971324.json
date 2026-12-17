@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-17T12:15:00.779989+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "comment_ids": [
+      4961971324
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Will need `on: pull_request:` to trigger CI on PR",
+        "commit_id": "5acf291eee3dce879d0f52300ad717026a3a5e82",
+        "id": 4961971324,
+        "intent": "repair",
+        "line": 1,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6391031162,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/acora/pull/1#discussion_r4961971324"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "5acf291eee3dce879d0f52300ad717026a3a5e82"
+  },
+  "evidence_id": "review-1499995749-1-4961971324",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Will need `on: pull_request:` to trigger CI on PR"
+}
