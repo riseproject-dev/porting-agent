@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T23:32:38.426666+00:00",
+  "cause": {
+    "id": "ci-1499933591-50180498329-1",
+    "type": "observation"
+  },
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50183696138
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
