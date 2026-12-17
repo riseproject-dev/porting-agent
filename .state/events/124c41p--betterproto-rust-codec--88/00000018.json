@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T15:51:02.288444+00:00",
+  "cause": {
+    "id": "branch:e32fd5f947c0",
+    "type": "observation"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e32fd5f947c0df4168126bfd892e2963c5b72217",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50092864838
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 6
+  }
+}

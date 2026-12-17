@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-17T15:51:02.288444+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "artifact": {
+      "artifact_id": 17132793900,
+      "run_id": "50075164058"
+    },
+    "changed_files": [],
+    "head_after": "e32fd5f947c0df4168126bfd892e2963c5b72217",
+    "head_before": "40e2883d9cf0778d70ea0436cfe229a12015e14d",
+    "patch": {
+      "base": "40e2883d9cf0778d70ea0436cfe229a12015e14d",
+      "head": "e32fd5f947c0df4168126bfd892e2963c5b72217",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/betterproto-rust-codec"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev from base_sha a4ad4da4da637e3bd86e15d17361126c3e1e6072 as: (1) Upgrade artifact actions from v3 to v4, (2) Pin Linux wheel build job to ubuntu-24.04, (3) Add riscv64 Linux wheel builds to CI (1-line matrix change only), and (4) {debug} Disable macOS jobs on fork due to no_runner.",
+          "evidence": "git diff --name-only --no-renames 40e2883d9cf0778d70ea0436cfe229a12015e14d HEAD is empty; HEAD tree 24c46e9ba562dca5c65515ea1df1d7e48e823ee6 matches green CI run 49949311542; direct linux/riscv64 Docker build and smoke test exited 0 (log sha256 5b9aaa3362bec0834bc310e3c5ce5a66a6037706a77a078605f1ea730f3581eb); 3-reviewer round 1 returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Keeping version upgrades and runner pins in commits preceding the isolated riscv64 commit satisfies reviewer expectations and Rule 9 while keeping the final workflow tree identical.",
+          "outcome": "adopted",
+          "title": "4-commit rewrite separating version bumps, runner pin, riscv64 matrix entry, and fork debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Split the riscv64 matrix addition out of the artifact action upgrade commit via a 4-commit rewrite on base_sha",
+          "why": "Authority review comment 4957638408 on .github/workflows/CI.yml:26 requested breaking out the riscv64 matrix change into a separate commit from all version bumps, matching Rule 9."
+        },
+        {
+          "what": "Reproduced release wheel build and betterproto==2.0.0b7 round-trip smoke test directly in the pinned linux/riscv64 reproduction image",
+          "why": "Mandatory riscv64 reproduction before delivering a patch result."
+        }
+      ],
+      "contribution_id": "124c41p--betterproto-rust-codec/88",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "Upgrading pip with --ignore-installed pip resolved maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl from public PyPI, and a 1800s timeout with deserialize(decoded, raw) exited 0 in 14m29s (log sha256 5b9aaa3362bec0834bc310e3c5ce5a66a6037706a77a078605f1ea730f3581eb).",
+          "what": "Initial Docker reproduction attempts timed out at 900s (system pip 24.0 downloaded maturin sdist instead of riscv64 wheel; subsequent --release build under QEMU needed ~14m30s) and hit deserialize(msg, buf) argument order"
+        }
+      ],
+      "history_digest": "5bf694e5b69362f57bb5672b3123c941119f7fe3ade82432f1e4fe519758d645",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Patch 2 (Pin Linux wheel build job to ubuntu-24.04) mentions fail-fast cancellation of linux (riscv64) before Patch 3 adds riscv64 to the matrix.",
+            "resolution": "Deferred as optional P2 polish; can be reworded during submission_rewrite without changing code or re-running CI.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor forward-reference to linux (riscv64) in Patch 2 commit body"
+          }
+        ],
+        "round_digests": [
+          "fb76f6e5026b9f46eaff37a084b513560d477c37a6f1aba108ccb855b7ad6d81"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions/steering) on series sha256 fb76f6e5026b9f46eaff37a084b513560d477c37a6f1aba108ccb855b7ad6d81. All 3 returned OK or OK with notes with 0 P0, 0 P1, and 1 optional P2 wording note on Patch 2's commit body; loop stopped cleanly as optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64-dev series on base_sha a4ad4da4da637e3bd86e15d17361126c3e1e6072 to address authority review comment 4957638408 from luhenry by separating the 1-line riscv64 matrix addition into its own commit apart from the artifact action v3->v4 upgrade and ubuntu-24.04 pin, while preserving the exact final tree that passed fork CI run 49949311542.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 release wheel build and betterproto round-trip smoke test",
+          "evidence": "docker run --rm --platform linux/riscv64 exit 0; built betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl (420961 bytes) and passed serialize/deserialize round-trip; log sha256 5b9aaa3362bec0834bc310e3c5ce5a66a6037706a77a078605f1ea730f3581eb",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation and exact tree equality with green CI head 40e2883d9cf0778d70ea0436cfe229a12015e14d",
+          "evidence": "python3 yaml.safe_load succeeded; HEAD tree 24c46e9ba562dca5c65515ea1df1d7e48e823ee6 equals expected_head tree (0 net changed files)",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (round 1)",
+          "evidence": "All 3 fresh reviewer subagents returned OK / OK with notes (0 P0, 0 P1, 1 optional P2 note) on series sha256 fb76f6e5026b9f46eaff37a084b513560d477c37a6f1aba108ccb855b7ad6d81",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50075164058"
+    }
+  },
+  "digests": {
+    "report": "c310caab3774cbb3451ffdb9f3e1cb5cd9cf9eeee56b5d78370844eac3a10c57"
+  },
+  "evidence_id": "report-124c41p--betterproto-rust-codec--88-r5-50075164058",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64-dev series on base_sha a4ad4da4da637e3bd86e15d17361126c3e1e6072 to address authority review comment 4957638408 from luhenry by separating the 1-line riscv64 matrix addition into its own commit apart from the artifact action v3->v4 upgrade and ubuntu-24.04 pin, while preserving the exact final tree that passed fork CI run 49949311542."
+}
