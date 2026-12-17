@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -33,7 +33,13 @@
     "assimp-py"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "name": "riseproject-upstreaming/assimp_py",
+    "pr_number": null,
+    "repository_id": 1499977328
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +58,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +85,7 @@
     "number": 74,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/74"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-17T00:47:18.296959+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "69e48d752d284c790d1748a6512a27d3d51c40b7",

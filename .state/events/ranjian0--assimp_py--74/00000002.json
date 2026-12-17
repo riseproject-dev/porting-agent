@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:47:18.296959+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "fork": "riseproject-upstreaming/assimp_py",
+    "from_state": "queued.provisioning",
+    "head": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49944364895
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

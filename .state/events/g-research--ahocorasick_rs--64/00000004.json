@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T00:47:18.296959+00:00",
+  "cause": {
+    "id": "49938339744",
+    "type": "result"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-g-research--ahocorasick_rs--64-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49944364895
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

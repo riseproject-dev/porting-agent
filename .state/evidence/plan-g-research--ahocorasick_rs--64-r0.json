@@ -1,0 +1,722 @@
+{
+  "collected_at": "2026-12-17T00:47:18.296959+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "d915a31d3cb64096b97269d1c7dd6373c82e7d31",
+              "version": "master"
+            },
+            {
+              "name": "pyo3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+              "version": "v1.14.0"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        python-version: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.14t\", \"3.15\", \"3.15t\"]\n        os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "proposed_change": "--- a/.github/workflows/main.yml\n+++ b/.github/workflows/main.yml\n@@ -21,7 +21,7 @@ jobs:\n     strategy:\n       matrix:\n         python-version: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.14t\", \"3.15\", \"3.15t\"]\n-        os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\"]\n+        os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\"]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "dtolnay/rust-toolchain"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Switch to ARM runners, upgrade Maturin",
+          "Add 3.15 support",
+          "Update macOS version in CI workflow",
+          "Switch to the PyO3 maturin action.",
+          "ci: annotate pinned action SHAs and document rust-toolchain pin"
+        ],
+        "observations": "Human commits by `@itamarst` use short, imperative, sentence-case titles without conventional-commit prefixes (e.g. `Switch to ARM runners, upgrade Maturin`, `Add 3.15 support`). Only Dependabot commits carry `Signed-off-by:` trailers (21/100); `@pavlovic-ivan` occasionally uses `ci:` / `security:` prefixes, which are not required. PRs are typically merged with merge commits and contain 1-3 focused commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "3c59f287cc2..bf3578c8b135 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`3c59f287cc2..bf3578c8b135`): median title length 25, p90 45, max 78; 97/100 capitalized; 21/100 Signed-off-by (Dependabot only).",
+            "url": "https://github.com/G-Research/ahocorasick_rs/commits/bccba473511f22f3deabfc7b7eaa142a44f53409"
+          },
+          {
+            "finding": "Single-commit PR titled `Switch to ARM runners, upgrade Maturin` with no conventional-commit prefix and no body.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/121"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 25,
+          "p90": 45
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Brief contributing guide noting that contributions are licensed under Apache License 2.0 and giving `just` commands to set up a virtualenv, build the Rust extension, and run tests and benchmarks.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Contributions must be licensed under the Apache License 2.0 (`LICENSE`); no external CLA or DCO bot is configured.",
+          "Ensure linting passes (`flake8 pysrc tests`, `black --check pysrc tests`, `mypy --strict pysrc tests`) and tests pass (`pytest tests`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "RELEASE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Specifies Apache License 2.0 agreement on contributions and how to set up a virtualenv and run tests/benchmarks with `just`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Defines `lint` (`flake8 pysrc tests/`, `black --check pysrc tests/`, `mypy --strict pysrc tests`) and `test` (`pytest tests/`).",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/justfile"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/main.yml`; no pull request template exists.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/tree/bccba473511f22f3deabfc7b7eaa142a44f53409/.github"
+          },
+          {
+            "finding": "Repository root has no `PULL_REQUEST_TEMPLATE.md` and no `docs/` directory.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/tree/bccba473511f22f3deabfc7b7eaa142a44f53409"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep every `uses:` reference in `.github/workflows/main.yml` pinned to a 40-character commit SHA with an inline version comment.",
+          "Do not change `dtolnay/rust-toolchain` version/components independently of `rust-toolchain.toml`.",
+          "Follow the native-runner matrix pattern (`ubuntu-24.04-arm`) rather than adding a separate cross-compilation job."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/main.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, clean workflow changes that follow the native runner matrix precedent (`ubuntu-24.04-arm`) and pass all lint, pytest, and wheel-build steps without introducing unmaintained actions or forks.",
+                "login": "itamarst",
+                "review_urls": [
+                  "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4617311061",
+                  "https://github.com/G-Research/ahocorasick_rs/pull/86#issuecomment-1749000782"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Expects every GitHub Action reference in `.github/workflows/main.yml` to be pinned to a 40-character commit SHA accompanied by an inline version comment (e.g. `# v1.51.0`).",
+                "login": "dgl",
+                "review_urls": [
+                  "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4653219356",
+                  "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4653897891"
+                ],
+                "role": "Workflow security reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/main.yml",
+          "recent merged PRs touching .github/workflows/main.yml (#121, #153, #160, #164, #188, #193, #196)"
+        ],
+        "sources": [
+          {
+            "finding": "Reviewed by `@itamarst` and `@dgl`, authored by `@pavlovic-ivan`, establishing SHA-pinning and version-comment conventions for `.github/workflows/main.yml`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/164"
+          },
+          {
+            "finding": "Authored and merged by `@itamarst`, switching Linux ARM wheel builds to `ubuntu-24.04-arm`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/121"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "g-research--ahocorasick_rs/64",
+    "dependency_graph": {
+      "assessment": "`ahocorasick-rs` `1.0.4` has only one conditional pure-Python runtime dependency (`typing-extensions` for Python <3.12) and three PyPI reverse dependents (`device-detector`, `gllm-privacy-binary`, `weblate`).\n\nComparison with the checkout: `pyproject.toml` matches the graph exactly (`typing_extensions >= 4.6.0 ; python_version < '3.12'`). Build-time (`maturin>=1.0,<2.0`), Rust crate (`aho-corasick`, `itertools`, `pyo3`), and dev/test (`requirements-dev.txt`) dependencies are not represented as PyPI runtime edges in the graph and were audited separately against public PyPI and `pypi.riseproject.dev`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ahocorasick-rs",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?depName WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/ahocorasick-rs/1.0.4> core:directlyDependsOn|core:hasDependency ?dep .\n  OPTIONAL { ?dep core:packageName|core:identityName ?depName }\n} LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev ?revName ?p WHERE {\n  {\n    ?rev ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/ahocorasick-rs> .\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ahocorasick-rs> ?p ?rev .\n  }\n  FILTER(?p != core:isVersionOf && ?p != core:hasVersion)\n  OPTIONAL { ?rev core:packageName ?revName }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "name": "typing-extensions",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+          }
+        ],
+        "requires_python": ">=3.11",
+        "reverse_dependencies": [
+          {
+            "name": "device-detector",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/device-detector/6.5.1"
+          },
+          {
+            "name": "gllm-privacy-binary",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/gllm-privacy-binary/0.4.47"
+          },
+          {
+            "name": "weblate",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/weblate/2026.12.2"
+          }
+        ],
+        "transitive_dependencies": [
+          {
+            "name": "typing-extensions",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+          }
+        ],
+        "version": "1.0.4"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ahocorasick-rs` (`G-Research/ahocorasick_rs`) is a Rust/PyO3 Python wrapper around the `aho-corasick` crate built with `maturin`.",
+      "PyPI `1.0.4` ships 35 wheels for `x86_64`, `aarch64`, macOS, and Windows across Python `3.11`-`3.15t`, with no `riscv64` wheels.",
+      "Upstream already uses native per-architecture Linux runners (`ubuntu-24.04-arm`) and `pyo3/maturin-action` `v1.51.0` with built-in `riscv64` support.",
+      "Decision: `develop` (`configuration_integration`) adding `ubuntu-24.04-riscv` to `.github/workflows/main.yml` for `manylinux_2_39_riscv64` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Itamar Turner-Trauring (`@itamarst`)",
+        "role": "Primary author, collaborator, and PyPI/GitHub release owner who maintains the Rust extension, CI matrix, and releases through `1.0.4`.",
+        "sources": [
+          "https://github.com/G-Research/ahocorasick_rs/pull/121",
+          "https://github.com/G-Research/ahocorasick_rs/pull/188",
+          "https://github.com/G-Research/ahocorasick_rs/releases/tag/1.0.4"
+        ]
+      },
+      {
+        "name": "Ivan Pavlovic (`@pavlovic-ivan`)",
+        "role": "G-Research Open Source contributor who authored and maintains GitHub Actions SHA pinning and toolchain configuration in `.github/workflows/main.yml`.",
+        "sources": [
+          "https://github.com/G-Research/ahocorasick_rs/pull/164",
+          "https://github.com/G-Research/ahocorasick_rs/pull/164#discussion_r3543094818"
+        ]
+      },
+      {
+        "name": "David Leadbeater (`@dgl`)",
+        "role": "Reviewer for `.github/workflows/main.yml` security hardening (`#164`), enforcing version comments on SHA-pinned GitHub Actions.",
+        "sources": [
+          "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4653219356",
+          "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4653897891"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development builds with `pip install -r requirements-dev.txt` and `pip install .` (using `maturin>=1.0,<2.0` as the PEP 517 build backend), followed by linting (`flake8 pysrc tests`, `mypy --strict pysrc tests`, `black --check pysrc tests`) and tests (`pytest tests`).\n\nCI runs in `.github/workflows/main.yml` (`tests` job) across `python-version: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.14t\", \"3.15\", \"3.15t\"]` and `os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\"]`. Each matrix leg installs Python via `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` (`v7.1.0`) and Rust `1.100.0` (with `clippy, rustfmt`) via `dtolnay/rust-toolchain`, runs `pip install -r requirements-dev.txt`, `pip install .`, linting, and `pytest tests`, and then builds release wheels with `pyo3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) using `manylinux: auto`. The `publish` job downloads all `Wheels*` artifacts and publishes to PyPI via `pypa/gh-action-pypi-publish` on tagged commits.",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Release `1.0.4` (2026-11-22) publishes 35 wheels (`manylinux2014_x86_64`, `manylinux2014_aarch64`, `macosx_11_0_arm64`, `macosx_10_12_universal2`, `win_amd64` for `cp311`-`cp315t`) and `ahocorasick_rs-1.0.4.tar.gz`; zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ahocorasick-rs",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ahocorasick-rs/"
+        },
+        {
+          "evidence": "GitHub Releases (`1.0.4` latest) carry release notes and source tags only; binary wheels are published to PyPI via `.github/workflows/main.yml`.",
+          "kind": "github_release",
+          "name": "G-Research/ahocorasick_rs Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/G-Research/ahocorasick_rs/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools; `rust-toolchain.toml` pins `1.100.0` with `rustfmt` and `clippy`, which was verified in the `linux/riscv64` reproduction container (`rustc 1.100.0 (0ef1bc386 2026-11-09)` auto-installed cleanly via `rustup`).\n\nAll crates in `Cargo.lock` (`aho-corasick`, `pyo3` 0.30, `itertools`, `libc`, `memchr`, `once_cell`, `portable-atomic`, `target-lexicon`, etc.) are pure Rust or standard `libc` bindings with no C/C++ native library dependencies or riscv64-incompatible assembly. `pyo3/maturin-action` `v1.51.0` natively maps a `riscv64` host runner with `manylinux: auto` to `quay.io/pypa/manylinux_2_39_riscv64:latest`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/main.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `ubuntu-24.04-riscv` matrix addition to `.github/workflows/main.yml` on the fork branch `riscv64-dev`.",
+        "Run CI on the fork to confirm tests, linting, and `manylinux_2_39_riscv64` wheel generation succeed across the Python matrix.",
+        "Prepare a clean single-commit upstream PR adhering to SHA-pinning rules and upstream commit style."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/main.yml` drives both `pip install .` and `pyo3/maturin-action` wheel building; adding `ubuntu-24.04-riscv` to `jobs.tests.strategy.matrix.os` enables native `riscv64` builds using `quay.io/pypa/manylinux_2_39_riscv64:latest`.",
+          "paths": [
+            ".github/workflows/main.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `tests` job runs `flake8`, `mypy --strict`, `black --check`, and `pytest tests` on every `matrix.os` leg, so adding `ubuntu-24.04-riscv` automatically tests all supported Python versions on `riscv64`.",
+          "paths": [
+            ".github/workflows/main.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/main.yml` downloads all `Wheels*` artifacts from `tests` and publishes them to PyPI on tags; `manylinux_2_39_riscv64.whl` artifacts pass through automatically without changing `publish`.",
+          "paths": [
+            ".github/workflows/main.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.0,<2.0`) and `Cargo.toml` (`aho-corasick`, `itertools`, `pyo3` 0.30) are architecture-neutral and already produce valid `manylinux_2_39_riscv64` wheels without metadata changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `CONTRIBUTING.md`, and `RELEASE.md` do not list a CPU architecture support matrix, and prior CI architecture PRs (`#121`) did not modify `CHANGELOG.md` or docs.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` (444 lines) contains pure safe Rust bindings to `aho-corasick` and `pyo3` with zero `#[cfg(target_arch)]`, inline assembly, or SIMD intrinsics; verified against the full checkout.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch in `.github/workflows/main.yml` can add official `linux/riscv64` testing and `manylinux_2_39_riscv64` wheel publication to `G-Research/ahocorasick_rs`.\n\nEvidence supporting `develop`:\n- Release coverage: PyPI `1.0.4` ships 35 wheels (`x86_64`, `aarch64`, macOS, Windows across `cp311`-`cp315t`) and an sdist, with no `riscv64` wheels.\n- Architecture precedent: In `#120` / `#121`, `@itamarst` explicitly replaced `aarch64` cross-compilation on `ubuntu-latest` with a native runner row (`ubuntu-24.04-arm`) in `jobs.tests.strategy.matrix.os`. Adding `ubuntu-24.04-riscv` to `matrix.os` follows this exact native-per-architecture topology.\n- Tooling readiness: The workflow's pinned `pyo3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) already maps `riscv64` hosts with `manylinux: auto` to `quay.io/pypa/manylinux_2_39_riscv64:latest`. Rust `1.100.0` (`rust-toolchain.toml`) was verified to install cleanly on `linux/riscv64`.\n- Dependency availability: Every direct and transitive build, runtime, and test dependency in `pyproject.toml` and `requirements-dev.txt` is available on public PyPI as pure-Python or `riscv64` wheels (verified via `pip install --only-binary=:all: -r requirements-dev.txt` on `linux/riscv64`), with only one minor nuance: `hypothesis==6.177.0` has no `cp314-cp314t` `riscv64` wheel on public PyPI (it has `cp311-abi3` for GIL 3.11-3.15 and `cp315-abi3.abi3t` for 3.15t, while `pypi.riseproject.dev` hosts `hypothesis-6.168.5-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`).\n- Release graph: Adding `ubuntu-24.04-riscv` to `matrix.os` automatically uploads `Wheels-${{ matrix.python-version }}-ubuntu-24.04-riscv`, which `publish` downloads via `pattern: Wheels*` and publishes to PyPI on tags. `rm dist/*-linux_*.whl` preserves `manylinux_2_39_riscv64.whl`.\n- Risks to verify in CI: verify `actions/setup-python@v7.1.0` and `quay.io/pypa/manylinux_2_39_riscv64:latest` support all 7 Python versions (`3.11`-`3.15t`) on `ubuntu-24.04-riscv`, and verify whether `hypothesis` installs cleanly on `3.14t` without extra index configuration; if any single Python version is unavailable on `ubuntu-24.04-riscv` or `manylinux_2_39_riscv64`, exclude only that version via `matrix.exclude` in `.github/workflows/main.yml`.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.tests.strategy.matrix.os` in `.github/workflows/main.yml`.",
+        "Verify all 7 Python matrix versions (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`) build, pass lint/pytest, and produce `manylinux_2_39_riscv64` wheel artifacts on `ubuntu-24.04-riscv`, adding targeted `matrix.exclude` entries only if a specific interpreter is unsupported by `actions/setup-python` or `manylinux_2_39_riscv64`."
+      ],
+      "why": [
+        "`ahocorasick-rs` `1.0.4` has no `riscv64` wheels on PyPI despite pure-Rust/PyO3 sources with zero architecture-specific code.",
+        "Upstream CI already uses native per-architecture Linux runners (`ubuntu-24.04-arm`) and `pyo3/maturin-action` `v1.51.0` with native `riscv64` container support.",
+        "Adding `ubuntu-24.04-riscv` to `.github/workflows/main.yml` is a minimal 1-line matrix change that builds, tests, and publishes `manylinux_2_39_riscv64` wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched and read the official G-Research launch post and the primary author's pythonspeed.com article referencing ahocorasick_rs."
+        },
+        "findings": "Two authoritative blog posts discuss `ahocorasick_rs`: G-Research's June 2022 announcement post and Itamar Turner-Trauring's `pythonspeed.com` article on choosing Rust for Python extensions.\n\nNeither mentions RISC-V or states any policy against supporting additional Linux architectures. Separately, web search surfaced `BurntSushi/aho-corasick#195` (an inquiry about optional RVV SIMD Teddy support in the underlying Rust crate), which does not affect correctness or wheel building for `ahocorasick_rs`.",
+        "queries": [
+          "pi-web-access: web_search('ahocorasick_rs pythonspeed.com')",
+          "pi-web-access: web_search('ahocorasick_rs riscv64 OR risc-v')",
+          "pi-web-access: fetch_content('https://www.gresearch.com/news/solving-hard-threat-hunting-problems-with-smart-data-structures-rust/')",
+          "pi-web-access: fetch_content('https://pythonspeed.com/articles/rust-cython-python-extensions/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official G-Research blog post (2022-06-16) describing the creation of `ahocorasick_rs` with `@itamarst`; no platform restrictions or RISC-V discussion.",
+            "url": "https://www.gresearch.com/news/solving-hard-threat-hunting-problems-with-smart-data-structures-rust/"
+          },
+          {
+            "finding": "Article by `@itamarst` explaining the choice of Rust + PyO3 for wrapping Aho-Corasick for Python; no RISC-V discussion or objections.",
+            "url": "https://pythonspeed.com/articles/rust-cython-python-extensions/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole repository workflow (.github/workflows/main.yml), its recent CI runs and git history, and the exact pinned PyO3/maturin-action implementation."
+        },
+        "findings": "`.github/workflows/main.yml` is the only workflow file in the repository (alongside dynamic Dependabot workflows from `.github/dependabot.yml`).\n\nKey CI properties:\n- Topology: native per-architecture runners (`ubuntu-latest`, `macos-latest`, `windows-latest`, `ubuntu-24.04-arm`), NOT a shared `ubuntu-latest`/QEMU arch list.\n- Fork guards: none on `tests`; `publish` uses `environment: 'release'` and gates `pypa/gh-action-pypi-publish` with `if: startsWith(github.ref, 'refs/tags/')`.\n- Wheel building: `pyo3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) with `manylinux: auto` natively supports `riscv64` hosts using `quay.io/pypa/manylinux_2_39_riscv64:latest`.\n- Artifact flow: `tests` uploads `Wheels-${{ matrix.python-version}}-${{ matrix.os }}` and `publish` downloads `pattern: Wheels*`, removes `dist/*-linux_*.whl` (which does not match `manylinux_2_39_riscv64` wheels), and publishes `dist/` on tags.\n- Action pinning: all `uses:` references must remain 40-char SHA-pinned with version comments (`#164`).",
+        "queries": [
+          "github-authenticated: actions_list(G-Research/ahocorasick_rs, method='list_workflows')",
+          "github-authenticated: actions_list(G-Research/ahocorasick_rs, method='list_workflow_runs', perPage=10)",
+          "github-authenticated: get_file_contents(PyO3/maturin-action, path='src/index.ts', sha='e83996d129638aa358a18fbd1dfb82f0b0fb5d3b')",
+          "local: git -C fork log -n 15 -- .github/workflows/main.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single CI/release workflow (`tests` + `publish` jobs) running on `push` to `main`, all tags `*`, and `pull_request` to `main`, with no fork guards on `tests`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/.github/workflows/main.yml"
+          },
+          {
+            "finding": "Latest CI run on `main` (`bccba473511f22f3deabfc7b7eaa142a44f53409`, 2026-12-15) succeeded across all matrix legs.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/actions/runs/49666511339"
+          },
+          {
+            "finding": "Pinned `pyo3/maturin-action` `v1.51.0` defines `DEFAULT_CONTAINERS.riscv64['riscv64gc-unknown-linux-gnu'].auto = 'quay.io/pypa/manylinux_2_39_riscv64:latest'`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/e83996d129638aa358a18fbd1dfb82f0b0fb5d3b/src/index.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every markdown, build, toolchain, and developer configuration file in the upstream checkout."
+        },
+        "findings": "Documentation is concise and self-contained in root Markdown files (`README.md`, `CONTRIBUTING.md`, `RELEASE.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`).\n\n`README.md` does not enumerate supported CPU architectures, so no README update is required for adding `riscv64` wheels. `CONTRIBUTING.md` specifies Apache-2.0 licensing and running tests/linting (`flake8`, `black --check`, `mypy --strict`, `pytest`). `RELEASE.md` confirms releases are triggered by pushing a GitHub tag after bumping `Cargo.toml` and `Cargo.lock`.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires Apache-2.0 licensing and passing `flake8`, `black --check`, `mypy --strict`, and `pytest`.",
+          "`README.md` has no architecture support table; `RELEASE.md` triggers PyPI publishing automatically from GitHub tags.",
+          "`rust-toolchain.toml` pins Rust `1.100.0` with `rustfmt` and `clippy`, mirrored in `.github/workflows/main.yml`."
+        ],
+        "queries": [
+          "local: read fork/README.md, fork/CONTRIBUTING.md, fork/RELEASE.md, fork/CHANGELOG.md, fork/CODE_OF_CONDUCT.md, fork/pyproject.toml, fork/Cargo.toml, fork/rust-toolchain.toml, fork/justfile, fork/requirements-dev.txt"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install ahocorasick-rs`), API usage, implementation details, and benchmarks; does not list a platform support matrix.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/README.md"
+          },
+          {
+            "finding": "States contributions are licensed under Apache License 2.0 and explains dev setup and running tests/benchmarks via `just`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents the 4-step release process: update `Cargo.toml`, run `cargo check`, commit/push, and tag on GitHub (which triggers PyPI publication).",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/RELEASE.md"
+          },
+          {
+            "finding": "Lists user-facing releases through `1.0.4`; notes `0.12.2` added ARM wheels, while CI-only PRs (`#121`, `#160`, `#164`) did not edit `CHANGELOG.md`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for 'aho' and 'corasick'."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `G-Research/ahocorasick_rs` (`ahocorasick-rs`) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching all 182,762 bytes of `projects.yml` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `ahocorasick-rs`.",
+        "queries": [
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports') [584 entries]",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml') [182762 bytes]",
+          "github-authenticated: list_commits(riseproject-dev/sw-ecosystem, perPage=1) [sha 87dbb7c2da5f7416d9332c687c028270e06ae3d1]"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no entry matching `ahocorasick_rs` or `ahocorasick-rs`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` for `aho`/`corasick` matched only `pahole`, confirming no report or tracking entry exists.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project documentation and community files for mailing lists, forums, or chat channels."
+        },
+        "findings": "No mailing list, Discourse forum, or chat channel exists for `ahocorasick_rs`; all project communication occurs on GitHub Issues and Pull Requests.",
+        "justification": "Verified in `README.md`, `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md` that GitHub Issues is the sole official communication channel for the project.",
+        "queries": [
+          "local: inspect fork/README.md, fork/CONTRIBUTING.md, fork/CODE_OF_CONDUCT.md",
+          "pi-web-access: web_search('ahocorasick_rs mailing list OR forum OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all questions and bug reports solely to GitHub Issues (`https://github.com/G-Research/ahocorasick_rs`).",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/README.md"
+          },
+          {
+            "finding": "Contains no mailing list, forum, Discord, or Slack channel links.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review threads, approvals, and maintainer comments across recent workflow and feature PRs and issues."
+        },
+        "findings": "`@itamarst` is the primary maintainer and release owner who merges PRs and tags releases; `@pavlovic-ivan` (G-Research Open Source) and `@dgl` actively review and maintain CI security hardening in `.github/workflows/main.yml`.\n\nStated and demonstrated maintainer expectations:\n- Keep all GitHub Actions pinned to 40-char commit SHAs with `# vX.Y.Z` version comments (`#164`).\n- Keep `dtolnay/rust-toolchain` `toolchain` and `components` matching `rust-toolchain.toml`.\n- Prefer native GitHub runners over cross-compilation (`#120`, `#121`).\n- Keep PRs small, focused, and passing all CI checks (`flake8`, `mypy --strict`, `black --check`, `pytest`).",
+        "highlights": [
+          "`@itamarst` is the primary maintainer and release owner; `@pavlovic-ivan` and `@dgl` review `.github/workflows/main.yml`.",
+          "Reviewers require 40-char SHA pins with version comments on all GitHub Actions (`#164`) and native Linux runners over cross-compilation (`#121`).",
+          "External CI matrix PRs (such as `#86`) are welcomed when tests pass and upstream toolchain support is stable."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get_reviews, get_review_comments, get_comments) on PRs #164, #186, #97, #86, #121, #160, #188, #187",
+          "github-authenticated: issue_read(get_comments) on issues #162, #96, #185, #189"
+        ],
+        "sources": [
+          {
+            "finding": "`@dgl` requested version-number comments on SHA-pinned GitHub Actions and an explanatory comment on the `dtolnay/rust-toolchain` pin, then approved `#164`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/164#pullrequestreview-4653219356"
+          },
+          {
+            "finding": "`@pavlovic-ivan` documented keeping `dtolnay/rust-toolchain` `toolchain` and `components` synchronized with `rust-toolchain.toml` to avoid a `cargo-clippy` reinstall collision on non-x86 runners.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/164#discussion_r3543094818"
+          },
+          {
+            "finding": "`@itamarst` welcomes useful contributions but prefers relying on released upstream dependencies rather than forks.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/186#issuecomment-7087340882"
+          },
+          {
+            "finding": "`@itamarst` accepted an external CI matrix PR (`Add Python 3.12 to CI`) once CI tests passed and upstream PyO3 support was ready.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/86#issuecomment-1749000782"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 1.0.4, GitHub Releases, RISE wheel index, and every direct and transitive build/runtime/test dependency on both public PyPI and pypi.riseproject.dev, plus Docker linux/riscv64 verification."
+        },
+        "findings": "`ahocorasick-rs` `1.0.4` is published to PyPI from `.github/workflows/main.yml` on GitHub tags (`1.0.4` has 35 wheels and 1 sdist, zero `riscv64` wheels). No separate release repository exists.\n\nBuild, runtime, and test dependency audit for `linux/riscv64` on public PyPI:\n- Build backend: `maturin==1.16.0` has `py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.\n- Runtime dependency: `typing-extensions==4.16.0` (only for Python <3.12) is `py3-none-any.whl`.\n- Dev/test dependencies (`requirements-dev.txt`): `pytest==9.2.0`, `pytest-benchmark==5.3.1`, `flake8==7.5.0`, `black==26.12.0`, `mypy==2.5.0`, and all their pure-Python transitive deps are `none-any.whl`. Compiled transitive deps of `mypy` have public PyPI `riscv64` wheels: `librt==0.17.0` (`cp310`-`cp315t` `manylinux_2_34_riscv64.manylinux_2_39_riscv64`) and `ast-serialize==0.13.1` (`cp39-abi3`, `cp314t`, `cp315-abi3.abi3t` `manylinux_2_31_riscv64`).\n- Nuance on `3.14t`: `hypothesis==6.177.0` ships `cp311-abi3` (GIL 3.11-3.15) and `cp315-abi3.abi3t` (3.15t) `riscv64` wheels on public PyPI, but no `cp314-cp314t` `riscv64` wheel on public PyPI (`pypi.riseproject.dev/simple/hypothesis/` has `hypothesis-6.168.5-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`).\n\nDocker `linux/riscv64` verification (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): verified `rustc 1.100.0` installs cleanly from `rust-toolchain.toml`, and with `pip 26.3.1` (note: Ubuntu 24.04's bundled `pip 24.0` lacked `manylinux_*_riscv64` tags), `pip install --only-binary=:all: -r requirements-dev.txt` succeeded 100% from public PyPI wheels. Full `pip install --no-build-isolation .` with `lto = \"fat\"` timed out at 300s under QEMU user-mode emulation; native `ubuntu-24.04-riscv` CI will verify full compilation and `pytest`.",
+        "queries": [
+          "pypi: https://pypi.org/pypi/ahocorasick-rs/json (1.0.4) and all direct/transitive requirements-dev.txt packages",
+          "rise-index: https://pypi.riseproject.dev/simple/ahocorasick-rs/, /maturin/, /mypy/, /black/, /hypothesis/, /librt/, /ast-serialize/",
+          "github-authenticated: list_releases(G-Research/ahocorasick_rs, perPage=20)",
+          "docker: linux/riscv64 reproduction container check (rustc 1.100.0 + pip 26.3.1 --only-binary=:all: -r requirements-dev.txt)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.0.4` (2026-11-22) has 35 wheels (`x86_64`, `aarch64`, macOS, Windows across `cp311`-`cp315t`) and `ahocorasick_rs-1.0.4.tar.gz`, with no `riscv64` wheels.",
+            "url": "https://pypi.org/project/ahocorasick-rs/"
+          },
+          {
+            "finding": "RISE index hosts 6 `1.0.3` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels (`cp310`-`cp314t`) built downstream via `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/ahocorasick-rs/"
+          },
+          {
+            "finding": "Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`.",
+            "url": "https://pypi.org/project/maturin/"
+          },
+          {
+            "finding": "Public PyPI ships `hypothesis-6.177.0-cp311-abi3-manylinux_2_31_riscv64.whl` and `hypothesis-6.177.0-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl` (no `cp314t` riscv64 wheel on public PyPI; RISE index hosts `hypothesis-6.168.5-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`).",
+            "url": "https://pypi.org/project/hypothesis/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), and complete task history (0 steering items, 0 earlier plans, 0 timeline entries)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#64` requests upstreaming `riscv64` support for `G-Research/ahocorasick_rs` (`ahocorasick-rs`). It notes that `1.0.3` had no `riscv64` wheel on PyPI and that all build/runtime/test dependencies are available on `pypi.org`.\n\nNo comments exist on the tracking issue and `/tmp/gh-aw/agent/history.json` contains 0 steering items, 0 earlier plans, and 0 timeline entries (initial generation 0, revision 0 planning). Since the issue snapshot, upstream published `1.0.4` (adding Python `3.15`/`3.15t` and dropping Python `3.10`), still without `riscv64` wheels.",
+        "queries": [
+          "github-authenticated: issue_read(riseproject-dev/porting-agent#64, method='get')",
+          "github-authenticated: issue_read(riseproject-dev/porting-agent#64, method='get_comments')",
+          "local: /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue for `G-Research/ahocorasick_rs` (`ahocorasick-rs`), identified as a Level-0 riscv64 upstreaming candidate from `riseproject-dev/python-wheels@1fabedb` with 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/64"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `ahocorasick-rs` `manylinux_riscv64` wheels with `cibuildwheel`, drops `musllinux` because rustup ships no riscv64 musl toolchain, and tests with `pytest -v tests` and `hypothesis`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ahocorasick-rs.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 60 issues (open and closed) in G-Research/ahocorasick_rs and ran targeted searches for RISC-V and architecture/platform support."
+        },
+        "findings": "A complete scan of all 60 upstream issues shows zero prior issues mentioning `riscv`, `riscv64`, `rv64`, or `RVV`.\n\nRelevant platform precedent is `#120` ('Switch to GitHub Linux ARM runners, instead of cross-compiling'), opened and resolved by `@itamarst` in April 2025, demonstrating a clear maintainer preference for native GitHub Linux runners over cross-compilation jobs. There are no objections to adding additional Linux architectures.",
+        "queries": [
+          "github-authenticated: list_issues(G-Research/ahocorasick_rs, perPage=100) [all 60 issues, hasNextPage=false]",
+          "github-authenticated: search_issues(G-Research/ahocorasick_rs, query='riscv riscv64 rv64')",
+          "github-authenticated: search_issues(G-Research/ahocorasick_rs, query='architecture platform wheels arm aarch64 manylinux')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue by `@itamarst` ('Switch to GitHub Linux ARM runners, instead of cross-compiling'), resolved by PR `#121`, establishing the native-runner precedent for non-x86 Linux architectures.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/issues/120"
+          },
+          {
+            "finding": "Closed issue requesting Python 3.15 support; resolved promptly by `@itamarst` in PR `#188` and release `1.0.4`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/issues/185"
+          },
+          {
+            "finding": "Closed issue by `@itamarst` adding sdist publication for users on platforms without prebuilt wheels.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/issues/30"
+          },
+          {
+            "finding": "Closed issue about Conda-Forge availability; `@itamarst` welcomed community packaging efforts.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/issues/96"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 136 pull requests (open, closed, merged) across 2 pages and read diffs and comments for all architecture, CI, and packaging PRs."
+        },
+        "findings": "A complete scan of all 136 pull requests shows zero prior `riscv64` / RISC-V PRs.\n\nThe CI architecture history is direct and consistent:\n- `#31` originally added Linux `aarch64` via cross-compilation on `ubuntu-latest`.\n- `#121` removed the `cross` job and added `ubuntu-24.04-arm` directly to `jobs.tests.strategy.matrix.os` so `aarch64` runs the full test, lint, and `maturin-action` wheel build natively.\n- `#160` switched to `pyo3/maturin-action` (`manylinux: auto`).\n- `#164` pinned all GitHub Actions to 40-character commit SHAs with version comments.\n- `#188` updated the Python matrix to `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, and `3.15t`.",
+        "queries": [
+          "github-authenticated: list_pull_requests(G-Research/ahocorasick_rs, state='all', perPage=100, page=1..2) [all 136 PRs]",
+          "github-authenticated: search_pull_requests(G-Research/ahocorasick_rs, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: search_pull_requests(G-Research/ahocorasick_rs, query='arm OR aarch64 OR manylinux OR wheel OR platform')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@itamarst` replacing the x86_64 `cross` job (`aarch64-unknown-linux-gnu`) with `ubuntu-24.04-arm` in `jobs.tests.strategy.matrix.os`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/121"
+          },
+          {
+            "finding": "Merged PR by `@itamarst` migrating wheel builds from `messense/maturin-action@v1` to `pyo3/maturin-action@v1` with `manylinux: auto`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/160"
+          },
+          {
+            "finding": "Merged PR by `@pavlovic-ivan` pinning every GitHub Action in `.github/workflows/main.yml` to a 40-char commit SHA with version comments and explicit `dtolnay/rust-toolchain` version/components.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/164"
+          },
+          {
+            "finding": "Merged PR by `@itamarst` updating `python-version` matrix to `3.11`-`3.15t` and `requires-python` to `>=3.11`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/188"
+          },
+          {
+            "finding": "Historical PR by `@itamarst` that originally introduced `aarch64` cross-compilation, sdist, and macOS `universal2` wheels.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/pull/31"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked package metadata (Cargo.toml, pyproject.toml, PyPI) and web search results for any standalone project website."
+        },
+        "findings": "The project has no standalone website or external documentation portal; both `Cargo.toml` and PyPI metadata designate the GitHub repository as the project homepage.",
+        "justification": "Verified from `Cargo.toml`, `README.md`, PyPI metadata, and web search that `G-Research/ahocorasick_rs` has no standalone project website separate from its GitHub repository.",
+        "queries": [
+          "local: inspect homepage/repository fields in fork/Cargo.toml, fork/pyproject.toml, fork/README.md",
+          "pi-web-access: web_search('G-Research ahocorasick_rs')"
+        ],
+        "sources": [
+          {
+            "finding": "Both `homepage` and `repository` point directly to `https://github.com/G-Research/ahocorasick_rs`.",
+            "url": "https://github.com/G-Research/ahocorasick_rs/blob/bccba473511f22f3deabfc7b7eaa142a44f53409/Cargo.toml"
+          },
+          {
+            "finding": "PyPI Project URLs list only `Homepage: https://github.com/G-Research/ahocorasick_rs`; no standalone docs site or project website exists.",
+            "url": "https://pypi.org/project/ahocorasick-rs/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`G-Research/ahocorasick_rs` publishes `ahocorasick-rs` on PyPI, a Python extension module written in Rust using PyO3 (`0.30`) and `maturin`, wrapping the `aho-corasick` crate. The latest release (`1.0.4`, published 2026-11-22) ships 35 binary wheels covering `manylinux2014_x86_64`, `manylinux2014_aarch64`, macOS (`arm64` and `universal2`), and `win_amd64` for CPython `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, and `3.15t`, plus one sdist, with no `riscv64` wheels.\n\nUpstream CI (`.github/workflows/main.yml`) uses a native per-architecture runner matrix (`os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\"]`), established when `@itamarst` replaced x86_64 cross-compilation with native ARM runners in `#120` / `#121`. The workflow already pins `pyo3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`), whose `DEFAULT_CONTAINERS.riscv64` natively maps `riscv64gc-unknown-linux-gnu` with `manylinux: auto` to `quay.io/pypa/manylinux_2_39_riscv64:latest`. All direct and transitive build, runtime, and test dependencies are available on public PyPI as pure-Python or `riscv64` wheels (with a minor nuance for `hypothesis` on `cp314t`), and the Rust source has no architecture-specific code. Adding `ubuntu-24.04-riscv` to the `os` matrix in `.github/workflows/main.yml` is a minimal `configuration_integration` change that enables native testing and official `manylinux_2_39_riscv64` wheel publication.",
+    "tracking_issue_description_digest": "79bb470d70ec89d0a5647bf4c73fa50e8d0c8ec224093873162747633f50ff9a"
+  },
+  "digests": {
+    "artifact": "sha256:bfcfacbf8a659e53b3386805f0293ace13a93c11e2bf5ce4839dc7c0dc02dad4"
+  },
+  "evidence_id": "plan-g-research--ahocorasick_rs--64-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for G-Research/ahocorasick_rs: PyPI 1.0.4 lacks riscv64 wheels, upstream CI already uses native Linux runners (ubuntu-24.04-arm) and pyo3/maturin-action v1.51.0 with built-in riscv64 manylinux_2_39 support, and all build/runtime/test dependencies are available on public PyPI. Adding ubuntu-24.04-riscv to .github/workflows/main.yml enables native riscv64 testing and wheel publication."
+}

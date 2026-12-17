@@ -1,0 +1,889 @@
+{
+  "collected_at": "2026-12-17T00:47:18.296959+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "Add `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` jobs on `runs-on: ubuntu-24.04-riscv` mirroring `build_wheel_linux_aarch64_manylinux` and `build_wheel_linux_aarch64_musllinux`, with `CIBW_ARCHS_LINUX: riscv64`, `CIBW_BUILD: \"*-manylinux_riscv64\"` / `\"*-musllinux_riscv64\"`, `CIBW_TEST_EXTRAS: test-musl` (or `test-riscv64`), and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` propagated via `CIBW_ENVIRONMENT_PASS_LINUX` (or `libffi-devel`/`libffi-dev` for sdist fallback of `cffi`).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.5 (containerized CPython 3.11-3.15 + PyPy 3.11)",
+            "actions/setup-python@v6 (sdist and sanitizer jobs)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build manylinux and musllinux x86_64 wheels in separate jobs",
+          "ci: test the built wheels instead of a fresh source build",
+          "ci: try using the new ARM runners from Github",
+          "build: target the Python 3.11 limited API",
+          "fix: add 'parameterized' as a test dependency for Windows ARM64 builds"
+        ],
+        "observations": "Commits strongly follow Conventional Commits (`ci:` for `.github/workflows/build.yml` changes, `build:` or `chore:` for `setup.py` changes), use imperative mood with a lowercase first word after the colon, and never end titles with a period. Bodies are optional (present in 43/100 commits) and `Signed-off-by:` appears only on Dependabot commits (10/100).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "chore:",
+            "build:",
+            "test:",
+            "docs:",
+            "feat:",
+            "refactor:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "5a29c79675..8d28248855 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on main (5a29c79675..8d28248855): conventional commit prefixes (fix:, chore:, ci:, build(deps):, refactor:, test:, docs:, build:, feat:), lowercase subject after prefix (97/100), no trailing periods (0/100), median length 49 chars, p90 68 chars, max 101 chars.",
+            "url": "https://github.com/igraph/python-igraph/commits/8d282488551ac3f0adbce763813fc4cdc13d0809"
+          }
+        ],
+        "title_lengths": {
+          "max": 101,
+          "median": 49,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "States that the GitHub issue tracker is for tracking bugs and feature requests only, and directs usage help questions to the igraph-help mailing list.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "README.md",
+            "summary": "Explains how to clone with git submodules (vendor/source/igraph), install in editable mode (pip install -e .), and run the unit test suite via python -m unittest, pytest, or tox.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/README.md#contributing"
+          }
+        ],
+        "instructions": [
+          "Initialize the vendor/source/igraph git submodule before building locally (git submodule update --init).",
+          "Run unit tests via python -m unittest, python -m pytest -v tests, or tox.",
+          "Keep the copyright assignment text in .github/pull_request_template.md intact and check the box before merge.",
+          "Target the main branch for current release-series changes (develop is for breaking changes)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "doc/source/contributing.rst",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Short issue-reporting guide stating the issue tracker is for bugs and feature requests only.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Contributing section explaining local development checkout with git submodule update --init, editable install (pip install -e .), and running tests with python -m unittest, pytest, or tox.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/README.md#contributing"
+          },
+          {
+            "finding": "Requires checking the copyright assignment checkbox to The igraph development team.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "doc/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found .github/pull_request_template.md requiring a copyright assignment checkbox to The igraph development team.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "By submitting this pull request, I assign the copyright of my contribution to _The igraph development team_."
+            ],
+            "content": "<!-- HTML comment requesting disclosure of automated assistance during PR preparation -->\n\n<!-- The following text must be left intact and the box checked before the PR can be merged. -->\n\n- [ ] By submitting this pull request, I assign the copyright of my contribution to _The igraph development team_.",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [],
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Split manylinux and musllinux into separate parallel jobs mirroring build_wheel_linux_aarch64_manylinux and build_wheel_linux_aarch64_musllinux.",
+          "Test the repaired wheels using CIBW_TEST_EXTRAS rather than rebuilding igraph from source in CIBW_TEST_COMMAND.",
+          "Avoid compiling heavy scientific test dependencies (numpy, scipy, pandas, matplotlib) from source in CI; use minimal test extras (test-musl or test-riscv64) or prebuilt binary wheels with PIP_PREFER_BINARY.",
+          "Keep the PR commit titles in Conventional Commits style (ci: ..., build: ...) with lowercase descriptions and no trailing period."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects CI wheel jobs to finish quickly (avoiding >1h QEMU jobs on PRs), split manylinux and musllinux into parallel jobs, and test the repaired wheels directly via cibuildwheel.",
+                "login": "ntamas",
+                "review_urls": [
+                  "https://github.com/igraph/python-igraph/pull/902#pullrequestreview-6104217245",
+                  "https://github.com/igraph/python-igraph/pull/896#pullrequestreview-6098388077",
+                  "https://github.com/igraph/python-igraph/pull/432#issuecomment-905880764"
+                ],
+                "role": "Python interface and C core coordinator"
+              },
+              {
+                "expectations": "Expects clean, parallel cibuildwheel jobs using CIBW_TEST_EXTRAS (never rebuilding igraph from source during tests) and accurate cache/artifact naming matching existing Linux jobs.",
+                "login": "szhorvat",
+                "review_urls": [
+                  "https://github.com/igraph/python-igraph/pull/902",
+                  "https://github.com/igraph/python-igraph/pull/896"
+                ],
+                "role": "Steering Committee member and CI maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Keeps platform-specific test extras (such as test-musl and test-win-arm64) minimal so CI does not compile heavy scientific dependencies from source.",
+                "login": "ntamas",
+                "review_urls": [
+                  "https://github.com/igraph/python-igraph/pull/898#pullrequestreview-6104291784",
+                  "https://github.com/igraph/python-igraph/pull/896#pullrequestreview-6098388077"
+                ],
+                "role": "Python interface and C core coordinator"
+              },
+              {
+                "expectations": "Preserves cp311-abi3 limited-API wheel tagging and hidden symbol visibility.",
+                "login": "szhorvat",
+                "review_urls": [
+                  "https://github.com/igraph/python-igraph/pull/898",
+                  "https://github.com/igraph/python-igraph/pull/899"
+                ],
+                "role": "Steering Committee member and build maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.md",
+            "reviewers": [
+              {
+                "expectations": "Requests concise CHANGELOG.md entries under the unreleased section when a change is user-visible.",
+                "login": "szhorvat",
+                "review_urls": [
+                  "https://github.com/igraph/python-igraph/pull/910#issuecomment-7546258480",
+                  "https://github.com/igraph/python-igraph/pull/896"
+                ],
+                "role": "Steering Committee member"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "doc/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/build.yml, setup.py, and CHANGELOG.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@ntamas` reviewed and approved .github/workflows/build.yml changes by `@szhorvat`.",
+            "url": "https://github.com/igraph/python-igraph/pull/902#pullrequestreview-6104217245"
+          },
+          {
+            "finding": "`@ntamas` reviewed and approved .github/workflows/build.yml, setup.py, and CHANGELOG.md changes by `@szhorvat`.",
+            "url": "https://github.com/igraph/python-igraph/pull/896#pullrequestreview-6098388077"
+          },
+          {
+            "finding": "`@ntamas` reviewed and approved setup.py limited-API changes by `@szhorvat`.",
+            "url": "https://github.com/igraph/python-igraph/pull/898#pullrequestreview-6104291784"
+          },
+          {
+            "finding": "`@szhorvat` reviews PRs touching CHANGELOG.md and core/build files.",
+            "url": "https://github.com/igraph/python-igraph/pull/910#issuecomment-7546258480"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "igraph--python-igraph/45",
+    "dependency_graph": {
+      "assessment": "`igraph` has one runtime dependency (`texttable`, pure-Python) and 19 direct PyPI reverse dependencies including `networkx`, `scanpy`, `leidenalg`, and `pandapower`.\n\nComparing the `project-graph` `1.0.0` metadata against checkout `pyproject.toml` and `setup.py`:\n- Runtime dependency: `texttable>=1.6.2` (matches both).\n- Build dependencies (omitted from PyPI runtime metadata in `project-graph`, present in `pyproject.toml`): `setuptools>=64` (pure-Python) and `cmake>=3.18` (public PyPI ships both `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels).\n- Optional/test/doc extras in `project-graph` (`cairocffi`, `matplotlib`, `networkx`, `numpy`, `pandas`, `pillow`, `plotly`, `pytest`, `pytest-timeout`, `scipy`, `sphinx`, `sphinx-rtd-theme`, `sphinx-gallery`, `pydoctor`) match `setup.py`, except `parameterized` (added to `setup.py` `test`, `test-musl`, and `test-win-arm64` after `1.0.0`) and `torch`/`torch-geometric` (`test-pyg` extra) are not yet reflected in the `1.0.0` graph snapshot.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/igraph",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/igraph/1.0.0> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:identityName ?depName } } ORDER BY ?dep",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?revDep WHERE { ?revDep core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/igraph> . } ORDER BY ?revDep",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/igraph/1.0.0> core:directlyDependsOn+ ?dep . OPTIONAL { ?dep core:identityName ?depName } } ORDER BY ?dep"
+      },
+      "result": {
+        "direct_dependencies": [
+          "cairocffi",
+          "matplotlib",
+          "networkx",
+          "numpy",
+          "pandas",
+          "pillow",
+          "plotly",
+          "pydoctor",
+          "pytest",
+          "pytest-timeout",
+          "scipy",
+          "sphinx",
+          "sphinx-gallery",
+          "sphinx-rtd-theme",
+          "texttable"
+        ],
+        "package_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/igraph/1.0.0",
+        "reverse_dependencies": [
+          "code-review-graph/2.4.0",
+          "fireworks/2.1.4",
+          "iplotx/1.9.0",
+          "leidenalg/0.12.0",
+          "louvain/0.8.2",
+          "netket/3.23.0",
+          "networkx/3.7",
+          "pandapower/3.5.6",
+          "passagemath-graphs/10.8.16",
+          "passagemath-standard/10.8.16",
+          "python-igraph/1.0.0",
+          "rdata/1.1.0",
+          "sagemath/10.10",
+          "scanpy/1.13.0",
+          "scib-metrics/0.6.3",
+          "scvi-tools/1.5.3",
+          "searoute/1.6.2",
+          "spatialleiden/0.4.0",
+          "splink/5.0.0"
+        ],
+        "transitive_dependencies_note": "core:directlyDependsOn+ returned the same 15 PackageIdentity nodes because PackageIdentity nodes do not carry outbound directlyDependsOn edges in this graph schema (edges attach to versioned Package nodes)."
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`igraph` (`igraph/python-igraph`) is a C/C++ Python extension wrapping the vendored `igraph/igraph` C core.",
+      "PyPI release `1.0.0` ships `x86_64`, `aarch64`, macOS, and Windows wheels, with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add native `riscv64` `manylinux` and `musllinux` wheel jobs.",
+      "Upstream `main` already includes `cibuildwheel@v4.3.5` and `#896` abi3 symbol fixes; no C source edits are needed.",
+      "Next: add `ubuntu-24.04-riscv` wheel jobs in `.github/workflows/build.yml` and configure riscv64 test extras."
+    ],
+    "history": [
+      {
+        "decision": "Merged PR by `@szhorvat` (approved by `@ntamas`) that explicitly cited RISE's `python-wheels` RISC-V patch (`0001-Give-internal-PyLong-PyUnicode-helpers-non-exported.patch`) and renamed the four exported `Py*` helper functions (`PyUnicode_CopyAsString`, `PyUnicode_IsEqualToUTF8String`, `PyLong_AsInt_OutArg`, `PyLong_to_integer_t`) to `igraphmodule_*` so `cibuildwheel` v4 `abi3audit --strict` passes on Linux, while also adding a `matplotlib >= 3.11` text-rendering baseline image.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/igraph/python-igraph/pull/896#pullrequestreview-6098388077"
+        ],
+        "reviewers": [
+          "ntamas"
+        ],
+        "url": "https://github.com/igraph/python-igraph/pull/896"
+      },
+      {
+        "decision": "Open issue in the upstream C core repository (`igraph/igraph`) reporting that `examples/simple/igraph_sparsemat4.c` fails on `arm64`, `ppc64el`, `riscv64`, and `s390x`; this C example is not run by `python-igraph`'s wheel build or pytest suite.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/igraph/igraph/issues/2873"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Tamás Nepusz (`@ntamas`)",
+        "role": "Python interface coordinator and C core coordinator (`igraph/.github/MEMBERS.md`); primary reviewer and release uploader for `igraph/python-igraph`.",
+        "sources": [
+          "https://github.com/igraph/.github/blob/main/MEMBERS.md",
+          "https://github.com/igraph/python-igraph/pull/902#pullrequestreview-6104217245",
+          "https://github.com/igraph/python-igraph/issues/634"
+        ]
+      },
+      {
+        "name": "Szabolcs Horvát (`@szhorvat`)",
+        "role": "Steering Committee member (treasurer) and active committer/reviewer on `igraph/python-igraph` CI workflows, C extension, and tests.",
+        "sources": [
+          "https://github.com/igraph/.github/blob/main/MEMBERS.md",
+          "https://github.com/igraph/python-igraph/pull/896",
+          "https://github.com/igraph/python-igraph/pull/902"
+        ]
+      },
+      {
+        "name": "Vincent Traag (`@vtraag`)",
+        "role": "Steering Committee president and core member; reviews downstream compatibility (e.g., `leidenalg`) and packaging discussions.",
+        "sources": [
+          "https://github.com/igraph/.github/blob/main/MEMBERS.md",
+          "https://github.com/igraph/python-igraph/pull/899#issuecomment-7246907351"
+        ]
+      },
+      {
+        "name": "Fabio Zanini (`@iosonofabio`)",
+        "role": "Steering Committee secretary and core member; maintains plotting/export features in `igraph/python-igraph`.",
+        "sources": [
+          "https://github.com/igraph/.github/blob/main/MEMBERS.md",
+          "https://github.com/igraph/python-igraph/pull/875"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use PEP 517 `setuptools.build_meta` (`pyproject.toml`, `setup.py`) which invokes `cmake` via `python setup.py build_c_core` to compile the vendored `igraph/igraph` C/C++ core in `vendor/source/igraph`, then compiles `src/_igraph/*.c` and `src/_igraph/force_cpp_linker.cpp` as a `cp311-abi3` CPython limited-API extension (`Py_LIMITED_API=0x030B0000`).\n\nCI runs in `.github/workflows/build.yml` with `pypa/cibuildwheel@v4.3.5`, installing `flex`, `bison`, `libxml2`, `zlib`, and `cairo` development headers in the container, installing `cmake`, `pip`, `setuptools`, and `wheel`, running `python setup.py build_c_core`, and testing the repaired wheel via `CIBW_TEST_COMMAND: \"cd {project} && python -m pytest -v tests\"` with `CIBW_TEST_EXTRAS: test` (manylinux) or `test-musl` (musllinux). Additional jobs build the sdist (`build_sdist`) and run AddressSanitizer/UBSan (`build_with_sanitizer`).",
+      "build_systems": [
+        "setuptools",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 1.0.0 (2025-10-23) publishes 14 wheels for manylinux_2_28_{x86_64,aarch64}, musllinux_1_2_{x86_64,aarch64}, macosx_{10_15_x86_64,11_0_arm64}, win32, win_amd64, win_arm64, and igraph-1.0.0.tar.gz; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "igraph",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/igraph/"
+        },
+        {
+          "evidence": "GitHub Releases publish source archives and release notes (latest tag 1.0.0); binary wheels are distributed via PyPI and conda-forge.",
+          "kind": "github_release",
+          "name": "igraph/python-igraph releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/igraph/python-igraph/releases"
+        },
+        {
+          "evidence": "conda-forge.yml configures linux_aarch64, linux_ppc64le, and osx_arm64 providers; no linux_riscv64 provider is configured.",
+          "kind": "other",
+          "name": "conda-forge python-igraph",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/python-igraph-feedstock"
+        },
+        {
+          "evidence": "Ubuntu 26.04 ships python3-igraph for riscv64 as noted in the tracking issue; Debian/Ubuntu package managers are also listed in doc/source/install.rst.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-igraph",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/search?keywords=python3-igraph"
+        }
+      ],
+      "riscv64_toolchain": "C/C++ (GCC/Clang) and CMake build the vendored `igraph/igraph` C core and `src/_igraph` extension cleanly on `linux/riscv64`. `pypa/cibuildwheel@v4.3.5` natively pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` with CPython 3.11 through 3.15 (`cp311`–`cp315`; PyPy has no `riscv64` build and free-threaded `cp314t`/`cp315t` are skipped by `CIBW_SKIP: \"*t-*\"`).\n\nBuild dependencies on public PyPI: `cmake==4.5.1` ships both `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`; `setuptools`, `wheel`, and `pip` are pure-Python wheels. Runtime dependency `texttable==1.7.5` is pure-Python (`py2.py3-none-any`).\n\nTest dependencies: `cairocffi`, `pycparser`, `networkx`, `pytest`, `pytest-timeout`, `parameterized`, and `plotly` are pure-Python on public PyPI, while `cffi`, `numpy`, `pandas`, `scipy`, `matplotlib`, and `pillow` lack `riscv64` wheels on public PyPI. On `https://pypi.riseproject.dev/simple`: `cffi==2.1.1` and `pillow==12.3.0` have `manylinux_2_38/2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`–`cp315`; `numpy` (`2.4.3`/`2.5.0`) has both for `cp311`–`cp314`; `pandas==3.1.0`, `scipy` (`1.15.2`/`1.18.1`), and `matplotlib` (`3.10.9`/`3.11.1`) have `manylinux_2_39_riscv64` wheels for `cp311`–`cp314` (none for `cp315` or `musllinux`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        "setup.py",
+        "CHANGELOG.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the two `riscv64` wheel jobs in `.github/workflows/build.yml` on the fork branch `riscv64-dev`.",
+        "Verify both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` builds and `cp311`–`cp315` wheel tests pass on `ubuntu-24.04-riscv` CI.",
+        "Check for any `testHubScore` ARPACK flake on `musllinux_1_2_riscv64` and confirm `abi3audit --strict` passes cleanly.",
+        "Before upstream submission, ensure a human maintainer confirms the `.github/pull_request_template.md` copyright assignment requirement and `ubuntu-24.04-riscv` runner availability."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` jobs on `runs-on: ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.3.5`, `CIBW_ARCHS_LINUX: riscv64`, and `CIBW_BUILD: \"*-manylinux_riscv64\"` / `\"*-musllinux_riscv64\"`.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Configure `CIBW_TEST_EXTRAS` (`test-musl` or a new `test-riscv64` extra in `setup.py` mirroring `test-win-arm64`) and propagate `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` with `PIP_PREFER_BINARY=true` in `CIBW_ENVIRONMENT_PASS_LINUX` (or install `libffi-devel`/`libffi-dev` for `cffi` source fallback) so repaired wheels are tested across `cp311`–`cp315`.",
+          "paths": [
+            ".github/workflows/build.yml",
+            "setup.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Upload `wheels-linux-riscv64-manylinux` and `wheels-linux-riscv64-musllinux` artifacts via `actions/upload-artifact@v7`, matching the existing `wheels-linux-<arch>-<libc>` naming used for manual PyPI release uploads.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` already configures `cp311-abi3` limited-API wheels and `pyproject.toml` requires only `setuptools>=64` and `cmake>=3.18` (both available for `riscv64` on PyPI); `setup.py` is included in case a `test-riscv64` extra is added alongside `test-musl` and `test-win-arm64`.",
+          "paths": [
+            "setup.py"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `doc/source/install.rst` do not list specific Linux CPU architectures and need no edits; `CHANGELOG.md` is included in case a brief unreleased entry is desired.",
+          "paths": [
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed: `src/_igraph/` contains zero architecture-specific `#ifdef`s or assembly, `#896` and `#899` already fixed `abi3audit --strict` symbol visibility on `main`, and RISE's `python-wheels` build already proved the vendored `igraph/igraph` C core compiles cleanly on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` `manylinux` and `musllinux` wheel builds to `igraph/python-igraph` is a clean, bounded `configuration_integration` change.\n\n- **Release coverage**: PyPI `igraph==1.0.0` publishes `manylinux_2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, macOS, and Windows wheels, with zero `riscv64` wheels.\n- **Precedent and runner topology**: `.github/workflows/build.yml` uses a native-per-architecture runner topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`, `windows-11-arm` for `win_arm64`), explicitly migrated off QEMU in `bb26aa2` because QEMU took ~5h47m (`#634`) and `@ntamas` rejected >1h QEMU PR jobs (`#432`). Adding `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` on `ubuntu-24.04-riscv` directly matches the `aarch64` precedent.\n- **Toolchain and dependency availability**: `pypa/cibuildwheel@v4.3.5` natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for `cp311`–`cp315`. `cmake==4.5.1` ships both `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI; `setuptools`, `wheel`, `pip`, and runtime dependency `texttable` are pure-Python. For test dependencies, `numpy`/`pandas`/`scipy`/`matplotlib`/`pillow`/`cffi` lack public-PyPI `riscv64` wheels, and `numpy`/`pandas`/`scipy`/`matplotlib` lack `cp315` (and `musllinux`) wheels even on `https://pypi.riseproject.dev/simple`. Using `CIBW_TEST_EXTRAS: test-musl` (or a new `test-riscv64` extra in `setup.py`, matching `test-win-arm64`) avoids compiling the scientific stack while testing core igraph + `cairocffi` + `networkx`. Passing `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` alongside `PIP_PREFER_BINARY=true` via `CIBW_ENVIRONMENT_PASS_LINUX` resolves `cffi==2.1.1` as a binary wheel across all of `cp311`–`cp315` on both `manylinux` and `musllinux` (with `libffi-devel`/`libffi-dev` available as a pure-PyPI sdist fallback if upstream prefers no extra index).\n- **Fork guards and release path**: `.github/workflows/build.yml` has no fork guards and uploads artifacts (`wheels-linux-riscv64-manylinux`, `wheels-linux-riscv64-musllinux`) directly into the manual PyPI release collection.\n- **Risks**: `ubuntu-24.04-riscv` is a custom/RISE runner label that upstream maintainers will need runner access for (otherwise a tag-only fallback would be needed); `.github/pull_request_template.md` requires copyright assignment to *The igraph development team*; and `tests/test_atlas.py::GraphAtlasTests::testHubScore` has a known intermittent ARPACK non-convergence on `musllinux` (`#379`, `#728`).",
+      "required_changes": [
+        "Add `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` jobs to `.github/workflows/build.yml` on `ubuntu-24.04-riscv` mirroring the `aarch64` jobs.",
+        "Configure `CIBW_TEST_EXTRAS` (`test-musl` or `test-riscv64` in `setup.py`) and test dependency resolution (`PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` via `CIBW_ENVIRONMENT_PASS_LINUX`, or `libffi-devel`/`libffi-dev` for `cffi` sdist fallback).",
+        "Upload `wheels-linux-riscv64-manylinux` and `wheels-linux-riscv64-musllinux` artifacts matching existing release artifact names."
+      ],
+      "why": [
+        "`igraph` `1.0.0` on PyPI has no `riscv64` wheels despite shipping `x86_64` and `aarch64` `manylinux`/`musllinux` wheels.",
+        "Upstream `main` already pins `pypa/cibuildwheel@v4.3.5` (with built-in `riscv64` images) and merged `#896` fixing `abi3audit` symbols.",
+        "`.github/workflows/build.yml` uses a native-per-architecture runner topology with no fork guards, so adding `ubuntu-24.04-riscv` jobs is a bounded config patch."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official igraph.org news feed (which hosts release announcements) and searched igraph.org for python-igraph announcements."
+        },
+        "findings": "The `igraph.org/news.html` feed publishes release announcements for the C core and high-level interfaces (most recently C/igraph 1.0.1 and igraph 1.0.0). No announcements discuss or restrict `riscv64` wheel support.",
+        "queries": [
+          "fetch_content(url='https://igraph.org/news.html')",
+          "web_search(queries=['site:igraph.org news OR blog python-igraph'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official igraph news and release announcements (most recent: C/igraph 1.0.1 on 2025-12-26 and igraph 1.0.0); no riscv64-related announcements or policy statements.",
+            "url": "https://igraph.org/news.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all repository workflows, inspected the latest 10 workflow runs and all 14 jobs of main run 49258354975, reviewed 40 commits on .github/workflows/build.yml, and inspected commits bb26aa2 and f6fe8c9 introducing native ARM runners."
+        },
+        "findings": "`.github/workflows/build.yml` is the sole repository workflow and runs on `[push, pull_request]` with zero fork guards.\n\n- Linux wheel builds use a native-per-architecture topology: `build_wheel_linux_manylinux` and `build_wheel_linux_musllinux` on `ubuntu-22.04`, and `build_wheel_linux_aarch64_manylinux` and `build_wheel_linux_aarch64_musllinux` on `ubuntu-22.04-arm`.\n- Commit `bb26aa2` explicitly moved `aarch64` off QEMU onto native `ubuntu-22.04-arm`, cutting runtime from ~5h47m to ~9 min (manylinux) and ~4.5 min (musllinux).\n- `pypa/cibuildwheel@v4.3.5` is already pinned and includes `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`.\n- All wheel jobs upload artifacts via `actions/upload-artifact@v7` (`wheels-linux-<arch>-<libc>`); there is no automated PyPI upload job.",
+        "queries": [
+          "actions_list(owner='igraph', repo='python-igraph', method='list_workflows')",
+          "actions_list(owner='igraph', repo='python-igraph', method='list_workflow_runs', perPage=10)",
+          "actions_list(owner='igraph', repo='python-igraph', method='list_workflow_jobs', resource_id='49258354975')",
+          "list_commits(owner='igraph', repo='python-igraph', path='.github/workflows/build.yml', perPage=40)",
+          "git -C ./fork show bb26aa2 f6fe8c9"
+        ],
+        "sources": [
+          {
+            "finding": "Single active workflow with 14 jobs: x86_64 manylinux/musllinux (ubuntu-22.04), aarch64 manylinux/musllinux (ubuntu-22.04-arm), macOS x86_64/arm64, wasm cp313-315, Windows Win32/x64/ARM64 (windows-11-arm), sdist, and sanitizer. No fork guards.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Latest main push run (8d28248855) passed all 14 jobs: aarch64 manylinux completed in ~9 minutes and aarch64 musllinux in ~4.5 minutes on native ubuntu-22.04-arm.",
+            "url": "https://github.com/igraph/python-igraph/actions/runs/49258354975"
+          },
+          {
+            "finding": "Commit by `@ntamas` migrating aarch64 manylinux and musllinux jobs from QEMU on ubuntu-20.04 (tag-only) to native ubuntu-22.04-arm runners running on every push and PR.",
+            "url": "https://github.com/igraph/python-igraph/commit/bb26aa26d4e635e260c9cdfbaed566549ede5ee8"
+          },
+          {
+            "finding": "Commit by `@ntamas` adding native windows-11-arm runner for win_arm64 with test-win-arm64 extras.",
+            "url": "https://github.com/igraph/python-igraph/commit/f6fe8c9412a6c01b3e03a15f26820a0fb5e62116"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, doc/source/install.rst, .github/CONTRIBUTING.md, .github/pull_request_template.md, and organization-level igraph/.github GOVERNANCE.md and MEMBERS.md."
+        },
+        "findings": "Project documentation covers installation and development workflow without enumerating Linux CPU architectures, so no documentation edits are required for adding `riscv64` wheels.\n\n- `README.md` and `doc/source/install.rst` state that PyPI wheels are provided for Windows, Linux, and macOS on non-EOL Python versions (currently 3.11–3.15).\n- `.github/pull_request_template.md` requires checking a copyright assignment checkbox to *The igraph development team* before a PR can be merged.\n- Organization governance (`igraph/.github/GOVERNANCE.md` and `MEMBERS.md`) designates `@ntamas` as Python interface and C core coordinator.",
+        "highlights": [
+          "`README.md` and `doc/source/install.rst` do not enumerate CPU architectures, so adding `riscv64` wheels requires no doc updates.",
+          "`.github/pull_request_template.md` requires checking a copyright assignment box to *The igraph development team* before merge.",
+          "`igraph/.github/MEMBERS.md` designates `@ntamas` as Python and C-core coordinator, with `@szhorvat`, `@vtraag`, and `@iosonofabio` on the steering committee."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/doc/source/install.rst",
+          "read fork/.github/CONTRIBUTING.md",
+          "read fork/.github/pull_request_template.md",
+          "get_file_contents(owner='igraph', repo='.github', path='GOVERNANCE.md')",
+          "get_file_contents(owner='igraph', repo='.github', path='MEMBERS.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation from PyPI and source (requiring flex, bison, libxml2-dev, zlib1g-dev, cmake), unit testing with unittest/tox/test extras, and supported Python versions 3.11-3.15 without enumerating CPU architectures.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/README.md"
+          },
+          {
+            "finding": "Documents PyPI, conda-forge, Linux distro packages, and source builds for architectures not covered by CI; does not enumerate specific Linux CPU architectures.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/doc/source/install.rst"
+          },
+          {
+            "finding": "Requires checking a copyright assignment box assigning contribution copyright to The igraph development team before merge.",
+            "url": "https://github.com/igraph/python-igraph/blob/8d282488551ac3f0adbce763813fc4cdc13d0809/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Names Tamas Nepusz (`@ntamas`) as coordinator for both the Python interface and C core, and Szabolcs Horvat (`@szhorvat`), Vincent Traag (`@vtraag`), and Fabio Zanini (`@iosonofabio`) as the Steering Committee.",
+            "url": "https://github.com/igraph/.github/blob/main/MEMBERS.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem project-reports/ and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for igraph and python-igraph."
+        },
+        "findings": "No ecosystem report exists for `igraph` or `python-igraph` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (verified against all 584 entries in `project-reports/` and `projects.yml`).",
+        "justification": "Verified that neither project-reports/ (584 entries) nor projects.yml in riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 contains a report for igraph or python-igraph.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "list_commits(owner='riseproject-dev', repo='sw-ecosystem', perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no entry matching igraph or python-igraph.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of projects.yml found zero occurrences of igraph or python-igraph.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the igraph-help mailing list archive index referenced in .github/CONTRIBUTING.md (inactive since Dec 2020) and queried the active igraph Discourse forum search API directly for 'riscv'."
+        },
+        "findings": "The legacy `igraph-help@nongnu.org` mailing list (referenced in `.github/CONTRIBUTING.md`) has been inactive since December 2020 and was superseded by the igraph Discourse forum (`igraph.discourse.group`). A direct search of `igraph.discourse.group` for `riscv` returned zero results, confirming no prior community or maintainer objections to `riscv64` support.",
+        "queries": [
+          "fetch_content(url='https://lists.nongnu.org/archive/html/igraph-help/')",
+          "fetch_content(url='https://igraph.discourse.group/search.json?q=riscv', mode='raw')",
+          "web_search(queries=['site:igraph.discourse.group riscv OR riscv64', 'site:igraph.discourse.group python-igraph wheels aarch64'])"
+        ],
+        "sources": [
+          {
+            "finding": "Archive of the legacy igraph-help@nongnu.org mailing list referenced in .github/CONTRIBUTING.md; last monthly archive entry is 2020-12 (superseded by Discourse).",
+            "url": "https://lists.nongnu.org/archive/html/igraph-help/"
+          },
+          {
+            "finding": "Direct Discourse search API query for 'riscv' returned zero posts, topics, or users.",
+            "url": "https://igraph.discourse.group/search.json?q=riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and full comment threads across recent CI/build/code PRs (#896, #898, #899, #902, #910, #887, #875, #635, #432) involving `@ntamas`, `@szhorvat`, `@vtraag`, and `@iosonofabio`."
+        },
+        "findings": "Reviews on `.github/workflows/build.yml` and `setup.py` are consistently handled by `@ntamas` and `@szhorvat`.\n\n- `@ntamas` strongly favors fast native CI jobs over slow QEMU emulation (`#432`, `#634`, `bb26aa2`), and approved splitting `manylinux` and `musllinux` into parallel jobs (`#635`, `#902`).\n- `@szhorvat` actively maintains the CI workflow and C extension (`#896`, `#898`, `#899`, `#902`), explicitly cares about testing repaired wheels rather than source rebuilds (`#902`), and already incorporated RISE's `abi3audit` symbol fix in `#896`.\n- Maintainers keep `setup.py` test extras tailored to platform wheel availability (`test-musl`, `test-win-arm64`) so CI does not compile heavy scientific dependencies from source.",
+        "highlights": [
+          "`@ntamas` and `@szhorvat` review and merge all CI and `setup.py` changes, favoring fast native jobs over slow QEMU emulation (`#432`, `#902`).",
+          "`@szhorvat` already cited RISE's RISC-V wheel patch in merged PR `#896` and refactored CI in `#902` to test repaired wheels via `CIBW_TEST_EXTRAS`.",
+          "Maintainers use minimal test extras (`test-musl`, `test-win-arm64`) when scientific dependencies lack platform wheels so CI never compiles them from source."
+        ],
+        "queries": [
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=896, method='get_reviews')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=902, method='get_reviews')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=898, method='get_reviews')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=899, method='get_reviews')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=432, method='get_comments')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=910, method='get_comments')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=887, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "`@ntamas` approved `@szhorvat`'s CI speedup PR splitting manylinux/musllinux into parallel jobs and testing repaired wheels via CIBW_TEST_EXTRAS.",
+            "url": "https://github.com/igraph/python-igraph/pull/902#pullrequestreview-6104217245"
+          },
+          {
+            "finding": "`@ntamas` approved `@szhorvat`'s CI fix PR renaming the four exported Py* symbols (citing RISE's RISC-V patch) and updating matplotlib 3.11 baselines.",
+            "url": "https://github.com/igraph/python-igraph/pull/896#pullrequestreview-6098388077"
+          },
+          {
+            "finding": "`@ntamas` stated that builds taking over one hour under QEMU are prohibitive for PR CI and only accepted QEMU aarch64 on release tags until native runners became available.",
+            "url": "https://github.com/igraph/python-igraph/pull/432#issuecomment-905880764"
+          },
+          {
+            "finding": "`@szhorvat` requests CHANGELOG.md entries for user-visible bug fixes and prefers clean, well-scoped commits.",
+            "url": "https://github.com/igraph/python-igraph/pull/910#issuecomment-7546258480"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI igraph 1.0.0 release files, all build/runtime/test dependencies on public PyPI and pypi.riseproject.dev, all 30 repositories in the igraph GitHub org, and conda-forge/python-igraph-feedstock."
+        },
+        "findings": "There is no separate wheel-release repository in the `igraph` GitHub organization; wheels are built by `.github/workflows/build.yml` in `igraph/python-igraph` and uploaded to PyPI by maintainers.\n\n- PyPI `igraph==1.0.0` has zero `riscv64` wheels.\n- All build and runtime dependencies (`cmake`, `setuptools`, `wheel`, `pip`, `texttable`) have `riscv64` or pure-Python wheels on public PyPI.\n- For test dependencies: `cairocffi`, `pycparser`, `networkx`, `pytest`, `pytest-timeout`, `parameterized`, and `plotly` are pure-Python on public PyPI, whereas `cffi` (transitive via `cairocffi`), `numpy`, `pandas`, `scipy`, `matplotlib`, and `pillow` lack `riscv64` wheels on public PyPI.\n- On `https://pypi.riseproject.dev/simple`, `cffi==2.1.1` and `pillow==12.3.0` have `manylinux` and `musllinux` `riscv64` wheels for `cp311`–`cp315`, while `numpy`, `pandas`, `scipy`, and `matplotlib` have `manylinux` `riscv64` wheels for `cp311`–`cp314` only (missing `cp315` and `musllinux` for pandas/scipy/matplotlib).",
+        "queries": [
+          "fetch https://pypi.org/pypi/igraph/json",
+          "fetch https://pypi.org/simple/{pkg}/ and https://pypi.riseproject.dev/simple/{pkg}/ for all build/runtime/test dependencies",
+          "search_repositories(query='org:igraph')",
+          "get_file_contents(owner='conda-forge', repo='python-igraph-feedstock', path='conda-forge.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "igraph 1.0.0 (2025-10-23) ships 14 wheels across manylinux_2_28_{x86_64,aarch64}, musllinux_1_2_{x86_64,aarch64}, macOS, and Windows plus sdist; no riscv64 wheels.",
+            "url": "https://pypi.org/pypi/igraph/json"
+          },
+          {
+            "finding": "RISE index publishes igraph-1.0.0-cp39-abi3-manylinux_2_39_riscv64.whl and igraph-1.0.0-cp39-abi3-musllinux_1_2_riscv64.whl.",
+            "url": "https://pypi.riseproject.dev/simple/igraph/"
+          },
+          {
+            "finding": "cmake 4.5.1 on public PyPI ships cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl and cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl.",
+            "url": "https://pypi.org/project/cmake/"
+          },
+          {
+            "finding": "Public PyPI lacks riscv64 wheels for cffi 2.1.1; RISE index provides manylinux_2_38/2_39_riscv64 and musllinux_1_2_riscv64 wheels for cp311-cp315.",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          },
+          {
+            "finding": "Conda-forge feedstock builds linux_aarch64, linux_ppc64le, and osx_arm64; no linux_riscv64 build.",
+            "url": "https://github.com/conda-forge/python-igraph-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full frozen description of riseproject-dev/porting-agent#45, confirmed zero comments on the issue, verified empty task history, and read the linked RISE python-wheels recipe and patch directory."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#45` targets `igraph/python-igraph` (`igraph`) with no comments and no prior planning/worker history.\n\n- The linked downstream recipe (`riseproject-dev/python-wheels`) successfully builds and verifies both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `igraph==1.0.0`.\n- Its single downstream patch (renaming four exported `Py*` helper symbols for `cibuildwheel` v4 `abi3audit --strict`) was already merged upstream in `#896`.\n- Its two test deselections (`test_labels` for matplotlib 3.11 font rendering and `testHubScore` on musllinux ARPACK flake) are explained by upstream's `#896` adding a `matplotlib >= 3.11` baseline (`graph_labels_mpl311.png`) and known ARPACK musllinux non-convergence (`#379`, `#728`).",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=45, method='get')",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=45, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-igraph.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='patches/igraph/1.0.0')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue for igraph/python-igraph (distribution igraph), identifying it as a Level-0 riscv64 upstreaming candidate based on 1.0.0 with zero comments and no steering overrides.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/45"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds igraph 1.0.0 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels using yum/apk deps (flex, bison, libxml2, zlib, cairo) and tests with test / test-musl extras.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-igraph.yml"
+          },
+          {
+            "finding": "Contains 0001-Give-internal-PyLong-PyUnicode-helpers-non-exported.patch for 1.0.0 abi3audit compliance, which upstream has already resolved on main via PR #896.",
+            "url": "https://github.com/riseproject-dev/python-wheels/tree/main/patches/igraph/1.0.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in igraph/python-igraph for RISC-V and architecture/wheel support, read full comment threads for #431, #634, and #697, and searched igraph/igraph (C core) for RISC-V issues."
+        },
+        "findings": "There are zero RISC-V issues in `igraph/python-igraph`.\n\n- Historical architecture issues (`#431`, `#634`, `#697`) show maintainers (`@ntamas`) are receptive to adding Linux architecture wheels when CI is fast and reliable.\n- In `#634`, `@ntamas` highlighted that QEMU-emulated `aarch64` builds hit GitHub Actions' 6-hour timeout, motivating separate `manylinux` and `musllinux` jobs (`#635`) and later native ARM runners.\n- In the C core repository, `igraph/igraph#2873` tracks a C example failure (`igraph_sparsemat4.c`) on `arm64`, `ppc64el`, `riscv64`, and `s390x`, which does not affect `python-igraph` wheel builds or tests.",
+        "queries": [
+          "search_issues(owner='igraph', repo='python-igraph', query='riscv riscv64 rv64 risc-v')",
+          "search_issues(owner='igraph', repo='python-igraph', query='aarch64 arm64 wheels cibuildwheel architecture')",
+          "search_issues(owner='igraph', repo='igraph', query='riscv riscv64 rv64')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=431, method='get_comments')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=634, method='get_comments')",
+          "issue_read(owner='igraph', repo='python-igraph', issue_number=697, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Request to release aarch64 wheels; `@ntamas` welcomed the contribution provided CI passed (#432) and `@vtraag` noted conda-forge as an interim alternative.",
+            "url": "https://github.com/igraph/python-igraph/issues/431"
+          },
+          {
+            "finding": "Missing 0.10.4 aarch64 wheels caused by 6-hour QEMU timeout; `@ntamas` noted QEMU builds were terribly slow (5h47m) and welcomed splitting manylinux and musllinux into separate jobs.",
+            "url": "https://github.com/igraph/python-igraph/issues/634"
+          },
+          {
+            "finding": "Missing 0.10.6 aarch64 wheels on PyPI; `@ntamas` manually uploaded the missing wheels, confirming manual PyPI release uploads from CI artifacts.",
+            "url": "https://github.com/igraph/python-igraph/issues/697"
+          },
+          {
+            "finding": "Open C-core issue: examples/simple/igraph_sparsemat4.c fails on arm64, ppc64el, riscv64, and s390x (not part of python-igraph's pytest suite).",
+            "url": "https://github.com/igraph/igraph/issues/2873"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in igraph/python-igraph and igraph/igraph for RISC-V, architecture support, and cibuildwheel changes; read full descriptions, reviews, and comments on #896, #898, #899, #902, #635, #432, and #913."
+        },
+        "findings": "No PR has yet added `riscv64` wheel builds to `igraph/python-igraph`, though `@szhorvat` explicitly referenced RISE's `python-wheels` RISC-V patch in merged PR `#896`.\n\n- `#896` (merged 2026-11-28) already fixed the `abi3audit --strict` exported-symbol failure and added a `matplotlib >= 3.11` text rendering baseline.\n- `#898` and `#899` updated the wheel ABI floor to `cp311-abi3` and enabled hidden symbol visibility.\n- `#432`, `#635`, and `#902` establish the CI architecture pattern: fast native jobs split by `manylinux` and `musllinux`, testing repaired wheels via `CIBW_TEST_EXTRAS` rather than rebuilding from source.",
+        "queries": [
+          "search_pull_requests(owner='igraph', repo='python-igraph', query='riscv OR riscv64 OR rv64 OR risc-v')",
+          "search_pull_requests(owner='igraph', repo='python-igraph', query='aarch64 OR arm64 OR cibuildwheel OR wheel OR musllinux OR manylinux')",
+          "search_pull_requests(owner='igraph', repo='python-igraph', query='ubuntu-22.04-arm OR windows-11-arm OR win_arm64 OR aarch64')",
+          "search_pull_requests(owner='igraph', repo='igraph', query='riscv OR riscv64 OR rv64')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=896, method='get')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=902, method='get')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=432, method='get')",
+          "pull_request_read(owner='igraph', repo='python-igraph', pullNumber=635, method='get')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@szhorvat` (approved by `@ntamas`) explicitly citing RISE's python-wheels RISC-V patch and renaming the four exported Py* helpers to igraphmodule_* for cibuildwheel v4 abi3audit --strict, plus adding matplotlib 3.11 baseline.",
+            "url": "https://github.com/igraph/python-igraph/pull/896"
+          },
+          {
+            "finding": "Merged PR by `@szhorvat` (approved by `@ntamas`) splitting x86_64 manylinux and musllinux into parallel jobs (matching aarch64) and switching to CIBW_TEST_EXTRAS so repaired wheels are tested directly.",
+            "url": "https://github.com/igraph/python-igraph/pull/902"
+          },
+          {
+            "finding": "Merged PR by `@szhorvat` (approved by `@ntamas`) targeting the Python 3.11 limited API (cp311-abi3).",
+            "url": "https://github.com/igraph/python-igraph/pull/898"
+          },
+          {
+            "finding": "Merged PR by `@szhorvat` (approved by `@ntamas`, reviewed with `@vtraag`) compiling the C extension with hidden symbol visibility.",
+            "url": "https://github.com/igraph/python-igraph/pull/899"
+          },
+          {
+            "finding": "Merged PR adding aarch64 wheel builds; `@ntamas` objected to >1h QEMU builds on every PR and accepted it initially only on release tags.",
+            "url": "https://github.com/igraph/python-igraph/pull/432"
+          },
+          {
+            "finding": "Merged PR splitting aarch64 into separate manylinux and musllinux jobs to avoid the 6-hour GitHub Actions timeout.",
+            "url": "https://github.com/igraph/python-igraph/pull/635"
+          },
+          {
+            "finding": "Open Dependabot PR bumping pypa/cibuildwheel from 4.3.5 to 4.4.0.",
+            "url": "https://github.com/igraph/python-igraph/pull/913"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official igraph.org homepage and python.igraph.org documentation landing page, and searched site:igraph.org for RISC-V discussions."
+        },
+        "findings": "Neither `igraph.org` nor `python.igraph.org` mentions `riscv64` or restricts supported Linux CPU architectures. Both direct Python users to `pip install igraph` (PyPI) and `conda-forge`.",
+        "queries": [
+          "fetch_content(url='https://igraph.org/')",
+          "fetch_content(url='https://python.igraph.org/en/stable/')",
+          "web_search(queries=['site:igraph.org riscv OR riscv64'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official igraph website describing C/C++, R, Python, and Mathematica interfaces and recent release announcements; no riscv64-specific pages or architecture exclusions.",
+            "url": "https://igraph.org/"
+          },
+          {
+            "finding": "Official python-igraph ReadTheDocs documentation directing users to pip install igraph or conda-forge and linking the Installation Guide.",
+            "url": "https://python.igraph.org/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`igraph/python-igraph` publishes the `igraph` Python package, a C/C++ extension built with `setuptools` and `cmake` against the vendored `igraph/igraph` C core submodule (`vendor/source/igraph`). The latest PyPI release (`1.0.0`) provides `manylinux_2_28` and `musllinux_1_2` wheels for `x86_64` and `aarch64`, macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`, `win_arm64`), but no `riscv64` wheels.\n\nUpstream `main` (`8d282488551ac3f0adbce763813fc4cdc13d0809`) already uses `pypa/cibuildwheel@v4.3.5` (which has built-in `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython 3.11 through 3.15), builds `cp311-abi3` wheels, and already merged `#896` and `#899` fixing the four exported `Py*` helper symbols that RISE's downstream `1.0.0` recipe had to patch. `.github/workflows/build.yml` uses a native-per-architecture runner topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`, `windows-11-arm` for `win_arm64`) with separate `manylinux` and `musllinux` jobs per Linux architecture and no fork guards.\n\nWe recommend `develop` under `configuration_integration` scoped to `.github/workflows/build.yml`, `setup.py`, and `CHANGELOG.md` to add `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` jobs on `ubuntu-24.04-riscv`.",
+    "tracking_issue_description_digest": "032a3d5970af4c71216a0c85222a8e9d2af662cb7862bcef56677cccde136575"
+  },
+  "digests": {
+    "artifact": "sha256:f49dc3bff8aa9c8c5a8e766924e083c491c5203764315b9677095b4b1b92d913"
+  },
+  "evidence_id": "plan-igraph--python-igraph--45-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for igraph/python-igraph (distribution igraph). Decision: develop (configuration_integration) scoped to .github/workflows/build.yml, setup.py, and CHANGELOG.md. Upstream main already pins pypa/cibuildwheel@v4.3.5 (with built-in manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images) and merged #896/#899 fixing abi3audit symbols; adding native ubuntu-24.04-riscv manylinux and musllinux jobs mirrors the existing ubuntu-22.04-arm aarch64 topology."
+}
