@@ -668,8 +668,17 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
     inventory again. An unregistered workflow that passes the safety scan
     needs no write: GitHub registers it active on its first trigger, so it is
     listed under ``unregistered`` and left alone. GitHub may never register
-    every workflow of a fork with many of them."""
-    entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
+    every workflow of a fork with many of them. A branch with no
+    `.github/workflows` directory has no inherited workflow to configure."""
+    try:
+        entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
+    except collect.CollectError as e:
+        # A project without `.github/workflows` answers 404 for the listing.
+        # It has no inherited workflow when the branch itself is readable;
+        # a branch that is not readable leaves the 404 a failed read.
+        if "HTTP 404" not in str(e) or collect.branch_head(api, fork, content_ref) is None:
+            raise
+        entries = []
     if not isinstance(entries, list) or len(entries) > 100:
         raise ProvisionError("workflow contents inventory is missing or exceeds bounded setup scan",
                              failure="workflows")

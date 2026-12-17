@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+import collect
 import handoff
 import provisioning
 
@@ -282,6 +283,45 @@ class TestAPartiallyRegisteredFork(unittest.TestCase):
         outcome = provisioning.failure_outcome(
             {"contribution_id": "o--r/1", "revision": 0}, caught.exception)
         self.assertEqual((outcome["status"], outcome["failure"]), ("temporary", "unconfirmed"))
+
+
+class NoWorkflowsFork:
+    """A fork whose project has no `.github/workflows` directory."""
+
+    def __init__(self, branch: bool = True):
+        self.branch, self.writes = branch, []
+
+    def get(self, path):
+        if "/contents/.github/workflows?ref=" in path:
+            raise collect.CollectError(f"GET https://api.github.com{path}: HTTP 404")
+        if "/branches/" in path:
+            if not self.branch:
+                raise collect.CollectError(f"GET https://api.github.com{path}: HTTP 404")
+            return {"name": "main", "commit": {"sha": "a" * 40,
+                                               "commit": {"tree": {"sha": "b" * 40}},
+                                               "parents": []}}
+        if path.endswith("/actions/workflows?per_page=100"):
+            return {"total_count": 0, "workflows": []}
+        raise AssertionError(path)
+
+    def write(self, method, path, body):
+        self.writes.append((method, path, body))
+        return {}
+
+
+class TestAProjectWithoutWorkflows(unittest.TestCase):
+    def test_a_readable_branch_without_the_directory_has_nothing_to_configure(self):
+        fork = NoWorkflowsFork()
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "main", complete=True)
+        self.assertEqual(configured, {"enabled": [], "disabled": [], "unregistered": []})
+        self.assertEqual(fork.writes, [])
+
+    def test_a_404_on_an_unreadable_branch_stays_a_failed_read(self):
+        with self.assertRaises(collect.CollectError):
+            provisioning.configure_inherited_workflows(
+                NoWorkflowsFork(branch=False), "riseproject-upstreaming/proj", "main",
+                complete=True)
 
 
 if __name__ == "__main__":
