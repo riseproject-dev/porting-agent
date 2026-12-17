@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-17T00:04:07.118657+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "data": {
+    "artifact": {
+      "artifact_id": 17062346627,
+      "run_id": "49932906638"
+    },
+    "changed_files": [
+      ".github/workflows/dists.yml"
+    ],
+    "head_after": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "head_before": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "patch": {
+      "base": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+      "head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pytomlpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "In .github/workflows/dists.yml, bumped cibuildwheel==3.0.0 to 3.4.1, added docker/setup-qemu-action@v3 guarded by if: runner.os == 'Linux', and added CIBW_ARCHS_LINUX: \"x86_64 riscv64\" alongside CIBW_ARCHS_MACOS.",
+          "evidence": "Commit 3f4b84d03a718e63944aea32e1dd294d2ac21f19; YAML valid; Docker linux/riscv64 build + pytest passed (254 passed, 7 skipped, exit 0, log sha256 1e124934656ba9933d4998d4508ba7088228bf73ff3b077dfb122dbcf27f343a); 3/3 reviewers returned OK / OK with notes.",
+          "lesson": "cibuildwheel==3.4.1 retains Python 3.8-3.14 compatibility (unlike 4.x) while adding default riscv64 manylinux/musllinux support; all build/test dependencies are pure-Python wheels on public PyPI.",
+          "outcome": "adopted",
+          "title": "Upgrade cibuildwheel to 3.4.1 with QEMU and CIBW_ARCHS_LINUX on shared ubuntu-latest runner"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream workflow history, open issues/PRs, and cibuildwheel 3.4.1 compatibility.",
+          "why": "Confirm the plan's proposed change matches upstream conventions, preserves Python 3.8-3.14 support, and needs no extra pip index or fork-guard debug commit."
+        },
+        {
+          "what": "Updated .github/workflows/dists.yml and validated riscv64 wheel build and tests in the Ubuntu 24.04 riscv64 Docker image.",
+          "why": "Enable Linux riscv64 wheel building, testing, and PyPI publishing using the project's shared ubuntu-latest runner topology and prove build/test pass on riscv64."
+        }
+      ],
+      "contribution_id": "bobfang1992--pytomlpp/52",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "bd3540f34ed58ce313c271b1eb746e53c67f818523e875591bf096d255a7b680",
+      "open_items": [
+        "Monitor fork PR CI wall-clock time for combined x86_64 + QEMU riscv64 builds on ubuntu-latest; if it approaches timeout, split riscv64 into a parallel ubuntu-latest matrix row with a unique dist-* artifact name.",
+        "Verify in fork PR CI that cibuildwheel 3.4.1 default cp314 and cp314t targets build and pass pytest cleanly across Linux, macOS, and Windows with pybind11>=2.10,<3.0."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Building x86_64 and emulated riscv64 wheels serially on a single ubuntu-latest job could be slow under QEMU user-mode emulation.",
+            "resolution": "Deferred to fork PR CI observation; keep shared ubuntu-latest runner per upstream topology precedent and only split into a parallel matrix row if CI runtime requires it.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "QEMU compilation wall-clock time in combined Linux job"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upgrading from cibuildwheel 3.0.0 to 3.4.1 enables cp314 and free-threaded cp314t by default across Linux, macOS, and Windows with pybind11<3.0.",
+            "resolution": "Deferred to fork PR CI verification; RISE downstream builds already succeeded for cp314 and cp314t on Linux riscv64.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel 3.4.1 default cp314 and cp314t targets"
+          }
+        ],
+        "round_digests": [
+          "88b0a1ac9de3c7b06553f15d5eb8e29e7016eb05af3f38592a6d751b073efcb0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series digest 88b0a1ac9de3c7b06553f15d5eb8e29e7016eb05af3f38592a6d751b073efcb0: 0 P0, 0 P1, and 2 P2 notes deferred to fork PR CI observation."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upgraded cibuildwheel from 3.0.0 to 3.4.1, added QEMU setup on Linux, and set CIBW_ARCHS_LINUX=\"x86_64 riscv64\" in .github/workflows/dists.yml; validated riscv64 wheel build and 254 pytest tests in Docker and completed 1 review-loop round with 0 P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check on .github/workflows/dists.yml",
+          "evidence": "python3 yaml.safe_load exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image environment check",
+          "evidence": "docker run --platform linux/riscv64 reported riscv64, Python 3.12.3, g++ 13.3.0; exit 0, log sha256 71624e20ed1fa57e52b385a274e99ae81b0d9947dca72b54b16f366c64ce2096.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build and pytest suite in reproduction image",
+          "evidence": "Built pytomlpp-1.1.0-cp312-cp312-linux_riscv64.whl and ran pytest tests/ -v (254 passed, 7 skipped in 3.91s); exit 0, log sha256 1e124934656ba9933d4998d4508ba7088228bf73ff3b077dfb122dbcf27f343a.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions Dists workflow run on fork PR",
+          "evidence": "Will run automatically after trusted push to riseproject-upstreaming/pytomlpp riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bobfang1992--pytomlpp/52@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:30:32.714781+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49932906638"
+    }
+  },
+  "digests": {
+    "report": "6a4cd64ee94706a68d69c4f2429618a2e0239a801e42ff704e77d546b66b0ef3"
+  },
+  "evidence_id": "report-bobfang1992--pytomlpp--52-r1-49932906638",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upgraded cibuildwheel from 3.0.0 to 3.4.1, added QEMU setup on Linux, and set CIBW_ARCHS_LINUX=\"x86_64 riscv64\" in .github/workflows/dists.yml; validated riscv64 wheel build and 254 pytest tests in Docker and completed 1 review-loop round with 0 P0/P1 findings."
+}

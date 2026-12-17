@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T00:04:07.118657+00:00",
+  "cause": {
+    "id": "49932906638",
+    "type": "result"
+  },
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "details": {
+    "branch_head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "previous_head": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "report_evidence_id": "report-bobfang1992--pytomlpp--52-r1-49932906638",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49936821857
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

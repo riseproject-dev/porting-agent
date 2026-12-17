@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T00:04:07.118657+00:00",
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "data": {
+    "artifact": {
+      "artifact_id": 17060644673,
+      "run_id": "49930235144"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+    "head_before": "fe6d54a7ff599ee5759d10da418a52dd5d188c3c",
+    "patch": {
+      "base": "fe6d54a7ff599ee5759d10da418a52dd5d188c3c",
+      "head": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-octomap"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv after ubuntu-24.04-arm in matrix.os for both wheel and test-wheel jobs in .github/workflows/release.yml, keeping existing cibuildwheel env vars, test-wheel steps, release artifact merging, and check-macos-linux unchanged.",
+          "evidence": "Commit 98ed4528cabb8cb7cfe0caf18f374dd103386322 (patches.mbox sha256 d99b8bf9da45ae4009a7ecf99ae8c1a100b114d8aea266619316583224b6ca50). Local linux/riscv64 reproduction exited 0 (log sha256 419ffd2122f3726f14ad0f5d5c171a277d5b5f2c0789021ee449846abb6cb606), producing cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl with ELF64 RISC-V liboctomap.so.1.10.0. All 3 reviewers returned OK.",
+          "lesson": "No extra package index or CIBW overrides are needed for local riscv64 build/test; live fork CI will confirm cibuildwheel manylinux/musllinux target behavior and pipx/setup-python on ubuntu-24.04-riscv.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-24.04-riscv to native-runner matrix.os in release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched commit history, PRs, CI runs, and maintainer conventions for cmake-wheel/cmeel-octomap",
+          "why": "Confirm the existing native per-architecture runner topology, workflow trigger/guard behavior, and commit formatting rules before editing."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv to matrix.os in wheel and test-wheel jobs of .github/workflows/release.yml",
+          "why": "Enable native Linux riscv64 wheel builds and tests following the nearest precedent (ubuntu-24.04-arm) without altering existing runners or release logic."
+        },
+        {
+          "what": "Reproduced wheel build and simple503 wheel installation inside the pinned linux/riscv64 Docker image and ran the 3-reviewer review loop",
+          "why": "Validate that all dependencies resolve as wheels from public PyPI on riscv64, that cmeel builds a valid riscv64 wheel, and that the committed series passes independent review."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-octomap/36",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Log /tmp/gh-aw/agent/repro-logs/build-and-test.log (sha256 bace49d592c3d0758ec5b279dcb6e4f111c5942ac95db5a61b3672b4df47ba36, exit 1). Upstream release.yml intentionally sets CMEEL_RUN_TESTS=\"false\" in CIBW_ENVIRONMENT; re-running with CMEEL_RUN_TESTS=false passed (exit 0).",
+          "what": "Exploratory wheel build with CMEEL_RUN_TESTS=true failed 1 of 15 OctoMap CTest cases (test_color_tree: 3431!=1034)"
+        }
+      ],
+      "history_digest": "954883a882e52d4dab975791a4cc7031fcd7541f1bb03a840ce78a4279549612",
+      "open_items": [
+        "Verify in fork PR CI that pipx install cibuildwheel, cibuildwheel (manylinux_2_39_riscv64 and musllinux_1_2_riscv64), actions/setup-python@v7 (3.13), and check-macos-linux all succeed on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d99b8bf9da45ae4009a7ecf99ae8c1a100b114d8aea266619316583224b6ca50"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/commit conventions. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to the wheel and test-wheel job matrices in .github/workflows/release.yml, matching the repository's native per-architecture runner topology. Verified wheel build, public PyPI wheel-only dependency resolution, simple503 indexing, and installation of ELF64 RISC-V liboctomap.so in the linux/riscv64 reproduction image. All 3 independent reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and simple503 install test (CMEEL_RUN_TESTS=false, --only-binary=:all:)",
+          "evidence": "Exit 0, log sha256 419ffd2122f3726f14ad0f5d5c171a277d5b5f2c0789021ee449846abb6cb606; built cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl and verified liboctomap.so.1.10.0 is ELF64 RISC-V.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and line-ending check on .github/workflows/release.yml",
+          "evidence": "yaml.safe_load parsed wheel and test-wheel os matrices with ubuntu-24.04-riscv; verified LF endings and trailing newline.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI on ubuntu-24.04-riscv",
+          "evidence": "Runs automatically after trusted push to riseproject-upstreaming/cmeel-octomap riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-octomap/36@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:15:00.281834+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49930235144"
+    }
+  },
+  "digests": {
+    "report": "de530faea04dcca9580fe72f6b12d45ecc68f4405b1ec2e098c15ec49051ff36"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-octomap--36-r1-49930235144",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to the wheel and test-wheel job matrices in .github/workflows/release.yml, matching the repository's native per-architecture runner topology. Verified wheel build, public PyPI wheel-only dependency resolution, simple503 indexing, and installation of ELF64 RISC-V liboctomap.so in the linux/riscv64 reproduction image. All 3 independent reviewers returned OK."
+}

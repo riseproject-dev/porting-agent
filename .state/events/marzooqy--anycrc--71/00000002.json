@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:04:07.118657+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "fork": "riseproject-upstreaming/anycrc",
+    "from_state": "queued.provisioning",
+    "head": "bd29fd599564eccb0321908ea852a25e404c9b79",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49936821857
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
