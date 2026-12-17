@@ -1,0 +1,101 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "817b3305de5fec3060e9b81a5577e5d08278de5a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154046069287,
+        "name": "auto64 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154046069487,
+        "name": "manylinux2014 auto64 on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154046069491,
+        "name": "auto32 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154046069757,
+        "name": "Build wheels on Linux riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154046069872,
+        "name": "Build wheels on Linux arm64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154046069906,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154056426802,
+        "name": "Upload if tagged commit",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pyclipper",
+    "repository_id": 1499908672,
+    "run_attempt": 1,
+    "run_id": 49976177154,
+    "test_merge_sha": null,
+    "workflow_id": 457200950,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T04:56:25.813044+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "debug_present": false,
+  "evidence_id": "ci-1499908672-49976177154-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'manylinux2014 auto64 on ubuntu-latest' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49976177154 attempt 1: failed"
+}

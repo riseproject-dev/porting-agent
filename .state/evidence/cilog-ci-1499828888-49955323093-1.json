@@ -1,0 +1,35 @@
+{
+  "collected_at": "2026-12-17T04:56:25.813044+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "ci_evidence_id": "ci-1499828888-49955323093-1",
+    "failing_jobs_not_read": 0,
+    "head": "5bce8690d9e021b22d94f1293bf5bc38bcc5cba1",
+    "jobs": [
+      {
+        "bytes_read": 4377,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 153976977991,
+        "name": "All tests passed",
+        "tail": "﻿2026-12-17T01:59:09.0743180Z Current runner version: '2.338.2'\n2026-12-17T01:59:09.0756186Z ##[group]Runner Image Provisioner\n2026-12-17T01:59:09.0756838Z Hosted Compute Agent\n2026-12-17T01:59:09.0757247Z Version: 20261207.648\n2026-12-17T01:59:09.0757882Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\n2026-12-17T01:59:09.0758410Z Build Date: 2026-12-07T12:11:09Z\n2026-12-17T01:59:09.0758872Z Worker ID: {4c17f78d-8aa4-4d9b-9ca5-0411612c6da1}\n2026-12-17T01:59:09.0759398Z Region: westus3\n2026-12-17T01:59:09.0759782Z Cloud: Azure\n2026-12-17T01:59:09.0760182Z ##[endgroup]\n2026-12-17T01:59:09.0761106Z ##[group]Operating System\n2026-12-17T01:59:09.0761529Z Ubuntu\n2026-12-17T01:59:09.0761923Z 24.04.5\n2026-12-17T01:59:09.0762279Z LTS\n2026-12-17T01:59:09.0762674Z ##[endgroup]\n2026-12-17T01:59:09.0763092Z ##[group]Runner Image\n2026-12-17T01:59:09.0763511Z Image: ubuntu-24.04-arm\n2026-12-17T01:59:09.0763944Z Version: 20261207.207.1\n2026-12-17T01:59:09.0764823Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261207.207/images/ubuntu/Ubuntu2404-Arm64-Readme.md\n2026-12-17T01:59:09.0765946Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261207.207\n2026-12-17T01:59:09.0766627Z ##[endgroup]\n2026-12-17T01:59:09.0767397Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T01:59:09.0768553Z Contents: read\n2026-12-17T01:59:09.0768965Z Metadata: read\n2026-12-17T01:59:09.0769367Z ##[endgroup]\n2026-12-17T01:59:09.0770719Z Secret source: Actions\n2026-12-17T01:59:09.0771368Z Cache mode: write\n2026-12-17T01:59:09.0771875Z Prepare workflow directory\n2026-12-17T01:59:09.1001049Z Prepare all required actions\n2026-12-17T01:59:09.1033060Z Getting action download info\n2026-12-17T01:59:09.5480528Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)\n2026-12-17T01:59:09.6542287Z Download action repository 'jdx/mise-action@v5' (SHA:409a78585f16b1cb5a75497118d8054c35839b01)\n2026-12-17T01:59:10.5590489Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)\n2026-12-17T01:59:11.1390960Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)\n2026-12-17T01:59:11.6930691Z Download action repository 'taiki-e/install-action@nextest' (SHA:7ddd2ff4321fd59f38251f7b3a7746b5053705c1)\n2026-12-17T01:59:12.2656541Z Download action repository 'arduino/setup-protoc@v3' (SHA:c65c819552d16ad3c9b72d9dfd5ba5237b9c906b)\n2026-12-17T01:59:12.7533542Z Download action repository 'hashicorp/setup-terraform@v4' (SHA:dfe3c3f87815947d99a8997f908cb6525fc44e9e)\n2026-12-17T01:59:13.2689968Z Download action repository 'azure/setup-helm@v5' (SHA:2f5e7bc67f1f9972ab16657bb795f36d8f04de0e)\n2026-12-17T01:59:13.7929142Z Complete job name: All tests passed\n2026-12-17T01:59:13.8358187Z ##[group]Run if ! echo \"$TITLE\" | grep -qE '^(feat|fix|refactor|chore|docs|test|ci|perf)(\\(.+\\))?!?: .+'; then\n2026-12-17T01:59:13.8358805Z [36;1mif ! echo \"$TITLE\" | grep -qE '^(feat|fix|refactor|chore|docs|test|ci|perf)(\\(.+\\))?!?: .+'; then[0m\n2026-12-17T01:59:13.8359356Z [36;1m  echo \"::error::PR title must follow Conventional Commits: <type>: <description>\"[0m\n2026-12-17T01:59:13.8359827Z [36;1m  echo \"  Valid types: feat, fix, refactor, chore, docs, test, ci, perf\"[0m\n2026-12-17T01:59:13.8360231Z [36;1m  echo \"  Example: feat: add Azure container deployment support\"[0m\n2026-12-17T01:59:13.8360536Z [36;1m  exit 1[0m\n2026-12-17T01:59:13.8360719Z [36;1mfi[0m\n2026-12-17T01:59:13.8392757Z shell: /usr/bin/bash -e {0}\n2026-12-17T01:59:13.8393159Z env:\n2026-12-17T01:59:13.8393342Z   CARGO_INCREMENTAL: 0\n2026-12-17T01:59:13.8393553Z   CARGO_NET_GIT_FETCH_WITH_CLI: true\n2026-12-17T01:59:13.8393802Z   CARGO_BUILD_JOBS: 12\n2026-12-17T01:59:13.8394073Z   NEXTEST_TEST_THREADS: 10\n2026-12-17T01:59:13.8394307Z   TITLE: CI: develop riscv64 support\n2026-12-17T01:59:13.8394527Z ##[endgroup]\n2026-12-17T01:59:13.8494590Z ##[error]PR title must follow Conventional Commits: <type>: <description>\n2026-12-17T01:59:13.8498422Z   Valid types: feat, fix, refactor, chore, docs, test, ci, perf\n2026-12-17T01:59:13.8499024Z   Example: feat: add Azure container deployment support\n2026-12-17T01:59:13.8502393Z ##[error]Process completed with exit code 1.\n2026-12-17T01:59:13.8725693Z Cleaning up orphan processes\n",
+        "truncated": false
+      }
+    ],
+    "repository": "riseproject-upstreaming/alien",
+    "run_attempt": 1,
+    "run_id": 49955323093,
+    "workflow": ".github/workflows/ci-fork.yml"
+  },
+  "digests": {
+    "jobs": "f70bdba52ce577fa09042153629defb7b6da16b5944ce9665d56fc0e74c11f4c"
+  },
+  "evidence_id": "cilog-ci-1499828888-49955323093-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 1 failing jobs of run 49955323093 attempt 1: All tests passed"
+}
