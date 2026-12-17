@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-17T04:09:09.633725+00:00",
+  "cause": {
+    "id": "ci-silent-0692164f37c7-r2",
+    "type": "observation"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "disabled_because": "job publish writes id-token and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/main.yml",
+        "state": "disabled_manually"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49973218305
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
