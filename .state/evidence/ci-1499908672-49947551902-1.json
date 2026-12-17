@@ -1,0 +1,125 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153950946472,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153950946778,
+        "name": "auto64 on macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153950946907,
+        "name": "Build wheels on Linux arm64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153950946965,
+        "name": "Build wheels on Linux riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153950946995,
+        "name": "universal2 on macos-latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153950947076,
+        "name": "auto32 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153950947105,
+        "name": "manylinux2014 auto64 on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153950947236,
+        "name": "auto64 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154031046459,
+        "name": "Upload if tagged commit",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pyclipper",
+    "repository_id": 1499908672,
+    "run_attempt": 1,
+    "run_id": 49947551902,
+    "test_merge_sha": null,
+    "workflow_id": 457200950,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T03:55:33.134568+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "debug_present": false,
+  "evidence_id": "ci-1499908672-49947551902-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheels on Linux riscv64' failed (failure)",
+    "job 'manylinux2014 auto64 on ubuntu-latest' failed (failure)",
+    "job 'universal2 on macos-latest' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49947551902 attempt 1: failed"
+}
