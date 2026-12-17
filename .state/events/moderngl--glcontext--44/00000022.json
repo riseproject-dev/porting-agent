@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:42:46.104209+00:00",
+  "cause": {
+    "id": "upstream-branch-6ce40bd554ad90f0014f77de0db524c126a3d5dd",
+    "type": "tick"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "6ce40bd554ad90f0014f77de0db524c126a3d5dd",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50128730776
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {}
+}

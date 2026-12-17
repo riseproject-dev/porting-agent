@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T18:42:46.104209+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17150057257,
+      "run_id": "50123951996"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "7847c0844aa74955ce1d1b8468e2958a78f919b5",
+    "head_before": "d2616ba0d59f0e9d55b62188d4d49dba6e40d097",
+    "patch": {
+      "base": "d2616ba0d59f0e9d55b62188d4d49dba6e40d097",
+      "head": "7847c0844aa74955ce1d1b8468e2958a78f919b5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created /tmp/venv in the ubuntu-24.04-riscv container, upgraded pip to 26.3.1 first so prebuilt maturin 1.16.0 riscv64 wheel and pytest 9.2.0 resolved from public PyPI, built the release wheel with CARGO_TARGET_DIR=/tmp/target, installed offline, and ran pytest -v tests.",
+          "evidence": "Exit 0 (log sha256 66da2ccb1626743f8b1b5d6bb30a7f4d3d779c3b4948c913965917de0e9ee23d): built based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl in 4m34s and passed 27/27 pytest tests in 0.60s.",
+          "lesson": "Using CARGO_TARGET_DIR=/tmp/target and --out /tmp/dist keeps ./fork clean while verifying the full riscv64 wheel build and test suite.",
+          "outcome": "adopted",
+          "title": "Two-step pip upgrade and riscv64 wheel build/test reproduction"
+        },
+        {
+          "description": "Kept commit 1 (a6841b8d) unchanged, replaced commit 2 with add riscv64 wheel build (0c5f6378, 1-line matrix addition in jobs.linux-cross), and cherry-picked both {debug} commits (b7ee2ad5, 7847c084).",
+          "evidence": "HEAD 7847c0844aa74955ce1d1b8468e2958a78f919b5, patches.mbox sha256 8df9ef616bdb7922ed0aba47f7b4e7ebe9398eb473eb10611ea637f7f04bc693; net diff vs expected_head removes only the 14 lines of QEMU/Docker riscv64 test steps in .github/workflows/build.yml; YAML valid; Round 1 review loop 3/3 OK (0 P0, 0 P1, 1 optional P2).",
+          "lesson": "Rewriting commit 2 keeps the non-debug series minimal and aligned with both upstream linux-cross precedent and owner steering.",
+          "outcome": "adopted",
+          "title": "Rewrite commit 2 to add riscv64 to linux-cross matrix without QEMU test steps"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream history and reproduced the based58 0.1.1 wheel build and 27-test pytest suite in the linux/riscv64 Ubuntu 24.04 reproduction Docker image.",
+          "why": "Confirm current upstream state and satisfy mandatory linux/riscv64 reproduction before editing."
+        },
+        {
+          "what": "Rewrote the 4-commit series on base_sha 6430e6a421d898e16b8d92c98c5a52d6686baff6, keeping commit 1 (a6841b8d) intact, replacing commit 2 with a 1-line riscv64 matrix addition (0c5f6378), and cherry-picking both {debug} commits (b7ee2ad5, 7847c084).",
+          "why": "Address owner review comment 4966888048 (luhenry) asking not to run riscv64-specific tests when other linux-cross targets do not test, while preserving clean commit history."
+        },
+        {
+          "what": "Ran Round 1 of the independent review loop with 3 fresh parallel reviewer subagents covering correctness/regressions/security, review feedback/conventions, and simplicity/scope/validation.",
+          "why": "Verify the rewritten series has zero P0/P1 defects and matches all rules and steering."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "508c002d1298aff1d0a5447b2914ad1727b487a17da7fa75b0c6540586872b8a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Commit a6841b8d's first bullet groups uraimo/run-on-arch-action@v3 under 'retired v2 actions', whereas the diff changes it from @master to @v3.",
+            "resolution": "Deferred as optional P2 commit-message wording polish (can be refined during submission_rewrite if desired).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording imprecision in commit 1 body for uraimo/run-on-arch-action"
+          }
+        ],
+        "round_digests": [
+          "8df9ef616bdb7922ed0aba47f7b4e7ebe9398eb473eb10611ea637f7f04bc693"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents (correctness/regressions/security: OK; review feedback/steering/conventions: OK with 1 optional P2 wording note; simplicity/scope/validation: OK). Zero P0 or P1 findings; stopped with optional_only and delivered the exact reviewed series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the development series on base_sha to remove the riscv64-only QEMU and Docker pytest steps from jobs.linux-cross in .github/workflows/build.yml per owner review comment 4966888048, so riscv64 matches all other linux-cross targets.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in ubuntu-24.04-riscv Docker image",
+          "evidence": "Exit 0, 27 passed in 0.60s, log sha256 66da2ccb1626743f8b1b5d6bb30a7f4d3d779c3b4948c913965917de0e9ee23d",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML safe_load validation of all 5 workflow files",
+          "evidence": "build.yml, docs.yml, lint.yml, nox.yml, and release.yml all parsed cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer Round 1 review loop",
+          "evidence": "All 3 reviewers returned OK / OK with notes (0 P0, 0 P1, 1 deferred P2) on series sha256 8df9ef616bdb7922ed0aba47f7b4e7ebe9398eb473eb10611ea637f7f04bc693",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI on rewritten head",
+          "evidence": "Will run automatically after trusted push of 7847c0844aa74955ce1d1b8468e2958a78f919b5 to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r10:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:09:40.911027+00:00",
+      "revision": 10,
+      "task": "development_repair",
+      "worker_run_id": "50123951996"
+    }
+  },
+  "digests": {
+    "report": "59b2623a12074248b33a276f0d5a96cecdfdb6765e57b01e4a0eab42effa3639"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r10-50123951996",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the development series on base_sha to remove the riscv64-only QEMU and Docker pytest steps from jobs.linux-cross in .github/workflows/build.yml per owner review comment 4966888048, so riscv64 matches all other linux-cross targets."
+}

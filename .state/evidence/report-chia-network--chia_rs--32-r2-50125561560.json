@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-17T18:42:46.104209+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "data": {
+    "artifact": {
+      "artifact_id": 17151221098,
+      "run_id": "50125561560"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Fork CI on riseproject-upstreaming/chia_rs#1 (commit https://github.com/riseproject-upstreaming/chia_rs/commit/bcafdecd70e897e0dd86aa17f5a79c217f08ac93) hits two blockers that the worker cannot fix within scope: (1) Check commit signing in https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064585 failed because worker commits are unsigned, while upstream requires signed commits (passing in https://github.com/Chia-Network/chia_rs/actions/runs/50098277128), and (2) .github/workflows/build-wheels.yml is disabled_manually on riseproject-upstreaming/chia_rs, so build-wheels-riscv64 never ran. In addition, https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064641 cancelled 4 macos-latest jobs (no_runner) and 3 self-hosted benchmark runner jobs (Generator performance (3.13), Generator performance (3.14), rust benchmarks). How should we proceed?\n\nOptions:\n1. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and authorize {debug} commits on riscv64-dev to disable .github/workflows/check-commit-signing.yml and unavailable fork runners (macos-latest and self-hosted benchmark in .github/workflows/benchmark.yml, plus any unavailable non-riscv64 runners in .github/workflows/build-wheels.yml), with a human signing commits during upstream submission.\n2. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and configure commit signing for pushes to riscv64-dev so Check commit signing passes natively, while disabling only unavailable fork runners via {debug} commits.\n3. Park riseproject-dev/porting-agent#32 because Chia-Network/chia_rs enforces signed commits on all PRs.\n\nRecommendation: Option 1 (or Option 2 if pipeline commit signing is available), so .github/workflows/build-wheels.yml can validate build-wheels-riscv64 on native ubuntu-24.04-riscv in fork CI while keeping upstream commit-signing requirements intact.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Check commit signing (.github/workflows/check-commit-signing.yml, run 49869064585) fails because commits authored by riseproject-upstreaming[bot] are unsigned; upstream requires cryptographic commit signatures and the worker has no signing key.",
+          ".github/workflows/build-wheels.yml (workflow ID 456668427) is disabled_manually on riseproject-upstreaming/chia_rs, so the added build-wheels-riscv64 job cannot execute in fork CI until enabled.",
+          "Three jobs in .github/workflows/benchmark.yml (run 49869064641) require Chia-Network's self-hosted 'benchmark' runner and timed out after 24h (cancelled with cause unknown), alongside 4 macos-latest jobs cancelled with no_runner."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Fork CI on riseproject-upstreaming/chia_rs#1 (commit https://github.com/riseproject-upstreaming/chia_rs/commit/bcafdecd70e897e0dd86aa17f5a79c217f08ac93) hits two blockers that the worker cannot fix within scope: (1) Check commit signing in https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064585 failed because worker commits are unsigned, while upstream requires signed commits (passing in https://github.com/Chia-Network/chia_rs/actions/runs/50098277128), and (2) .github/workflows/build-wheels.yml is disabled_manually on riseproject-upstreaming/chia_rs, so build-wheels-riscv64 never ran. In addition, https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064641 cancelled 4 macos-latest jobs (no_runner) and 3 self-hosted benchmark runner jobs (Generator performance (3.13), Generator performance (3.14), rust benchmarks). How should we proceed?\n\nOptions:\n1. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and authorize {debug} commits on riscv64-dev to disable .github/workflows/check-commit-signing.yml and unavailable fork runners (macos-latest and self-hosted benchmark in .github/workflows/benchmark.yml, plus any unavailable non-riscv64 runners in .github/workflows/build-wheels.yml), with a human signing commits during upstream submission.\n2. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and configure commit signing for pushes to riscv64-dev so Check commit signing passes natively, while disabling only unavailable fork runners via {debug} commits.\n3. Park riseproject-dev/porting-agent#32 because Chia-Network/chia_rs enforces signed commits on all PRs.\n\nRecommendation: Option 1 (or Option 2 if pipeline commit signing is available), so .github/workflows/build-wheels.yml can validate build-wheels-riscv64 on native ubuntu-24.04-riscv in fork CI while keeping upstream commit-signing requirements intact.",
+        "expected_head": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a {debug} commit or run Docker reproduction because Check commit signing would fail again on any unsigned commit and build-wheels.yml is disabled_manually on the fork, requiring human intervention first."
+        ],
+        "validation_performed": [
+          "Inspected all 5 fork workflow runs on riseproject-upstreaming/chia_rs for bcafdecd70e897e0dd86aa17f5a79c217f08ac93 and verified workflow states on both riseproject-upstreaming/chia_rs and Chia-Network/chia_rs.",
+          "Verified that audit-check.yml (49869064752), prettier.yml (49869064633), and all ubuntu-latest and windows-latest Unit Tests in benchmark.yml (49869064641) passed on bcafdecd70e897e0dd86aa17f5a79c217f08ac93.",
+          "Verified upstream check-commit-signing.yml passes on Chia-Network/chia_rs PR #1529 (run 50098277128) and main (run 50110112095), and that fork commit bcafdecd70e897e0dd86aa17f5a79c217f08ac93 has no GPG/SSH signature."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chia_rs--32-r2-50125561560",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified all 5 fork workflow runs and workflow states via github-authenticated, confirmed commit bcafdecd70e897e0dd86aa17f5a79c217f08ac93 is unsigned, confirmed check-commit-signing.yml passes upstream, and found build-wheels.yml is disabled_manually on the fork. Delivered needs_clarification rather than pushing an unsigned {debug} commit that would still fail Check commit signing without running build-wheels.yml.",
+          "evidence": "Fork runs 49869064585 (check-commit-signing failed: UNSIGNED bcafdec), 49869064641 (benchmark.yml: 4 macos-latest no_runner, 3 self-hosted benchmark unknown), 49869064633 (prettier passed), 49869064752 (audit-check passed), 49869064789 (dependency-review skipped). Fork workflow 456668427 (.github/workflows/build-wheels.yml) state is disabled_manually; upstream workflow 114143427 is active. Upstream run 50098277128 (check-commit-signing) passed.",
+          "lesson": "Do not push a {debug} commit for cancelled runners when check-commit-signing.yml fails on unsigned commits and the target workflow build-wheels.yml is disabled_manually on the fork; pause for human steering first.",
+          "outcome": "adopted",
+          "title": "Diagnose fork CI blockers and request human decision via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI evidence, all workflow runs, and workflow states on riseproject-upstreaming/chia_rs and Chia-Network/chia_rs for bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+          "why": "Identify the root cause of the Check commit signing failure and the 7 cancelled jobs in benchmark.yml, and check whether build-wheels.yml executed on the fork PR."
+        }
+      ],
+      "contribution_id": "chia-network--chia_rs/32",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064585 reported UNSIGNED: bcafdecd70e897e0dd86aa17f5a79c217f08ac93|riseproject-upstreaming[bot]; worker has no signing key and upstream check-commit-signing passes (https://github.com/Chia-Network/chia_rs/actions/runs/50098277128).",
+          "what": "Check commit signing failed on bcafdecd70e897e0dd86aa17f5a79c217f08ac93"
+        },
+        {
+          "evidence": "actions_list list_workflows on riseproject-upstreaming/chia_rs returned workflow 456668427 (.github/workflows/build-wheels.yml) with state disabled_manually.",
+          "what": ".github/workflows/build-wheels.yml did not run on riseproject-upstreaming/chia_rs#1"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064641 cancelled 4 macos-latest jobs (no_runner) and 3 self-hosted benchmark runner jobs (Generator performance 3.13/3.14, rust benchmarks; cause unknown after 24h queue timeout).",
+          "what": "7 jobs cancelled in .github/workflows/benchmark.yml"
+        }
+      ],
+      "history_digest": "b312923ba39ba92c68b432638fcbabb1f92c5a37dd21a4858a3fbf5701b2e2ce",
+      "open_items": [
+        "Human decision needed on enabling .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and how to handle .github/workflows/check-commit-signing.yml for unsigned worker commits.",
+        "After human steering, disable unavailable fork runners (macos-latest and self-hosted benchmark in .github/workflows/benchmark.yml, and any unavailable non-riscv64 runners in .github/workflows/build-wheels.yml) via {debug} commits."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI on bcafdecd70e897e0dd86aa17f5a79c217f08ac93 and requested human clarification: Check commit signing fails because worker commits are unsigned (while upstream passes), and .github/workflows/build-wheels.yml is disabled_manually on riseproject-upstreaming/chia_rs so build-wheels-riscv64 never ran.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork workflow runs and states on riseproject-upstreaming/chia_rs",
+          "evidence": "Listed all 9 fork workflows and all 5 PR #1 runs via github-authenticated actions_list.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream check-commit-signing and build-wheels workflow states on Chia-Network/chia_rs",
+          "evidence": "Verified build-wheels.yml (114143427) is active and check-commit-signing.yml passes on PR #1529 (50098277128) and main (50110112095).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chia_rs/32@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:17:30.681704+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50125561560"
+    }
+  },
+  "digests": {
+    "report": "170431b0cb438fcb41d24a2a1dd3a3996dc3db89565cb82c1060dcfbfd604798"
+  },
+  "evidence_id": "report-chia-network--chia_rs--32-r2-50125561560",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI on bcafdecd70e897e0dd86aa17f5a79c217f08ac93 and requested human clarification: Check commit signing fails because worker commits are unsigned (while upstream passes), and .github/workflows/build-wheels.yml is disabled_manually on riseproject-upstreaming/chia_rs so build-wheels-riscv64 never ran."
+}

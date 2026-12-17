@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T18:42:46.104209+00:00",
+  "cause": {
+    "id": "50125561560",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chia_rs/32",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: Fork CI on riseproject-upstreaming/chia_rs#1 (commit https://github.com/riseproject-upstreaming/chia_rs/commit/bcafdecd70e897e0dd86aa17f5a79c217f08ac93) hits two blockers that the worker cannot fix within scope: (1) Check commit signing in https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064585 failed because worker commits are unsigned, while upstream requires signed commits (passing in https://github.com/Chia-Network/chia_rs/actions/runs/50098277128), and (2) .github/workflows/build-wheels.yml is disabled_manually on riseproject-upstreaming/chia_rs, so build-wheels-riscv64 never ran. In addition, https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064641 cancelled 4 macos-latest jobs (no_runner) and 3 self-hosted benchmark runner jobs (Generator performance (3.13), Generator performance (3.14), rust benchmarks). How should we proceed?\n\nOptions:\n1. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and authorize {debug} commits on riscv64-dev to disable .github/workflows/check-commit-signing.yml and unavailable fork runners (macos-latest and self-hosted benchmark in .github/workflows/benchmark.yml, plus any unavailable non-riscv64 runners in .github/workflows/build-wheels.yml), with a human signing commits during upstream submission.\n2. Enable .github/workflows/build-wheels.yml on riseproject-upstreaming/chia_rs and configure commit signing for pushes to riscv64-dev so Check commit signing passes natively, while disabling only unavailable fork runners via {debug} commits.\n3. Park riseproject-dev/porting-agent#32 because Chia-Network/chia_rs enforces signed commits on all PRs.\n\nRecommendation: Option 1 (or Option 2 if pipeline commit signing is available), so .github/workflows/build-wheels.yml can validate build-wheels-riscv64 on native ubuntu-24.04-riscv in fork CI while keeping upstream commit-signing requirements intact.",
+    "question_evidence_id": "question-chia-network--chia_rs--32-r2-50125561560",
+    "reason": "QUESTION FOR A HUMAN: Fork CI on riseproject-upstreaming/chia_rs#1 (commit https://github.com/riseproject-upstreaming/chia_rs/commit/bcafdecd70e897e0dd86aa17f5a79c217f08ac93) hits two blockers that the worker cannot fix within scope: (1) Check commit signing in https://github.com/riseproject-upstreaming/chia_rs/actions/runs/49869064585 failed because worker commits are unsigned, while upstream requires signed commits (passing in https://github.com/Chia-Network/chia_rs/actions/runs/50098277128), ",
+    "report_evidence_id": "report-chia-network--chia_rs--32-r2-50125561560",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50128730776
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
