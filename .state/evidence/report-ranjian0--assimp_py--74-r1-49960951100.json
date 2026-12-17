@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T03:48:18.424497+00:00",
+  "contribution_id": "ranjian0--assimp_py/74",
+  "data": {
+    "artifact": {
+      "artifact_id": 17077598030,
+      "run_id": "49960951100"
+    },
+    "changed_files": [
+      ".github/workflows/python-publish.yml"
+    ],
+    "head_after": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+    "head_before": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "patch": {
+      "base": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+      "head": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/assimp_py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Converted build_wheels_manylinux and build_wheels_musllinux from arch list + ternary runs-on to matrix.include with arch/runner pairs, kept actions/setup-python@v7 (3.14) and cibuildwheel==4.2.1, updated inspect to expect 27 wheels with manylinux_2_39_riscv64 and musllinux_1_2_riscv64, and added a separate {debug} pull_request trigger.",
+          "evidence": "Verified /opt/hostedtoolcache/Python/3.14.10/riscv64 in ubuntu-24.04-riscv image, full riscv64 build + pytest passed (38 passed, 19 skipped, log sha256 15aabb8f6422042f8c5365e16ca1fedcbdb17634ede445da962440ba35302d1a), cibuildwheel==4.2.1 printed all 6 expected riscv64 identifiers (exit 0, log sha256 50bd449e78bb56c61b772f6618b08fe3015f93568c3d7d5986699668ceb7b31a), YAML valid, 3 reviewers returned OK.",
+          "lesson": "ubuntu-24.04-riscv preinstalls Python 3.14.10 in the hosted toolcache, so upstream's actions/setup-python@v7 + pip install cibuildwheel==4.2.1 steps work without switching to pypa/cibuildwheel action.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix.include with existing actions/setup-python@v7 + cibuildwheel==4.2.1"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native riscv64 matrix rows on ubuntu-24.04-riscv to build_wheels_manylinux and build_wheels_musllinux and update inspect in .github/workflows/python-publish.yml",
+          "why": "Follow upstream's native-per-architecture runner topology (ubuntu-24.04-arm precedent from e4e6fdb) to build, test, and publish cp312-cp314 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request on master in .github/workflows/python-publish.yml",
+          "why": "python-publish.yml only has workflow_dispatch and release triggers; a fork-only pull_request trigger is required for development PR CI to validate riscv64 wheel builds and inspect while keeping upload_pypi steps skipped."
+        }
+      ],
+      "contribution_id": "ranjian0--assimp_py/74",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "c39de59a2367b3479b20731cdb6e31f80c6d88cf1f975fc2a68cb756b75668f1",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5a7b5513007aceca74eaaf2434ab8edc59d13e8f6be4138c220037738e418d8f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series.mbox (sha256 5a7b5513007aceca74eaaf2434ab8edc59d13e8f6be4138c220037738e418d8f). All 3 returned Merge verdict: OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds (manylinux_2_39 and musllinux_1_2 on ubuntu-24.04-riscv) and updated the inspect gate (21 -> 27 wheels) in .github/workflows/python-publish.yml, plus a separate {debug} commit adding a pull_request trigger for fork CI validation. Verified full riscv64 build, pytest, cibuildwheel==4.2.1 build identifiers, and 3-reviewer loop (all OK).",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Full riscv64 build and pytest in ubuntu-24.04-riscv container",
+          "evidence": "Built assimp_py.cpython-312-riscv64-linux-gnu.so (ELF 64-bit UCB RISC-V) with cmake-4.5.1 riscv64 wheel from public PyPI; pytest -v tests exited 0 (38 passed, 19 NumPy-optional skipped); log sha256 15aabb8f6422042f8c5365e16ca1fedcbdb17634ede445da962440ba35302d1a.",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel==4.2.1 riscv64 build identifiers with Python 3.14.10 in ubuntu-24.04-riscv container",
+          "evidence": "Exited 0 and printed cp312/cp313/cp314 for manylinux_riscv64 and musllinux_riscv64 (no cp314t); log sha256 50bd449e78bb56c61b772f6618b08fe3015f93568c3d7d5986699668ceb7b31a.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/python-publish.yml",
+          "evidence": "python3 yaml.safe_load succeeded after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 (sha256 5a7b5513007aceca74eaaf2434ab8edc59d13e8f6be4138c220037738e418d8f): all 3 reviewers returned Merge verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end cibuildwheel container build on ubuntu-24.04-riscv",
+          "evidence": "Docker in Docker is not supported in sandbox; deferred to fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ranjian0--assimp_py/74@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:32:39.181963+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49960951100"
+    }
+  },
+  "digests": {
+    "report": "fde76b24c5f368a8234ddc383343e333f64278b937ec54709a5b54bd3c10f848"
+  },
+  "evidence_id": "report-ranjian0--assimp_py--74-r1-49960951100",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds (manylinux_2_39 and musllinux_1_2 on ubuntu-24.04-riscv) and updated the inspect gate (21 -> 27 wheels) in .github/workflows/python-publish.yml, plus a separate {debug} commit adding a pull_request trigger for fork CI validation. Verified full riscv64 build, pytest, cibuildwheel==4.2.1 build identifiers, and 3-reviewer loop (all OK)."
+}

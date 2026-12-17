@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-17T03:48:18.424497+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "data": {
+    "artifact": {
+      "artifact_id": 17078111699,
+      "run_id": "49967500249"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "adc5f2d627e3e054d20cad80e52a92b24ee67d44",
+    "head_before": "2480deb60eec9e85d49c65ce05812d659bf6e441",
+    "patch": {
+      "base": "2480deb60eec9e85d49c65ce05812d659bf6e441",
+      "head": "adc5f2d627e3e054d20cad80e52a92b24ee67d44",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/atomic-dict"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created .github/workflows/wheels.yml running pypa/cibuildwheel@v3 on ubuntu-latest with matrix.arch [x86_64, riscv64], conditional docker/setup-qemu-action@v3 for riscv64, CIBW_BEFORE_BUILD cleanup for c_build.py's in-tree artifacts, CIBW_TEST_SOURCES=tests with wheel .so import assertion and tests/test_atomic_dict.py, least-privilege contents: read permissions, and per-arch artifact upload.",
+          "evidence": "Commit adc5f2d627e3e054d20cad80e52a92b24ee67d44; linux/riscv64 reproduction passed (exit 0, log sha256 0378d07c5dc5a0d929ea2f6efba7a8668201a042e75124ab4e7579796f3448fb); YAML valid; Round 1 review loop (3/3 reviewers OK, 0 findings).",
+          "lesson": "c_build.py builds atomic_dict/capi.*.so and build/ in-place in the checkout, so CIBW_BEFORE_BUILD cleanup is necessary when cibuildwheel builds multiple Python versions and manylinux/musllinux wheels sequentially in one job.",
+          "outcome": "adopted",
+          "title": "Add cibuildwheel workflow for Linux x86_64 and riscv64 wheels"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream history and downstream recipe, reproduced linux/riscv64 build and test in the exact reproduction container, and added .github/workflows/wheels.yml.",
+          "why": "Upstream terpstra/atomic-dict has no CI workflows or riscv64 wheels on PyPI; the verified plan scopes this configuration_integration task to .github/workflows/* using cibuildwheel on ubuntu-latest."
+        }
+      ],
+      "contribution_id": "terpstra--atomic-dict/79",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "a9be2bcc06f03c65c5c5c8d1993b6f1eb8519791d1e8918107a1c6068eab7c60",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a0940a52000412e22e8f3af973d5134b5ed887987ef5666c1a75aee95b8183a8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers covering correctness/regressions, tests/workflow security, and simplicity/scope/conventions on series sha256 a0940a52000412e22e8f3af973d5134b5ed887987ef5666c1a75aee95b8183a8. All three returned OK with zero findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added .github/workflows/wheels.yml using pypa/cibuildwheel@v3 on ubuntu-latest (with QEMU for riscv64) to build, test, and upload Linux x86_64 and riscv64 wheels for atomic-dict; verified native linux/riscv64 build and test in the reproduction container and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and test in exact reproduction container",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, GCC 13.3.0, built atomic_dict-0.5.0-cp312-cp312-linux_riscv64.whl, tests/test_atomic_dict.py printed OK!, log sha256 0378d07c5dc5a0d929ea2f6efba7a8668201a042e75124ab4e7579796f3448fb",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/wheels.yml",
+          "evidence": "python3 yaml.safe_load exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel reviewer subagents (correctness/regressions, tests/security, simplicity/scope/conventions) all returned OK with 0 findings on series sha256 a0940a52000412e22e8f3af973d5134b5ed887987ef5666c1a75aee95b8183a8",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of .github/workflows/wheels.yml",
+          "evidence": "Runs on the fork PR after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "terpstra--atomic-dict/79@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T03:19:34.753364+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "49967500249"
+    }
+  },
+  "digests": {
+    "report": "d1d7ff585592eb2878eee4f653ecc8474ec8b4821ca00a695cfe6024fc353f61"
+  },
+  "evidence_id": "report-terpstra--atomic-dict--79-r2-49967500249",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added .github/workflows/wheels.yml using pypa/cibuildwheel@v3 on ubuntu-latest (with QEMU for riscv64) to build, test, and upload Linux x86_64 and riscv64 wheels for atomic-dict; verified native linux/riscv64 build and test in the reproduction container and passed a 3-reviewer review loop cleanly."
+}
