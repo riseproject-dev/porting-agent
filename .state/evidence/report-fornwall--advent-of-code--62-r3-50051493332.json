@@ -1,0 +1,142 @@
+{
+  "collected_at": "2026-12-17T12:59:22.217862+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17117557903,
+      "run_id": "50051493332"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "0e19112f01ef03b66e968a4caccb0f1832ffea94",
+    "head_before": "3ea81461d8bf257456fe5d23dbab0b51771c6ae5",
+    "patch": {
+      "base": "3ea81461d8bf257456fe5d23dbab0b51771c6ae5",
+      "head": "0e19112f01ef03b66e968a4caccb0f1832ffea94",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/advent-of-code"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added pull_request: to .github/workflows/ci.yml on top of 3ea81461d8bf257456fe5d23dbab0b51771c6ae5 without changing deploy-site or compare-benchmarks.",
+          "evidence": "Round 1 reviewers identified a P0 (jobs.deploy-site with permissions: deployments: write and if: github.ref == 'refs/heads/main' keeps ci.yml disabled on the fork) and a P1 (compare-benchmarks Post commit comment would run on the same-fork PR and fail with HTTP 403 under read-only GITHUB_TOKEN).",
+          "lesson": "Enabling pull_request on a fork also requires checking workflow safety gates on write-permission deployment jobs and same-repo PR token-write steps.",
+          "outcome": "abandoned",
+          "title": "Minimal {debug} commit adding only pull_request: under on:"
+        },
+        {
+          "description": "Amended the {debug} commit (0e19112f01ef03b66e968a4caccb0f1832ffea94) to add pull_request: under on: and set if: false on jobs.deploy-site and the Post commit comment step of jobs.compare-benchmarks.",
+          "evidence": "PyYAML safe_load exit 0; linux/riscv64 make test-python exit 0 (log sha256 59aae88a92a847e538dbe5e4bd06f6b4125af9e4d2037c60455930721aa5968d); Round 2 review loop returned 1x OK and 2x OK with notes, confirming both P0 and P1 closed.",
+          "lesson": "Isolating fork-only trigger and write-permission/comment guards in a {debug} commit keeps the upstream-bound riscv64 commit clean while letting fork PR CI execute.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit adding pull_request: and gating deploy-site and Post commit comment with if: false"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited .github/workflows/ci.yml history, fork workflow status, and review feedback review-1499912061-1-4961943752.",
+          "why": "Understand why no CI ran on PR #1 at 3ea81461d8bf257456fe5d23dbab0b51771c6ae5 and satisfy the owner's instruction without polluting the upstream-bound commit."
+        },
+        {
+          "what": "Appended a fork-only {debug} commit to .github/workflows/ci.yml adding pull_request: under on: and gating deploy-site and compare-benchmarks Post commit comment with if: false.",
+          "why": "Enable pull_request CI on the fork development PR, satisfy the fork workflow safety gate on deployments: write, and prevent HTTP 403 failures from read-only GITHUB_TOKEN in compare-benchmarks."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "d48b99cc18dc40d6f6a710a748ba0a26088b993f0a13f3a37a7218eedc734fdc",
+      "open_items": [
+        "Fork PR CI on riseproject-upstreaming/advent-of-code#1 must run after push to confirm ci.yml is re-enabled and actionlint, test-python, and test-python-wheels-riscv64 pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "jobs.deploy-site declared permissions: deployments: write with if: github.ref == 'refs/heads/main', which the fork workflow safety gate rejects, leaving ci.yml disabled.",
+            "resolution": "Set if: false on jobs.deploy-site in the fork-only {debug} commit; confirmed closed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "jobs.deploy-site kept ci.yml disabled under fork workflow safety policy"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Adding pull_request: makes github.event.pull_request.head.repo.full_name == github.repository true on PR #1, invoking peter-evans/commit-comment@v4 with a read-only GITHUB_TOKEN.",
+            "resolution": "Set if: false on the Post commit comment step in the fork-only {debug} commit; confirmed closed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "compare-benchmarks Post commit comment fails with HTTP 403 on same-fork pull_request"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Pushing to riscv64-dev while PR #1 is open triggers both push and pull_request CI runs.",
+            "resolution": "Deferred as optional to keep the {debug} diff minimal and preserve upstream push triggers untouched.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Keeping push: branches: ['**'] alongside pull_request: triggers duplicate CI runs"
+          }
+        ],
+        "round_digests": [
+          "0cd22696d2f6e2036719e1535d8542e5340c4ce192c9d35c5d9f12a3e631fc73",
+          "de74c440f89a99d4521c5d23848d28c2f2989c49a01a2f74052831e9c5e53799"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 raised 1 P0 (deploy-site deployments: write keeping ci.yml disabled), 1 P1 (compare-benchmarks Post commit comment HTTP 403 on same-fork PR), and 1 P2 (duplicate push+PR runs). A worker fix pass resolved the P0 and P1 in the {debug} commit, and Round 2 confirmed both closed (1x OK, 2x OK with notes) with only the deferred P2 remaining."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/ci.yml adding on: pull_request: per review feedback and gating deploy-site and compare-benchmarks commit-comment with if: false so fork PR CI can be enabled and pass, verified on linux/riscv64 and cleared across 2 review rounds.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment check (uname -m, python3, rustup, cargo)",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, log sha256 b3a4badc80062dabfb307c7a3a8fd655a559cace9895c14ca0cc53d983bbcd3b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312 linux_riscv64 extension and passed Python tests, log sha256 59aae88a92a847e538dbe5e4bd06f6b4125af9e4d2037c60455930721aa5968d",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation on .github/workflows/ci.yml and .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load exit 0 on both workflow files",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI (actionlint and test-python-wheels-riscv64)",
+          "evidence": "Runs on GitHub Actions after push to riseproject-upstreaming/advent-of-code riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:15:00.779989+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50051493332"
+    }
+  },
+  "digests": {
+    "report": "2538d451704bf92f0f66e5a53f1d5ab4c0352f953c7bdf47f75fb33e1d83ca4d"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r3-50051493332",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/ci.yml adding on: pull_request: per review feedback and gating deploy-site and compare-benchmarks commit-comment with if: false so fork PR CI can be enabled and pass, verified on linux/riscv64 and cleared across 2 review rounds."
+}
