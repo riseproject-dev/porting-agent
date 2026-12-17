@@ -133,6 +133,11 @@ RECORDED_KINDS = {
         "they were charged are the pipeline's. When only those charges had made "
         "this contribution wait for a human, it is due for its task again; no human action is "
         "needed."),
+    "record_development_questions_released": (
+        "Released the questions on the development PR that the pipeline once recorded as "
+        "explanation-only inquiries, which nothing answered: the next observation reads them "
+        "as review feedback, and the agent answers them on the development PR. The revision and "
+        "evidence are unchanged; no human action is needed."),
     "record_branches_migrated": (
         "Moved this contribution to the fork's `riscv64-dev` branch: every fork now develops on "
         "`riscv64-dev` into the branch named like the upstream base. A pull request cannot "
@@ -845,6 +850,8 @@ RECORDED_ENTRIES = {
     "record_ci_wait_resumed": "CI on the development PR is started again by the pipeline.",
     "record_branches_migrated": ("This contribution moved to the `riscv64-dev` branch; its "
                                  "development PR is opened again."),
+    "record_development_questions_released": ("The questions on the development PR are read "
+                                              "again, and the agent answers them."),
     "record_series_requirements_superseded": ("The requirements of an earlier plan no longer "
                                               "apply; the current plan decides."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
