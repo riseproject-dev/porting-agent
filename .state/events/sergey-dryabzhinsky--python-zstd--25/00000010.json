@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-17T16:38:32.220024+00:00",
+  "cause": {
+    "id": "tick-r2",
+    "type": "tick"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50102780369
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "provisioning"
+  }
+}

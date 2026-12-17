@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-17T16:38:32.220024+00:00",
+  "cause": {
+    "id": "comment-7812967741",
+    "type": "command"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "queued.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "github_failures"
+    },
+    "to_state": "queued.idle",
+    "verb": "resume_provisioning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 1
+  },
+  "kind": "resume_provisioning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50102780369
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "idle",
+    "revision": 2
+  }
+}
