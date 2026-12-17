@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-17T00:30:27.075237+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2e05f7bb9e11cfa51e916fb8da4eaad8",
+        "path": ".state/evidence/history-2e05f7bb9e11cfa51e916fb8da4eaad8.json",
+        "sha256": "d44b3a53e11d9b391058f7a4ea434ddc14def558c3b36812bbf9bb53623270c1"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499894204-49941194544-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'test (ubuntu-latest, 3.9)' failed (failure)"
+          ],
+          "summary": ".github/workflows/pythonpackage.yml run 49941194544 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`doublemetaphone` has zero runtime dependencies and one direct reverse dependency (`probablepeople/0.5.6`) in the project graph. This matches the checkout's `setup.py` (no `install_requires`) and PyPI metadata (`requires_dist: null`). Build-time dependencies (`setuptools`, `wheel`, `cython` in `pyproject.toml`) and test-time dependency (`pytest` in `requirements.txt`) are not modeled as runtime edges in the graph; all of them plus pytest's transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) resolve as pure-Python `py3-none-any` wheels from public PyPI on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pythonpackage.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Contains the `wheels` job invoking `docker/setup-qemu-action` and `pypa/cibuildwheel` with `CIBW_ARCHS_LINUX: auto aarch64`. Must upgrade `docker/setup-qemu-action` to `v3`, upgrade `pypa/cibuildwheel` to `v3.3.1` (or newer 3.x), and append `riscv64` to `CIBW_ARCHS_LINUX`. `pyproject.toml` and `setup.py` require no changes.",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test` job runs `pytest` on x86_64 Linux/macOS/Windows; optional wheel-time testing (`CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests`) would also live in `.github/workflows/pythonpackage.yml`. `tests/test_metaphone.py` and `requirements.txt` need no changes (all 20 tests pass on `linux/riscv64`).",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `wheels` job uploads `wheelhouse/*.whl` to PyPI via `twine upload --skip-existing wheelhouse/*.whl` on tag pushes (`refs/tags/*`). Adding `riscv64` to `CIBW_ARCHS_LINUX` automatically includes the built `riscv64` wheels in the PyPI release; no separate release workflow or repository exists.",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` declare a standard Cython/C++ extension with `setuptools`, `wheel`, and `cython` build requirements, zero runtime dependencies, and no architecture-specific filters or metadata; no edits are required.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is 6 lines long and does not list supported platforms or architectures, and there is no `docs/` directory; no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`doublemetaphone/double_metaphone.cc`, `doublemetaphone/double_metaphone.h`, and `doublemetaphone/doublemetaphone.pyx` are portable C++/Cython with no architecture conditionals, assembly, or intrinsics, and compiled and passed all 20 tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-dedupeio--doublemetaphone--42-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-dedupeio--doublemetaphone--42-r0.json",
+            "sha256": "24513f0f0c58ea1fe2f8f8297016bea3de45d8e2ce38d21b038ef7a027d8fbe0"
+          },
+          "summary": "Completed full research for dedupeio/doublemetaphone (DoubleMetaphone v1.2 on PyPI). The C++/Cython extension builds unmodified and passes all 20 unit tests on linux/riscv64 with all build and test dependencies available as py3-none-any wheels on public PyPI. Recommending develop (configuration_integration) on .github/workflows/pythonpackage.yml to bump docker/setup-qemu-action to v3, bump pypa/cibuildwheel to v3.3.1, and add riscv64 to CIBW_ARCHS_LINUX following the existing shared ubuntu-latest + QEMU aarch64 precedent."
+        }
+      ],
+      "requested_at": "2026-12-17T00:30:27.075237+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/dedupeio/doublemetaphone\n\n### Packages\n\ndoublemetaphone\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-doublemetaphone.yml (cibuildwheel)\n- version analysed: 1.2 (no riscv64 wheel on pypi.org)\n- build requirements: `cython`, `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- python-wheels upstreaming-state already tracks this project (contributions: dedupeio--doublemetaphone/1527)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "7c1dbf87cdab44771f0001a92f1ee5f6431af351d4484d48b0478b9b0e54f0f8",
+        "id": 6703377756,
+        "number": 42,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/42"
+      }
+    },
+    "contribution_id": "dedupeio--doublemetaphone/42",
+    "dedupe_key": "dedupeio--doublemetaphone/42@g0.r2:development_repair",
+    "distributions": [
+      "doublemetaphone"
+    ],
+    "expected_head": "b6cca8fa1f76a83cb63070356b73ed02c76dd108",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/doublemetaphone",
+    "fork_name": "doublemetaphone",
+    "fork_repository_id": 1499894204,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499894204-49941194544-1",
+      "plan-dedupeio--doublemetaphone--42-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 42,
+    "upstream": "dedupeio/doublemetaphone",
+    "upstream_facing": false,
+    "upstream_repository_id": 55995721
+  },
+  "digests": {
+    "task_id": "2e05f7bb9e11cfa51e916fb8da4eaad837710ece0e830a06bc8fce0ee228bbb0"
+  },
+  "evidence_id": "task-2e05f7bb9e11cfa51e916fb8da4eaad8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task dedupeio--doublemetaphone/42@g0.r2:development_repair"
+}

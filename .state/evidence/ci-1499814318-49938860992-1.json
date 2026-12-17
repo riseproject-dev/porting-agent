@@ -1,0 +1,168 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921326931,
+        "name": "Build wheels for windows-ARM64",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921326991,
+        "name": "Build wheels for windows-AMD64",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327129,
+        "name": "Python 3.15",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327135,
+        "name": "Build wheels for linux-x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327143,
+        "name": "Build wheels for linux-riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327146,
+        "name": "Build wheels for linux-aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327152,
+        "name": "Python 3.14t",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327164,
+        "name": "Python 3.15t",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327232,
+        "name": "Python 3.13",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327260,
+        "name": "Python 3.14",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327320,
+        "name": "Python 3.11",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153921327335,
+        "name": "Python 3.12",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153930402232,
+        "name": "Coverage",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153931795299,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/time-machine",
+    "repository_id": 1499814318,
+    "run_attempt": 1,
+    "run_id": 49938860992,
+    "test_merge_sha": null,
+    "workflow_id": 457096710,
+    "workflow_path": ".github/workflows/main.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T00:30:27.075237+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "debug_present": false,
+  "evidence_id": "ci-1499814318-49938860992-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/main.yml run 49938860992 attempt 1: passed"
+}

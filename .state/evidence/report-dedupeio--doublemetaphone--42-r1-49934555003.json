@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T00:30:27.075237+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "artifact": {
+      "artifact_id": 17065480122,
+      "run_id": "49934555003"
+    },
+    "changed_files": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "head_after": "b6cca8fa1f76a83cb63070356b73ed02c76dd108",
+    "head_before": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+    "patch": {
+      "base": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+      "head": "b6cca8fa1f76a83cb63070356b73ed02c76dd108",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/doublemetaphone"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded `docker/setup-qemu-action@v2` to `@v3`, `pypa/cibuildwheel@v2.23.3` to `@v3.3.1`, and `CIBW_ARCHS_LINUX` to `auto aarch64 riscv64` in commit 1 (`64d0c594`). In commit 2 (`b6cca8fa`, `{debug}`), added `pull_request` trigger, removed the tag-only `if:` guard on `wheels`, and added `CIBW_TEST_REQUIRES_LINUX` and `CIBW_TEST_COMMAND_LINUX`.",
+          "evidence": "Matches plan `plan-dedupeio--doublemetaphone--42-r0`, PRs `dedupeio/doublemetaphone#29` and `#41`, and `@fgregg`'s `#7` precedent. `linux/riscv64` wheel build + 20/20 `pytest` tests passed (exit 0, log sha256 `ba3069ca915353a3968fda71a5020961ffe81aca9664b4b4f246482bc078a004`). Round 2 review loop returned 3/3 OK.",
+          "lesson": "Adding `CIBW_TEST_REQUIRES_LINUX` and `CIBW_TEST_COMMAND_LINUX` in the `{debug}` commit validates `manylinux` and `musllinux` `riscv64` wheels in fork CI without expanding the upstream diff.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-latest QEMU cibuildwheel with isolated `{debug}` fork CI commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, issues, and PRs for `.github/workflows/pythonpackage.yml`.",
+          "why": "Confirm the maintainer's runner topology precedent (`aarch64` via shared `ubuntu-latest` + QEMU + `cibuildwheel`) and verify open Dependabot PRs `#29` and `#41`."
+        },
+        {
+          "what": "Built editable and wheel distributions of `doublemetaphone` and ran `pytest` in the `linux/riscv64` reproduction container.",
+          "why": "Verify native `riscv64` compilation, pure-Python public PyPI dependency resolution, and full unit test passage."
+        },
+        {
+          "what": "Committed minimal 3-line upstream workflow change and separate `{debug}` fork-validation commit, then ran a 2-round review loop.",
+          "why": "Keep the upstream commit minimal while ensuring fork PR CI both builds and tests `manylinux` and `musllinux` `riscv64` wheels."
+        }
+      ],
+      "contribution_id": "dedupeio--doublemetaphone/42",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "d456f788d58247937d062cdb84c2fe52b9d00a5226e2fc6d8b888dddc49f476d",
+      "open_items": [
+        "Await fork GitHub Actions CI run on the development PR to verify `cibuildwheel@v3.3.1` QEMU builds and `pytest` runs for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In Round 1, `.github/workflows/pythonpackage.yml` built `riscv64` wheels under QEMU but defined no `CIBW_TEST_REQUIRES`/`CIBW_TEST_COMMAND`, leaving `musllinux_1_2_riscv64` and non-3.12 CPython wheels untested in fork CI.",
+            "resolution": "Amended the `{debug}` commit (`b6cca8fa`) to add `CIBW_TEST_REQUIRES_LINUX: pytest` and `CIBW_TEST_COMMAND_LINUX: pytest {project}/tests` while keeping the upstream commit (`64d0c594`) minimal. Confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI built riscv64 wheels without running tests against them"
+          }
+        ],
+        "round_digests": [
+          "2fb741f79fe582e8031ea8d83937abe6438f2c2d8572f72dc80ac4879e57b84a",
+          "205eed9ca172cb045ee95e6ac8fdcbee48fbf60990688a5424569be475ccdad2"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds of 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security). Round 1 identified 1 P1 finding (fork CI built riscv64 wheels without testing them); fixed by adding Linux wheel-test env vars in the `{debug}` commit. Round 2 confirmed the fix and found 0 issues (3/3 OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to `.github/workflows/pythonpackage.yml` by upgrading `docker/setup-qemu-action` to `v3`, upgrading `pypa/cibuildwheel` to `v3.3.1`, and adding `riscv64` to `CIBW_ARCHS_LINUX`, plus a separate `{debug}` commit enabling fork PR CI and Linux wheel tests.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 editable build and pytest in reproduction container",
+          "evidence": "exit 0; uname -m=riscv64, Python 3.12.3, g++ 13.3.0, 20/20 tests passed in 0.29s; log sha256 41591ac164c563038aeb58aceef68e52c0bfc5cd708f55ef63b278d420854bed",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (`pip wheel --no-deps`), clean venv install, and pytest in reproduction container",
+          "evidence": "exit 0; built doublemetaphone-1.2-cp312-cp312-linux_riscv64.whl, 20/20 tests passed; log sha256 ba3069ca915353a3968fda71a5020961ffe81aca9664b4b4f246482bc078a004",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of `.github/workflows/pythonpackage.yml`",
+          "evidence": "python3 yaml.safe_load exited 0 on both commits (64d0c594 and b6cca8fa)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions cibuildwheel QEMU build and Linux wheel tests",
+          "evidence": "Deferred to fork PR CI after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dedupeio--doublemetaphone/42@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:40:35.288453+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49934555003"
+    }
+  },
+  "digests": {
+    "report": "ca24e40100e2a08455db5231e4d3ec3480b0a69c75fd54c54036d87900339ae6"
+  },
+  "evidence_id": "report-dedupeio--doublemetaphone--42-r1-49934555003",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to `.github/workflows/pythonpackage.yml` by upgrading `docker/setup-qemu-action` to `v3`, upgrading `pypa/cibuildwheel` to `v3.3.1`, and adding `riscv64` to `CIBW_ARCHS_LINUX`, plus a separate `{debug}` commit enabling fork PR CI and Linux wheel tests."
+}

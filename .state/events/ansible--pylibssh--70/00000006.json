@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-17T00:30:27.075237+00:00",
+  "cause": {
+    "id": "development-pr-1-207155071756f81378cd52b90e376b5b117639df",
+    "type": "tick"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/ci-cd.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "207155071756f81378cd52b90e376b5b117639df",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49941571792
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}
