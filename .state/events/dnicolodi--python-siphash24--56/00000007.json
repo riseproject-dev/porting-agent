@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T00:53:30.031565+00:00",
+  "cause": {
+    "id": "49937525650",
+    "type": "result"
+  },
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "details": {
+    "branch_head": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+    "previous_head": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "report_evidence_id": "report-dnicolodi--python-siphash24--56-r1-49937525650",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49945405778
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

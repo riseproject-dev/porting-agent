@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T00:53:30.031565+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "artifact": {
+      "artifact_id": 17066113585,
+      "run_id": "49937525650"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+    "head_before": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "patch": {
+      "base": "2f762573726bd0775d85a7ac853958c4e76680a1",
+      "head": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-siphash24"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- os: ubuntu-24.04-riscv` to jobs.wheels.strategy.matrix.include in .github/workflows/wheels.yml (commit 7edf5216c8e0) following the native-per-architecture layout from commit d8da04c50fcb, and added `pull_request:` in a separate {debug} commit (dbb8c1240de0) so fork PR CI exercises wheels.yml while upload remains gated to tag pushes.",
+          "evidence": "linux/riscv64 Docker build/test exited 0 (log sha256 249be598f6f5531ddb11efc9737ce3186fa494d3e4a1ca42ca5407f5a620b024); reuse lint 18/18 OK; zizmor --offline . 0 findings; 3 reviewers returned OK / OK with notes.",
+          "lesson": "ubuntu-24.04-riscv includes Python 3.14 in toolcache and pipx pre-installed, so the single-line matrix addition works without modifying workflow steps.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with {debug} pull_request trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, PRs, issues, workflow runs, and RISE runner capabilities for dnicolodi/python-siphash24.",
+          "why": "Verify the plan's native-runner precedent, commit conventions, linter requirements, and whether ubuntu-24.04-riscv provides Python 3.14 and pipx."
+        },
+        {
+          "what": "Built siphash24 wheel and ran test.py and check.py inside the pinned linux/riscv64 Docker reproduction image.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm public PyPI build dependencies and C11/Cython compilation succeed with zero source changes."
+        },
+        {
+          "what": "Committed `- os: ubuntu-24.04-riscv` in .github/workflows/wheels.yml and a separate {debug} commit adding `pull_request:` trigger, then ran reuse, zizmor, and the review loop.",
+          "why": "Enable native riscv64 wheel builds upstream and allow fork development PR CI to validate wheels.yml without enabling upload."
+        }
+      ],
+      "contribution_id": "dnicolodi--python-siphash24/56",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "0b3e34dffdd240646e5e92ffb3bd1de44e5c7b00160d971fda7f3563e4423ccf",
+      "open_items": [
+        "Fork PR CI will validate the full cibuildwheel==4.2.1 manylinux_2_39_riscv64 build matrix on ubuntu-24.04-riscv once pushed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "wheels.yml runs python {project}/test.py for all architectures; check.py (which exercises siphash13 and intdigest) runs only in tests.yml on x86_64/macos/windows.",
+            "resolution": "Deferred by design: upstream treats test.py as the wheel test suite and check.py as a smoke test (issue #8), changing CIBW_TEST_COMMAND would alter non-riscv64 jobs, and check.py passed in linux/riscv64 Docker verification.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CIBW_TEST_COMMAND runs test.py only, not check.py"
+          }
+        ],
+        "round_digests": [
+          "8f1ba53284e047e7f9cf9751d977968c7db8d9e06faa209f93cfb1e0956c2077"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers on series.mbox (sha256 8f1ba53284e047e7f9cf9751d977968c7db8d9e06faa209f93cfb1e0956c2077): correctness/regressions returned OK, tests/validation/CI returned OK with 1 deferred P2 note, and simplicity/scope/security/conventions returned OK. Zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv row to .github/workflows/wheels.yml matching the upstream native-per-architecture runner topology, plus a {debug} commit enabling pull_request runs for fork CI validation. Verified riscv64 wheel build, test.py, check.py, reuse lint, zizmor 1.29.0, and a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build, install, unittest test.py (13 tests), and PYTHONHASHSEED=0 python check.py",
+          "evidence": "Exit 0; uname -m=riscv64; built siphash24-1.9-cp312-cp312-linux_riscv64.whl; 13/13 tests OK; log sha256 249be598f6f5531ddb11efc9737ce3186fa494d3e4a1ca42ca5407f5a620b024.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parse of .github/workflows/wheels.yml",
+          "evidence": "yaml.safe_load parsed 8 matrix rows and push/pull_request triggers cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "python -m reuse lint",
+          "evidence": "Exit 0; 18/18 files compliant with REUSE 3.3.",
+          "result": "passed"
+        },
+        {
+          "check": "zizmor --offline . (zizmor 1.29.0)",
+          "evidence": "Exit 0; 0 findings across all 4 workflows.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel==4.2.1 run on ubuntu-24.04-riscv",
+          "evidence": "Deferred to fork development PR CI triggered by the {debug} commit.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dnicolodi--python-siphash24/56@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:58:10.126560+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49937525650"
+    }
+  },
+  "digests": {
+    "report": "dd1ac4025b1e2051cf303588f4066ae02da502faf0ef8fd6962cf46c31097027"
+  },
+  "evidence_id": "report-dnicolodi--python-siphash24--56-r1-49937525650",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv row to .github/workflows/wheels.yml matching the upstream native-per-architecture runner topology, plus a {debug} commit enabling pull_request runs for fork CI validation. Verified riscv64 wheel build, test.py, check.py, reuse lint, zizmor 1.29.0, and a 3-reviewer review loop."
+}

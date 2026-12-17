@@ -1,0 +1,802 @@
+{
+  "collected_at": "2026-12-17T00:53:30.031565+00:00",
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.13.0"
+            }
+          ],
+          "generator": "pypa/cibuildwheel github-deploy.yml example",
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "      matrix:\n        # macos-13 is an intel runner, macos-14 is apple silicon\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]\n...\n          CIBW_ARCHS_LINUX: ${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}",
+          "origin": "looks_generated",
+          "path": ".github/workflows/buildwheels.yml",
+          "proposed_change": "--- a/.github/workflows/buildwheels.yml\n+++ b/.github/workflows/buildwheels.yml\n@@ -41,7 +41,7 @@ jobs:\n       fail-fast: false\n       matrix:\n         # macos-13 is an intel runner, macos-14 is apple silicon\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-latest, macos-15-intel]\n \n     steps:\n       - uses: actions/checkout@v6\n@@ -57,7 +57,7 @@ jobs:\n           CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis  # no cp314t armv7l wheel, building the Rust sdist hangs\n           CIBW_TEST_COMMAND: \"pytest {project}/test.py -v && python {project}/cydoctest.py -v\"\n           CIBW_SKIP: \"cp38-* cp39-*\"\n-          CIBW_ARCHS_LINUX: ${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}\n+          CIBW_ARCHS_LINUX: ${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}\n           CIBW_ARCHS_MACOS: ${{ runner.arch == 'X64' && 'auto' || 'auto universal2' }}\n           CIBW_ARCHS_WINDOWS: \"auto ARM64\"\n           CIBW_BUILD_FRONTEND: \"build\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.1 (manylinux_2_39 and musllinux_1_2 containers)",
+            "pipx run build --sdist"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5.6.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5.6.0",
+            "tox"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Drop support for Python 3.9 (end of life)",
+          "Fix hang when testing cp314t armv7l wheels (#153)",
+          "Add support for Python 3.15 and free-threaded Python (#150)",
+          "Include `armv7l` wheels (#123)",
+          "Fix buildwheels workflow (#141)"
+        ],
+        "observations": "119 of 120 sampled non-merge commits start with an uppercase letter, 119 of 120 omit a trailing period, 0 use conventional-commit prefixes, and 0 include `Signed-off-by:` trailers. Pull requests are squash-merged into a single commit on `master` with GitHub's `(#N)` suffix appended automatically. Short imperative titles (median 29 chars, p90 54 chars) with an optional concise body explaining the why (as in `#147` and `#153`) match project style.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "3899b2915d..b337cfb266 (last 120 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 120 non-merge commits on `master` (`3899b2915d..b337cfb266`) and commits touching `.github/workflows/buildwheels.yml`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/commits/b337cfb266140f0c16296f7f606391e514f1583d"
+          }
+        ],
+        "title_lengths": {
+          "max": 107,
+          "median": 29,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Run the wheel build and test suite (`pytest test.py -v && python cydoctest.py -v`) via `buildwheels.yml` (`workflow_dispatch`) to verify packaging changes."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md` exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/tree/b337cfb266140f0c16296f7f606391e514f1583d"
+          },
+          {
+            "finding": "Development Notes section documents only `download_amalgamation.py` and version tracking in `pyroaring/version.pxi` and `pyroaring/croaring_version.pxi`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/README.rst"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no pull request template.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/tree/b337cfb266140f0c16296f7f606391e514f1583d"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` (`buildwheels.yml` and `test.yml`) and no pull request template.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/tree/b337cfb266140f0c16296f7f606391e514f1583d/.github"
+          },
+          {
+            "finding": "`docs/` contains only `Makefile`, `conf.py`, `index.rst`, and `requirements.txt`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/tree/b337cfb266140f0c16296f7f606391e514f1583d/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and well-commented (matching `#150` and `#153`).",
+          "Verify the `buildwheels.yml` workflow end-to-end via `workflow_dispatch` so wheel builds and tests (`pytest test.py -v && python cydoctest.py -v`) are proven green before upstream submission.",
+          "Explain any runner prerequisite (installing the free RISE RISC-V Runners personal-account GitHub App for `ubuntu-24.04-riscv`) clearly in the PR description."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/buildwheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects a minimal, clean, single-commit diff to `.github/workflows/buildwheels.yml`, clear inline comments for any non-obvious cibuildwheel setting, and verified wheel build and test execution (`pytest test.py -v && python cydoctest.py -v`).",
+                "login": "Ezibenroc",
+                "review_urls": [
+                  "https://github.com/Ezibenroc/PyRoaringBitMap/pull/79#issuecomment-1306272386",
+                  "https://github.com/Ezibenroc/PyRoaringBitMap/pull/123#issuecomment-2787475909",
+                  "https://github.com/Ezibenroc/PyRoaringBitMap/pull/140#issuecomment-4085316359",
+                  "https://github.com/Ezibenroc/PyRoaringBitMap/pull/150#issuecomment-5946602650"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged PRs touching .github/workflows/buildwheels.yml (#79, #123, #127, #128, #140, #141, #142, #149, #150, #153)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/tree/b337cfb266140f0c16296f7f606391e514f1583d/.github"
+          },
+          {
+            "finding": "`@Ezibenroc` reviewed and merged `@jgr-gh`'s `buildwheels.yml` update.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/150#issuecomment-5946602650"
+          },
+          {
+            "finding": "`@Ezibenroc` reviewed and merged `@Fokko`'s `armv7l` wheel PR.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/123#issuecomment-2787475909"
+          },
+          {
+            "finding": "`@Ezibenroc` reviewed packaging architecture in depth, favoring clean minimal diffs and no committed generated files.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/79#issuecomment-1306272386"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ezibenroc--pyroaringbitmap/50",
+    "dependency_graph": {
+      "assessment": "`pyroaring` 1.2.0 has zero runtime dependencies and three direct reverse dependencies in the project graph (`pyiceberg` 0.12.0, `swanlab` 0.10.7, `clickzetta-connector` 1.0.32).\n\nComparing graph metadata with the checkout confirms full agreement:\n- Runtime dependencies: none (`setup.py` defines no `install_requires`, and PyPI metadata has `requires_dist: null`). CRoaring v5.2.2 is vendored in `pyroaring/roaring.c` and `pyroaring/roaring.h`.\n- Build dependencies (not modeled as runtime edges in the graph): `setuptools>=40.8.0` and `cython>=3.0.2` (`setup_requires`), both available as `py3-none-any` wheels on public PyPI.\n- Test dependencies (in `buildwheels.yml` and `tox.ini`): `pytest` (pure-Python `py3-none-any` with pure-Python transitive deps `iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`) and `hypothesis` (`6.177.0` ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311-abi3` and `cp315-abi3.abi3t` on public PyPI, with `PIP_ONLY_BINARY=hypothesis` falling back to pure-Python `6.99.9` on `cp310` and `cp314t`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyroaring",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?direction ?package ?version ?homepage WHERE {\n  {\n    BIND(\"self\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pyroaring/1.2.0> core:packageName ?package ;\n      core:hasVersion ?version .\n    OPTIONAL { <https://packagegraph.github.io/d/pkg/pypi/index/any/pyroaring/1.2.0> core:homepage ?homepage }\n  }\n  UNION\n  {\n    BIND(\"direct_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pyroaring/1.2.0> core:directlyDependsOn ?package .\n  }\n  UNION\n  {\n    BIND(\"reverse_direct_dependency\" AS ?direction)\n    ?package core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pyroaring> .\n    OPTIONAL { ?package core:hasVersion ?version }\n  }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "package",
+            "version",
+            "homepage"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "self"
+              },
+              "homepage": {
+                "type": "literal",
+                "value": "https://github.com/Ezibenroc/PyRoaringBitMap"
+              },
+              "package": {
+                "type": "literal",
+                "value": "pyroaring"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pyroaring/1.2.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_direct_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyiceberg/0.12.0"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pyiceberg/0.12.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_direct_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/swanlab/0.10.7"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/swanlab/0.10.7"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_direct_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickzetta-connector/1.0.32"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/clickzetta-connector/1.0.32"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyroaring` is a Cython/C++ wrapper around vendored CRoaring v5.2.2 (`roaring.c`/`roaring.h`) published on PyPI as binary wheels and an sdist.",
+      "PyPI 1.2.0 ships Linux wheels for `x86_64`, `aarch64`, and `armv7l`, but no `riscv64` wheels; downstream RISE builds unmodified 1.2.0 on `ubuntu-24.04-riscv`.",
+      "Decision: `develop` (`configuration_integration`) scoped to `.github/workflows/buildwheels.yml` to add native `ubuntu-24.04-riscv` wheel builds and tests.",
+      "All build and test dependencies (`setuptools`, `cython`, `pytest`, `hypothesis`) resolve on `riscv64` from public PyPI without `pypi.riseproject.dev`.",
+      "Next step: add `ubuntu-24.04-riscv` to `buildwheels.yml`, fix `CIBW_ARCHS_LINUX` for non-ARM64 runners, and verify via `workflow_dispatch` on the fork."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Tom Cornebize (`@Ezibenroc`)",
+        "role": "Repository owner, sole maintainer, primary PR reviewer, and PyPI/GitHub release publisher.",
+        "sources": [
+          "https://github.com/Ezibenroc/PyRoaringBitMap/releases",
+          "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/setup.py",
+          "https://github.com/Ezibenroc/PyRoaringBitMap/pull/150#issuecomment-5946602650"
+        ]
+      },
+      {
+        "name": "Daniel Lemire (`@lemire`)",
+        "role": "Frequent contributor and CRoaring author; contributes portability fixes, CRoaring upgrades, and wheel platform PRs (`#155`, `#156`).",
+        "sources": [
+          "https://github.com/Ezibenroc/PyRoaringBitMap/pull/66",
+          "https://github.com/Ezibenroc/PyRoaringBitMap/pull/156",
+          "https://github.com/Ezibenroc/PyRoaringBitMap/issues/87#issuecomment-1487906146"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local source builds use `python -m build` or `pip install .` (compiling `pyroaring/roaring.c` as static library `libcroaring.a` with `-O3 -std=c11` and Cythonizing/compiling `pyroaring/pyroaring.pyx` with `-O3 -std=c++11`). Local tests run via `tox` (`cython3` and `test_wheel` environments) or `pytest test.py -v && python cydoctest.py -v`.\n\nIn CI:\n- `.github/workflows/test.yml` runs on `push`, `pull_request`, and `workflow_dispatch` across `[ubuntu-latest, macos-latest, windows-latest]` and Python `3.10`-`3.15t` using `actions/setup-python@v5.6.0` and `tox` for both `ROARING_BITSIZE=32` and `ROARING_BITSIZE=64`.\n- `.github/workflows/buildwheels.yml` runs on `workflow_dispatch`, `push` to `master`, and `release` (`released`, `prereleased`). It builds an sdist (`pipx run build --sdist`) and wheels via `pypa/cibuildwheel@v4.2.1` across `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]`, testing every built wheel with `CIBW_TEST_REQUIRES: hypothesis pytest`, `CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis`, and `CIBW_TEST_COMMAND: \"pytest {project}/test.py -v && python {project}/cydoctest.py -v\"`, then publishes to PyPI or TestPyPI on GitHub releases.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for latest release `1.2.0` lists 109 files (`pyroaring-1.2.0.tar.gz` plus 108 wheels for `x86_64`, `aarch64`, `armv7l`, `macosx_*`, `win32`, `win_amd64`, `win_arm64` across `cp39`-`cp315t`) and zero `riscv64` wheels; metadata links `https://github.com/Ezibenroc/PyRoaringBitMap`.",
+          "kind": "pypi",
+          "name": "pyroaring",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pyroaring/"
+        },
+        {
+          "evidence": "`conda-forge/pyroaring-feedstock` packages `pyroaring` 1.2.0 from upstream GitHub tarballs for standard conda-forge platforms (`linux-64`, `linux-aarch64`, `osx-*`, `win-64`); conda-forge does not currently build `linux-riscv64` packages in this feedstock.",
+          "kind": "distribution_package",
+          "name": "conda-forge pyroaring",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/conda-forge/pyroaring-feedstock"
+        },
+        {
+          "evidence": "`riseproject-dev/python-wheels` publishes downstream `manylinux_2_35_riscv64.manylinux_2_39_riscv64` wheels for `pyroaring` 1.1.0 and 1.2.0 (`cp312`, `cp313`, `cp314`, `cp314t`) built on `ubuntu-24.04-riscv`.",
+          "kind": "other",
+          "name": "RISE Python wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pyroaring/"
+        }
+      ],
+      "riscv64_toolchain": "C11/C++11 compilation on `linux/riscv64` uses GCC inside `cibuildwheel@v4.2.1`'s official `manylinux_2_39` and `musllinux_1_2` riscv64 containers (`manylinux-riscv64-image = \"manylinux_2_39\"`, `musllinux-riscv64-image = \"musllinux_1_2\"` in `cibuildwheel/resources/defaults.toml`). Vendored CRoaring v5.2.2 in `pyroaring/roaring.h` already detects `__riscv` and `__riscv_xlen == 64` (`CROARING_IS_RISCV`, `CROARING_IS_RISCV64`).\n\nAll build and test dependencies resolve on `linux/riscv64` from public PyPI:\n- Build dependencies: `setuptools` (`84.2.1`, `py3-none-any`), `cython` (`3.3.2`, `py3-none-any`), `build` (`1.6.1`, `py3-none-any`), `pyproject-hooks` (`1.3.3`, `py3-none-any`), `wheel` (`0.48.0`, `py3-none-any`).\n- Test dependencies: `pytest` (`9.2.0`, `py3-none-any`) and its transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`, all `py3-none-any`); `hypothesis` (`6.177.0` ships `cp311-abi3-manylinux_2_31_riscv64`, `cp311-abi3-musllinux_1_2_riscv64`, `cp315-abi3.abi3t-manylinux_2_31_riscv64`, and `cp315-abi3.abi3t-musllinux_1_2_riscv64` wheels on public PyPI, plus `sortedcontainers` `py2.py3-none-any`, and because `buildwheels.yml` already sets `CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis`, `cp310` and `cp314t` cleanly fall back to the last pure-Python `hypothesis` wheel `6.99.9` without building Rust sdists or needing `pypi.riseproject.dev`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/buildwheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the two-line edit to `.github/workflows/buildwheels.yml` on the fork branch `riscv64-dev`.",
+        "Trigger `buildwheels.yml` via `workflow_dispatch` on the fork and confirm all `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp310`-`cp315t`) build and pass `pytest test.py -v && python cydoctest.py -v` within the 90-minute timeout.",
+        "Confirm whether `musllinux_1_2_riscv64` passes cleanly for all CPython versions (including `cp314t` and `cp315t`) or if any `CIBW_TEST_SKIP` or `CIBW_SKIP` adjustment is needed based on live runner logs."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `ubuntu-24.04-riscv` to `build_wheels.strategy.matrix.os` and update `CIBW_ARCHS_LINUX` to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}` so `ubuntu-24.04-riscv` builds native `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) wheels via `pypa/cibuildwheel@v4.2.1` instead of erroneously falling into `auto armv7l`.",
+          "paths": [
+            ".github/workflows/buildwheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`buildwheels.yml` tests every built wheel with `pytest {project}/test.py -v && python {project}/cydoctest.py -v` under `PIP_ONLY_BINARY=hypothesis`. Sibling workflow `.github/workflows/test.yml` uses `actions/setup-python@v5.6.0` (which does not provide prebuilt `riscv64` CPython 3.10-3.15t binaries) and does not even include `ubuntu-24.04-arm`, so `test.yml` does not require changes.",
+          "paths": [
+            ".github/workflows/buildwheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload_pypi` job in `.github/workflows/buildwheels.yml` downloads all `cibw-*` artifacts (`cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`) and uploads them to PyPI/TestPyPI on GitHub releases; adding `ubuntu-24.04-riscv` automatically includes `riscv64` wheels in future releases with no changes to `upload_pypi`.",
+          "paths": [
+            ".github/workflows/buildwheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `setup.cfg`, `MANIFEST.in`, and `pyroaring/version.pxi` have no CPU architecture restrictions and omit `-march=native` by default, so no packaging metadata changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/index.rst` state support for Linux, macOS, and Windows on Python 3.10+ without enumerating CPU architectures, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Vendored CRoaring v5.2.2 (`pyroaring/roaring.h`, `pyroaring/roaring.c`) already defines `CROARING_IS_RISCV` and `CROARING_IS_RISCV64`, `pyroaring` Cython sources contain no architecture-specific code, and downstream `riseproject-dev/python-wheels` builds unmodified 1.2.0 sources on `ubuntu-24.04-riscv`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded two-line configuration change to `.github/workflows/buildwheels.yml` can add official `linux/riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) wheel builds and tests across Python `3.10`-`3.15t` to `Ezibenroc/PyRoaringBitMap`.\n\nKey evidence supporting `develop` (`configuration_integration`):\n- **Release coverage gap**: PyPI `1.2.0` publishes 108 wheels (including Linux `x86_64`, `aarch64`, and `armv7l` on both `manylinux` and `musllinux`) and an sdist, but zero `riscv64` wheels. `upload_pypi` already collects all `cibw-*` artifacts on GitHub release, so any new matrix runner's wheels are published automatically.\n- **No native source changes required**: Vendored CRoaring v5.2.2 in `pyroaring/roaring.h` already defines `CROARING_IS_RISCV` and `CROARING_IS_RISCV64`, `setup.py` does not pass `-march=native` by default, and `riseproject-dev/python-wheels` builds and tests unmodified `pyroaring` 1.2.0 on `ubuntu-24.04-riscv`.\n- **Dependency availability on public PyPI**: `pyroaring` has zero runtime dependencies. Build dependencies (`setuptools`, `cython`, `build`, `wheel`) and `pytest` (plus its transitive deps) are `py3-none-any`. `hypothesis` 6.177.0 publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311-abi3` and `cp315-abi3.abi3t` on public PyPI, and `buildwheels.yml` already sets `CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis` (from `#153`), which cleanly selects pure-Python `hypothesis` 6.99.9 on `cp310` and `cp314t`. No `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` index is needed.\n- **Architecture precedent and runner topology**: `.github/workflows/buildwheels.yml` uses a native-per-architecture Linux runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64` + `armv7l`, migrated from QEMU in `#128`). Furthermore, Docker verification on `linux/riscv64` under QEMU showed `build_clib` alone takes `250s` at `-O3` and `build_ext` exceeds `350s`, meaning 16 wheels under QEMU would exceed `timeout-minutes: 90`. Adding `ubuntu-24.04-riscv` to `matrix.os` and changing `CIBW_ARCHS_LINUX` from `${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}` to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}` matches the existing native-per-architecture topology and avoids the `armv7l` fallback bug on `RISCV64` runners.\n- **Upstream risk and mitigation**: `ubuntu-24.04-riscv` is provided by the free RISE RISC-V Runners GitHub App, which `@Ezibenroc` would need to install on his personal account for upstream CI to run that job. The upstream PR should clearly document this (linking `https://riscv-runners.riseproject.dev/docs/getting-started/configure`) and note that sharded QEMU jobs on `ubuntu-latest` remain an alternative if he prefers not to install a GitHub App.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/buildwheels.yml`.",
+        "Update `CIBW_ARCHS_LINUX` in `.github/workflows/buildwheels.yml` from `${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}` to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}`."
+      ],
+      "why": [
+        "PyPI `pyroaring` 1.2.0 ships Linux `x86_64`, `aarch64`, and `armv7l` wheels but zero `riscv64` wheels, while downstream RISE builds unmodified 1.2.0 cleanly on `ubuntu-24.04-riscv`.",
+        "`.github/workflows/buildwheels.yml` already uses native-per-architecture Linux runners (`ubuntu-latest`, `ubuntu-24.04-arm`) and `pypa/cibuildwheel@v4.2.1`, which natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+        "All build and test dependencies (`setuptools`, `cython`, `pytest`, `hypothesis`) resolve on `riscv64` from public PyPI without `pypi.riseproject.dev`.",
+        "Empirical Docker tests confirmed QEMU user-mode compilation exceeds 10 minutes per wheel (>160 minutes for 16 wheels vs `timeout-minutes: 90`), justifying the native `ubuntu-24.04-riscv` runner."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for project blogs, release announcements, or maintainer blog posts discussing PyRoaringBitMap platform or RISC-V support."
+        },
+        "findings": "No project blog exists for `PyRoaringBitMap`. Release announcements are posted on GitHub Releases, and web search for `pyroaring` + `riscv64` surfaced only downstream distribution packages (Fedora Koji `riscv64` RPM and NixOS).",
+        "justification": "Authoritative project links (`README.rst`, PyPI metadata, GitHub Releases) and web searches confirm `PyRoaringBitMap` has no project blog; release notes are published solely via GitHub Releases.",
+        "queries": [
+          "web_search('PyRoaringBitMap pyroaring riscv OR riscv64')",
+          "web_search('Ezibenroc PyRoaringBitMap website OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published exclusively on GitHub Releases (1.0.0 through 1.2.0) rather than an external project blog.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/releases"
+          },
+          {
+            "finding": "Web search for `PyRoaringBitMap pyroaring riscv` returned downstream distro build records (Fedora 43 `python3-pyroaring-1.0.1-3.fc43.riscv64`, NixOS) and no project blog posts.",
+            "url": "https://riscv-kojipkgs.fedoraproject.org/koji/rpminfo?rpmID=210566"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active workflows in Ezibenroc/PyRoaringBitMap, recent buildwheels.yml runs, full git history of .github/workflows/buildwheels.yml and .github/workflows/test.yml, cibuildwheel v4.2.1 riscv64 defaults, and ran Docker linux/riscv64 reproduction checks."
+        },
+        "findings": "Linux wheel CI in `.github/workflows/buildwheels.yml` follows a **native-per-architecture runner topology**: `ubuntu-latest` builds `x86_64` (`auto`) and `ubuntu-24.04-arm` builds `aarch64` and `armv7l` (`auto armv7l`). Although `docker/setup-qemu-action@v3` remains on `ubuntu-latest` from `#128`, it is unused by current targets because `ubuntu-latest` sets `CIBW_ARCHS_LINUX` to `auto`. Neither `buildwheels.yml` nor `test.yml` has fork guards; `buildwheels.yml` triggers on `workflow_dispatch`, `push` to `master`, and `release`.\n\nDocker verification on `linux/riscv64` using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed two key facts:\n- With `pip 26.3.1` and `PIP_ONLY_BINARY=hypothesis`, all build and test dependencies (`build`, `setuptools`, `cython`, `pytest`, `hypothesis-6.177.0-cp311-abi3-manylinux_2_31_riscv64.whl`, `sortedcontainers`, `iniconfig`, `packaging`, `pluggy`, `pygments`, `pyproject_hooks`) installed cleanly from public PyPI.\n- Under QEMU user-mode emulation, compiling `pyroaring/roaring.c` (`build_clib`) took `250s` at `-O3` (`47s` with `DEBUG=1` `-O0`), and Cythonizing plus compiling `pyroaring/pyroaring.cpp` (`build_ext`) timed out at `>350s` at `-O3` (`>433s` at `-O0`). Because a single wheel takes >10 minutes under QEMU before tests even run, building 16 wheels (`cp310`-`cp315t` x `{manylinux_2_39, musllinux_1_2}`) under QEMU on `ubuntu-latest` would take >160 minutes and exceed `timeout-minutes: 90`.\n\nBecause `buildwheels.yml` already uses native Linux runners (`ubuntu-latest`, `ubuntu-24.04-arm`) and QEMU is empirically incompatible with the 90-minute timeout, adding `ubuntu-24.04-riscv` to `matrix.os` and fixing `CIBW_ARCHS_LINUX` to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}` is the right architecture match.",
+        "queries": [
+          "actions_list(list_workflows, owner=Ezibenroc, repo=PyRoaringBitMap)",
+          "actions_list(list_workflow_runs, resource_id=buildwheels.yml, perPage=10)",
+          "git -C ./fork log -p -- .github/workflows/buildwheels.yml",
+          "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (build_clib, build_ext, pip dependency resolution)"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels on `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]` using `pypa/cibuildwheel@v4.2.1` with `timeout-minutes: 90`, `CIBW_SKIP: 'cp38-* cp39-*'`, `CIBW_ARCHS_LINUX: ${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}`, and no fork guards.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/.github/workflows/buildwheels.yml"
+          },
+          {
+            "finding": "Runs `tox` on `[ubuntu-latest, macos-latest, windows-latest]` across Python `3.10`-`3.15t` via `actions/setup-python@v5.6.0`; does not include `ubuntu-24.04-arm`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Latest `buildwheels.yml` push run on `master` (2026-10-19) succeeded across all configured matrix runners after dropping Python 3.9.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/actions/runs/39269275012"
+          },
+          {
+            "finding": "`cibuildwheel@v4.2.1` natively defines `manylinux-riscv64-image = \"manylinux_2_39\"` and `musllinux-riscv64-image = \"musllinux_1_2\"`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.2.1/cibuildwheel/resources/defaults.toml"
+          },
+          {
+            "finding": "RISE RISC-V Runners provides free native `ubuntu-24.04-riscv` GitHub Actions runners via a personal or organization GitHub App.",
+            "url": "https://riscv-runners.riseproject.dev/docs/getting-started/configure"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, docs/index.rst, docs/conf.py, setup.py, setup.cfg, MANIFEST.in, tox.ini, and the published ReadTheDocs documentation."
+        },
+        "findings": "Repository documentation consists of `README.rst` and the Sphinx API reference in `docs/` (published at `https://pyroaringbitmap.readthedocs.io/en/stable/`). Neither enumerates specific CPU architectures or wheel matrices, and there is no `CONTRIBUTING.md`, `DEVELOPMENT.md`, `PULL_REQUEST_TEMPLATE.md`, or `CODEOWNERS`.\n\n`README.rst` documents building from source with `pip`, `uv`, and `tox`, and `setup.py` explicitly avoids `-march=native` by default (following `#66`) so portable wheels build cleanly on non-x86 architectures including `riscv64`.",
+        "highlights": [
+          "`README.rst` and ReadTheDocs list 'Linux, MacOS or Windows, Python 3.10+' without CPU architecture tables, so no doc edits are needed for `riscv64`.",
+          "No `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE.md`, or `CODEOWNERS` exists in the repository.",
+          "`setup.py` avoids `-march=native` by default and compiles C11/C++11 portably with zero runtime dependencies."
+        ],
+        "queries": [
+          "read ./fork/README.rst",
+          "read ./fork/docs/index.rst",
+          "read ./fork/docs/conf.py",
+          "read ./fork/setup.py",
+          "read ./fork/tox.ini",
+          "fetch_content(https://pyroaringbitmap.readthedocs.io/en/stable/)"
+        ],
+        "sources": [
+          {
+            "finding": "States 'Supported systems: Linux, MacOS or Windows, Python 3.10 or higher', documents pip/uv/conda-forge/source installs and `DEBUG=1`/`ARCHI=` build flags, and does not list specific CPU architectures.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/README.rst"
+          },
+          {
+            "finding": "Sphinx API reference generated from docstrings (`docs/index.rst`); contains no platform or architecture support tables.",
+            "url": "https://pyroaringbitmap.readthedocs.io/en/stable/"
+          },
+          {
+            "finding": "Compiles `pyroaring/roaring.c` as C11 (`-O3 -std=c11`) and `pyroaring/pyroaring.pyx` as C++11 (`-O3 -std=c++11`) without `-march=native` by default; specifies `setup_requires=['cython>=3.0.2']` and zero runtime dependencies.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of riseproject-dev/sw-ecosystem/projects.yml for pyroaring, PyRoaringBitMap, and roaring."
+        },
+        "findings": "No ecosystem report exists for `Ezibenroc/PyRoaringBitMap` (`pyroaring`) in `riseproject-dev/sw-ecosystem/project-reports/` or `projects.yml`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports/` and scanning all 6,572 lines of `projects.yml`: neither `pyroaring` nor `Ezibenroc/PyRoaringBitMap` has a project report.",
+        "queries": [
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report matching `pyroaring`, `PyRoaringBitMap`, or `croaring` (only `grafana-pyroscope.md` matched the `pyro` substring).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains entries for `croaringbitmap` (`RoaringBitmap/CRoaring`, no report) and `RoaringBitmap/roaring`, and no entry for `Ezibenroc/PyRoaringBitMap` or `pyroaring`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, setup.py, PyPI metadata, ReadTheDocs, and web search for any mailing list, Google Group, Discourse, or forum."
+        },
+        "findings": "No project mailing list, Discourse, or forum exists for `PyRoaringBitMap`; all user support and maintainer discussions take place in GitHub issues and pull requests.",
+        "justification": "Authoritative project metadata (`README.rst`, `setup.py`, PyPI JSON) and web search confirm that `PyRoaringBitMap` does not maintain a mailing list or external discussion forum; GitHub issues and PRs are the sole communication channel.",
+        "queries": [
+          "web_search('PyRoaringBitMap pyroaring mailing list OR blog OR discourse OR forum')",
+          "read ./fork/README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel; all project coordination occurs on GitHub issues and pull requests.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/blob/b337cfb266140f0c16296f7f606391e514f1583d/README.rst"
+          },
+          {
+            "finding": "Lists only the author's personal email (`tom.cornebize@gmail.com`) and the GitHub repository URL, with no mailing list.",
+            "url": "https://pypi.org/pypi/pyroaring/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews across packaging and architecture PRs (#79, #123, #140, #142, #149, #150, #153, #156) and checked commit and release authorship."
+        },
+        "findings": "Tom Cornebize (`@Ezibenroc`) is the sole repository owner, primary reviewer, and release publisher (author of all GitHub Releases from `0.3.4` through `1.2.0`). Daniel Lemire (`@lemire`, CRoaring author) is a regular contributor on portability, CRoaring updates, and wheel platforms (open PR `#156`).\n\nAcross `#79`, `#123`, `#140`, `#142`, `#149`, and `#150`, `@Ezibenroc` consistently accepts small, focused, well-explained PRs to `.github/workflows/buildwheels.yml` without requiring formal checklists, CLA, or DCO sign-off. He explicitly values clean diffs, inline comments explaining workflow workarounds (as in `#150` and `#153`), and verifying `buildwheels.yml` via `workflow_dispatch` or `master` pushes.",
+        "highlights": [
+          "Tom Cornebize (`@Ezibenroc`) is the sole maintainer and release owner; he promptly merges focused `buildwheels.yml` platform PRs (`#123`, `#140`, `#150`).",
+          "No CLA, DCO `Signed-off-by:`, or changelog entry is required; concise inline comments explaining workflow logic are valued (`#150`, `#153`).",
+          "Using `ubuntu-24.04-riscv` upstream requires `@Ezibenroc` to install the free RISE RISC-V Runners personal-account GitHub App, so the PR description must explain this clearly."
+        ],
+        "queries": [
+          "pull_request_read(get_comments/get_reviews) on PRs #79, #123, #127, #128, #140, #141, #142, #149, #150, #153, #156",
+          "git -C ./fork log -n 20 --format='%an <%ae> %s'"
+        ],
+        "sources": [
+          {
+            "finding": "`@Ezibenroc` reviews packaging changes carefully for git readability and avoids committing generated files (`pyroaring.cpp`), preferring clean cibuildwheel-based wheel builds.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/79#issuecomment-1306272386"
+          },
+          {
+            "finding": "`@Ezibenroc` welcomed and promptly merged `@Fokko`'s minimal `armv7l` wheel PR.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/123#issuecomment-2787475909"
+          },
+          {
+            "finding": "`@Ezibenroc` merged `@chdemko`'s Actions upgrade PR directly to test `buildwheels.yml` on `master`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/140#issuecomment-4085316359"
+          },
+          {
+            "finding": "`@Ezibenroc` merged `@jgr-gh`'s `cibuildwheel@v4.2.1` and Python 3.15/free-threaded PR with no objections when tests passed and workarounds were clearly commented.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/150#issuecomment-5946602650"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI release 1.2.0 artifacts and metadata, GitHub Releases, conda-forge/pyroaring-feedstock, and RISE python-wheels index."
+        },
+        "findings": "Official releases are published directly from `Ezibenroc/PyRoaringBitMap` via `.github/workflows/buildwheels.yml` when a GitHub Release is published (`upload_pypi` downloads all `cibw-*` artifacts and uploads them to PyPI via `pypa/gh-action-pypi-publish@v1.13.0`). There is no separate wheel-building repository.\n\nPyPI `1.2.0` ships 108 binary wheels (including Linux `x86_64`, `aarch64`, and `armv7l` for `manylinux` and `musllinux`) plus 1 sdist, with zero `riscv64` wheels. Adding `ubuntu-24.04-riscv` to `buildwheels.yml` will automatically upload `cibw-wheels-ubuntu-24.04-riscv-*` artifacts that `upload_pypi` collects and publishes on the next release.",
+        "queries": [
+          "fetch https://pypi.org/pypi/pyroaring/json",
+          "fetch https://pypi.riseproject.dev/simple/pyroaring/",
+          "get_file_contents(conda-forge/pyroaring-feedstock/recipe/meta.yaml)",
+          "list_releases(owner=Ezibenroc, repo=PyRoaringBitMap)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.2.0` (2026-10-02) has 109 files: 1 sdist and 108 wheels covering Linux `x86_64`, `aarch64`, `armv7l` (`manylinux` and `musllinux`), macOS, and Windows across `cp39`-`cp315t`, with zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/pyroaring/1.2.0/"
+          },
+          {
+            "finding": "GitHub Releases trigger `.github/workflows/buildwheels.yml` `upload_pypi` job (`pypa/gh-action-pypi-publish@v1.13.0`) to publish all `cibw-*` artifacts to PyPI.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/releases/tag/1.2.0"
+          },
+          {
+            "finding": "Separate conda-forge feedstock builds `pyroaring` 1.2.0 from GitHub source tarballs; does not affect PyPI wheel publication.",
+            "url": "https://github.com/conda-forge/pyroaring-feedstock/blob/main/recipe/meta.yaml"
+          },
+          {
+            "finding": "RISE index currently hosts downstream `pyroaring` 1.1.0 and 1.2.0 `manylinux_2_35_riscv64.manylinux_2_39_riscv64` wheels for `cp312`-`cp314t`.",
+            "url": "https://pypi.riseproject.dev/simple/pyroaring/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description in task.json, verified zero comments on riseproject-dev/porting-agent#50, inspected task history.json (0 steering items, 0 prior plans, 0 prior attempts), and read all linked downstream python-wheels workflow, package YAML, and patch files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#50` requests upstreaming `riscv64` wheel support for `Ezibenroc/PyRoaringBitMap` (`pyroaring`). There are no comments or steering overrides on the tracking issue, and no prior planning or development attempts in `history.json`.\n\nDownstream `riseproject-dev/python-wheels` confirms that `pyroaring` 1.2.0 builds and passes `pytest test.py -v && python cydoctest.py -v` on `ubuntu-24.04-riscv` without any riscv64 source patches. Its single downstream patch (`0001-package-the-CRoaring-licence-in-the-built-wheel.patch`) is a general CRoaring license-file packaging patch unrelated to riscv64 and explicitly marked not for a drive-by PR, so it is kept out of scope.",
+        "queries": [
+          "task.context.tracking_issue.description",
+          "issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=50)",
+          "get_file_contents(riseproject-dev/python-wheels/.github/workflows/build-pyroaring.yml)",
+          "get_file_contents(riseproject-dev/python-wheels/docs/packages/pyroaring.yaml)",
+          "get_file_contents(riseproject-dev/python-wheels/patches/pyroaring/1.2.0/0001-package-the-CRoaring-licence-in-the-built-wheel.patch)"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `Ezibenroc/PyRoaringBitMap` (`pyroaring` 1.2.0) as a Level-0 riscv64 upstreaming candidate whose build (`setuptools>=40.8.0`) and test (`hypothesis`, `pytest`) dependencies are available on public PyPI; has zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/50"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `pyroaring` 1.1.0 and 1.2.0 `manylinux_riscv64` wheels on `ubuntu-24.04-riscv` via cibuildwheel with `PIP_ONLY_BINARY=hypothesis` and runs `pytest {project}/test.py -v && python {project}/cydoctest.py -v`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyroaring.yml"
+          },
+          {
+            "finding": "The only downstream patch adds `LICENSE.CRoaring` for license redistribution compliance and explicitly notes it is not riscv64-specific and should not be submitted as a drive-by PR; no riscv64 source patches are needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/pyroaring/1.2.0/0001-package-the-CRoaring-licence-in-the-built-wheel.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 5 open issues and all 72 closed issues (hasNextPage=false for both) in Ezibenroc/PyRoaringBitMap, ran semantic search for riscv/riscv64/rv64 (0 matches), and read full comment threads for architecture and packaging issues #78, #87, #122, #139, and #145."
+        },
+        "findings": "The entire upstream issue corpus (5 open, 72 closed) contains zero issues mentioning RISC-V, `riscv64`, `rv64`, or RVV.\n\nHistorical architecture and wheel requests (`#87` for Linux `aarch64`, `#122` for `armv7l`, `#139` for `cp314`/`cp314t`, `#78` for cibuildwheel adoption) show a consistent pattern: `@Ezibenroc` welcomes community-contributed packaging and platform wheel PRs and promptly releases them on PyPI.",
+        "queries": [
+          "list_issues(owner=Ezibenroc, repo=PyRoaringBitMap, state=OPEN, perPage=100)",
+          "list_issues(owner=Ezibenroc, repo=PyRoaringBitMap, state=CLOSED, perPage=100)",
+          "search_issues(owner=Ezibenroc, repo=PyRoaringBitMap, query='riscv riscv64 rv64')"
+        ],
+        "sources": [
+          {
+            "finding": "User requested Linux `aarch64` wheels; `@Ezibenroc` responded positively and shipped Linux and Windows ARM wheels in release 0.4.1.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/issues/87"
+          },
+          {
+            "finding": "`@Fokko` requested `armv7l` wheels; `@Ezibenroc` merged `#123` within days and released `armv7l` wheels in 1.0.1.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/issues/122"
+          },
+          {
+            "finding": "Users requested Python 3.14 and free-threaded `cp314t` wheels; `@Ezibenroc` welcomed `@chdemko`'s CI PR `#140` and shipped 1.0.4.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/issues/139"
+          },
+          {
+            "finding": "Debian packager `@tti0` reported a 32-bit slice overflow bug; `@Ezibenroc` fixed it in `#147` and re-enabled full `pytest test.py` in `buildwheels.yml`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/issues/145"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 82 pull requests (open, merged, and closed unmerged) in Ezibenroc/PyRoaringBitMap, searched PRs for riscv/riscv64/rv64 (0 matches), and read descriptions, comments, and reviews for all packaging, wheel, and architecture PRs."
+        },
+        "findings": "All 82 pull requests in `Ezibenroc/PyRoaringBitMap` were inspected; none mention RISC-V or `riscv64`.\n\nRecent wheel PRs demonstrate clean, minimal workflow edits that are readily merged: `#123` added `armv7l`, `#128` adopted `ubuntu-24.04-arm`, `#140` updated GitHub Actions dependencies and added Python 3.14, `#150` bumped `pypa/cibuildwheel` to `v4.2.1` for Python 3.15/3.15t, and `#153` added `timeout-minutes: 90` and `PIP_ONLY_BINARY=hypothesis`. Open PR `#156` by `@lemire` also adds a new target platform (Pyodide) via `buildwheels.yml`.",
+        "queries": [
+          "list_pull_requests(owner=Ezibenroc, repo=PyRoaringBitMap, state=all, perPage=100)",
+          "search_pull_requests(owner=Ezibenroc, repo=PyRoaringBitMap, query='riscv OR riscv64 OR rv64')",
+          "pull_request_read(get/get_comments/get_reviews) for PRs #79, #123, #127, #128, #140, #141, #142, #149, #150, #153, #156"
+        ],
+        "sources": [
+          {
+            "finding": "`@Fokko` added `armv7l` wheels to `buildwheels.yml`; `@Ezibenroc` merged it with 'Thank you !'.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/123"
+          },
+          {
+            "finding": "`@Ezibenroc` migrated Linux ARM wheel builds from QEMU on `ubuntu-22.04` to native `ubuntu-24.04-arm`, establishing the native-per-architecture Linux runner matrix.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/128"
+          },
+          {
+            "finding": "`@jgr-gh` upgraded `pypa/cibuildwheel` to `v4.2.1` and added Python 3.15 and free-threaded wheel support; merged by `@Ezibenroc`.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/150"
+          },
+          {
+            "finding": "`@Ezibenroc` added `timeout-minutes: 90` and `CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis` so platforms lacking a `cp314t` binary wheel for `hypothesis` fall back to the pure-Python release instead of hanging while compiling Rust.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/153"
+          },
+          {
+            "finding": "Open PR by `@lemire` proposing Pyodide (WebAssembly) wheels in `buildwheels.yml`, confirming active upstream interest in expanding wheel platform coverage.",
+            "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/156"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata, PyPI project_urls, README.rst links, and web search for any project website beyond GitHub and ReadTheDocs."
+        },
+        "findings": "The project has no standalone marketing or governance website; its PyPI `Homepage` points to `https://github.com/Ezibenroc/PyRoaringBitMap`, and `README.rst` links only to the ReadTheDocs API documentation (`https://pyroaringbitmap.readthedocs.io/en/stable/`), which contains no RISC-V or platform policy discussion.",
+        "queries": [
+          "web_search('Ezibenroc PyRoaringBitMap website OR blog')",
+          "fetch_content(https://pyroaringbitmap.readthedocs.io/en/stable/)"
+        ],
+        "sources": [
+          {
+            "finding": "The only project web property linked from `README.rst` and `conda-forge` is the ReadTheDocs API reference, which has no architecture support matrix or RISC-V discussion.",
+            "url": "https://pyroaringbitmap.readthedocs.io/en/stable/"
+          },
+          {
+            "finding": "PyPI metadata sets `home_page` and `project_urls.Homepage` exclusively to `https://github.com/Ezibenroc/PyRoaringBitMap`.",
+            "url": "https://pypi.org/pypi/pyroaring/json"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Ezibenroc/PyRoaringBitMap` (`pyroaring`) is a Python/Cython/C++ wrapper around the vendored C11 CRoaring amalgamation (currently v5.2.2 in `pyroaring/roaring.c` and `pyroaring/roaring.h`). Its latest PyPI release (`1.2.0`, released 2026-10-02) ships binary wheels for Linux (`x86_64`, `aarch64`, `armv7l` on both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`win32`, `win_amd64`, `win_arm64`), but no `linux/riscv64` wheels.\n\nNo upstream riscv64 issue or pull request exists yet, and no native source changes are needed: CRoaring v5.2.2 already defines `CROARING_IS_RISCV` and `CROARING_IS_RISCV64`, and `riseproject-dev/python-wheels` already builds and tests unmodified `pyroaring` 1.2.0 sources on `ubuntu-24.04-riscv`.\n\nThe wheel workflow `.github/workflows/buildwheels.yml` uses `pypa/cibuildwheel@v4.2.1` (which natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) with a native-per-architecture Linux runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`/`armv7l`). Empirical Docker checks on `linux/riscv64` under QEMU showed that compiling `roaring.c` (`250s` at `-O3`, `47s` at `-O0`) plus Cythonizing and compiling `pyroaring.cpp` (`>350s` at `-O3`, `>433s` at `-O0`) exceeds 10 minutes per wheel, so building all 16 Linux wheels (`cp310`-`cp315t` x `{manylinux, musllinux}`) under QEMU would exceed the workflow's `timeout-minutes: 90` limit. Therefore, the plan recommends `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/buildwheels.yml` and update `CIBW_ARCHS_LINUX` so only `ARM64` runners build `auto armv7l` while `x86_64` and `riscv64` runners build `auto`.",
+    "tracking_issue_description_digest": "8f066ce21db643e98210e003660e0a38a4ff75baf99ee5023b535779f9bfc125"
+  },
+  "digests": {
+    "artifact": "sha256:a7cbbc2afba9044ba93568080ca0bce87751a157ccafe1836dd497e2b5fc029f"
+  },
+  "evidence_id": "plan-ezibenroc--pyroaringbitmap--50-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for Ezibenroc/PyRoaringBitMap (pyroaring) scoped to .github/workflows/buildwheels.yml. PyPI 1.2.0 ships Linux x86_64, aarch64, and armv7l wheels but no riscv64 wheels; vendored CRoaring v5.2.2 already supports riscv64 and all build/test dependencies resolve from public PyPI. Recommended adding native ubuntu-24.04-riscv to matrix.os (matching the existing native-per-architecture Linux topology and avoiding empirical >10 min/wheel QEMU timeouts) and fixing CIBW_ARCHS_LINUX so only ARM64 runners build armv7l."
+}

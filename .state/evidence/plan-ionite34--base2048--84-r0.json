@@ -1,0 +1,768 @@
+{
+  "collected_at": "2026-12-17T00:53:30.031565+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v2"
+            }
+          ],
+          "matrix_change_lines": 12,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [\"ubuntu\", \"windows\", \"macos\"]\n        include:\n          - os: ubuntu\n            build-manylinux: auto\n            build-args: --release --sdist -o dist --find-interpreter\n          - os: windows\n            build-manylinux: false\n            build-args: --release -o dist --find-interpreter\n          - os: macos\n            build-manylinux: auto\n            build-args: --release -o dist --universal2 --find-interpreter",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -12,18 +12,26 @@ jobs:\n   build:\n     name: Build\n     strategy:\n+      fail-fast: false\n       matrix:\n-        os: [\"ubuntu\", \"windows\", \"macos\"]\n         include:\n           - os: ubuntu\n+            runner: ubuntu-latest\n+            target: x86_64\n             build-manylinux: auto\n             build-args: --release --sdist -o dist --find-interpreter\n+          - os: ubuntu-riscv64\n+            runner: ubuntu-latest\n+            target: riscv64\n+            build-manylinux: auto\n+            build-args: --release -o dist --find-interpreter\n           - os: windows\n+            runner: windows-latest\n             build-manylinux: false\n             build-args: --release -o dist --find-interpreter\n           - os: macos\n+            runner: macos-latest\n             build-manylinux: auto\n             build-args: --release -o dist --universal2 --find-interpreter\n \n-    runs-on: ${{ matrix.os }}-latest\n+    runs-on: ${{ matrix.runner }}\n     steps:\n     - uses: actions/checkout@v3\n \n     - uses: messense/maturin-action@v1\n       with:\n+        target: ${{ matrix.target }}\n         manylinux: ${{ matrix.build-manylinux }}\n         command: build\n         args: ${{ matrix.build-args }}\n \n     - name: Upload wheels\n-      uses: actions/upload-artifact@v2\n+      uses: actions/upload-artifact@v4\n       with:\n-        name: wheels\n+        name: wheels-${{ matrix.os }}\n         path: dist",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v2"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -15,9 +15,10 @@ jobs:\n     runs-on: ubuntu-latest\n     needs: build\n     steps:\n-      - uses: actions/download-artifact@v2\n+      - uses: actions/download-artifact@v4\n         with:\n-          name: wheels\n+          pattern: wheels-*\n+          merge-multiple: true\n       - name: Publish to PyPI\n         uses: messense/maturin-action@v1\n         env:",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/py-test.yml",
+          "proposed_change": "Optional: add a native `ubuntu-24.04-riscv` test job (or keep wheel verification inside `build.yml` on `ubuntu-24.04-riscv`) that installs the built `riscv64` wheel and runs `python -m pytest tests`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fixed release CI",
+          "Fixed typo in publish action",
+          "Add supported python versions to pyproject.toml",
+          "Copy project description from Cargo.toml to pyproject.toml",
+          "docs: fix example in README"
+        ],
+        "observations": "Human commits by `@ionite34` use short, capitalized, plain-English subjects without trailing periods (e.g. `Fixed release CI`, `Add error for out of bounds chars`). One external PR (`#9`) used Conventional Commits (`docs: fix example in README`) and was accepted as-is. PRs are merged with merge commits rather than squashed, no `Signed-off-by:` or CLA is used, and multi-line bodies are optional bullet lists.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 39,
+          "range": "28e0f285c70d..5714c544f75f (all non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured across all 39 non-merge commits on `main` (`28e0f285c70d..5714c544f75f`): concise titles (median 23 chars, p90 40 chars, max 58 chars), 0 trailing periods, 0 `Signed-off-by:` trailers, 8/39 with bodies.",
+            "url": "https://github.com/ionite34/base2048/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 58,
+          "median": 23,
+          "p90": 40
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `CONTRIBUTING*`, `DEVELOPMENT.md`, or `docs/` directory; `README.md` contains no contributor guidelines, CLA, or DCO requirements.",
+            "url": "https://github.com/ionite34/base2048/tree/main"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `codecov.yml` and `workflows/`; no pull request template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/ionite34/base2048/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal, well-scoped, and compatible with existing `ubuntu`, `windows`, and `macos` builds.",
+          "Ensure `build.yml` and `publish.yml` stay aligned on artifact upload/download names and versions (`v4`).",
+          "Verify the built `riscv64` wheel imports and passes `python -m pytest tests`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep the workflow concise, reuse `messense/maturin-action@v1`, and preserve existing `ubuntu`, `windows`, and `macos` wheel and sdist builds.",
+                "login": "ionite34",
+                "review_urls": [
+                  "https://github.com/ionite34/base2048/pull/2"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `publish.yml` calling `./.github/workflows/build.yml` and uploading all built artifacts to PyPI with `--skip-existing *`.",
+                "login": "ionite34",
+                "review_urls": [
+                  "https://github.com/ionite34/base2048/pull/2",
+                  "https://github.com/ionite34/base2048/pull/3"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/py-test.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep Python test runs focused on building the package and running `python -m pytest tests` without heavy fuzzing in the main matrix.",
+                "login": "ionite34",
+                "review_urls": [
+                  "https://github.com/ionite34/base2048/pull/7"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep packaging metadata minimal and accurate; external packaging tweaks are accepted directly when small and clean.",
+                "login": "ionite34",
+                "review_urls": [
+                  "https://github.com/ionite34/base2048/pull/6#pullrequestreview-1111478532",
+                  "https://github.com/ionite34/base2048/pull/7"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/build.yml .github/workflows/publish.yml .github/workflows/py-test.yml pyproject.toml",
+          "ionite34/base2048 pull requests #1-#17"
+        ],
+        "sources": [
+          {
+            "finding": "`@ionite34` authored and merged `.github/workflows/build.yml` and `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ionite34/base2048/pull/2"
+          },
+          {
+            "finding": "`@ionite34` authored and merged workflow fixes in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ionite34/base2048/pull/3"
+          },
+          {
+            "finding": "`@ionite34` authored and merged `.github/workflows/py-test.yml` and `pyproject.toml` updates.",
+            "url": "https://github.com/ionite34/base2048/pull/7"
+          },
+          {
+            "finding": "`@ionite34` reviewed and approved external `pyproject.toml` PR `#6`.",
+            "url": "https://github.com/ionite34/base2048/pull/6#pullrequestreview-1111478532"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ionite34--base2048/84",
+    "dependency_graph": {
+      "assessment": "`base2048` `0.1.3` has zero runtime dependencies, optional dev/build dependencies (`maturin`, `pytest`, `pytest-cov`) all available on public PyPI for `riscv64`, and one recorded reverse dependency (`pyrit` `1.2.1`).\n\nComparing `project_graph_query` with the checkout's `pyproject.toml` and `Cargo.toml`:\n- **Runtime dependencies**: None. The graph lists `maturin`, `pytest`, `pytest-cov`, and `frelatage` as `core:directlyDependsOn` edges without distinguishing optional extras, whereas `pyproject.toml` confirms they are `[project.optional-dependencies]` (`dev` and `fuzz`) plus `[build-system].requires = [\"maturin>=0.13,<0.14\"]`.\n- **Rust crate dependencies** (omitted from the PyPI-only graph): `Cargo.toml` depends on `pyo3 = \"0.17.1\"` (`extension-module`, `abi3-py37`), `lazy_static = \"1.4.0\"`, `hashbrown = \"0.12.3\"`, and dev-dependency `rstest = \"0.15.0\"`, all pure-Rust crates supporting `riscv64gc-unknown-linux-gnu`.\n- **Reverse dependencies**: `pyrit` `1.2.1` directly depends on `base2048`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/base2048",
+      "query": {
+        "package_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?p ?o WHERE { ?pkg core:packageName \"base2048\" . ?pkg ?p ?o . } LIMIT 100",
+        "reverse_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev ?revName ?ver WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/base2048> . OPTIONAL { ?rev core:packageName ?revName } OPTIONAL { ?rev core:hasVersion ?ver } } LIMIT 100",
+        "transitive_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?direct ?trans WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/base2048/0.1.3> core:directlyDependsOn ?direct . OPTIONAL { ?directVer core:isVersionOf ?direct . ?directVer core:directlyDependsOn ?trans . } } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "maturin",
+          "pytest",
+          "pytest-cov",
+          "frelatage"
+        ],
+        "latest_version": "0.1.3",
+        "produced_binaries_0_1_3": [
+          "base2048-0.1.3-cp37-abi3-macosx_10_9_x86_64.macosx_11_0_arm64.macosx_10_9_universal2.whl",
+          "base2048-0.1.3-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "base2048-0.1.3-cp37-abi3-win_amd64.whl"
+        ],
+        "reverse_dependencies": [
+          {
+            "package": "pyrit",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyrit/1.2.1",
+            "version": "1.2.1"
+          }
+        ],
+        "transitive_dependencies_sample": {
+          "frelatage": [
+            "numpy",
+            "pympler",
+            "timeout-decorator"
+          ],
+          "maturin": [
+            "patchelf",
+            "ziglang",
+            "tomli"
+          ],
+          "pytest": [
+            "iniconfig",
+            "packaging",
+            "pluggy",
+            "pygments",
+            "colorama",
+            "exceptiongroup",
+            "tomli"
+          ],
+          "pytest-cov": [
+            "coverage",
+            "pluggy",
+            "pytest"
+          ]
+        },
+        "versions": [
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ionite34/base2048` is a Rust/PyO3 Python extension built with `maturin` and published on PyPI with no `riscv64` wheel today.",
+      "The Rust code is architecture-independent (`abi3-py37`), and RISE already builds and tests `v0.1.3` unmodified on `manylinux_riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add `linux/riscv64` wheel building, testing, and PyPI release support.",
+      "Existing CI is broken by deprecated `actions/upload-artifact@v2` and `actions/download-artifact@v2`, which must be updated alongside the `riscv64` matrix row.",
+      "All build and test dependencies are on public PyPI for `riscv64` once `pyproject.toml` relaxes its 2022 `maturin<0.14` pin; no RISE index is needed."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Ionite (`@ionite34`)",
+        "role": "Repository owner, sole maintainer, release publisher, and reviewer of `ionite34/base2048`.",
+        "sources": [
+          "https://github.com/ionite34/base2048/releases/tag/v0.1.3",
+          "https://github.com/ionite34/base2048/pull/9#pullrequestreview-1118027669",
+          "https://github.com/ionite34/base2048/pull/6#pullrequestreview-1111478532",
+          "https://pypi.org/user/ionite34/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdist are built in `.github/workflows/build.yml` via `messense/maturin-action@v1` (`command: build`, `args: --release -o dist --find-interpreter`, plus `--sdist` on Ubuntu and `--universal2` on macOS) and uploaded to PyPI by `.github/workflows/publish.yml` (`command: upload`, `args: --skip-existing *`) when a GitHub Release is published. Python tests run in `.github/workflows/py-test.yml` (`python -m pip install .[dev]`, `maturin build --release`, `python -m pip install .`, `python -m pytest tests`), Rust linting and unit tests run in `.github/workflows/rust-test.yml` (`cargo fmt --all -- --check`, `cargo clippy -- -D warnings`, `cargo check`, `cargo test`), and combined Rust/Python coverage runs in `.github/workflows/coverage.yml` (`cargo test`, `maturin develop`, `pytest tests --cov=src-py`).",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `base2048` `0.1.3` (`https://pypi.org/pypi/base2048/json`) lists 4 files: `base2048-0.1.3-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`, `base2048-0.1.3-cp37-abi3-macosx_10_9_x86_64.macosx_11_0_arm64.macosx_10_9_universal2.whl`, `base2048-0.1.3-cp37-abi3-win_amd64.whl`, and `base2048-0.1.3.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "base2048",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/base2048/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.1.0` through `v0.1.3`) publish source archives only and act as the trigger for `.github/workflows/publish.yml` to build and upload wheels to PyPI.",
+          "kind": "github_release",
+          "name": "ionite34/base2048",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ionite34/base2048/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools (`rustc 1.100.1` verified inside the `linux/riscv64` reproduction container). `PyO3/maturin-action@v1` (which `messense/maturin-action@v1` redirects to) supports `target: riscv64` on `ubuntu-latest` (`x86_64`) via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU when `manylinux: auto` or `2_31` is set, and natively on `ubuntu-24.04-riscv` via `quay.io/pypa/manylinux_2_39_riscv64:latest`. Public PyPI publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`, `pytest-9.2.0-py3-none-any.whl` (and pure-Python deps `iniconfig`, `packaging`, `pluggy`, `pygments`), `pytest_cov-7.1.0-py3-none-any.whl`, and `coverage-7.18.0` `riscv64` wheels (`cp311`-`cp315`). Note: `maturin` `0.13.7` (the latest matching `pyproject.toml`'s current `maturin>=0.13,<0.14` pin) has no `riscv64` wheel on PyPI or `pypi.riseproject.dev` and fails to build from sdist on Python 3.12+; modern `maturin` (`1.16.0`) builds `base2048` unmodified."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/py-test.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the workflow and `pyproject.toml` changes on the fork branch `riscv64-dev`.",
+        "Verify `build.yml` succeeds on the fork for all targets (`ubuntu` x86_64 + sdist, `ubuntu-riscv64`, `windows`, `macos`) and that the `cp37-abi3-manylinux_2_31_riscv64.whl` wheel passes `pytest` on `ubuntu-24.04-riscv`.",
+        "Confirm the resulting diff is minimal and ready for upstream PR submission to `ionite34/base2048`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Builds all release wheels via `messense/maturin-action@v1`. Needs a `linux/riscv64` matrix entry (`ubuntu-latest`, `target: riscv64`, `manylinux: auto`) and an upgrade from deprecated `actions/upload-artifact@v2` to `v4` with unique per-job artifact names.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "A native `ubuntu-24.04-riscv` wheel-verification job in `build.yml` (downloading and testing the built `riscv64` wheel with `pytest`) and/or a `riscv64` test entry in `py-test.yml` is needed to verify the `riscv64` wheel runs `python -m pytest tests`.",
+          "paths": [
+            ".github/workflows/build.yml",
+            ".github/workflows/py-test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Calls `./.github/workflows/build.yml` and publishes artifacts to PyPI. Must be upgraded from deprecated `actions/download-artifact@v2` (`name: wheels`) to `v4` (`pattern: wheels-*`, `merge-multiple: true`) to consume the unique per-job artifacts from `build.yml`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`[build-system].requires` pins `maturin>=0.13,<0.14`, which lacks `riscv64` wheels and fails isolated sdist builds on Python 3.12+. Relaxing to `maturin>=0.13,<2.0` enables public-PyPI `riscv64` `maturin` wheel resolution.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not enumerate supported CPU architectures or wheel platforms, and no `docs/` directory exists, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs`, `src/encoder.rs`, `src/enc_table.src`, and `src/dec_table.src` are pure architecture-independent Rust with no `cfg(target_arch)`, SIMD, or C FFI, and `v0.1.3` already builds and passes `pytest` unmodified on `manylinux_riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`ionite34/base2048` is a pure-Rust PyO3 extension (`abi3-py37`) with zero runtime dependencies and no architecture-specific source code. Its latest PyPI release (`0.1.3`) ships wheels only for `manylinux_2_17_x86_64`, `macosx_10_9_universal2`, and `win_amd64`, leaving `linux/riscv64` users without prebuilt wheels.\n\nA bounded `configuration_integration` patch can establish full upstream `linux/riscv64` wheel build, verification, and PyPI release support:\n- **Shared-runner cross-compilation precedent**: `.github/workflows/build.yml` uses `messense/maturin-action@v1` on `ubuntu-latest` for Linux. `PyO3/maturin-action@v1` (`src/containers.ts`) maps `target: riscv64` with `manylinux: auto` on `ubuntu-latest` (`x86_64`) directly to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU, producing a single `cp37-abi3-manylinux_2_31_riscv64.whl` that serves CPython 3.7 through 3.14+ on every glibc >= 2.31 `riscv64` Linux system.\n- **Unblocking broken v2 artifact actions**: Every `build.yml` run currently fails at `Set up job` because `actions/upload-artifact@v2` is deprecated. Upgrading `build.yml` to `actions/upload-artifact@v4` with unique per-job artifact names (`wheels-${{ matrix.os }}`) and updating `publish.yml` to `actions/download-artifact@v4` (`pattern: wheels-*`, `merge-multiple: true`) restores the build-to-publish graph and ensures the `riscv64` wheel is published on the next GitHub Release.\n- **Testing the `riscv64` wheel**: Adding a lightweight test job on `ubuntu-24.04-riscv` (either in `build.yml` after building the `riscv64` wheel or in `py-test.yml`) verifies installation and `python -m pytest tests` natively on `riscv64`. Note that if `pip` on the runner is older than 24.2 (e.g. Ubuntu 24.04's stock `pip 24.0`), upgrading `pip` ensures `manylinux_2_31_riscv64` wheels are resolved cleanly.\n- **Relaxing `pyproject.toml`'s legacy `maturin` pin**: `pyproject.toml` pins `requires = [\"maturin>=0.13,<0.14\"]`. Because `maturin 0.13.7` has no `riscv64` wheel on PyPI or `pypi.riseproject.dev` and fails to build from sdist on Python 3.12+, relaxing this to `maturin>=0.13,<2.0` allows isolated `pip install .` and sdist builds on `riscv64` to install `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` directly from public PyPI.\n- **No fork guards and no RISE index needed**: None of the workflows have fork guards, and all build/test dependencies (`maturin`, `pytest`, `pytest-cov`, `coverage`) are available on public PyPI.\n- **Risks**: The repository has had no maintainer activity since October 2022 (issue `#16` for Linux ARM64 and PR `#17` for Windows ARM64 remain unanswered), so upstream review and a new PyPI release may take time even after CI is green on the fork.",
+      "required_changes": [
+        "Add a `linux/riscv64` build row (`ubuntu-latest`, `target: riscv64`, `manylinux: auto`) to `.github/workflows/build.yml` using `messense/maturin-action@v1`.",
+        "Upgrade `actions/upload-artifact@v2` to `v4` with unique per-job artifact names in `.github/workflows/build.yml` and upgrade `actions/download-artifact@v2` to `v4` (`pattern: wheels-*`, `merge-multiple: true`) in `.github/workflows/publish.yml`.",
+        "Add a `ubuntu-24.04-riscv` test step/job to install the built `riscv64` wheel and run `python -m pytest tests`.",
+        "Relax `build-system.requires` in `pyproject.toml` from `maturin>=0.13,<0.14` to `maturin>=0.13,<2.0` so sdist builds on `riscv64` resolve `maturin`'s public PyPI `riscv64` wheel."
+      ],
+      "why": [
+        "PyPI `base2048` `0.1.3` lacks a `linux/riscv64` wheel, while the Rust/PyO3 `abi3-py37` code builds and passes tests unmodified on `manylinux_riscv64`.",
+        "`messense/maturin-action@v1` natively cross-compiles `target: riscv64` on `ubuntu-latest` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` with no QEMU required.",
+        "Upgrading deprecated `actions/upload-artifact@v2` and `actions/download-artifact@v2` to `v4` in `build.yml` and `publish.yml` unblocks CI and PyPI publishing for all targets including `riscv64`.",
+        "All build and test dependencies have public PyPI `riscv64` or pure-Python wheels once `pyproject.toml` relaxes its 2022 `maturin>=0.13,<0.14` pin."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for blog posts, release announcements, or articles by `@ionite34` or about `ionite34/base2048`."
+        },
+        "findings": "No project blog or release announcement site exists for `ionite34/base2048`; release notes are published solely on GitHub Releases.",
+        "justification": "Web search, GitHub repository metadata, and `@ionite34`'s PyPI profile confirm that `ionite34/base2048` has no blog or external announcement channel.",
+        "queries": [
+          "web_search('\"base2048\" ionite34 blog OR docs OR mailing list')",
+          "web_search('ionite34 base2048 riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI maintainer profile lists 13 packages including `base2048` (last released Sep 26, 2022) with no external blog or announcement feed.",
+            "url": "https://pypi.org/user/ionite34/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 workflow files in `fork/.github/workflows/`, reviewed the 64 total workflow runs (focusing on the latest 2026-12-07 runs on PR `#14`), verified `PyO3/maturin-action` container mapping for `riscv64`, and ran `linux/riscv64` Docker checks."
+        },
+        "findings": "Upstream CI has 5 workflows with no fork guards. `build.yml` currently fails on every run at `Set up job` because GitHub deprecated `actions/upload-artifact@v2` (and `publish.yml` still uses `actions/download-artifact@v2`). Upgrading to `upload-artifact@v4` requires unique per-job artifact names (e.g. `wheels-${{ matrix.os }}-${{ matrix.target || 'default' }}`) and `download-artifact@v4` with `pattern: wheels-*` and `merge-multiple: true` in `publish.yml`.\n\nIn `build.yml`, Linux currently runs on `ubuntu-latest` via `messense/maturin-action@v1`. Adding a `riscv64` row on `ubuntu-latest` with `target: riscv64` and `manylinux: auto` cross-compiles inside `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU and matches the repository's shared-runner topology.\n\nIn the `linux/riscv64` Docker reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), we verified `rustc 1.100.1` and `Python 3.12.3` are present, and observed an important pip detail: Ubuntu 24.04's stock `pip 24.0` ignored `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and fell back to compiling `maturin` from sdist, whereas upgrading to `pip 26.3.1` installed the `maturin 1.16.0` `riscv64` wheel and `pytest 9.2.0` pure-Python wheel directly from public PyPI in seconds. Full `--release` compilation of `pyo3` + `base2048` inside QEMU emulation timed out at 300s (so QEMU compilation was not completed locally; native `manylinux_riscv64` compilation and `pytest` passage are already verified by `riseproject-dev/python-wheels`).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) ionite34/base2048",
+          "github-authenticated actions_list(list_workflow_runs, perPage=30) ionite34/base2048",
+          "github-authenticated actions_list(list_workflow_jobs) for runs 47926780188, 47926780199, 47926780207, 47926780826",
+          "github-authenticated get_file_contents PyO3/maturin-action README.md and src/containers.ts",
+          "docker run --rm --platform linux/riscv64 reproduction-image checks (rustc 1.100.1, pip 24.0 vs 26.3.1, maturin 1.16.0 wheel)"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable workflow building `ubuntu`, `windows`, and `macos` wheels via `messense/maturin-action@v1` on `*-latest` runners, then uploading to `actions/upload-artifact@v2` (`name: wheels`). No fork guards.",
+            "url": "https://github.com/ionite34/base2048/blob/main/.github/workflows/build.yml"
+          },
+          {
+            "finding": "On `release: [published]`, calls `./.github/workflows/build.yml`, downloads `wheels` with `actions/download-artifact@v2`, and uploads `*` to PyPI via `messense/maturin-action@v1` (`MATURIN_PYPI_TOKEN`). No fork guards.",
+            "url": "https://github.com/ionite34/base2048/blob/main/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Latest `Build` workflow run (2026-12-07): all 3 jobs (`ubuntu`, `windows`, `macos`) fail immediately at `Set up job` due to deprecated `actions/upload-artifact@v2`.",
+            "url": "https://github.com/ionite34/base2048/actions/runs/47926780188"
+          },
+          {
+            "finding": "Latest `Python Tests` run (2026-12-07): `ubuntu-latest` and `macos-latest` jobs fail at `Set up Python` because `3.7` and `3.11.0-rc.2` are unavailable on current runners; `windows-latest` jobs pass.",
+            "url": "https://github.com/ionite34/base2048/actions/runs/47926780207"
+          },
+          {
+            "finding": "Latest `Rust Tests` run (2026-12-07): `cargo fmt` passes, `cargo clippy -- -D warnings` fails under newer Rust clippy lints.",
+            "url": "https://github.com/ionite34/base2048/actions/runs/47926780199"
+          },
+          {
+            "finding": "Latest `Coverage` run (2026-12-07): passes end-to-end on `ubuntu-latest` with Python 3.10 (`cargo test`, `maturin develop`, `pytest tests --cov=src-py`).",
+            "url": "https://github.com/ionite34/base2048/actions/runs/47926780826"
+          },
+          {
+            "finding": "For `target: riscv64` on `x86_64` (`ubuntu-latest`), `manylinux: auto` and `2_31` map to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (no QEMU); on native `riscv64` (`ubuntu-24.04-riscv`), `auto`/`2_39` map to `quay.io/pypa/manylinux_2_39_riscv64:latest`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and metadata file in the upstream checkout (`README.md`, `Cargo.toml`, `pyproject.toml`, `LICENSE`, `.pre-commit-config.yaml`) and verified no `docs/`, `CONTRIBUTING*`, `CODEOWNERS`, or `DEVELOPMENT.md` files exist."
+        },
+        "findings": "Repository documentation consists solely of `README.md` and `LICENSE`, with no `docs/` directory, no `CONTRIBUTING.md`, and no architecture support table. `pyproject.toml` pins `build-system.requires = [\"maturin>=0.13,<0.14\"]`, which blocks isolated sdist builds on `riscv64` and Python 3.12+ because `maturin 0.13.7` has no `riscv64` wheel and fails to bootstrap from source on Python 3.12+.",
+        "highlights": [
+          "`README.md` has no architecture matrix, so adding `riscv64` wheels requires no documentation edits.",
+          "`pyproject.toml` pins `maturin>=0.13,<0.14`, which has no `riscv64` wheel on PyPI and breaks isolated sdist builds on Python 3.12+.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `DEVELOPMENT.md`, or PR templates exist in the repository."
+        ],
+        "queries": [
+          "local checkout inspection of fork/README.md, fork/Cargo.toml, fork/pyproject.toml, fork/.pre-commit-config.yaml, fork/LICENSE",
+          "find fork -maxdepth 4 -not -path 'fork/.git/*'"
+        ],
+        "sources": [
+          {
+            "finding": "Describes installation via `pip install base2048`, encoding/decoding examples, `DecodeError`, MIT license, and prior works (`qntm/base2048`, `LLFourn/rust-base2048`). Contains no platform/architecture matrix or contribution guide.",
+            "url": "https://github.com/ionite34/base2048/blob/main/README.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.7\"`, `build-system.requires = [\"maturin>=0.13,<0.14\"]`, `build-backend = \"maturin\"`, optional extras `dev` (`maturin`, `pytest`, `pytest-cov`) and `fuzz` (`frelatage`), and no runtime dependencies.",
+            "url": "https://github.com/ionite34/base2048/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Edition 2021 cdylib crate with `pyo3 = \"0.17.1\"` (`extension-module`, `abi3-py37`), `lazy_static = \"1.4.0\"`, `hashbrown = \"0.12.3\"`, and dev-dependency `rstest = \"0.15.0\"`.",
+            "url": "https://github.com/ionite34/base2048/blob/main/Cargo.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full `projects.yml` (189,338 bytes) and listed all 584 entries in `project-reports/` at `riseproject-dev/sw-ecosystem` commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `base2048` and `ionite`."
+        },
+        "findings": "No ecosystem report exists for `ionite34/base2048` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `projects.yml` and listing all 584 files in `project-reports/` at `riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report matches `ionite34/base2048` or `base2048`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports', fields=['name','type','path'])"
+        ],
+        "sources": [
+          {
+            "finding": "Case-insensitive search of the complete `projects.yml` found 0 matches for `base2048` or `ionite`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Listing of all 584 files in `project-reports/` found 0 reports matching `base2048` or `ionite`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, GitHub repository metadata (`has_discussions: false`), PyPI metadata, and web search for any mailing list, forum, or chat channel."
+        },
+        "findings": "No mailing list or discussion forum exists for `ionite34/base2048`; all communication occurs via GitHub Issues and Pull Requests.",
+        "justification": "Repository metadata (`has_discussions: false`), `README.md`, PyPI metadata, and web search confirm that `ionite34/base2048` has no mailing list or external discussion forum.",
+        "queries": [
+          "web_search('\"base2048\" ionite34 blog OR docs OR mailing list')",
+          "github-authenticated search_repositories(query='base2048 user:ionite34', minimal_output=false)"
+        ],
+        "sources": [
+          {
+            "finding": "Single-maintainer repository with `has_discussions: false` and no mailing list, forum, or chat links in `README.md` or metadata.",
+            "url": "https://github.com/ionite34/base2048"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all external contributor PRs (`#6`, `#9`, `#17`) and maintainer PRs (`#1`-`#5`, `#7`, `#10`, `#11`) in `ionite34/base2048`, plus `@ionite34`'s repository activity."
+        },
+        "findings": "Ionite (`@ionite34`) is the sole owner, author, and reviewer of `ionite34/base2048`. In September 2022, `@ionite34` reviewed and merged small, focused external PRs (`#6`, `#9`) quickly without bureaucratic overhead. However, there have been no maintainer commits, merges, or issue responses in `ionite34/base2048` since October 2022 (PR `#13`), leaving issue `#16` and PRs `#14`, `#15`, and `#17` unaddressed.",
+        "highlights": [
+          "Sole maintainer `@ionite34` accepted small, clean external PRs (`#6`, `#9`) quickly when active in 2022.",
+          "Repository has had no maintainer commits or reviews since October 2022; issue `#16` and PR `#17` remain unanswered.",
+          "Keep the PR minimal, self-contained, and green in CI to maximize the chance of review when `@ionite34` returns."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews/get_comments) for PRs #1, #2, #3, #6, #7, #9, #10, #11, #17",
+          "github-authenticated search_repositories(query='user:ionite34', sort='updated')"
+        ],
+        "sources": [
+          {
+            "finding": "`@ionite34` approved external PR `#9` (README example fix by `@sid-maddy`) promptly with `Looks good, thank you!` and merged via merge commit.",
+            "url": "https://github.com/ionite34/base2048/pull/9#pullrequestreview-1118027669"
+          },
+          {
+            "finding": "`@ionite34` approved external PR `#6` (`pyproject.toml` description by `@shenanigansd`) without requesting changes and merged via merge commit.",
+            "url": "https://github.com/ionite34/base2048/pull/6#pullrequestreview-1111478532"
+          },
+          {
+            "finding": "External PR `#17` (Windows ARM64, opened 2026-10-13) has received no review or comment from `@ionite34`, matching the repository's inactivity since October 2022.",
+            "url": "https://github.com/ionite34/base2048/pull/17"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON for `base2048` and all direct/transitive build and test dependencies, audited `pypi.riseproject.dev/simple` for `base2048`, `maturin`, and `coverage`, and checked GitHub Releases and crates.io."
+        },
+        "findings": "PyPI (`base2048` `0.1.3`) is the sole official package release channel; it publishes `x86_64` manylinux, `universal2` macOS, and `win_amd64` `cp37-abi3` wheels plus an sdist, with no `riscv64` wheel. (The `base2048` crate on crates.io is `LLFourn/rust-base2048`, a separate pure-Rust project.) All build and test dependencies (`maturin` `1.16.0`, `pytest` `9.2.0`, `pytest-cov` `7.1.0`, `coverage` `7.18.0`, `iniconfig`, `packaging`, `pluggy`, `pygments`) have `riscv64` or pure-Python wheels on public PyPI, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is required.",
+        "queries": [
+          "fetch_content('https://pypi.org/pypi/base2048/json')",
+          "fetch_content('https://pypi.riseproject.dev/simple/base2048/')",
+          "fetch_content('https://pypi.riseproject.dev/simple/maturin/')",
+          "python3 PyPI JSON audit for base2048, maturin (1.16.0 and 0.13.7), pytest, pytest-cov, coverage, iniconfig, pluggy, packaging, pygments",
+          "github-authenticated list_releases(owner=ionite34, repo=base2048)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.1.3` (2022-09-26) ships `base2048-0.1.3-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`, `base2048-0.1.3-cp37-abi3-macosx_10_9_x86_64.macosx_11_0_arm64.macosx_10_9_universal2.whl`, `base2048-0.1.3-cp37-abi3-win_amd64.whl`, and `base2048-0.1.3.tar.gz`. No `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/base2048/json"
+          },
+          {
+            "finding": "RISE wheel index hosts `base2048-0.1.3-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built downstream by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/base2048/"
+          },
+          {
+            "finding": "Latest `maturin` `1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI; legacy `0.13.7` has no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "`pytest` `9.2.0` (`pytest-9.2.0-py3-none-any.whl`) and all runtime deps (`iniconfig` `2.3.1`, `packaging` `26.4`, `pluggy` `1.7.0`, `pygments` `2.21.0`) are pure-Python wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          },
+          {
+            "finding": "`pytest-cov` `7.1.0` is pure-Python (`pytest_cov-7.1.0-py3-none-any.whl`) and `coverage` `7.18.0` ships `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`-`cp315` plus a pure-Python wheel on public PyPI.",
+            "url": "https://pypi.org/pypi/coverage/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description of `riseproject-dev/porting-agent#84`, verified 0 comments on the tracking issue, inspected `/tmp/gh-aw/agent/history.json` (0 prior steering items, plans, or timeline entries), and read the linked downstream recipe `riseproject-dev/python-wheels/.github/workflows/build-base2048.yml` in full."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#84` identifies `ionite34/base2048` (`0.1.3`) as a Level-0 `riscv64` upstreaming candidate with no runtime dependencies and no need for `pypi.riseproject.dev`. There are no comments on the tracking issue and no prior planning or development history (`generation: 0`, `revision: 0`). The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `v0.1.3` compiles and passes `pytest` unmodified on `manylinux_riscv64` once a current `maturin` is used instead of the 2022 `maturin>=0.13,<0.14` pin.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#84",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#84",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-base2048.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstream `riscv64` support for `ionite34/base2048` (`base2048` on PyPI, analysed at `0.1.3`), noting it is a Level-0 dependency-graph candidate whose build/test dependencies do not require `pypi.riseproject.dev`. Zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/84"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `base2048` `v0.1.3` unmodified for `cp312`/`cp313`/`cp314` `manylinux_riscv64` (`cp37-abi3`), bypassing the stale `maturin>=0.13,<0.14` pin with current `maturin` and `--no-build-isolation`, and passes `pytest -v tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-base2048.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the complete upstream issue corpus of `ionite34/base2048` (all states, 1 total issue, `hasNextPage: false`) and ran targeted architecture keyword searches."
+        },
+        "findings": "The entire issue corpus of `ionite34/base2048` consists of a single open issue, `#16` (requesting Linux ARM/arm64 wheels, with no comments or maintainer response). No `riscv64` or RISC-V issue has been filed upstream, and there are no recorded maintainer objections to adding non-x86_64 Linux wheels.",
+        "queries": [
+          "github-authenticated list_issues(owner=ionite34, repo=base2048, perPage=100)",
+          "github-authenticated search_issues(owner=ionite34, repo=base2048, query='riscv riscv64 rv64 wheel arch arm64')"
+        ],
+        "sources": [
+          {
+            "finding": "Sole issue in the repository: opened 2025-12-18 by `@jmartin-tech` requesting prebuilt Linux ARM/arm64 wheels so users do not need a Rust toolchain. Open with zero comments and no maintainer response.",
+            "url": "https://github.com/ionite34/base2048/issues/16"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 17 pull requests (`#1` through `#17`, open and closed/merged) in `ionite34/base2048` and inspected all architecture, CI, and external contributor PRs."
+        },
+        "findings": "No `riscv64` pull request exists in `ionite34/base2048`. Three PRs are open and unreviewed: `#14` (`pre-commit-ci[bot]` autoupdate), `#15` (Dependabot bump of `actions/download-artifact` to `4.1.7`), and `#17` (Windows ARM64 wheels in `build.yml` by `@MugundanMCW`). The last merged PR was `#13` on 2022-10-11.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=ionite34, repo=base2048, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=ionite34, repo=base2048, query='riscv OR riscv64 OR arm64 OR wheel')",
+          "github-authenticated pull_request_read(get/get_comments/get_reviews/get_files) for #17, #15, #9, #6"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@MugundanMCW` (2026-10-13) adding `windows-11-arm` to `.github/workflows/build.yml` and bumping `actions/upload-artifact@v2` to `v4` (note: keeps shared `name: wheels`, which collides under `v4`). Zero reviews or comments.",
+            "url": "https://github.com/ionite34/base2048/pull/17"
+          },
+          {
+            "finding": "Open Dependabot PR (2024-09-03) bumping `actions/download-artifact` from `2` to `4.1.7` in `.github/workflows/publish.yml`. Unmerged.",
+            "url": "https://github.com/ionite34/base2048/pull/15"
+          },
+          {
+            "finding": "Open `pre-commit-ci[bot]` PR continuously re-running CI through December 2026, providing current CI failure telemetry.",
+            "url": "https://github.com/ionite34/base2048/pull/14"
+          },
+          {
+            "finding": "Merged PR by `@ionite34` establishing the split between `.github/workflows/build.yml` (reusable) and `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ionite34/base2048/pull/2"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub repository metadata, `README.md`, `pyproject.toml`, PyPI metadata, and web search results for any project homepage or documentation website."
+        },
+        "findings": "The project has no dedicated website or external documentation site; all project information lives on GitHub and PyPI.",
+        "justification": "GitHub repository metadata, `README.md`, `pyproject.toml`, PyPI JSON metadata (`home_page: null`, `project_urls: null`), and web search confirm that `ionite34/base2048` has no project website.",
+        "queries": [
+          "github-authenticated search_repositories(query='base2048 user:ionite34', minimal_output=false)",
+          "web_search('\"ionite34/base2048\"')",
+          "fetch_content('https://pypi.org/pypi/base2048/json')"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub repository metadata has no `homepage` URL configured; `README.md` links only to PyPI, CI badges, Codecov, and related JS/Rust projects.",
+            "url": "https://github.com/ionite34/base2048"
+          },
+          {
+            "finding": "PyPI metadata has `home_page: null` and `project_urls: null`.",
+            "url": "https://pypi.org/pypi/base2048/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ionite34/base2048` is a small Python package written in Rust with PyO3 (`pyo3 = \"0.17.1\"`, `abi3-py37`) and built via `maturin`, providing base-2048 binary encoding and decoding. The latest PyPI release (`0.1.3`, September 2022) publishes prebuilt `cp37-abi3` wheels only for `manylinux_2_17_x86_64`, `macosx_10_9_universal2`, and `win_amd64`, plus a source distribution; there is no `riscv64` wheel on PyPI.\n\nNo upstream `riscv64` issue or PR exists. The Rust implementation (`src/lib.rs`, `src/encoder.rs`) has no architecture-specific code, SIMD, or C FFI, and `riseproject-dev/python-wheels` already builds and tests `v0.1.3` unmodified for `cp37-abi3-manylinux_riscv64`. A bounded `configuration_integration` patch can add a `linux/riscv64` cross-compilation row to `.github/workflows/build.yml` using `messense/maturin-action@v1` (`target: riscv64`, `manylinux: auto`, which uses `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest` without QEMU), upgrade the broken deprecated `actions/upload-artifact@v2` and `actions/download-artifact@v2` steps in `.github/workflows/build.yml` and `.github/workflows/publish.yml` to `v4` with unique per-job artifact names and `merge-multiple: true`, optionally add a `riscv64` test job to `.github/workflows/py-test.yml`, and relax the legacy `maturin>=0.13,<0.14` build-system pin in `pyproject.toml` so sdist builds on `riscv64` resolve `maturin`'s public PyPI `manylinux_2_31_riscv64` wheel.",
+    "tracking_issue_description_digest": "27c219af28c3caa344fb2e8097ea2a5bf42405a484628f5c3b38ddcc415f3834"
+  },
+  "digests": {
+    "artifact": "sha256:839a6054574aea9b0c939481f874d1e4035a16d72788687ad00723d31ce33118"
+  },
+  "evidence_id": "plan-ionite34--base2048--84-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration riscv64 support for ionite34/base2048 (0.1.3): add a linux/riscv64 cross-compilation row (messense/maturin-action@v1, target: riscv64, manylinux: auto) and native riscv64 wheel test, upgrade deprecated upload-artifact@v2 and download-artifact@v2 to v4 in build.yml and publish.yml, and relax pyproject.toml's legacy maturin<0.14 pin. All build and test dependencies are on public PyPI; no RISE index or native source changes are needed."
+}
