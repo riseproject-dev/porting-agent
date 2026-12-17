@@ -1,0 +1,283 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "a8dfa67d85d93412a5873844789f7b619f9132e1",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "da68220b1c567dfdd8757062aaa90781c4476eab",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302261384,
+        "name": "install-from-sources",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302261620,
+        "name": "install-from-sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302261875,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262158,
+        "name": "Build wheels (ubuntu-24.04-riscv, riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262161,
+        "name": "Build wheels (ubuntu-latest, x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262273,
+        "name": "Build wheels (ubuntu-24.04-arm, aarch64)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262396,
+        "name": "Build wheels (windows-latest, AMD64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262509,
+        "name": "Build wheels (macos-15-intel, x86_64)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262550,
+        "name": "Build wheels (windows-latest, ARM64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262578,
+        "name": "Build wheels (windows-latest, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154302262660,
+        "name": "Build wheels (macos-15, arm64)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302262677,
+        "name": "test (ubuntu, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263118,
+        "name": "test (ubuntu, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263129,
+        "name": "test (windows, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263200,
+        "name": "test (ubuntu, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263201,
+        "name": "test (ubuntu, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263217,
+        "name": "test (ubuntu, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263264,
+        "name": "test (windows, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263344,
+        "name": "test (windows, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263407,
+        "name": "test (windows, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302263409,
+        "name": "test (windows, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154302264054,
+        "name": "mypy",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154302266612,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154302266976,
+        "name": "pre-commit",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154311866007,
+        "name": "Upload to PyPI (${{ matrix.pattern }})",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/beancount",
+    "repository_id": 1499866780,
+    "run_attempt": 1,
+    "run_id": 50052502643,
+    "test_merge_sha": null,
+    "workflow_id": 457154553,
+    "workflow_path": ".github/workflows/linting.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T12:44:23.501812+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "debug_present": false,
+  "evidence_id": "ci-1499866780-50052502643-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheels (macos-15, arm64)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/linting.yaml run 50052502643 attempt 1: not_executed"
+}

@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T12:44:23.501812+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "artifact": {
+      "artifact_id": 17118215519,
+      "run_id": "50051500873"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "f793d55400ca8e2b3137e0d91aef1104fdccea49",
+    "head_before": "de23e36b769074abf40432d1545220eb39b0cce0",
+    "patch": {
+      "base": "de23e36b769074abf40432d1545220eb39b0cce0",
+      "head": "f793d55400ca8e2b3137e0d91aef1104fdccea49",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/atomicx"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the `3.8 / gil` entry from `jobs.tests.strategy.matrix.include` and added `if: false` to `macos-free-threaded` and `windows-free-threaded` in `.github/workflows/CI.yml` in a single `{debug}` commit appended to `de23e36b769074abf40432d1545220eb39b0cce0`.",
+          "evidence": "Matches `@luhenry` Option 1 steering on riseproject-dev/porting-agent#80; YAML parsed cleanly; riscv64 wheel build and 34/34 pytest passed in pinned container (exit 0, log sha256 `b020acbe8931d9cd0e780b065a96ab4f5e5992a904906f884afd8b4ab6919865`); 3/3 reviewers returned OK / OK with notes.",
+          "lesson": "Using `if: false` on standalone jobs keeps `release.needs` valid while avoiding runner allocation for `no_runner` jobs.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling the three failing/cancelled pre-existing CI jobs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task, plan, CI run 49975224160 evidence, and steering history on riseproject-dev/porting-agent#80.",
+          "why": "Confirm the human decision answering the r2 clarification question and verify exact job names and failure/cancellation causes."
+        },
+        {
+          "what": "Appended fork-only `{debug}` commit `f793d55400ca8e2b3137e0d91aef1104fdccea49` on `.github/workflows/CI.yml` removing the `3.8` matrix entry from `tests` and setting `if: false` on `macos-free-threaded` and `windows-free-threaded`.",
+          "why": "Implement Option 1 steering so fork development CI can pass without altering upstream's unrelated jobs (commit drops cleanly at submission rewrite)."
+        },
+        {
+          "what": "Reproduced release wheel build and `pytest tests -q` in the pinned `ubuntu-24.04-riscv` container and ran 1 round of 3 parallel independent reviewers.",
+          "why": "Satisfy mandatory riscv64 reproduction and review-loop gates before delivering `porting-out/`."
+        }
+      ],
+      "contribution_id": "runeblaze--atomicx/80",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "84693187e3d0220460abebaa8e70053f36ca5c7853ce9cd6fb5d6f8339776847",
+      "open_items": [
+        "Observe live fork CI run after push; if `macos-gil` hits `no_runner` on `macos-latest` in a future run, add `if: false` to `macos-gil` in the `{debug}` commit."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "`macos-gil` uses `runs-on: macos-latest` and remains enabled while `macos-free-threaded` was cancelled with `no_runner` in run 49975224160, leaving a residual risk of `no_runner` on a future fork run.",
+            "resolution": "Deferred to follow `@luhenry`'s explicit Option 1 steering on riseproject-dev/porting-agent#80 (`macos-gil` passed in run 49975224160); will disable `macos-gil` in `{debug}` only if it hits `no_runner`.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macos-gil still targets macos-latest after no_runner cancel on macos-free-threaded"
+          }
+        ],
+        "round_digests": [
+          "5106dd5fe7b93047ae33a4a4a4e47fae9e32d1c44831eb33319dd19b2bfffba0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/steering/conventions) on series sha256 `5106dd5fe7b93047ae33a4a4a4e47fae9e32d1c44831eb33319dd19b2bfffba0`. Reviewers 1 and 3 returned OK with zero findings; Reviewer 2 returned OK with one P2 note on `macos-gil` (deferred per explicit steering). Loop stopped with `optional_only`."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only `{debug}` commit (`f793d554`) to `.github/workflows/CI.yml` disabling `Tests (3.8 / gil)`, `windows-free-threaded`, and `macos-free-threaded` per `@luhenry`'s Option 1 steering on riseproject-dev/porting-agent#80, verified riscv64 wheel build and 34/34 pytest tests in the pinned riscv64 container, and passed a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and job/matrix/needs validation",
+          "evidence": "`yaml.safe_load` confirmed only `3.13t` remains in `tests.strategy.matrix.include`, `if: False` on `macos-free-threaded` and `windows-free-threaded`, and intact `release.needs`.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 architecture and toolchain check in pinned container",
+          "evidence": "exit 0; `uname -m` = `riscv64`, Python 3.12.3, rustc 1.100.1; log sha256 `3a5654f9e3ee8c2689d1c2502bf338c0ab93f4ef7d76b4b010bceca4b1c02748`.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 release wheel build and pytest suite in pinned container",
+          "evidence": "exit 0; built `atomicx-0.0.15-cp38-abi3-manylinux_2_34_riscv64.whl` in 4m24s and passed `34 passed in 1.72s`; log sha256 `b020acbe8931d9cd0e780b065a96ab4f5e5992a904906f884afd8b4ab6919865`.",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle and scope verification",
+          "evidence": "`git bundle verify ../porting-out/series.bundle` passed; net diff `de23e36..f793d55` touches only `.github/workflows/CI.yml`.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop",
+          "evidence": "Round 1 reviewed `series.mbox` sha256 `5106dd5fe7b93047ae33a4a4a4e47fae9e32d1c44831eb33319dd19b2bfffba0`; 2 OK, 1 OK with notes (1 deferred P2), 0 P0/P1.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "runeblaze--atomicx/80@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:15:00.779989+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50051500873"
+    }
+  },
+  "digests": {
+    "report": "81da7fc06345f4f6bfc4d9c9c771d6a1e296e0a0d982b3cc515821fa77b2b33e"
+  },
+  "evidence_id": "report-runeblaze--atomicx--80-r3-50051500873",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only `{debug}` commit (`f793d554`) to `.github/workflows/CI.yml` disabling `Tests (3.8 / gil)`, `windows-free-threaded`, and `macos-free-threaded` per `@luhenry`'s Option 1 steering on riseproject-dev/porting-agent#80, verified riscv64 wheel build and 34/34 pytest tests in the pinned riscv64 container, and passed a 3-reviewer review loop."
+}
