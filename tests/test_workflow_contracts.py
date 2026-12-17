@@ -1138,10 +1138,18 @@ class TestHistoryAndReports(unittest.TestCase):
                 self.assertIn('= accepted', push["run"])
                 self.assertIn('select(.kind == "human_relay")', push["run"])
                 self.assertIn('respond=true', push["run"])
-                gate = "steps.check.outputs.respond == 'true'"
+                # A Result that only answers questions reuses the same token
+                # and step; the gate step marks it, with the fork of the record.
+                result = next(s for s in steps if s.get("id") == "result")
+                self.assertIn('"$gate_status" = answered', result["run"])
+                self.assertIn('"answer=true"', result["run"])
+                gate = ("steps.check.outputs.respond == 'true' || "
+                        "steps.result.outputs.answer == 'true'")
                 token = next(s for s in steps if s.get("id") == "response-token")
                 self.assertTrue(token["uses"].startswith("actions/create-github-app-token@"))
                 self.assertEqual(token["if"], gate)
+                self.assertEqual(sum(1 for s in steps if "permission-pull-requests"
+                                     in (s.get("with") or {})), 1)
                 self.assertIs(token["continue-on-error"], True)
                 permissions = {k: v for k, v in token["with"].items() if k.startswith("permission-")}
                 self.assertEqual(permissions, {"permission-pull-requests": "write"})

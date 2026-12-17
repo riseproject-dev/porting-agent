@@ -1026,21 +1026,28 @@ flowchart TB
     development_fix_needed -->|request_repair| development_agent_running
 ```
 
-### O21. An explanation-only comment at the submission gate
+### O21. A question on the development PR is answered by the worker
 
-What an explanation-only comment on the development PR does while the contribution waits for `submit-upstream`.
+What a comment on the development PR that asks a question does, in development and while the contribution waits for `submit-upstream`.
 
-**Decision.** `record_explanation` is a row of `handoff.awaiting_submission` that keeps the state: the comment is recorded and linked from the event log of the website. No task is requested and nothing is answered automatically; the revision, the candidate head, and the CI evidence are kept, so the pending `submit-upstream` request stays valid.
+**Decision.** Trusted code no longer sorts the comments of the development PR by their words: every authorized comment is review feedback (`record_actionable_review`), and the worker of the task that carries it judges whether it asks a question or a change. A change is made in a patch, which also answers the questions of the same task (`record_pushed_patch`). When every item asks a question, the worker answers each one and changes nothing; its run posts the answers under the comments, and `answer_feedback` returns to `development.waiting_ci` with the head, the revision and the CI evidence kept and nothing charged, so a head whose tests passed is nominated again. `record_explanation` is left to the upstream PR, where a human answers the reviewers.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_preparing["handoff.preparing"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_ci["development.waiting_ci"]
     end
 
-    handoff_awaiting_submission ==>|record_explanation| handoff_awaiting_submission
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
+    development_fix_needed -->|request_patch| development_agent_running
+    development_agent_running ==>|answer_feedback| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
 ```
 
 ### O22. Where the rerun counts of a head are kept

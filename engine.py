@@ -490,6 +490,11 @@ def _task_without_feedback(ctx: Context) -> str | None:
     return "the task carries feedback" if carried_feedback(ctx.record) else None
 
 
+@_record(lc.TASK_WITH_FEEDBACK, "task_with_feedback")
+def _task_with_feedback(ctx: Context) -> str | None:
+    return None if carried_feedback(ctx.record) else "the task carries no feedback"
+
+
 @_record("no plan", "no_plan")
 def _no_plan(ctx: Context) -> str | None:
     return "a plan is recorded" if ctx.record.get("plan_evidence_id") else None
@@ -946,6 +951,7 @@ for _guard, _name in (
     (lc.HEAD_CI_MISSING, "head_ci_missing"),
     ("authorized actionable review feedback", "actionable_review"),
     ("authorized explanation-only inquiry", "explanation_inquiry"),
+    (lc.FEEDBACK_ANSWERED, "feedback_answered"),
     ("the observed fork head differs from the recorded head", "fork_head_changed"),
     ("the observed development PR does not match the recorded fork, ref, or PR, or is closed",
      "development_pr_mismatch"),
@@ -1046,7 +1052,8 @@ PAUSED_COMMANDS = lc.PAUSED_COMMANDS
 # finds the upstream branch off the clean head.
 PIPELINE_VERBS: dict[str, str] = {
     # Entering and leaving the submission gate, by observation, and the
-    # review comments observed at the gate.
+    # review comments observed at the gate; an explanation is recorded on
+    # the upstream PR only.
     "nominate_for_handoff": "observe_ci",
     "return_for_repair": "observe_ci",
     "record_actionable_review": "observe_ci",
@@ -1077,6 +1084,9 @@ PIPELINE_VERBS: dict[str, str] = {
     # worker run reran the failed jobs on the exact head and read the new
     # attempt back (or found nothing to rerun).
     "request_ci_rerun": "reconcile",
+    # The worker answered every question its task carried, changed nothing,
+    # and its run posted the answers on the development PR.
+    "answer_feedback": "reconcile",
     # The wait for a human once `failed_tasks` is spent: where a task is
     # due, and for a task whose run ended without a usable Result.
     "exhaust_failed_tasks": "controller",
@@ -2171,7 +2181,7 @@ handles("reconcile", "fold_patch_result", "record_pushed_patch", D_RESULT,
 handles("reconcile", "fold_patch_result",
         ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
          "discard_stale_patch", "replan_revision", "request_ci_rerun", "record_pushed_revision",
-         "require_reviewer_answer", "require_clarification"), D_RESULT)
+         "require_reviewer_answer", "require_clarification", "answer_feedback"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.
 handles("reconcile", "tick", "pause_on_processing_error", dict.fromkeys(Refusal, SKIP))

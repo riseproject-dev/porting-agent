@@ -14,7 +14,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   development PR and take ``record_actionable_review`` for an actionable
   review, so the task requested next carries it;
 * in ``development.waiting_ci``, take the table's rows for what is observed:
-  ``record_head_change``, ``record_pr_mismatch``, ``record_explanation``,
+  ``record_head_change``, ``record_pr_mismatch``,
   then for CI on the exact head ``record_ci_failure``, or
   ``record_ci_cancelled`` for a required job cancelled for a cause the
   repair worker handles (each followed by ``record_actionable_review`` in
@@ -33,8 +33,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   take ``record_actionable_review`` to ``development.fix_needed`` for an
   actionable review, which ends the wait the way a resume does;
 * at ``handoff.awaiting_submission``, take the gate's rows for what is
-  observed on the candidate head: ``record_head_change``,
-  ``record_explanation`` for an explanation-only comment, then
+  observed on the candidate head: ``record_head_change``, then
   ``return_for_repair`` for a CI failure, followed by
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it, or else ``record_actionable_review``
@@ -510,25 +509,25 @@ def _deferred(entry: dict, refused: engine.Refused | engine.Refusals, key: str =
 
 
 def _feedback(api: collect.Api, record: dict, head: str, *, policy: dict, now: str,
-              check_pull: bool = False) -> tuple[tuple[str, dict, dict] | None, tuple[str, dict, dict, list] | None,
-                             str | None]:
+              check_pull: bool = False) -> tuple[tuple[str, dict, dict] | None, str | None]:
     """New authorized feedback on the development PR for the head: the
-    actionable review (evidence id, evidence, feedback), the
-    explanation-only inquiry (evidence id, evidence, the replay fences with
-    its ids added, the comments), each or both ``None``, and why the
-    development PR does not match the record (no feedback is read then)."""
+    actionable review (evidence id, evidence, feedback) or ``None``, and why
+    the development PR does not match the record (no feedback is read then).
+    Every comment on the development PR is feedback, a question included:
+    the worker of the task that carries it answers a question
+    (``answer_feedback``)."""
     authority = policy["command_authority"]["actor_ids"]
     feedback = (collect.development_review_feedback(api, record, authority, check_pull=True)
                 if check_pull else collect.development_review_feedback(api, record, authority))
     if feedback and feedback.get("pr_mismatch"):
-        return None, None, str(feedback["pr_mismatch"])
+        return None, str(feedback["pr_mismatch"])
     if not feedback:
-        return None, None, None
+        return None, None
     fork = record["fork"]
-    review, inquiry = _feedback_evidence(record, feedback, policy=policy, now=now,
-                                         repository_id=fork["repository_id"],
-                                         number=fork["pr_number"], head=head)
-    return review, inquiry, None
+    review, _inquiry = _feedback_evidence(record, feedback, policy=policy, now=now,
+                                          repository_id=fork["repository_id"],
+                                          number=fork["pr_number"], head=head)
+    return review, None
 
 
 # The limitation of feedback evidence that holds an item of an upstream
@@ -655,15 +654,15 @@ def _observe_development_wait(api: collect.Api, obs: Observation, entry: dict, r
     recorded head reads the review feedback of the development PR only: an
     actionable review takes ``record_actionable_review`` to
     ``development.fix_needed``, which ends the wait the way a resume does,
-    so the task requested next answers the review. Any other wait, a head
-    that moved, and an explanation-only comment change nothing: the
-    comment is left unfenced and read again after a resume."""
+    so the task requested next answers the review. Any other wait and a
+    head that moved change nothing: the comment is left unfenced and read
+    again after a resume."""
     kind = (rec.get("pending_human_action") or {}).get("kind")
     if kind not in REVIEW_ENDS_WAIT or head != rec["fork"].get("head_sha") \
             or not rec["fork"].get("pr_number"):
         entry["note"] = f"development.waiting_human ({kind}) waits for a human and is not observed"
         return
-    review, _inquiry, _mismatch = _feedback(api, rec, head, policy=policy, now=now)
+    review, _mismatch = _feedback(api, rec, head, policy=policy, now=now)
     if review and _record_review(obs, entry, rec, review, policy=policy, now=now,
                                  facts=frozenset({"actionable_review"})) is not None:
         entry.update(activity="fix_needed",
@@ -679,8 +678,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
 
     ``development.waiting_ci`` is observed by its rows, in order:
     ``record_head_change`` for a new fork head; ``record_pr_mismatch`` for a
-    development PR that does not match the record; ``record_explanation``
-    for an explanation-only comment; and, for CI on the exact head, read
+    development PR that does not match the record; and, for CI on the exact head, read
     with jobs that lost their runner and the causes of cancels classified:
     ``record_ci_failure`` for
     an executed blocking failure, followed by ``record_actionable_review``
@@ -714,9 +712,9 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     takes ``record_head_change`` to ``development.waiting_ci``, which is
     then observed in the same tick; on the recorded head, an actionable
     review of the development PR takes ``record_actionable_review`` and
-    keeps the state, so the task requested next carries it. There CI, the
-    match of the development PR, and explanation-only comments are not read
-    (the state has no row for them), and an inquiry is left unfenced."""
+    keeps the state, so the task requested next carries it. There CI and
+    the match of the development PR are not read (the state has no row for
+    them)."""
     state = engine.state_key(rec)
     recorded = rec["fork"].get("head_sha")
     if state == "development.waiting_human":
@@ -727,7 +725,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         return
     if state == "development.fix_needed" and head == recorded:
         if rec["fork"].get("pr_number"):
-            review, _inquiry, _mismatch = _feedback(api, rec, head, policy=policy, now=now)
+            review, _mismatch = _feedback(api, rec, head, policy=policy, now=now)
             if review:
                 _record_review(obs, entry, rec, review, policy=policy, now=now,
                                facts=frozenset({"actionable_review"}))
@@ -751,8 +749,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         entry["head_changed"] = True
     rerun_due = ci_rerun.pending(cur) is not None
     if cur["fork"].get("pr_number"):
-        review, inquiry, mismatch = _feedback(api, cur, head, policy=policy, now=now,
-                                              check_pull=True)
+        review, mismatch = _feedback(api, cur, head, policy=policy, now=now, check_pull=True)
         if mismatch:
             match engine.dispatch(engine.try_apply_transition(
                     cur, "record_pr_mismatch", policy=policy, now=now,
@@ -768,8 +765,6 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
                     raise engine.TransitionRefused(refused,
                                                    ("observe_ci", "_observe_development"))
             return
-        if inquiry:
-            cur = _record_explanation(obs, entry, cur, inquiry, policy=policy, now=now)
     else:
         review = None
     verdict, ev, snap = _ci_snapshot(
@@ -1163,8 +1158,7 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
                   evidence: dict[str, dict] | None = None) -> None:
     """Observe ``handoff.awaiting_submission`` by the gate's rows:
     ``record_head_change`` for a new fork head (to ``development.waiting_ci``,
-    which is then observed), ``record_explanation`` for an explanation-only
-    comment, then ``return_for_repair`` for a CI failure on the candidate
+    which is then observed), then ``return_for_repair`` for a CI failure on the candidate
     head, or else ``record_actionable_review`` for an actionable review.
     The two guards are exclusive and the failure applies first; a review
     observed with the failure is recorded in the same observation by
@@ -1191,11 +1185,7 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
         return
     # The gate has no row for a development PR that does not match; it is
     # not read here.
-    review, inquiry, _mismatch = _feedback(api, cur, head, policy=policy, now=now)
-    if inquiry:
-        # The gate's own row: the comment is recorded and the gate, the
-        # candidate head, and the CI evidence are kept.
-        cur = _record_explanation(obs, entry, cur, inquiry, policy=policy, now=now)
+    review, _mismatch = _feedback(api, cur, head, policy=policy, now=now)
     verdict, ev = _ci(api, cur, head, contracts=contracts, policy=policy, now=now,
                              repository=cur["fork"]["name"])
     entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)

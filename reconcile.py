@@ -1250,7 +1250,8 @@ _ARTIFACT_KEYS = ("artifact_id", "name", "digest", "run_id")
 REPORT_VERBS = frozenset({"record_pushed_patch", "record_pushed_revision",
                           "reject_pushed_patch", "reject_pushed_revision",
                           "accept_submission_rewrite",
-                          "request_ci_rerun", "require_reviewer_answer"})
+                          "request_ci_rerun", "require_reviewer_answer",
+                          "answer_feedback"})
 
 
 def report_evidence(rec: dict, outcome: dict, verb: str, *, now: str, policy: dict,
@@ -1345,7 +1346,8 @@ TASK_RESULT_STATES = {
     "development.agent_running": {"pushed": "record_pushed_patch",
                                   "pushed_rejected": "reject_pushed_patch",
                                   "stale": "discard_stale_patch",
-                                  "clarify": "require_clarification"},
+                                  "clarify": "require_clarification",
+                                  "answered": "answer_feedback"},
     "upstream_review.agent_running": {"pushed": "record_pushed_revision",
                                       "pushed_rejected": "reject_pushed_revision",
                                       "moved": "replan_revision",
@@ -1500,6 +1502,8 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
       (``ci_rerun.receipt_problem``; without it the Result is not usable),
       ``reject_patch_proposal`` otherwise; ``require_reviewer_answer`` in
       upstream review.
+    * ``answered`` (every question the task carried is answered and nothing
+      changed): ``answer_feedback`` in development.
     * ``needs_clarification``: ``require_clarification``.
 
     A refused row raises ``TransitionError``."""
@@ -1630,6 +1634,11 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
                 "status": rerun["status"],
                 "runs": [{k: int(r[k]) for k in ("run_id", "from_attempt", "run_attempt")}
                          for r in rerun["runs"][:ci_rerun.MAX_RUNS]]}
+    elif status == "answered" and "answered" in rows:
+        # The worker answered every question its task carried and changed
+        # nothing; its run posted the answers on the development PR.
+        verb, facts = rows["answered"], {"feedback_answered"}
+        details["answered"] = [int(i) for i in outcome.get("answered") or []][:128]
     elif status == "needs_clarification":
         # The worker asks a question that only a human can answer: it is no
         # rejected proposal and charges nothing. The question is stored

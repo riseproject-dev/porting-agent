@@ -103,8 +103,8 @@ class TestTheEngineEnforcesThem(unittest.TestCase):
 
     def test_stops_the_late_result_and_the_heal_still_apply(self):
         state = "development.waiting_ci"
-        rec, _kwargs = scenario(state, "record_explanation",
-                                lc.find_edge(state, "record_explanation").transition)
+        rec, _kwargs = scenario(state, "record_pr_mismatch",
+                                lc.find_edge(state, "record_pr_mismatch").transition)
         broken = dict(rec, plan_evidence_id=None)
         out = engine.try_apply_transition(broken, "pause_on_processing_error", policy=POLICY,
                                           now=NOW, facts={"processing_error"},
@@ -115,11 +115,8 @@ class TestTheEngineEnforcesThem(unittest.TestCase):
                                            facts={"result_mismatch"})
         self.assertIsInstance(late, engine.Applied)
         # Another row is refused.
-        other = engine.try_apply_transition(broken, "record_explanation", policy=POLICY, now=NOW,
-                                            facts={"explanation_inquiry"},
-                                            values={"processed_review_ids": [],
-                                                    "processed_review_comment_ids": [],
-                                                    "processed_pr_conversation_comment_ids": []})
+        other = engine.try_apply_transition(broken, "record_pr_mismatch", policy=POLICY, now=NOW,
+                                            facts={"development_pr_mismatch"})
         self.assertEqual(other.kind, engine.Refusal.SOURCE_INVALID)
 
     def test_a_row_that_would_break_its_target_is_refused(self):

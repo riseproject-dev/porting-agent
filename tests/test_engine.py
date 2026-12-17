@@ -190,6 +190,9 @@ def scenario(state, verb, t):
     if "task" in requires \
             and not {lc.NO_TASK, "no task requested"} & set(t.guard):
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
+    if lc.TASK_WITH_FEEDBACK in guards:
+        rec["pending_feedback_evidence_ids"] = ["review-1"]
+        rec["active_task"]["feedback_evidence_ids"] = ["review-1"]
     if "merge" in requires:
         rec["merge"] = copy.deepcopy(SAMPLE["merge"])
     if "parked_reason" in requires:
@@ -677,19 +680,6 @@ class TestTableDecisions(unittest.TestCase):
         self.assertEqual(moved.charged, ())
         for name in lc._LEAVE_HANDOFF:
             self.assertIsNone(moved.record.get(name), name)
-
-    def test_explanation_at_the_gate_keeps_everything(self):
-        gate = awaiting_submission()
-        out = take(
-            gate, "record_explanation", policy=POLICY, now=NOW, facts={"explanation_inquiry"},
-            values={"processed_review_ids": [], "processed_review_comment_ids": [6],
-                    "processed_pr_conversation_comment_ids": [7]})
-        self.assertTrue(out.accepted, out.reason)
-        kept = ("revision", "phase", "activity", "handoff_request", "last_ci_evidence_id",
-                "pending_human_action", "fork", "active_task")
-        self.assertEqual({k: out.record[k] for k in kept}, {k: gate[k] for k in kept})
-        self.assertEqual(out.record["processed_review_comment_ids"], [6])
-        self.assertEqual(out.event["revision_bumped"], False)
 
     def test_rerun_counts_are_kept_for_the_current_head(self):
         waiting = contribution(phase="development", activity="waiting_ci")

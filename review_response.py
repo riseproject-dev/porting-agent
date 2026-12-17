@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Answer addressed development-PR feedback and resolve inline threads.
 
-This runs only in the trusted push job of the worker run, after an accepted
-push, with a one-fork App token that carries only ``pull-requests: write``.
+This runs only in the trusted push job of the worker run, with a one-fork App
+token that carries only ``pull-requests: write``: after an accepted push, or
+for a Result that answers every question its task carried and changes
+nothing (``answered``), whose replies are posted on the unchanged head and
+whose threads are left open for their authors to read.
 The worker supplies bounded response text but never receives the token.
 Nothing is answered for a contribution in upstream review: a human answers
 the reviewers on the upstream PR.
@@ -126,8 +129,9 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
     """Answer and resolve; returns the actions taken. A caller that passes
     ``actions`` keeps those taken before an error."""
     actions = [] if actions is None else actions
-    if outcome.get("status") != "pushed" or not outcome.get("head") \
-            or (outcome.get("check") or {}).get("status") != "accepted":
+    answered = outcome.get("status") == "answered"
+    if not answered and (outcome.get("status") != "pushed" or not outcome.get("head")
+                         or (outcome.get("check") or {}).get("status") != "accepted"):
         return actions
     if record.get("upstream_pr") is not None or record.get("phase") == "upstream_review":
         # In upstream review a human answers the reviewer: nothing is posted
@@ -144,11 +148,12 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
     if missing:
         raise ResponseError(f"missing feedback responses: {sorted(missing)}")
     owner, name = repository.split("/", 1)
-    head = outcome["head"]
+    head = task["expected_head"] if answered else outcome["head"]
     inline_comments = api.call("GET", f"/repos/{repository}/pulls/{number}/comments?per_page=100")
     conversation = api.call("GET", f"/repos/{repository}/issues/{number}/comments?per_page=100")
     existing_bodies = [item.get("body") or "" for item in inline_comments + conversation]
-    threads = review_threads(api, owner, name, int(number)) if any(x.kind == "inline" for x in feedback.values()) else []
+    threads = review_threads(api, owner, name, int(number)) \
+        if not answered and any(x.kind == "inline" for x in feedback.values()) else []
     for comment_id in sorted(feedback):
         item = feedback[comment_id]
         tag = marker(comment_id, head)
@@ -161,7 +166,7 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
                 api.call("POST", f"/repos/{repository}/issues/{number}/comments", {"body": body}, attempts=1)
             existing_bodies.append(body)
             actions.append({"comment_id": comment_id, "action": "replied"})
-        if item.kind == "inline":
+        if item.kind == "inline" and not answered:
             thread = next((thread for thread in threads if any(
                 comment.get("databaseId") == comment_id for comment in thread["comments"]["nodes"])), None)
             if thread is None:

@@ -708,36 +708,6 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
             date = "2030-01-01T00:00:00Z" if path.endswith(SHA_B) else "2026-01-01T00:00:00Z"
             return {"commit": {"committer": {"date": date}}}
 
-    def test_explanation_only_observation_does_not_bump_or_request_repair(self):
-        import observe_ci
-        rec = contribution(phase="development", activity="waiting_ci", revision=8, paused=True,
-                           paused_at=NOW, paused_by="human")
-        inquiry = {"reviews": [], "comments": [], "conversation_comments": [],
-                   "review_ids": [], "comment_ids": [], "conversation_comment_ids": [],
-                   "inquiry_comments": [],
-                   "inquiry_conversation_comments": [{"id": 32, "body": "Explain why it failed. Do not change anything."}],
-                   "inquiry_comment_ids": [], "inquiry_conversation_comment_ids": [32]}
-        pending_ci = collect.CiSnapshot(
-            repository={"id": 2, "full_name": "riseproject-upstreaming/proj"}, head_sha=SHA_A,
-            runs=[run(1, status="in_progress", conclusion=None)],
-            jobs_by_run={1: [job(1, "wheels riscv64", status="in_progress", conclusion=None)]})
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=inquiry), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=pending_ci):
-            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={},
-                                          policy=policy(), now=NOW)
-        final = [item for kind, item in observed.staged if kind == "contributions"][-1]
-        event = [item for kind, item in observed.staged if kind == "events"][-1]
-        evidence = [item for kind, item in observed.staged if kind == "evidence"][-1]
-        self.assertEqual((final["revision"], final["activity"], final["paused"]),
-                         (8, "waiting_ci", True))
-        self.assertEqual(final.get("pending_feedback_evidence_ids"), rec.get("pending_feedback_evidence_ids"))
-        self.assertEqual(final["processed_pr_conversation_comment_ids"], [32])
-        self.assertEqual(event["kind"], "record_explanation")
-        self.assertFalse(event["revision_bumped"])
-        self.assertEqual(evidence["kind"], "human_inquiry")
-        self.assertNotIn("review_feedback", observed.report[0])
-
     def test_only_review_feedback_is_read_while_development_task_is_due(self):
         """`development.fix_needed` has two observation rows: on the recorded
         head an actionable review takes `record_actionable_review` and keeps
@@ -882,6 +852,8 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         self.assertEqual(collect.review_comment_intent("Why did this fail? Fix it."), "repair")
         self.assertEqual(collect.review_comment_intent("Disable this temporarily."), "repair")
 
+        # On the development PR the same comment is feedback, which the
+        # worker answers (tests/test_answer_feedback.py).
         class InquiryApi(self.Api):
             def paginate(inner, path, **kw):
                 if "/issues/" in path:
@@ -894,9 +866,8 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         rec = contribution(phase="development", activity="fix_needed")
         rec["fork"] = dict(rec["fork"], head_sha=SHA_A, pr_number=1)
         result = collect.development_review_feedback(InquiryApi(), rec, [OWNER["id"]])
-        self.assertEqual(result["inquiry_conversation_comment_ids"], [32])
-        self.assertEqual(result["conversation_comment_ids"], [])
-        self.assertEqual(result["inquiry_conversation_comments"][0]["intent"], "inquiry")
+        self.assertEqual(result["inquiry_conversation_comment_ids"], [])
+        self.assertEqual(result["conversation_comment_ids"], [32])
 
     def test_only_new_authorized_current_head_review_feedback_is_returned(self):
         rec = contribution(phase="development", activity="waiting_ci")

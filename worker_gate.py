@@ -13,6 +13,7 @@ from pathlib import Path
 
 import commit_rules
 import review_loop
+import review_response
 import schemas
 import worker_report
 from common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
@@ -117,6 +118,55 @@ def _question(proposal: dict, operation: str) -> dict:
     }
 
 
+# The development task whose worker may answer the questions it carries
+# without changing the branch (`answer_feedback`). In upstream review a human
+# answers the reviewers.
+ANSWER_TASKS = ("development_repair",)
+
+
+def answers_only(task: dict, proposal: dict) -> bool:
+    """Whether ``proposal`` answers every feedback item ``task`` carries and
+    changes nothing: a `no_change` outcome of a development task that carries
+    feedback, with one response for each item."""
+    if task.get("task") not in ANSWER_TASKS or proposal.get("outcome") != "no_change":
+        return False
+    feedback = review_response.feedback_items(task)
+    responses = proposal.get("feedback_responses") or []
+    return bool(feedback) and {int(item["comment_id"]) for item in responses} == set(feedback)
+
+
+def _answers(task: dict, proposal: dict, operation: str, report_path: Path | None) -> dict:
+    """The gate verdict of a Result that answers every question its task
+    carried and changes nothing (``answers_only``): it carries no patch, so no
+    reproduction is required, and its report is checked as for any Result.
+    The push job posts the answers and the pipeline folds it as
+    `answer_feedback`, never as a rejection."""
+    if operation != "none" or proposal.get("patch_digest") is not None \
+            or proposal.get("changed_files"):
+        raise WorkerGateError("an answer to the feedback must use operation none and carry no "
+                              "patch bytes or changed files")
+    ids = [int(item["comment_id"]) for item in proposal.get("feedback_responses") or []]
+    if len(ids) != len(set(ids)):
+        raise WorkerGateError("the proposal answers a feedback item twice")
+    try:
+        worker_report.check_path(task, report_path)
+    except worker_report.ReportError as error:
+        raise WorkerGateError(f"the worker report is missing or invalid: {error}") from None
+    return {
+        "status": "answered",
+        "failure_class": None,
+        "reason": str(proposal.get("diagnosis") or "")[:2000],
+        "answered": sorted(ids),
+        "changed_files": [],
+        "series_paths": [],
+        "patch_digest": None,
+        "image": None,
+        "commands": 0,
+        "workflows": 0,
+        "direct_commands": 0,
+    }
+
+
 def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | None = None,
              agent_log: Path | None = None) -> dict:
     schemas.validate("proposal", proposal)
@@ -140,6 +190,8 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
 
     if proposal.get("outcome") == "needs_clarification":
         return _question(proposal, operation)
+    if answers_only(task, proposal):
+        return _answers(task, proposal, operation, report_path)
 
     allowed = validate_scope_paths(list(task.get("allowed_paths") or []))
     changed = list(proposal.get("changed_files") or [])

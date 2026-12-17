@@ -366,7 +366,7 @@ class TestLifecycleTable(unittest.TestCase):
         repair = lc.find_edge(gate, "return_for_repair").transition
         clean = lc.SUBMISSION_PREPARING
         clean_repair = lc.find_edge(clean, "return_for_repair").transition
-        explain = lc.find_edge(gate, "record_explanation").transition
+        answer = lc.find_edge("development.agent_running", "answer_feedback").transition
         revision = lc.find_edge("upstream_review.fix_needed", "request_review_revision").transition
         patch = lc.find_edge("development.fix_needed", "request_patch").transition
         cases = (
@@ -400,9 +400,11 @@ class TestLifecycleTable(unittest.TestCase):
             (clean, "return_for_repair",
              {"clears": self.without(clean_repair.effects.clears, "handoff_request")},
              "leaving the handoff clears"),
-            (gate, "record_explanation",
-             {"clears": (*explain.effects.clears, "last_ci_evidence_id")},
-             "keeps last_ci_evidence_id"),
+            ("development.agent_running", "answer_feedback",
+             {"clears": (*answer.effects.clears, "last_ci_evidence_id")},
+             "keeps the head, the revision and the CI evidence"),
+            ("development.agent_running", "answer_feedback",
+             {"charges": ("failed_tasks",)}, "an answer charges nothing"),
             ("upstream_review.fix_needed", "request_review_revision",
              {"charges": (*revision.charges, "failed_tasks")}, "a request charges no failed_tasks"),
             ("upstream_review.fix_needed", "request_review_revision",
@@ -422,7 +424,8 @@ class TestLifecycleTable(unittest.TestCase):
                                               "development.fix_needed",
                                               "upstream_review.waiting_ci_or_review")
                   for verb in ("record_actionable_review", "record_explanation")
-                  if (state, verb) != ("development.fix_needed", "record_explanation")]
+                  if verb == "record_actionable_review"
+                  or state == "upstream_review.waiting_ci_or_review"]
         for state, verb in fenced:
             t = lc.find_edge(state, verb).transition
             self.assertLessEqual(set(lc._PROCESSED_IDS),
