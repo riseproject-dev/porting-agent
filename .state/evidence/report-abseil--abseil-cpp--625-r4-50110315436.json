@@ -1,0 +1,88 @@
+{
+  "collected_at": "2026-12-17T17:26:47.543799+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17142627329,
+      "run_id": "50110315436"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1482193225085ad6e884ad579344065747d98d0b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Review comment 4965934819 (https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#discussion_r4965934819) by `@christian-herber-qcom` on `absl/crc/internal/crc.cc:173`: asked why `CRCImpl::NewInternal()` uses a separate `TryNewCRC32AcceleratedRISCV()` case instead of expanding `TryNewCRC32AcceleratedX86ARMCombined()`.\n  - Assessment: Question only; no code change is needed and keeping `TryNewCRC32AcceleratedRISCV()` separate is cleaner than expanding `TryNewCRC32AcceleratedX86ARMCombined()`.\n  - Evidence:\n    1. `absl/crc/internal/crc_x86_arm_combined.cc` (gated on `ABSL_CRC_INTERNAL_HAVE_X86_SIMD` / `ABSL_CRC_INTERNAL_HAVE_ARM_SIMD` from `absl/crc/internal/crc32_x86_arm_combined_simd.h`) implements a hybrid algorithm (`CRC32AcceleratedX86ARMCombinedMultipleStreams`) that requires hardware scalar `CRC32_u8/16/32/64` instructions (`num_crc_streams >= 1`) combined with `PCLMULQDQ`/`PMULL`, dispatched by `CpuType` microarchitecture.\n    2. RISC-V has no hardware `crc32c` scalar instruction; `absl/crc/internal/crc_riscv.cc` implements pure carry-less multiply folding (4-stream `Zvbc` in `crc_riscv_zvbc.cc` or scalar `Zbc`/`Zbkc` in `crc_riscv_zbc.cc`, each compiled in its own translation unit with isolated `-march` flags) with table-based `CRC32::Extend` for short inputs and alignment/tails.\n    3. Keeping `TryNewCRC32AcceleratedRISCV()` separate avoids overloading an x86/ARM-named function and leaves `crc_x86_arm_combined.cc` (which sees frequent upstream x86/ARM stream-count tuning commits such as `078bfb1`, `498859c`, `c0e4b64`) untouched, matching upstream PR https://github.com/abseil/abseil-cpp/pull/1986.\n  - Verification: Inspected `absl/crc/internal/crc.cc`, `absl/crc/internal/crc_internal.h`, `absl/crc/internal/crc_x86_arm_combined.cc`, `absl/crc/internal/crc32_x86_arm_combined_simd.h`, `absl/crc/internal/crc_riscv.cc`, `absl/crc/BUILD.bazel`, `absl/crc/CMakeLists.txt`, `git log` for `crc_x86_arm_combined.cc`, and upstream PR https://github.co [truncated: 30 more characters]",
+        "expected_head": "1482193225085ad6e884ad579344065747d98d0b",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No build, test reproduction, or review loop run because this task only answers a review question with no code changes."
+        ],
+        "validation_performed": [
+          "Inspected absl/crc/internal/{crc.cc,crc_internal.h,crc_x86_arm_combined.cc,crc32_x86_arm_combined_simd.h,crc_riscv.cc,crc_memcpy_x86_arm_combined.cc}, absl/crc/{BUILD.bazel,CMakeLists.txt}, git history, and upstream PR https://github.com/abseil/abseil-cpp/pull/1986."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that crc_x86_arm_combined.cc implements a hybrid CRC32-instruction + PCLMUL/PMULL algorithm (requiring num_crc_streams >= 1 and CRC32_u8/16/32/64), whereas RISC-V has no hardware crc32c instruction and uses pure Zvbc/Zbc CLMUL folding in isolated per-file -march TUs, matching upstream PR #1986.",
+          "evidence": "Read absl/crc/internal/{crc.cc,crc_internal.h,crc_x86_arm_combined.cc,crc32_x86_arm_combined_simd.h,crc_riscv.cc}, git log of crc_x86_arm_combined.cc, and https://github.com/abseil/abseil-cpp/pull/1986.",
+          "lesson": "Keeping TryNewCRC32AcceleratedRISCV() separate avoids mixing unrelated pure-CLMUL RISC-V dispatch into an x86/ARM-specific file and function.",
+          "outcome": "adopted",
+          "title": "Answer review question directly with no code change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched TryNewCRC32AcceleratedX86ARMCombined(), TryNewCRC32AcceleratedRISCV(), and upstream PR #1986 to answer review comment 4965934819 and evaluate whether merging dispatch is better.",
+          "why": "Task reason review-1500622685-1-4965934819 asks why a new case was added in CRCImpl::NewInternal() instead of expanding TryNewCRC32AcceleratedX86ARMCombined()."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "45eff83bd3f4ad0911383a9ac890c7f350a229a77c91630e70c30f9cd77f7e92",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered review question #4965934819 on absl/crc/internal/crc.cc explaining why RISC-V uses a separate TryNewCRC32AcceleratedRISCV() dispatch rather than expanding TryNewCRC32AcceleratedX86ARMCombined(); no code changes required.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Source and history inspection for CRC32C dispatch",
+          "evidence": "Confirmed x86/ARM combined implementation requires hardware CRC32_u8/16/32/64 and CpuType switch; RISC-V backend shares no code with it and follows upstream PR #1986.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 build/test reproduction",
+          "evidence": "Question-only no_change task with no code modifications.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:04:37.137335+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50110315436"
+    }
+  },
+  "digests": {
+    "report": "55e49d20cf21b14a87de114ebf6cbeb49436b0699a8be6be906c004a5ab386e8"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r4-50110315436",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered review question #4965934819 on absl/crc/internal/crc.cc explaining why RISC-V uses a separate TryNewCRC32AcceleratedRISCV() dispatch rather than expanding TryNewCRC32AcceleratedX86ARMCombined(); no code changes required."
+}

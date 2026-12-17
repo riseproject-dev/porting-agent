@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T17:26:47.543799+00:00",
+  "cause": {
+    "id": "50110315436",
+    "type": "result"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "answered": [
+      4965934819
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Review comment 4965934819 (https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#discussion_r4965934819) by `@christian-herber-qcom` on `absl/crc/internal/crc.cc:173`: asked why `CRCImpl::NewInternal()` uses a separate `TryNewCRC32AcceleratedRISCV()` case instead of expanding `TryNewCRC32AcceleratedX86ARMCombined()`.\n  - Assessment: Question only; no code change is needed and keeping `TryNewCRC32AcceleratedRISCV()` separate is cleaner than expanding `TryNewCRC32AcceleratedX86",
+    "report_evidence_id": "report-abseil--abseil-cpp--625-r4-50110315436",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50113506043
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
