@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T07:27:19.145308+00:00",
+  "cause": {
+    "id": "branch:29770de77fe2",
+    "type": "observation"
+  },
+  "contribution_id": "pysam-developers--pysam/51",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50000340049
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

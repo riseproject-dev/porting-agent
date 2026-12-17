@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-17T07:27:19.145308+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "artifact": {
+      "artifact_id": 17090349087,
+      "run_id": "49995722132"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml"
+    ],
+    "head_after": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+    "head_before": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+    "patch": {
+      "base": "15a0fd6e40cea4e6fff36c20bf75ac7b2d3f1766",
+      "head": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pysam"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Changed sudo apt-get install -q to -qy in both Linux prerequisite steps of the direct job in .github/workflows/ci.yaml and added mirror: ${{ case(matrix.os == 'linux/riscv', 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main', '') }} to actions/setup-python@v7.",
+          "evidence": "Verified no Assume-Yes in /etc/apt/ on ubuntu-24.04-riscv; YAML/script check passed (exit 0, log sha256 cad365c4a056699f0ce88b4cf50651194767447cc350e22d7f15a5a56894eaef); riscv64 build + pytest passed (225 passed, 3 skipped, exit 0, log sha256 d06d42a3b6c07d15af9191f690aa2738b777ab0a5c00303672e6ac4935e3cd9e); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "Custom ubuntu-24.04-riscv runners do not set APT::Get::Assume-Yes globally like GitHub-hosted Ubuntu runners, so apt-get install steps in CI workflows must pass -y explicitly.",
+          "outcome": "adopted",
+          "title": "Non-interactive apt-get (-qy) and RISE python-versions mirror in ci.yaml direct job"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Pass -y (-qy) to apt-get install in the direct job of .github/workflows/ci.yaml and configure actions/setup-python@v7 mirror for linux/riscv.",
+          "why": "Repair ci-1499973156-49983622346-1 where direct (linux/riscv, 3.12) aborted on interactive apt-get confirmation ('Do you want to continue? [Y/n] Abort.') on ubuntu-24.04-riscv, and satisfy Rule 10 for CPython setup on riscv64."
+        }
+      ],
+      "contribution_id": "pysam-developers--pysam/51",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "log sha256 69ee10713aeb6445ac1702004c4681dc9d540431d7c7320249c7519b0d53850d; resolved by symlinking devtools/emulate-tools.py for samtools/bcftools/bgzip/tabix in /tmp/bin during container validation (225 passed, 3 skipped, exit 0).",
+          "what": "First local pytest run without samtools/bcftools/tabix on PATH failed in make_data_files"
+        }
+      ],
+      "history_digest": "a705db28e295443d1a5ce5943f77e6afab47642e9c9c21a757e39c248b69399b",
+      "open_items": [
+        "End-to-end cibuildwheel validation of .github/workflows/release.yaml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) still requires a release/* branch run or separate trusted probe because release.yaml does not trigger on pull_request."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "aeda9a8cb3d1e463334ef7d6d72703d4b52ac5da33e718aeba33c5a119f1bb46"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series aeda9a8c (commit 29770de7) covering correctness/regressions, tests/validation/CI, and simplicity/scope/security/conventions. All 3 reviewers returned OK with 0 findings; loop stopped as clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed direct (linux/riscv, 3.12) CI failure in .github/workflows/ci.yaml by passing -qy to apt-get install in the direct job and configuring actions/setup-python@v7 mirror for linux/riscv; verified YAML, build, and 225 pytest tests on riscv64 with a clean 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML parse of ci.yaml and release.yaml, devtools/check-platform.sh, and sh -n on devtools/*.sh in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 cad365c4a056699f0ce88b4cf50651194767447cc350e22d7f15a5a56894eaef",
+          "result": "passed"
+        },
+        {
+          "check": "pysam build + pytest (AlignedSegment_test.py, faidx_test.py, linking_test.py) in ubuntu-24.04-riscv",
+          "evidence": "exit 0, 225 passed, 3 skipped, 0 failed in 70.22s, log sha256 d06d42a3b6c07d15af9191f690aa2738b777ab0a5c00303672e6ac4935e3cd9e",
+          "result": "passed"
+        },
+        {
+          "check": "Live apt-get install -qy on ubuntu-24.04-riscv runner",
+          "evidence": "ports.ubuntu.com blocked by sandbox egress proxy; validated by fork CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pysam-developers--pysam/51@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:46:27.965914+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49995722132"
+    }
+  },
+  "digests": {
+    "report": "749431a5c580acecf3d8234412f21fc2c320a1d6152e5d0ec70c09f696297ecd"
+  },
+  "evidence_id": "report-pysam-developers--pysam--51-r2-49995722132",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed direct (linux/riscv, 3.12) CI failure in .github/workflows/ci.yaml by passing -qy to apt-get install in the direct job and configuring actions/setup-python@v7 mirror for linux/riscv; verified YAML, build, and 225 pytest tests on riscv64 with a clean 3-reviewer review loop."
+}
