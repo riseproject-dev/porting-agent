@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-17T12:29:52.328248+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "artifact": {
+      "artifact_id": 17116569046,
+      "run_id": "50050206550"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yaml"
+    ],
+    "head_after": "da68220b1c567dfdd8757062aaa90781c4476eab",
+    "head_before": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+    "patch": {
+      "base": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+      "head": "da68220b1c567dfdd8757062aaa90781c4476eab",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/beancount"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Per owner steering option 2 and Rule 3, remove `- macos` from .github/workflows/tests.yaml in one {debug} commit (changing nothing else in that commit) and add `if: false` to `jobs.lint` and `jobs.pre-commit` in .github/workflows/linting.yaml in a second {debug} commit while keeping `mypy` active.",
+          "evidence": "Both workflow files parsed cleanly and passed assertions in ubuntu-24.04-riscv (exit 0, log sha256 96a2dbd0c85e08890e9801de40308f50f7902034af94a51853250c437104eab1); all 3 independent reviewers returned OK with 0 findings on series.mbox (sha256 038b97bd9005be5bf24e0cfa3901d84bfdfff8c4194156795962a9054e77c850).",
+          "lesson": "Keeping the Rule 3 runner-disable commit strictly separate from the owner-authorized linting.yaml {debug} commit satisfies both Rule 3 and clean submission-rewrite stripping.",
+          "outcome": "adopted",
+          "title": "Append two separate {debug} commits for tests.yaml (macos) and linting.yaml (lint, pre-commit)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json (including owner steering from luhenry selecting option 2), plan.json, and workflow files (.github/workflows/tests.yaml, linting.yaml, wheels.yaml, install.yaml, docs.yaml).",
+          "why": "Confirm the owner's decision, Rule 3 requirements for {debug} workflow commits, and that no other workflow or job requires changes."
+        },
+        {
+          "what": "Appended two {debug} commits on expected_head 502dfe41307ce1406f5c3cf9f8bea4db84175868: 50363937f85fae03b1d1b55972ba06363080c6cc removing macos from tests.yaml matrix.os, and da68220b1c567dfdd8757062aaa90781c4476eab adding if: false to lint and pre-commit in linting.yaml.",
+          "why": "Resolve all cancelled (no_runner) and pre-existing failing jobs in ci-1499866780-49934892065-1 per owner steering option 2 so fork PR CI turns green before submission rewrite strips {debug} commits."
+        },
+        {
+          "what": "Validated workflow YAML and pyproject.toml in the ubuntu-24.04-riscv container and ran a 3-reviewer parallel review loop on series.mbox.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review loop requirements before publishing the bundle."
+        }
+      ],
+      "contribution_id": "beancount--beancount/87",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "7bd1348914fa7ddda986d8639c3b46472c5b9f4cf46f7a1c430f681459348966",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "038b97bd9005be5bf24e0cfa3901d84bfdfff8c4194156795962a9054e77c850"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel on series.mbox (sha256 038b97bd9005be5bf24e0cfa3901d84bfdfff8c4194156795962a9054e77c850) covering (1) correctness, regressions, and owner steering compliance, (2) tests and fork CI coverage, and (3) simplicity, scope, commit rules, and workflow security. All three reviewers returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-beancount--beancount--87-r2-49991853514 (abandoned approach: Push a {debug} commit disabling macos in .github/workflows/tests.yaml only)",
+          "new_evidence": "Owner steering (luhenry on riseproject-dev/porting-agent#87, history steering seq 1) explicitly selected option 2, authorizing {debug} commits to disable both macos in .github/workflows/tests.yaml and lint/pre-commit in .github/workflows/linting.yaml so fork PR CI passes before submission rewrite strips {debug} commits."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Implemented owner steering option 2 on riseproject-upstreaming/beancount by appending two fork-only {debug} commits: disabling macos in .github/workflows/tests.yaml (resolving 3 no_runner cancellations) and adding if: false to lint and pre-commit in .github/workflows/linting.yaml (bypassing pre-existing upstream failures while keeping mypy enabled). Validated on linux/riscv64 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML and TOML validation in ubuntu-24.04-riscv container (uname -m == riscv64)",
+          "evidence": "Exit 0; verified tests.yaml matrix.os == ['ubuntu', 'windows'], linting.yaml lint/pre-commit if: false and mypy enabled, wheels.yaml and pyproject.toml valid; log sha256 96a2dbd0c85e08890e9801de40308f50f7902034af94a51853250c437104eab1.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 (digest 038b97bd9005be5bf24e0cfa3901d84bfdfff8c4194156795962a9054e77c850): all 3 reviewers (correctness/steering, tests/CI, simplicity/scope/security) returned OK with no findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle verification and diff check against expected_head",
+          "evidence": "git bundle verify passed for 502dfe41307ce1406f5c3cf9f8bea4db84175868..da68220b1c567dfdd8757062aaa90781c4476eab; changed_files exactly [.github/workflows/linting.yaml, .github/workflows/tests.yaml].",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "beancount--beancount/87@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:07:45.800328+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50050206550"
+    }
+  },
+  "digests": {
+    "report": "fa2471306ac5924069c628fc2fff731fa24e08a99a7ca448d5df866c6e0124ac"
+  },
+  "evidence_id": "report-beancount--beancount--87-r3-50050206550",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented owner steering option 2 on riseproject-upstreaming/beancount by appending two fork-only {debug} commits: disabling macos in .github/workflows/tests.yaml (resolving 3 no_runner cancellations) and adding if: false to lint and pre-commit in .github/workflows/linting.yaml (bypassing pre-existing upstream failures while keeping mypy enabled). Validated on linux/riscv64 and passed a 3-reviewer review loop cleanly."
+}

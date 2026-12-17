@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T12:29:52.328248+00:00",
+  "cause": {
+    "id": "branch:da68220b1c56",
+    "type": "observation"
+  },
+  "contribution_id": "beancount--beancount/87",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "da68220b1c567dfdd8757062aaa90781c4476eab",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50052654333
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 4
+  }
+}
