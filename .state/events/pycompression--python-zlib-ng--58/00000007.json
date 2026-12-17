@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T04:02:40.055319+00:00",
+  "cause": {
+    "id": "49962849270",
+    "type": "result"
+  },
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "details": {
+    "branch_head": "31381fdda076af23267f7123990a606fe5ede1a7",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "31381fdda076af23267f7123990a606fe5ede1a7",
+    "previous_head": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+    "report_evidence_id": "report-pycompression--python-zlib-ng--58-r1-49962849270",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49971888947
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T04:02:40.055319+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "artifact": {
+      "artifact_id": 17078571429,
+      "run_id": "49962849270"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      "CHANGELOG.rst"
+    ],
+    "head_after": "31381fdda076af23267f7123990a606fe5ede1a7",
+    "head_before": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+    "patch": {
+      "base": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+      "head": "31381fdda076af23267f7123990a606fe5ede1a7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zlib-ng"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added {os: 'ubuntu-latest', cibw_archs_linux: 'riscv64'} to build_wheels.strategy.matrix.include, generalized Set up QEMU to run for non-x86_64 Linux architectures with platforms mapped to arm64 or riscv64, added version 1.1.1-dev bullet to CHANGELOG.rst, and added a separate {debug} commit lifting if: guards on test-arch and build_wheels for fork PR CI.",
+          "evidence": "linux/riscv64 wheel build + pytest (199 passed, 2 skipped, exit 0, log sha256 f5bd6e9956396cc6a00030a1cad1ff1899a119f655effa3cb97b45c3712e3993); YAML + sphinx-build -a -W -n (exit 0, log sha256 a952c8b5110ae17fd65256ce6808e18afc2010fa5629f2d3bc112cf70a673763); 3 reviewers returned OK.",
+          "lesson": "Keeping the upstream diff minimal (build_wheels + CHANGELOG.rst) and isolating fork PR guard removal in a {debug} commit cleanly separates upstream changes from fork CI validation.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-latest + QEMU riscv64 matrix row in build_wheels plus CHANGELOG.rst entry and {debug} PR guard lift"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 to build_wheels in .github/workflows/ci.yml and document it in CHANGELOG.rst",
+          "why": "Follow verified plan plan-pycompression--python-zlib-ng--58-r0, Rule 2 (ubuntu-latest + QEMU topology), and series_requirements (changelog-entry)."
+        },
+        {
+          "what": "Add separate {debug} commit removing if: guards on test-arch and build_wheels",
+          "why": "Enable fork PR CI to build and test riscv64 wheels (build_wheels is tag-only and depends on test-arch) without altering on: triggers or upload_to_pypi."
+        },
+        {
+          "what": "Validate wheel build, compliance tests, workflow YAML, and Sphinx docs in linux/riscv64 reproduction image and run independent review loop",
+          "why": "Verify riscv64 wheel functionality, rst syntax under sphinx-build -a -W -n, and series quality before pushing to fork."
+        }
+      ],
+      "contribution_id": "pycompression--python-zlib-ng/58",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "docs/conf.py imports zlib_ng; installing '.' into /tmp/venv-docs before running sphinx-build -a -W -n resolved it (exit 0, log sha256 a952c8b5110ae17fd65256ce6808e18afc2010fa5629f2d3bc112cf70a673763).",
+          "what": "Initial Sphinx docs check in linux/riscv64 container failed with ModuleNotFoundError: No module named 'zlib_ng'"
+        }
+      ],
+      "history_digest": "e334aabe96c28a972ed96884f0ee1d9c500605cf10038fcafb1c54eebca8f1d0",
+      "open_items": [
+        "Observe fork PR CI execution of build_wheels (ubuntu-latest, riscv64) to confirm QEMU emulation completes within GitHub Actions job timeout and CIBW_ENABLE='pypy' skips PyPy cleanly on riscv64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "69f53582331cc93365d971a2c2471c1d974f44af76b1e436fe045247a5f1f30b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (sha256 69f53582331cc93365d971a2c2471c1d974f44af76b1e436fe045247a5f1f30b); all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to .github/workflows/ci.yml following the ubuntu-latest + QEMU aarch64 precedent, added a version 1.1.1-dev entry to CHANGELOG.rst, added a {debug} commit to run build_wheels and test-arch on fork PRs, validated wheel build/tests and Sphinx docs on linux/riscv64, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and CIBW_TEST_COMMAND_LINUX pytest suite in reproduction image",
+          "evidence": "exit 0; 199 passed, 2 skipped, 18 subtests passed; log sha256 f5bd6e9956396cc6a00030a1cad1ff1899a119f655effa3cb97b45c3712e3993",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parse and Sphinx docs build (-a -W -n) in linux/riscv64 reproduction image",
+          "evidence": "exit 0; YAML OK and Sphinx build succeeded; log sha256 a952c8b5110ae17fd65256ce6808e18afc2010fa5629f2d3bc112cf70a673763",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions cibuildwheel full multi-Python riscv64 matrix on fork PR",
+          "evidence": "Runs after trusted push on the fork PR from riscv64-dev to develop.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:45:58.998338+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49962849270"
+    }
+  },
+  "digests": {
+    "report": "83396f7535b51acb8bfb52d5cff49c6c5a0136b8c6321b69514cd1b777718ad3"
+  },
+  "evidence_id": "report-pycompression--python-zlib-ng--58-r1-49962849270",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to .github/workflows/ci.yml following the ubuntu-latest + QEMU aarch64 precedent, added a version 1.1.1-dev entry to CHANGELOG.rst, added a {debug} commit to run build_wheels and test-arch on fork PRs, validated wheel build/tests and Sphinx docs on linux/riscv64, and passed a 3-reviewer independent review loop cleanly."
+}

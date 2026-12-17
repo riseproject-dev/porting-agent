@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-17T04:02:40.055319+00:00",
+  "cause": {
+    "id": "ci-silent-3ea81461d8bf-r2",
+    "type": "observation"
+  },
+  "contribution_id": "fornwall--advent-of-code/62",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "3ea81461d8bf257456fe5d23dbab0b51771c6ae5",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "disabled_because": "job deploy-site writes deployments and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/ci.yml",
+        "state": "disabled_manually",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job analyze writes security-events and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/codeql.yml",
+        "state": "disabled_fork"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/tag-release.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49971888947
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
