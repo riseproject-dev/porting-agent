@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-17T09:23:37.333698+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "artifact": {
+      "artifact_id": 17098734125,
+      "run_id": "50015650320"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "25015bdd22da48e72bc01d7d8a35e1d7cd25e319",
+    "head_before": "894091da1589efa660b24d8195a66772d8151f16",
+    "patch": {
+      "base": "894091da1589efa660b24d8195a66772d8151f16",
+      "head": "25015bdd22da48e72bc01d7d8a35e1d7cd25e319",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/base2048"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the 5-line macos (runner: macos-latest) entry from jobs.build.strategy.matrix.include in .github/workflows/build.yml in commit 25015bdd22da48e72bc01d7d8a35e1d7cd25e319, leaving ubuntu, ubuntu-riscv64, windows, and test-riscv64 intact. Left pre-existing upstream failures in rust-test.yml (clippy, outside allowed_paths) and py-test.yml (ubuntu-latest Python 3.7/3.11.0-rc.2) untouched.",
+          "evidence": "YAML validated; linux/riscv64 reproduction container built base2048-0.1.3-cp37-abi3-linux_riscv64.whl with maturin 1.16.0 and passed 7/7 pytest tests (exit 0, log sha256 aeab849040d75ce2a8f152942efb29834c2c5c0e342c05c4e99ef9fae4774752); 3-reviewer loop returned OK/OK/OK with 0 findings.",
+          "lesson": "Disabling macos-latest in build.yml on the fork unblocks Test (riscv64) on ubuntu-24.04-riscv without affecting the upstream series once {debug} commits are stripped.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest in build.yml via standalone {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add a standalone {debug} commit removing the macos (macos-latest) matrix entry from .github/workflows/build.yml",
+          "why": "GitHub cancelled Build (macos, macos-latest, universal2, auto, --release -o dist --find-interpreter) in run 49982999312 with cause no_runner, which skipped Test (riscv64); Rule 3 requires disabling no_runner runners in a standalone {debug} commit."
+        }
+      ],
+      "contribution_id": "ionite34--base2048/84",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "66574e6a3d47f84d0d9b03558b056debf2484c1fbf68298c92ea5511b75e071d",
+      "open_items": [
+        "Verify Test (riscv64) on ubuntu-24.04-riscv passes in fork CI for .github/workflows/build.yml after trusted push.",
+        "Pre-existing upstream CI bitrot in .github/workflows/rust-test.yml (clippy on src/lib.rs and src/encoder.rs, outside allowed_paths) and .github/workflows/py-test.yml (ubuntu-latest Python 3.7/3.11.0-rc.2) will remain red; once build.yml passes, escalate via needs_clarification."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3469598ee1279ee4b243f5a35a8f8e12b55cf640ae33564be8f7249dd5810202"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness and regressions; tests, validation, and CI coverage; simplicity, scope, security, and project conventions) on series SHA-256 3469598ee1279ee4b243f5a35a8f8e12b55cf640ae33564be8f7249dd5810202. All three returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a standalone {debug} commit disabling macos-latest in .github/workflows/build.yml on the fork after GitHub cancelled Build (macos) in run 49982999312 with cause no_runner (which caused Test (riscv64) to be skipped). Verified linux/riscv64 wheel build and 7/7 pytest tests in the reproduction image; all 3 reviewers returned OK.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load succeeded; jobs=[build, test-riscv64], matrix=[ubuntu, ubuntu-riscv64, windows]",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (maturin 1.16.0) + pytest tests",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container; built base2048-0.1.3-cp37-abi3-linux_riscv64.whl, pytest 7/7 passed in 0.27s (log sha256 aeab849040d75ce2a8f152942efb29834c2c5c0e342c05c4e99ef9fae4774752)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions; tests/validation/CI; simplicity/scope/security/conventions) returned OK with 0 findings on series sha256 3469598ee1279ee4b243f5a35a8f8e12b55cf640ae33564be8f7249dd5810202",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ionite34--base2048/84@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:54:36.528865+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50015650320"
+    }
+  },
+  "digests": {
+    "report": "a0583b54688128277e6a0a1c3b258220cd141331fd1f272f0b1dee7d87931e12"
+  },
+  "evidence_id": "report-ionite34--base2048--84-r3-50015650320",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a standalone {debug} commit disabling macos-latest in .github/workflows/build.yml on the fork after GitHub cancelled Build (macos) in run 49982999312 with cause no_runner (which caused Test (riscv64) to be skipped). Verified linux/riscv64 wheel build and 7/7 pytest tests in the reproduction image; all 3 reviewers returned OK."
+}
