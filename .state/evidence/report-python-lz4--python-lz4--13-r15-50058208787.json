@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-17T13:22:21.174844+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 17119444916,
+      "run_id": "50058208787"
+    },
+    "changed_files": [
+      ".github/workflows/build_dist.yml"
+    ],
+    "head_after": "5ff50ace4abd1890040d5a600889fad577b1decf",
+    "head_before": "b4d6c236f2feccc1086c39913a80952a8a4989dc",
+    "patch": {
+      "base": "b4d6c236f2feccc1086c39913a80952a8a4989dc",
+      "head": "5ff50ace4abd1890040d5a600889fad577b1decf",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-lz4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote riscv64-dev from base_sha with a dedicated prerequisite commit upgrading actions/setup-python to v7.1.0 (Rule 9), followed by Build Linux riscv64 wheels adding wheels_linux_riscv on native ubuntu-24.04-riscv (mirroring wheels_linux_arm, no QEMU, mirror pointing to riseproject-dev/python-versions, pypa/cibuildwheel@v3.3.0, PYLZ4_USE_SYSTEM_LZ4=False, CIBW_TEST_REQUIRES=tox, tox -c {project}, upload_pypi.needs wiring, Rule 8 reference), and {debug} Disable macOS runners on fork at HEAD.",
+          "evidence": "Series SHA-256 7863e9d18fcece580f6d0239497c4a0f30bcaacb26107dd3f6a8f99779195221; PyYAML validation exit 0; Docker linux/riscv64 build + 2400 test_block_0.py::test_2 passed (exit 0, log c47d420a80e55a05bded23d0755b54b07b1caccc8abe0409b11e2d084d73af44); Round 1 reviewers returned OK, OK with notes (2 P2), OK.",
+          "lesson": "Native ubuntu-24.04-riscv eliminates QEMU free-threaded instability while keeping pypa/cibuildwheel@v3.3.0 preserves cp313t support that cibuildwheel v4.x removed.",
+          "outcome": "adopted",
+          "title": "Switch wheels_linux_riscv to native ubuntu-24.04-riscv with actions/setup-python@v7.1.0 mirror via rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json (steering #6 choosing Option 1, CI run 49991688916), actions/setup-python@v7.1.0 action.yml, riseproject-dev/python-versions versions-manifest.json, and pypa/cibuildwheel v3.3.0 vs v4.2.0.",
+          "why": "Verify native ubuntu-24.04-riscv setup-python mirror requirements, confirm cibuildwheel v3.3.0 must be kept for cp313t support, and check upstream workflow history."
+        },
+        {
+          "what": "Rebuilt riscv64-dev from base_sha (029f3659): kept CIBW_TEST_REQUIRES, ubuntu-24.04 pin (trimmed stale riscv64 mention), and pool.join(); added separate Upgrade actions/setup-python to v7.1.0 commit; added native ubuntu-24.04-riscv wheels_linux_riscv commit; kept {debug} macOS commit at HEAD.",
+          "why": "Satisfy owner steering #6 (Option 1), Rule 8 (RISC-V GitHub Runners reference), Rule 9 (separate action upgrade commit), and Rule 10 (setup-python v7.1.0 mirror)."
+        },
+        {
+          "what": "Validated build_dist.yml with PyYAML, built lz4 wheel and passed 2400 test_block_0.py::test_2 cases in pinned linux/riscv64 Docker image, and ran a 3-reviewer parallel review loop.",
+          "why": "Confirm workflow syntax, riscv64 wheel build and test integrity, and independent review sign-off before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 15,
+      "failures": [],
+      "history_digest": "a909c8af063f6fbef6a5aa00e3c2a72b6c6cb4442f09afdcf4e39fd4d7072e00",
+      "open_items": [
+        "Observe fork GitHub Actions CI after push to confirm all 8 native ubuntu-24.04-riscv jobs (including cp313t-* and cp314t-*) and actions/setup-python@v7.1.0 mirror downloads succeed.",
+        "Drop the fork-only {debug} Disable macOS runners on fork commit during submission_rewrite and verify macOS builds on the upstream PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Local Docker only provides GIL-enabled Python 3.12.3 under QEMU; native ubuntu-24.04-riscv execution across cp39-cp314t and setup-python@v7.1.0 mirror download require fork GitHub Actions CI.",
+            "resolution": "Recorded in validation_not_performed and open_items; verified in fork GitHub Actions CI after push.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Native ubuntu-24.04-riscv cp39-cp314t and setup-python@v7.1.0 mirror unverified until fork CI runs"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Patch 6/6 removes macos-15-intel and macos-latest on the fork due to no_runner cancellations, leaving CIBW_TEST_REQUIRES and setup-python@v7.1.0 untested on macOS until upstream submission.",
+            "resolution": "Keep {debug} isolated at HEAD for fork CI, drop during submission_rewrite, and verify macOS jobs on upstream PR.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macOS wheel builds disabled on fork while {debug} commit is present"
+          }
+        ],
+        "round_digests": [
+          "7863e9d18fcece580f6d0239497c4a0f30bcaacb26107dd3f6a8f99779195221"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series 7863e9d18fcece580f6d0239497c4a0f30bcaacb26107dd3f6a8f99779195221 with 3 independent reviewers (correctness/regressions: OK; tests/validation: OK with notes [2 P2]; simplicity/scope/security/conventions: OK). 0 P0, 0 P1, 2 deferred P2 notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented owner steering #6 (Option 1) to repair failing QEMU riscv64 free-threaded jobs in CI run 49991688916: rewrote riscv64-dev from base_sha, upgrading actions/setup-python to v7.1.0 in its own prerequisite commit and switching wheels_linux_riscv to native ubuntu-24.04-riscv (mirroring wheels_linux_arm) with mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main, keeping pypa/cibuildwheel@v3.3.0 (for cp313t support), pool.join(), and the fork-only {debug} macOS commit at HEAD.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML parse and structural assertions on fork/.github/workflows/build_dist.yml",
+          "evidence": "Exit 0; verified jobs, ubuntu-24.04-riscv matrix, actions/setup-python@v7.1.0 mirror scoping, no QEMU in wheels_linux_riscv, and upload_pypi.needs.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 environment check (uname -m, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 wheel build (PYLZ4_USE_SYSTEM_LZ4=False) + pytest tests/block/test_block_0.py -k test_2",
+          "evidence": "Exit 0; built lz4-0.1.dev476+g5ff50ace4-cp312-cp312-linux_riscv64.whl (230K), 2400 passed in 59.95s; log SHA-256 c47d420a80e55a05bded23d0755b54b07b1caccc8abe0409b11e2d084d73af44.",
+          "result": "passed"
+        },
+        {
+          "check": "Native ubuntu-24.04-riscv GitHub Actions CI across cp39-cp314t and setup-python@v7.1.0 mirror",
+          "evidence": "Pinned local Docker image only provides GIL-enabled Python 3.12.3 under QEMU; deferred to fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r15:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:51:34.909937+00:00",
+      "revision": 15,
+      "task": "development_repair",
+      "worker_run_id": "50058208787"
+    }
+  },
+  "digests": {
+    "report": "06d2951fb48c036e885456ca0ec2292cf799a77232f5639c39f533ba5094e1f4"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r15-50058208787",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented owner steering #6 (Option 1) to repair failing QEMU riscv64 free-threaded jobs in CI run 49991688916: rewrote riscv64-dev from base_sha, upgrading actions/setup-python to v7.1.0 in its own prerequisite commit and switching wheels_linux_riscv to native ubuntu-24.04-riscv (mirroring wheels_linux_arm) with mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main, keeping pypa/cibuildwheel@v3.3.0 (for cp313t support), pool.join(), and the fork-only {debug} macOS commit at HEAD."
+}
