@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T15:35:45.428808+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "artifact": {
+      "artifact_id": 17133427912,
+      "run_id": "50084669752"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "head_before": "59325d20912cc857e121ebf889871f4a7b50fb83",
+    "patch": {
+      "base": "59325d20912cc857e121ebf889871f4a7b50fb83",
+      "head": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/glcontext"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from jobs.release.strategy.matrix.os in .github/workflows/release.yml in a standalone {debug} commit (2be4917c64adccab921972059e52f0a1d86e3f4c) appended onto expected_head (59325d20912cc857e121ebf889871f4a7b50fb83), leaving the non-debug riscv64 commit (c20fedf7d40d29637a7b86ca8f4105d0ef4ab7a0) untouched.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/glcontext/actions/runs/50079431858 showed Build on macos-15 (job 154395830470) cancelled with no_runner while all 6 other matrix jobs including Build on ubuntu-24.04-riscv succeeded. linux/riscv64 Docker reproduction exited 0 (log sha256 5d5e2f8dd820a33e56e33efd5fe0d7eec881098beae54b5a3bfe707aeb8f224c). All 3 Round 1 reviewers returned OK with 0 findings on series digest 78a45db57db76a8bbe4df622e3758fca6e1d21a914d2a7810bded479694b8d15.",
+          "lesson": "For hosted macos-* no_runner cancellations on fork CI, disabling all macos-* entries of that matrix in a dedicated {debug} commit unblocks Merge Artifacts without affecting the upstream-facing commit.",
+          "outcome": "adopted",
+          "title": "Append a single {debug} commit disabling all macos-* entries in release.yml matrix.os"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499957264-50079431862-1 and fork GitHub Actions runs 50079431862 and 50079431858 on head 59325d20912cc857e121ebf889871f4a7b50fb83",
+          "why": "Identify the exact cause of the CI failure and verify whether Build on ubuntu-24.04-riscv or any other job failed."
+        },
+        {
+          "what": "Appended one {debug} commit removing macos-15-intel and macos-15 from jobs.release.strategy.matrix.os in .github/workflows/release.yml",
+          "why": "Follow Rule 3 for GitHub-hosted macos-* no_runner cancellations on fork CI so Merge Artifacts can run without modifying upstream-facing commits."
+        }
+      ],
+      "contribution_id": "moderngl--glcontext/44",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "docker run exited 1 (log sha256 19e10f12d35d751101a371c265518e91d21fb518b9b3c6505c0103572658a9cd and 7ce99efc36aba0407480efc37a4cd663b0dfe1a1257c7218020f788656fced4a); apt-get returned 403 Forbidden from egress proxy. Resolved by validating YAML, sdist, cibuildwheel identifiers, and egl.cpp compile/import on linux/riscv64 (exit 0).",
+          "what": "Full wheel build inside sandbox linux/riscv64 container failed on glcontext/x11.cpp due to missing X11/Xlib.h and egress-blocked ports.ubuntu.com"
+        }
+      ],
+      "history_digest": "3821619f4ba426e0cc3c5d90c3c90052f3159f85d675973789902511454f626b",
+      "open_items": [
+        "Confirm in fork PR CI after push that all 5 remaining matrix jobs in .github/workflows/release.yml and Merge Artifacts succeed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "78a45db57db76a8bbe4df622e3758fca6e1d21a914d2a7810bded479694b8d15"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 completed with 3 independent read-only reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions/steering) reviewing series digest 78a45db57db76a8bbe4df622e3758fca6e1d21a914d2a7810bded479694b8d15. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit disabling both GitHub-hosted macos-* runners (macos-15-intel and macos-15) in .github/workflows/release.yml on the fork after Build on macos-15 was cancelled with no_runner in run 50079431858, while preserving the non-debug riscv64 commit and all non-macOS runners.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions job inspection of run 50079431858 and run 50079431862",
+          "evidence": "Confirmed Build on macos-15 (job 154395830470) was the sole cancelled job (no_runner) and Build on ubuntu-24.04-riscv (job 154395830502) succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker reproduction (YAML check, PyPI deps, sdist, cibuildwheel identifiers, egl.cpp compile/import)",
+          "evidence": "exit 0, uname -m=riscv64, 5 non-macOS matrix.os rows, 18 riscv64 build identifiers, ELF 64-bit UCB RISC-V egl.so imported; log sha256 5d5e2f8dd820a33e56e33efd5fe0d7eec881098beae54b5a3bfe707aeb8f224c.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 reviewers returned OK with 0 findings on series digest 78a45db57db76a8bbe4df622e3758fca6e1d21a914d2a7810bded479694b8d15.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI run on commit 2be4917c64adccab921972059e52f0a1d86e3f4c",
+          "evidence": "Executes on fork PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "moderngl--glcontext/44@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T15:03:25.953797+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50084669752"
+    }
+  },
+  "digests": {
+    "report": "c7fcbc53b1c693009b9d7b6dc5f2d1f38fbe9ca276d2f54629b58b5cf87d213d"
+  },
+  "evidence_id": "report-moderngl--glcontext--44-r4-50084669752",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit disabling both GitHub-hosted macos-* runners (macos-15-intel and macos-15) in .github/workflows/release.yml on the fork after Build on macos-15 was cancelled with no_runner in run 50079431858, while preserving the non-debug riscv64 commit and all non-macOS runners."
+}
