@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-17T07:46:12.083709+00:00",
+  "contribution_id": "acsylla--acsylla/60",
+  "data": {
+    "artifact": {
+      "artifact_id": 17091498153,
+      "run_id": "50000713141"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Two blockers on riseproject-upstreaming/acsylla#1 (https://github.com/riseproject-upstreaming/acsylla/commit/373e0aa391623004a6215669578e37e974adde60) need a decision:\n\n1. The worker gate rejected the patch (\"patch adds forbidden workflow content\") because new `release-linux-riscv64.yml` and `release-musllinux-riscv64.yml` add a PyPI secret reference matching upstream's `release-*-aarch64.yml`.\n2. All 6 Linux CI workflows - 4 unmodified upstream (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527933, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527988, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527959, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527946) and 2 riscv64 (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528083, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528149) - failed on `build (ubuntu-latest, 3.9)` because `ubuntu-latest` is now Ubuntu 26.04 without Python 3.9 in `actions/setup-python@v5`. (`ci-macos.yml`, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527952, will be disabled in `{debug}`, and `bin/build_manylinux_2_28_wheel.sh` reused.)\n\nOptions:\n1. Omit `release-*-riscv64.yml` from this PR (ship CI workflows, `Makefile`/`bin/`, `README.md`), drop unused `setup-python` in the new riscv64 CI workflows, and pin `ubuntu-24.04` on the 4 unmodified upstream Linux CI workflows in a fork-only `{debug}` commit.\n2. Same CI handling as 1, but add `riscv64` build jobs into existing `release-linux-aarch64.yml` and `release-musllinux-aarch64.yml` (reusing their `upload` job without a new secret reference).\n3. Same release handling as 1, but pin `ubuntu-24.04` in the upstream Linux CI workflows as a non-debug commit.\n\nRecommendation: Option 1. Keeps the PR minimal (like acsylla/acsylla#105 and acsylla/acsylla#108) and isolates the Ubuntu 26.04 workaround.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "373e0aa391623004a6215669578e37e974adde60",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "worker_gate rejects adding `${{ secrets.` in new workflow files `.github/workflows/release-linux-riscv64.yml` and `.github/workflows/release-musllinux-riscv64.yml` required by plan-acsylla--acsylla--60-r0.",
+          "All 4 unmodified upstream Linux CI workflows fail on `build (ubuntu-latest, 3.9)` because `ubuntu-latest` now resolves to Ubuntu 26.04, which lacks Python 3.9 in `actions/setup-python@v5`."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Two blockers on riseproject-upstreaming/acsylla#1 (https://github.com/riseproject-upstreaming/acsylla/commit/373e0aa391623004a6215669578e37e974adde60) need a decision:\n\n1. The worker gate rejected the patch (\"patch adds forbidden workflow content\") because new `release-linux-riscv64.yml` and `release-musllinux-riscv64.yml` add a PyPI secret reference matching upstream's `release-*-aarch64.yml`.\n2. All 6 Linux CI workflows - 4 unmodified upstream (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527933, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527988, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527959, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527946) and 2 riscv64 (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528083, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528149) - failed on `build (ubuntu-latest, 3.9)` because `ubuntu-latest` is now Ubuntu 26.04 without Python 3.9 in `actions/setup-python@v5`. (`ci-macos.yml`, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527952, will be disabled in `{debug}`, and `bin/build_manylinux_2_28_wheel.sh` reused.)\n\nOptions:\n1. Omit `release-*-riscv64.yml` from this PR (ship CI workflows, `Makefile`/`bin/`, `README.md`), drop unused `setup-python` in the new riscv64 CI workflows, and pin `ubuntu-24.04` on the 4 unmodified upstream Linux CI workflows in a fork-only `{debug}` commit.\n2. Same CI handling as 1, but add `riscv64` build jobs into existing `release-linux-aarch64.yml` and `release-musllinux-aarch64.yml` (reusing their `upload` job without a new secret reference).\n3. Same release handling as 1, but pin `ubuntu-24.04` in the upstream Linux CI workflows as a non-debug commit.\n\nRecommendation: Option 1. Keeps the PR minimal (like acsylla/acsylla#105 and acsylla/acsylla#108) and isolates the Ubuntu 26.04 workaround.",
+        "expected_head": "373e0aa391623004a6215669578e37e974adde60",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a repair patch or run a local riscv64 Docker build because human clarification is required on release workflow scope and the pre-existing Ubuntu 26.04 / Python 3.9 failure in unmodified upstream Linux CI workflows."
+        ],
+        "validation_performed": [
+          "Inspected all 7 GitHub Actions workflow runs on riseproject-upstreaming/acsylla for commit 373e0aa391623004a6215669578e37e974adde60 (runs 49947528149, 49947528083, 49947527988, 49947527959, 49947527952, 49947527946, 49947527933) and their job/step outcomes.",
+          "Audited commit 373e0aa391623004a6215669578e37e974adde60 against worker_gate.py and publisher.py validation rules.",
+          "Reviewed upstream acsylla/acsylla commit history, PRs (#105, #106, #108, #109, #110, #111), and recent upstream workflow runs."
+        ]
+      }
+    },
+    "question_evidence_id": "question-acsylla--acsylla--60-r2-50000713141",
+    "report": {
+      "approaches": [
+        {
+          "description": "Audited commit 373e0aa391623004a6215669578e37e974adde60, worker_gate/publisher rules, all 7 fork CI runs, and upstream acsylla/acsylla history. Identified two decisions that contradict or extend the verified plan and require human steering.",
+          "evidence": "worker_gate rejected 373e0aa391623004a6215669578e37e974adde60 for adding a secrets reference in new release-*-riscv64.yml files (and publisher also rejects new 100755 executable bin/build_manylinux_2_39_wheel.sh). All 6 Linux CI runs (49947528149, 49947528083, 49947527988, 49947527959, 49947527946, 49947527933) failed on build (ubuntu-latest, 3.9) because ubuntu-latest is Ubuntu 26.04 without Python 3.9; ci-macos.yml (49947527952) cancelled with no_runner.",
+          "lesson": "When a plan requires release workflows with secret references forbidden by the gate, and unmodified upstream CI fails from a runner OS migration, ask a human rather than silently dropping plan items or editing upstream workflows.",
+          "outcome": "adopted",
+          "title": "Root-cause analysis and escalation via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed the worker_gate rejection on commit 373e0aa391623004a6215669578e37e974adde60 and all 7 failing fork CI runs on riseproject-upstreaming/acsylla#1",
+          "why": "Identify root causes of both the worker_gate rejection and CI failures before modifying the series."
+        }
+      ],
+      "contribution_id": "acsylla--acsylla/60",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "worker_gate stage rejected with 'patch adds forbidden workflow content' due to PyPI secret reference added in new .github/workflows/release-linux-riscv64.yml and .github/workflows/release-musllinux-riscv64.yml.",
+          "what": "Previous worker patch 373e0aa391623004a6215669578e37e974adde60 rejected by worker_gate"
+        },
+        {
+          "evidence": "Runs 49947528149, 49947528083, 49947527988, 49947527959, 49947527946, 49947527933 all failed in actions/setup-python@v5: 'The version 3.9 with architecture x64 was not found for Ubuntu 26.04', triggering fail-fast cancellation of 3.10-3.15t.",
+          "what": "All 6 Linux CI workflows failed on build (ubuntu-latest, 3.9)"
+        },
+        {
+          "evidence": "Run 49947527952 had 6 macos-latest jobs cancelled with cause no_runner; addressable in a {debug} commit per Rule 3 once human steering is received.",
+          "what": "ci-macos.yml cancelled with no_runner"
+        }
+      ],
+      "history_digest": "605106308381b9ab2b5fefeb03abfdab151a0820439e22eb0ea331bc20ea652f",
+      "open_items": [
+        "Awaiting human decision on how to handle release-*-riscv64.yml given the worker_gate prohibition on adding secrets references in new workflow files.",
+        "Awaiting human decision on whether to pin ubuntu-24.04 on the 4 unmodified upstream Linux CI workflows in a fork-only {debug} commit or in the upstream series.",
+        "Next repair should also reuse bin/build_manylinux_2_28_wheel.sh instead of adding a new executable bin/build_manylinux_2_39_wheel.sh (mode 100755 is rejected by publisher), omit unused setup-python in the new riscv64 CI workflows, and disable macos-latest in ci-macos.yml via a {debug} commit."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed both the worker_gate rejection of 373e0aa391623004a6215669578e37e974adde60 (forbidden workflow secret reference in new release-*-riscv64.yml files) and the fork CI failures (all 6 Linux workflows failing on Python 3.9 on Ubuntu 26.04 ubuntu-latest, plus ci-macos.yml no_runner). Requested human clarification on release workflow handling and the pre-existing upstream Ubuntu 26.04 / Python 3.9 CI failure.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions job and step audit across all 7 fork CI runs for 373e0aa391623004a6215669578e37e974adde60",
+          "evidence": "All 6 Linux workflows failed only on Set up Python 3.9 (Ubuntu 26.04); ci-macos.yml cancelled with no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream acsylla/acsylla history and workflow check",
+          "evidence": "Last upstream CI ran 2026-10-25 (PR #111) before ubuntu-latest migrated to Ubuntu 26.04.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "acsylla--acsylla/60@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:21:06.812414+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50000713141"
+    }
+  },
+  "digests": {
+    "report": "708a78660e3ab9999641a3a56729c8e6fd679671ffcc460c80d23d3d981a0a57"
+  },
+  "evidence_id": "report-acsylla--acsylla--60-r2-50000713141",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed both the worker_gate rejection of 373e0aa391623004a6215669578e37e974adde60 (forbidden workflow secret reference in new release-*-riscv64.yml files) and the fork CI failures (all 6 Linux workflows failing on Python 3.9 on Ubuntu 26.04 ubuntu-latest, plus ci-macos.yml no_runner). Requested human clarification on release workflow handling and the pre-existing upstream Ubuntu 26.04 / Python 3.9 CI failure."
+}

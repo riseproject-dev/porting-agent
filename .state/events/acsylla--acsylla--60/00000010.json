@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T07:46:12.083709+00:00",
+  "cause": {
+    "id": "50000713141",
+    "type": "result"
+  },
+  "contribution_id": "acsylla--acsylla/60",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: Two blockers on riseproject-upstreaming/acsylla#1 (https://github.com/riseproject-upstreaming/acsylla/commit/373e0aa391623004a6215669578e37e974adde60) need a decision:\n\n1. The worker gate rejected the patch (\"patch adds forbidden workflow content\") because new `release-linux-riscv64.yml` and `release-musllinux-riscv64.yml` add a PyPI secret reference matching upstream's `release-*-aarch64.yml`.\n2. All 6 Linux CI workflows - 4 unmodified upstream (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527933, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527988, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527959, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527946) and 2 riscv64 (https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528083, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947528149) - failed on `build (ubuntu-latest, 3.9)` because `ubuntu-latest` is now Ubuntu 26.04 without Python 3.9 in `actions/setup-python@v5`. (`ci-macos.yml`, https://github.com/riseproject-upstreaming/acsylla/actions/runs/49947527952, will be disabled in `{debug}`, and `bin/build_manylinux_2_28_wheel.sh` reused.)\n\nOptions:\n1. Omit `release-*-riscv64.yml` from this PR (ship CI workflows, `Makefile`/`bin/`, `README.md`), drop unused `setup-python` in the new riscv64 CI workflows, and pin `ubuntu-24.04` on the 4 unmodified upstream Linux CI workflows in a fork-only `{debug}` commit.\n2. Same CI handling as 1, but add `riscv64` build jobs into existing `release-linux-aarch64.yml` and `release-musllinux-aarch64.yml` (reusing their `upload` job without a new secret reference).\n3. Same release handling as 1, but pin `ubuntu-24.04` in the upstream Linux CI workflows as a non-debug commit.\n\nRecommendation: Option 1. Keeps the PR minimal (like acsylla/acsylla#105 and acsylla/acsylla#108) and isolates the Ubuntu 26.04 workaround.",
+    "question_evidence_id": "question-acsylla--acsylla--60-r2-50000713141",
+    "reason": "QUESTION FOR A HUMAN: Two blockers on riseproject-upstreaming/acsylla#1 (https://github.com/riseproject-upstreaming/acsylla/commit/373e0aa391623004a6215669578e37e974adde60) need a decision:\n\n1. The worker gate rejected the patch (\"patch adds forbidden workflow content\") because new `release-linux-riscv64.yml` and `release-musllinux-riscv64.yml` add a PyPI secret reference matching upstream's `release-*-aarch64.yml`.\n2. All 6 Linux CI workflows - 4 unmodified upstream (https://github.com/riseproj",
+    "report_evidence_id": "report-acsylla--acsylla--60-r2-50000713141",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50003267345
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
