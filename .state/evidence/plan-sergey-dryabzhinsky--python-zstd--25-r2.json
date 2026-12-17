@@ -1,0 +1,710 @@
+{
+  "collected_at": "2026-12-17T18:01:23.491090+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v1.12.0"
+            },
+            {
+              "name": "joerick/cibuildwheel",
+              "version": "v2.23.3"
+            },
+            {
+              "name": "joerick/cibuildwheel",
+              "version": "v3.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "          - build: cp312-*\n            version: v2\n            code: CPython3.12\n            manylinux: manylinux_2_28\n            musllinux: musllinux_1_2\n            archs:\n              linux: x86_64 aarch64\n              macos: x86_64 arm64\n          - build: cp313-*\n            version: v2\n            code: CPython3.13\n            manylinux: manylinux_2_28\n            musllinux: musllinux_1_2\n            archs:\n              linux: x86_64 aarch64\n              macos: x86_64 arm64\n          - build: cp314-*\n            version: v3\n            code: CPython3.14\n            manylinux: manylinux_2_28\n            musllinux: musllinux_1_2\n            archs:\n              linux: x86_64 aarch64\n              macos: x86_64 arm64",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-wheels.yml",
+          "proposed_change": "--- a/.github/workflows/build-wheels.yml\n+++ b/.github/workflows/build-wheels.yml\n@@ -137,25 +137,25 @@\n           - build: cp312-*\n-            version: v2\n+            version: v3\n             code: CPython3.12\n             manylinux: manylinux_2_28\n             musllinux: musllinux_1_2\n             archs:\n-              linux: x86_64 aarch64\n+              linux: x86_64 aarch64 riscv64\n               macos: x86_64 arm64\n           - build: cp313-*\n-            version: v2\n+            version: v3\n             code: CPython3.13\n             manylinux: manylinux_2_28\n             musllinux: musllinux_1_2\n             archs:\n-              linux: x86_64 aarch64\n+              linux: x86_64 aarch64 riscv64\n               macos: x86_64 arm64\n           - build: cp314-*\n             version: v3\n             code: CPython3.14\n             manylinux: manylinux_2_28\n             musllinux: musllinux_1_2\n             archs:\n-              linux: x86_64 aarch64\n+              linux: x86_64 aarch64 riscv64\n               macos: x86_64 arm64\n@@ -259,3 +259,3 @@\n       - name: Set up QEMU\n         if: matrix.os.matrix == 'linux'\n         uses: docker/setup-qemu-action@v1\n         with:\n-          platforms: 'arm64'\n+          platforms: 'arm64,riscv64'",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add openSUSE package installation instructions",
+          "Add Windows arm64 wheel support",
+          "cibuildwheel by version not group",
+          "Update manylinux version to manylinux_2_28",
+          "Update Linux architectures in build-wheels.yml"
+        ],
+        "observations": "Commit messages are short and informal (median 32 chars, p90 53 chars, 85% capitalized, 15% lowercase, 17% with a body, 0% with `Signed-off-by:`). Maintainer PRs are merged via merge commits (not squashed); contributor PRs (`#274`, `#325`) use 1-2 clean descriptive commits with imperative titles. No DCO, CLA, or conventional-commit prefix is required.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "7066d72e563d..ffb520721437"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits (`7066d72e563d..ffb520721437`) and the last 30 non-merge commits touching `.github/workflows/build-wheels.yml`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 114,
+          "median": 32,
+          "p90": 53
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing and `docs/` listing confirm no `CONTRIBUTING`, `DEVELOPMENT`, or contributor guide file exists.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/tree/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only the `workflows/` directory; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/tree/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Verify all modified `build-wheels.yml` jobs succeed on fork CI before submitting upstream.",
+          "Do not drop `i686` or change `manylinux_2_24` on Python <=3.11 rows.",
+          "Keep the diff scoped strictly to `.github/workflows/build-wheels.yml` without modifying vendored `zstd/` submodule files."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Preserve existing architectures (`i686`, `x86_64`, `aarch64`) and older `manylinux_2_24` glibc compatibility for Python <=3.11; keep workflow diffs focused and prove wheel builds and `unittest` pass on fork CI.",
+                "login": "sergey-dryabzhinsky",
+                "review_urls": [
+                  "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295",
+                  "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297",
+                  "https://github.com/sergey-dryabzhinsky/python-zstd/pull/274"
+                ],
+                "role": "Repository owner and sole maintainer who reviews and merges all workflow PRs"
+              },
+              {
+                "expectations": "Prefer small incremental workflow changes; keep `manylinux` images as old as possible per interpreter while using `cibuildwheel` `v3` where compatible (`manylinux_2_28`+).",
+                "login": "altendky",
+                "review_urls": [
+                  "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295",
+                  "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297"
+                ],
+                "role": "Frequent contributor to `.github/workflows/build-wheels.yml`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #262, #263, #265, #272, #274, #295, #297, #300 touching .github/workflows/build-wheels.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Review comments by `@sergey-dryabzhinsky` and `@altendky` on `.github/workflows/build-wheels.yml`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297"
+          },
+          {
+            "finding": "Merged Windows arm64 addition to `.github/workflows/build-wheels.yml`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/274"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+    "dependency_graph": {
+      "assessment": "`zstd` is a leaf package with zero runtime dependencies and 11 direct PyPI reverse dependencies.\n\n`project_graph_query` matches the checkout (`setup.py` defines no `install_requires` and PyPI metadata has `requires_dist: null`). Build-time dependency is `setuptools` (not modeled as a runtime edge in the graph, available on public PyPI as a pure-Python `py3-none-any` wheel), and test execution uses stdlib `unittest` (`build-wheels.yml`). No external C libraries are needed at wheel build time because `setup.py` compiles the bundled `zstd` 1.5.7 git submodule. The 11 reverse dependencies include `clickhouse-driver`, `asammdf`, `libpysal`, `pysal`, `mosaicml-streaming`, and `acryl-datahub`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/zstd",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkgVer ?dep WHERE { ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/zstd> . ?pkgVer core:directlyDependsOn ?dep . } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/zstd> . } ORDER BY ?rev"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/acryl-datahub/1.9.0.4",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/alibabacloud-gateway-sls-util/0.4.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asammdf/8.8.35",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asynch/0.4.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-driver/0.2.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/fig2sketch/0.8.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/libpysal/4.15.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mosaicml-streaming/0.13.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pysal/26.7",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytiled-parser/2.2.9",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/supervisely/6.74.65"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 2,
+    "highlights": [
+      "`python-zstd` (`zstd` on PyPI) is a C extension wrapping bundled `libzstd` 1.5.7 with zero runtime dependencies.",
+      "PyPI publishes Linux `x86_64`, `i686`, and `aarch64` wheels but no `riscv64` wheels; open upstream issue `#88` requests `riscv64` wheel support.",
+      "Decision: `develop` (`configuration_integration`) by adding `riscv64` to `.github/workflows/build-wheels.yml` via `cibuildwheel` v3.2.1 and QEMU.",
+      "Verified on `linux/riscv64` via Docker: all 27 C files compile cleanly and all 35 functional unit tests pass with zero source changes.",
+      "Next: switch `cp312-*` and `cp313-*` to `cibuildwheel` `v3`, add `riscv64` to QEMU and `archs.linux` for `cp312-*`..`cp314-*`, and verify on fork CI."
+    ],
+    "history": [
+      {
+        "decision": "Open `help wanted` feature request asking for `riscv` wheel support. Maintainer `@sergey-dryabzhinsky` asked for a GitHub Actions / build matrix example in February 2023 and noted in June 2025 that `cibuildwheel` did not yet support `riscv64` and manual builds had not succeeded. No objection to adding `riscv64` wheels once supported by `cibuildwheel`.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/sergey-dryabzhinsky/python-zstd/issues/88"
+        ],
+        "reviewers": [
+          "sergey-dryabzhinsky"
+        ],
+        "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/88"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Sergey Dryabzhinsky (`@sergey-dryabzhinsky`)",
+        "role": "Repository owner, sole maintainer, and PyPI package owner (`SergeyD`); reviews and merges all PRs and manages releases.",
+        "sources": [
+          "https://github.com/sergey-dryabzhinsky/python-zstd/issues/88",
+          "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295",
+          "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297",
+          "https://pypi.org/pypi/zstd/1.5.7.3/json"
+        ]
+      },
+      {
+        "name": "Kyle Altendorf (`@altendky`)",
+        "role": "Active contributor to `.github/workflows/build-wheels.yml` (`cibuildwheel` v3 migration, `manylinux_2_28` updates, and per-version matrix).",
+        "sources": [
+          "https://github.com/sergey-dryabzhinsky/python-zstd/issues/257",
+          "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295",
+          "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Built via `setup.py` using `setuptools` (`Extension('zstd', ...)` compiling `src/debug.c`, `src/util.c`, `src/python-zstd.c`, and 24 C files from the `zstd` submodule at commit `f8745da6`, `libzstd` 1.5.7) with `-std=c99 -O3 -DZSTD_DISABLE_ASM=1 -DZSTD_MULTITHREAD=1 -fno-lto`. Wheels are built and tested in `.github/workflows/build-wheels.yml` via `cibuildwheel` (`v1.12.0` for legacy Pythons, `v2.23.3` for `cp37`-`cp313`, `v3.2.1` for `cp314` and `pp310`-`pp311`), running `CIBW_TEST_COMMAND: python -m unittest discover -v -s {package}` inside each wheel container. Additional legacy workflows (`Build_wheels_for_*.yml` and `debug_build-wheels.yml`) build specialized Ubuntu debootstrap wheels for x86/x86_64/armhf.",
+      "build_systems": [
+        "setuptools"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Checked https://pypi.org/pypi/zstd/1.5.7.3/json (yanked for thread safety) and https://pypi.org/simple/zstd/: zero `riscv64` wheels exist across all releases (`1.5.7.2` and `1.5.7.3` ship `x86_64`, `i686`, `aarch64`, `macosx`, and `win32`/`win_amd64`/`win_arm64` wheels plus sdist).",
+          "kind": "pypi",
+          "name": "zstd",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/zstd/"
+        },
+        {
+          "evidence": "GitHub Releases (`v1.5.7.3`, `v1.5.7.2`, etc.) contain only source archives and release notes; binary wheels are published directly to PyPI from `.github/workflows/build-wheels.yml` on tag pushes.",
+          "kind": "github_release",
+          "name": "sergey-dryabzhinsky/python-zstd releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/sergey-dryabzhinsky/python-zstd/releases"
+        },
+        {
+          "evidence": "Downstream Linux distributions already package `python-zstd` 1.5.7.3 for `riscv64` (Ubuntu 26.04 `python3-zstd` noted in tracking issue `riseproject-dev/porting-agent#25`; openSUSE Ports Tumbleweed `python313-zstd-1.5.7.3-1.4.riscv64.rpm` and `python314-zstd-1.5.7.3-1.4.riscv64.rpm`), confirming upstream code portability.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 python3-zstd / openSUSE Tumbleweed python313-zstd & python314-zstd",
+          "riscv64": "published",
+          "url": "http://ftp.us2.freshrpms.net/linux/RPM/opensuse/ports/tumbleweed/riscv64/python313-zstd-1.5.7.3-1.4.riscv64.html"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 4 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `zstd` 1.5.7.2 (`cp312`, `cp313`, `cp314`, `cp314t`) built via `cibuildwheel` in `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels index (zstd)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/zstd/"
+        }
+      ],
+      "riscv64_toolchain": "C99 compiler (`gcc` >= 4.8) and CPython 3.12-3.14 on `linux/riscv64` are fully supported. `cibuildwheel` `v3.2.1` (already used in `.github/workflows/build-wheels.yml`) ships pinned `quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1` images covering CPython 3.8 through 3.14 (`cp38`-`cp314`, plus free-threaded `cp313t`/`cp314t`). Bundled `libzstd` 1.5.7 compiles cleanly with `-DZSTD_DISABLE_ASM=1` (upstream default) and POSIX `sysconf(_SC_NPROCESSORS_ONLN)` in `src/util.c`. Zero third-party runtime or test dependencies are required; `setuptools` is pure Python (`py3-none-any`) on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `.github/workflows/build-wheels.yml` changes on the `riscv64-dev` branch and run fork CI.",
+        "Verify `cp312-*`, `cp313-*`, and `cp314-*` `Ubuntu 24.04` jobs build and test both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels cleanly and upload them as artifacts.",
+        "Check job duration under QEMU (including `test_speed.py`) and verify `x86_64` and `aarch64` wheels remain unchanged (`manylinux_2_28` and `musllinux_1_2`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build-wheels.yml` controls QEMU platform setup, `cibuildwheel` version selection (`v2` vs `v3`), and `CIBW_ARCHS_LINUX`. Switching `cp312-*` and `cp313-*` to `v3` (`v3.2.1`), adding `riscv64` to `platforms` and `archs.linux` for `cp312-*`..`cp314-*`, enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` builds without touching `setup.py`.",
+          "paths": [
+            ".github/workflows/build-wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run inside each `cibuildwheel` container via `CIBW_TEST_COMMAND: python -m unittest discover -v -s {package}` in `.github/workflows/build-wheels.yml`. Docker verification confirmed all 35 functional tests pass on `linux/riscv64`; any QEMU timeout adjustment for `test_speed.py` (if needed) also lives in `.github/workflows/build-wheels.yml`.",
+          "paths": [
+            ".github/workflows/build-wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build-wheels.yml` is the PyPI release workflow: on tag pushes (`refs/tags/*`), it uploads all artifacts in `dist/*` via `twine upload`, so `riscv64` wheels built in the `build_wheels` job are published automatically.",
+          "paths": [
+            ".github/workflows/build-wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` and `MANIFEST.in` are architecture-independent and already produce valid `manylinux_2_39_riscv64` wheels in RISE's downstream `build-zstd.yml` recipe without modification.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` does not list `cibuildwheel` Linux architectures (only legacy per-interpreter debootstrap workflows and a single `build-wheels.yml` badge), so no documentation changes are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/python-zstd.c`, `src/util.c` (POSIX `sysconf`), `src/debug.c`, and bundled `zstd/lib/` 1.5.7 compile cleanly and pass all 35 functional unit tests on `linux/riscv64` with zero source edits.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` patch to `.github/workflows/build-wheels.yml` can add official `riscv64` `manylinux_2_39` and `musllinux_1_2` wheel builds, testing, and PyPI publication for CPython 3.12, 3.13, and 3.14.\n\n- **Release coverage**: PyPI (`1.5.7.2` active, `1.5.7.3` yanked) ships Linux `x86_64`, `i686`, and `aarch64` wheels, macOS, and Windows (`win32`, `win_amd64`, `win_arm64`), but zero `riscv64` wheels. Adding `riscv64` to `build-wheels.yml` automatically publishes `riscv64` wheels to PyPI on future tag releases (`refs/tags/*`).\n- **Existing architecture precedent**: All Linux architectures (`i686`, `x86_64`, `aarch64`) share a single `ubuntu-latest` host row (`name: Ubuntu 24.04`) using `docker/setup-qemu-action@v1` (`platforms: 'arm64'`) and `CIBW_ARCHS_LINUX`. Following this exact shared-host QEMU topology, we add `riscv64` to `platforms` (`'arm64,riscv64'`) and to `archs.linux` (`x86_64 aarch64 riscv64`) for `cp312-*`, `cp313-*`, and `cp314-*`.\n- **cibuildwheel version & manylinux preservation**: `cp314-*` already uses `version: v3` (`joerick/cibuildwheel@v3.2.1`), which supports `riscv64` (`manylinux_2_39` and `musllinux_1_2` by default) and `manylinux_2_28` for `x86_64`/`aarch64`. Switching `cp312-*` and `cp313-*` from `v2` (`v2.23.3`, which lacks `riscv64`) to `v3` (`v3.2.1`) keeps `manylinux_2_28` intact for `x86_64`/`aarch64` while enabling `riscv64`. Older `cp37-*`..`cp311-*` rows remain on `v2` to preserve `manylinux_2_24` compatibility as requested by `@sergey-dryabzhinsky` (`#215`, `#297`).\n- **Build/test dependencies & fork guards**: `zstd` has zero runtime dependencies, builds with pure-Python `setuptools` from public PyPI, and tests with stdlib `unittest`. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed. `build-wheels.yml` has no fork guard; PyPI/TestPyPI uploads are skipped cleanly when secrets are absent.\n- **Risks**: (1) `docker/setup-qemu-action@v1` uses deprecated `node12` and an older `binfmt` wrapper; if `riscv64` container execution fails under `v1`, upgrading `docker/setup-qemu-action@v1` to `v3` in the same file resolves it. (2) Compiling bundled `libzstd` at `-O3` and running `test_speed.py` under QEMU adds build/test time to the `cp312`/`cp313`/`cp314` `Ubuntu 24.04` jobs (currently 34-35 min); monitor job duration on fork CI.",
+      "required_changes": [
+        "Add `riscv64` to `docker/setup-qemu-action` `platforms` (`'arm64,riscv64'`, upgrading to `@v3` only if `@v1` fails on `riscv64`) in `.github/workflows/build-wheels.yml`.",
+        "Switch `cp312-*` and `cp313-*` matrix entries from `version: v2` to `version: v3` (`joerick/cibuildwheel@v3.2.1`) in `.github/workflows/build-wheels.yml` while keeping `manylinux: manylinux_2_28`.",
+        "Append `riscv64` to `archs.linux` (`x86_64 aarch64 riscv64`) for `cp312-*`, `cp313-*`, and `cp314-*` in `.github/workflows/build-wheels.yml`."
+      ],
+      "why": [
+        "Upstream issue `#88` explicitly invites a GitHub Actions / `cibuildwheel` configuration for `riscv64` wheels.",
+        "`.github/workflows/build-wheels.yml` already uses `joerick/cibuildwheel@v3.2.1` (which supports `riscv64` `manylinux_2_39` and `musllinux_1_2`) and shared `ubuntu-latest` + QEMU.",
+        "Local `linux/riscv64` Docker verification confirmed bundled `libzstd` 1.5.7 builds cleanly and passes 35/35 functional unit tests with zero source changes.",
+        "`zstd` has zero runtime dependencies and pure-Python `setuptools` build tooling, requiring no RISE extra index."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and project documentation for any official blog or release announcement site for python-zstd."
+        },
+        "findings": "No official project blog or external announcement channel exists for `python-zstd`; release announcements are published exclusively via GitHub Releases and PyPI.",
+        "justification": "Project documentation, PyPI metadata, and web search confirm that `python-zstd` does not maintain a blog or external release announcement channel.",
+        "queries": [
+          "pi-web-access web_search('\"sergey-dryabzhinsky/python-zstd\" blog OR mailing list OR announcement')",
+          "pi-web-access web_search('\"sergey-dryabzhinsky\" \"python-zstd\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published directly on GitHub Releases with no external blog or announcement feed.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in `.github/workflows/`, recent GitHub Actions run 32632818632 (all 71 jobs), `cibuildwheel@v3.2.1` and `setup-qemu-action@v1` configs, and ran a live `linux/riscv64` Docker build and test verification."
+        },
+        "findings": "`.github/workflows/build-wheels.yml` is the canonical multi-architecture build, test, and PyPI release workflow. Its Linux topology uses a single shared `ubuntu-latest` runner with QEMU emulation (`docker/setup-qemu-action@v1`, `platforms: 'arm64'`) and per-Python-version `cibuildwheel` matrix rows:\n\n- `cp37-*`..`cp311-*` use `version: v2` (`joerick/cibuildwheel@v2.23.3`) with `manylinux: manylinux_2_24` (dropped in `cibuildwheel` v3).\n- `cp312-*` and `cp313-*` already use `manylinux: manylinux_2_28` and `archs.linux: x86_64 aarch64`, so switching them from `v2` to `v3` (`joerick/cibuildwheel@v3.2.1`) preserves `manylinux_2_28` for `x86_64`/`aarch64` while enabling `riscv64` (`manylinux_2_39` and `musllinux_1_2`).\n- `cp314-*` already uses `version: v3` (`joerick/cibuildwheel@v3.2.1`).\n- No fork guard blocks PR or fork CI; PyPI/TestPyPI uploads are skipped automatically when secrets are absent.\n- Docker verification on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed that compiling all 27 C files (`src/*.c` + bundled `zstd/lib/` 1.5.7) with `-O1` in parallel and running `python3 -m unittest discover -v -s tests -p 'test_[cdrv]*.py'` passes 35/35 tests in 0.184s (`version: 1.5.7.3`, `ZSTD_version: 1.5.7`, `external: 0`, `threads: 1`). Note that sequential `-O3` compilation under QEMU exceeded 300s-600s timeouts in our local check, so QEMU build+test time per `ubuntu-latest` job (currently 34-35 min for `x86_64`+`aarch64`) will increase noticeably when `riscv64` (`manylinux_2_39` + `musllinux_1_2`) is added, though it remains well under GitHub Actions' 6-hour job limit.",
+        "queries": [
+          "read fork/.github/workflows/build-wheels.yml",
+          "read fork/.github/workflows/debug_build-wheels.yml",
+          "read fork/.github/workflows/Build_wheels_for_cpython313_x86_64_u24.yml",
+          "github-authenticated actions_list(sergey-dryabzhinsky/python-zstd, list_workflows / list_workflow_runs / list_workflow_jobs run 32632818632)",
+          "github-authenticated get_file_contents(pypa/cibuildwheel@v3.2.1 pinned_docker_images.cfg & build-platforms.toml)",
+          "github-authenticated get_file_contents(docker/setup-qemu-action@v1 action.yml)",
+          "docker run --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Primary wheel build, test, and PyPI release workflow. Runs on `[push, pull_request]` with no fork guard; publishing is gated on `secrets.pypi_password` (`HAS_SECRET`) and `refs/tags`. All Linux architectures share a single `ubuntu-latest` host with `docker/setup-qemu-action@v1` (`platforms: 'arm64'`).",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/blob/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/.github/workflows/build-wheels.yml"
+          },
+          {
+            "finding": "Recent `build-wheels.yml` run on PR `#321` (2026-08-24): all 71 matrix jobs succeeded; `Ubuntu 24.04` jobs for `cp312-*`, `cp313-*`, and `cp314-*` completed in 34-35 minutes each.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818632"
+          },
+          {
+            "finding": "`cibuildwheel@v3.2.1` (already used in `build-wheels.yml`) pins `[riscv64]` `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `musllinux_1_2 = quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1`, and retains `manylinux_2_28` (while dropping `manylinux_2_24`).",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`cibuildwheel@v3.2.1` defines `cp38` through `cp314` (plus `cp313t`/`cp314t`) targets for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "`docker/setup-qemu-action@v1` accepts `platforms: 'arm64,riscv64'` (documented in its own `platforms` description), though `v1` uses deprecated `node12`; upgrading to `v3` is an optional fallback if `v1` fails on `riscv64`.",
+            "url": "https://github.com/docker/setup-qemu-action/blob/v1/action.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst and setup.py in full, listed docs/ and .github/, and verified absence of CONTRIBUTING, DEVELOPMENT, CODEOWNERS, and PR template files."
+        },
+        "findings": "`README.rst` documents building from source (requiring C99 compiler and optional external `libzstd >= 1.4.0`), environment variables for PEP 517 builds, and the Python API. The repository has no `CONTRIBUTING`, `DEVELOPMENT`, `CODEOWNERS`, or pull request template files. `README.rst` links the single `build-wheels.yml` status badge without listing per-architecture `cibuildwheel` targets, so no documentation updates are needed for adding `riscv64` to `build-wheels.yml`.",
+        "highlights": [
+          "`README.rst` specifies C99 (`gcc >= 4.8`) and `libc >= 2.14` with no architecture restrictions; `setup.py` defaults to bundled `libzstd` with ASM disabled.",
+          "No `CONTRIBUTING`, `CODEOWNERS`, or PR template files exist in root, `.github/`, or `docs/`."
+        ],
+        "queries": [
+          "read fork/README.rst",
+          "read fork/setup.py",
+          "ls fork/docs/",
+          "check root, .github/, and docs/ for CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, PULL_REQUEST_TEMPLATE*"
+        ],
+        "sources": [
+          {
+            "finding": "Documents C99 (`gcc >= 4.8`) and `libc >= 2.14` requirements, build options/env vars (`ZSTD_EXTERNAL`, `ZSTD_THREADS`, `ZSTD_ASM`, etc.), API, and badges for `build-wheels.yml` plus legacy debootstrap workflows. Contains no architecture exclusion list.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/blob/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/README.rst"
+          },
+          {
+            "finding": "Compiles bundled `zstd/lib/` by default with `-DZSTD_DISABLE_ASM=1 -DZSTD_MULTITHREAD=1 -std=c99 -fno-lto`; no runtime `install_requires` and no architecture-specific compiler flags.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/blob/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/setup.py"
+          },
+          {
+            "finding": "`docs/` contains only two benchmark markdown notes (`2025-05-09-build-options_vs_python-versions_pyzstd-1570.md` and `2025-06-03-build-options_vs_pypy-versions_pyzstd-1570.md`); no contributor guide or architecture matrix doc exists.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/tree/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/docs"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, inspected `project-reports/zstd.md`, checked `projects.yml`, and searched repository code for `python-zstd`."
+        },
+        "findings": "No ecosystem report exists for `sergey-dryabzhinsky/python-zstd` in `riseproject-dev/sw-ecosystem`; `project-reports/zstd.md` is for the underlying C library `facebook/zstd`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` (584 entries), reading `project-reports/zstd.md` (which documents `facebook/zstd`), checking `projects.yml`, and running a code search for `python-zstd` (0 matches).",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports/zstd.md')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')",
+          "github-authenticated search_code('python-zstd repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "`project-reports/zstd.md` covers Meta's C library (`facebook/zstd`), not `sergey-dryabzhinsky/python-zstd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/c0eeaf7897ae4eba2b5e6c1004a017d009ba1567/project-reports/zstd.md"
+          },
+          {
+            "finding": "Directory listing of 584 reports and code search for `python-zstd` confirm no report exists for `sergey-dryabzhinsky/python-zstd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, setup.py, GitHub repository metadata, and web search for any mailing list, forum, or GitHub Discussions."
+        },
+        "findings": "No mailing list, forum, or GitHub Discussions channel exists for `python-zstd`; all support and development discussions occur on GitHub Issues and PRs.",
+        "justification": "Repository metadata (`has_discussions: false`), `README.rst`, `setup.py`, and web search confirm no mailing list or external discussion list exists for `python-zstd`.",
+        "queries": [
+          "inspect README.rst, setup.py, and GitHub repository settings",
+          "pi-web-access web_search('\"sergey-dryabzhinsky/python-zstd\" blog OR mailing list OR announcement')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository metadata has `has_discussions: false` and `has_issues: true`; all user and maintainer communication occurs in GitHub Issues and PRs.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews on recent CI, architecture, and build PRs and issues in `sergey-dryabzhinsky/python-zstd`."
+        },
+        "findings": "Sergey Dryabzhinsky (`@sergey-dryabzhinsky`) is the sole repository owner and maintainer. Kyle Altendorf (`@altendky`) is the primary external contributor to `.github/workflows/build-wheels.yml`. Review evidence shows `@sergey-dryabzhinsky` merges concise, low-risk `build-wheels.yml` PRs that: (a) demonstrate green CI on a fork, (b) do not drop existing architectures (`i686`) or older `manylinux_2_24` images on Python <=3.11, and (c) do not patch vendored `zstd/` submodule sources directly.",
+        "highlights": [
+          "`@sergey-dryabzhinsky` explicitly welcomed a `cibuildwheel`/GitHub Actions example for `riscv64` in `#88`.",
+          "Preserve `i686` and `manylinux_2_24` on Python <=3.11 (`#297`) and do not modify vendored `zstd/` submodule files (`#324`).",
+          "Keep the `build-wheels.yml` diff minimal and verify with green fork CI (`#274`, `#295`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments & get_reviews on #274, #295, #297, #300, #314, #318, #325)",
+          "github-authenticated issue_read(get_comments on #88, #233, #257, #324)"
+        ],
+        "sources": [
+          {
+            "finding": "`@sergey-dryabzhinsky` asked 'Why drop i686?' and approved moving `pp310`/`pp311` to `cibuildwheel` `v3` (`manylinux_2_28`) once `i686` was preserved.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297"
+          },
+          {
+            "finding": "`@sergey-dryabzhinsky` approved `@altendky`'s small, incremental PR splitting `build-wheels.yml` by Python version and introducing `joerick/cibuildwheel@v3.2.1` ('Looks good to me.').",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295"
+          },
+          {
+            "finding": "`@finnagin` demonstrated passing fork CI for `windows-11-arm` wheel builds and tests; `@sergey-dryabzhinsky` merged the PR without additional review rounds.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/274"
+          },
+          {
+            "finding": "`@sergey-dryabzhinsky` explicitly invited a GitHub Actions / build matrix example for `riscv64` wheels and noted prior lack of `cibuildwheel` support.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/88"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked public PyPI (`1.5.7.3` JSON and simple index), RISE Python Wheels simple index, GitHub Releases, and upstream release workflow."
+        },
+        "findings": "Wheels are built and published to PyPI directly from `.github/workflows/build-wheels.yml` in `sergey-dryabzhinsky/python-zstd` on tag pushes (`refs/tags/*`); there is no separate release repository. Public PyPI has zero `riscv64` wheels across all releases (both active `1.5.7.2` and yanked `1.5.7.3`). All build and test dependencies (`setuptools` pure-Python wheel on PyPI; stdlib `unittest` for tests) are natively available on `riscv64` without `pypi.riseproject.dev`, so `PIP_EXTRA_INDEX_URL` / `PIP_PREFER_BINARY` are not needed.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/zstd/1.5.7.3/json, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.org/simple/zstd/, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/zstd/, mode=raw)",
+          "github-authenticated list_releases(sergey-dryabzhinsky/python-zstd)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest uploaded version `1.5.7.3` is yanked (`buggy - not thread safe`), has `requires_dist: null`, links `https://github.com/sergey-dryabzhinsky/python-zstd`, and contains zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/zstd/1.5.7.3/json"
+          },
+          {
+            "finding": "No `riscv64` wheels exist in any `zstd` release on public PyPI.",
+            "url": "https://pypi.org/simple/zstd/"
+          },
+          {
+            "finding": "RISE index publishes 4 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `zstd` 1.5.7.2 (`cp312`, `cp313`, `cp314`, `cp314t`).",
+            "url": "https://pypi.riseproject.dev/simple/zstd/"
+          },
+          {
+            "finding": "Releases are tagged directly in `sergey-dryabzhinsky/python-zstd` (no separate release repo); `.github/workflows/build-wheels.yml` uploads all built wheels to PyPI on `refs/tags/*`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read complete tracking issue description, all 4 comments on riseproject-dev/porting-agent#25, and the full task history in /tmp/gh-aw/agent/history.json."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#25` nominates `sergey-dryabzhinsky/python-zstd` (`zstd`) as a Level-0 candidate that unblocks 2 downstream `python-wheels` ports and requires no `pypi.riseproject.dev` build or test dependencies. The task history contains only two fork-provisioning retries by `@luhenry` and no earlier plans or worker runs, so no prior approach was rejected or abandoned. The downstream `riseproject-dev/python-wheels` workflow confirms `zstd` builds and passes tests cleanly under `cibuildwheel` on `riscv64` with bundled `libzstd` and zero architecture patches.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#25, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `sergey-dryabzhinsky/python-zstd` (`zstd` on PyPI) as a Level-0 riscv64 upstreaming candidate with zero runtime dependencies, `setuptools>=40.8.0` build requirement, and downstream recipe in `riseproject-dev/python-wheels`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/25"
+          },
+          {
+            "finding": "History records two earlier provisioning retries by `@luhenry` (`resume revision=0` and `resume revision=1`), zero prior plans, and zero worker attempts.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/25#issuecomment-7812967741"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `zstd` 1.5.7.2 `manylinux_riscv64` wheels using `cibuildwheel` with bundled `libzstd` and tests with `pytest` (skipping `test_speed.py`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zstd.yml"
+          },
+          {
+            "finding": "The sole downstream patch adds `LICENSE.zstd` for BSD license redistribution of vendored Zstandard; it is not riscv64-specific and explicitly notes it needs a maintainer discussion rather than a drive-by PR.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/acf94b2a792eed6c6d4d7a41f72f4d3e5f57da58/patches/zstd/1.5.7.2/0001-package-the-vendored-Zstandard-licence-with-the-wheels.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus (open and closed) via listing and semantic search, and read all relevant architecture, wheel-building, and platform issues and comments."
+        },
+        "findings": "The upstream issue tracker already has an open `help wanted` request for `riscv64` wheels (`#88`). Maintainer `@sergey-dryabzhinsky` explicitly welcomed a GitHub Actions / `cibuildwheel` matrix example and only deferred `riscv64` because `cibuildwheel` did not yet support it in June 2025. Other architecture and wheel issues (`#215`, `#257`, `#273`) show that the maintainer values maintaining older `manylinux` glibc compatibility for Python <=3.11 while welcoming clean `build-wheels.yml` additions for new architectures.",
+        "queries": [
+          "github-authenticated list_issues(sergey-dryabzhinsky/python-zstd, perPage=100)",
+          "github-authenticated search_issues(sergey-dryabzhinsky/python-zstd, query='riscv riscv64 rv64 RISC-V')",
+          "github-authenticated search_issues(sergey-dryabzhinsky/python-zstd, query='aarch64 arm64 ppc64le s390x loong64 architecture wheel')",
+          "github-authenticated issue_read(#88, #233, #257, #273, #312, #313, #315, #324)"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue `#88` (`riscv support`, labeled `help wanted`, opened 2023-01-15 by `@dulfox`): `@sergey-dryabzhinsky` asked for a build matrix / GitHub Actions example (2023-02-10) and commented on 2025-06-11: 'No cibw support yeat. And manual builds no luck.'",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/88"
+          },
+          {
+            "finding": "Open issue `#257` (`missing at least 3.12+ arm wheels`): extensive discussion between `@sergey-dryabzhinsky` and `@altendky` on fixing `build-wheels.yml` (`manylinux_2_28` for 3.12+, removing invalid `armhf` arch, keeping legacy workflows for specialized builds).",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/257"
+          },
+          {
+            "finding": "Closed issue `#273` (`Add arm64 windows support`): resolved cleanly by PR `#274` adding `windows-11-arm` to `build-wheels.yml`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/273"
+          },
+          {
+            "finding": "Open issue `#323` (`Version 1.5.7.3 are not thread safe`): explains why `1.5.7.3` is yanked on PyPI; fix is in progress in PR `#321`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/323"
+          },
+          {
+            "finding": "Open issue `#324` (Elbrus `e2k` build failure in `zstd/lib/common/bitstream.h`): `@sergey-dryabzhinsky` stated he does not modify vendored `zstd/` submodule files and directs such changes upstream to `facebook/zstd`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/issues/324"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the latest 100 pull requests across all states (open, closed, merged) and read full PR descriptions, comments, and reviews for all CI and architecture PRs."
+        },
+        "findings": "No prior `riscv64` pull requests exist. Recent merged architecture and `cibuildwheel` PRs (`#262`, `#263`, `#265`, `#274`, `#295`, `#297`) establish a clear pattern: targeted edits to `.github/workflows/build-wheels.yml` that preserve existing architectures (especially `i686` and `manylinux_2_24` on older Pythons) and demonstrate green fork CI are reviewed and merged by `@sergey-dryabzhinsky`.",
+        "queries": [
+          "github-authenticated list_pull_requests(sergey-dryabzhinsky/python-zstd, state='all', perPage=100)",
+          "github-authenticated pull_request_read(#262, #263, #265, #274, #295, #297, #300, #314, #318, #325)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#274` (`Add Windows arm64 wheel support` by `@finnagin`): added `windows-11-arm` to `build-wheels.yml`, proved green CI on contributor's fork, and was merged directly by `@sergey-dryabzhinsky`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/274"
+          },
+          {
+            "finding": "Merged PR `#295` (`cibuildwheel by version not group` by `@altendky`): introduced `joerick/cibuildwheel@v3.2.1` (`version: v3`) for `cp314-*` and noted that some `v2` rows could also move to `v3`.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/295"
+          },
+          {
+            "finding": "Merged PR `#297` (`update pp310/311 to use manylinux_2_28, cibw v3` by `@altendky`): `@sergey-dryabzhinsky` pushed back on dropping `i686` (`#296`), and accepted moving `pp310`/`pp311` to `cibuildwheel` `v3` once `i686` was preserved.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/297"
+          },
+          {
+            "finding": "Open PR `#300` (`dedupe cibw env vars` by `@altendky`): pending refactor of `build-wheels.yml`; keep our `riscv64` change minimal to avoid conflicts.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/300"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata, setup.py, README.rst, PyPI metadata, and web search results for any separate project website."
+        },
+        "findings": "`python-zstd` has no separate official website; its GitHub repository and PyPI page are its only web presence.",
+        "justification": "Authoritative project metadata (`setup.py`, `README.rst`, PyPI JSON, and GitHub repository settings with `has_wiki: false`) and web search confirm that `python-zstd` has no separate official website.",
+        "queries": [
+          "inspect setup.py url and PyPI project_urls",
+          "pi-web-access web_search('\"python-zstd\" \"sergey-dryabzhinsky\" website OR documentation')"
+        ],
+        "sources": [
+          {
+            "finding": "`url='https://github.com/sergey-dryabzhinsky/python-zstd'` is the sole project homepage.",
+            "url": "https://github.com/sergey-dryabzhinsky/python-zstd/blob/90e206d4fa3e1d567b76024e2c3a33792f1cdbf5/setup.py"
+          },
+          {
+            "finding": "PyPI `home_page` and `project_urls.Homepage` both point only to `https://github.com/sergey-dryabzhinsky/python-zstd`.",
+            "url": "https://pypi.org/pypi/zstd/1.5.7.3/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`sergey-dryabzhinsky/python-zstd` (PyPI distribution `zstd`) provides simple CPython/PyPy C bindings around a bundled `facebook/zstd` 1.5.7 git submodule. PyPI releases (`1.5.7.2` active; `1.5.7.3` yanked due to thread-safety issue `#323`) ship Linux `manylinux`/`musllinux` wheels for `x86_64`, `i686`, and `aarch64`, plus macOS and Windows (`win32`, `win_amd64`, `win_arm64`), but no `riscv64` wheels.\n\nUpstream issue `#88` (`riscv support`, labeled `help wanted`) shows maintainer Sergey Dryabzhinsky (`@sergey-dryabzhinsky`) explicitly requested a GitHub Actions / build matrix example and noted in June 2025 that `cibuildwheel` lacked `riscv64` support at the time. Since then, `.github/workflows/build-wheels.yml` already adopted `joerick/cibuildwheel@v3.2.1` (for `cp314-*`, `pp310-*`, and `pp311-*`), which natively supports `riscv64` with `manylinux_2_39` and `musllinux_1_2` images. All existing Linux architectures share a single `ubuntu-latest` host with QEMU emulation (`docker/setup-qemu-action`).\n\nLocal Docker verification on `linux/riscv64` confirmed that the bundled `libzstd` 1.5.7 and C wrapper build without source changes and pass all 35 functional unit tests. `zstd` has zero runtime dependencies and requires only pure-Python `setuptools` at build time and stdlib `unittest` at test time, so no RISE extra index is needed. A bounded `configuration_integration` patch to `.github/workflows/build-wheels.yml` can add `riscv64` wheel builds, tests, and PyPI publication for CPython 3.12, 3.13, and 3.14 while preserving `manylinux_2_24` for older Python versions.",
+    "tracking_issue_description_digest": "e160681dc8ec598db0315dfebe1f8fe3ae55d68855c77fb0fa7138666c8dd2f1"
+  },
+  "digests": {
+    "artifact": "sha256:654d7d4dd95f5c85518808de400be5d1f833b37cc0f81c11272bd91ebf6146a4"
+  },
+  "evidence_id": "plan-sergey-dryabzhinsky--python-zstd--25-r2",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration contribution for sergey-dryabzhinsky/python-zstd (PyPI: zstd) targeting .github/workflows/build-wheels.yml. Upstream issue #88 explicitly welcomes a GitHub Actions/cibuildwheel configuration for riscv64 wheels. build-wheels.yml already uses joerick/cibuildwheel@v3.2.1 (which supports riscv64 manylinux_2_39 and musllinux_1_2) on a shared ubuntu-latest + QEMU topology. Local Docker verification on linux/riscv64 confirmed bundled libzstd 1.5.7 compiles cleanly and passes 35/35 functional unit tests with zero source changes. Recommended patch adds riscv64 to QEMU platforms, upgrades cp312-* and cp313-* from cibuildwheel v2 to v3, and adds riscv64 to archs.linux for cp312-*, cp313-*, and cp314-*."
+}

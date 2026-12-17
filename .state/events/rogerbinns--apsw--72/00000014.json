@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T18:01:23.491090+00:00",
+  "cause": {
+    "id": "comment-7815397127",
+    "type": "command"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50120529956
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "preparing"
+  }
+}

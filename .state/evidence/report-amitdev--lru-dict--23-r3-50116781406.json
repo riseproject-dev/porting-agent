@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T18:01:23.491090+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "artifact": {
+      "artifact_id": 17146851806,
+      "run_id": "50116781406"
+    },
+    "changed_files": [
+      ".github/workflows/build-and-deploy.yml"
+    ],
+    "head_after": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+    "head_before": "16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1",
+    "patch": {
+      "base": "16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1",
+      "head": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/lru-dict"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed android from strategy.matrix.os and strategy.matrix.include in .github/workflows/build-and-deploy.yml as commit 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf ({debug} Disable Build wheels on android on fork) appended on top of 16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1.",
+          "evidence": "Steering on riseproject-dev/porting-agent#23 chose option (a); YAML safe_load passed; linux/riscv64 Docker build/test exit 0 (26 passed, log sha256 441cf674fd5ddae0469ff5ffe2725c05733d2f303f1a19b8f40683959248122a); 3/3 reviewers returned OK.",
+          "lesson": "Removing a pre-existing failing matrix entry from both matrix.os and matrix.include in a standalone {debug} commit cleanly unblocks fork CI without touching the upstream-facing riscv64 commit.",
+          "outcome": "adopted",
+          "title": "Disable Build wheels on android in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json (including steering from @luhenry selecting option (a)), plan.json, ci-1499380773-49834425620-1, fork/upstream Actions runs, and workflow git history.",
+          "why": "Confirm the owner's decision on the pre-existing Android CI failure and verify no other jobs failed or had runner issues."
+        },
+        {
+          "what": "Ran mandatory direct linux/riscv64 wheel build and pytest suite in Ubuntu 24.04 riscv64 container before editing.",
+          "why": "Confirm the C extension builds cleanly and passes all 26 tests on linux/riscv64."
+        },
+        {
+          "what": "Removed android from strategy.matrix.os and strategy.matrix.include in .github/workflows/build-and-deploy.yml in a standalone {debug} commit and ran a 3-reviewer review loop.",
+          "why": "Prevent the pre-existing Android Gradle 8.11.1 / Java 25 failure from cancelling Build wheels on linux (riscv64) via fail-fast while keeping the upstream riscv64 commit untouched."
+        }
+      ],
+      "contribution_id": "amitdev--lru-dict/23",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "716b00f069cbac6e9f10ce962e85d3f12fae1204cb82cd3cf3f0ef03ec8cd952",
+      "open_items": [
+        "Observe fork CI Build and deploy run after push to confirm Build wheels on linux (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) and remaining matrix jobs complete cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ec6380cbf03a0794245cffd2a5096878dced0891c840bc06adeb18fa757e5881"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 ec6380cbf03a0794245cffd2a5096878dced0891c840bc06adeb18fa757e5881) with 3 parallel fresh reviewers (correctness/regressions, tests/validation, simplicity/scope/security/steering). All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf disabling Build wheels on android in .github/workflows/build-and-deploy.yml per owner steering on riseproject-dev/porting-agent#23, unblocking Build wheels on linux (riscv64) from matrix fail-fast cancellation. Verified linux/riscv64 wheel build and all 26 pytest tests in Docker and passed a 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest suite in Ubuntu 24.04 riscv64 container",
+          "evidence": "Exit 0; uname -m riscv64; Python 3.12.3; built lru_dict-1.4.1-cp312-cp312-linux_riscv64.whl; 26 passed in 1.48s; log sha256 441cf674fd5ddae0469ff5ffe2725c05733d2f303f1a19b8f40683959248122a.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix/env verification",
+          "evidence": "PyYAML safe_load succeeded; matrix.os and matrix.include are ['linux', 'windows', 'macos', 'ios']; CIBW_ARCHS_LINUX='auto aarch64 ppc64le riscv64'.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest ec6380cbf03a0794245cffd2a5096878dced0891c840bc06adeb18fa757e5881; 3 fresh reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions Build and deploy workflow run on fork",
+          "evidence": "Runs on the fork PR after push; gh act omitted because cibuildwheel requires DinD and QEMU.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "amitdev--lru-dict/23@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:33:43.107472+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50116781406"
+    }
+  },
+  "digests": {
+    "report": "f87d6c6028bddf1631c251bb78827e708042aa34293f812aa4a20bd42e16faad"
+  },
+  "evidence_id": "report-amitdev--lru-dict--23-r3-50116781406",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf disabling Build wheels on android in .github/workflows/build-and-deploy.yml per owner steering on riseproject-dev/porting-agent#23, unblocking Build wheels on linux (riscv64) from matrix fail-fast cancellation. Verified linux/riscv64 wheel build and all 26 pytest tests in Docker and passed a 3-reviewer review loop with 0 findings."
+}

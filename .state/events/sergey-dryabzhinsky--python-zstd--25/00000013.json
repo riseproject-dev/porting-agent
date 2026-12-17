@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T18:01:23.491090+00:00",
+  "cause": {
+    "id": "50106927902",
+    "type": "result"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-sergey-dryabzhinsky--python-zstd--25-r2",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 2
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50120529956
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 3
+  }
+}

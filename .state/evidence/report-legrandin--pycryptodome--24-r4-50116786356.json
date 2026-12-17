@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-17T18:01:23.491090+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17146157870,
+      "run_id": "50116786356"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f5817ac78f1bfc332531123af798374b19fec478",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Transient ENOSPC (No space left on device) on RISE runner rise-riscv-runner-jfip275gv during Wheels run 49890375865 attempt 2 job 153986655849"
+        ],
+        "diagnosis": "## Repair Checklist\n\n- **CI evidence `ci-1499417135-49890375902-1` (failed job `Build Python 3 wheels on ubuntu-24.04-riscv`):** Not caused by the patch; delivering `no_change` (`operation: none`) so trusted code reruns the failed job.\n  - **Failed job:** `Build Python 3 wheels on ubuntu-24.04-riscv` (job `153986655849` in `.github/workflows/wheels.yml` run https://github.com/riseproject-upstreaming/pycryptodome/actions/runs/49890375865 attempt 2 on `f5817ac78f1bfc332531123af798374b19fec478`, runner `rise-riscv-runner-jfip275gv`).\n  - **Exact failure:** After 8m55s (`02:26:31Z` to `02:35:26Z`), `cibuildwheel` finished building and `auditwheel`-repairing the very first wheel (`pycryptodome-4.8.0-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`), then failed on the host filesystem with `OSError: [Errno 28] No space left on device: '/tmp/cibw-run-_v6btdnf/cp39-manylinux_riscv64'`, followed during cleanup by `##[warning]ENOSPC: no space left on device, mkdir '/home/runner/work/_temp/3abb6dca-81bc-40f5-9083-f2f10a3d0f6f'`.\n  - **Proof not caused by the patch:**\n    1. The `ubuntu-24.04-riscv` configuration in `.github/workflows/wheels.yml` is a single matrix entry (`ubuntu-24.04-riscv` added to `build_python3_wheels.strategy.matrix.os` in commit `8b8542e`) with no changes to `cibuildwheel` options or `pyproject.toml`.\n    2. On the prior head `cb812bb66a9605c38fdfec7e4110b333beabf101`, which had the exact same `ubuntu-24.04-riscv` wheel build configuration (`f5817ac` only removed `macos-15`), `Build Python 3 wheels on ubuntu-24.04-riscv` (job `153633319548` in https://github.com/riseproject-upstreaming/pycryptodome/actions/runs/49857571663, runner `rise-riscv-runner-0p5txkr3k`) succeeded in 2h05m and uploaded the 10.85 MB wheel artifact with no disk-space issues.\n    3. Running out of space on both `/tmp` and `/home/runner/work/_temp` after pulling a single `manylinux_2_39_riscv64` image and building a single ~5 MB wheel shows that runner `rise-riscv-runner-j [truncated: 1134 more characters]",
+        "expected_head": "f5817ac78f1bfc332531123af798374b19fec478",
+        "failure_cluster": "ci_runner_enospc_riscv64_wheels",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run cibuildwheel locally via Docker-in-Docker or gh act (Docker-in-Docker is unsupported in the sandbox; native cibuildwheel on ubuntu-24.04-riscv already passed in run 49857571663 and will be re-verified when trusted code reruns job 153986655849).",
+          "Did not run native ASan/UBSan C tests or full Crypto.SelfTest under QEMU (already passed on native ubuntu-24.04-riscv in Integration test run 49890356706)."
+        ],
+        "validation_performed": [
+          "Inspected CI log cilog-ci-1499417135-49890375902-1 and GitHub Actions runs 49890375865 (Wheels attempts 1 and 2), 49890356706 (Integration test), 49890375902 (CodeQL), and 49857571663 (prior passing Wheels run).",
+          "Verified uname -m == riscv64, Python 3.12.3, GCC 13.3.0, and CMake 3.28.3 in the pinned linux/riscv64 reproduction image (exit 0).",
+          "Built and passed all 31/31 src/test C unit tests in the pinned linux/riscv64 reproduction image with -DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF (17.67s, exit 0).",
+          "Validated YAML syntax of .github/workflows/wheels.yml and .github/workflows/integration.yml with python3 yaml.safe_load (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirmed from cilog-ci-1499417135-49890375902-1 and GitHub Actions run 49890375865 attempt 2 that job 153986655849 on runner rise-riscv-runner-jfip275gv failed with ENOSPC on /tmp and /home/runner/work/_temp after building and repairing only the first wheel (cp39-abi3 on manylinux_2_39_riscv64). Delivered no_change so trusted code reruns only the failed job on a healthy runner.",
+          "evidence": "Run 49890375865 attempt 2 job 153986655849 failed at 8m55s with OSError [Errno 28] No space left on device; identical riscv64 wheels.yml config passed in 2h05m in run 49857571663 job 153633319548; all 54 other jobs on f5817ac passed; Docker linux/riscv64 passed 31/31 C tests in 17.67s (exit 0).",
+          "lesson": "A runner-level ENOSPC during the first wheel build on an already-proven wheels.yml config is a transient infrastructure failure handled with no_change rather than non-idiomatic workflow workarounds.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to rerun transient ENOSPC runner failure on Build Python 3 wheels on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, ci-1499417135-49890375902-1, cilog-ci-1499417135-49890375902-1, and GitHub Actions job metadata for Wheels runs 49890375865 and 49857571663.",
+          "why": "Identify the exact cause of the attempt 2 failure of Build Python 3 wheels on ubuntu-24.04-riscv on f5817ac."
+        },
+        {
+          "what": "Verified linux/riscv64 reproduction image environment and ran all 31/31 src/test C unit tests in the pinned ubuntu-24.04-riscv container, plus YAML validation of workflow files.",
+          "why": "Confirm the tree on f5817ac builds and passes riscv64 tests cleanly and satisfy the mandatory reproduction gate."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Runner rise-riscv-runner-jfip275gv hit OSError: [Errno 28] No space left on device on /tmp/cibw-run-_v6btdnf/cp39-manylinux_riscv64 and /home/runner/work/_temp after 8m55s (cilog-ci-1499417135-49890375902-1).",
+          "what": "Build Python 3 wheels on ubuntu-24.04-riscv (Wheels run 49890375865 attempt 2, job 153986655849) failed with ENOSPC"
+        }
+      ],
+      "history_digest": "ce97b75b11476c5318d2b1046dc5f8b153d25b3386333e1fff459dbad5cba735",
+      "open_items": [
+        "Trusted code rerun of failed job Build Python 3 wheels on ubuntu-24.04-riscv (Wheels run 49890375865) on f5817ac on a healthy ubuntu-24.04-riscv runner."
+      ],
+      "revisited": [
+        {
+          "history_entry": "report-legrandin--pycryptodome--24-r3-49956146457",
+          "new_evidence": "r3 requested a rerun for a 6h timeout cancellation on rise-riscv-runner-ecqcwd5aa (attempt 1); attempt 2 hit a distinct transient infrastructure failure (ENOSPC on rise-riscv-runner-jfip275gv after 8m55s), and the owner resumed via /upstreaming resume revision=3."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole CI failure on f5817ac (Build Python 3 wheels on ubuntu-24.04-riscv in Wheels run 49890375865 attempt 2, job 153986655849, runner rise-riscv-runner-jfip275gv) as a transient runner disk-space failure (ENOSPC: no space left on device on /tmp and /home/runner/work/_temp after 8m55s on the first wheel). The identical riscv64 wheel config passed in 2h05m in run 49857571663, and all 54 other jobs on f5817ac passed. Delivered no_change so trusted code reruns the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment (uname -m, Python 3.12.3, GCC 13.3.0, CMake 3.28.3)",
+          "evidence": "exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4",
+          "result": "passed"
+        },
+        {
+          "check": "src/test CMake C unit tests on linux/riscv64 (-DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF)",
+          "evidence": "31/31 passed in 17.67s, exit 0, log sha256 9dcb307ab4cd7c2dd13c6ad390b59fff720191679ddb961a63bbac1431af3caa",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for .github/workflows/wheels.yml and .github/workflows/integration.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both files",
+          "result": "passed"
+        },
+        {
+          "check": "Native cibuildwheel riscv64 wheel build on f5817ac",
+          "evidence": "Deferred to trusted-code rerun of Wheels run 49890375865 job 153986655849 (identical config passed in 2h05m in run 49857571663)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r4.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:33:43.107472+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50116786356"
+    }
+  },
+  "digests": {
+    "report": "ddd6ba9bb7c79ce794e3fd181ec07c9e34586118a523b1ea6d82efae157dfb1d"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r4-50116786356",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole CI failure on f5817ac (Build Python 3 wheels on ubuntu-24.04-riscv in Wheels run 49890375865 attempt 2, job 153986655849, runner rise-riscv-runner-jfip275gv) as a transient runner disk-space failure (ENOSPC: no space left on device on /tmp and /home/runner/work/_temp after 8m55s on the first wheel). The identical riscv64 wheel config passed in 2h05m in run 49857571663, and all 54 other jobs on f5817ac passed. Delivered no_change so trusted code reruns the failed job."
+}

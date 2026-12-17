@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T18:01:23.491090+00:00",
+  "cause": {
+    "id": "50116781406",
+    "type": "result"
+  },
+  "contribution_id": "amitdev--lru-dict/23",
+  "details": {
+    "branch_head": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+    "previous_head": "16a0e4fb7c235060a4b0b08287d6b0fb3bb08fc1",
+    "report_evidence_id": "report-amitdev--lru-dict--23-r3-50116781406",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50120529956
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
