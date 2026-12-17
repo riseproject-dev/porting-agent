@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T17:11:35.652208+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-ionite34--base2048--84-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -126,12 +120,24 @@
     "number": 84,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/84"
   },
-  "updated_at": "2026-12-17T17:11:35.652208+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
     "full_name": "ionite34/base2048",
     "repository_id": 537878913
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499922616,
+    "head_sha": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
+    "id": 5897681372,
+    "number": 18,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/ionite34/base2048/pull/18"
+  }
 }

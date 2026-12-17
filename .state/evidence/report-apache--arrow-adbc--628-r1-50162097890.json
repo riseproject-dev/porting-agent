@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-17T23:44:30.977272+00:00",
+  "contribution_id": "apache--arrow-adbc/628",
+  "data": {
+    "artifact": {
+      "artifact_id": 17176806876,
+      "run_id": "50162097890"
+    },
+    "changed_files": [
+      ".github/workflows/packaging.yml",
+      "ci/docker/python-wheel-manylinux.dockerfile",
+      "ci/scripts/install_vcpkg.sh",
+      "ci/scripts/python_util.sh",
+      "ci/scripts/python_wheel_unix_build.sh",
+      "ci/scripts/python_wheel_unix_relocate.sh",
+      "ci/vcpkg/triplets/riscv64-linux-static-release.cmake",
+      "compose.yaml",
+      "docs/source/development/nightly.rst"
+    ],
+    "head_after": "f3657e6aea5f4e74f3f0b38946550be346309200",
+    "head_before": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "patch": {
+      "base": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+      "head": "f3657e6aea5f4e74f3f0b38946550be346309200",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arrow-adbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64 to python-manylinux with MANYLINUX=2_39, built python-wheel-manylinux-build and python-wheel-manylinux-relocate for linux/riscv64 via docker buildx bake -f compose.yaml (sourcing .env in a subshell), parameterized MANYLINUX_VERSION/glibc_max/auditwheel/vcpkg for riscv64, and forwarded PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY for Python 3.12-3.14 tests.",
+          "evidence": "Verified in linux/riscv64 container (exit 0, logs aab7a956c800cb8a8787abc04c0a10d778387411ba86c91e4a0eb1a5ed419259 and 699f4082af66c9f8f6a9d975cfe030e77b70e27e31d355a5507f80bf9f36966a), docker buildx bake --print, YAML checks, title_check.py, and 2-round independent review.",
+          "lesson": "Explicitly sourcing .env before docker buildx bake and guarding cmake installation on linux/riscv64 avoids buildx version differences and base-image assumptions.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix leg with docker buildx bake and manylinux_2_39"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Integrate linux/riscv64 into python-manylinux in .github/workflows/packaging.yml, compose.yaml, ci/docker/python-wheel-manylinux.dockerfile, ci/scripts/*, ci/vcpkg/triplets/riscv64-linux-static-release.cmake, and docs/source/development/nightly.rst.",
+          "why": "Follow the verified plan (plan-apache--arrow-adbc--628-r0) and owner steering on riseproject-dev/porting-agent#628 to build the manylinux Docker images like amd64/arm64v8 and test wheels using https://pypi.riseproject.dev/simple."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/628",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "pypi.riseproject.dev and mirrors.rockylinux.org returned sandbox proxy self-signed cert errors; pure-Python Cython compilation of _lib.pyx and googletest under QEMU exceeded 600s timeouts.",
+          "what": "Local sandbox pytest run against https://pypi.riseproject.dev/simple and full Cython/googletest builds under QEMU"
+        }
+      ],
+      "history_digest": "46f8e9386ba298790e07b73b5f6a8ea2c09aebb9a3200fd88416e4a068ef2e76",
+      "open_items": [
+        "Verify full docker buildx bake, vcpkg install (libpq + sqlite3), cibuildwheel/auditwheel relocation, and Python 3.12-3.14 wheel tests natively on ubuntu-24.04-riscv in fork PR CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Skipping Kitware CMake tarball download on linux/riscv64 without a yum fallback risked missing cmake if the base image omits it and deviated from plan.json.",
+            "resolution": "Added elif ! command -v cmake >/dev/null; then ulimit -n 1024 && yum install -y cmake; fi; confirmed fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Ensure cmake is installed on linux/riscv64 in python-wheel-manylinux.dockerfile"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Older docker buildx versions may not auto-load .env when reading compose.yaml, leaving GO/PYTHON/VCPKG unset and mismatching docker compose run tags.",
+            "resolution": "Wrapped docker buildx bake in a subshell that sources .env with set -a while preserving ARCH, MANYLINUX, and PLATFORM; confirmed fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Explicitly load .env before docker buildx bake in packaging.yml"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "CONTRIBUTING.md advises brief commit/PR descriptions without enumerating individual changed files.",
+            "resolution": "Shortened the commit body to a concise summary while retaining RISC-V GitHub Runners [1] and [1]: https://ci.riseproject.dev/; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Tighten commit body to avoid file enumeration per CONTRIBUTING.md"
+          }
+        ],
+        "round_digests": [
+          "5392f04b8af68b97ac661faf9779b862ab4f3c5ecf08f62053c7a611d9e0187b",
+          "101a06dd729d53b58816c230c03bed6b7c092db1e38d7b8f41b8f2d61f86856c"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 raised 2 P0 findings (cmake fallback in Dockerfile, explicit .env sourcing for docker buildx bake) and 1 P2 note (commit body brevity); all were fixed and confirmed OK by all 3 Round 2 reviewers with zero remaining issues."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Integrated Linux riscv64 into the python-manylinux wheel build and test pipeline in .github/workflows/packaging.yml and compose.yaml using manylinux_2_39 on ubuntu-24.04-riscv, building the manylinux Docker images via docker buildx bake and testing Python 3.12-3.14 wheels with https://pypi.riseproject.dev/simple.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 CMake+Ninja build of libadbc_driver_manager.so, setup_build_vars riscv64, GLIBC <= 2.39 check, and C smoke test",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 699f4082af66c9f8f6a9d975cfe030e77b70e27e31d355a5507f80bf9f36966a",
+          "result": "passed"
+        },
+        {
+          "check": "docker buildx bake -f compose.yaml --set '*.platform=linux/riscv64' --print with .env subshell",
+          "evidence": "exit 0; resolved python-wheel-manylinux-build (MANYLINUX=2_39, GO=1.26.12, PYTHON=3.13, VCPKG=9b965a116838c6cdcd36bca60d1b81b030c8ab8d) and python-wheel-manylinux-relocate tags for linux/riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, bash -n on modified scripts, and dev/adbc_dev/title_check.py",
+          "evidence": "exit 0 on all checks; PR title validated",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork CI run on ubuntu-24.04-riscv",
+          "evidence": "Runs on fork PR after push; sandbox egress blocks mirrors.rockylinux.org and pypi.riseproject.dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/628@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T21:18:58.213406+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50162097890"
+    }
+  },
+  "digests": {
+    "report": "f5e805b12b133101478faa15cc4c6bf85404110e516d590033ceac916f678375"
+  },
+  "evidence_id": "report-apache--arrow-adbc--628-r1-50162097890",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Integrated Linux riscv64 into the python-manylinux wheel build and test pipeline in .github/workflows/packaging.yml and compose.yaml using manylinux_2_39 on ubuntu-24.04-riscv, building the manylinux Docker images via docker buildx bake and testing Python 3.12-3.14 wheels with https://pypi.riseproject.dev/simple."
+}

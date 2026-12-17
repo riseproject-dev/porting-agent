@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T18:50:05.628107+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-rogerbinns--apsw--72-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 72,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/72"
   },
-  "updated_at": "2026-12-17T18:50:05.628107+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "8a467481e508c933ccd64c08670bc3bb75db005d",
     "full_name": "rogerbinns/apsw",
     "repository_id": 15502383
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499986405,
+    "head_sha": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+    "id": 5897648589,
+    "number": 650,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/rogerbinns/apsw/pull/650"
+  }
 }

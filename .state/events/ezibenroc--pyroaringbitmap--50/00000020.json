@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "upstream-pr-5897654679",
+    "type": "observation"
+  },
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
+    "pr_number": 162,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/162",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

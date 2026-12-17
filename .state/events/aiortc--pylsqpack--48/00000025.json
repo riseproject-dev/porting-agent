@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "ci-1499825794-50182191607-1",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a219d07c5546bc757075a32c2fb17f42e04034e9",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

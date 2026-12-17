@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "package-comment-7824881461",
+    "type": "tick"
+  },
+  "contribution_id": "amitdev--lru-dict/23",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "c73ef5f56fab527754424285bf4a9160d491d7f3",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/23#issuecomment-7824881461",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

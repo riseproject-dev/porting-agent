@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "sergey-dryabzhinsky--python-zstd/25@g0.r4:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "Build wheel - Ubuntu 24+16 i386 CPython 2.7",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "sergey-dryabzhinsky--python-zstd/25@g0.r4:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "agent_running"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 6
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499901076-50121345415-1",
-    "head": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "command_id": "package-comment-7824882100",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/86#issuecomment-7824882100",
+    "head": "fd62ea1560113987593486f33431b6c1c3ffe886",
     "revision": 6
   },
   "last_ci_evidence_id": "ci-1499901076-50121345415-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T23:44:30.977272+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-everruns--bashkit--86-r0",
   "prerequisite_ids": [],
@@ -120,7 +127,7 @@
     "number": 86,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/86"
   },
-  "updated_at": "2026-12-17T23:32:38.426666+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",

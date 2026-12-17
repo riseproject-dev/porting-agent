@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "package-comment-7824882100",
+    "type": "tick"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "fd62ea1560113987593486f33431b6c1c3ffe886",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/86#issuecomment-7824882100",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

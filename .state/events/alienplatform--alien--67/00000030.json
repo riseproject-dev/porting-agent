@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T23:44:30.977272+00:00",
+  "cause": {
+    "id": "upstream-pr-5897608620",
+    "type": "observation"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "7bd019c846643583df65edd71128eb59aea38e9c",
+    "pr_number": 1913,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/alienplatform/alien/pull/1913",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50185553366
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

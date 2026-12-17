@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T18:42:46.104209+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-124c41p--betterproto-rust-codec--88-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 88,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/88"
   },
-  "updated_at": "2026-12-17T18:42:46.104209+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
     "full_name": "124C41p/betterproto-rust-codec",
     "repository_id": 723656355
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499806284,
+    "head_sha": "e682e66e0ef0baf6db145194c2812e9964075617",
+    "id": 5897667252,
+    "number": 5,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/124C41p/betterproto-rust-codec/pull/5"
+  }
 }

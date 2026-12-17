@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -90,14 +90,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T18:50:05.628107+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-long2ice--asyncmy--77-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -133,12 +127,24 @@
     "number": 77,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/77"
   },
-  "updated_at": "2026-12-17T18:50:05.628107+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "dev",
     "base_sha": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
     "full_name": "long2ice/asyncmy",
     "repository_id": 336724491
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "dev",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499937829,
+    "head_sha": "560cea9a2f86277b2e0a8675f70a6b5e0aba0136",
+    "id": 5897633251,
+    "number": 173,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/long2ice/asyncmy/pull/173"
+  }
 }

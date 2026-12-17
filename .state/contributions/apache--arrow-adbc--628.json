@@ -1,31 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-18T15:18:58.213406+00:00",
-    "dedupe_key": "apache--arrow-adbc/628@g0.r1:development_patch",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-17T21:18:58.213406+00:00",
-    "reason_ids": [
-      "plan-apache--arrow-adbc--628-r0"
-    ],
-    "requested_at": "2026-12-17T21:18:58.213406+00:00",
-    "revision": 1,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/apache/arrow-adbc\n\n### Packages\n\nadbc-driver-manager\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n**_Important:_**\n> use https://pypi.riseproject.dev/simple to have access to the missing python packages on riscv64, and make sure to build the build docker image like the other platforms. the build has already been attempted in https://github.com/riseproject-dev/porting-agent/issues/61 and it was the blocking issue that it tried to work around this ghcr.io/apache/arrow-adbc docker image\n",
-      "description_digest": "846b3e495b948382df2610db03fb2bd0a2ce8cdda2b6fd86164b455ec12b55b7",
-      "id": 7087341395,
-      "number": 628,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "f3657e6aea5f4e74f3f0b38946550be346309200"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "head_sha": "f3657e6aea5f4e74f3f0b38946550be346309200",
     "name": "riseproject-upstreaming/arrow-adbc",
     "pr_number": 2,
     "repository_id": 1499840871
@@ -84,7 +64,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17165770839
+    17165770839,
+    17176806876
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -119,7 +100,7 @@
     "number": 628,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
   },
-  "updated_at": "2026-12-17T23:32:38.426666+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",

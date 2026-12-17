@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T18:50:05.628107+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-ezibenroc--pyroaringbitmap--50-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -121,12 +115,24 @@
     "number": 50,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/50"
   },
-  "updated_at": "2026-12-17T18:50:05.628107+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b337cfb266140f0c16296f7f606391e514f1583d",
     "full_name": "Ezibenroc/PyRoaringBitMap",
     "repository_id": 58303578
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499904875,
+    "head_sha": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
+    "id": 5897654679,
+    "number": 162,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/Ezibenroc/PyRoaringBitMap/pull/162"
+  }
 }

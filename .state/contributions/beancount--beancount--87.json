@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T18:33:08.346139+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-beancount--beancount--87-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -125,12 +119,24 @@
     "number": 87,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/87"
   },
-  "updated_at": "2026-12-17T18:33:08.346139+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a8dfa67d85d93412a5873844789f7b619f9132e1",
     "full_name": "beancount/beancount",
     "repository_id": 266158455
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499866780,
+    "head_sha": "fb911fc5ff394e3e6af908e27ee49f467afc40ff",
+    "id": 5897672354,
+    "number": 1085,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/beancount/beancount/pull/1085"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T19:13:08.145496+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-alienplatform--alien--67-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -125,12 +119,24 @@
     "number": 67,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/67"
   },
-  "updated_at": "2026-12-17T19:13:08.145496+00:00",
+  "updated_at": "2026-12-17T23:44:30.977272+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
     "full_name": "alienplatform/alien",
     "repository_id": 1180080897
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499828888,
+    "head_sha": "7bd019c846643583df65edd71128eb59aea38e9c",
+    "id": 5897608620,
+    "number": 1913,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/alienplatform/alien/pull/1913"
+  }
 }
