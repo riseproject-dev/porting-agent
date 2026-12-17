@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T03:19:34.753364+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17075377325,
+      "run_id": "49954080634"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "340e0e977af12649f47f48fb43351c5e5495c46d",
+    "head_before": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+    "patch": {
+      "base": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+      "head": "340e0e977af12649f47f48fb43351c5e5495c46d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/asyncmy"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv next to ubuntu-24.04-arm in .github/workflows/pypi.yml (commit f2a0158e), omitted CHANGELOG.md because HEAD 0.3.0 has no Unreleased heading, and added a separate {debug} commit (340e0e97) enabling pull_request on pypi.yml with upload guarded to release events.",
+          "evidence": "riscv64 wheel asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl built cleanly, all 7 Cython extensions imported, pytest passed 27/27 applicable non-DB tests (log sha256 711ad95b97f0d5540decb5745331072d475cf4a318583f22efd03581702e5a26); 3-reviewer review loop returned 3x OK.",
+          "lesson": "Copying /workspace to /tmp/src and removing /tmp/src before pytest ensures Python and pytest import the compiled riscv64 wheel from site-packages rather than the uncompiled source tree.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv row in pypi.yml plus fork-only {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os in .github/workflows/pypi.yml",
+          "why": "Follows the upstream native-per-architecture runner topology (ubuntu-24.04-arm from commit 5d1738c4) to build all 16 Linux riscv64 wheels on pypa/cibuildwheel@v4.3.3."
+        },
+        {
+          "what": "Add a separate {debug} commit triggering .github/workflows/pypi.yml on pull_request with upload gated to github.event_name == 'release'",
+          "why": "pypi.yml only triggers on release: created, so fork PR CI requires a pull_request trigger to validate build_wheels on ubuntu-24.04-riscv without running PyPI publication."
+        },
+        {
+          "what": "Build and test asyncmy directly in the pinned ubuntu-24.04-riscv reproduction container",
+          "why": "Verify all PEP 517 build dependencies install as pure-Python wheels from public PyPI, all 7 Cython extensions compile and import on riscv64, and non-DB unit tests pass."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "a333e73ab6a5a91c4404341759f916f8c621f8d7254fb323355ff6f4031360c8",
+      "open_items": [
+        "Fork PR CI must execute build_wheels on native ubuntu-24.04-riscv to confirm all 16 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels (cp310-cp315t) build cleanly under cibuildwheel@v4.3.3."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ba0d540d8fef8d9129dec06a5654bc45f7a85ee527ab1bc1c75f66dfc32aaa69"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering correctness/CI, scope/commit conventions, and workflow security on series digest ba0d540d8fef8d9129dec06a5654bc45f7a85ee527ab1bc1c75f66dfc32aaa69. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to the native-per-architecture cibuildwheel@v4.3.3 matrix in .github/workflows/pypi.yml (matching ubuntu-24.04-arm), plus a separate {debug} commit enabling pull_request validation on the fork with upload gated to release events. Verified riscv64 wheel build, import of all 7 Cython extensions, and 27 non-DB unit tests in ubuntu-24.04-riscv; passed 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv environment check (uname -m, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 e315985347a63d011d5625d34d1a4d04f45e2c057fccdcf95b6d09d1f120999f",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv wheel build, 7-module Cython import, and non-DB pytest suite",
+          "evidence": "exit 0, built asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl, 27 passed / 2 skipped / 5 deselected, log sha256 711ad95b97f0d5540decb5745331072d475cf4a318583f22efd03581702e5a26",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/pypi.yml",
+          "evidence": "python3 yaml.safe_load parsed jobs ['build_wheels', 'build_sdist', 'upload'] and 6 matrix.os entries",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel@v4.3.3 full 16-wheel manylinux/musllinux riscv64 matrix build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork PR CI on native ubuntu-24.04-riscv",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:43:48.778500+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49954080634"
+    }
+  },
+  "digests": {
+    "report": "ca9ac43efda26234a086e90f6d045da0705bf309aa8a906d9ff34fa0bfd4fc5f"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r1-49954080634",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to the native-per-architecture cibuildwheel@v4.3.3 matrix in .github/workflows/pypi.yml (matching ubuntu-24.04-arm), plus a separate {debug} commit enabling pull_request validation on the fork with upload gated to release events. Verified riscv64 wheel build, import of all 7 Cython extensions, and 27 non-DB unit tests in ubuntu-24.04-riscv; passed 3-reviewer review loop cleanly."
+}

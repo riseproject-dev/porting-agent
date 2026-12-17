@@ -1,0 +1,600 @@
+{
+  "collected_at": "2026-12-17T03:19:34.753364+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "+name: Build wheels\n+on: [push, pull_request, workflow_dispatch]\n+jobs:\n+  build_wheels:\n+    runs-on: ubuntu-latest\n+    strategy:\n+      matrix:\n+        arch: [x86_64, riscv64]\n+    steps:\n+      - uses: actions/checkout@v4\n+      - if: matrix.arch == 'riscv64'\n+        uses: docker/setup-qemu-action@v3\n+        with:\n+          platforms: riscv64\n+      - uses: pypa/cibuildwheel@v3\n+        env:\n+          CIBW_ARCHS_LINUX: ${{ matrix.arch }}\n+          CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*\n+          CIBW_TEST_SOURCES: tests\n+          CIBW_TEST_COMMAND: >-\n+            python -c \"import atomic_dict.capi as m; assert m.__file__.endswith('.so'), m.__file__\" &&\n+            python tests/test_atomic_dict.py\n+      - uses: actions/upload-artifact@v4\n+        with:\n+          name: wheels-linux-${{ matrix.arch }}\n+          path: ./wheelhouse/*.whl",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "capi: move to atomic_dict/capi for inclusion in source dist",
+          "capi: fix printing bug when v32 != k32",
+          "core: tighter memory usage",
+          "tests: update to actually do something",
+          "c_build: build the c/ folder"
+        ],
+        "observations": "All 29 commits are single-line messages without bodies or DCO/Signed-off-by trailers. Most commits (23/29) use a concise `<area>: <imperative lowercase summary>` style such as `ci: add cibuildwheel workflow for linux wheels` or `capi: confirm non-zero`, with no trailing period and titles kept well under 72 characters.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "c:",
+            "capi:",
+            "core:",
+            "atomic_dict:",
+            "tests:",
+            "c_build:",
+            "README:",
+            "version:",
+            "release:",
+            "reorg:",
+            "py.typed:",
+            "AtomicDict:",
+            "AtomicSet:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 29,
+          "range": "88d479e5a920..2480deb60eec (entire non-merge history of main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 29 non-merge commits on `main` (`88d479e5a920`..`2480deb60eec`): short single-line titles (median 27 chars, p90 48 chars, max 62 chars), 0 commit bodies, 0 `Signed-off-by:` trailers, 0 trailing periods, and frequent `<component>: <lowercase summary>` prefixes (23 of 29 commits).",
+            "url": "https://github.com/terpstra/atomic-dict/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 62,
+          "median": 27,
+          "p90": 48
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING`, `DEVELOPMENT`, or `docs/` files exist in the repository; `README.md` contains only API documentation and usage examples.",
+            "url": "https://github.com/terpstra/atomic-dict/tree/2480deb60eec9e85d49c65ce05812d659bf6e441"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing of `main` at `2480deb` shows neither `.github/` nor `docs/` nor any root pull request template file.",
+            "url": "https://github.com/terpstra/atomic-dict/tree/2480deb60eec9e85d49c65ce05812d659bf6e441"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": []
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github-authenticated list_pull_requests(owner=terpstra, repo=atomic-dict, state=all)"
+        ],
+        "sources": [
+          {
+            "finding": "Zero pull requests and zero code reviews exist in `terpstra/atomic-dict`, and no `CODEOWNERS` file exists in the repository.",
+            "url": "https://github.com/terpstra/atomic-dict/pulls"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "terpstra--atomic-dict/79",
+    "dependency_graph": {
+      "assessment": "`atomic-dict` 0.5.0 has zero direct or transitive runtime dependencies and zero recorded reverse dependencies in the project graph. This matches `pyproject.toml`, which declares only `python = \"^3.10\"` under `[tool.poetry.dependencies]`. Build-time dependencies (`poetry-core>=1.0.0`, `setuptools`) are omitted from the PyPI runtime graph as expected for PEP 517 build backends; both publish pure-Python `py3-none-any` wheels on public PyPI. The `[tool.poetry.group.dev.dependencies]` group lists `mypy`, `pytest`, and `ruff` (optional developer tools not required to build wheels or execute the standalone `tests/test_atomic_dict.py` script; notably `ruff` lacks riscv64 wheels on both PyPI and RISE, whereas `pytest` is pure-Python and `mypy` has riscv64 wheels on RISE).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict",
+      "query": {
+        "package_and_repo_metadata": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?p ?o WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict> <https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict/0.5.0> <https://packagegraph.github.io/d/repo/github.com%2Fterpstra%2Fatomic-dict> } ?s ?p ?o . } LIMIT 200",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?p ?o WHERE { ?s ?p ?o . VALUES ?p { core:directlyDependsOn core:hasDependency core:isDirectDependencyOf } VALUES ?o { <https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict> <https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict/0.5.0> } } LIMIT 50",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict/0.5.0> (core:directlyDependsOn|core:hasDependency)+ ?dep . OPTIONAL { ?dep core:packageName ?depName } } LIMIT 100"
+      },
+      "result": {
+        "direct_and_transitive_runtime_dependencies": [],
+        "latest_version": "0.5.0",
+        "license": "BSD-3-Clause",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/atomic-dict",
+        "published_wheels_0_5_0": [
+          "atomic_dict-0.5.0-cp310-cp310-manylinux_2_28_x86_64.whl",
+          "atomic_dict-0.5.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+          "atomic_dict-0.5.0-cp314-cp314-manylinux_2_28_x86_64.whl"
+        ],
+        "repository": "https://packagegraph.github.io/d/repo/github.com%2Fterpstra%2Fatomic-dict",
+        "requires_python": "<4.0,>=3.10",
+        "reverse_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "`terpstra/atomic-dict` is a small C11 and Python 3.10+ lock-free shared dictionary extension (`atomic-dict` 0.5.0 on PyPI).",
+      "PyPI 0.5.0 ships only an sdist and manually uploaded `manylinux_2_28_x86_64` wheels (`cp310`, `cp313`, `cp314`); no `riscv64` wheels exist upstream.",
+      "The C11 `<stdatomic.h>` extension builds cleanly and passes `tests/test_atomic_dict.py` on `linux/riscv64` with zero source changes.",
+      "Upstream has no GitHub Actions workflows, tags, issues, or PRs; RISE already builds riscv64 wheels downstream in `riseproject-dev/python-wheels#1595`.",
+      "Decision: `develop` (`configuration_integration`) adding a `cibuildwheel` workflow in `.github/workflows/*` for Linux `x86_64` and `riscv64` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Wesley W. Terpstra (`@terpstra`)",
+        "role": "Sole author, committer, repository owner, and PyPI package owner (`wesley@sifive.com`).",
+        "sources": [
+          "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/pyproject.toml",
+          "https://github.com/terpstra/atomic-dict/commits/main",
+          "https://pypi.org/pypi/atomic-dict/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- **Build**: PEP 517 build via `poetry.core.masonry.api` (`requires = [\"poetry-core>=1.0.0\", \"setuptools\"]`) invoking `c_build.py`, which compiles `atomic_dict/capi/init.c` and `atomic_dict/capi/methods.c` with `-O3` into `atomic_dict.capi`.\n- **Test**: `tests/test_atomic_dict.py` is a standalone `__main__` multiprocessing script (no `pytest` test functions and no external test dependencies). Run `python -c \"import atomic_dict.capi as m; assert m.__file__.endswith('.so'), m.__file__\" && python tests/test_atomic_dict.py` outside the source tree (e.g. with `CIBW_TEST_SOURCES=tests`) so the installed wheel is imported rather than the checkout.\n- **CI**: None currently exists in `terpstra/atomic-dict`.\n- **Verification on riscv64**: Tested in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3, GCC 13.3.0): `pip install .` built `atomic_dict-0.5.0-cp312-cp312-linux_riscv64.whl` cleanly and `tests/test_atomic_dict.py` passed (`OK!`).",
+      "build_systems": [
+        "poetry-core",
+        "setuptools"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Version 0.5.0 publishes `atomic_dict-0.5.0.tar.gz` and three `manylinux_2_28_x86_64` wheels (`cp310`, `cp313`, `cp314`); no `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "atomic-dict (PyPI)",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/atomic-dict/"
+        },
+        {
+          "evidence": "Downstream RISE index publishes `0.5.0` wheels for `cp313` and `cp314` on `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` via `riseproject-dev/python-wheels#1595`.",
+          "kind": "other",
+          "name": "atomic-dict (RISE Python Wheels index)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/atomic-dict/"
+        }
+      ],
+      "riscv64_toolchain": "The native extension (`atomic_dict/capi/`) uses only standard C11 `<stdatomic.h>` (`atomic_uint_least64_t`, `atomic_uint_least32_t`, `atomic_compare_exchange_strong`, `atomic_load`, `atomic_store`, `atomic_exchange`, `atomic_fetch_*`) and standard CPython C API headers with zero inline assembly or architecture-specific intrinsics. GCC 13.3.0 (and the GCC/musl toolchains in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`) natively supports 32-bit and 64-bit C11 atomics on RV64GC (`A` extension). Verified cleanly on `linux/riscv64` with Python 3.12.3 and GCC 13.3.0."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Develop `.github/workflows/wheels.yml` on the `riscv64-dev` branch of `riseproject-upstreaming/atomic-dict`.",
+        "Verify that GitHub Actions builds and tests both `x86_64` and `riscv64` wheels cleanly on the fork.",
+        "Review and prepare the single-commit contribution for upstream submission to `terpstra/atomic-dict`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Upstream has no existing CI workflow; adding `.github/workflows/wheels.yml` configures `pypa/cibuildwheel` to build Linux `x86_64` and `riscv64` wheels. `pyproject.toml` and `c_build.py` already build cleanly on `riscv64` without modification.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/wheels.yml` runs `tests/test_atomic_dict.py` against each built wheel via `CIBW_TEST_SOURCES: tests` and `CIBW_TEST_COMMAND`. `tests/test_atomic_dict.py` itself requires no changes and passes on `linux/riscv64`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Upstream has no automated release workflow or separate release repository; `.github/workflows/wheels.yml` builds wheel artifacts (and can optionally attach or publish them on release if the maintainer enables PyPI Trusted Publishing).",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `c_build.py` already declare PEP 517 build requirements (`poetry-core>=1.0.0`, `setuptools`), `python = \"^3.10\"`, and include `atomic_dict/capi` sources in the sdist (since commit `8c341de`); no packaging metadata changes are needed for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains no platform or architecture support table, and no `docs/` directory exists, so no documentation edits are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`atomic_dict/capi/{types.h,methods.h,doc.h,init.c,methods.c}` uses portable C11 `<stdatomic.h>` with no architecture-specific assembly or intrinsics and was verified to compile and pass tests cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage and build verification\n\n`terpstra/atomic-dict` (`atomic-dict` 0.5.0 on PyPI) currently ships an sdist and manually uploaded `manylinux_2_28_x86_64` wheels for CPython 3.10, 3.13, and 3.14, with no `riscv64` wheels on PyPI. Direct verification in the `linux/riscv64` reproduction container (GCC 13.3.0, Python 3.12.3) and downstream builds in `riseproject-dev/python-wheels#1595` prove that the C11 `<stdatomic.h>` extension builds cleanly and passes `tests/test_atomic_dict.py` on `linux/riscv64` with zero source changes.\n\n### Build and test dependencies\n\n- Build requirements: `poetry-core>=1.0.0` and `setuptools`, both published as pure-Python `py3-none-any` wheels on public PyPI.\n- Runtime dependencies: none.\n- Test dependencies: none (`tests/test_atomic_dict.py` uses only the Python standard library).\n- No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration for `pypi.riseproject.dev` is needed.\n\n### Release graph, architecture precedent, and runner topology\n\nUpstream currently has no `.github/workflows/` files, no git tags, and no GitHub Releases, so there is no existing CI precedent or fork guard. Because `terpstra/atomic-dict` is a public repository without custom runners, the workflow should use standard GitHub-hosted `ubuntu-latest` runners with `docker/setup-qemu-action` (`platforms: riscv64`) and `pypa/cibuildwheel` rather than a custom `ubuntu-24.04-riscv` runner. This ensures the workflow runs identically on both the fork and upstream with zero runner setup.\n\n### Scope and risks\n\n- **Admission class**: `configuration_integration`, scoped strictly to `.github/workflows/*`.\n- **Target matrix**: Linux `x86_64` and `riscv64` (manylinux and musllinux as supported by `cibuildwheel` v3 for CPython 3.10-3.14; note that `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` cover CPython 3.13/3.14+, and `cibuildwheel` handles available tags cleanly per arch). Stage `tests` with `CIBW_TEST_SOURCES: tests` so imports resolve to the installed wheel instead of the checkout.\n- **Risks**: Upstream has no prior CI or PR history, and `@terpstra` currently uploads wheels to PyPI manually without git tags. Any optional PyPI publish job would require `@terpstra` to enable PyPI Trusted Publishing or add a secret, so keeping the workflow focused on wheel building, testing, and artifact upload (with optional release-triggered publishing guarded by `github.event_name == 'release'` if desired) minimizes friction.",
+      "required_changes": [
+        "Add `.github/workflows/wheels.yml` using `pypa/cibuildwheel` on `ubuntu-latest` (with `docker/setup-qemu-action` for `riscv64`) to build and test Linux `x86_64` and `riscv64` wheels and upload artifacts.",
+        "Configure `CIBW_TEST_SOURCES: tests` and `CIBW_TEST_COMMAND` to verify the compiled `atomic_dict.capi` shared object is imported from the wheel and run `python tests/test_atomic_dict.py`."
+      ],
+      "why": [
+        "PyPI `atomic-dict` 0.5.0 publishes only `manylinux_2_28_x86_64` wheels and an sdist, with no `riscv64` wheels.",
+        "The C11 extension compiles cleanly and passes `tests/test_atomic_dict.py` on `linux/riscv64` with zero source changes and only pure-Python build dependencies.",
+        "A single `.github/workflows/wheels.yml` using `pypa/cibuildwheel` on `ubuntu-latest` with QEMU cleanly builds and tests Linux `x86_64` and `riscv64` wheels without custom runners."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for project blog posts, release announcements, or author articles discussing atomic-dict or its riscv64 support."
+        },
+        "findings": "Web searches returned only GitHub, PyPI, RISE Python Wheels, and third-party package catalog mirrors; no project blog or release announcement posts exist.",
+        "justification": "Targeted web searches across project name, author name, and riscv64 keywords confirmed that `terpstra/atomic-dict` has no official blog, newsletter, or release announcement channel.",
+        "queries": [
+          "web_search '\"atomic-dict\" \"Wesley Terpstra\" OR \"wesley@sifive.com\"'",
+          "web_search '\"atomic-dict\" OR \"atomic_dict\" riscv OR riscv64'",
+          "web_search '\"atomic_dict\" python Wesley Terpstra'"
+        ],
+        "sources": [
+          {
+            "finding": "Release history on PyPI contains no external changelog or blog announcement links.",
+            "url": "https://pypi.org/project/atomic-dict/"
+          },
+          {
+            "finding": "RISE Python Wheels index page is the only non-PyPI/non-GitHub project-specific page referencing riscv64 wheels for `atomic-dict`.",
+            "url": "https://pypi.riseproject.dev/project/atomic-dict/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Actions workflows, runs, branches, tags, releases, full 29-commit git history, and executed a native-emulated linux/riscv64 build and test verification in the reproduction container."
+        },
+        "findings": "Upstream `terpstra/atomic-dict` has zero CI history: no `.github/workflows/`, no other CI config files, no git tags, and no GitHub Releases. All 29 commits on `main` span 2024-07-09 to 2024-08-16, ending at `2480deb` (`version: 0.5.0`).\n\nTo verify riscv64 compatibility directly, we ran `pip install .` and `python tests/test_atomic_dict.py` inside the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, GCC 13.3.0). Pip installed `poetry-core` and `setuptools` from public PyPI, built `atomic_dict-0.5.0-cp312-cp312-linux_riscv64.whl` cleanly with zero errors, imported `atomic_dict.capi.cpython-312-riscv64-linux-gnu.so`, and passed `tests/test_atomic_dict.py` (`OK!`).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) terpstra/atomic-dict",
+          "github-authenticated actions_list(list_workflow_runs) terpstra/atomic-dict",
+          "github-authenticated list_branches / list_tags / list_releases terpstra/atomic-dict",
+          "git log --no-merges (all 29 commits in ./fork)",
+          "docker run --platform linux/riscv64 build and test in ubuntu-24.04-riscv reproduction image"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub Actions has 0 workflows (`total_count: 0`) and 0 workflow runs (`total_count: 0`); `.github/` does not exist in `main`.",
+            "url": "https://github.com/terpstra/atomic-dict/actions"
+          },
+          {
+            "finding": "Only one branch (`main`, head `2480deb60eec9e85d49c65ce05812d659bf6e441`, 29 commits from 2024-07-09 to 2024-08-16), 0 git tags, and 0 GitHub Releases; no CI configuration ever existed in git history.",
+            "url": "https://github.com/terpstra/atomic-dict/commits/main"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `atomic-dict` 0.5.0 for `manylinux` and `musllinux` (`quay.io/pypa/musllinux_1_2_riscv64`) via `cibuildwheel`, staging `tests` with `CIBW_TEST_SOURCES` and executing `tests/test_atomic_dict.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-atomic-dict.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected every file in the repository checkout (17 tracked files total); verified absence of docs/, CONTRIBUTING, DEVELOPMENT.md, and CODEOWNERS."
+        },
+        "findings": "The entire repository consists of 17 tracked files: `README.md`, `LICENSE` (BSD-3-Clause), `pyproject.toml`, `poetry.lock`, `c_build.py`, `atomic_dict/` (Python wrapper, `.pyi` stub, `py.typed`, and 5 C11 source/header files), and `tests/test_atomic_dict.py`. There is no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no platform-support documentation that needs updating for riscv64.",
+        "highlights": [
+          "`README.md` documents the API and fork-based usage without any platform or architecture matrix, so no documentation edits are required.",
+          "`pyproject.toml` and `c_build.py` declare only `poetry-core>=1.0.0` and `setuptools` with `-O3` and no architecture-specific compiler flags."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/pyproject.toml, ./fork/c_build.py, ./fork/LICENSE",
+          "find ./fork -maxdepth 4 -not -path './.git/*' (check for docs/, CONTRIBUTING*, DEVELOPMENT.md, CODEOWNERS)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `AtomicDict` lock-free shared 64-bit integer dictionary semantics, fork-based multiprocessing usage, and limitations; contains no platform matrix, architecture claims, or build/release instructions.",
+            "url": "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/README.md"
+          },
+          {
+            "finding": "Declares `poetry-core>=1.0.0` and `setuptools` build requirements, `build = \"c_build.py\"`, `python = \"^3.10\"`, BSD-3 license, strict `mypy` and `ruff` dev settings, and author Wesley W. Terpstra (`wesley@sifive.com`).",
+            "url": "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/pyproject.toml"
+          },
+          {
+            "finding": "Invokes `setuptools.setup` to compile `atomic_dict/capi/init.c` and `atomic_dict/capi/methods.c` with `extra_compile_args=[\"-O3\"]` and no architecture-specific flags.",
+            "url": "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/c_build.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `terpstra/atomic-dict` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching the entire `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no matching report or project entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (182,762 bytes)",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no file matching `atomic-dict`, `atomic_dict`, or `terpstra`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` found no entry for `atomic-dict` or `https://github.com/terpstra/atomic-dict` (only unrelated `libatomic` and `portable-atomic-util`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, PyPI metadata, and web search results for any mailing list, Google Group, Discourse, or community forum."
+        },
+        "findings": "No mailing list or community forum exists for `atomic-dict`.",
+        "justification": "Neither the repository documentation nor PyPI metadata references any mailing list or forum, and web searches confirmed no mailing list archives exist for `terpstra/atomic-dict`.",
+        "queries": [
+          "inspect README.md, pyproject.toml, and PyPI metadata for mailing list or forum links",
+          "web_search '\"atomic-dict\" pypi OR blog OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "README contains no mailing list, chat, forum, or external discussion channel references.",
+            "url": "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/README.md"
+          },
+          {
+            "finding": "PyPI project page lists only the author email (`wesley@sifive.com`) and the GitHub repository URL, with no mailing list.",
+            "url": "https://pypi.org/project/atomic-dict/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all commits, PRs, and CODEOWNERS in terpstra/atomic-dict and sampled maintainer activity in terpstra's other active public repository (terpstra/xl710-unlocker)."
+        },
+        "findings": "Wesley W. Terpstra (`@terpstra`, `wesley@sifive.com`) is the sole author, committer, and PyPI owner of `atomic-dict`. No PR reviews or `CODEOWNERS` exist in `terpstra/atomic-dict`. Notably, `@terpstra` works at SiFive and continued uploading new Python wheels (`cp313` in January 2025, `cp314` in January 2026) manually to PyPI without pushing commits or tags to GitHub. Because there is no prior PR review history, any upstream PR should be minimal, self-contained, and clearly explain how the workflow operates without requiring custom infrastructure.",
+        "highlights": [
+          "Wesley W. Terpstra (`@terpstra`, `wesley@sifive.com`) is the sole author and PyPI owner; zero PRs or reviews exist in `terpstra/atomic-dict`.",
+          "`@terpstra` still manually uploads x86_64 wheels (`cp313` Jan 2025, `cp314` Jan 2026) to PyPI without pushing git tags or GitHub Releases."
+        ],
+        "queries": [
+          "github-authenticated list_pull_requests(owner=terpstra, repo=atomic-dict, state=all)",
+          "github-authenticated search_repositories(query='user:terpstra')",
+          "github-authenticated list_pull_requests(owner=terpstra, repo=xl710-unlocker, state=all)",
+          "git log --format='%an <%ae>' (all 29 commits in ./fork)"
+        ],
+        "sources": [
+          {
+            "finding": "All 29 commits in `terpstra/atomic-dict` were authored directly on `main` by Wesley W. Terpstra (`@terpstra`, `wesley@sifive.com`) with no PR reviews.",
+            "url": "https://github.com/terpstra/atomic-dict/commits/main"
+          },
+          {
+            "finding": "PyPI ownership lists `@terpstra` as the sole `Owner`, and he manually uploaded `cp313` (2025-01-29) and `cp314` (2026-01-08) `manylinux_2_28_x86_64` wheels for `0.5.0`.",
+            "url": "https://pypi.org/pypi/atomic-dict/json"
+          },
+          {
+            "finding": "In `@terpstra`'s other public C repository (`terpstra/xl710-unlocker`), the sole external PR remains open without review comments, indicating low GitHub PR review cadence.",
+            "url": "https://github.com/terpstra/xl710-unlocker/pull/5"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited every release version and artifact on public PyPI, RISE Python Wheels index, GitHub Releases, and PyPI/RISE availability of build and dev dependencies."
+        },
+        "findings": "Public PyPI (`https://pypi.org/project/atomic-dict/`) is the sole upstream release channel; there are no GitHub Releases, git tags, or separate release repositories. Version `0.5.0` ships an sdist (`atomic_dict-0.5.0.tar.gz`) and manually uploaded `manylinux_2_28_x86_64` wheels for `cp310` (2024-08-17), `cp313` (2025-01-29), and `cp314` (2026-01-08), with no `riscv64` wheels. Downstream, `pypi.riseproject.dev` publishes `0.5.0` `riscv64` wheels for `cp313` and `cp314` (`manylinux` and `musllinux`). All build dependencies (`poetry-core`, `setuptools`) ship `py3-none-any` wheels on public PyPI, and `atomic-dict` has zero runtime dependencies and zero external test dependencies for `tests/test_atomic_dict.py`, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` pointing to `pypi.riseproject.dev` is needed.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/atomic-dict/json",
+          "fetch_content https://pypi.riseproject.dev/simple/atomic-dict/",
+          "fetch_content https://pypi.org/pypi/poetry-core/2.1.3/json",
+          "fetch_content https://pypi.org/pypi/setuptools/80.9.0/json",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/atomic-dict.yaml",
+          "github-authenticated list_releases / list_tags terpstra/atomic-dict"
+        ],
+        "sources": [
+          {
+            "finding": "Latest version `0.5.0` ships `atomic_dict-0.5.0.tar.gz` plus three `manylinux_2_28_x86_64` wheels (`cp310`, `cp313`, `cp314`); earlier versions `0.2.0`-`0.4.0` shipped sdist + `cp310` `manylinux_2_28_x86_64` only. No `riscv64` wheels exist on PyPI.",
+            "url": "https://pypi.org/pypi/atomic-dict/json"
+          },
+          {
+            "finding": "RISE index publishes four `0.5.0` riscv64 wheels (`cp313`/`cp314` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/atomic-dict/"
+          },
+          {
+            "finding": "Records the exact `0.5.0` riscv64 wheels published under tag `atomic-dict-v0.5.0-20260908144133`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/atomic-dict.yaml"
+          },
+          {
+            "finding": "Build dependency `poetry-core` publishes pure-Python `py3-none-any` wheels (`poetry_core-2.1.3-py3-none-any.whl`) on public PyPI; no RISE index needed.",
+            "url": "https://pypi.org/pypi/poetry-core/2.1.3/json"
+          },
+          {
+            "finding": "Build dependency `setuptools` publishes pure-Python `py3-none-any` wheels (`setuptools-80.9.0-py3-none-any.whl`) on public PyPI; no RISE index needed.",
+            "url": "https://pypi.org/pypi/setuptools/80.9.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, the single comment on issue #79, and the complete task history file (0 steering items, 0 prior plans, 1 bot timeline entry)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#79` requests upstreaming riscv64 support for `terpstra/atomic-dict` (`atomic-dict`). The issue notes that `0.5.0` has no riscv64 wheel on PyPI, that all build requirements (`poetry-core>=1.0.0`, `setuptools`) are available on public PyPI without needing `pypi.riseproject.dev`, and that a downstream `cibuildwheel` recipe already exists in `riseproject-dev/python-wheels`. The history file confirms this is generation 0, revision 1 with no earlier plans, no worker attempts, and no human steering comments.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#79",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#79",
+          "read /tmp/gh-aw/agent/history.json (evidence history-7f281efca32d257e86a851e373fa3cc5)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` identifying `terpstra/atomic-dict` (`atomic-dict` 0.5.0) as a Level-0 riscv64 upstreaming candidate whose build dependencies (`poetry-core>=1.0.0`, `setuptools`) are on public PyPI with zero runtime or test dependencies, linking downstream recipe `riseproject-dev/python-wheels` `.github/workflows/build-atomic-dict.yml`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/79"
+          },
+          {
+            "finding": "Single comment posted by `riseproject-dev[bot]` recording an earlier fork-provisioning retry before the fork was set up; no human steering comments or scope overrides exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/79#issuecomment-7792110716"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues (open and closed) in terpstra/atomic-dict (0 total) and searched cross-repository GitHub issues referencing terpstra/atomic-dict."
+        },
+        "findings": "There are zero issues (open or closed) in `terpstra/atomic-dict`. Cross-repository issue search found only the RISE tracking issues `riseproject-dev/porting-agent#79` and `riseproject-dev/python-wheels#1616`. No upstream objections, rejections, or prior requests regarding riscv64 or GitHub Actions exist.",
+        "queries": [
+          "github-authenticated list_issues(owner=terpstra, repo=atomic-dict, perPage=100)",
+          "github-authenticated search_issues(query='terpstra/atomic-dict')",
+          "github-authenticated search_issues(owner=riseproject-dev, repo=python-wheels, query='atomic-dict')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 open and 0 closed issues (`totalCount: 0`, `hasNextPage: false`); no prior RISC-V, architecture, packaging, or CI discussions exist in upstream issues.",
+            "url": "https://github.com/terpstra/atomic-dict/issues"
+          },
+          {
+            "finding": "Downstream tracking issue opened by `@luhenry` noting riscv64 wheel build was added in `riseproject-dev/python-wheels#1595`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/1616"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all pull requests across all states (open, closed, merged) in terpstra/atomic-dict (0 total) and read the downstream python-wheels PR #1595 in full."
+        },
+        "findings": "No pull requests have ever been opened in `terpstra/atomic-dict`. Downstream PR `riseproject-dev/python-wheels#1595` confirmed that commit `2480deb60eec9e85d49c65ce05812d659bf6e441` is byte-identical to the PyPI `0.5.0` sdist, that the C extension compiles cleanly without architecture patches, and that `tests/test_atomic_dict.py` runs directly as a standalone script against the installed wheel when `tests` is staged via `CIBW_TEST_SOURCES`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=terpstra, repo=atomic-dict, state=all, perPage=100)",
+          "github-authenticated pull_request_read(get) riseproject-dev/python-wheels#1595"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 open, closed, or merged pull requests (`[]`); no prior external contributions or architecture PRs have been submitted.",
+            "url": "https://github.com/terpstra/atomic-dict/pulls"
+          },
+          {
+            "finding": "Merged PR by `@luhenry` adding `build-atomic-dict.yml` for `atomic-dict` 0.5.0; confirms no x86-specific intrinsics or inline asm exist, upstream has no CI workflow or git tags, and `tests/test_atomic_dict.py` passes via `CIBW_TEST_SOURCES=tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/pull/1595"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative package metadata in pyproject.toml and PyPI plus web search results for any separate project homepage or documentation site."
+        },
+        "findings": "No separate project website exists; all authoritative metadata points directly to the GitHub repository and PyPI package page.",
+        "justification": "Authoritative metadata in `pyproject.toml` and PyPI sets `Homepage` and `Repository` exclusively to `https://github.com/terpstra/atomic-dict` with `docs_url: null`, and web search confirmed no separate project website exists.",
+        "queries": [
+          "inspect pyproject.toml and PyPI JSON metadata project_urls / home_page",
+          "web_search '\"atomic-dict\" terpstra'",
+          "web_search '\"terpstra/atomic-dict\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Both `home_page` and `project_urls.Homepage` point solely to `https://github.com/terpstra/atomic-dict`, and `docs_url` is null.",
+            "url": "https://pypi.org/pypi/atomic-dict/json"
+          },
+          {
+            "finding": "Package metadata lists only `repository = \"https://github.com/terpstra/atomic-dict\"` with no separate website URL.",
+            "url": "https://github.com/terpstra/atomic-dict/blob/2480deb60eec9e85d49c65ce05812d659bf6e441/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`terpstra/atomic-dict` is a compact Python 3.10+ library backed by a C11 (`<stdatomic.h>`) extension (`atomic_dict.capi`) built via `poetry-core>=1.0.0` and `setuptools` (`c_build.py`). Its latest PyPI release (`0.5.0`) publishes a source distribution and manually uploaded `manylinux_2_28_x86_64` wheels for CPython 3.10, 3.13, and 3.14, with no `riscv64` wheels. The upstream repository has no GitHub Actions workflows, git tags, GitHub Releases, issues, or pull requests, and all 29 commits on `main` are authored by Wesley W. Terpstra (`@terpstra`). Verification in the `linux/riscv64` reproduction container confirms that the C extension compiles cleanly with GCC 13.3.0 and passes `tests/test_atomic_dict.py` with zero source modifications and only pure-Python build dependencies from public PyPI (`poetry-core`, `setuptools`). This plan recommends `develop` under `configuration_integration` scoped to `.github/workflows/*` to add a self-contained `pypa/cibuildwheel` GitHub Actions workflow on standard `ubuntu-latest` runners with QEMU emulation that builds and tests Linux `x86_64` and `riscv64` wheels and an sdist.",
+    "tracking_issue_description_digest": "7e897c9c127794f77950e13113e33dc3c8d18e1ac98391980e6255bfb8263cd7"
+  },
+  "digests": {
+    "artifact": "sha256:67e9ed332d1908a326b4606ca029d7a65054f2034b8386db89ddbd78846d73f4"
+  },
+  "evidence_id": "plan-terpstra--atomic-dict--79-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel-building support for terpstra/atomic-dict (0.5.0). PyPI ships only an sdist and manually uploaded manylinux_2_28_x86_64 wheels (cp310, cp313, cp314), and upstream has no CI workflows, tags, issues, or PRs. Verified in the linux/riscv64 reproduction container that the C11 extension builds cleanly and passes tests/test_atomic_dict.py with zero source changes and only pure-Python build dependencies (poetry-core, setuptools). Recommending develop (configuration_integration) scoped to .github/workflows/* to add a cibuildwheel workflow building and testing Linux x86_64 and riscv64 wheels on standard ubuntu-latest runners with QEMU."
+}

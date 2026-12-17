@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T03:19:34.753364+00:00",
+  "cause": {
+    "id": "49961855707",
+    "type": "result"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-terpstra--atomic-dict--79-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49966202567
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 2
+  }
+}
