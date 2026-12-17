@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T07:21:06.812414+00:00",
+  "cause": {
+    "id": "acsylla--acsylla/60@g0.r2:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "acsylla--acsylla/60",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "build (ubuntu-latest, 3.9)",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "acsylla--acsylla/60@g0.r2:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49999543889
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "agent_running"
+  }
+}

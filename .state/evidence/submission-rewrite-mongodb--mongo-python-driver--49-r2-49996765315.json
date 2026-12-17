@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T07:21:06.812414+00:00",
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "data": {
+    "approved_head": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "artifact": {
+      "artifact_id": 17089788353,
+      "expires_at": "2027-01-16T07:17:25Z",
+      "run_id": "49996765315"
+    },
+    "base_sha": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "body": "PYTHON-XXXX\n\n## Changes in this PR\n\nPyMongo currently publishes pre-built `manylinux` wheels for `x86_64`, `aarch64`, `ppc64le`, `s390x`, and `i686`, but not for `riscv64`. Users installing `pymongo` on Linux `riscv64` systems must build the C extensions (`bson._cbson`, `pymongo._cmessage`) from the source distribution, which requires a local C compiler and Python development headers, or fall back to pure-Python implementations. Downstream Python packages targeting Linux `riscv64` are also affected when they depend on `pymongo`.\n\nThis PR adds `manylinux_riscv64` wheel builds using the existing `ubuntu-latest` + QEMU + `cibuildwheel` workflow:\n\n- `.github/workflows/dist.yml`: Add `[ubuntu-latest, \"manylinux_riscv64\", \"cp3*-manylinux_riscv64\"]` to the `build_wheels` `buildplat` matrix, matching the existing `manylinux_aarch64`, `manylinux_ppc64le`, and `manylinux_s390x` entries.\n- `pyproject.toml`: Append `riscv64` to `[tool.cibuildwheel.linux] archs` (`\"x86_64 aarch64 ppc64le s390x i686 riscv64\"`).\n\nNo public or private APIs are added, removed, or modified, and no C extension source changes are needed because the existing C extensions already compile cleanly on little-endian `linux/riscv64`. The existing `collect_dist` job (`Download Wheels`) and `.github/workflows/release-python.yml` automatically pick up the `wheel-manylinux_riscv64` artifact.\n\n**End-user impact and risk:** Linux `riscv64` users will receive pre-built `manylinux_2_39_riscv64` wheels with compiled C extensions for all supported CPython versions (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`). Risk to existing platforms is minimal because `build_wheels` uses `fail-fast: false` and no existing matrix entries or build steps are altered.\n\n## Test Plan\n\n- **Fork GitHub Actions CI:**\n  - `Python Dist` (`.github/workflows/dist.yml`, [run 49964825409](https://github.com/riseproject-upstreaming/mongo-python-driver/actions/runs/49964825409)): `Build wheels for manylinux_riscv64` succeeded across all 7 CPython targets (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`), passed `tools/fail_if_no_c.py` inside each wheel container, passed `Assert all versions in wheelhouse`, uploaded `wheel-manylinux_riscv64`, and was collected into `all-dist-49964825409` by `Download Wheels`. All other platform jobs remained green.\n  - `Python Tests` (`.github/workflows/test-python.yml`, [run 49964825313](https://github.com/riseproject-upstreaming/mongo-python-driver/actions/runs/49964825313)): all jobs passed, including `static` (`validate-pyproject`, `uv lock --check`, and linters).\n  - `Mod WSGI Tests` (`.github/workflows/test-mod-wsgi.yml`, [run 49964825359](https://github.com/riseproject-upstreaming/mongo-python-driver/actions/runs/49964825359)): passed.\n- **Local `linux/riscv64` validation:**\n  - Built a `linux/riscv64` wheel in Ubuntu 24.04 `riscv64` with `PYMONGO_C_EXT_MUST_BUILD=1`, verified `tools/fail_if_no_c.py` passed on the installed wheel, and ran `pytest test/test_bson.py` (113 passed, 1 skipped for optional `numpy`, 5222 subtests passed).\n  - Verified `validate-pyproject pyproject.toml` and `cibuildwheel --platform linux --print-build-identifiers` with `CIBW_BUILD=cp3*-manylinux_riscv64` emitted all 7 expected targets (`cp311`-`cp315t`).\n- No new unit tests were added because this change only updates wheel-building CI and packaging configuration; the existing `tools/fail_if_no_c.py` test command and wheelhouse version assertions cover the new target.\n\n## Checklist\n\n### Checklist for Author\n- [ ] Did you update the changelog (if necessary)? Not updated in this PR (matching #2511, where the `doc/changelog.rst` entry was added at release time).\n- [x] Is there test coverage? Each built `riscv64` wheel runs `tools/fail_if_no_c.py` via `cibuildwheel` and is verified by `Assert all versions in wheelhouse` in `.github/workflows/dist.yml`.\n- [ ] Is any followup work tracked in a JIRA ticket? If so, add link(s). Not applicable; no follow-up work is needed.\n\n### Checklist for Reviewer\n- [ ] Does the title of the PR reference a JIRA Ticket?\n- [ ] Do you fully understand the implementation? (Would you be comfortable explaining how this code works to someone else?)\n- [ ] Is all relevant documentation (README or docstring) updated?",
+    "candidate_tree": "2ce173f6412f7112f479911531ee606fe298ca05",
+    "clean_tree": "2ce173f6412f7112f479911531ee606fe298ca05",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel support\n\nAdd manylinux_riscv64 to the build_wheels matrix in\n.github/workflows/dist.yml using the existing ubuntu-latest runner with\nQEMU and cibuildwheel>=4.2.0,<5, and add riscv64 to\n[tool.cibuildwheel.linux] archs in pyproject.toml.",
+        "tree": "2ce173f6412f7112f479911531ee606fe298ca05"
+      }
+    ],
+    "head": "640dd687b0217a884da50199af019823c1e4d616",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7",
+    "text_digest": "947d1867b09b39eb94622442f9dd27ada7cf411610116315a381c5047dc48b8f",
+    "title": "Add Linux riscv64 wheel support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7"
+  },
+  "evidence_id": "submission-rewrite-mongodb--mongo-python-driver--49-r2-49996765315",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

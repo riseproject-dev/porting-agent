@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-17T07:21:06.812414+00:00",
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "data": {
+    "artifact": {
+      "artifact_id": 17089788353,
+      "run_id": "49996765315"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "549c83cac370876a187e0e571122f64f3ab4057b"
+      },
+      "series": {
+        "bytes": 1734,
+        "sha256": "1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7",
+        "text": "From 85caa45f06f530db884659dacc2e2eb49fe67717 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:48:55 +0000\nSubject: [PATCH] Add Linux riscv64 wheel support\n\nAdd manylinux_riscv64 to the build_wheels matrix in\n.github/workflows/dist.yml using the existing ubuntu-latest runner with\nQEMU and cibuildwheel>=4.2.0,<5, and add riscv64 to\n[tool.cibuildwheel.linux] archs in pyproject.toml.\n---\n .github/workflows/dist.yml | 1 +\n pyproject.toml             | 2 +-\n 2 files changed, 2 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/dist.yml b/.github/workflows/dist.yml\nindex ca87b82..f921dc7 100644\n--- a/.github/workflows/dist.yml\n+++ b/.github/workflows/dist.yml\n@@ -38,6 +38,7 @@ jobs:\n         - [ubuntu-latest, \"manylinux_aarch64\", \"cp3*-manylinux_aarch64\"]\n         - [ubuntu-latest, \"manylinux_ppc64le\", \"cp3*-manylinux_ppc64le\"]\n         - [ubuntu-latest, \"manylinux_s390x\", \"cp3*-manylinux_s390x\"]\n+        - [ubuntu-latest, \"manylinux_riscv64\", \"cp3*-manylinux_riscv64\"]\n         - [ubuntu-24.04, \"manylinux_i686\", \"cp3*-manylinux_i686\"] # ubuntu-latest blocks the legacy DNS calls that i686 uses\n         - [windows-2022, \"win_amd6\", \"cp3*-win_amd64\"]\n         - [windows-2022, \"win32\", \"cp3*-win32\"]\ndiff --git a/pyproject.toml b/pyproject.toml\nindex bd04fca..e5bb300 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -335,6 +335,6 @@ build-frontend = \"build\"\n test-command = \"python {project}/tools/fail_if_no_c.py\"\n \n [tool.cibuildwheel.linux]\n-archs = \"x86_64 aarch64 ppc64le s390x i686\"\n+archs = \"x86_64 aarch64 ppc64le s390x i686 riscv64\"\n [tool.cibuildwheel.macos]\n archs = \"x86_64 arm64\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 549c83cac370876a187e0e571122f64f3ab4057b onto fc7533bea342a8d0e3dc9132261d7e9243b7476d on branch rewrite, wrapped the commit body to <=72 chars, authored the PR description following .github/pull_request_template.md and CONTRIBUTING.md, and fixed two Round 1 P1 accuracy issues in text.md.",
+          "evidence": "Tree matches expected_head (2ce173f6412f7112f479911531ee606fe298ca05). series.mbox sha256 1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7. Round 2 review (3/3 reviewers) returned Verdict: OK with 0 findings.",
+          "lesson": "Independent review caught a C extension module name typo (pymongo._cmessagemodule vs pymongo._cmessage) and an overstated changelog statement for #2511.",
+          "outcome": "adopted",
+          "title": "Single-commit rewrite on base_sha with template-compliant PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, fork/.github/pull_request_template.md, fork/CONTRIBUTING.md, and recent upstream PRs (#2511, #3196, #3197, #3240) plus fork CI runs.",
+          "why": "Verify commit conventions, PR template requirements, reviewer expectations, and exact CI evidence before shaping the upstream submission."
+        },
+        {
+          "what": "Rebuilt the single non-debug commit from expected_head onto base_sha on branch rewrite with wrapped commit body and verified identical tree.",
+          "why": "Ensure the rewritten series matches the approved tree with zero code changes and conforms to commit_rules."
+        },
+        {
+          "what": "Drafted upstream PR title and description and ran two independent 3-reviewer rounds over series.mbox and text.md.",
+          "why": "Verify template compliance, factual accuracy, attribution honesty, and reviewer expectations before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "mongodb--mongo-python-driver/49",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "240cfe2c64b53f60ccd9d00845001849d7d69f61e70d5b349d23718fd82d4652",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 7 named the C extension module pymongo._cmessagemodule (the C source filename) instead of pymongo._cmessage (defined in _setup.py:120 and imported in tools/fail_if_no_c.py:37).",
+            "resolution": "Replaced pymongo._cmessagemodule with pymongo._cmessage in text.md; verified fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Incorrect C extension module name in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed wheel architecture additions such as #2511 do not update doc/changelog.rst, whereas doc/changelog.rst:501 added the Windows arm64 entry at release time even though PR #2511 did not edit it.",
+            "resolution": "Reworded checklist note to state not updated in this PR, matching #2511 where the changelog entry was added at release time; verified fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated doc/changelog.rst statement for precedent PR #2511"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Read-only Reviewer 3 noted runs 49964825313 and 49964825359 were absent from history.json (only 49964825409 is listed there).",
+            "resolution": "Confirmed both runs succeeded on head 549c83cac370876a187e0e571122f64f3ab4057b via github-authenticated actions_list and .state/evidence/ci-1499961207-49964825409-1.json.",
+            "round": 1,
+            "severity": "P2",
+            "status": "withdrawn",
+            "title": "Fork CI runs 49964825313 and 49964825359 not in local history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer 3 noted CONTRIBUTING.md:141 mentions human authorship/understanding and disclosure policy.",
+            "resolution": "Deferred to the human owner who opens and stewards the upstream PR; no code change required.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Upstream CONTRIBUTING.md authorship/disclosure policy note"
+          }
+        ],
+        "round_digests": [
+          "1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7",
+          "1a3c3a9e58d7ac1be02f2644f4025b726d5ca1bef89b871acf3b863e63fdf2f7"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) found 0 P0s, 2 P1 accuracy issues in text.md (pymongo._cmessage module name and #2511 changelog note), and 2 P2 notes. Fixed both P1s in text.md and ran Round 2 with 3 fresh reviewers: all 3 returned Verdict: OK with 0 findings.",
+        "text_digest": "947d1867b09b39eb94622442f9dd27ada7cf411610116315a381c5047dc48b8f"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved single-commit series on base_sha (branch rewrite) with clean commit formatting, drafted the upstream PR title and description following .github/pull_request_template.md and CONTRIBUTING.md, fixed two Round 1 P1 accuracy findings in the PR text, and passed Round 2 review cleanly with 3/3 Verdict: OK.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and expected_head",
+          "evidence": "git rev-parse HEAD^{tree} == 549c83cac370876a187e0e571122f64f3ab4057b^{tree} == 2ce173f6412f7112f479911531ee606fe298ca05; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs for approved head 549c83cac370876a187e0e571122f64f3ab4057b",
+          "evidence": "Verified via github-authenticated: Python Dist run 49964825409 (wheel-manylinux_riscv64 7349832 B), Python Tests run 49964825313, Mod WSGI Tests run 49964825359 all succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 2 independent 3-reviewer review loop on delivered series.mbox and text.md",
+          "evidence": "All 3 fresh reviewers returned Verdict: OK with 0 findings on series_digest 1a3c3a9e... and text_digest 947d1867....",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mongodb--mongo-python-driver/49@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49996765315"
+    }
+  },
+  "digests": {
+    "report": "2223bfe0ea07042dc21a1a52dd235b183435827b6a7b882ad1b60f35b73283f9"
+  },
+  "evidence_id": "report-mongodb--mongo-python-driver--49-r2-49996765315",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved single-commit series on base_sha (branch rewrite) with clean commit formatting, drafted the upstream PR title and description following .github/pull_request_template.md and CONTRIBUTING.md, fixed two Round 1 P1 accuracy findings in the PR text, and passed Round 2 review cleanly with 3/3 Verdict: OK."
+}

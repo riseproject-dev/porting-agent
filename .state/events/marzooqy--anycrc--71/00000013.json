@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T07:21:06.812414+00:00",
+  "cause": {
+    "id": "upstream-branch-8feb99c84215573cb328bf17abc9a03cbb7b86f7",
+    "type": "tick"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/github-deploy.yml",
+    "from_state": "handoff.preparing",
+    "head": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49999543889
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {}
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T07:21:06.812414+00:00",
+  "cause": {
+    "id": "upstream-branch-eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+    "type": "tick"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/deploy.yml",
+    "from_state": "handoff.preparing",
+    "head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49999543889
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

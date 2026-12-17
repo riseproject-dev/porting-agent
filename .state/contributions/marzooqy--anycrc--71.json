@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/github-deploy.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T07:21:06.812414+00:00",
+  "clean_head_sha": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
   "contribution_id": "marzooqy--anycrc/71",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -109,7 +115,7 @@
     "number": 71,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/71"
   },
-  "updated_at": "2026-12-17T07:15:06.595079+00:00",
+  "updated_at": "2026-12-17T07:21:06.812414+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "bd29fd599564eccb0321908ea852a25e404c9b79",
