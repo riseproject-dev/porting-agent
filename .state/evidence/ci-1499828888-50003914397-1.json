@@ -1,0 +1,274 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "55b0e6df855f649e3f493aab2f73747e7c6c8e68",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154136577432,
+        "name": "Main changed since the last green run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154136578041,
+        "name": "All tests passed",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154136578238,
+        "name": "Main changed since the last green run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154156017264,
+        "name": "test (macos-15, 3.13)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154156017311,
+        "name": "wheels (ubuntu-latest, x86_64, 2014)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154156017319,
+        "name": "wheels (macos-15, aarch64, off)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154156017341,
+        "name": "test (macos-15, 3.10)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154156017364,
+        "name": "wheels (ubuntu-24.04-arm, aarch64, 2_28)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154156017367,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154156017427,
+        "name": "wheels (ubuntu-latest, riscv64, 2_31)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154156017456,
+        "name": "test (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156782417,
+        "name": "PR conventions",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783219,
+        "name": "Detect test areas",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783520,
+        "name": "Workspace-hack up to date",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783684,
+        "name": "TPM device key",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783864,
+        "name": "WebAssembly crates",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783962,
+        "name": "Rust check",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156783992,
+        "name": "Worker integration",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156784051,
+        "name": "Python bindings",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156784321,
+        "name": "CLI extensions (${{ matrix.part }})",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156784397,
+        "name": "Rust crates",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156784506,
+        "name": "Node addon (${{ matrix.triple }}, older glibc)",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156784964,
+        "name": "TypeScript packages and CLIs",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154156785319,
+        "name": "All tests passed",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/alien",
+    "repository_id": 1499828888,
+    "run_attempt": 1,
+    "run_id": 50003914397,
+    "test_merge_sha": null,
+    "workflow_id": 457112395,
+    "workflow_path": ".github/workflows/python-bindings.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T09:29:32.806434+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "debug_present": false,
+  "evidence_id": "ci-1499828888-50003914397-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'All tests passed' failed (failure)",
+    "job 'test (macos-15, 3.13)' did not execute (cancelled)",
+    "job 'wheels (macos-15, aarch64, off)' did not execute (cancelled)",
+    "job 'test (macos-15, 3.10)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-bindings.yml run 50003914397 attempt 1: failed"
+}

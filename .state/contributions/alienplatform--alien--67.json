@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -43,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1499828888-50003914397-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "failed_tasks",
+    "escalated_at": null,
+    "kind": "repair_budget_exhausted",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T09:29:32.806434+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-alienplatform--alien--67-r0",
   "prerequisite_ids": [],
@@ -94,7 +100,7 @@
     "number": 67,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/67"
   },
-  "updated_at": "2026-12-17T07:53:00.677553+00:00",
+  "updated_at": "2026-12-17T09:29:32.806434+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
