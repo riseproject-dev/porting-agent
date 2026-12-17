@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T17:18:38.946487+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-python-lz4--python-lz4--13-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -131,12 +125,24 @@
     "number": 13,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/13"
   },
-  "updated_at": "2026-12-17T17:18:38.946487+00:00",
+  "updated_at": "2026-12-17T20:05:05.254612+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
     "full_name": "python-lz4/python-lz4",
     "repository_id": 57201963
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1498182432,
+    "head_sha": "6538ddffdb64d69cc29a8ce795b63e34052a6fe2",
+    "id": 5894571886,
+    "number": 362,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/python-lz4/python-lz4/pull/362"
+  }
 }

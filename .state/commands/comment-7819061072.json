@@ -1,0 +1,22 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "reason": "use https://pypi.riseproject.dev/simple to have access to the missing python packages on riscv64, and make sure to build the build docker image like the other platforms",
+    "revision": "4"
+  },
+  "command_id": "comment-7819061072",
+  "command_version": 1,
+  "comment_id": 7819061072,
+  "content_digest": "023e0b374dc274dea71e3b2281d6d010b0581031a60e5f587dcba7eec28f0974",
+  "contribution_id": "apache--arrow-adbc/61",
+  "issue_number": 61,
+  "reason": "`/upstreaming refresh` does not apply in `closed.idle`; it applies in `development.fix_needed`, `development.waiting_ci`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr`, `parked.idle`",
+  "received_at": "2026-12-17T20:05:05.254612+00:00",
+  "result": "rejected",
+  "revision": 4,
+  "schema_version": 1,
+  "verb": "refresh"
+}
