@@ -1,0 +1,276 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b5d0e7174867376590824db91057aac21f11f8f4",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "351a3c149dc93e3102b2a5b64873257ee6770b5b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761388,
+        "name": "test-rust (nightly)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761395,
+        "name": "test-python (3.x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154412761412,
+        "name": "test-rust (stable)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761414,
+        "name": "test-rust-wasi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154412761424,
+        "name": "test-wasm (20.x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761452,
+        "name": "check-js",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761475,
+        "name": "coverage",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761482,
+        "name": "build-and-deploy-grpc-server",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761485,
+        "name": "fuzz-libfuzzer",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761492,
+        "name": "test-python-wheels-riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761511,
+        "name": "benchmark (new)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761524,
+        "name": "test-webgpu",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761581,
+        "name": "fuzz-afl",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761635,
+        "name": "test-c-and-cxx-bindings (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154412761637,
+        "name": "test-c-and-cxx-bindings (macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761677,
+        "name": "actionlint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154412761930,
+        "name": "test-wasm (latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412761987,
+        "name": "build-and-deploy-http-server",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412762012,
+        "name": "benchmark (old)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412762399,
+        "name": "test-python (3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154412762708,
+        "name": "fuzz-honggfuzz",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154412763773,
+        "name": "gist-mapping",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154412764583,
+        "name": "deploy-cloudflare-worker",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154415637084,
+        "name": "compare-benchmarks",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/advent-of-code",
+    "repository_id": 1499912061,
+    "run_attempt": 1,
+    "run_id": 50084222389,
+    "test_merge_sha": null,
+    "workflow_id": 457205167,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T16:07:13.623624+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "debug_present": false,
+  "evidence_id": "ci-1499912061-50084222389-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test-rust (stable)' failed (failure)",
+    "job 'test-wasm (20.x)' failed (failure)",
+    "job 'test-c-and-cxx-bindings (macos-latest)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50084222389 attempt 1: failed"
+}

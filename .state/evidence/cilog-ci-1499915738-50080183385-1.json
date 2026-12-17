@@ -1,0 +1,32 @@
+{
+  "collected_at": "2026-12-17T16:07:13.623624+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "ci_evidence_id": "ci-1499915738-50080183385-1",
+    "failing_jobs_not_read": 0,
+    "head": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "job_id": 154398498346,
+        "name": "ubuntu-24.04-riscv: Python 3.15",
+        "unavailable": "HTTP 404"
+      }
+    ],
+    "repository": "riseproject-upstreaming/ahocorasick_rs",
+    "run_attempt": 1,
+    "run_id": 50080183385,
+    "workflow": ".github/workflows/main.yml"
+  },
+  "digests": {
+    "jobs": "7fd4ae2110691b891c827fa43f3b6b7866a8c731f6d361a31a00387a0a3fd3db"
+  },
+  "evidence_id": "cilog-ci-1499915738-50080183385-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 1 failing jobs of run 50080183385 attempt 1: ubuntu-24.04-riscv: Python 3.15"
+}
