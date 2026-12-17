@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -43,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1499912061-50104602488-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "failed_tasks",
+    "escalated_at": null,
+    "kind": "repair_budget_exhausted",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T17:33:43.107472+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-fornwall--advent-of-code--62-r0",
   "prerequisite_ids": [],
@@ -96,7 +102,7 @@
     "number": 62,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/62"
   },
-  "updated_at": "2026-12-17T16:46:13.694361+00:00",
+  "updated_at": "2026-12-17T17:33:43.107472+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "b5d0e7174867376590824db91057aac21f11f8f4",

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-17T17:33:43.107472+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Fork PR CI passed on head `9d20f09fb1aed10a72967c7248de75e4089a2840` (https://github.com/riseproject-upstreaming/python-zlib-ng/actions/runs/50085543147), but handoff is blocked by a conflict between the verified plan's `series_requirements` (`changelog-entry`, requiring a non-debug change to `CHANGELOG.rst` per https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md) and your steering comment https://github.com/riseproject-upstreaming/python-zlib-ng/pull/1#discussion_r4961001281 (\"Remove that change to `CHANGELOG.rst`\"), which was already carried out in the previous repair. Should we drop the `CHANGELOG.rst` requirement from the plan, or re-add a `CHANGELOG.rst` entry to the series?\n\nOptions:\n1. Keep `CHANGELOG.rst` unmodified (matching your review comment on `riseproject-upstreaming/python-zlib-ng#1` and the passing series at https://github.com/riseproject-upstreaming/python-zlib-ng/commit/9d20f09fb1aed10a72967c7248de75e4089a2840) and post `/upstreaming refresh` so the planner updates the plan to remove `changelog-entry` from `series_requirements` (a plain `/upstreaming resume` keeps the current plan and its `changelog-entry` gate).\n2. Re-add a user-facing `CHANGELOG.rst` bullet (matching `.github/PULL_REQUEST_TEMPLATE.md` and upstream maintainer precedent in `pycompression/python-zlib-ng#73` and `pycompression/python-zlib-ng#84`) by replying to confirm and posting `/upstreaming resume`.\n\nRecommendation: Option 1, because your latest steering comment explicitly asked to remove the `CHANGELOG.rst` change and CI already passes on `9d20f09fb1aed10a72967c7248de75e4089a2840`; choose Option 2 if you prefer to satisfy the upstream PR template checklist before opening the upstream PR.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r6:development_repair",
+      "generation": 0,
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "50111795278"
+    }
+  },
+  "evidence_id": "question-pycompression--python-zlib-ng--58-r6-50111795278",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Fork PR CI passed on head `9d20f09fb1aed10a72967c7248de75e4089a2840` (https://github.com/riseproject-upstreaming/python-zlib-ng/actions/runs/50085543147), but handoff is blocked by a conflict between the verified plan's `series_requirements` (`changelog-entry`, requiring a non-debug change to `CHANGELOG.rst` per https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md) and your steering comment https://github.com/riseproject-upstreaming/python-zlib-ng/pull/1#discussion_r4961001281 (\"Remove that change to `CHANGELOG.rst`\"), which was already carried out in the previous repair. Should we drop the `CHANGELOG.rst` requirement from the plan, or re-add a `CHANGELOG.rst` entry to the series?\n\nOptions:\n1. Keep `CHANGELOG.rst` unmodified (matching your review comment on `riseproject-upstreaming/python-zlib-ng#1` and the passing series at https://github.com/riseproject-upstreaming/python-zlib-ng/commit/9d20f09fb1aed10a72967c7248de75e4089a2840) and post `/upstreaming refresh` so the planner updates the plan to remove `changelog-entry` from `series_requirements` (a plain `/upstreaming resume` keeps the current plan and its `changelog-entry` gate).\n2. Re-add a user-facing `CHANGELOG.rst` bullet (matching `.github/PULL_REQUEST_TEMPLATE.md` and upstream maintainer precedent in `pycompression/python-zlib-ng#73` and `pycompression/python-zlib-ng#84`) by replying to confirm and posting `/upstreaming resume`.\n\nRecommendation: Option 1, because your latest steering comment explicitly asked to remove the `CHANGELOG.rst` change and CI already passes on `9d20f09fb1aed10a72967c7248de75e4089a2840`; choose Option 2 if you prefer to satisfy the upstream PR template checklist before opening the upstream PR."
+}
