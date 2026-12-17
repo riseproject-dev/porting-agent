@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T19:05:33.633744+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17153006206,
+      "run_id": "50125568308"
+    },
+    "changed_files": [
+      ".github/workflows/main.yml"
+    ],
+    "head_after": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+    "head_before": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "patch": {
+      "base": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+      "head": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ahocorasick_rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 807f1e0c23b84f23de3c5aec62852c423dfaa6a4 ({debug} Disable macos-latest runner in CI matrix on fork) onto 0692164f37c72e5511e06e2cdd267f6e56f1c429 removing \"macos-latest\" from jobs.tests.strategy.matrix.os in .github/workflows/main.yml and changing nothing else. Validated YAML and full Python 3.12 build/lint/pytest in the pinned linux/riscv64 container.",
+          "evidence": "Commit 807f1e0c23b84f23de3c5aec62852c423dfaa6a4; series.mbox sha256 734684ce50926212dec2184edeac2609de577203063b899d9ecc717f45f4966d; linux/riscv64 YAML check exit 0 (sha256 ee788c05db0f16b0b5b6b2544c9995c30dca04d6ee97ee7bda33e425c8bde9be); linux/riscv64 build+lint+69 pytest exit 0 (sha256 bc8019985255983bae945b8ab3375c395a9df0489d177da85e219ade24c46ed5); 3/3 reviewers OK.",
+          "lesson": "When fork CI cancels hosted macos-* matrix legs with no_runner while all Linux/Windows/riscv64 legs pass, a minimal 1-line {debug} commit removing macos-latest cleanly unblocks fork CI without touching the upstream-bound commit.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-latest from matrix.os"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect ci-1499915738-50080183385-2, run 50080183385 attempt 2 jobs and artifacts, and append a {debug} commit disabling macos-latest on the fork",
+          "why": "Six macos-latest jobs were cancelled with cause no_runner while all non-macOS jobs (including all 7 ubuntu-24.04-riscv jobs and wheel artifacts) passed; Rule 3 requires disabling no_runner macos-* entries via a fork-only {debug} commit."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50080183385 (ci-1499915738-50080183385-2): cancelled jobs macos-latest Python 3.11 (154481432374), 3.12 (154481432346), 3.14 (154481432496), 3.14t (154481432393), 3.15 (154481432541), 3.15t (154481432355).",
+          "what": "Fork CI run 50080183385 attempt 2 had 6 macos-latest jobs cancelled with cause no_runner"
+        }
+      ],
+      "history_digest": "8b3e3a4c3c0ffc4e4c2ccc0d3013fc50c7ac3b3ff81f340fb20183176f31595e",
+      "open_items": [
+        "Observe green fork CI across the remaining 28 matrix legs (ubuntu-latest, windows-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv across Python 3.11-3.15t) on head 807f1e0c23b84f23de3c5aec62852c423dfaa6a4."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "734684ce50926212dec2184edeac2609de577203063b899d9ecc717f45f4966d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (sha256 734684ce50926212dec2184edeac2609de577203063b899d9ecc717f45f4966d): correctness/regressions (OK), tests/validation/security (OK), and simplicity/scope/conventions (OK). Zero findings; loop stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing macos-latest from jobs.tests.strategy.matrix.os in .github/workflows/main.yml to resolve the six no_runner cancelled macos-latest jobs in fork CI run 50080183385 attempt 2 (all 7 ubuntu-24.04-riscv legs already passed), validated YAML and full build/lint/pytest in the pinned linux/riscv64 image, and passed 1 round of 3-reviewer review.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50080183385 attempt 2 job and artifact inspection",
+          "evidence": "29/35 jobs passed including all 7 ubuntu-24.04-riscv legs and all 7 Wheels-*-ubuntu-24.04-riscv artifacts; only 6 macos-latest legs cancelled (no_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container YAML validation of .github/workflows/main.yml",
+          "evidence": "exit 0, matrix.os=['ubuntu-latest', 'windows-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv'], log sha256 ee788c05db0f16b0b5b6b2544c9995c30dca04d6ee97ee7bda33e425c8bde9be.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container build, lint, and pytest (Python 3.12.16, rustc 1.100.0)",
+          "evidence": "exit 0, built ahocorasick_rs-1.0.4-cp312-cp312-linux_riscv64.whl, flake8/mypy/black clean, 69/69 pytest passed, log sha256 bc8019985255983bae945b8ab3375c395a9df0489d177da85e219ade24c46ed5.",
+          "result": "passed"
+        },
+        {
+          "check": "Post-push fork CI on head 807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+          "evidence": "Deferred to fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r3.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:17:30.681704+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50125568308"
+    }
+  },
+  "digests": {
+    "report": "9a1e0c2fe8c15559a360232a885a03941c611e67fe5ee3a7f34fc1e78710cd89"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r3-50125568308",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing macos-latest from jobs.tests.strategy.matrix.os in .github/workflows/main.yml to resolve the six no_runner cancelled macos-latest jobs in fork CI run 50080183385 attempt 2 (all 7 ubuntu-24.04-riscv legs already passed), validated YAML and full build/lint/pytest in the pinned linux/riscv64 image, and passed 1 round of 3-reviewer review."
+}
