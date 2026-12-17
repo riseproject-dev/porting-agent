@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-17T09:54:49.306442+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/pypi.yml",
+      "CHANGELOG.md"
+    ],
+    "base_ref": "dev",
+    "base_sha": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "feat:",
+          "chore:",
+          "docs:",
+          "perf:",
+          "build:",
+          "test:",
+          "refactor:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-5deedda904f605677ead95e82daa370c",
+        "path": ".state/evidence/history-5deedda904f605677ead95e82daa370c.json",
+        "sha256": "5ad4e76dc527c27d0b5d7a91199123e632cea5a7e9d86b103fb37a099cfee254"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499937829-49965676885-2",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels on ubuntu-24.04-riscv' failed (failure)",
+            "job 'Build wheels on macos-latest' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/pypi.yml run 49965676885 attempt 2: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`asyncmy` `0.3.0` is a leaf package with zero runtime dependencies and 8 reverse dependencies (`sqlalchemy`, `tortoise-orm`, `databases`, `aerich`, `ormar`, `agno`, `asyncdb`, `apache-airflow-providers-mysql`). This matches `pyproject.toml` (`dependencies = []`). The graph models runtime `directlyDependsOn` edges and omits PEP 517 build requirements (`poetry-core`, `setuptools`, `cython>=3.3`) and `dependency-groups` (`dev`, `test`), all of which were audited separately: every build dependency ships a `py3-none-any` wheel on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pypi.yml",
+                "CHANGELOG.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/pypi.yml` runs `pypa/cibuildwheel@v4.3.3` on `matrix.os`. Adding `ubuntu-24.04-riscv` next to `ubuntu-24.04-arm` builds all 16 Linux `riscv64` wheels (`cp310`-`cp315t` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). No other build workflow exists.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` intentionally runs routine tests on `ubuntu-latest` only (matching `aarch64`, macOS, and Windows, per `#169`) and depends on `mysql:latest` and `mariadb:latest` service containers, which do not publish `linux/riscv64` images. `pypi.yml` does not configure `CIBW_TEST_COMMAND` for any architecture. Therefore no test workflow files need changes.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/pypi.yml` is the sole release workflow (`release: types: [created]`). Its `upload` job downloads all `cibw-*` artifacts with `merge-multiple: true` and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`, so adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes all `riscv64` wheels in the release.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`poetry-core`, `setuptools`, `cython>=3.3`, `requires-python = \">=3.10\"`, zero runtime dependencies, no `[tool.cibuildwheel]` overrides) and `build_cython.py` (`-O3` on POSIX) are already architecture-neutral and require no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` has no per-architecture wheel matrix, while `CHANGELOG.md` records release-level wheel additions (as in `#167` and commit `5d1738c4`). `CHANGELOG.md` is included in scope if an unreleased changelog note is appropriate.",
+                  "paths": [
+                    "CHANGELOG.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Audited all 7 `.pyx` modules (`charset`, `connection`, `converters`, `cursors`, `errors`, `pool`, `protocol`) and `.pxd` headers in `asyncmy/`: all use portable Cython and CPython C-API code with zero assembly, SIMD intrinsics, or CPU-architecture conditionals (only `sys.platform == \"win32\"` checks).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-long2ice--asyncmy--77-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-long2ice--asyncmy--77-r0.json",
+            "sha256": "3f9ba17d5e2b66753e19b58c8714f09e2e305332a612b0fb117bf73654880dfb"
+          },
+          "summary": "Completed full upstream, CI, dependency, and release research for long2ice/asyncmy (v0.3.0). Recommending develop (configuration_integration) with allowed_paths ['.github/workflows/pypi.yml', 'CHANGELOG.md'] to add ubuntu-24.04-riscv to the native-per-architecture cibuildwheel@v4.3.3 matrix in .github/workflows/pypi.yml, matching the existing ubuntu-24.04-arm precedent. All build dependencies ship py3-none-any wheels on public PyPI, runtime dependencies are empty, and all 7 Cython extensions are architecture-independent."
+        }
+      ],
+      "requested_at": "2026-12-17T08:48:19.291306+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/long2ice/asyncmy\n\n### Packages\n\nasyncmy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-asyncmy.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/asyncmy\n- version analysed: 0.2.16 (no riscv64 wheel on pypi.org)\n- build requirements: `cython>=3.1`, `poetry-core`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-asyncmy`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "dcd5ff055610e15fd22b35c6d50d686ac8cab31844bb9b35a1ed6424a2ab8130",
+        "id": 6703477296,
+        "number": 77,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/77"
+      }
+    },
+    "contribution_id": "long2ice--asyncmy/77",
+    "dedupe_key": "long2ice--asyncmy/77@g0.r2.rerun1:development_repair",
+    "distributions": [
+      "asyncmy"
+    ],
+    "expected_head": "340e0e977af12649f47f48fb43351c5e5495c46d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/asyncmy",
+    "fork_name": "asyncmy",
+    "fork_repository_id": 1499937829,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499937829-49965676885-2",
+      "plan-long2ice--asyncmy--77-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 77,
+    "upstream": "long2ice/asyncmy",
+    "upstream_facing": false,
+    "upstream_repository_id": 336724491
+  },
+  "digests": {
+    "task_id": "5deedda904f605677ead95e82daa370c5c7c671ba85ca36c8e9c49c53c64f458"
+  },
+  "evidence_id": "task-5deedda904f605677ead95e82daa370c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task long2ice--asyncmy/77@g0.r2.rerun1:development_repair"
+}
