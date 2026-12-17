@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T21:31:16.604510+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "artifact": {
+      "artifact_id": 17165159682,
+      "run_id": "50152989996"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of CI constraints in fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/50123075365 (attempt 1, .github/workflows/build_test.yml on head 8648770459c722c6beeb1ba151f9cfbe9b67b6b1):\n\n1. Failing job 'Build cp310-manylinux_riscv64' (https://github.com/riseproject-upstreaming/quicksectx/actions/runs/50123075365/job/154550117483, runner rise-riscv-runner-l23qfqd0u, label ubuntu-24.04-riscv):\n   - Cause: Transient self-hosted runner disconnection/infrastructure failure, not caused by the patch series.\n   - Evidence from GitHub Actions job metadata and CI evidence (ci-1499926075-50123075365-1, cilog-ci-1499926075-50123075365-1):\n     * Steps 1 ('Set up job') and 2 ('Checkout') completed with conclusion 'success'.\n     * Step 3 ('Build wheels') started at 2026-12-17T18:14:26Z and was left with status 'in_progress' (no completed_at, no conclusion).\n     * Steps 4 ('Check build'), 7 ('Post Build wheels'), and 8 ('Post Checkout') remained 'pending', and 'Complete job' never ran.\n     * The job ended abruptly at 2026-12-17T18:26:12Z with conclusion 'failure', and its job log endpoint returned HTTP 404 because the runner disconnected before uploading logs.\n     * All 13 other jobs in the same run succeeded, including Build cp311-manylinux_riscv64 (job 154550116862), Build cp312-manylinux_riscv64 (job 154550117637), Build Source Distribution (job 154550117613), all 5 manylinux_x86_64 jobs (cp38-cp312), and all 5 win_amd64 jobs (cp38-cp312).\n     * In the immediately preceding fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 on commit 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, Build cp310-manylinux_riscv64 (job 153969920160) passed with conclusion 'success'.\n     * The two commits added between 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a and 8648770459c722c6beeb1ba151f9cfbe9b67b6b1 (9b1ec454fb7424099ad32523e6bef1bf6b4f618d pinning ubuntu-24.04 for Python 3.8/3.9 jobs, and 8648770459c722c6beeb1ba151f9cfbe9b6 [truncated: 451 more characters]",
+        "expected_head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+        "failure_cluster": "ci-runner-disconnect-riscv64",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run gh act (not needed; no workflow changes were made).",
+          "Did not rerun GitHub Actions CI directly; trusted code will rerun the failed Build cp310-manylinux_riscv64 job on ubuntu-24.04-riscv."
+        ],
+        "validation_performed": [
+          "Inspected GitHub Actions job metadata and step states for riseproject-upstreaming/quicksectx run 50123075365 (14 jobs total; 13 succeeded including cp311 and cp312 riscv64; only cp310 riscv64 job 154550117483 terminated mid-step with Build wheels still in_progress and HTTP 404 logs).",
+          "Verified via git diff 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a..8648770459c722c6beeb1ba151f9cfbe9b67b6b1 and prior CI run 49953197637 (where Build cp310-manylinux_riscv64 job 153969920160 passed) that build_wheels_riscv64 was unchanged.",
+          "Built quicksectx-0.4.1-cp312-cp312-linux_riscv64.whl and passed 44/44 pytest tests inside pinned ubuntu-24.04-riscv container (uname -m=riscv64, exit 0, log sha256 b988227be573aa89244ff4899a933f4a05179bdc1674083181778f2c95afacf0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirmed job 154550117483 on rise-riscv-runner-l23qfqd0u dropped mid-step during 'Build wheels' (status left in_progress, no Complete job step, log HTTP 404) while 13/14 jobs passed (including cp311 and cp312 riscv64) and cp310 passed in run 49953197637 with identical build_wheels_riscv64 configuration. Delivered outcome no_change with operation none so trusted code reruns the failed job.",
+          "evidence": "GitHub Actions job 154550117483 step metadata (Build wheels in_progress, post steps pending, log HTTP 404); run 49953197637 job 153969920160 passed; git diff 6bc70d67..86487704 untouched build_wheels_riscv64; container reproduction exit 0, 44/44 pytest passed, log sha256 b988227be573aa89244ff4899a933f4a05179bdc1674083181778f2c95afacf0.",
+          "lesson": "A job failing with an in_progress step, pending post steps, and HTTP 404 logs on a self-hosted runner is a transient runner disconnect; returning no_change avoids unnecessary workflow edits and lets trusted code rerun the job.",
+          "outcome": "adopted",
+          "title": "Classify runner disconnect as non-patch CI failure and return no_change for rerun"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, ci-1499926075-50123075365-1.json, and queried GitHub Actions jobs and PR check runs for riseproject-upstreaming/quicksectx run 50123075365.",
+          "why": "Determine why 'Build cp310-manylinux_riscv64' failed with HTTP 404 logs while the other 13 jobs succeeded."
+        },
+        {
+          "what": "Compared commits 6bc70d67..86487704 against prior CI run 49953197637 and inspected fork/.github/workflows/build_test.yml.",
+          "why": "Confirm whether any recent change affected build_wheels_riscv64 or cp310 wheel builds."
+        },
+        {
+          "what": "Ran wheel build and full pytest suite in the pinned linux/riscv64 reproduction container.",
+          "why": "Satisfy mandatory riscv64 reproduction and verify the package still builds and passes all tests on riscv64."
+        }
+      ],
+      "contribution_id": "jianlins--quicksectx/53",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Container exited via 900s bash timeout during tests/test_quicksectx.py::LotsaTestCase::test_find; rerunning wheel build + pytest with an 1800s timeout completed cleanly in 563.30s (exit 0).",
+          "what": "First local container reproduction attempt timed out at 900s during pytest under QEMU while building both wheel and sdist."
+        }
+      ],
+      "history_digest": "c563795ce4b5bdb50f2a9015334a85627b6ca6727c8ad2d8c4bf46af6de3159e",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job ('Build cp310-manylinux_riscv64', job 154550117483) in fork CI run 50123075365 on head 8648770459c722c6beeb1ba151f9cfbe9b67b6b1 as a transient self-hosted runner disconnection on rise-riscv-runner-l23qfqd0u (step 'Build wheels' left in_progress, post steps pending, log HTTP 404). Verified build_wheels_riscv64 was untouched since run 49953197637 where cp310 passed, confirmed riscv64 wheel build and 44/44 pytest tests pass in the pinned container, and returned outcome no_change (operation none) for CI rerun.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions run 50123075365 job and step inspection",
+          "evidence": "13/14 jobs succeeded; job 154550117483 (Build cp310-manylinux_riscv64) terminated with step 3 in_progress, post steps pending, and HTTP 404 logs on rise-riscv-runner-l23qfqd0u.",
+          "result": "passed"
+        },
+        {
+          "check": "Diff and historical CI comparison against run 49953197637",
+          "evidence": "git diff 6bc70d67..86487704 did not modify build_wheels_riscv64; Build cp310-manylinux_riscv64 (job 153969920160) passed in run 49953197637.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and pytest in pinned container",
+          "evidence": "exit 0, uname -m=riscv64, built quicksectx-0.4.1-cp312-cp312-linux_riscv64.whl, 44 passed in 563.30s, log sha256 b988227be573aa89244ff4899a933f4a05179bdc1674083181778f2c95afacf0.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T19:20:59.682837+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50152989996"
+    }
+  },
+  "digests": {
+    "report": "51419004c93c08a99329549ab0d0a59fa91e3baf3b7a3ec3e701def544e0868f"
+  },
+  "evidence_id": "report-jianlins--quicksectx--53-r4-50152989996",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job ('Build cp310-manylinux_riscv64', job 154550117483) in fork CI run 50123075365 on head 8648770459c722c6beeb1ba151f9cfbe9b67b6b1 as a transient self-hosted runner disconnection on rise-riscv-runner-l23qfqd0u (step 'Build wheels' left in_progress, post steps pending, log HTTP 404). Verified build_wheels_riscv64 was untouched since run 49953197637 where cp310 passed, confirmed riscv64 wheel build and 44/44 pytest tests pass in the pinned container, and returned outcome no_change (operation none) for CI rerun."
+}
