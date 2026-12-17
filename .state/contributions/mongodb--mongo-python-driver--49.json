@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -33,7 +33,13 @@
     "pymongo"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "name": "riseproject-upstreaming/mongo-python-driver",
+    "pr_number": null,
+    "repository_id": 1499961207
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +58,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +85,7 @@
     "number": 49,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/49"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-17T00:25:17.092819+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
