@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-17T01:51:28.512155+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "artifact": {
+      "artifact_id": 17070662257,
+      "run_id": "49949204028"
+    },
+    "changed_files": [
+      ".github/workflows/build_publish.yml",
+      ".github/workflows/build_test.yml"
+    ],
+    "head_after": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+    "head_before": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "patch": {
+      "base": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+      "head": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/quicksectx"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added dedicated build_wheels_riscv64 jobs on ubuntu-24.04-riscv across [cp310, cp311, cp312] using pypa/cibuildwheel@v4.3.0, omitting actions/setup-python@v5 and -mtune=generic.",
+          "evidence": "GitHub API verified pypa/cibuildwheel has no floating v4 tag, v4.4.0 requires pip 26.2+ while ubuntu-24.04-riscv has pip 24.0, and v4.3.0 skips setup-python on RISCV64 and works with system python3 + pip 24.0. YAML syntax valid; 3-reviewer loop returned 2 OK and 1 OK with P2 note.",
+          "lesson": "Always verify exact upstream action tags and action.yml internals against the target runner's system python/pip versions.",
+          "outcome": "adopted",
+          "title": "Use pypa/cibuildwheel@v4.3.0 on native ubuntu-24.04-riscv"
+        },
+        {
+          "description": "Ran pytest -k 'not LotsaTestCase' inside the QEMU-emulated ubuntu-24.04-riscv container with a 300s timeout.",
+          "evidence": "Timed out after 300s in RelativeTestCase::test_left due to O(N^2) pure-Python brute_force_find_left loops under QEMU; switched to -k 'not LotsaTestCase and not RelativeTestCase' (34 passed in 0.96s, exit 0, log sha256 1e90814f80f25e9fad91155da705e16bf581f728472404cba275e68a96d3a205).",
+          "lesson": "Keep unmodified `pytest {project}/tests` in native ubuntu-24.04-riscv CI while deselecting O(N^2) brute-force test classes only during local QEMU reproduction.",
+          "outcome": "abandoned",
+          "title": "Run full pytest suite including RelativeTestCase under QEMU"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream workflow history, downstream RISE python-wheels recipe, and pypa/cibuildwheel v4 tags/action.yml behavior on riscv64.",
+          "why": "Verify the plan's proposed pypa/cibuildwheel@v4 reference, Python version coverage, runner topology, and dependency availability before editing."
+        },
+        {
+          "what": "Reproduced riscv64 wheel build and pytest in the ubuntu-24.04-riscv container with CFLAGS='-O3 -g0 -pipe -fPIC' LDFLAGS='-fPIC'.",
+          "why": "Confirm quicksectx 0.4.1 compiles and passes tests on linux/riscv64 using only public PyPI pure-Python wheels."
+        },
+        {
+          "what": "Added build_wheels_riscv64 jobs to .github/workflows/build_test.yml and .github/workflows/build_publish.yml and wired build_wheels_riscv64 into publish_to_pypi_N_release.needs.",
+          "why": "Enable official manylinux_riscv64 CI testing and PyPI/GitHub Release publishing for cp310-cp312 without disrupting existing cp38-cp312 jobs."
+        }
+      ],
+      "contribution_id": "jianlins--quicksectx/53",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Command exited on 300s timeout inside tests/test_quicksect.py::RelativeTestCase::test_left after wheel build succeeded; reran excluding LotsaTestCase and RelativeTestCase with 34/34 passing in 0.96s.",
+          "what": "Local QEMU container test run including RelativeTestCase timed out at 300s."
+        }
+      ],
+      "history_digest": "d971d14bf96f053b62083ff6e1c4ff2c6669f517dcc9aebe45793495b62f1f9d",
+      "open_items": [
+        "Fork PR CI on native ubuntu-24.04-riscv will execute the full unmodified `pytest {project}/tests` suite (including LotsaTestCase and RelativeTestCase) across cp310, cp311, and cp312 via pypa/cibuildwheel@v4.3.0."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Adding a blank line at .github/workflows/build_test.yml:83 above the pre-existing blank line leaves two blank lines before build_sdist (matching the original file's two blank lines before build_sdist).",
+            "resolution": "Deferred as cosmetic P2 note; preserves original two-blank-line spacing before build_sdist.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Extraneous blank line before build_sdist in build_test.yml"
+          }
+        ],
+        "round_digests": [
+          "1a32fe00c8bffa36e4f98c16549d822f4d97df9e5fbb4231f590d22b8ece312d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 completed with 3 independent reviewers (correctness/regressions: OK; tests/validation/security: OK; simplicity/scope/conventions: OK with 1 cosmetic P2 note). Zero P0 or P1 findings; loop stopped cleanly as optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build, test, and release jobs (`build_wheels_riscv64`) using pypa/cibuildwheel@v4.3.0 to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml`, validated riscv64 wheel build and pytest in the reproduction container, and passed the independent review loop with zero P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest (34 fast unit tests) in reproduction image",
+          "evidence": "exit 0, built quicksectx-0.4.1-cp312-cp312-linux_riscv64.whl (958361 bytes), 34 passed in 0.96s, log sha256 1e90814f80f25e9fad91155da705e16bf581f728472404cba275e68a96d3a205",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load parsed both .github/workflows/build_test.yml and .github/workflows/build_publish.yml with build_wheels_riscv64 present",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 reviewers)",
+          "evidence": "2 OK, 1 OK with P2 note (cosmetic blank line); 0 P0/P1 findings on series sha256 1a32fe00c8bffa36e4f98c16549d822f4d97df9e5fbb4231f590d22b8ece312d",
+          "result": "passed"
+        },
+        {
+          "check": "Native ubuntu-24.04-riscv GitHub Actions workflow execution",
+          "evidence": "Executes on fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:12:00.373759+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49949204028"
+    }
+  },
+  "digests": {
+    "report": "28e373760e42742a65fc7c52a2896b7a4414b9dc43f17b2df13d82227a22c94a"
+  },
+  "evidence_id": "report-jianlins--quicksectx--53-r1-49949204028",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build, test, and release jobs (`build_wheels_riscv64`) using pypa/cibuildwheel@v4.3.0 to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml`, validated riscv64 wheel build and pytest in the reproduction container, and passed the independent review loop with zero P0/P1 findings."
+}
