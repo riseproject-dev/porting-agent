@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 3,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499908672-50123920029-1",
+    "head": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "revision": 5
+  },
+  "last_ci_evidence_id": "ci-1499908672-50123920029-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T19:27:45.596677+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-fonttools--pyclipper--47-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -93,7 +103,7 @@
     "number": 47,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/47"
   },
-  "updated_at": "2026-12-17T18:17:30.681704+00:00",
+  "updated_at": "2026-12-17T19:27:45.596677+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",
