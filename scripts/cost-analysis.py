@@ -186,6 +186,10 @@ def needs_agent_artifact(usage_dir: str) -> bool:
 
 def collect(args) -> list[dict]:
     runs = list_runs(args.repo, args.since)
+    if args.verbose:
+        counts = collections.Counter(r["wf"] for r in runs)
+        print(f"listed {len(runs)} completed runs: "
+              + ", ".join(f"{counts[wf]} {wf}" for wf, _ in WORKFLOWS), file=sys.stderr)
     base = os.path.join(args.cache, args.repo.replace("/", "--"))
     os.makedirs(base, exist_ok=True)
 
@@ -193,7 +197,9 @@ def collect(args) -> list[dict]:
         rid = str(r["databaseId"])
         usage_dir = os.path.join(base, rid, "usage")
         os.makedirs(os.path.dirname(usage_dir), exist_ok=True)
+        r["source"] = "cached" if os.path.isdir(usage_dir) else "downloaded"
         if not download(args.repo, rid, "usage", usage_dir):
+            r["source"] = "no usage artifact"
             return
         try:
             model = json.load(open(os.path.join(usage_dir, "aw_info.json"))).get("model") or ""
@@ -201,7 +207,10 @@ def collect(args) -> list[dict]:
             model = ""
         r["model"] = model
         if args.model in model and needs_agent_artifact(usage_dir):
-            download(args.repo, rid, "agent", os.path.join(base, rid, "agent"), keep=(STREAM,))
+            agent_dir = os.path.join(base, rid, "agent")
+            cached = os.path.isdir(agent_dir)
+            if download(args.repo, rid, "agent", agent_dir, keep=(STREAM,)):
+                r["source"] += ", agent " + ("cached" if cached else "downloaded")
 
     with ThreadPoolExecutor(args.jobs) as pool:
         list(pool.map(fetch, runs))
@@ -219,9 +228,18 @@ def collect(args) -> list[dict]:
     def price(t):
         return (t.get("in", 0) * p_in + t.get("cache", 0) * p_cache + t.get("out", 0) * p_out) / 1e6
 
+    def log(r, outcome):
+        if args.verbose:
+            print(f"{r['databaseId']} {r['createdAt'][:16]} {r['wf']:7} {r['displayTitle']} "
+                  f"[{r.get('source', '?')}; model {r.get('model') or '?'}] {outcome}", file=sys.stderr)
+
     out = []
     for r in runs:
-        if args.model not in r.get("model", ""):
+        if "model" not in r:
+            log(r, "skipped: no usage artifact")
+            continue
+        if args.model not in r["model"]:
+            log(r, f"skipped: model does not contain {args.model!r}")
             continue
         rid = str(r["databaseId"])
         agent_dir = os.path.join(base, rid, "agent")
@@ -236,6 +254,8 @@ def collect(args) -> list[dict]:
         covered = m["main"].get("turns", 0) + m["child"].get("turns", 0)
         if m["proxy"].get("turns") and m["proxy"]["turns"] != covered and price(m["proxy"]) > cost:
             cost, estimated = price(m["proxy"]), True
+        log(r, f"${cost:.2f} (main ${main_cost:.2f} in {m['main'].get('turns', 0)} turns, subagents "
+               f"${child_cost:.2f} in {m['subagent_calls']} calls){' estimated' if estimated else ''}")
         out.append({
             "run": rid, "url": f"https://github.com/{args.repo}/actions/runs/{rid}",
             "workflow": r["wf"], "title": r["displayTitle"], "created": r["createdAt"],
@@ -320,10 +340,14 @@ def main() -> int:
     p.add_argument("--format", choices=("markdown", "json"), default="markdown")
     p.add_argument("--runs", action="store_true", help="also print one Markdown row per run")
     p.add_argument("--jobs", type=int, default=6, help="parallel artifact downloads")
+    p.add_argument("-v", "--verbose", action="store_true",
+                   help="print to stderr one line per workflow run read: its artifacts, model, and cost or why it is skipped")
     args = p.parse_args()
     if shutil.which("gh") is None:
         p.error("the gh CLI is required")
     runs = collect(args)
+    if args.verbose:
+        print(f"{len(runs)} runs priced", file=sys.stderr)
     if args.format == "json":
         json.dump(runs, sys.stdout, indent=1)
         sys.stdout.write("\n")
