@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-17T09:11:53.448353+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/b4d6c236f2feccc1086c39913a80952a8a4989dc, Option 2 (QEMU `wheels_linux_riscv` running `tox -c {project}` without `pytest-run-parallel`) failed all 4 free-threaded `riscv64` jobs across both CI runs, while all 12 GIL-enabled `riscv64` jobs (`cp39`-`cp314`) and all native `ubuntu-24.04-arm`, `ubuntu-24.04`, and `windows-latest` jobs (including `cp313t`/`cp314t`) passed. In https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916, `cp313t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619011) and `cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619038) both segfaulted (`py: FAIL code -11`); in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991679042, `cp314t-*` failed and `cp313t-*` hung >2.5h. Even without `pytest-run-parallel`, `test_block_0.py::test_2` spawns `ThreadPool(2)` across 2400 cases, triggering QEMU `riscv64` free-threaded crashes/hangs. How should we proceed?\n\nOptions:\n1. Switch `wheels_linux_riscv` to native `ubuntu-24.04-riscv` (mirroring `wheels_linux_arm`), testing all `cp39`-`cp314t` wheels natively without QEMU instability, requiring RISE runners upstream.\n2. Keep `wheels_linux_riscv` on GitHub-hosted `ubuntu-24.04` QEMU and drop `cp313t-*`/`cp314t-*` from its matrix, shipping tested GIL-enabled `cp39`-`cp314` `riscv64` wheels with no custom runners upstream.\n3. Keep `wheels_linux_riscv` on QEMU for `cp39`-`cp314t` and set `CIBW_TEST_SKIP: \"cp313t-* cp314t-*\"`, shipping untested free-threaded `riscv64` wheels with no custom runners upstream.\n\nRecommendation: Option 1 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream (full `cp39`-`cp314t` coverage), or Option 2 to stay on GitHub-hosted runners without shipping untested wheels.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r14:development_repair",
+      "generation": 0,
+      "revision": 14,
+      "task": "development_repair",
+      "worker_run_id": "50015653915"
+    }
+  },
+  "evidence_id": "question-python-lz4--python-lz4--13-r14-50015653915",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/b4d6c236f2feccc1086c39913a80952a8a4989dc, Option 2 (QEMU `wheels_linux_riscv` running `tox -c {project}` without `pytest-run-parallel`) failed all 4 free-threaded `riscv64` jobs across both CI runs, while all 12 GIL-enabled `riscv64` jobs (`cp39`-`cp314`) and all native `ubuntu-24.04-arm`, `ubuntu-24.04`, and `windows-latest` jobs (including `cp313t`/`cp314t`) passed. In https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916, `cp313t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619011) and `cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619038) both segfaulted (`py: FAIL code -11`); in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991679042, `cp314t-*` failed and `cp313t-*` hung >2.5h. Even without `pytest-run-parallel`, `test_block_0.py::test_2` spawns `ThreadPool(2)` across 2400 cases, triggering QEMU `riscv64` free-threaded crashes/hangs. How should we proceed?\n\nOptions:\n1. Switch `wheels_linux_riscv` to native `ubuntu-24.04-riscv` (mirroring `wheels_linux_arm`), testing all `cp39`-`cp314t` wheels natively without QEMU instability, requiring RISE runners upstream.\n2. Keep `wheels_linux_riscv` on GitHub-hosted `ubuntu-24.04` QEMU and drop `cp313t-*`/`cp314t-*` from its matrix, shipping tested GIL-enabled `cp39`-`cp314` `riscv64` wheels with no custom runners upstream.\n3. Keep `wheels_linux_riscv` on QEMU for `cp39`-`cp314t` and set `CIBW_TEST_SKIP: \"cp313t-* cp314t-*\"`, shipping untested free-threaded `riscv64` wheels with no custom runners upstream.\n\nRecommendation: Option 1 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream (full `cp39`-`cp314t` coverage), or Option 2 to stay on GitHub-hosted runners without shipping untested wheels."
+}

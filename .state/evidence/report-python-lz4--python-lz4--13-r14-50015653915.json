@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-17T09:11:53.448353+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 17098921348,
+      "run_id": "50015653915"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/b4d6c236f2feccc1086c39913a80952a8a4989dc, Option 2 (QEMU `wheels_linux_riscv` running `tox -c {project}` without `pytest-run-parallel`) failed all 4 free-threaded `riscv64` jobs across both CI runs, while all 12 GIL-enabled `riscv64` jobs (`cp39`-`cp314`) and all native `ubuntu-24.04-arm`, `ubuntu-24.04`, and `windows-latest` jobs (including `cp313t`/`cp314t`) passed. In https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916, `cp313t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619011) and `cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619038) both segfaulted (`py: FAIL code -11`); in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991679042, `cp314t-*` failed and `cp313t-*` hung >2.5h. Even without `pytest-run-parallel`, `test_block_0.py::test_2` spawns `ThreadPool(2)` across 2400 cases, triggering QEMU `riscv64` free-threaded crashes/hangs. How should we proceed?\n\nOptions:\n1. Switch `wheels_linux_riscv` to native `ubuntu-24.04-riscv` (mirroring `wheels_linux_arm`), testing all `cp39`-`cp314t` wheels natively without QEMU instability, requiring RISE runners upstream.\n2. Keep `wheels_linux_riscv` on GitHub-hosted `ubuntu-24.04` QEMU and drop `cp313t-*`/`cp314t-*` from its matrix, shipping tested GIL-enabled `cp39`-`cp314` `riscv64` wheels with no custom runners upstream.\n3. Keep `wheels_linux_riscv` on QEMU for `cp39`-`cp314t` and set `CIBW_TEST_SKIP: \"cp313t-* cp314t-*\"`, shipping untested free-threaded `riscv64` wheels with no custom runners upstream.\n\nRecommendation: Option 1 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream (full `cp39`-`cp314t` coverage), or Option 2 to stay on GitHub-hosted runners without shipping untested wheels.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "b4d6c236f2feccc1086c39913a80952a8a4989dc",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Human decision required after Option 2 (dedicated QEMU wheels_linux_riscv without pytest-run-parallel) failed 4/4 free-threaded cp313t/cp314t jobs across PR run 49991688916 and push run 49991679042: choose between switching to native ubuntu-24.04-riscv, dropping cp313t/cp314t from QEMU riscv64, or skipping free-threaded riscv64 tests."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-lz4/commit/b4d6c236f2feccc1086c39913a80952a8a4989dc, Option 2 (QEMU `wheels_linux_riscv` running `tox -c {project}` without `pytest-run-parallel`) failed all 4 free-threaded `riscv64` jobs across both CI runs, while all 12 GIL-enabled `riscv64` jobs (`cp39`-`cp314`) and all native `ubuntu-24.04-arm`, `ubuntu-24.04`, and `windows-latest` jobs (including `cp313t`/`cp314t`) passed. In https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916, `cp313t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619011) and `cp314t-*` (https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619038) both segfaulted (`py: FAIL code -11`); in https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991679042, `cp314t-*` failed and `cp313t-*` hung >2.5h. Even without `pytest-run-parallel`, `test_block_0.py::test_2` spawns `ThreadPool(2)` across 2400 cases, triggering QEMU `riscv64` free-threaded crashes/hangs. How should we proceed?\n\nOptions:\n1. Switch `wheels_linux_riscv` to native `ubuntu-24.04-riscv` (mirroring `wheels_linux_arm`), testing all `cp39`-`cp314t` wheels natively without QEMU instability, requiring RISE runners upstream.\n2. Keep `wheels_linux_riscv` on GitHub-hosted `ubuntu-24.04` QEMU and drop `cp313t-*`/`cp314t-*` from its matrix, shipping tested GIL-enabled `cp39`-`cp314` `riscv64` wheels with no custom runners upstream.\n3. Keep `wheels_linux_riscv` on QEMU for `cp39`-`cp314t` and set `CIBW_TEST_SKIP: \"cp313t-* cp314t-*\"`, shipping untested free-threaded `riscv64` wheels with no custom runners upstream.\n\nRecommendation: Option 1 if RISE `ubuntu-24.04-riscv` runners are acceptable upstream (full `cp39`-`cp314t` coverage), or Option 2 to stay on GitHub-hosted runners without shipping untested wheels.",
+        "expected_head": "b4d6c236f2feccc1086c39913a80952a8a4989dc",
+        "failure_cluster": "qemu-riscv64-freethreaded-segfault-hang",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local reproduction of free-threaded cp313t/cp314t under QEMU user-mode emulation (the pinned ubuntu-24.04-riscv image only includes GIL-enabled Python 3.12.3)."
+        ],
+        "validation_performed": [
+          "Inspected failing PR CI run https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916 (jobs 154096619011 and 154096619038) and parallel push run https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991679042 (jobs 154096585986 and 154096585958) on head b4d6c236f2feccc1086c39913a80952a8a4989dc.",
+          "Reviewed downstream recipe https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-lz4.yml and fork/.github/workflows/build_dist.yml plus fork/tests/ thread usage.",
+          "Verified pinned linux/riscv64 Docker reproduction image environment (riscv64, Python 3.12.3, gcc 13.3.0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-python-lz4--python-lz4--13-r14-50015653915",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated remaining options after Option 2 (QEMU without pytest-run-parallel) failed all 4 free-threaded riscv64 jobs across both runs: (1) switch wheels_linux_riscv to native ubuntu-24.04-riscv, (2) keep QEMU and drop cp313t/cp314t from wheels_linux_riscv, or (3) keep QEMU and skip free-threaded riscv64 tests via CIBW_TEST_SKIP. Because Rules 2 and 5 forbid unilaterally skipping tests/builds and steering #4 previously deferred ubuntu-24.04-riscv, escalated via needs_clarification.",
+          "evidence": "PR run 49991688916: 31/33 build jobs passed, cp313t-* failed (py: FAIL code -11 after 2454.49s) and cp314t-* failed (py: FAIL code -11 after 214.46s). Push run 49991679042: cp314t-* failed (24m16s), cp313t-* hung >2.5h; all 12 GIL-enabled riscv64 jobs and all native arm64/x86_64/i686/Windows cp313t/cp314t jobs passed.",
+          "lesson": "Removing pytest-run-parallel does not eliminate QEMU user-mode riscv64 crashes/hangs under free-threaded CPython because test_block_0.py::test_2 itself spawns ThreadPool(2) across 2400 cases.",
+          "outcome": "adopted",
+          "title": "Request human decision (needs_clarification) after Option 2 failed 4/4 free-threaded QEMU riscv64 jobs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json (including steering #4 selecting Option 2 and revision 13 report), ci-1498182432-49991688916-1, and cilog-ci-1498182432-49991688916-1.",
+          "why": "Verify the exact failure mode on head b4d6c236f2feccc1086c39913a80952a8a4989dc after splitting riscv64 into wheels_linux_riscv without pytest-run-parallel."
+        },
+        {
+          "what": "Queried GitHub Actions jobs for both PR run 49991688916 and parallel push run 49991679042 on b4d6c236f2feccc1086c39913a80952a8a4989dc.",
+          "why": "Determine whether the cp313t/cp314t failures were isolated flakes or systematic QEMU user-mode emulation instability."
+        },
+        {
+          "what": "Inspected fork/.github/workflows/build_dist.yml, fork/tox.ini, thread usage in fork/tests/, and riseproject-dev/python-wheels/.github/workflows/build-lz4.yml.",
+          "why": "Confirm why multithreaded free-threaded execution still occurs without pytest-run-parallel (test_block_0.py::test_2 ThreadPool(2) across 2400 cases) and check downstream native riscv64 precedent."
+        },
+        {
+          "what": "Verified pinned ubuntu-24.04-riscv Docker reproduction image environment.",
+          "why": "Confirm local linux/riscv64 reproduction environment before returning needs_clarification."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 14,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619011 (py: FAIL code -11 after 2454.49s, flake8: OK, docs: OK); parallel push run job 154096585958 hung in_progress >2.5h.",
+          "what": "PR CI job Build riscv64 wheels on ubuntu-24.04 CIBW_BUILD=cp313t-* failed with SIGSEGV"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/python-lz4/actions/runs/49991688916/job/154096619038 (py: FAIL code -11 after 214.46s, flake8: OK, docs: OK); parallel push run job 154096585986 also failed after 24m16s.",
+          "what": "PR CI job Build riscv64 wheels on ubuntu-24.04 CIBW_BUILD=cp314t-* failed with SIGSEGV"
+        }
+      ],
+      "history_digest": "3ae21be5ebd8978ff44c308b914e445a9a18fe1b4c106e1afe36a611160855c4",
+      "open_items": [
+        "Await owner decision on Option 1 (native ubuntu-24.04-riscv runner for wheels_linux_riscv), Option 2 (QEMU ubuntu-24.04 without cp313t/cp314t), or Option 3 (QEMU ubuntu-24.04 with CIBW_TEST_SKIP for cp313t/cp314t)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed failing fork CI run 49991688916 on head b4d6c236f2feccc1086c39913a80952a8a4989dc: Option 2 (dedicated QEMU wheels_linux_riscv job without pytest-run-parallel) did not fix free-threaded riscv64 failures. Across PR run 49991688916 and parallel push run 49991679042, all 4 free-threaded QEMU riscv64 jobs failed or hung (2x cp314t SIGSEGV, 1x cp313t SIGSEGV, 1x cp313t hang >2.5h), while all 12 GIL-enabled riscv64 jobs and all native arm64/x86_64/i686/Windows jobs (including cp313t/cp314t) passed. Requested human decision (needs_clarification) on switching to native ubuntu-24.04-riscv vs dropping or skipping tests on free-threaded QEMU riscv64.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker linux/riscv64 environment check (uname -m, Python 3.12.3, gcc 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429.",
+          "result": "passed"
+        },
+        {
+          "check": "Local reproduction of free-threaded cp313t/cp314t under QEMU user-mode emulation",
+          "evidence": "Pinned ubuntu-24.04-riscv image only provides GIL-enabled Python 3.12.3.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r14:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:54:36.528865+00:00",
+      "revision": 14,
+      "task": "development_repair",
+      "worker_run_id": "50015653915"
+    }
+  },
+  "digests": {
+    "report": "dd009e8c10e80165a0d6cd52778e4337fa023488ee60dc763a1b9ef8a19b4d01"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r14-50015653915",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed failing fork CI run 49991688916 on head b4d6c236f2feccc1086c39913a80952a8a4989dc: Option 2 (dedicated QEMU wheels_linux_riscv job without pytest-run-parallel) did not fix free-threaded riscv64 failures. Across PR run 49991688916 and parallel push run 49991679042, all 4 free-threaded QEMU riscv64 jobs failed or hung (2x cp314t SIGSEGV, 1x cp313t SIGSEGV, 1x cp313t hang >2.5h), while all 12 GIL-enabled riscv64 jobs and all native arm64/x86_64/i686/Windows jobs (including cp313t/cp314t) passed. Requested human decision (needs_clarification) on switching to native ubuntu-24.04-riscv vs dropping or skipping tests on free-threaded QEMU riscv64."
+}
