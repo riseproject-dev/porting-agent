@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-17T17:04:37.137335+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "comment_ids": [
+      4965934819
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "why make a new case instead of expanding TryNewCRC32AcceleratedX86ARMCombined()?",
+        "commit_id": "1482193225085ad6e884ad579344065747d98d0b",
+        "id": 4965934819,
+        "intent": "repair",
+        "line": 173,
+        "path": "absl/crc/internal/crc.cc",
+        "review_id": 6396107224,
+        "reviewer": "christian-herber-qcom",
+        "reviewer_id": 101172126,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#discussion_r4965934819"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "1482193225085ad6e884ad579344065747d98d0b"
+  },
+  "evidence_id": "review-1500622685-1-4965934819",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "why make a new case instead of expanding TryNewCRC32AcceleratedX86ARMCombined()?"
+}

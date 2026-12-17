@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-17T17:04:37.137335+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "artifact": {
+      "artifact_id": 17139954684,
+      "run_id": "50103286697"
+    },
+    "changed_files": [
+      ".github/workflows/python-bindings.yml"
+    ],
+    "head_after": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "head_before": "55b0e6df855f649e3f493aab2f73747e7c6c8e68",
+    "patch": {
+      "base": "55b0e6df855f649e3f493aab2f73747e7c6c8e68",
+      "head": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/alien"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended two separate {debug} commits on riscv64-dev: 2a0717ec removes macos-15 from test.strategy.matrix.os and wheels.strategy.matrix.include in .github/workflows/python-bindings.yml; 47815f3e sets if: false on jobs.check in .github/workflows/ci-fork.yml.",
+          "evidence": "All Linux jobs in fork run 50003914397 (including riscv64 wheel build) already passed; upstream ci-fork.yml runs 50081084093 and 50076719987 skipped All tests passed. Container validation exited 0 (log_sha256 60caca1d4d6590dea9b1aac4362e3c9808dadc696bb86860735fc26cf25e14ef); 3 Round 1 reviewers returned OK.",
+          "lesson": "Fork-only workflows gated on github.event.pull_request.head.repo.fork == true that drift from ci-fast.yml and never execute upstream should be disabled with if: false in a {debug} commit per Rule 3 rather than patched repeatedly.",
+          "outcome": "adopted",
+          "title": "Disable no_runner macos-15 matrix entries in python-bindings.yml and fork-only ci-fork.yml via two {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1499828888-50003914397-1, fork runs 50003914397 and 50003914261, and the 10 newest completed upstream runs of ci-fork.yml in alienplatform/alien.",
+          "why": "Identify why python-bindings.yml had 3 cancelled macos-15 jobs and why ci-fork.yml All tests passed failed."
+        },
+        {
+          "what": "Appended {debug} commit 2a0717ec removing macos-15 from test and wheels matrices in .github/workflows/python-bindings.yml.",
+          "why": "Rule 3 directs disabling GitHub-hosted macos-* matrix entries in a {debug} commit when cancelled with cause no_runner."
+        },
+        {
+          "what": "Appended {debug} commit 47815f3e setting if: false on jobs.check (All tests passed) in .github/workflows/ci-fork.yml.",
+          "why": "Rule 3 directs disabling jobs gated by fork-only conditions (head.repo.fork == true) that are skipped in every upstream run against main."
+        }
+      ],
+      "contribution_id": "alienplatform--alien/67",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "335f52fe33a4fb63d1b2d06b109bcbc51745d134a28273b8793bf10fb2c384d3",
+      "open_items": [
+        "Confirm green fork PR CI on riseproject-upstreaming/alien#1 after trusted push of 47815f3e4cce896496fb5c89c46a6346604e1e4e."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c9a2949f3e1747400674697db2b2eb3c091b4f3259911e7e0ac4a9f41be8a9d8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel fresh reviewer subagents (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series.mbox (SHA-256 c9a2949f3e1747400674697db2b2eb3c091b4f3259911e7e0ac4a9f41be8a9d8). All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI failures on 55b0e6df855f per Rule 3 by appending two {debug} commits: removing macos-15 matrix entries cancelled with cause no_runner from python-bindings.yml, and setting if: false on All tests passed in ci-fork.yml (gated by head.repo.fork == true and skipped in every upstream run against main).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream ci-fork.yml runs in alienplatform/alien against main",
+          "evidence": "10 newest completed runs (including 50081084093 and 50076719987) all completed with conclusion skipped for All tests passed.",
+          "result": "passed"
+        },
+        {
+          "check": "scripts/check-artifact-paths.test.py, scripts/check-artifact-paths.py, and PyYAML assertions in linux/riscv64 container",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (20 tests OK, 24 files OK, log_sha256 60caca1d4d6590dea9b1aac4362e3c9808dadc696bb86860735fc26cf25e14ef).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on repaired head 47815f3e4cce",
+          "evidence": "Awaits trusted push of series.bundle to riseproject-upstreaming/alien riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "alienplatform--alien/67@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T16:31:02.794486+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50103286697"
+    }
+  },
+  "digests": {
+    "report": "5768cebed622a62899334fbbb73e3c6b5a3de6956c26d380e8a1f2c0c431c530"
+  },
+  "evidence_id": "report-alienplatform--alien--67-r5-50103286697",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI failures on 55b0e6df855f per Rule 3 by appending two {debug} commits: removing macos-15 matrix entries cancelled with cause no_runner from python-bindings.yml, and setting if: false on All tests passed in ci-fork.yml (gated by head.repo.fork == true and skipped in every upstream run against main)."
+}

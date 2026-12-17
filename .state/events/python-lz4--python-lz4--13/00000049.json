@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T17:04:37.137335+00:00",
+  "cause": {
+    "id": "upstream-branch-6538ddffdb64d69cc29a8ce795b63e34052a6fe2",
+    "type": "tick"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build_dist.yml",
+    "from_state": "handoff.preparing",
+    "head": "6538ddffdb64d69cc29a8ce795b63e34052a6fe2",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50108739344
+  },
+  "schema_version": 1,
+  "sequence": 49,
+  "to": {}
+}
