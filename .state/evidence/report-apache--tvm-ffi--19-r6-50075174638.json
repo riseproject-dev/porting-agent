@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-17T14:41:36.529344+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17128101753,
+      "run_id": "50075174638"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of constraints in reason_ids:\n\n1. Review comment 4957624963 (`review-1499384209-1-4957624963`, `@luhenry`, https://github.com/riseproject-upstreaming/tvm-ffi/pull/1#discussion_r4957624963) on `.github/workflows/ci_test.yml` line 200: \"Why can't we use the same steps on `riscv64`?\"\n   - Classification: Question asking why `Build and install python package` was split into a separate `[riscv64]` step rather than sharing the step across all runners.\n   - Research and verification:\n     - Inspected `pyproject.toml` (`[build-system].requires`, `[dependency-groups].test`, `[tool.uv] exclude-newer = \"14 days\"`) and `.github/workflows/ci_test.yml` lines 194-225 at `3d127b17305f8fb395b94af8e2288068ce6faeb3`.\n     - Queried `https://pypi.org/simple/` directly: 0 `riscv64` wheels for `cython`, `numpy`, `ml-dtypes`, and `torch`.\n     - Queried `https://pypi.riseproject.dev/simple/` directly: prebuilt `cp314` `manylinux_2_39_riscv64` wheels exist for `cython` (`cython-3.3.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`), `numpy` (`numpy-2.3.3-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`), and `ml-dtypes` (`ml_dtypes-0.5.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`).\n     - Keeping the separate `[riscv64]` step is strictly better than sharing the step: dropping the RISE index would force source builds of `cython`, `numpy`, and `ml_dtypes` (contrary to Rule 2 and `plan-apache--tvm-ffi--19-r1`); adding the env vars unconditionally or as empty strings in a single step would affect non-`riscv64` runners and weaken `[tool.uv] exclude-newer = \"14 days\"` (contrary to Rule 2 and `@tqchen`'s scoping precedent in https://github.com/apache/tvm-ffi/pull/691). Splitting the step mirrors the existing `[windows]` steps in `.github/workflows/ci_test.yml`.\n   - Action: Answered factually in `feedback_responses` for comment 4957624963; no code change needed.\n\n2. Fork CI run `49958315992` (`ci-1499384209-49958315992-1`, https://github. [truncated: 424 more characters]",
+        "expected_head": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Local riscv64 Docker reproduction and review loop (not required for a question-only no_change outcome with no code changes)."
+        ],
+        "validation_performed": [
+          "Verified fork checkout at 3d127b17305f8fb395b94af8e2288068ce6faeb3 is clean and inspected commit 4d0335f04f96f3942aa75d411df64b414095cfd2, pyproject.toml, and .github/workflows/ci_test.yml.",
+          "Queried https://pypi.org/simple/ for cython, numpy, ml-dtypes, and torch: confirmed 0 riscv64 wheels on public PyPI.",
+          "Queried https://pypi.riseproject.dev/simple/ for cython, numpy, ml-dtypes, and torch: confirmed cp314 manylinux_2_39_riscv64 wheels exist (cython-3.3.0, numpy-2.3.3, ml_dtypes-0.5.4, torch-2.14.0+cpu).",
+          "Verified fork CI run https://github.com/riseproject-upstreaming/tvm-ffi/actions/runs/49958315992 via github-authenticated actions_list: all executed jobs passed including ubuntu-24.04-riscv."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified whether the shared Build and install python package step could be reused on riscv64 without RISE index env vars or by merging env vars into one step, and concluded that keeping the separate [riscv64] step is required and preferable.",
+          "evidence": "Direct queries to pypi.org/simple confirmed 0 riscv64 wheels for cython, numpy, and ml-dtypes; pypi.riseproject.dev/simple hosts cp314 manylinux_2_39_riscv64 wheels for all three (cython-3.3.0, numpy-2.3.3, ml_dtypes-0.5.4). pyproject.toml sets [tool.uv] exclude-newer = \"14 days\", requiring UV_NO_CONFIG=1 for RISE wheels. Splitting the step keeps those vars unset on non-riscv64 runners and matches the existing [windows] steps in ci_test.yml.",
+          "lesson": "Question-only review feedback where the existing design is justified by dependency index availability and scoping rules is handled with outcome no_change and a factual feedback_responses entry.",
+          "outcome": "adopted",
+          "title": "Keep the riscv64-scoped install step and deliver a factual no_change answer"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched why .github/workflows/ci_test.yml splits the Build and install python package step for riscv64 by checking pyproject.toml, public PyPI, the RISE wheel index, upstream PR #691 precedent, and fork CI run 49958315992.",
+          "why": "Comment 4957624963 by luhenry on riseproject-upstreaming/tvm-ffi#1 asked why the same step cannot be used on riscv64, while CI run 49958315992 had already passed on expected_head."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "5d8d088a253cb5bf81b29c80e3ff3e37f2ea0ab3c73dd067d00184a2f8ce0b16",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered the owner's inline question on .github/workflows/ci_test.yml (comment 4957624963) explaining why riscv64 uses a separate Build and install python package [riscv64] step; no code changes were needed as fork CI run 49958315992 passed and no other items were open.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Public PyPI simple index query for cython, numpy, ml-dtypes, torch",
+          "evidence": "python3 urllib query returned 0 riscv64 wheels on pypi.org for all four packages.",
+          "result": "passed"
+        },
+        {
+          "check": "RISE wheel index query for cython, numpy, ml-dtypes, torch",
+          "evidence": "Fetched pypi.riseproject.dev/simple pages confirming cp314 manylinux_2_39_riscv64 wheels: cython-3.3.0, numpy-2.3.3, ml_dtypes-0.5.4, torch-2.14.0+cpu.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 49958315992 job status check",
+          "evidence": "github-authenticated actions_list(list_workflow_jobs) confirmed Prepare, lint, doc, ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, and windows-latest all succeeded on 3d127b17305f8fb395b94af8e2288068ce6faeb3.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "50075174638"
+    }
+  },
+  "digests": {
+    "report": "c72af38fb35bc901ca391984829990feee608866572f7417e8a96b2aef0d2408"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r6-50075174638",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered the owner's inline question on .github/workflows/ci_test.yml (comment 4957624963) explaining why riscv64 uses a separate Build and install python package [riscv64] step; no code changes were needed as fork CI run 49958315992 passed and no other items were open."
+}

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T14:41:36.529344+00:00",
+  "cause": {
+    "id": "50075168623",
+    "type": "result"
+  },
+  "contribution_id": "apache--arrow-adbc/61",
+  "details": {
+    "answered": [
+      4958358426
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n1. Review comment 4958358426 (`https://github.com/riseproject-upstreaming/arrow-adbc/pull/1#discussion_r4958358426`) from `@luhenry` asking why `python-manylinux-riscv64` is a separate job rather than integrated into `python-manylinux` (`.github/workflows/packaging.yml` lines 530-655):\n   - Action: Answered factually in `feedback_responses` with no code change (`outcome: \"no_change\"`, `operation: \"none\"`).\n   - Evidence from repository sources and history:\n     - `compose.yaml:176-220",
+    "report_evidence_id": "report-apache--arrow-adbc--61-r4-50075168623",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50078079887
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

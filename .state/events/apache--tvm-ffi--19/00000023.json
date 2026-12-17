@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T14:41:36.529344+00:00",
+  "cause": {
+    "id": "50075174638",
+    "type": "result"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "answered": [
+      4957624963
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist of constraints in reason_ids:\n\n1. Review comment 4957624963 (`review-1499384209-1-4957624963`, `@luhenry`, https://github.com/riseproject-upstreaming/tvm-ffi/pull/1#discussion_r4957624963) on `.github/workflows/ci_test.yml` line 200: \"Why can't we use the same steps on `riscv64`?\"\n   - Classification: Question asking why `Build and install python package` was split into a separate `[riscv64]` step rather than sharing the step across all runners.\n   - Research and verification:\n     - I",
+    "report_evidence_id": "report-apache--tvm-ffi--19-r6-50075174638",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50078079887
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

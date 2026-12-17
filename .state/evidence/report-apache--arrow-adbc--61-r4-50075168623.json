@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-17T14:41:36.529344+00:00",
+  "contribution_id": "apache--arrow-adbc/61",
+  "data": {
+    "artifact": {
+      "artifact_id": 17127353647,
+      "run_id": "50075168623"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n1. Review comment 4958358426 (`https://github.com/riseproject-upstreaming/arrow-adbc/pull/1#discussion_r4958358426`) from `@luhenry` asking why `python-manylinux-riscv64` is a separate job rather than integrated into `python-manylinux` (`.github/workflows/packaging.yml` lines 530-655):\n   - Action: Answered factually in `feedback_responses` with no code change (`outcome: \"no_change\"`, `operation: \"none\"`).\n   - Evidence from repository sources and history:\n     - `compose.yaml:176-220` and `ci/docker/python-wheel-manylinux.dockerfile` build `python-wheel-manylinux-build` from `quay.io/pypa/manylinux_${MANYLINUX}:latest` (`manylinux_2_28`, which publishes no `riscv64` image; `riscv64` manylinux uses `manylinux_2_39`) for `linux/amd64` and `linux/arm64` only, compiling all four packages (`adbc_driver_manager`, `adbc_driver_flightsql`, `adbc_driver_postgresql`, `adbc_driver_sqlite`) with vcpkg, CMake, and Go.\n     - `ci/scripts/python_wheel_unix_relocate.sh` loops over all four `COMPONENTS`, retags non-manager wheels with `auditwheel --plat manylinux_2_28_${CIBW_ARCHS}`, and rejects any `adbc_driver_manager` wheel not matching `*manylinux_2_28*`.\n     - `python-manylinux` runs seven separate `Test wheel 3.11` through `3.15t` steps using `python-wheel-manylinux-test` and `python-wheel-manylinux-freethreaded-test` (`ghcr.io/astral-sh/uv:trixie-slim`), invoking `ci/scripts/python_wheel_unix_test.sh`, which installs all four driver packages plus `pyarrow`, `pandas`, `protobuf`, and `polars` (none of `pyarrow`, `pandas`, `polars` have public PyPI `riscv64` wheels).\n     - `python-manylinux-riscv64` builds and smoke-tests only `adbc_driver_manager` via `docker/setup-qemu-action` + `cibuildwheel` (`manylinux_2_39_riscv64`) and `pytest>=9` from public PyPI. Integrating it into `python-manylinux` would require `if: matrix.arch` guards on `Build wheel`, all seven `Test wheel *` steps, and the QEMU/Python/cibuildwheel steps (sharing only source download/extract/show-in [truncated: 977 more characters]",
+        "expected_head": "4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No riscv64 container reproduction or review loop was run because no code was changed; this task only answers a review question on a head whose fork CI already passed."
+        ],
+        "validation_performed": [
+          "Inspected .github/workflows/packaging.yml, compose.yaml, ci/docker/python-wheel-manylinux.dockerfile, ci/docker/python-wheel-manylinux-relocate.dockerfile, ci/scripts/python_util.sh, ci/scripts/python_wheel_unix_relocate.sh, and ci/scripts/python_wheel_unix_test.sh.",
+          "Verified all fork PR CI runs on 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669 succeeded via github-authenticated (packaging.yml run 49981059935, dev.yml run 49981059947, asf-allowlist-check.yml run 49981059914).",
+          "Verified fork checkout is clean at expected_head 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Keep python-manylinux-riscv64 as a dedicated job and post a concise factual answer in feedback_responses for comment 4958358426.",
+          "evidence": "All fork CI passed on 4c768e2 (packaging.yml run 49981059935, dev.yml run 49981059947, asf-allowlist-check.yml run 49981059914); python-manylinux uses linux/amd64+arm64 manylinux_2_28 docker-compose images and tests all 4 packages with pyarrow/pandas/polars.",
+          "lesson": "When a review comment asks why an alternative was not used and repository evidence confirms the current structure is cleaner, answer factually with no_change.",
+          "outcome": "adopted",
+          "title": "Answer review question directly with no_change"
+        },
+        {
+          "description": "Add riscv64 to python-manylinux matrix with if: matrix.arch conditionals on build and test steps.",
+          "evidence": "compose.yaml:176-220 and ci/scripts/python_wheel_unix_{relocate,test}.sh are incompatible with riscv64 (no manylinux_2_28 riscv64 image, 4-package vcpkg/Go build, pyarrow/pandas/polars test deps); merging would guard Build wheel, 7 test steps, and 3 riscv64 steps while max-parallel: 2 would serialize one of 3 legs.",
+          "lesson": "Sharing only source download/extract/upload does not justify branching 11 steps and serializing matrix legs.",
+          "outcome": "abandoned",
+          "title": "Integrate riscv64 into python-manylinux matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history, verified plan plan-apache--arrow-adbc--61-r0, packaging.yml, compose.yaml, dockerfiles, and ci/scripts/python_*.sh.",
+          "why": "Research whether integrating riscv64 into python-manylinux is better than a dedicated python-manylinux-riscv64 job and gather exact evidence to answer comment 4958358426."
+        },
+        {
+          "what": "Checked fork PR workflow runs and job timings on 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669 via github-authenticated.",
+          "why": "Confirm all CI workflows passed and measure runtime impact of python-manylinux's max-parallel: 2."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/61",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "5ae421400b96291514233246c6d929069922287b34044c58bf72a77cc51c1c15",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered the owner's review question (comment 4958358426) explaining why python-manylinux-riscv64 is a separate job rather than integrated into python-manylinux, with no code changes because all fork CI on 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669 already passed and keeping the jobs separate avoids extensive matrix-arch branching and max-parallel: 2 serialization.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork PR CI runs on 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+          "evidence": "packaging.yml run 49981059935 (Python riscv64 manylinux: 33m, success), dev.yml run 49981059947 (success), asf-allowlist-check.yml run 49981059914 (success).",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/proposal.schema.json and schemas/worker_report.schema.json.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/61@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50075168623"
+    }
+  },
+  "digests": {
+    "report": "b4454dfa2bf7575db2a2814ecbc2f7e1a30250882449dcb1975fa24b80e07abb"
+  },
+  "evidence_id": "report-apache--arrow-adbc--61-r4-50075168623",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered the owner's review question (comment 4958358426) explaining why python-manylinux-riscv64 is a separate job rather than integrated into python-manylinux, with no code changes because all fork CI on 4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669 already passed and keeping the jobs separate avoids extensive matrix-arch branching and max-parallel: 2 serialization."
+}
