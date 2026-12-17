@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T01:58:47.109076+00:00",
+  "cause": {
+    "id": "ci-1499417135-49890375902-1",
+    "type": "observation"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "unknown",
+        "name": "Build Python 3 wheels on ubuntu-24.04-riscv"
+      }
+    ],
+    "evidence_id": "ci-1499417135-49890375902-1",
+    "from_state": "development.waiting_ci",
+    "head": "f5817ac78f1bfc332531123af798374b19fec478",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49955117548
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

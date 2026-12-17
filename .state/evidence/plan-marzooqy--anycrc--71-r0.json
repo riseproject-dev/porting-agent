@@ -1,0 +1,698 @@
+{
+  "collected_at": "2026-12-17T01:58:47.109076+00:00",
+  "contribution_id": "marzooqy--anycrc/71",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "generator": "cibuildwheel standard GitHub Actions release template",
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/github-deploy.yml",
+          "proposed_change": "--- a/.github/workflows/github-deploy.yml\n+++ b/.github/workflows/github-deploy.yml\n@@ -11,7 +11,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm]\n+        os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv]\n \n     steps:\n       - uses: actions/checkout@v7",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.5",
+            "pipx run build --sdist"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python-test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build for ARM PCs",
+          "Update CI test",
+          "Drop Python 3.9",
+          "Include header files in sdist",
+          "Add license metadata to wheel"
+        ],
+        "observations": "Human commits by `@marzooqy` and `@tipabu` use brief, capitalized imperative titles (median 20 chars, p90 43 chars) with no prefixes, no body required, and no `Signed-off-by:` trailer (only Dependabot commits include DCO trailers and bodies). PRs are small and single-purpose (1-2 commits).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "e28655ca746d..bd29fd599564 (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the latest 120 non-merge commits on `main` (`e28655ca746d..bd29fd599564`): short, capitalized, plain-English imperative subjects without conventional-commit prefixes or DCO sign-off requirements.",
+            "url": "https://github.com/marzooqy/anycrc/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 74,
+          "median": 20,
+          "p90": 43
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.github/`, `bench/`, `lib/`, `src/`, `LICENSE`, `MANIFEST.in`, `README.md`, `dl_models.py`, `pyproject.toml`, `setup.py`, and `test.py`; no contributing guide or developer docs exist.",
+            "url": "https://github.com/marzooqy/anycrc/tree/main"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `dependabot.yml` and `workflows/`; no PR template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/marzooqy/anycrc/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with the existing native-runner `matrix.os` style in `.github/workflows/github-deploy.yml`.",
+          "Ensure `python test.py` passes cleanly on `linux/riscv64` with `submodules: recursive`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/github-deploy.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps `github-deploy.yml` minimal and aligned with standard `pypa/cibuildwheel` native runner rows (as in adding `ubuntu-24.04-arm` and `windows-11-arm`).",
+                "login": "marzooqy",
+                "review_urls": [
+                  "https://github.com/marzooqy/anycrc/pull/25",
+                  "https://github.com/marzooqy/anycrc/commit/71cd02792f55bf0ef0e3695e908bbeec46a805eb"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python-test.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers lean test matrices in `python-test.yml` that run `python test.py` without unnecessary extra matrix rows.",
+                "login": "marzooqy",
+                "review_urls": [
+                  "https://github.com/marzooqy/anycrc/pull/22#issuecomment-5806289131"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keeps `[tool.cibuildwheel]` minimal and aligned with `cibuildwheel`'s supported Python versions.",
+                "login": "marzooqy",
+                "review_urls": [
+                  "https://github.com/marzooqy/anycrc/pull/22#issuecomment-5789808766",
+                  "https://github.com/marzooqy/anycrc/pull/3#issuecomment-2690081796"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged PRs touching .github/workflows/github-deploy.yml, .github/workflows/python-test.yml, and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@marzooqy` reviewed and merged PR `#22` touching `pyproject.toml` and `.github/workflows/python-test.yml`, keeping the CI matrix concise.",
+            "url": "https://github.com/marzooqy/anycrc/pull/22"
+          },
+          {
+            "finding": "`@marzooqy` merged Dependabot PR `#25` touching `.github/workflows/github-deploy.yml`.",
+            "url": "https://github.com/marzooqy/anycrc/pull/25"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "marzooqy--anycrc/71",
+    "dependency_graph": {
+      "assessment": "`anycrc` has zero required runtime dependencies, one optional dependency (`bitarray`), two build dependencies (`setuptools`, `cython`), and zero reverse dependencies in the graph.\n\nPackageGraph records `bitarray` via `core:directlyDependsOn` on `anycrc/2.1.0` without distinguishing optional extras, whereas `pyproject.toml` (`[project.optional-dependencies] bits = [\"bitarray\"]`) and PyPI metadata (`bitarray; extra == \"bits\"`) confirm `bitarray` is optional at runtime and used for `calc_bits()` and CI tests. PackageGraph omits PEP 517 build-system requirements (`setuptools` and `cython` from `pyproject.toml`). All three packages (`setuptools 84.2.1`, `cython 3.3.2`, and `bitarray 3.12.5`) are available as compatible wheels on public PyPI for `linux/riscv64`, so no dependency blockers exist.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?src ?p ?dst WHERE { { ?src core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0> . BIND(core:isDirectDependencyOf AS ?p) BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0> AS ?dst) } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0> ?p ?dst . FILTER(CONTAINS(LCASE(STR(?p)), \"dep\")) BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0> AS ?src) } } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc> . OPTIONAL { ?rev core:packageName ?revName . } } LIMIT 100"
+      },
+      "result": {
+        "canonical_package": "https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc",
+        "direct_dependencies": [
+          {
+            "note": "Optional extra `bits` (`bitarray; extra == \"bits\"` in PyPI metadata and pyproject.toml)",
+            "predicate": "https://purl.org/packagegraph/ontology/core#directlyDependsOn",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+          }
+        ],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0",
+        "reverse_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`anycrc` is a fast C/Cython Python CRC library backed by the `marzooqy/crc-clmul` C submodule.",
+      "PyPI 2.1.0 ships 45 wheels for x86_64, aarch64, Windows, and macOS, but zero linux/riscv64 wheels.",
+      "`setup.py` already defines `DISABLE_SIMD` on riscv64, so C sources compile cleanly without code changes.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds.",
+      "All build and optional test dependencies (`setuptools`, `cython`, `bitarray`) have compatible wheels on public PyPI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Hussain Al Marzooq (`@marzooqy`)",
+        "role": "Sole repository owner, primary author, PR reviewer, and PyPI release maintainer of `marzooqy/anycrc` and `marzooqy/crc-clmul`.",
+        "sources": [
+          "https://github.com/marzooqy/anycrc/releases",
+          "https://github.com/marzooqy/anycrc/pull/22",
+          "https://github.com/marzooqy/anycrc/commit/71cd02792f55bf0ef0e3695e908bbeec46a805eb"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdists are built with `setuptools` (`setuptools.build_meta`) and `cython` (`[build-system].requires = [\"setuptools\", \"cython\"]` in `pyproject.toml`).\n\n- Release builds run in `.github/workflows/github-deploy.yml` on `release: [published]`: `build_wheels` runs `pypa/cibuildwheel@v4.3.5` across native runners (`ubuntu-latest`, `windows-latest`, `macos-15-intel`, `windows-11-arm`, `macos-latest`, `ubuntu-24.04-arm`) with `[tool.cibuildwheel] build = [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp314t-*\", \"cp315t*\"]` (`setup.py` enables `Py_LIMITED_API` / `cp311-abi3` on non-free-threaded Python 3.11+); `build_sdist` runs `pipx run build --sdist`; `upload_pypi` publishes via `pypa/gh-action-pypi-publish@release/v1`.\n- Push and PR tests run in `.github/workflows/python-test.yml` (`py_version_test` on `windows-latest` for Python 3.9 through 3.15t, `os_test` on Windows x64/x86, macOS, and Ubuntu, and `ba_test` testing without `bitarray`, with `bitarray==3.3.2`, and with latest `bitarray`) using `python -m pip install bitarray .` and `python test.py`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 2.1.0 (https://pypi.org/pypi/anycrc/json) contains 46 files: 1 sdist (`anycrc-2.1.0.tar.gz`) and 45 wheels for `x86_64`, `aarch64`, `win32`, `win_amd64`, `win_arm64`, `macosx_10_9/10_15_x86_64`, and `macosx_11_0_arm64` across `cp39`, `cp310`, `cp311-abi3`, `cp314t`, and `cp315t`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "anycrc",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/anycrc/"
+        },
+        {
+          "evidence": "GitHub releases (latest tag `2.1.0`, published 2026-10-13) publish release notes and trigger `.github/workflows/github-deploy.yml` to upload distributions to PyPI; no binary assets are attached to GitHub releases.",
+          "kind": "github_release",
+          "name": "marzooqy/anycrc releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/marzooqy/anycrc/releases"
+        }
+      ],
+      "riscv64_toolchain": "Standard C99/C11 toolchain (`gcc`) and Python 3.9+ with `setuptools` and `cython` on `linux/riscv64`.\n\n- `pypa/cibuildwheel@v4.3.5` (already pinned in `.github/workflows/github-deploy.yml`) supports native `ubuntu-24.04-riscv` runners (`pypa/cibuildwheel#2990`, falling back to system `python3` when `setup-python` lacks runner binaries) and pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images providing all five target build selectors (`cp39`, `cp310`, `cp311`, `cp314t`, `cp315t`).\n- `setup.py` automatically defines `DISABLE_SIMD` when `platform.machine().lower()` is not `x86_64`/`amd64`/`aarch64`/`arm64`/`arm64_v8a`, selecting the portable table-based CRC path in `lib/crc-clmul/crc.c` and no-op `cpu_check_features()` in `lib/crc-clmul/cpu.c`.\n- Build and test dependencies on public PyPI: `setuptools 84.2.1` (`py3-none-any`), `cython 3.3.2` (`py3-none-any`), and optional/test dependency `bitarray 3.12.5` (publishes official `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp39` through `cp315t`).\n- Verified in the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): `gcc 13.3.0` compiled `src/anycrc/bits.c`, `lib/crc-clmul/crc.c`, and `lib/crc-clmul/cpu.c` with `-O2 -DDISABLE_SIMD -fPIC`, and `pip 26.3.1` installed `bitarray 3.12.5`, `cython 3.3.2`, and `setuptools 84.2.1` with `--only-binary=:all:` from public PyPI (note: Ubuntu 24.04's stock `pip 24.0` predates `manylinux_2_39_riscv64` tag recognition and needs `pip` upgraded if installing `bitarray` wheels outside `cibuildwheel`; full pure-Python `cython` compilation timed out after 180s under QEMU user-mode emulation, whereas `riseproject-dev/python-wheels` already built and tested `anycrc 2.1.0` natively on riscv64)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/github-deploy.yml",
+        ".github/workflows/python-test.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `ubuntu-24.04-riscv` matrix addition on the fork branch `riscv64-dev` and verify wheel builds and tests on `ubuntu-24.04-riscv`.",
+        "If all 10 riscv64 wheel variants build and pass `test.py`, submit a clean minimal PR to `marzooqy/anycrc` following the commit style of commit `71cd02792f55bf0ef0e3695e908bbeec46a805eb`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/github-deploy.yml` defines the `build_wheels` native runner matrix (`matrix.os`) where `ubuntu-24.04-riscv` must be added. `pyproject.toml` holds `[tool.cibuildwheel]` (`build = [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp314t-*\", \"cp315t*\"]`) in case any riscv64-specific `cibuildwheel` test command or target override is needed.",
+          "paths": [
+            ".github/workflows/github-deploy.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/python-test.yml` runs on `push` and `pull_request` and is the only PR-triggered workflow. Adding a native `ubuntu-24.04-riscv` test job (or running `test.py` via `cibuildwheel` test-command) may be useful for ongoing riscv64 CI coverage, noting that `ubuntu-24.04-riscv` should use system `python3` (with upgraded `pip` for `bitarray` wheels) rather than `actions/setup-python@v7`.",
+          "paths": [
+            ".github/workflows/python-test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/github-deploy.yml` handles both wheel artifact upload (`cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`) and PyPI publishing (`upload_pypi` downloads `cibw-*` and runs `pypa/gh-action-pypi-publish@release/v1`); adding `ubuntu-24.04-riscv` to `build_wheels` automatically wires riscv64 wheels into PyPI releases.",
+          "paths": [
+            ".github/workflows/github-deploy.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` contains `[tool.cibuildwheel]` packaging configuration. `setup.py` already defines `DISABLE_SIMD` for `riscv64` and enables `Py_LIMITED_API` (`cp311-abi3`) automatically, and `MANIFEST.in` already bundles all required C headers and submodule license/attribution files, so `setup.py` and `MANIFEST.in` require no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not enumerate supported CPU architectures, runner matrices, or platform tables, and there is no `docs/` directory or changelog file, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/anycrc/crc.pyx`, `src/anycrc/bits.c`, `src/anycrc/bits.h`, and the `lib/crc-clmul` submodule (`crc.c`, `cpu.c`, `crc.h`) compile cleanly on `linux/riscv64` when `DISABLE_SIMD` is defined (as `setup.py` already does automatically), using the portable table-based CRC implementation; hardware-accelerated RISC-V Zbc/RVV support would be a separate future optimization in `marzooqy/crc-clmul`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `ubuntu-24.04-riscv` to the `matrix.os` list in `.github/workflows/github-deploy.yml` is a minimal, high-confidence `configuration_integration` patch that follows `@marzooqy`'s exact architecture precedent from commit `71cd02792f55bf0ef0e3695e908bbeec46a805eb` ('Build for ARM PCs', which added `ubuntu-24.04-arm` and `windows-11-arm` as native runner rows rather than using QEMU emulation on `ubuntu-latest`).\n\n- **Release coverage & graph**: `github-deploy.yml` triggers on `release: [published]`, builds wheels across `matrix.os` via `pypa/cibuildwheel@v4.3.5`, uploads them as `cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`, and `upload_pypi` downloads `cibw-*` and publishes to PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`). Adding `ubuntu-24.04-riscv` automatically produces all 10 `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t`) and includes them in `upload_pypi`.\n- **Build system & dependencies**: `setup.py` already passes `DISABLE_SIMD` on `riscv64`, compiling `lib/crc-clmul` to its portable table-based implementation (verified with GCC 13.3.0 in the `linux/riscv64` reproduction container). Build dependencies (`setuptools`, `cython`) have `py3-none-any` wheels and optional/test dependency `bitarray` has native `riscv64` wheels on public PyPI; no `pypi.riseproject.dev` index is required.\n- **Fork guards & CI validation**: Neither workflow has `if: github.repository == ...` fork guards, but `github-deploy.yml` only triggers on `release: [published]`. On the fork, the worker should verify riscv64 wheel building and `python test.py` execution (either via a temporary/optional validation run or a riscv64 test check in `.github/workflows/python-test.yml`, noting that `actions/setup-python@v7` does not provide prebuilt riscv64 binaries on `ubuntu-24.04-riscv` so system `python3` or `cibuildwheel` should be used if adding a riscv64 test job).\n- **Risks**: Low. Potential edge cases are limited to `musllinux_1_2_riscv64` or `cp315t`/`cp39` wheel builds inside `cibuildwheel@v4.3.5` (which can be adjusted in `pyproject.toml` if any specific target fails) and ensuring the upstream PR keeps `github-deploy.yml` clean with no debug triggers.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/github-deploy.yml`.",
+        "Verify `cibuildwheel@v4.3.5` builds all target `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t`) and passes `python test.py` on `ubuntu-24.04-riscv`."
+      ],
+      "why": [
+        "PyPI `anycrc 2.1.0` ships 45 wheels for x86_64 and aarch64 but zero `linux/riscv64` wheels.",
+        "`.github/workflows/github-deploy.yml` already uses native runners (`ubuntu-24.04-arm`) and `pypa/cibuildwheel@v4.3.5` with native `ubuntu-24.04-riscv` support.",
+        "`setup.py` already defines `DISABLE_SIMD` on `riscv64`, so no C or Cython source modifications are needed.",
+        "All build and optional test dependencies (`setuptools`, `cython`, `bitarray`) resolve as wheels from public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web indices for blog posts and articles about anycrc and marzooqy, and attempted to fetch the indexed author post at https://marzooqy.github.io/anycrc.html."
+        },
+        "findings": "Web search identified a single 2024 author blog post (`https://marzooqy.github.io/anycrc.html`) explaining the initial motivation and pure-Python CRC comparisons, which now returns HTTP 404. No blog post discusses RISC-V or architecture support policies.",
+        "queries": [
+          "pi-web-access web_search '\"marzooqy/anycrc\" OR \"anycrc\" riscv OR riscv64'",
+          "pi-web-access web_search '\"marzooqy\" \"anycrc\" OR \"crc-clmul\"'",
+          "pi-web-access fetch_content https://marzooqy.github.io/anycrc.html"
+        ],
+        "sources": [
+          {
+            "finding": "Indexed 2024 author post ('Anycrc - Very Fast CRC Library for Python', published 2024-05-05, last edited 2024-08-04) discussing motivation and CRC library comparisons; now returns HTTP 404.",
+            "url": "https://marzooqy.github.io/anycrc.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected both active workflows, their complete git commit history in ./fork, and recent GitHub Actions runs and job lists for both workflows."
+        },
+        "findings": "Upstream CI consists of two workflows: `.github/workflows/github-deploy.yml` (release-only PyPI wheel/sdist build and publish) and `.github/workflows/python-test.yml` (push/PR tests). The architecture precedent is unambiguously native per-architecture runners in `github-deploy.yml`'s `matrix.os` list, established by commit `71cd02792f55bf0ef0e3695e908bbeec46a805eb` adding `ubuntu-24.04-arm` and `windows-11-arm` rather than QEMU emulation on `ubuntu-latest`. Neither workflow has `if: github.repository == ...` fork guards, though `github-deploy.yml` only triggers on `release: [published]` and `upload_pypi` targets `environment: pypi`.",
+        "queries": [
+          "github-authenticated actions_list list_workflows marzooqy/anycrc",
+          "github-authenticated actions_list list_workflow_runs marzooqy/anycrc github-deploy.yml and python-test.yml",
+          "github-authenticated actions_list list_workflow_jobs runs 38420064149 and 41441057977",
+          "git log -p -- .github/workflows/github-deploy.yml and .github/workflows/python-test.yml in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native per-architecture runner matrix `os: [ubuntu-latest, windows-latest, macos-15-intel, windows-11-arm, macos-latest, ubuntu-24.04-arm]` with `pypa/cibuildwheel@v4.3.5`, triggered only on `release: [published]`, with no repository fork guards.",
+            "url": "https://github.com/marzooqy/anycrc/blob/main/.github/workflows/github-deploy.yml"
+          },
+          {
+            "finding": "Direct architecture precedent: `@marzooqy` added `ubuntu-24.04-arm` and `windows-11-arm` as native runner entries in the `matrix.os` list of `github-deploy.yml` (commit 'Build for ARM PCs').",
+            "url": "https://github.com/marzooqy/anycrc/commit/71cd02792f55bf0ef0e3695e908bbeec46a805eb"
+          },
+          {
+            "finding": "Release 2.1.0 deploy run succeeded across all 8 jobs (`Build wheels` on all 6 runners, `Build source distribution`, and `Upload to PyPI`).",
+            "url": "https://github.com/marzooqy/anycrc/actions/runs/38420064149"
+          },
+          {
+            "finding": "Latest `Test Module` run on `main` (`bd29fd5`) succeeded across all 16 jobs (`py_version_test`, `os_test`, and `ba_test`).",
+            "url": "https://github.com/marzooqy/anycrc/actions/runs/41441057977"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, packaging, build, and C/Cython source file in ./fork and the pinned marzooqy/crc-clmul submodule commit 8a184d65ece73561c2f05a91d158e62ea02886fc."
+        },
+        "findings": "The repository has no `docs/` directory, `CONTRIBUTING.md`, `CODEOWNERS`, or PR template; documentation consists solely of `README.md` and release notes. Build and source inspection confirms `setup.py` already handles non-x86_64/aarch64 platforms cleanly by defining `DISABLE_SIMD`, which compiles `lib/crc-clmul` to its portable table-based implementation without any riscv64 source changes.",
+        "highlights": [
+          "`setup.py` already defines `DISABLE_SIMD` on `riscv64`, so `lib/crc-clmul` compiles cleanly to its portable table-based path.",
+          "`README.md` has no architecture matrix or platform restrictions, and the repo has no `docs/`, `CONTRIBUTING.md`, or `CODEOWNERS`."
+        ],
+        "queries": [
+          "Inspect all files in ./fork (README.md, pyproject.toml, setup.py, MANIFEST.in, LICENSE, test.py, src/anycrc/*)",
+          "github-authenticated get_file_contents marzooqy/crc-clmul README.md, crc.h, cpu.c, intrinsics.h, crc.c"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation, usage, optional `bitarray`, and x86 benchmark results; lists no supported architecture table or platform exclusions.",
+            "url": "https://github.com/marzooqy/anycrc/blob/main/README.md"
+          },
+          {
+            "finding": "Automatically adds `('DISABLE_SIMD', None)` macro whenever `platform.machine().lower()` is not in `('x86_64', 'amd64', 'aarch64', 'arm64', 'arm64_v8a')` or `sys.maxsize < 2**32`, and enables `Py_LIMITED_API` (`cp311-abi3`) for non-free-threaded Python 3.11+.",
+            "url": "https://github.com/marzooqy/anycrc/blob/main/setup.py"
+          },
+          {
+            "finding": "When `DISABLE_SIMD` is defined, `cpu_check_features()` is an empty function and `cpu_enable_simd` remains `false`, avoiding x86/aarch64 feature-detection code.",
+            "url": "https://github.com/marzooqy/crc-clmul/blob/8a184d65ece73561c2f05a91d158e62ea02886fc/cpu.c"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/tree/main/project-reports and scanned all lines of projects.yml for 'anycrc' or 'marzooqy'."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `marzooqy/anycrc` in `project-reports/` or `projects.yml`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml` for `anycrc` and `marzooqy`; no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (search for anycrc and marzooqy)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; none matches `anycrc` or `marzooqy/anycrc` (the only `*crc*` report is `crc32c.md`, a different project).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains zero references to `anycrc` or `marzooqy`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, PyPI metadata, and web search results for mailing lists, Google Groups, Discourse, or chat channels."
+        },
+        "findings": "No mailing list, forum, or external discussion channel exists for `marzooqy/anycrc`. All user and contributor communication happens on GitHub Issues and Pull Requests.",
+        "justification": "`marzooqy/anycrc` is a single-maintainer GitHub project with no mailing list, forum, or chat channel referenced in its repository, PyPI metadata, or web search results.",
+        "queries": [
+          "Inspect README.md, pyproject.toml, and PyPI metadata for mailing lists or forums",
+          "pi-web-access web_search '\"anycrc\" python documentation website blog mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "Small single-maintainer repository using GitHub Issues and Pull Requests only; no mailing list, Discussions, or external forum is linked.",
+            "url": "https://github.com/marzooqy/anycrc"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and review records on every human-authored PR (#2, #3, #22) and every issue (#1, #4) in marzooqy/anycrc."
+        },
+        "findings": "Hussain Al Marzooq (`@marzooqy`) is the sole owner, reviewer, and release manager. Reviews are informal and pragmatic: `@marzooqy` responds promptly, aligns Python/platform support closely with what `pypa/cibuildwheel` supports out of the box, and prefers small, clean CI and packaging changes.",
+        "highlights": [
+          "Sole maintainer Hussain Al Marzooq (`@marzooqy`) aligns platform and Python support directly with `pypa/cibuildwheel`.",
+          "Past PRs (`#2`, `#3`, `#22`) show quick, pragmatic reviews that favor minimal, self-contained changes without extra complexity."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get/get_reviews/get_comments/get_review_comments for PRs #2, #3, #22",
+          "github-authenticated issue_read get_comments for issues #1 and #4",
+          "git log --format='%an <%ae>' in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`@marzooqy` asked whether Python 3.8 support was still needed because `cibuildwheel` dropped it, showing reliance on `cibuildwheel` defaults for wheel matrix maintenance.",
+            "url": "https://github.com/marzooqy/anycrc/pull/22#issuecomment-5789808766"
+          },
+          {
+            "finding": "`@marzooqy` merged PR `#22` after dropping Python 3.8 and simplifying the CI test matrix to just `bitarray==3.3.2` and latest.",
+            "url": "https://github.com/marzooqy/anycrc/pull/22#issuecomment-5806289131"
+          },
+          {
+            "finding": "`@marzooqy` quickly approved and merged small, focused packaging fixes (`#2`, `#3`) with minimal ceremony.",
+            "url": "https://github.com/marzooqy/anycrc/pull/2#issuecomment-2690054662"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 46 files of anycrc 2.1.0 on PyPI, all build/test dependencies on both public PyPI and pypi.riseproject.dev, GitHub Releases, and cibuildwheel v4.3.5 riscv64 container pins and build identifiers."
+        },
+        "findings": "`anycrc 2.1.0` is released exclusively to PyPI via `.github/workflows/github-deploy.yml` triggered by GitHub Releases. Public PyPI currently has zero `riscv64` wheels for `anycrc`. Every build dependency (`setuptools`, `cython`) and optional/test dependency (`bitarray`) has compatible wheels directly on public PyPI (`py3-none-any` or native `riscv64` manylinux/musllinux wheels), so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/anycrc/json, cython/json, setuptools/json, bitarray/json",
+          "Fetch https://pypi.riseproject.dev/simple/anycrc/, bitarray/, cython/, setuptools/",
+          "github-authenticated list_releases marzooqy/anycrc",
+          "github-authenticated get_file_contents pypa/cibuildwheel v4.3.5 pinned_docker_images.cfg and build-platforms.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.1.0` publishes 45 wheels (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t` on x86_64/aarch64 Linux, macOS, and Windows) plus 1 sdist; zero `riscv64` wheels exist on public PyPI.",
+            "url": "https://pypi.org/pypi/anycrc/json"
+          },
+          {
+            "finding": "RISE index currently hosts downstream-built `anycrc-2.0.0` (`cp311-abi3`, `cp314t`) and `anycrc-2.1.0` (`cp314t`) `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/anycrc/"
+          },
+          {
+            "finding": "Optional/test dependency `bitarray 3.12.5` already publishes official `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI for `cp39` through `cp315t`.",
+            "url": "https://pypi.org/pypi/bitarray/json"
+          },
+          {
+            "finding": "Build dependency `cython 3.3.2` publishes `cython-3.3.2-py3-none-any.whl` on public PyPI (and `setuptools 84.2.1` publishes `setuptools-84.2.1-py3-none-any.whl`).",
+            "url": "https://pypi.org/pypi/cython/json"
+          },
+          {
+            "finding": "`cibuildwheel@v4.3.5` pins `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images supporting all 5 `anycrc` build selectors (`cp39`, `cp310`, `cp311`, `cp314t`, `cp315t`).",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, confirmed zero issue comments, checked empty history.json (generation 0 revision 0), and read the linked downstream build-anycrc.yml recipe."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#71` designates `marzooqy/anycrc` as a Level-0 riscv64 upstreaming candidate whose build and test dependencies are available on public PyPI. No comments or steering overrides exist on the tracking issue, and `history.json` has zero prior plans or attempts. The linked downstream recipe in `riseproject-dev/python-wheels` confirms `anycrc` builds cleanly with `cibuildwheel` on `manylinux_riscv64` and passes `test.py`.",
+        "queries": [
+          "Read task.context.tracking_issue.description for riseproject-dev/porting-agent#71",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#71",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-anycrc.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `marzooqy/anycrc` (version 2.1.0, Level-0 riscv64 upstreaming candidate) with build requirements `cython` and `setuptools`, no required runtime dependencies, and zero comments on the tracking issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/71"
+          },
+          {
+            "finding": "Downstream recipe builds `anycrc` with `cibuildwheel` on `manylinux_riscv64` (`cp311-abi3` and `cp314t`) with `submodules: recursive` and runs `python {project}/test.py` without needing `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-anycrc.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 2 issues in marzooqy/anycrc (hasNextPage: false), read all comments on both issues, ran semantic searches for RISC-V and architecture terms, and enumerated all 0 issues in marzooqy/crc-clmul."
+        },
+        "findings": "There are only two issues in the entire history of `marzooqy/anycrc` (`#1` and `#4`, both closed) and zero issues in `marzooqy/crc-clmul`. Neither repository has any prior issue, objection, or discussion mentioning RISC-V, `riscv64`, or architecture support policy.",
+        "queries": [
+          "github-authenticated list_issues marzooqy/anycrc (all states)",
+          "github-authenticated search_issues marzooqy/anycrc query='riscv riscv64 rv64'",
+          "github-authenticated search_issues marzooqy/anycrc query='arm aarch64 architecture wheel platform'",
+          "github-authenticated list_issues marzooqy/crc-clmul (all states)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed feature request by `@TexZK` asking for `crc_combine()`; `@marzooqy` implemented and released it in 1.1.0 within nine days.",
+            "url": "https://github.com/marzooqy/anycrc/issues/1"
+          },
+          {
+            "finding": "Closed bug report by `@ZakDanger` about `bitarray` changing `.endian()` to `.endian`; `@marzooqy` fixed it promptly in 1.3.4.",
+            "url": "https://github.com/marzooqy/anycrc/issues/4"
+          },
+          {
+            "finding": "The underlying C submodule repository has zero issues (open or closed).",
+            "url": "https://github.com/marzooqy/crc-clmul/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 23 pull requests in marzooqy/anycrc (all closed: 13 merged, 10 unmerged) and all 0 pull requests in marzooqy/crc-clmul; read PR bodies, comments, and reviews for all 3 human-authored PRs (#2, #3, #22) and Dependabot PR #25."
+        },
+        "findings": "All 23 PRs in `marzooqy/anycrc` are closed (20 Dependabot bumps and 3 external PRs `#2`, `#3`, `#22` by `@tipabu`, all merged). No prior PR has proposed RISC-V support. Dependabot PR `#25` already updated `pypa/cibuildwheel` to `v4.3.5`, which includes native `riscv64` runner support (`pypa/cibuildwheel#2990`).",
+        "queries": [
+          "github-authenticated list_pull_requests marzooqy/anycrc state=all perPage=100",
+          "github-authenticated search_pull_requests marzooqy/anycrc query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests marzooqy/anycrc query='arm OR aarch64 OR wheel OR cibuildwheel'",
+          "github-authenticated list_pull_requests marzooqy/crc-clmul state=all perPage=100"
+        ],
+        "sources": [
+          {
+            "finding": "Merged Dependabot PR updating `pypa/cibuildwheel` from 4.2.1 to 4.3.5; release notes explicitly include native `riscv64` GitHub Actions fallback to system `python3` (`pypa/cibuildwheel#2990`).",
+            "url": "https://github.com/marzooqy/anycrc/pull/25"
+          },
+          {
+            "finding": "Merged PR by `@tipabu` making `bitarray` optional and expanding bitarray compatibility; `@marzooqy` discussed Python 3.8 deprecation and merged with refactored CI test adjustments.",
+            "url": "https://github.com/marzooqy/anycrc/pull/22"
+          },
+          {
+            "finding": "Merged PR by `@tipabu` adding C header files to `MANIFEST.in` so sdists compile.",
+            "url": "https://github.com/marzooqy/anycrc/pull/2"
+          },
+          {
+            "finding": "Merged PR by `@tipabu` adding SPDX license metadata to `pyproject.toml`.",
+            "url": "https://github.com/marzooqy/anycrc/pull/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, PyPI metadata, README.md, and web search results; attempted to fetch https://marzooqy.github.io/."
+        },
+        "findings": "The project has no standalone official website; both `pyproject.toml` and PyPI point exclusively to the GitHub repository, and the author's former GitHub Pages site (`https://marzooqy.github.io/`) returns HTTP 404.",
+        "justification": "`marzooqy/anycrc` does not maintain a standalone project website; its sole homepage in `pyproject.toml` and PyPI metadata is the GitHub repository, and `https://marzooqy.github.io/` returns HTTP 404.",
+        "queries": [
+          "Inspect pyproject.toml [project.urls] and PyPI project_urls for anycrc",
+          "pi-web-access web_search '\"anycrc\" python documentation website blog mailing list'",
+          "pi-web-access fetch_content https://marzooqy.github.io/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only `Homepage = \"https://github.com/marzooqy/anycrc\"` with no separate project website or documentation site.",
+            "url": "https://github.com/marzooqy/anycrc/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page links only to `https://github.com/marzooqy/anycrc`.",
+            "url": "https://pypi.org/project/anycrc/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`anycrc` (`marzooqy/anycrc`, version `2.1.0`) is a Python CRC library with a Cython/C extension (`src/anycrc/crc.pyx`, `src/anycrc/bits.c`, and the `lib/crc-clmul` submodule at `marzooqy/crc-clmul`). It currently publishes 45 platform wheels and 1 sdist on PyPI via `.github/workflows/github-deploy.yml` using `pypa/cibuildwheel@v4.3.5` on native per-architecture GitHub Actions runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-latest`), but no `linux/riscv64` wheels.\n\nNo upstream C or Cython source changes are required: `setup.py` already passes `-DDISABLE_SIMD` on every architecture other than `x86_64` and `aarch64`, selecting the portable table-based CRC implementation in `lib/crc-clmul/crc.c` and disabling SIMD feature probing in `lib/crc-clmul/cpu.c`. Direct compilation of `src/anycrc/bits.c`, `lib/crc-clmul/crc.c`, and `lib/crc-clmul/cpu.c` with `gcc -O2 -DDISABLE_SIMD -fPIC` succeeded inside the `linux/riscv64` reproduction container, and all build and optional test dependencies (`setuptools`, `cython`, `bitarray`) resolve as prebuilt wheels from public PyPI without requiring `pypi.riseproject.dev`. Because `pypa/cibuildwheel@v4.3.5` already supports native `ubuntu-24.04-riscv` runners (`pypa/cibuildwheel#2990`) and provides pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images covering the exact `[tool.cibuildwheel]` build list (`cp39-*`, `cp310-*`, `cp311-*`, `cp314t-*`, `cp315t*`), a bounded `configuration_integration` contribution adding `ubuntu-24.04-riscv` to `.github/workflows/github-deploy.yml` (with optional PR-time riscv64 CI validation in `.github/workflows/python-test.yml`) can deliver official riscv64 wheels.",
+    "tracking_issue_description_digest": "47a620660ad31c1f3582058718119826772b9582825ed03ee564e1404bf18aa4"
+  },
+  "digests": {
+    "artifact": "sha256:5981fe2bb6784fedaee2c7512e2bef9033615cf6af8343038e3a7e25ef88b94b"
+  },
+  "evidence_id": "plan-marzooqy--anycrc--71-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a configuration_integration contribution for marzooqy/anycrc (v2.1.0) to add native ubuntu-24.04-riscv wheel builds to .github/workflows/github-deploy.yml using the existing pypa/cibuildwheel@v4.3.5 workflow. setup.py already defines DISABLE_SIMD on riscv64, C sources compile cleanly on linux/riscv64, and all build and optional test dependencies (setuptools, cython, bitarray) resolve as wheels from public PyPI."
+}

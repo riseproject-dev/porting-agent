@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-17T01:58:47.109076+00:00",
+  "cause": {
+    "id": "development-pr-1-5bce8690d9e021b22d94f1293bf5bc38bcc5cba1",
+    "type": "tick"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/builder-image.yml",
+      ".github/workflows/codeql.yml",
+      ".github/workflows/egress-deny-guard.yml",
+      ".github/workflows/full-suite.yml",
+      ".github/workflows/kind-lifecycle.yml",
+      ".github/workflows/publish-npm-dev.yml",
+      ".github/workflows/release-qualification.yml",
+      ".github/workflows/release.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "5bce8690d9e021b22d94f1293bf5bc38bcc5cba1",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49955117548
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

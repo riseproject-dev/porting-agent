@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T01:58:47.109076+00:00",
+  "cause": {
+    "id": "ci-1499384209-49926214678-1",
+    "type": "observation"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1499384209-49926214678-1",
+    "from_state": "development.waiting_ci",
+    "head": "f215e5ab8cc1d43932b65b819744d1da67f192ab",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49955117548
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
