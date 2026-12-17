@@ -1,0 +1,573 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8a467481e508c933ccd64c08670bc3bb75db005d",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057385866,
+        "name": "pyodide (cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386186,
+        "name": "binary (ubuntu-24.04-arm, cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386220,
+        "name": "binary (macos-15, cp315t)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386234,
+        "name": "binary (windows-11-arm, cp314t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386236,
+        "name": "pyodide (cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386243,
+        "name": "binary (macos-15-intel, cp314t)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386246,
+        "name": "binary (windows-11-arm, cp315)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386247,
+        "name": "binary (macos-15-intel, cp311)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386273,
+        "name": "binary (macos-15, cp314)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386275,
+        "name": "binary (macos-15, cp313)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386277,
+        "name": "source",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386287,
+        "name": "binary (macos-15, cp315)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386343,
+        "name": "binary (macos-15, cp314t)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386435,
+        "name": "pyodide (cp315)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386515,
+        "name": "binary (ubuntu-24.04, cp313)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386549,
+        "name": "binary (ubuntu-24.04-riscv, cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386553,
+        "name": "binary (ubuntu-24.04-arm, cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386556,
+        "name": "binary (ubuntu-24.04-arm, cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386585,
+        "name": "binary (windows-11-arm, cp315t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386587,
+        "name": "binary (ubuntu-24.04, cp315)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386589,
+        "name": "binary (ubuntu-24.04-riscv, cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386592,
+        "name": "binary (ubuntu-24.04-arm, cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386607,
+        "name": "binary (windows-latest, cp315t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386623,
+        "name": "binary (ubuntu-24.04-riscv, cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386633,
+        "name": "binary (windows-11-arm, cp313)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386656,
+        "name": "binary (windows-11-arm, cp314)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386658,
+        "name": "binary (ubuntu-24.04, cp311)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386660,
+        "name": "binary (ubuntu-24.04-riscv, cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386666,
+        "name": "binary (ubuntu-24.04, cp312)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386674,
+        "name": "binary (ubuntu-24.04, cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386690,
+        "name": "binary (ubuntu-24.04-riscv, cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386714,
+        "name": "binary (windows-latest, cp314t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386730,
+        "name": "binary (ubuntu-24.04, cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386737,
+        "name": "binary (windows-latest, cp314)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386749,
+        "name": "binary (ubuntu-24.04-riscv, cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386752,
+        "name": "binary (ubuntu-24.04-riscv, cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386762,
+        "name": "binary (ubuntu-24.04-arm, cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386764,
+        "name": "binary (macos-15-intel, cp312)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386779,
+        "name": "binary (windows-latest, cp311)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386780,
+        "name": "binary (macos-15-intel, cp315t)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386791,
+        "name": "binary (windows-11-arm, cp312)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386803,
+        "name": "binary (macos-15-intel, cp314)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386807,
+        "name": "binary (macos-15-intel, cp315)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386836,
+        "name": "binary (windows-latest, cp312)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386837,
+        "name": "binary (windows-latest, cp313)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386838,
+        "name": "binary (windows-latest, cp315)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386844,
+        "name": "binary (macos-15-intel, cp313)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386852,
+        "name": "binary (ubuntu-24.04-arm, cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386856,
+        "name": "binary (ubuntu-24.04, cp314)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386926,
+        "name": "binary (windows-11-arm, cp311)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386936,
+        "name": "binary (macos-15, cp311)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154057386958,
+        "name": "binary (macos-15, cp312)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154057386963,
+        "name": "binary (ubuntu-24.04-arm, cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154172130050,
+        "name": "pypi_publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/apsw",
+    "repository_id": 1499986405,
+    "run_attempt": 1,
+    "run_id": 49979642708,
+    "test_merge_sha": null,
+    "workflow_id": 457285078,
+    "workflow_path": ".github/workflows/build-testpypi.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T08:54:36.528865+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "debug_present": false,
+  "evidence_id": "ci-1499986405-49979642708-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'binary (macos-15, cp312)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-testpypi.yml run 49979642708 attempt 1: not_executed"
+}

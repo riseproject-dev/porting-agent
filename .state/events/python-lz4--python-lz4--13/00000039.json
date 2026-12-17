@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T08:54:36.528865+00:00",
+  "cause": {
+    "id": "python-lz4--python-lz4/13@g0.r14:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "Build riscv64 wheels on ubuntu-24.04 CIBW_BUILD=cp313t-*",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "python-lz4--python-lz4/13@g0.r14:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50014182746
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "agent_running"
+  }
+}

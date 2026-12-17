@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T08:54:36.528865+00:00",
+  "cause": {
+    "id": "ci-1499986405-49979642708-1",
+    "type": "observation"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "binary (macos-15, cp312)"
+      }
+    ],
+    "evidence_id": "ci-1499986405-49979642708-1",
+    "from_state": "development.waiting_ci",
+    "head": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50014182746
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
