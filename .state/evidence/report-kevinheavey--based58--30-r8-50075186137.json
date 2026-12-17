@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-17T15:28:08.845418+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17132321488,
+      "run_id": "50075186137"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "d2616ba0d59f0e9d55b62188d4d49dba6e40d097",
+    "head_before": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "patch": {
+      "base": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+      "head": "d2616ba0d59f0e9d55b62188d4d49dba6e40d097",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip3 install -U pip maturin pytest in a single command under pip 24.0 inside the ubuntu-24.04-riscv container.",
+          "evidence": "Timed out after 660s compiling maturin 1.16.0 from sdist because pip 24.0 did not select the manylinux_2_31_riscv64 wheel before pip itself was upgraded.",
+          "lesson": "Upgrade pip first (pip3 install -U pip) so pip 26.3.1 resolves the prebuilt maturin riscv64 wheel.",
+          "outcome": "failed",
+          "title": "Combined pip3 install -U pip maturin pytest in riscv64 container"
+        },
+        {
+          "description": "Upgraded pip to 26.3.1 first inside /tmp/venv activated via POSIX . /tmp/venv/bin/activate, installed prebuilt maturin 1.16.0 and pytest 9.2.0 wheels from PyPI, built the release wheel, installed offline, and ran pytest -v tests.",
+          "evidence": "Exit 0 (log sha256 2ba3c9eb5d1c1146fc5204658f891a8ad8332a4ace127806b779ec6a0d243c91): built based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl in 9m45s and passed 27/27 pytest tests in 0.95s.",
+          "lesson": "Two-step pip upgrade resolves all dependencies as wheels on riscv64; QEMU release builds of PyO3 need a 1200s wall-time budget.",
+          "outcome": "adopted",
+          "title": "Two-step pip upgrade and riscv64 wheel build/test reproduction"
+        },
+        {
+          "description": "Rebuilt 4 commits on base_sha: a6841b8d (workflow/action/toolchain updates with full commit rationale and POSIX . /tmp/venv/bin/activate in musllinux/musllinux-cross), cb0f03e2 (pure riscv64 matrix + QEMU test), 3ec957d7 ({debug} macos disable), d2616ba0 ({debug} lint/nox disable).",
+          "evidence": "HEAD d2616ba0d59f0e9d55b62188d4d49dba6e40d097, patches.mbox sha256 6c787a59e2032aae8b21247aff6097d1cd4e30d9552172273a90580e8c6b5b1c; net diff vs expected_head touches only .github/workflows/build.yml; YAML valid; Round 1 review loop 3/3 OK (0 P0, 0 P1, 1 optional P2).",
+          "lesson": "Activating /tmp/venv with POSIX . /tmp/venv/bin/activate works in Alpine /bin/sh while keeping the upstream pip3/python3 lines intact.",
+          "outcome": "adopted",
+          "title": "Rewrite series into separate workflow-update, riscv64, and {debug} commits with POSIX venv activation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite in the linux/riscv64 Ubuntu 24.04 reproduction Docker image.",
+          "why": "Satisfy mandatory riscv64 reproduction before editing and verify POSIX . /tmp/venv/bin/activate with pip3 and python3."
+        },
+        {
+          "what": "Rewrote the series on base_sha 6430e6a421d898e16b8d92c98c5a52d6686baff6 into 4 commits: workflow/toolchain modernization with full rationale, separate riscv64 enablement commit, and the 2 preserved {debug} commits.",
+          "why": "Address all four inline review comments from luhenry (IDs 4957544729, 4957548273, 4957563427, 4957569915) while keeping CI green."
+        },
+        {
+          "what": "Ran a 1-round independent review loop with 3 parallel reviewer subagents covering correctness/security, review feedback/conventions, and simplicity/scope.",
+          "why": "Verify the rewritten series has zero P0/P1 defects and completely satisfies every review comment and rule."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "pip 24.0 downloaded maturin-1.16.0.tar.gz when pip and maturin were installed in one command; resolved by running pip3 install -U pip first.",
+          "what": "First riscv64 reproduction attempt timed out after 660s building maturin from source."
+        },
+        {
+          "evidence": "QEMU riscv64 release build took 9m45s; resolved by raising timeout to 1200s, exiting 0.",
+          "what": "Second riscv64 reproduction attempt timed out at 660s during QEMU release compilation of pyo3-macros-backend."
+        }
+      ],
+      "history_digest": "2ab93642bfcc3b2b648b10b551f30296a8051de7775dd3a4c26f42030993b64e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Commit a6841b8d's first bullet groups uraimo/run-on-arch-action@v3 under 'retired v2 actions', whereas the diff changes it from @master to @v3.",
+            "resolution": "Deferred as optional P2 commit-message wording polish (can be refined during submission_rewrite if desired).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording imprecision in commit 1 body for uraimo/run-on-arch-action"
+          }
+        ],
+        "round_digests": [
+          "6c787a59e2032aae8b21247aff6097d1cd4e30d9552172273a90580e8c6b5b1c"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents (correctness/regressions/security: OK; review feedback/steering/conventions: OK with 1 optional P2 wording note; simplicity/scope/tests: OK). Zero P0 or P1 findings; stopped with optional_only and delivered the exact reviewed series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the development branch series on base_sha to address all four owner review comments on PR #1: split riscv64 enablement into its own commit, documented dtolnay/rust-toolchain@stable, --no-sdist removal, and Alpine PEP 668 venv rationale in the workflow-update commit, and updated musllinux/musllinux-cross to activate /tmp/venv with POSIX dot-sourcing.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in ubuntu-24.04-riscv Docker image",
+          "evidence": "Exit 0, 27 passed in 0.95s, log sha256 2ba3c9eb5d1c1146fc5204658f891a8ad8332a4ace127806b779ec6a0d243c91",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML safe_load validation of all 4 modified workflow files",
+          "evidence": "build.yml, release.yml, lint.yml, and nox.yml all parsed cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer Round 1 review loop",
+          "evidence": "All 3 reviewers returned OK / OK with notes (0 P0, 0 P1, 1 optional P2) on series sha256 6c787a59e2032aae8b21247aff6097d1cd4e30d9552172273a90580e8c6b5b1c",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI run on rewritten head d2616ba0d59f0e9d55b62188d4d49dba6e40d097",
+          "evidence": "Will run automatically after trusted push to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r8.rerun2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "50075186137"
+    }
+  },
+  "digests": {
+    "report": "e0ec5d888be2e31e9c1463691f89e6125fe1be4e236db0147c02087a5694b3f6"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r8-50075186137",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the development branch series on base_sha to address all four owner review comments on PR #1: split riscv64 enablement into its own commit, documented dtolnay/rust-toolchain@stable, --no-sdist removal, and Alpine PEP 668 venv rationale in the workflow-update commit, and updated musllinux/musllinux-cross to activate /tmp/venv with POSIX dot-sourcing."
+}
