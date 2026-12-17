@@ -1,0 +1,842 @@
+{
+  "collected_at": "2026-12-17T02:06:08.584268+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-26-intel, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/deploy.yml",
+          "proposed_change": "--- a/.github/workflows/deploy.yml\n+++ b/.github/workflows/deploy.yml\n@@ -12,7 +12,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-26-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-26-intel, macos-latest]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.4 (managed manylinux/musllinux Docker containers)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Windows ARM64 wheels (#40)",
+          "Build wheels for Python 3.15 + freethreaded (#38)",
+          "Deploy: change Intel MacOS runner",
+          "add linux-arm to build-matrix in deploy.yml",
+          "Build MacOS arm64 wheels"
+        ],
+        "observations": "83 of the last 100 non-merge commits start with an uppercase letter and 12 start with lowercase; 0 end with a period; 0 carry `Signed-off-by:` trailers; only 8 have a commit body. Recent PRs (`#38`, `#40`) were squash-merged with the PR number appended (`(#40)`), while `#34` was merged as a single commit. Imperative mood without a mandatory prefix is the norm, e.g. `Add Linux RISC-V 64 wheels`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "Deploy:",
+            "chore:",
+            "fix:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "5b07e10879..200487f70a (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`5b07e10879..200487f70a`) on `master`: concise imperative titles (median 31 chars, p90 48 chars, max 59 chars), no trailing periods, no `Signed-off-by:` trailers, optional area prefix (e.g. `CI:`, `Deploy:`, `chore:`).",
+            "url": "https://github.com/MKuranowski/aiocsv/commits/master"
+          },
+          {
+            "finding": "Recent wheel-matrix PR commits (`#34`, `#38`, `#40`) are single-commit PRs with short descriptive titles like `Add Windows ARM64 wheels (#40)` and `add linux-arm to build-matrix in deploy.yml`.",
+            "url": "https://github.com/MKuranowski/aiocsv/commits/master/.github/workflows/deploy.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 59,
+          "median": 31,
+          "p90": 48
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "readme.md",
+            "summary": "Documents project usage, `csv` module differences, and `## Development` guidelines: contributions are welcome (open an issue beforehand for new features; non-`csv` features will be rejected), build with `python -m build` or `pip install --editable .`, run tests with `pytest` and `pytest-asyncio`, check Python formatting/types with `ruff` and strict `pyright`, and format C with `clang-format`.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/readme.md"
+          }
+        ],
+        "instructions": [
+          "Contributions must stay aligned with `aiocsv`'s scope as a drop-in replacement for stdlib `csv` (no unrelated features).",
+          "Run `pytest` after `pip install --editable .` when changing Python or C code.",
+          "Ensure `ruff` formatting and strict `pyright` type checks pass (checked automatically by `.github/workflows/test.yml`).",
+          "No CLA, DCO `Signed-off-by`, or changelog entry is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "readme.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains the `## Development` section with build, test, linting, and contribution guidance. No standalone `CONTRIBUTING.md`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/readme.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md` or `docs/` directory.",
+            "url": "https://github.com/MKuranowski/aiocsv/tree/200487f70a33e6b346c93431ed9254d1f72b13b0"
+          },
+          {
+            "finding": "`.github/` directory contains only `workflows/`; no pull request template exists.",
+            "url": "https://github.com/MKuranowski/aiocsv/tree/200487f70a33e6b346c93431ed9254d1f72b13b0/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the change to `.github/workflows/deploy.yml` minimal (a single runner addition to `matrix.os`), matching `#34` and `#40`.",
+          "Do not add unrelated workflow changes, external dependencies, or network-dependent tests.",
+          "Provide evidence from a fork run of `deploy.yml` (or riscv64 wheel build verification) showing `build_wheels` succeeds for `ubuntu-24.04-riscv`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/deploy.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, targeted changes to `matrix.os` matching existing runner entries, zero unrelated refactors or extra dependencies, and ideally a link to a passing fork `deploy.yml` build run proving wheels build cleanly.",
+                "login": "MKuranowski",
+                "review_urls": [
+                  "https://github.com/MKuranowski/aiocsv/pull/34",
+                  "https://github.com/MKuranowski/aiocsv/pull/38",
+                  "https://github.com/MKuranowski/aiocsv/pull/40"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log .github/workflows/deploy.yml",
+          "MKuranowski/aiocsv PRs #34, #36, #38, #40"
+        ],
+        "sources": [
+          {
+            "finding": "`@MKuranowski` reviewed and merged the `ubuntu-24.04-arm` addition to `.github/workflows/deploy.yml`.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/34"
+          },
+          {
+            "finding": "`@MKuranowski` reviewed and merged the `cibuildwheel@v4.3.4` update in `.github/workflows/deploy.yml` after verifying the linked fork CI run.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/38"
+          },
+          {
+            "finding": "`@MKuranowski` reviewed and merged the `windows-11-arm` addition to `.github/workflows/deploy.yml`.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/40"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "mkuranowski--aiocsv/66",
+    "dependency_graph": {
+      "assessment": "`aiocsv` has a single pure-Python runtime dependency (`typing-extensions`) with zero transitive dependencies, making it a clean Level-0 riscv64 porting target.\n\n- **Runtime dependencies**: `project_graph_query` records `typing-extensions` as the sole direct dependency of `aiocsv` 1.4.2, and a follow-up query confirmed `typing-extensions` has 0 dependencies. This matches `pyproject.toml` (`dependencies = [\"typing_extensions\"]`) and `requirements.txt`.\n- **Build and test dependencies (omitted from PyPI runtime graph)**: `pyproject.toml` specifies build requirements `setuptools>=61.0` and `wheel`; `requirements.dev.txt` adds test dependencies `aiofiles`, `pytest`, and `pytest-asyncio` (plus linters `ruff` and `pyright` used only in the x86_64 `lint` job). All build and test dependencies publish pure-Python `py3-none-any.whl` wheels on public PyPI.\n- **Reverse dependencies**: `project_graph_query` identifies two PyPI reverse dependencies (`influxdb-client` 1.50.0 and `querysource` 5.3.0), and Ubuntu resolute ships `python3-aiocsv` `1.4.0-1build1` on `riscv64`, `arm64`, and `amd64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiocsv",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?direction ?rel ?pkg ?name ?ver WHERE {\n  {\n    BIND(\"direct_dep\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/aiocsv/1.4.2> core:directlyDependsOn ?pkg .\n    BIND(core:directlyDependsOn AS ?rel)\n    OPTIONAL { ?pkg core:packageName ?name . }\n    OPTIONAL { ?pkg core:versionString ?ver . }\n  } UNION {\n    BIND(\"reverse_dep\" AS ?direction)\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/aiocsv> .\n    BIND(core:directlyDependsOn AS ?rel)\n    OPTIONAL { ?pkg core:packageName ?name . }\n    OPTIONAL { ?pkg core:versionString ?ver . }\n  } UNION {\n    BIND(\"deb_pkg\" AS ?direction)\n    ?pkg core:packageName \"python3-aiocsv\" .\n    BIND(core:packageName AS ?rel)\n    BIND(\"python3-aiocsv\" AS ?name)\n    OPTIONAL { ?pkg core:versionString ?ver . }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "rel",
+            "pkg",
+            "name",
+            "ver"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "name": {
+                "type": "literal",
+                "value": "querysource"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/querysource/5.3.0"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "name": {
+                "type": "literal",
+                "value": "influxdb-client"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/influxdb-client/1.50.0"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "deb_pkg"
+              },
+              "name": {
+                "type": "literal",
+                "value": "python3-aiocsv"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-aiocsv/1.4.0-1build1"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#packageName"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "deb_pkg"
+              },
+              "name": {
+                "type": "literal",
+                "value": "python3-aiocsv"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/python3-aiocsv/1.4.0-1build1"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#packageName"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "deb_pkg"
+              },
+              "name": {
+                "type": "literal",
+                "value": "python3-aiocsv"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/python3-aiocsv/1.4.0-1build1"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#packageName"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`aiocsv` is an async Python CSV library with a pure C11 extension (`aiocsv/_parser.c`) targeting Python 3.11+.",
+      "PyPI `aiocsv` 1.4.2 ships 56 wheels for x86_64, aarch64, Windows, and macOS, with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/deploy.yml`.",
+      "This matches the native-runner precedent of `#34` (`ubuntu-24.04-arm`) and `#40` (`windows-11-arm`) with `pypa/cibuildwheel@v4.3.4`.",
+      "Verified on `linux/riscv64` Docker: all dependencies are pure-Python on PyPI, `_parser.c` compiles cleanly, and 59/61 tests pass (2 skipped)."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Mikołaj Kuranowski (`@MKuranowski`)",
+        "role": "Sole repository owner, primary author (144/150 commits), reviewer, and PyPI release manager",
+        "sources": [
+          "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/pyproject.toml",
+          "https://github.com/MKuranowski/aiocsv/pull/34",
+          "https://github.com/MKuranowski/aiocsv/pull/38",
+          "https://github.com/MKuranowski/aiocsv/pull/40"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use `setuptools>=61.0` and `wheel` (`pyproject.toml` with `build-backend = \"setuptools.build_meta\"` and `setup.py` defining `Extension(name=\"aiocsv._parser\", sources=[\"aiocsv/_parser.c\"])`).\n\n- Unit tests run in `.github/workflows/test.yml` (`tests` job) on `ubuntu-latest` across CPython `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, and `3.15t` via `pip install -Ur requirements.dev.txt`, `pip install -e .`, and `pytest`.\n- Linting and strict type checking run in `.github/workflows/test.yml` (`lint` job) on `ubuntu-latest` with Python 3.11 via `astral-sh/ruff-action@v4.0.0` and `jakebailey/pyright-action@v3`.\n- Release wheel builds run in `.github/workflows/deploy.yml` (`build_wheels` job) using `pypa/cibuildwheel@v4.3.4` with `CIBW_ARCHS: auto` and `CIBW_BUILD: cp3*-*` across native runners, followed by `upload_pypi` using `pypa/gh-action-pypi-publish@release/v1`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `aiocsv` 1.4.2 publishes 56 wheels for CPython 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15, and 3.15t across `manylinux` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`), plus sdist. Zero `riscv64` wheels are published on PyPI. Metadata `Homepage` links `https://github.com/MKuranowski/aiocsv`.",
+          "kind": "pypi",
+          "name": "aiocsv",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/aiocsv/"
+        },
+        {
+          "evidence": "Project graph records `python3-aiocsv` version `1.4.0-1build1` built for `riscv64`, `arm64`, and `amd64` in Ubuntu resolute.",
+          "kind": "distribution_package",
+          "name": "python3-aiocsv (Ubuntu resolute / Debian)",
+          "riscv64": "published",
+          "url": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-aiocsv/1.4.0-1build1"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 8 `riscv64` wheels for `aiocsv` 1.4.1 (`cp312`, `cp313`, `cp314`, `cp314t` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), built via `riseproject-dev/python-wheels` `.github/workflows/build-aiocsv.yml`.",
+          "kind": "other",
+          "name": "RISE Python wheels index (aiocsv)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/aiocsv/"
+        },
+        {
+          "evidence": "The community conda-forge feedstock (`recipe/meta.yaml` at 1.4.0) builds from the PyPI sdist; it is maintained separately by `@apmorton` and does not ship `linux-riscv64`.",
+          "kind": "other",
+          "name": "conda-forge aiocsv-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/aiocsv-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython and C11 GCC toolchains are fully supported on `linux/riscv64`.\n\n- `pypa/cibuildwheel@v4.3.4` (already pinned in `.github/workflows/deploy.yml`) includes first-class `riscv64` build targets for `cp311` through `cp315t` on both `manylinux_2_39` (`quay.io/pypa/manylinux_2_39_riscv64@sha256:921417b72c95eb4e3273f74695ce1700234c9606c08b24325b4470d18fd439bc`) and `musllinux_1_2` (`quay.io/pypa/musllinux_1_2_riscv64@sha256:509e3242812d17fb9359b244e4f0a16543e1ea06fbf1cd704529a9f76347bc1f`).\n- `aiocsv/_parser.c` uses only standard C headers (`<assert.h>`, `<limits.h>`, `<stdbool.h>`, `<stdio.h>`) and CPython C API (`<Python.h>`, `<structmember.h>`), with no architecture-specific code.\n- Verified in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, `uname -m` = `riscv64`, GCC 13.3.0, Python 3.12.3): all build, runtime, and test dependencies install as pure-Python `py3-none-any.whl` wheels from public PyPI, the C extension compiles without errors, and `pytest -v` passes 59 tests with 2 skipped in 1.88s."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/deploy.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 1-line `matrix.os` addition in `.github/workflows/deploy.yml` on the fork branch `riscv64-dev`.",
+        "Verify `build_wheels` on `ubuntu-24.04-riscv` via `workflow_dispatch` on the fork (confirming all 14 `cp311`-`cp315t` manylinux and musllinux `riscv64` wheels are produced in the uploaded artifact).",
+        "Open a concise single-commit upstream PR against `MKuranowski/aiocsv` `master` citing `#34` and `#40` and linking the passing fork wheel-build run."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/deploy.yml` runs `pypa/cibuildwheel@v4.3.4` with `CIBW_ARCHS: auto` and `CIBW_BUILD: cp3*-*` across `matrix.os`. Adding `ubuntu-24.04-riscv` to `matrix.os` builds all 14 `cp311`-`cp315t` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+          "paths": [
+            ".github/workflows/deploy.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yml` runs only on `ubuntu-latest` (x86_64) and was not modified by `#34` (`ubuntu-24.04-arm`) or `#40` (`windows-11-arm`); `deploy.yml` also does not set `CIBW_TEST_COMMAND` on any platform. All 59/61 tests (2 skipped) were verified passing on `linux/riscv64` in Docker.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`upload_pypi` in `.github/workflows/deploy.yml` downloads all `cibw-wheels-*` artifacts and uploads them to PyPI via `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes `riscv64` wheels in releases without modifying `upload_pypi`.",
+          "paths": [
+            ".github/workflows/deploy.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`setuptools>=61.0`, `wheel`, `requires-python = \">=3.11\"`, `typing_extensions`) and `setup.py` (`Extension(\"aiocsv._parser\", [\"aiocsv/_parser.c\"])`) are fully architecture-independent and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`readme.md` does not list supported wheel architectures and was not modified by `#34` or `#40`; no documentation update is required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`aiocsv/_parser.c` is pure portable C11 using only standard C headers and CPython C API, with no architecture-specific code, assembly, or intrinsics. Verified to compile and pass tests cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`MKuranowski/aiocsv` is an ideal, low-risk `configuration_integration` candidate for official `riscv64` wheel support:\n\n- **Release coverage**: PyPI `aiocsv` 1.4.2 publishes 56 wheels for CPython 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15, and 3.15t across Linux x86_64/aarch64 (`manylinux` and `musllinux`), Windows (`win32`, `win_amd64`), and macOS (`x86_64`, `arm64`), with `windows-11-arm` added on `master` in `#40`. No `riscv64` wheels exist on PyPI.\n- **Architecture precedent and runner topology**: `.github/workflows/deploy.yml` uses a **dedicated native-per-architecture runner topology** (`runs-on: ${{ matrix.os }}` with `CIBW_ARCHS: auto`), NOT a shared `ubuntu-latest` + QEMU architecture list. Both `#34` (`ubuntu-24.04-arm`) and `#40` (`windows-11-arm`) were 1-line additions to `matrix.os` merged directly by `@MKuranowski`. Therefore, adding `ubuntu-24.04-riscv` to `matrix.os` directly matches upstream's established native-runner topology.\n- **Toolchain and dependency readiness**: `.github/workflows/deploy.yml` already pins `pypa/cibuildwheel@v4.3.4`, which includes official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container images and build targets for `cp311`-`cp315t` (producing 14 `riscv64` wheels). Every build (`setuptools`, `wheel`), runtime (`typing_extensions`), and test (`aiofiles`, `pytest`, `pytest-asyncio`) dependency publishes pure-Python `py3-none-any.whl` wheels on public PyPI, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- **Verification on riscv64**: Running inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (GCC 13.3.0, Python 3.12.3), `aiocsv/_parser.c` compiled cleanly and `pytest -v` passed 59 tests with 2 skipped (standard CPython 3.12+ skip).\n- **Release graph and fork behavior**: `deploy.yml` has no fork guards. Adding `ubuntu-24.04-riscv` to `matrix.os` causes `build_wheels` to upload `cibw-wheels-ubuntu-24.04-riscv-*`, which `upload_pypi` automatically merges via `pattern: cibw-wheels-*` and publishes to PyPI on `v*` tag push or `workflow_dispatch` (note: on a fork without `secrets.pypi_password`, `build_wheels` succeeds and uploads artifacts while `upload_pypi` fails at PyPI auth, which is expected).\n- **Risks**: Low. GitHub's `ubuntu-24.04-riscv` runner availability on upstream's public repository is the only operational assumption (same class of GitHub-hosted partner runner as `ubuntu-24.04-arm` and `windows-11-arm`). If upstream prefers not to use `ubuntu-24.04-riscv`, an alternative would be `docker/setup-qemu-action` on `ubuntu-latest`, which can be offered only if requested during review.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/deploy.yml`."
+      ],
+      "why": [
+        "PyPI `aiocsv` 1.4.2 ships 56 wheels across x86_64, aarch64, Windows, and macOS, but 0 `riscv64` wheels.",
+        "`.github/workflows/deploy.yml` already uses native per-architecture runners and `pypa/cibuildwheel@v4.3.4`, which supports `riscv64` out of the box.",
+        "All build, runtime, and test dependencies are pure-Python on PyPI, and `aiocsv` builds and passes 59/61 tests (2 skipped) on `linux/riscv64`.",
+        "Adding `ubuntu-24.04-riscv` to `matrix.os` is a 1-line change following `#34` (`ubuntu-24.04-arm`) and `#40` (`windows-11-arm`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for blog posts, release announcements, or articles by `@MKuranowski` or third parties about `aiocsv` architecture support."
+        },
+        "findings": "No project blog or release announcement series exists for `aiocsv`; releases are tagged in git and uploaded directly to PyPI.",
+        "justification": "Web searches and inspection of `MKuranowski/aiocsv` metadata and release tags confirm there is no project blog or external announcement channel.",
+        "queries": [
+          "pi-web-access web_search '\"MKuranowski\" \"aiocsv\" blog OR announcement'",
+          "pi-web-access web_search 'aiocsv riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Releases are published via git tags and PyPI uploads without GitHub Releases or external blog announcements.",
+            "url": "https://github.com/MKuranowski/aiocsv"
+          },
+          {
+            "finding": "No blog or release-announcement URL is referenced in package metadata or description.",
+            "url": "https://pypi.org/project/aiocsv/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflows (deploy.yml, test.yml, dynamic dependabot), complete commit history of deploy.yml (15 commits since 2023-04-13), recent runs of deploy.yml and test.yml, and cibuildwheel v4.3.4 riscv64 platform definitions and pinned container images."
+        },
+        "findings": "`.github/workflows/deploy.yml` has evolved strictly toward native per-architecture runners (`ubuntu-24.04-arm` in `#34`, `macos-latest` in `a2054c1`, `windows-11-arm` in `#40`) with `CIBW_ARCHS: auto` (`7e1dea6`) and `pypa/cibuildwheel@v4.3.4` (`#38`). It triggers on `v*` tag pushes and `workflow_dispatch` (not `pull_request`) and has no fork guards. On a fork, dispatching `deploy.yml` runs `build_wheels` and uploads `cibw-wheels-*` artifacts, while `upload_pypi` will fail without `secrets.pypi_password`. `pypa/cibuildwheel@v4.3.4` already supports `riscv64` natively on `ubuntu-24.04-riscv` for all 7 Python targets (`cp311`-`cp315t`) across both `manylinux_2_39` and `musllinux_1_2` (14 wheels total).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) MKuranowski/aiocsv",
+          "github-authenticated actions_list(list_workflow_runs) deploy.yml and test.yml",
+          "github-authenticated list_commits(path=.github/workflows/deploy.yml)",
+          "read fork/.github/workflows/deploy.yml and fork/.github/workflows/test.yml",
+          "github-authenticated get_file_contents pypa/cibuildwheel@v4.3.4 build-platforms.toml, defaults.toml, pinned_docker_images.cfg"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `runs-on: ${{ matrix.os }}` with `os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-26-intel, macos-latest]`, `pypa/cibuildwheel@v4.3.4`, `CIBW_ARCHS: auto`, `CIBW_BUILD: cp3*-*`, and `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true`. No fork guards.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/.github/workflows/deploy.yml"
+          },
+          {
+            "finding": "Runs `tests` (Python 3.11-3.15t) and `lint` (ruff + pyright on Python 3.11) solely on `ubuntu-latest` on `push`, `pull_request`, and `workflow_dispatch`. No fork guards.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Latest `deploy.yml` run for tag `v1.4.2` succeeded on 2026-10-30, publishing 56 wheels to PyPI.",
+            "url": "https://github.com/MKuranowski/aiocsv/actions/runs/41023993322"
+          },
+          {
+            "finding": "Pins `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64@sha256:921417b72c95eb4e3273f74695ce1700234c9606c08b24325b4470d18fd439bc` and `musllinux_1_2 = quay.io/pypa/musllinux_1_2_riscv64@sha256:509e3242812d17fb9359b244e4f0a16543e1ea06fbf1cd704529a9f76347bc1f` for `[riscv64]`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.4/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Defines `cp311`-`cp315t` build identifiers for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.4/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and configuration files in the repository (readme.md, pyproject.toml, setup.py, requirements*.txt); verified there is no docs/ directory or separate CONTRIBUTING file."
+        },
+        "findings": "`readme.md` is the sole documentation file; there is no `docs/` directory, `CONTRIBUTING.md`, or `CODEOWNERS`. Under `Development`, `readme.md` states that contributions are welcome (noting that features absent from Python's built-in `csv` will be rejected) and documents building with `python -m build` or `pip install --editable .`, testing with `pytest`, and linting with `ruff`/`pyright` (`readme.md` still mentions `black`/`isort` in prose, though CI switched to `ruff` in commit `940ab09`). `readme.md` does not list wheel architectures, so no documentation edit is needed for adding `riscv64` wheels.",
+        "highlights": [
+          "`readme.md` is the only doc file (no `docs/` or `CONTRIBUTING.md`) and does not enumerate wheel architectures.",
+          "Contributions are welcome; `aiocsv` enforces parity with stdlib `csv` and requires `ruff` and strict `pyright` in CI.",
+          "`pyproject.toml` requires Python `>=3.11`, `setuptools>=61.0`, `wheel`, and pure-Python `typing_extensions`."
+        ],
+        "queries": [
+          "read fork/readme.md, fork/pyproject.toml, fork/setup.py, fork/requirements.txt, fork/requirements.dev.txt",
+          "github-authenticated get_file_contents MKuranowski/aiocsv root and .github directories"
+        ],
+        "sources": [
+          {
+            "finding": "Single documentation file for `aiocsv`. States Python 3.11+ is required, notes C extension build requirements without listing specific wheel architectures, welcomes contributions with a preference to open an issue beforehand for new features, and documents `pytest`, `ruff`, `pyright`, and `clang-format`.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/readme.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.11\"`, build backend `setuptools.build_meta` with `setuptools>=61.0` and `wheel`, single runtime dependency `typing_extensions`, `ruff` (line-length 99, target py311), and `pyright` strict mode.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire 182,680-byte projects.yml file for 'aiocsv', 'csv', and 'MKuranowski'."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `MKuranowski/aiocsv` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full `project-reports` directory listing (584 entries, 0 matches) and searching the complete `projects.yml` file (0 matches for `aiocsv` or `MKuranowski`).",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports directory listing",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml search for aiocsv and MKuranowski"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 files; 0 files match `aiocsv` or `csv`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full-file search across 182,680 bytes returned 0 matches for `aiocsv` or `MKuranowski`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, PyPI metadata, and GitHub issue/PR corpus for any mailing list, Google Group, Discourse, or chat channel."
+        },
+        "findings": "`aiocsv` is a small single-maintainer library with no mailing list, forum, or chat channel; all discussions occur on GitHub Issues and Pull Requests.",
+        "justification": "Repository documentation (`readme.md`), `pyproject.toml`, and the complete GitHub issue/PR history confirm that GitHub is the sole discussion channel and no mailing list exists.",
+        "queries": [
+          "inspect readme.md, pyproject.toml, and GitHub issues for mailing list or forum links",
+          "pi-web-access web_search '\"aiocsv\" mailing list OR google groups OR discourse OR zulip'"
+        ],
+        "sources": [
+          {
+            "finding": "Directs contributors to open a GitHub issue; lists no mailing list, forum, or chat channel.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/readme.md"
+          },
+          {
+            "finding": "All support, bug reports, and feature discussions happen directly in GitHub Issues and PRs.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews across every pull request in the repository (10/10 PRs) and identified the sole maintainer and merger (`@MKuranowski`)."
+        },
+        "findings": "Mikołaj Kuranowski (`@MKuranowski`) is the sole author, owner, and merger (144 of 150 commits, merged every accepted PR). Review evidence shows `@MKuranowski` strongly prefers minimal, focused PRs: both `#34` (`ubuntu-24.04-arm`) and `#40` (`windows-11-arm`) were 1-line additions to `matrix.os` in `.github/workflows/deploy.yml` and were merged without friction. Linking a passing fork CI run (as done in `#38`) gives confidence that the wheel build succeeds.",
+        "highlights": [
+          "`@MKuranowski` is the sole maintainer and merged both `#34` (`ubuntu-24.04-arm`) and `#40` (`windows-11-arm`) as 1-line `deploy.yml` changes.",
+          "Linking a passing fork wheel-build run (as in `#38`) is the established way to demonstrate CI changes.",
+          "`@MKuranowski` rejects unnecessary scope or extra dependencies; keep the PR strictly to `deploy.yml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) for #40, #39, #38, #37, #36, #34, #21, #12, #6",
+          "github-authenticated list_commits(owner=MKuranowski, repo=aiocsv, path=.github/workflows/deploy.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "`@MKuranowski` merged `#34` (`ubuntu-24.04-arm` in `deploy.yml`) directly without review comments.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/34"
+          },
+          {
+            "finding": "`@MKuranowski` merged `#40` (`windows-11-arm` in `deploy.yml`) directly within 6 days without review comments.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/40"
+          },
+          {
+            "finding": "`@MKuranowski` thanked `@Lauszus` for upgrading `cibuildwheel` and adding Python 3.15/3.15t after `@Lauszus` linked a passing fork CI run, and immediately cut release 1.4.2.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/38#issuecomment-6517591801"
+          },
+          {
+            "finding": "`@MKuranowski` carefully verifies CPython C API details and thread safety when C extension code changes, while accepting minimal CI matrix updates readily.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/36#issuecomment-4413080313"
+          },
+          {
+            "finding": "`@MKuranowski` rejects scope creep, features beyond stdlib `csv`, and tests requiring network access.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/6#issuecomment-854092701"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `aiocsv` 1.4.2 (all 56 wheels), RISE PyPI index `aiocsv` 1.4.1 (8 wheels), Ubuntu resolute `python3-aiocsv`, conda-forge feedstock, and all build, runtime, and test dependencies on public PyPI."
+        },
+        "findings": "Upstream releases `aiocsv` solely to PyPI from `.github/workflows/deploy.yml` in `MKuranowski/aiocsv` (there is no separate wheels repository). PyPI `aiocsv` 1.4.2 ships 56 wheels for x86_64, aarch64, Windows, and macOS, with zero `riscv64` wheels. Every direct and transitive build (`setuptools`, `wheel`, `packaging`), runtime (`typing_extensions`), and test (`aiofiles`, `pytest`, `pytest-asyncio`, `iniconfig`, `pluggy`, `pygments`) dependency is available on public PyPI as `py3-none-any.whl` wheels. Therefore `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are not required.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/simple/aiocsv/ and https://pypi.org/project/aiocsv/",
+          "project_graph_query core:producedBinary for aiocsv 1.4.2",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/aiocsv/",
+          "pi-web-access fetch_content https://pypi.org/simple/ for typing-extensions, setuptools, wheel, aiofiles, pytest, pytest-asyncio",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-aiocsv.yml and docs/packages/aiocsv.yaml",
+          "github-authenticated get_file_contents conda-forge/aiocsv-feedstock recipe/meta.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.4.2` (2026-10-30) publishes 56 binary wheels (7 Python versions `cp311`-`cp315t` x 8 platform targets: `manylinux` x86_64/aarch64, `musllinux_1_2` x86_64/aarch64, `macosx` x86_64/arm64, `win32`, `win_amd64`) and sdist, with 0 `riscv64` wheels.",
+            "url": "https://pypi.org/project/aiocsv/"
+          },
+          {
+            "finding": "Hosts 8 downstream `riscv64` wheels for `aiocsv` 1.4.1 (`cp312`, `cp313`, `cp314`, `cp314t` x `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/aiocsv/"
+          },
+          {
+            "finding": "Records the 8 `aiocsv` 1.4.1 riscv64 wheels built by RISE downstream without requiring any RISE extra index for dependencies.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/aiocsv.yaml"
+          },
+          {
+            "finding": "Runtime dependency `typing_extensions` publishes pure-Python `py3-none-any.whl` wheels (verified `typing_extensions-4.16.0-py3-none-any.whl` installed in riscv64 Docker).",
+            "url": "https://pypi.org/simple/typing-extensions/"
+          },
+          {
+            "finding": "Build dependency `setuptools` publishes pure-Python `py3-none-any.whl` wheels (verified `setuptools-84.2.1-py3-none-any.whl` installed in riscv64 Docker).",
+            "url": "https://pypi.org/simple/setuptools/"
+          },
+          {
+            "finding": "Build dependency `wheel` publishes pure-Python `py3-none-any.whl` wheels (verified `wheel-0.48.0-py3-none-any.whl` installed in riscv64 Docker).",
+            "url": "https://pypi.org/simple/wheel/"
+          },
+          {
+            "finding": "Test dependency `aiofiles` publishes pure-Python `py3-none-any.whl` wheels (`aiofiles-25.1.0-py3-none-any.whl`).",
+            "url": "https://pypi.org/simple/aiofiles/"
+          },
+          {
+            "finding": "Test dependency `pytest` (`pytest-9.2.0-py3-none-any.whl`) and its transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) all publish pure-Python `py3-none-any.whl` wheels.",
+            "url": "https://pypi.org/simple/pytest/"
+          },
+          {
+            "finding": "Test dependency `pytest-asyncio` publishes pure-Python `py3-none-any.whl` wheels (`pytest_asyncio-1.5.0-py3-none-any.whl`).",
+            "url": "https://pypi.org/simple/pytest-asyncio/"
+          },
+          {
+            "finding": "Separate community conda-forge packaging (at 1.4.0); does not build PyPI wheels or riscv64 artifacts.",
+            "url": "https://github.com/conda-forge/aiocsv-feedstock/blob/main/recipe/meta.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all comments (0 comments), and the verified task history JSON (0 steering items, 0 prior plans, 0 timeline entries)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#66` requests upstreaming `riscv64` wheel support for `MKuranowski/aiocsv` (`aiocsv`). The issue was filed by `@luhenry` with no follow-up comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. Note that the issue description analyzed `aiocsv` 1.4.1, whereas upstream has since released `1.4.2` (with Python 3.15/3.15t and `pypa/cibuildwheel@v4.3.4`) and merged `#40` (Windows ARM64) on `master`.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#66",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#66",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` on 2026-11-30 requesting riscv64 upstreaming for `MKuranowski/aiocsv` (package `aiocsv`). Notes it is a Level-0 riscv64 candidate whose build, runtime, and test dependencies are on pypi.org without needing `pypi.riseproject.dev`, links the downstream `python-wheels` recipe, and has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/66"
+          },
+          {
+            "finding": "Downstream RISE wheel builder uses cibuildwheel with `quay.io/pypa/musllinux_1_2_riscv64`, tests with `aiofiles pytest pytest-asyncio`, and confirms upstream `deploy.yml` as its basis.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aiocsv.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 30 issues ever filed in MKuranowski/aiocsv (all 30 closed; single page complete), searched for RISC-V terms, and read all packaging, wheel, ARM, compiler, and Python-version issues (#9, #13, #18, #22, #29, #30, #35) with full comments."
+        },
+        "findings": "There are no open issues and no prior RISC-V/riscv64 issues in `MKuranowski/aiocsv`. Historical issues `#9`, `#13`, `#18`, `#22`, `#30`, and `#35` show that `@MKuranowski` welcomes targeted PRs for new platforms and Python builds, cares about avoiding unnecessary complexity, and uses `cibuildwheel` plus `workflow_dispatch` with `skip-existing: true` to publish new wheel matrices to PyPI.",
+        "queries": [
+          "github-authenticated list_issues(owner=MKuranowski, repo=aiocsv, perPage=100)",
+          "github-authenticated search_issues(owner=MKuranowski, repo=aiocsv, query='riscv riscv64 rv64')",
+          "github-authenticated issue_read(get, get_comments) for #9, #13, #18, #22, #29, #30, #35"
+        ],
+        "sources": [
+          {
+            "finding": "All 30 historical issues are closed and zero issues mention RISC-V, riscv64, or rv64.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues"
+          },
+          {
+            "finding": "User reported installation failure on ARM in 1.2.2; `@MKuranowski` uploaded the missing sdist and confirmed `aiocsv` builds on ARM Linux.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/9"
+          },
+          {
+            "finding": "User asked about gcc dependency on ARM; `@MKuranowski` explained precompiled wheels were only built for x86_64 at the time and agreed to note the C compiler requirement in `readme.md`.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/13"
+          },
+          {
+            "finding": "Docker ARM64 build failed without gcc; `@MKuranowski` closed as duplicate of `#13`.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/18"
+          },
+          {
+            "finding": "User requested Python 3.12 wheels; `@MKuranowski` initially noted rebuilding requires a release, then published 3.12 wheels with v1.3.0.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/22"
+          },
+          {
+            "finding": "Users requested Python 3.13 wheels; `@MKuranowski` republished 3.13 wheels under the existing version via `workflow_dispatch` with `skip-existing: true`.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/30"
+          },
+          {
+            "finding": "`@ericbuehl` requested free-threading support; `@MKuranowski` replied 'PRs welcome' and subsequently reviewed and merged `#36`.",
+            "url": "https://github.com/MKuranowski/aiocsv/issues/35"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 10 pull requests ever opened in MKuranowski/aiocsv (1 open, 9 closed; single page complete), searched for RISC-V terms, and inspected diffs, comments, and reviews for all relevant PRs."
+        },
+        "findings": "No RISC-V pull request has ever been opened on `MKuranowski/aiocsv`. Two recent merged PRs establish an exact, clean precedent for adding new platform wheel builds:\n\n- `#34` added `ubuntu-24.04-arm` to `matrix.os` in `.github/workflows/deploy.yml` (1-line change, merged without objection).\n- `#40` added `windows-11-arm` to `matrix.os` in `.github/workflows/deploy.yml` (1-line change, merged in 6 days).\n- `#38` upgraded `pypa/cibuildwheel` to `v4.3.4`, which already supports `riscv64` natively, and showed that linking a passing fork workflow run is well-received by `@MKuranowski`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=MKuranowski, repo=aiocsv, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=MKuranowski, repo=aiocsv, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments, get_files) for #40, #39, #38, #37, #36, #34, #21, #12, #6"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2025-09-21 by `@MKuranowski`. `@ilkka-ollakka` added `ubuntu-24.04-arm` to `matrix.os` in `.github/workflows/deploy.yml` as a 1-line diff; merged cleanly with no requested changes.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/34"
+          },
+          {
+            "finding": "Merged 2026-11-25 by `@MKuranowski`. `@ndabas` added `windows-11-arm` to `matrix.os` in `.github/workflows/deploy.yml` as a 1-line diff; merged cleanly within 6 days with no requested changes.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/40"
+          },
+          {
+            "finding": "Merged 2026-10-30 by `@MKuranowski`. `@Lauszus` upgraded `pypa/cibuildwheel` to `v4.3.4`, dropped `CIBW_ENABLE: cpython-freethreading` (enabled by default in v4), and added Python 3.15/3.15t to `test.yml`, linking a fork CI run; `@MKuranowski` immediately released 1.4.2.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/38"
+          },
+          {
+            "finding": "Merged 2026-05-22 by `@MKuranowski`. `@ericbuehl` added Python 3.14 and free-threading support; `@MKuranowski` carefully checked CPython C API compatibility (`PyUnicode_READY`) and added a thread-sharing guard in `aiocsv/_parser.c`.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/36"
+          },
+          {
+            "finding": "Open PR by `@carl-distill` changing CR record handling; `@MKuranowski` asked for parity with built-in `csv` behavior.",
+            "url": "https://github.com/MKuranowski/aiocsv/pull/39"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, readme.md, PyPI project metadata, and web search results for any standalone project website."
+        },
+        "findings": "`aiocsv` has no standalone website or Read the Docs site; both `pyproject.toml` and PyPI list the GitHub repository as the project homepage.",
+        "justification": "Authoritative project metadata in `pyproject.toml` and on PyPI points exclusively to `https://github.com/MKuranowski/aiocsv`, and web search confirmed no separate project website exists.",
+        "queries": [
+          "inspect pyproject.toml [project.urls] and PyPI project_urls",
+          "pi-web-access web_search 'MKuranowski aiocsv' and 'aiocsv python documentation website blog'"
+        ],
+        "sources": [
+          {
+            "finding": "The only `[project.urls]` entry is `Homepage = \"https://github.com/MKuranowski/aiocsv\"`.",
+            "url": "https://github.com/MKuranowski/aiocsv/blob/200487f70a33e6b346c93431ed9254d1f72b13b0/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page renders `readme.md` directly and links only `https://github.com/MKuranowski/aiocsv`.",
+            "url": "https://pypi.org/project/aiocsv/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`MKuranowski/aiocsv` is a Python 3.11+ asynchronous CSV reader/writer library backed by a single portable C11 extension (`aiocsv/_parser.c`) built via `setuptools` and `wheel`. Its latest PyPI release (`1.4.2`) publishes 56 wheels across Linux x86_64/aarch64 (`manylinux` and `musllinux`), Windows (`win32`, `win_amd64`), and macOS (`x86_64`, `arm64`) for CPython 3.11 through 3.15t, plus `windows-11-arm` added on `master` in `#40`, but no `riscv64` wheels.\n\nUpstream already builds wheels using a native-per-architecture GitHub Actions runner matrix in `.github/workflows/deploy.yml` with `pypa/cibuildwheel@v4.3.4`, `CIBW_ARCHS: auto`, and `CIBW_BUILD: cp3*-*`. `pypa/cibuildwheel@v4.3.4` natively supports `riscv64` for CPython 3.11-3.15t using pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images. All build, runtime, and test dependencies publish pure-Python `py3-none-any` wheels on public PyPI, so no RISE extra index is needed. In a `linux/riscv64` Docker container, `aiocsv` built from source and passed 59 of 61 tests (2 skipped for CPython 3.12+ behavior). Adding `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/deploy.yml` is a minimal one-line change directly following `#34` and `#40`.",
+    "tracking_issue_description_digest": "cf7ba8f7c33155c060207ebe069fd5e9518a92dfd4f77a2ed271fb9535d7c31c"
+  },
+  "digests": {
+    "artifact": "sha256:64ef2f6536b0f50cdebac839f950b334edf3d0a3f9650d55e02a728424e646da"
+  },
+  "evidence_id": "plan-mkuranowski--aiocsv--66-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for MKuranowski/aiocsv (decision: develop, admission_class: configuration_integration, allowed_paths: ['.github/workflows/deploy.yml']). PyPI aiocsv 1.4.2 publishes 56 wheels for x86_64, aarch64, Windows, and macOS, with zero riscv64 wheels. Upstream deploy.yml already uses native per-architecture runners (following #34 ubuntu-24.04-arm and #40 windows-11-arm) with pypa/cibuildwheel@v4.3.4, which natively supports riscv64 (manylinux_2_39 and musllinux_1_2 for cp311-cp315t). All build, runtime, and test dependencies are pure-Python on PyPI, and Docker riscv64 verification confirmed clean C extension compilation and 59/61 tests passing (2 skipped)."
+}

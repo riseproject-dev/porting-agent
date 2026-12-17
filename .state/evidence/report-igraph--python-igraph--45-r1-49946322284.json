@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T02:06:08.584268+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "artifact": {
+      "artifact_id": 17071366234,
+      "run_id": "49946322284"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      "setup.py"
+    ],
+    "head_after": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+    "head_before": "8d282488551ac3f0adbce763813fc4cdc13d0809",
+    "patch": {
+      "base": "8d282488551ac3f0adbce763813fc4cdc13d0809",
+      "head": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-igraph"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Mirrored build_wheel_linux_aarch64_{manylinux,musllinux} onto runs-on: ubuntu-24.04-riscv with CIBW_ARCHS_LINUX: riscv64, added test-riscv64 in setup.py (mirroring test-win-arm64 and test-musl), and set CIBW_TEST_ENVIRONMENT to PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true so cffi resolves as a binary wheel across cp311-cp315.",
+          "evidence": "Local riscv64 container build produced igraph-1.0.0-cp311-abi3-linux_riscv64.whl and passed pytest (489 passed, 24 skipped, 8 subtests passed; exit 0, log sha256 22ed65d97ef41a40442bc6eb7fef7160ed29250ef375bd84449961825bcd5d5a). Review loop Round 1 passed with 0 P0/P1 findings.",
+          "lesson": "Using CIBW_TEST_ENVIRONMENT scopes the RISE index strictly to cibuildwheel's test pip resolver without clobbering workflow-level CIBW_ENVIRONMENT_PASS_LINUX.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv manylinux and musllinux jobs with test-riscv64 extra and CIBW_TEST_ENVIRONMENT"
+        },
+        {
+          "description": "Attempted apt-get install and pip install with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple inside the local riscv64 reproduction container.",
+          "evidence": "apt-get failed with 403 Forbidden from sandbox egress proxy (exit 100, log sha256 f9bc7240ad95d2690144110bfd0fe40a78f9a3a299f2ecbb7c2b2660e1f244df10abfccda4480702); pypi.riseproject.dev returned SSLCertVerificationError self-signed proxy block (exit 1, log sha256 41baeb47a962a324ccb0b24a421051505963aea1a756dad5d61f04e97f622464).",
+          "lesson": "The ubuntu-24.04-riscv reproduction image already includes cmake, flex, bison, zlib1g-dev, python3-dev, and python3-venv; building and testing with PyPI packages + OMP_NUM_THREADS=1 succeeds cleanly under QEMU.",
+          "outcome": "abandoned",
+          "title": "Local container apt-get and live pypi.riseproject.dev wheel fetch inside sandbox"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream CI, setup.py, CHANGELOG.md, cibuildwheel v4.3.5 test-environment scoping, and PyPI/RISE riscv64 wheel availability.",
+          "why": "Ensure the patch strictly follows igraph/python-igraph's native-per-architecture runner topology, minimal test extras pattern, and dependency resolver policy."
+        },
+        {
+          "what": "Added build_wheel_linux_riscv64_manylinux and build_wheel_linux_riscv64_musllinux jobs to .github/workflows/build.yml and test-riscv64 extra to setup.py, then built and tested the cp311-abi3 wheel in the riscv64 reproduction image.",
+          "why": "Deliver minimal Linux riscv64 wheel build, test, and artifact-upload CI coverage validated on linux/riscv64."
+        }
+      ],
+      "contribution_id": "igraph--python-igraph/45",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "a3a933db78e8c189ce1543fb8300a32e47dfc016d887f4ee838b5f798e4865f6",
+      "open_items": [
+        "Live CI verification on ubuntu-24.04-riscv runners for both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp311-cp315 (including cffi binary wheel resolution from https://pypi.riseproject.dev/simple and checking for any musllinux testHubScore ARPACK flake).",
+        "Human confirmation of .github/pull_request_template.md copyright assignment before upstream PR submission."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Workflow-level env already passes PIP_PREFER_BINARY: 1 into Linux containers via CIBW_ENVIRONMENT_PASS_LINUX; setting PIP_PREFER_BINARY=true in CIBW_TEST_ENVIRONMENT repeats it with a different boolean spelling.",
+            "resolution": "Deferred/kept intentionally to strictly satisfy the dependency resolver policy requiring both PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY=true in CIBW_TEST_ENVIRONMENT and to keep each riscv64 job self-contained.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "PIP_PREFER_BINARY=true in CIBW_TEST_ENVIRONMENT duplicates workflow-level PIP_PREFER_BINARY: 1"
+          }
+        ],
+        "round_digests": [
+          "8054cc8acaef1e843ca5abf0ebf8c23b1af9696f2f85a98d89e0a9fb4d9d8281"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/security, tests/dependencies, simplicity/scope/conventions) against series digest 8054cc8acaef1e843ca5abf0ebf8c23b1af9696f2f85a98d89e0a9fb4d9d8281. Verdicts: OK, OK, and OK with notes (one P2 note on redundant PIP_PREFER_BINARY=true, intentionally deferred). Zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 manylinux and musllinux wheel jobs on ubuntu-24.04-riscv in .github/workflows/build.yml and a test-riscv64 extra in setup.py, verified by local riscv64 wheel build and pytest (489 passed, 24 skipped) and a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local riscv64 container toolchain probe (uname -m == riscv64)",
+          "evidence": "exit 0, log sha256 bafb18e44ee89ed7de636cbfa10e2f3d89f728fc09e87dd6e52a985ef3dd550f",
+          "result": "passed"
+        },
+        {
+          "check": "Local riscv64 C core + cp311-abi3 wheel build + full pytest suite",
+          "evidence": "exit 0, 489 passed, 24 skipped, 8 subtests passed in 65.00s; log sha256 22ed65d97ef41a40442bc6eb7fef7160ed29250ef375bd84449961825bcd5d5a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax (.github/workflows/build.yml) and Python syntax (setup.py)",
+          "evidence": "yaml.safe_load parsed all 11 jobs; python3 -m py_compile fork/setup.py exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 reviewers returned OK, OK, OK with notes (1 P2 deferred); series digest 8054cc8acaef1e843ca5abf0ebf8c23b1af9696f2f85a98d89e0a9fb4d9d8281",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "igraph--python-igraph/45@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:53:30.031565+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49946322284"
+    }
+  },
+  "digests": {
+    "report": "6d34fd28553ec37e507acb7f72e1aae2d63864cb56c3c09ff721b20e1e2b6848"
+  },
+  "evidence_id": "report-igraph--python-igraph--45-r1-49946322284",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 manylinux and musllinux wheel jobs on ubuntu-24.04-riscv in .github/workflows/build.yml and a test-riscv64 extra in setup.py, verified by local riscv64 wheel build and pytest (489 passed, 24 skipped) and a clean 3-reviewer review loop."
+}

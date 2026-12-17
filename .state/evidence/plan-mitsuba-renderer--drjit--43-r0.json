@@ -1,0 +1,794 @@
+{
+  "collected_at": "2026-12-17T02:06:08.584268+00:00",
+  "contribution_id": "mitsuba-renderer--drjit/43",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "Wandalen/wretry.action",
+              "version": "v3.8.0"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v4"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "KyleMayes/install-llvm-action",
+              "version": "v2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, macos-26]\n      fail-fast: false",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v4"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix CUDA calls overwriting already-evaluated outputs",
+          "RMSProp: remove 1e-6 rsqrt branch to match PyTorch",
+          "GitHub: add ubuntu-24.04-arm to wheels pipeline",
+          "Switch to nanobind 3 and use its new *split mode*",
+          "Fix wheel builds on Linux ARM"
+        ],
+        "observations": "Commits on `master` use concise imperative subjects (mostly capitalized first word, 91 upper vs 15 lower after optional component prefix such as `Adam:`, `RMSProp:`, `GitHub:`, or `CMake:`), with no Conventional Commits requirement and no DCO `Signed-off-by:` requirement. Multi-line commit bodies are common (74/120) when explaining design rationale or behavioral changes. PRs are merged with standard merge commits or small clean commit series; no CLA bot is enforced.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 80,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "9b71919be451..f8dcb6238f7f (last 120 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on `master` (`9b71919be451..f8dcb6238f7f`): median title length 47, p90 68, max 80; 0 Signed-off-by trailers; 1 trailing period; 74/120 include a body; free-form imperative subjects with occasional component prefixes (e.g., `Adam:`, `GitHub:`, `CMake:`).",
+            "url": "https://github.com/mitsuba-renderer/drjit/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 80,
+          "median": 47,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "mitsuba-renderer/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root, `.github/`, and `docs/` contain no CONTRIBUTING or DEVELOPMENT document, and `mitsuba-renderer/.github` returns 404. Release process is documented in `docs/release.rst`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/tree/master"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "mitsuba-renderer/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `dependabot.yml` and `workflows/wheels.yml`; no pull request template exists in root, `.github/`, `docs/`, or an org-level `mitsuba-renderer/.github` repo (404).",
+            "url": "https://github.com/mitsuba-renderer/drjit/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No CODEOWNERS file exists; `@wjakob` has final authority on platform support, CI, and architecture changes.",
+          "New platform support requires continuous CI on target hardware (`#520`) and native wheel + stub generation (`#519`).",
+          "Wheel workflow PRs must be verified via manual `workflow_dispatch` on a fork and tested on target hardware (`#461`, `#293`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires native platform builds with generated type stubs, end-to-end wheel verification on target hardware, and ongoing CI coverage before adding a new platform.",
+                "login": "wjakob",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/461#issuecomment-3611748631"
+                ],
+                "role": "Lead maintainer and release owner"
+              },
+              {
+                "expectations": "Tests wheel workflow changes via manual `workflow_dispatch` on a fork and validates uploaded packages against test.pypi.org.",
+                "login": "njroussel",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/293#pullrequestreview-2382445711"
+                ],
+                "role": "Core packaging maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Checks single-source metadata consistency in `pyproject.toml`, cibuildwheel configuration, and release checklist alignment.",
+                "login": "rtabbara",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/293#pullrequestreview-2382316384"
+                ],
+                "role": "Packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Requires clean CMake integration without degrading native stub generation or introducing unsupported platforms.",
+                "login": "wjakob",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586",
+                  "https://github.com/mitsuba-renderer/drjit/pull/519#issuecomment-5016558900"
+                ],
+                "role": "Lead maintainer"
+              },
+              {
+                "expectations": "Reviews CMake options for clarity and compatibility with wheel builds.",
+                "login": "njroussel",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/385#pullrequestreview-2974448602"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "include/drjit/fwd.h",
+            "reviewers": [
+              {
+                "expectations": "Explicitly declined RISC-V macro additions in `#509` until RISC-V becomes much more mainstream.",
+                "login": "wjakob",
+                "review_urls": [
+                  "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586"
+                ],
+                "role": "Lead maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/wheels.yml, pyproject.toml, CMakeLists.txt, include/drjit/fwd.h"
+        ],
+        "sources": [
+          {
+            "finding": "`@wjakob` reviewed and rejected RISC-V changes touching `CMakeLists.txt` and `include/drjit/fwd.h`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586"
+          },
+          {
+            "finding": "`@wjakob` reviewed and merged `@merlinND`'s PR adding `ubuntu-24.04-arm` to `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/461"
+          },
+          {
+            "finding": "`@rtabbara` reviewed and approved `@njroussel`'s wheel and `pyproject.toml` overhaul.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/293#pullrequestreview-2382316384"
+          },
+          {
+            "finding": "`@njroussel` reviewed and approved `@merlinND`'s `CMakeLists.txt` option PR.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/385#pullrequestreview-2974448602"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "mitsuba-renderer--drjit/43",
+    "dependency_graph": {
+      "assessment": "Dr.Jit has zero unconditional runtime dependencies in 1.5.0 and is a direct dependency of `mitsuba` (`3.9.1`).\n\nComparing the project graph against the `master` checkout (`pyproject.toml`, targeting `1.6.0.dev1`) reveals two expected differences:\n\n- **Build-system and new `master` runtime dependencies omitted by the 1.5.0 graph**: The graph captures released PyPI runtime edges for `1.5.0` (which only had `typing_extensions; python_version < \"3.11\"`, not materialized as an unconditional edge), whereas `master` `pyproject.toml` adds `nanobind-backend>=1.0.0` as both a build and runtime dependency alongside build dependencies `scikit-build-core`, `nanobind==3.1.0`, `typing_extensions`, and `hatch-fancy-pypi-readme`. All of these are available for `linux/riscv64` on public PyPI.\n- **Native git submodule dependencies**: The graph does not track git submodules `mitsuba-renderer/drjit-core`, `mitsuba-renderer/nanothread`, `mitsuba-renderer/cmake-defaults`, or `wjakob/nanobind`, which are the actual source of the `riscv64` build failures.\n- **Reverse dependency confirmation**: The single reverse dependency (`mitsuba/3.9.1`) matches the tracking issue note that `drjit` unblocks 1 downstream `python-wheels` port.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/drjit",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?verStr ?p ?dep WHERE {\n  ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/drjit> ;\n       core:hasVersion ?ver .\n  ?ver core:versionString ?verStr .\n  OPTIONAL { ?pkg core:hasDirectDependency ?dep . BIND(\"hasDirectDependency\" AS ?p) }\n  FILTER(?verStr IN (\"1.5.0\", \"1.4.0\", \"1.3.1\", \"1.3.0\"))\n} ORDER BY DESC(?verStr)",
+        "latest_version_architectures": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?verStr ?arch WHERE {\n  ?file core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/drjit> ;\n        core:hasVersion ?ver ;\n        core:targetArchitecture ?arch .\n  ?ver core:versionString ?verStr .\n  FILTER(?verStr = \"1.5.0\")\n}",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?depOf ?depOfName WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/drjit> core:isDirectDependencyOf ?depOf .\n  OPTIONAL { ?depOf core:identityName ?depOfName }\n} ORDER BY ?depOf"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/drjit",
+        "direct_dependencies_in_graph": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mitsuba/3.9.1"
+        ],
+        "v1_5_0_architectures": [
+          "https://packagegraph.github.io/d/arch/x86_64",
+          "https://packagegraph.github.io/d/arch/aarch64"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Dr.Jit is a C++17 and Python tracing JIT compiler for differentiable rendering built with scikit-build-core, CMake, and nanobind.",
+      "PyPI drjit 1.5.0 ships x86_64 and aarch64 wheels only with no riscv64 wheel or sdist; patched 1.5.0 riscv64 wheels exist on pypi.riseproject.dev.",
+      "Decision: park. Lead maintainer `@wjakob` explicitly rejected RISC-V support in `#509` on 2026-06-12.",
+      "Building drjit on riscv64 also requires source and CMake fixes in external git submodules `mitsuba-renderer/drjit-core` and `mitsuba-renderer/cmake-defaults`.",
+      "Next: keep parked unless upstream reverses its stance on RISC-V and accepts prerequisite submodule fixes in `drjit-core` and `cmake-defaults`."
+    ],
+    "history": [
+      {
+        "decision": "Closed without merging on 2026-06-12 by `@wjakob`, who explicitly stated: 'sorry, I have no plans to support Risc-V in this project for now until this platform becomes way more mainstream.' The PR had proposed adding `DRJIT_RISCV_64`/`DRJIT_RISCV_32` detection in `include/drjit/fwd.h` and defaulting `riscv*` CMake builds to scalar header-only mode with JIT backends disabled.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586"
+        ],
+        "reviewers": [
+          "wjakob"
+        ],
+        "url": "https://github.com/mitsuba-renderer/drjit/pull/509"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Wenzel Jakob (`@wjakob`)",
+        "role": "Project creator, lead maintainer, and release owner; reviews architecture, backend, and packaging PRs and runs PyPI release workflows.",
+        "sources": [
+          "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586",
+          "https://github.com/mitsuba-renderer/drjit/pull/520#issuecomment-4815957027",
+          "https://github.com/mitsuba-renderer/drjit/actions/runs/31156367928"
+        ]
+      },
+      {
+        "name": "Nicolas Roussel (`@njroussel`)",
+        "role": "Core maintainer and wheel/packaging maintainer; authored PyPI wheel infrastructure (`#293`), `docs/release.rst`, and Linux ARM wheel fixes.",
+        "sources": [
+          "https://github.com/mitsuba-renderer/drjit/pull/293",
+          "https://github.com/mitsuba-renderer/drjit/pull/385#pullrequestreview-2974448602",
+          "https://github.com/mitsuba-renderer/drjit/commit/1565eb838649e452f3bd90830c311be0300b1dc7"
+        ]
+      },
+      {
+        "name": "Merlin Nimier-David (`@merlinND`)",
+        "role": "Core maintainer; added Linux aarch64 wheel builds (`#461`) and `aarch64` LLVM library search paths in `mitsuba-renderer/drjit-core#185`.",
+        "sources": [
+          "https://github.com/mitsuba-renderer/drjit/pull/461",
+          "https://github.com/mitsuba-renderer/drjit-core/pull/185"
+        ]
+      },
+      {
+        "name": "Rami Tabbara (`@rtabbara`)",
+        "role": "Contributor and reviewer on PyPI wheel and release changes (`#293`, Python 3.8 removal in `wheels.yml`).",
+        "sources": [
+          "https://github.com/mitsuba-renderer/drjit/pull/293#pullrequestreview-2382316384",
+          "https://github.com/mitsuba-renderer/drjit/commit/dde4ec0d6db4a06657e3ad7eb2da9e603f395d45"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Dr.Jit is built as a C++17 library with CMake (`CMakeLists.txt`, requiring recursive submodules `ext/drjit-core` and `ext/nanobind`) and packaged for Python via `scikit-build-core` (`pyproject.toml`, `wheel.py-api = \"cp310\"` on `master`, `DRJIT_SPLIT_MODE=ON`).\n\n- **Wheel build and smoke test**: `.github/workflows/wheels.yml` runs `python -m cibuildwheel --output-dir wheelhouse` using `cibuildwheel==3.3.1` on `ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-latest`, and `macos-26` (one `cp310-*` stable-ABI wheel per platform on `master`). `pyproject.toml` configures `manylinux_2_28`, `before-all = \"dnf install -y libatomic\"`, and `test-command = \"python -c \\\"import drjit\\\"\"`.\n- **Full test suite**: Continuous pytest and C++ testing runs on EPFL's self-hosted TeamCity server (`https://rgl-ci.epfl.ch/project/DrJit?mode=trends&guest=1`), not on GitHub Actions.",
+      "build_systems": [
+        "CMake",
+        "scikit-build-core",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 1.5.0 (verified via https://pypi.org/pypi/drjit/1.5.0/json) publishes 28 wheels covering cp39-cp314 and cp312-abi3 for manylinux_2_28_x86_64, manylinux2014_aarch64, win_amd64, and macosx_11_0_arm64; no sdist and no riscv64 wheel exist on PyPI.",
+          "kind": "pypi",
+          "name": "drjit",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/drjit/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v1.5.0 published 2026-08-07) publish source archives and changelog notes only, with no prebuilt binary assets.",
+          "kind": "github_release",
+          "name": "mitsuba-renderer/drjit GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/mitsuba-renderer/drjit/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++17 on `linux/riscv64` is supported by GCC (>= 8.2) and Clang (>= 7.0), and Python 3.10-3.14 plus `cibuildwheel` 3.3.1 support `manylinux_2_39_riscv64` on `ubuntu-24.04-riscv`. All Python build and runtime dependencies on `master` are available for `linux/riscv64` on public PyPI: `nanobind-backend==1.0.0` ships `manylinux_2_39_riscv64` wheels (`cp310`-`cp314`), and `nanobind==3.1.0`, `scikit-build-core`, `hatch-fancy-pypi-readme`, and `typing_extensions` are pure-Python (`py3-none-any`).\n\nHowever, compiling Dr.Jit on `linux/riscv64` fails without patches to external submodules: `mitsuba-renderer/drjit-core` assumes non-aarch64 is x86 (`<immintrin.h>` in `include/drjit-core/intrin.h`, `__builtin_ia32_pause()` in `src/lock.h`, and `libLLVM*.so.*` search paths excluding `riscv64-linux-gnu` in `src/llvm_api.cpp`), and `mitsuba-renderer/cmake-defaults` injects `-march=haswell` for non-aarch64 `SKBUILD` builds, which riscv64 GCC rejects."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep this contribution parked; do not open an upstream PR against `mitsuba-renderer/drjit` while `@wjakob`'s refusal in `#509` stands.",
+        "Continue serving downstream `drjit` `manylinux_2_39_riscv64` wheels via `riseproject-dev/python-wheels` (updating the recipe when `drjit` 1.6.0 releases with nanobind 3 split mode).",
+        "Re-evaluate upstreaming only if upstream maintainers reconsider RISC-V support and first accept prerequisite portability PRs in `mitsuba-renderer/drjit-core` and `mitsuba-renderer/cmake-defaults`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If upstream later accepts RISC-V, `.github/workflows/wheels.yml` would add `ubuntu-24.04-riscv` to the native `os` runner matrix (matching the `ubuntu-24.04-arm` precedent from `#461`), and `pyproject.toml` would need `manylinux-riscv64-image` or `SKBUILD_CMAKE_ARGS` adjustments if `cmake-defaults` is not updated first. Note that `cmake-defaults` (`ext/drjit-core/ext/nanothread/ext/cmake-defaults/CMakeLists.txt`) lives in a separate repository (`mitsuba-renderer/cmake-defaults`) and currently injects `-march=haswell` for non-aarch64 `SKBUILD` builds.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No repository test files require riscv64 edits at this stage. `pyproject.toml` runs `python -c \"import drjit\"` as the cibuildwheel smoke test, while full pytest/C++ test runs happen on EPFL's external TeamCity server (`rgl-ci.epfl.ch`).",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "PyPI release publishing is handled by the `upload_pypi` job in `.github/workflows/wheels.yml`, which downloads all `wheels-*` artifacts and publishes them via `pypa/gh-action-pypi-publish@release/v1`; adding a runner to `build_wheels` automatically flows into `upload_pypi`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `cibuildwheel` settings (`build = \"cp310-*\"`, `archs = [\"auto64\"]`, `manylinux-x86_64-image = \"manylinux_2_28\"`, `manylinux-aarch64-image = \"manylinux_2_28\"`, `before-all = \"dnf install -y libatomic\"`). On `linux/riscv64`, `cibuildwheel` uses `manylinux_2_39` (Debian/Ubuntu-based, not `dnf`-based), so `[tool.cibuildwheel.linux]` `before-all = \"dnf install -y libatomic\"` would also need conditioning for `riscv64` if upstream ever enables it.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "No documentation changes are required while parked. `README.rst` and `docs/what.rst` document x86/ARM SIMD and Linux `libatomic` but do not maintain an exhaustive architecture matrix.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "In `mitsuba-renderer/drjit` itself, `include/drjit/fwd.h` falls back cleanly to scalar mode when neither x86 nor ARM macros are defined. The actual `riscv64` C++ build failures live outside this repository in the `mitsuba-renderer/drjit-core` submodule (`include/drjit-core/intrin.h` unconditional `<immintrin.h>`, `src/lock.h` unconditional `__builtin_ia32_pause()`, and `src/llvm_api.cpp` missing `riscv64-linux-gnu` in the `libLLVM*.so.*` search glob).",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the only sound outcome for `mitsuba-renderer/drjit` today:\n\n1. **Explicit maintainer refusal**: In `#509` (2026-06-12), project creator and primary maintainer Wenzel Jakob (`@wjakob`) explicitly closed a conservative RISC-V portability PR with: \"sorry, I have no plans to support Risc-V in this project for now until this platform becomes way more mainstream.\" Furthermore, in `#520` (2026-06-27), `@wjakob` stated that continuous CI on target hardware is mandatory before merging any new platform or backend to prevent bit-rot, while Dr.Jit's primary CI runs on EPFL's self-hosted TeamCity server (`rgl-ci.epfl.ch`). Opening an unsolicited RISC-V PR against `mitsuba-renderer/drjit` would directly contradict the maintainer's recorded decision.\n2. **Cross-repository submodule build blockers**: A bounded patch inside `mitsuba-renderer/drjit` alone cannot make `drjit` build on `linux/riscv64`. Verified against `master` (`f8dcb6238f7f`) and its pinned submodules:\n   - `mitsuba-renderer/drjit-core` (`ext/drjit-core`, pinned at `7e10a6b8cdef`): `include/drjit-core/intrin.h` unconditionally includes `<immintrin.h>` on non-MSVC, non-`__aarch64__` targets; `src/lock.h` unconditionally calls `__builtin_ia32_pause()` on non-MSVC, non-`__aarch64__` targets; and `src/llvm_api.cpp` searches only `/usr/lib/{x86_64-linux-gnu,aarch64-linux-gnu,wsl/lib}/libLLVM*.so.*` without `riscv64-linux-gnu`.\n   - `mitsuba-renderer/cmake-defaults` (nested under `ext/drjit-core/ext/nanothread/ext/cmake-defaults`): sets `DRJIT_NATIVE_FLAGS`, `DRJIT_CORE_NATIVE_FLAGS`, and `NANOTHREAD_NATIVE_FLAGS` to `-march=haswell` for any non-aarch64 `SKBUILD` build, which riscv64 GCC rejects.\n3. **Architecture precedent and dependency readiness if un-parked later**: If upstream changes its position on RISC-V, `.github/workflows/wheels.yml` already uses a native-per-architecture runner topology (`ubuntu-24.04-arm`, added in `#461`), so adding `ubuntu-24.04-riscv` (with `cibuildwheel` manylinux_2_39 on riscv64) fits the existing pattern once `drjit-core` and `cmake-defaults` are fixed upstream. All Python build and runtime dependencies on `master` (including `nanobind-backend==1.0.0`, which already ships `manylinux_2_39_riscv64` wheels on public PyPI) are already available without `pypi.riseproject.dev`.\n4. **Downstream coverage**: `riseproject-dev/python-wheels` already builds and serves patched `drjit==1.5.0` `manylinux_2_39_riscv64` wheels (`cp39`-`cp314`) on `https://pypi.riseproject.dev/simple/drjit/`.",
+      "why": [
+        "Lead maintainer `@wjakob` explicitly rejected RISC-V support in `#509` on 2026-06-12 ('no plans to support Risc-V in this project for now until this platform becomes way more mainstream').",
+        "Building `drjit` on `linux/riscv64` fails in external submodules `mitsuba-renderer/drjit-core` (`intrin.h`, `lock.h`) and `mitsuba-renderer/cmake-defaults` (`-march=haswell`), outside `mitsuba-renderer/drjit`.",
+        "Patched `drjit==1.5.0` `manylinux_2_39_riscv64` wheels (`cp39`-`cp314`) are already published downstream on `pypi.riseproject.dev` via `riseproject-dev/python-wheels`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for official project blogs and release announcements via web search and verified all links in README.rst, docs/release.rst, and mitsuba-renderer.org."
+        },
+        "findings": "Dr.Jit does not have an official project blog. Release notes are maintained in `docs/changelog.rst` and published to GitHub Releases. Web search surfaced `@wjakob`'s Bluesky profile announcing nanobind 3.0.0 split mode, with no mention of RISC-V support for Dr.Jit.",
+        "justification": "Authoritative project sources (`README.rst`, `drjit.readthedocs.io`, `mitsuba-renderer.org`, and `rgl.epfl.ch/publications/Jakob2022DrJit`) confirm Dr.Jit has no dedicated project blog; release notes are published in `docs/changelog.rst` and GitHub Releases, with occasional brief release posts by `@wjakob` on Bluesky.",
+        "queries": [
+          "web_search '\"mitsuba-renderer\" drjit blog OR announcement OR release'",
+          "web_search '\"drjit\" riscv OR riscv64'",
+          "read fork/README.rst and fork/docs/release.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published as GitHub Releases generated from `docs/changelog.rst` via `resources/changelog_to_release.py`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/releases"
+          },
+          {
+            "finding": "Maintainer `@wjakob` posts brief ecosystem announcements on Bluesky (e.g., nanobind 3.0.0 split-mode release), with no RISC-V support announcement for Dr.Jit.",
+            "url": "https://bsky.app/profile/wjakob.bsky.social"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all GitHub Actions workflows, recent runs of wheels.yml, commit history of .github/workflows/wheels.yml and pyproject.toml, and verified EPFL TeamCity CI reference from README.rst and PR #461."
+        },
+        "findings": "GitHub Actions in `mitsuba-renderer/drjit` has only one repository workflow, `.github/workflows/wheels.yml`, triggered manually via `workflow_dispatch` (with `upload: '0'` for dry runs and `'1'` for PyPI release publishing via `pypa/gh-action-pypi-publish@release/v1` using `secrets.PYPI_PASSWORD`). There are no fork guards (`if: github.repository == ...`) in `wheels.yml`.\n\n- **Architecture topology**: Native per-architecture runners (`[ubuntu-24.04, ubuntu-24.04-arm, windows-latest, macos-26]`), with `archs = [\"auto64\"]` in `pyproject.toml`. There is no shared QEMU cross-architecture matrix.\n- **Recent packaging shift on `master`**: Commit `93575f93c6` (2026-08-18) adopted nanobind 3 split mode (`wheel.py-api = \"cp310\"`, `build = \"cp310-*\"`), so each runner builds a single stable-ABI wheel.\n- **Continuous testing**: Full test execution runs on EPFL's self-hosted TeamCity instance (`rgl-ci.epfl.ch`), which has no RISC-V runners.",
+        "queries": [
+          "github-authenticated actions_list list_workflows mitsuba-renderer/drjit",
+          "github-authenticated actions_list list_workflow_runs mitsuba-renderer/drjit wheels.yml",
+          "github-authenticated list_commits mitsuba-renderer/drjit path=.github/workflows/wheels.yml",
+          "github-authenticated list_commits mitsuba-renderer/drjit path=pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Only repository workflow file; manual `workflow_dispatch` with `upload` input (0/1), native runner matrix `[ubuntu-24.04, ubuntu-24.04-arm, windows-latest, macos-26]`, no fork guard (`github.repository == ...`), uses `cibuildwheel==3.3.1` and `actions/setup-python@v4`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/blob/master/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Commit on 2026-08-18 switched `master` to nanobind 3 split mode (`wheel.py-api = 'cp310'`, `requires-python = '>=3.10'`), reducing wheel builds to one `cp310-*` wheel per OS/arch runner.",
+            "url": "https://github.com/mitsuba-renderer/drjit/commit/93575f93c6adb45e9b3be6675d8cc117ca9e3a05"
+          },
+          {
+            "finding": "Most recent wheels.yml run (2026-08-07, v1.5.0 release, triggered by `@wjakob` via `workflow_dispatch`) succeeded.",
+            "url": "https://github.com/mitsuba-renderer/drjit/actions/runs/31156367928"
+          },
+          {
+            "finding": "README.rst and PR #461 confirm that continuous PR and branch testing runs on EPFL RGL's self-hosted TeamCity server (`rgl-ci.epfl.ch`), not on GitHub Actions.",
+            "url": "https://rgl-ci.epfl.ch/project/DrJit?mode=trends&guest=1"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README.rst, release checklist (docs/release.rst), introductory/C++/FAQ docs, and verified live ReadTheDocs site structure at drjit.readthedocs.io."
+        },
+        "findings": "Repository and ReadTheDocs documentation (`drjit.readthedocs.io`) describe x86 (AVX/AVX2/AVX512) and ARM (NEON) CPU targets alongside CUDA and Metal GPU targets, with no mention of RISC-V. `docs/what.rst` documents `pip install drjit` and the Linux `libatomic` runtime dependency. `docs/release.rst` documents the manual release process through `.github/workflows/wheels.yml` and `docs/changelog.rst`. No `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request template exists.",
+        "highlights": [
+          "Docs cover x86 (AVX/AVX512) and ARM (NEON) CPUs plus CUDA/Metal GPUs, with no mention of RISC-V.",
+          "`docs/release.rst` specifies manual PyPI wheel builds via `.github/workflows/wheels.yml` and requires green CI across all platforms.",
+          "No `CONTRIBUTING`, `CODEOWNERS`, or PR template exists in `mitsuba-renderer/drjit` or an org `.github` repo."
+        ],
+        "queries": [
+          "read fork/README.rst, fork/docs/release.rst, fork/docs/what.rst, fork/docs/cpp.rst, fork/docs/faq.rst",
+          "fetch_content https://drjit.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Describes CPU SIMD via AVX512/NEON through LLVM, recursive submodules `nanobind` and `drjit-core`, ReadTheDocs documentation, EPFL TeamCity CI, and the SIGGRAPH 2022 paper.",
+            "url": "https://github.com/mitsuba-renderer/drjit/blob/master/README.rst"
+          },
+          {
+            "finding": "15-step release checklist requiring submodules up to date, `nanobind` version match in `pyproject.toml`, green CI on all platforms, dry-run and upload runs of `wheels.yml`, ReadTheDocs verification, and `resources/changelog_to_release.py`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/blob/master/docs/release.rst"
+          },
+          {
+            "finding": "Documents `python -m pip install --upgrade drjit` and notes that the binary extension requires system `libatomic` on Linux.",
+            "url": "https://github.com/mitsuba-renderer/drjit/blob/master/docs/what.rst"
+          },
+          {
+            "finding": "States external contributions for additional compute backends (Vulkan/DirectX/ROCm) are welcome, but does not mention RISC-V or non-x86/non-ARM CPU architectures.",
+            "url": "https://github.com/mitsuba-renderer/drjit/blob/master/docs/faq.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports, searched projects.yml, and ran repository-wide code search for drjit in riseproject-dev/sw-ecosystem."
+        },
+        "findings": "No ecosystem report exists for `mitsuba-renderer/drjit` in `riseproject-dev/sw-ecosystem/project-reports` or `projects.yml`. Upstream research was therefore conducted directly from the repository, submodules, PyPI, and external sources.",
+        "justification": "Verified via directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 entries, 0 matching `drjit` or `mitsuba`), inspection of `projects.yml` (0 matching entries), and repository-wide GitHub code search for `drjit` in `riseproject-dev/sw-ecosystem` (only present in `project-graph-mcp/pypi-packages.txt`). No project report exists for Dr.Jit.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated search_code 'drjit repo:riseproject-dev/sw-ecosystem'"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 project reports with 0 entries matching `drjit` or `mitsuba`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains no entry matching `drjit` or `mitsuba-renderer/drjit`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Only occurrence of `drjit` in `riseproject-dev/sw-ecosystem` is its listing in the PyPI package index file.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-graph-mcp/pypi-packages.txt"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, pyproject.toml, ReadTheDocs, mitsuba-renderer.org, GitHub repository metadata (has_discussions=false), and web search for any Dr.Jit mailing list or forum."
+        },
+        "findings": "Dr.Jit does not maintain a mailing list, forum, or GitHub Discussions board. Project communication and design decisions take place in GitHub Issues and Pull Requests on `mitsuba-renderer/drjit`.",
+        "justification": "Authoritative project sources (`README.rst`, `pyproject.toml`, `https://drjit.readthedocs.io/en/latest/`, `https://www.mitsuba-renderer.org/`, and GitHub repository metadata showing `has_discussions: false`) confirm Dr.Jit has no mailing list, Google Group, Zulip, or GitHub Discussions forum; all technical discussion occurs on GitHub Issues and PRs.",
+        "queries": [
+          "web_search '\"drjit\" mailing list OR forum OR google group OR zulip OR discord'",
+          "github-authenticated search_repositories 'repo:mitsuba-renderer/drjit' (checked has_discussions=false)",
+          "read fork/README.rst and fetch_content https://drjit.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub repository metadata confirms `has_discussions: false` and `has_issues: true`; README.rst lists no mailing list, forum, or chat channel.",
+            "url": "https://github.com/mitsuba-renderer/drjit"
+          },
+          {
+            "finding": "Official documentation site lists no mailing list, forum, or external discussion archive.",
+            "url": "https://drjit.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and formal reviews on RISC-V PR #509, platform/wheel PRs #461 and #293, CMake/build PRs #385, #519, #526, and backend PR #520."
+        },
+        "findings": "Reviews across `#509`, `#520`, `#519`, `#461`, `#385`, and `#293` establish clear maintainer positions:\n\n- **No RISC-V support planned**: Lead maintainer `@wjakob` explicitly declined RISC-V support in `#509` (2026-06-12) until the platform becomes much more mainstream.\n- **Mandatory CI and native quality bar**: `@wjakob` requires ongoing CI on target hardware to prevent bit-rot (`#520`) and rejects cross-compiled packages that sacrifice native stub generation (`#519`).\n- **Wheel PR expectations**: Wheel workflow changes (`#293`, `#461`) are tested end-to-end via manual workflow dispatch on a fork and verified on real target hardware before merge.",
+        "highlights": [
+          "`@wjakob` explicitly rejected RISC-V support in `#509` (2026-06-12) until RISC-V becomes much more mainstream.",
+          "`@wjakob` requires ongoing CI on target hardware before merging new platform/backend support (`#520`) and rejects cross-compiled packages lacking stubs (`#519`).",
+          "Wheel workflow PRs (`#461`, `#293`) are verified via manual workflow dispatch and native hardware install testing."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews mitsuba-renderer/drjit #509, #461, #520, #519, #385, #293, #531, #526"
+        ],
+        "sources": [
+          {
+            "finding": "`@wjakob` closed `#509` on 2026-06-12 stating: 'sorry, I have no plans to support Risc-V in this project for now until this platform becomes way more mainstream.'",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/509#issuecomment-4691443586"
+          },
+          {
+            "finding": "`@wjakob` stated that continuous CI on target hardware is essential before merging new backend or platform support so it does not bit-rot, and that every line must meet internal architectural standards.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/520#issuecomment-4815957027"
+          },
+          {
+            "finding": "`@wjakob` opposed releasing cross-compiled packages that omit generated type stubs, insisting on native builds on the target platform.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/519#issuecomment-5016558900"
+          },
+          {
+            "finding": "`@wjakob` reviewed and merged `@merlinND`'s PR adding `ubuntu-24.04-arm` wheels after verifying wheel installation on hardware and test.pypi.org plus EPFL TeamCity CI.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/461#issuecomment-3611748631"
+          },
+          {
+            "finding": "`@rtabbara` reviewed and approved `@njroussel`'s PyPI wheel overhaul PR after end-to-end fork workflow and test.pypi.org verification.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/293#pullrequestreview-2382316384"
+          },
+          {
+            "finding": "`@njroussel` reviewed and approved `@merlinND`'s CMake option PR (`DRJIT_ENABLE_LEAK_WARNINGS`).",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/385#pullrequestreview-2974448602"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release files for drjit and every build and runtime dependency in pyproject.toml, audited pypi.riseproject.dev/simple for drjit and nanobind-backend, and listed upstream GitHub Releases."
+        },
+        "findings": "Upstream publishes `drjit` releases to PyPI from `.github/workflows/wheels.yml` and source tags/notes to GitHub Releases. There is no separate release repository.\n\n- **PyPI `drjit` 1.5.0**: 28 binary wheels covering Linux x86_64 (`manylinux_2_28`), Linux aarch64 (`manylinux2014`), Windows x86_64 (`win_amd64`), and macOS arm64 (`macosx_11_0_arm64`); no sdist and no `riscv64` wheel.\n- **Dependency audit on `master`**: Every build and runtime dependency (`scikit-build-core`, `nanobind==3.1.0`, `nanobind-backend>=1.0.0`, `hatch-fancy-pypi-readme`, `typing_extensions`) is available for `linux/riscv64` on public PyPI (`nanobind-backend==1.0.0` ships `manylinux_2_39_riscv64` wheels for `cp310`-`cp314`; all others are `py3-none-any`). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` configuration is required.\n- **Downstream RISE index**: `https://pypi.riseproject.dev/simple/drjit/` already serves patched `drjit==1.5.0` `manylinux_2_39_riscv64` wheels for `cp39`-`cp314`.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/drjit/1.5.0/json",
+          "fetch_content https://pypi.org/pypi/nanobind/3.1.0/json",
+          "fetch_content https://pypi.org/pypi/nanobind-backend/1.0.0/json",
+          "fetch_content https://pypi.org/simple/scikit-build-core/, hatch-fancy-pypi-readme, typing-extensions",
+          "fetch_content https://pypi.riseproject.dev/simple/drjit/ and https://pypi.riseproject.dev/simple/nanobind-backend/",
+          "github-authenticated list_releases mitsuba-renderer/drjit"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 1.5.0 (requires-python >=3.8) has 28 wheels (cp39-cp314 + cp312-abi3 for manylinux_2_28_x86_64, manylinux2014_aarch64, win_amd64, macosx_11_0_arm64), no sdist, and no riscv64 wheel. Project URL Homepage is https://github.com/mitsuba-renderer/drjit.",
+            "url": "https://pypi.org/pypi/drjit/1.5.0/json"
+          },
+          {
+            "finding": "Runtime and build dependency on `master` (`nanobind-backend>=1.0.0`) already publishes `manylinux_2_39_riscv64` wheels on public PyPI for cp310, cp311, cp312, cp313, and cp314.",
+            "url": "https://pypi.org/pypi/nanobind-backend/1.0.0/json"
+          },
+          {
+            "finding": "Build dependency `nanobind==3.1.0` publishes pure-Python wheel `nanobind-3.1.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/nanobind/3.1.0/json"
+          },
+          {
+            "finding": "Build dependencies `scikit-build-core`, `hatch-fancy-pypi-readme`, and `typing_extensions` all publish pure-Python `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/simple/scikit-build-core/"
+          },
+          {
+            "finding": "RISE wheel index currently hosts 6 downstream patched `drjit-1.5.0-cp3{9,10,11,12,13,14}-*-manylinux_2_39_riscv64.whl` wheels built by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/drjit/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full frozen tracking issue description, all comments on riseproject-dev/porting-agent#43 (0 comments), /tmp/gh-aw/agent/history.json (0 steering items, 0 prior plans, 0 timeline entries), and all linked downstream python-wheels recipe and patch files."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#43` has no comments and no prior planning or steering history in `/tmp/gh-aw/agent/history.json` (generation 0, revision 0).\n\nInspection of the linked downstream `riseproject-dev/python-wheels` recipe (`build-drjit.yml`) and patches (`patches/drjit/1.5.0/0001-build-drjit-core-on-riscv64.patch`) reveals that building `drjit` on `riscv64` requires:\n\n- Patching two files inside the `mitsuba-renderer/drjit-core` submodule (`include/drjit-core/intrin.h` and `src/lock.h`).\n- Overriding `DRJIT_NATIVE_FLAGS`, `DRJIT_CORE_NATIVE_FLAGS`, and `NANOTHREAD_NATIVE_FLAGS` to suppress `-march=haswell` from `mitsuba-renderer/cmake-defaults`.",
+        "queries": [
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#43",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-drjit.yml, patches/drjit/1.5.0/*, docs/packages/drjit.yaml",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue for mitsuba-renderer/drjit (package drjit) has 0 comments and identifies drjit 1.5.0 as a Level-0 riscv64 upstreaming candidate unblocking 1 downstream python-wheels port, linking to the downstream cibuildwheel recipe and patches.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/43"
+          },
+          {
+            "finding": "Downstream recipe builds drjit 1.5.0 on ubuntu-24.04-riscv via cibuildwheel, applying patches/drjit/1.5.0/00*.patch and passing SKBUILD_CMAKE_ARGS='-DDRJIT_NATIVE_FLAGS=;-DDRJIT_CORE_NATIVE_FLAGS=;-DNANOTHREAD_NATIVE_FLAGS=' to override -march=haswell.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-drjit.yml"
+          },
+          {
+            "finding": "Documents two C++ compile failures in ext/drjit-core on riscv64: unconditional <immintrin.h> include in include/drjit-core/intrin.h and unconditional __builtin_ia32_pause() in src/lock.h, noting Upstream-Status requires a separate PR against mitsuba-renderer/drjit-core.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/drjit/1.5.0/0001-build-drjit-core-on-riscv64.patch"
+          },
+          {
+            "finding": "Confirms riseproject-dev/python-wheels publishes 6 patched drjit 1.5.0 manylinux_2_39_riscv64 wheels (cp39 through cp314).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/drjit.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues across mitsuba-renderer/drjit, mitsuba-renderer/drjit-core, mitsuba-renderer/nanothread, and mitsuba-renderer/cmake-defaults for RISC-V, architecture, wheel, and platform terms, and listed all 24 open issues in mitsuba-renderer/drjit (hasNextPage=false)."
+        },
+        "findings": "No upstream issues exist for RISC-V or `riscv64` support in `mitsuba-renderer/drjit` or in its submodule repositories (`mitsuba-renderer/drjit-core`, `mitsuba-renderer/nanothread`, `mitsuba-renderer/cmake-defaults`). All 24 currently open issues in `mitsuba-renderer/drjit` concern JIT compiler bugs, AD semantics, tensor/array APIs, and Windows/CUDA issues.",
+        "queries": [
+          "github-authenticated search_issues mitsuba-renderer/drjit 'riscv riscv64 rv64 rvv'",
+          "github-authenticated search_issues mitsuba-renderer/drjit 'aarch64 arm64 linux wheels architecture platform'",
+          "github-authenticated list_issues mitsuba-renderer/drjit state=OPEN",
+          "github-authenticated search_issues mitsuba-renderer/drjit-core 'riscv riscv64 rv64 immintrin lock_pause'",
+          "github-authenticated search_issues mitsuba-renderer/nanothread 'riscv riscv64 rv64 NATIVE_FLAGS haswell'",
+          "github-authenticated search_issues mitsuba-renderer/cmake-defaults 'riscv riscv64 haswell aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "0 issues in mitsuba-renderer/drjit match riscv/riscv64/rv64/rvv or aarch64/arm64/wheels; all 24 open issues were listed and none request RISC-V or new Linux architectures.",
+            "url": "https://github.com/mitsuba-renderer/drjit/issues"
+          },
+          {
+            "finding": "0 issues in mitsuba-renderer/drjit-core match riscv/riscv64/rv64/immintrin/lock_pause.",
+            "url": "https://github.com/mitsuba-renderer/drjit-core/issues"
+          },
+          {
+            "finding": "0 issues in mitsuba-renderer/nanothread match riscv/riscv64/rv64/NATIVE_FLAGS/haswell.",
+            "url": "https://github.com/mitsuba-renderer/nanothread/issues"
+          },
+          {
+            "finding": "0 issues in mitsuba-renderer/cmake-defaults match riscv/riscv64/haswell/aarch64.",
+            "url": "https://github.com/mitsuba-renderer/cmake-defaults/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs across mitsuba-renderer/drjit, mitsuba-renderer/drjit-core, and mitsuba-renderer/nanothread for RISC-V and architecture/wheel terms, and inspected full details, diffs, comments, and reviews of #509, #461, #293, #385, #519, #520, #526, and #531."
+        },
+        "findings": "The upstream PR corpus contains one direct RISC-V PR and clear architectural precedents:\n\n- **`#509` (rejected 2026-06-12)**: Proposed adding `DRJIT_RISCV_64`/`DRJIT_RISCV_32` to `include/drjit/fwd.h` and defaulting `riscv*` CMake targets to scalar header-only mode. `@wjakob` closed it without merging, stating he has no plans to support RISC-V until the platform becomes much more mainstream.\n- **`#461` (merged 2025-12-04)**: Added Linux aarch64 wheels via a dedicated native runner (`ubuntu-24.04-arm`) in `.github/workflows/wheels.yml`.\n- **Submodule PRs**: Linux aarch64 support required separate PRs in `mitsuba-renderer/drjit-core#185` and `mitsuba-renderer/nanothread#10`; no RISC-V PRs have been submitted to `drjit-core`, `nanothread`, or `cmake-defaults`.",
+        "queries": [
+          "github-authenticated search_pull_requests mitsuba-renderer/drjit 'riscv OR riscv64 OR rv64 OR rvv'",
+          "github-authenticated search_pull_requests mitsuba-renderer/drjit 'aarch64 OR arm64 OR wheel OR cibuildwheel OR manylinux'",
+          "github-authenticated search_pull_requests mitsuba-renderer/drjit-core 'riscv OR riscv64 OR rv64 OR aarch64 OR immintrin OR lock_pause'",
+          "github-authenticated search_pull_requests mitsuba-renderer/nanothread 'riscv OR riscv64 OR rv64 OR aarch64 OR haswell'",
+          "github-authenticated list_pull_requests mitsuba-renderer/drjit state=closed sort=updated perPage=20"
+        ],
+        "sources": [
+          {
+            "finding": "PR #509 ('Default riscv builds to scalar mode', opened 2026-06-11) was closed unmerged on 2026-06-12 by `@wjakob`, who explicitly stated he has no plans to support RISC-V until the platform becomes much more mainstream.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/509"
+          },
+          {
+            "finding": "Merged PR #461 ('GitHub: add ubuntu-24.04-arm to wheels pipeline', 2025-12-04) established the native-per-architecture runner precedent by adding `ubuntu-24.04-arm` to the `os` matrix in `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/461"
+          },
+          {
+            "finding": "Merged PR #293 ('PyPI wheels', 2024-10-21) consolidated package metadata in `pyproject.toml`, added `docs/release.rst`, and moved to native builds in `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/mitsuba-renderer/drjit/pull/293"
+          },
+          {
+            "finding": "Merged PR `mitsuba-renderer/drjit-core#185` (2026-02-18) added `aarch64-linux-gnu` and `wsl/lib` to `src/llvm_api.cpp` library search paths; `riscv64-linux-gnu` is still absent.",
+            "url": "https://github.com/mitsuba-renderer/drjit-core/pull/185"
+          },
+          {
+            "finding": "Merged PR `mitsuba-renderer/nanothread#10` (2025-02-06) fixed GCC 13 builds on aarch64; no riscv64 PRs exist in nanothread.",
+            "url": "https://github.com/mitsuba-renderer/nanothread/pull/10"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official ReadTheDocs documentation site, the EPFL RGL publication page linked from README.rst, and the parent Mitsuba 3 project website."
+        },
+        "findings": "Dr.Jit's official web presence consists of its GitHub repository, its ReadTheDocs portal (`https://drjit.readthedocs.io/en/latest/`), the EPFL RGL publication page (`https://rgl.epfl.ch/publications/Jakob2022DrJit`), and the parent Mitsuba 3 website (`https://www.mitsuba-renderer.org/`). None of these mention RISC-V support or link to external mailing lists or forums.",
+        "queries": [
+          "fetch_content https://drjit.readthedocs.io/en/latest/",
+          "fetch_content https://rgl.epfl.ch/publications/Jakob2022DrJit",
+          "fetch_content https://www.mitsuba-renderer.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Dr.Jit documentation portal built from `docs/`; lists API reference for scalar, llvm, cuda, and auto namespaces with no RISC-V platform documentation.",
+            "url": "https://drjit.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "EPFL Realistic Graphics Lab publication page for the SIGGRAPH 2022 Dr.Jit paper; no platform support roadmap or RISC-V announcements.",
+            "url": "https://rgl.epfl.ch/publications/Jakob2022DrJit"
+          },
+          {
+            "finding": "Parent Mitsuba 3 website describing Mitsuba 3 as built on Dr.Jit at EPFL's Realistic Graphics Lab; no RISC-V support or mailing list links.",
+            "url": "https://www.mitsuba-renderer.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Dr.Jit (`mitsuba-renderer/drjit`) is a C++17 and Python tracing JIT compiler for ordinary and differentiable computation, originally created as the numerical foundation of Mitsuba 3. Its latest PyPI release (`1.5.0`, August 2026) publishes 28 binary wheels for Linux x86_64, Linux aarch64, Windows x86_64, and macOS arm64, with no sdist and no `riscv64` wheel.\n\nThis plan recommends **park** for two independent, verified reasons:\n\n- **Explicit upstream maintainer rejection**: On 2026-06-12, project creator and primary maintainer Wenzel Jakob (`@wjakob`) closed `#509` (*Default riscv builds to scalar mode*) without merging, stating: \"sorry, I have no plans to support Risc-V in this project for now until this platform becomes way more mainstream.\" In `#520`, `@wjakob` also stated that continuous CI on target hardware is mandatory before merging new platform or backend support to prevent bit-rot.\n- **Cross-repository submodule build blockers**: Even if upstream accepted RISC-V, building `drjit` on `linux/riscv64` fails in two external git submodules outside `mitsuba-renderer/drjit`: `mitsuba-renderer/drjit-core` (`ext/drjit-core`, pinned at `7e10a6b8cdef`) unconditionally includes `<immintrin.h>` in `include/drjit-core/intrin.h` and calls `__builtin_ia32_pause()` in `src/lock.h` on non-MSVC, non-aarch64 targets (and searches only `{x86_64-linux-gnu,aarch64-linux-gnu,wsl/lib}` for `libLLVM*.so.*` in `src/llvm_api.cpp`); and `mitsuba-renderer/cmake-defaults` (nested under `ext/drjit-core/ext/nanothread/ext/cmake-defaults`) sets `*_NATIVE_FLAGS` to `-march=haswell` for any non-aarch64 `SKBUILD` build, which riscv64 GCC rejects.\n\nOn `master` (`1.6.0.dev1`), Dr.Jit switched to `nanobind==3.1.0` split mode (`wheel.py-api = \"cp310\"`, `requires-python = \">=3.10\"`) depending on `nanobind-backend>=1.0.0`. All Python build and runtime dependencies are now available for `linux/riscv64` on public PyPI (including `nanobind-backend==1.0.0` `manylinux_2_39_riscv64` wheels for `cp310`-`cp314`), so dependencies are not a blocker. Downstream, `riseproject-dev/python-wheels` already publishes patched `drjit==1.5.0` `manylinux_2_39_riscv64` wheels (`cp39`-`cp314`) on `https://pypi.riseproject.dev/simple/drjit/`.",
+    "tracking_issue_description_digest": "c50f37f92680f67e9e801e70316104dda0e4f38a822d31e62390ee32dcb76668"
+  },
+  "digests": {
+    "artifact": "sha256:95e8e3c1af02010e12d737de0ea52d0e00d4b41c99f338cd943fd8de6a9d2657"
+  },
+  "evidence_id": "plan-mitsuba-renderer--drjit--43-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park for mitsuba-renderer/drjit. Lead maintainer Wenzel Jakob (`@wjakob`) explicitly rejected RISC-V support in PR `#509` on 2026-06-12 ('no plans to support Risc-V in this project for now until this platform becomes way more mainstream'), and building drjit on linux/riscv64 also fails in two external git submodules outside this repository (mitsuba-renderer/drjit-core intrin.h/lock.h and mitsuba-renderer/cmake-defaults -march=haswell). Downstream patched drjit 1.5.0 manylinux_2_39_riscv64 wheels are already published on pypi.riseproject.dev via riseproject-dev/python-wheels."
+}

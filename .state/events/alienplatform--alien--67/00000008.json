@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T02:06:08.584268+00:00",
+  "cause": {
+    "id": "branch:5bce8690d9e0",
+    "type": "observation"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5bce8690d9e021b22d94f1293bf5bc38bcc5cba1",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49956197326
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

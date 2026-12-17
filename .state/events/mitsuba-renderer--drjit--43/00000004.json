@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T02:06:08.584268+00:00",
+  "cause": {
+    "id": "49951805094",
+    "type": "result"
+  },
+  "contribution_id": "mitsuba-renderer--drjit/43",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-mitsuba-renderer--drjit--43-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49956197326
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Lead maintainer `@wjakob` explicitly rejected RISC-V support in `#509` on 2026-06-12 ('no plans to support Risc-V in this project for now until this platform becomes way more mainstream').",
+    "phase": "parked"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T02:06:08.584268+00:00",
+  "cause": {
+    "id": "provision-r1-1",
+    "type": "tick"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "fork": "riseproject-upstreaming/atomic-dict",
+    "from_state": "queued.provisioning",
+    "head": "2480deb60eec9e85d49c65ce05812d659bf6e441",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49956197326
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

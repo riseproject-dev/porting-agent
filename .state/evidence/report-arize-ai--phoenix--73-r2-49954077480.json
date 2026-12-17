@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-17T02:06:08.584268+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "artifact": {
+      "artifact_id": 17071137758,
+      "run_id": "49954077480"
+    },
+    "changed_files": [
+      ".github/workflows/phoenix-sqlean-build.yml",
+      "packages/phoenix-sqlean/scripts/check-wheelhouse.py"
+    ],
+    "head_after": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05",
+    "head_before": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+    "patch": {
+      "base": "4533bb256fd00d9cdbd2a082f9a1b9741d036174",
+      "head": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/phoenix"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt Commit 1 (75566f4f) on base_sha with jobs.build.timeout-minutes raised from 45 to 120 in .github/workflows/phoenix-sqlean-build.yml alongside the original riscv64 matrix, check-wheelhouse.py, and README changes; added Commit 2 (a4a5c667, {debug}) removing macos-latest from phoenix-sqlean-build.yml and macos-x86_64/macos-arm64 from check-wheelhouse.py on the fork.",
+          "evidence": "Run 49929591617 job 153904302843 cancelled at 45m19s (timeout-minutes: 45); riseproject-dev/python-wheels run 39749059568 took 12-16m per CPython wheel on ubuntu-24.04-riscv; riscv64 image checks passed on Commit 1 (sha256 6110129c74a22767cb5f10cac1272c939c6b63c58f957944f842e9a41e2e8785) and HEAD (sha256 c179012df242a6c2de17dbe9615adbdf52d7e9cb8a10067c9edefb014b4db640); 3-reviewer round 1 returned OK.",
+          "lesson": "5 sequential CPython wheels on ubuntu-24.04-riscv exceed 45m (~55-65m), and disabling macos-latest in {debug} must also drop macOS entries from check-wheelhouse.py so Check wheelhouse passes on the fork.",
+          "outcome": "adopted",
+          "title": "Rewrite single upstream commit with timeout-minutes=120 plus fork-only {debug} commit for macos-latest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose cancelled jobs in CI evidence ci-1499845231-49929591854-1 and GitHub Actions run 49929591617",
+          "why": "Identify root causes of ubuntu-24.04-riscv (cause: unknown) and macos-latest (cause: no_runner) cancellations before editing."
+        },
+        {
+          "what": "Rewrite series on base_sha with timeout-minutes=120 in Commit 1 and fork-only {debug} commit disabling macos-latest",
+          "why": "Fix the 45-minute timeout on ubuntu-24.04-riscv while honoring commit_rules.max_commits=1 and Rule 3 for no_runner macos-latest."
+        },
+        {
+          "what": "Validate both Commit 1 and HEAD in the ubuntu-24.04-riscv reproduction image and run 3-reviewer round 1",
+          "why": "Confirm YAML validity, check-wheelhouse.py synchronization, and clean independent review before publishing."
+        }
+      ],
+      "contribution_id": "arize-ai--phoenix/73",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "468c8ef74e69e9b0bf2ac1440fd001c7243e50e453eea937962e361470f1563a",
+      "open_items": [
+        "Fork CI run of .github/workflows/phoenix-sqlean-ci.yml on HEAD a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05 to confirm ubuntu-24.04-riscv builds/tests all 5 cp311-cp315 manylinux_2_39_riscv64 wheels within 120 minutes and Check wheelhouse passes."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6923fd1865b239b76055e51cb93eae374789e1cdb2d7db2c0aed73a2a7e62d76"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox digest 6923fd1865b239b76055e51cb93eae374789e1cdb2d7db2c0aed73a2a7e62d76; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed both cancelled CI jobs on run 49929591617: raised jobs.build.timeout-minutes from 45 to 120 in Commit 1 so ubuntu-24.04-riscv finishes all 5 CPython wheels, and added a fork-only {debug} commit disabling macos-latest (cancelled with no_runner) and its coupled check-wheelhouse.py macOS entries. Verified both states in the riscv64 image and passed 3-reviewer round 1 cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Commit 1 YAML, py_compile, 35-wheel + 1-sdist check-wheelhouse.py, and --missing-only rc=3 in ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m = riscv64; log sha256 6110129c74a22767cb5f10cac1272c939c6b63c58f957944f842e9a41e2e8785",
+          "result": "passed"
+        },
+        {
+          "check": "HEAD (with {debug} commit) YAML, py_compile, and 25-wheel + 1-sdist check-wheelhouse.py in ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m = riscv64; log sha256 c179012df242a6c2de17dbe9615adbdf52d7e9cb8a10067c9edefb014b4db640",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions phoenix-sqlean-ci.yml on fork PR after trusted push",
+          "evidence": "Triggers automatically after trusted push of series.bundle to riseproject-upstreaming/phoenix riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "arize-ai--phoenix/73@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:43:48.778500+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49954077480"
+    }
+  },
+  "digests": {
+    "report": "308dc112c145e11b417086298655c3e2706a0a7e8dbbcf9b8f58abdd8b4a6ec0"
+  },
+  "evidence_id": "report-arize-ai--phoenix--73-r2-49954077480",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed both cancelled CI jobs on run 49929591617: raised jobs.build.timeout-minutes from 45 to 120 in Commit 1 so ubuntu-24.04-riscv finishes all 5 CPython wheels, and added a fork-only {debug} commit disabling macos-latest (cancelled with no_runner) and its coupled check-wheelhouse.py macOS entries. Verified both states in the riscv64 image and passed 3-reviewer round 1 cleanly."
+}
