@@ -1,0 +1,318 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "bccba473511f22f3deabfc7b7eaa142a44f53409",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794369,
+        "name": "windows-latest: Python 3.13",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794766,
+        "name": "ubuntu-24.04-arm: Python 3.15t",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794768,
+        "name": "windows-latest: Python 3.15t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794780,
+        "name": "windows-latest: Python 3.14",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794785,
+        "name": "ubuntu-24.04-riscv: Python 3.11",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794814,
+        "name": "ubuntu-24.04-arm: Python 3.11",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794817,
+        "name": "windows-latest: Python 3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794853,
+        "name": "windows-latest: Python 3.12",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794860,
+        "name": "ubuntu-24.04-arm: Python 3.14",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794866,
+        "name": "ubuntu-latest: Python 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794884,
+        "name": "windows-latest: Python 3.14t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794900,
+        "name": "ubuntu-latest: Python 3.13",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794923,
+        "name": "ubuntu-latest: Python 3.14t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794950,
+        "name": "ubuntu-latest: Python 3.14",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794953,
+        "name": "ubuntu-latest: Python 3.15t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794954,
+        "name": "ubuntu-24.04-arm: Python 3.12",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586794986,
+        "name": "ubuntu-24.04-riscv: Python 3.15t",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795008,
+        "name": "ubuntu-24.04-arm: Python 3.15",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795010,
+        "name": "ubuntu-latest: Python 3.15",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795018,
+        "name": "ubuntu-24.04-riscv: Python 3.14",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795027,
+        "name": "ubuntu-24.04-riscv: Python 3.12",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795031,
+        "name": "windows-latest: Python 3.15",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795089,
+        "name": "ubuntu-24.04-riscv: Python 3.15",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795133,
+        "name": "ubuntu-24.04-arm: Python 3.14t",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586795313,
+        "name": "ubuntu-24.04-riscv: Python 3.14t",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586796257,
+        "name": "ubuntu-latest: Python 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586796542,
+        "name": "ubuntu-24.04-riscv: Python 3.13",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154586796844,
+        "name": "ubuntu-24.04-arm: Python 3.13",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154688160186,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/ahocorasick_rs",
+    "repository_id": 1499915738,
+    "run_attempt": 1,
+    "run_id": 50133500211,
+    "test_merge_sha": null,
+    "workflow_id": 457209506,
+    "workflow_path": ".github/workflows/main.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T21:54:51.116333+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "debug_present": false,
+  "evidence_id": "ci-1499915738-50133500211-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/main.yml run 50133500211 attempt 1: passed"
+}

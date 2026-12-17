@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T21:54:51.116333+00:00",
+  "cause": {
+    "id": "merge-371352527-23-937bc680b1ed",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "evidence_id": "merge-371352527-23-937bc680b1ed",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "937bc680b1edd63e43aaaac5184711d168ccb09a",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50166591144
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

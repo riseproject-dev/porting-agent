@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T21:54:51.116333+00:00",
+  "cause": {
+    "id": "ci-1499901076-50121345415-1",
+    "type": "observation"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50166591144
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
