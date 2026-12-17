@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-17T06:33:43.639184+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "artifact": {
+      "artifact_id": 17087917265,
+      "run_id": "49991003355"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "The CI failure recorded in ci-1499863217-49986626227-1 on head 56ee61a6d43e28ae27f749d50f7c31ada9491b0d is NOT caused by this contribution's patch series. Both target riscv64 Python wheel workflows and all other fork workflows succeeded; the only two failing jobs are transient Docker overlayfs/rustup EXDEV failures in the unrelated Node.js workflow (.github/workflows/baseten-performance-client-nodejs.yml, run 49986626035), which is outside allowed_paths.\n\n### CI constraint checklist\n- [x] `stable - x86_64-unknown-linux-gnu - node@20` (`.github/workflows/baseten-performance-client-nodejs.yml`, https://github.com/riseproject-upstreaming/truss/actions/runs/49986626035): Failed during `rustup update stable` inside container `ghcr.io/napi-rs/napi-rs/nodejs-rust:lts-debian` with `error: could not rename component file from '/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/share/doc/cargo' to '/usr/local/rustup/tmp/e7un6541kmknga8d_dir/bk': Invalid cross-device link (os error 18)`. Unrelated to our series; no code change required (trusted code should rerun failed jobs).\n- [x] `stable - aarch64-unknown-linux-gnu - node@20` (`.github/workflows/baseten-performance-client-nodejs.yml`, https://github.com/riseproject-upstreaming/truss/actions/runs/49986626035): Failed during `rustup update stable` inside container `ghcr.io/napi-rs/napi-rs/nodejs-rust:lts-debian-aarch64` with `error: could not rename component file from '/usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/aarch64-unknown-linux-gnu/lib' to '/usr/local/rustup/tmp/wv6wibt602d9oq2s_dir/bk': Invalid cross-device link (os error 18)`. Unrelated to our series; no code change required (trusted code should rerun failed jobs).\n\n### Causal evidence\n1. **Patch scope**: The non-debug commit `470228f4ab11d2c8faf47912a252516111a1f878` only adds the 4-line `riscv64` matrix row to `.github/workflows/build-maturin.yml`. The `{debug}` commit `d05bcc93e73c505456f68ea08cd0097ee7174a3c` only removed mac [truncated: 2444 more characters]",
+        "expected_head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+        "failure_cluster": "ci_infra_rustup_overlayfs_exdev",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not rerun fork CI directly (trusted code reruns failed jobs on outcome: no_change).",
+          "Did not run gh act (optional; no workflow files were modified)."
+        ],
+        "validation_performed": [
+          "Inspected ci-1499863217-49986626227-1 and cilog-ci-1499863217-49986626227-1 in .state/evidence/ and verified both failing jobs failed in rustup update stable with Invalid cross-device link (os error 18).",
+          "Queried GitHub Actions via github-authenticated for all 6 fork workflow runs on 56ee61a6d43e28ae27f749d50f7c31ada9491b0d, confirming 5/6 workflows succeeded including both wheels-linux-riscv64 artifacts (49986626106 and 49986626202).",
+          "Verified fork run 49952068919 and 9 upstream basetenlabs/truss runs of baseten-performance-client-nodejs.yml on 2026-12-17 passed both x86_64-unknown-linux-gnu and aarch64-unknown-linux-gnu jobs.",
+          "Ran workflow YAML and matrix integrity verification inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 with uname -m == riscv64 (exit 0, log sha256 cb69d63b41f3fd7546be96813f93042077f0e2a4910fe50cea259d4bb4318575)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified from CI logs, git diff, prior fork run 49952068919, and upstream runs that both failing Node.js jobs hit a transient Docker overlayfs Invalid cross-device link (os error 18) during rustup update stable in an out-of-scope workflow, while both riscv64 Python wheel workflows produced wheels-linux-riscv64 artifacts. Delivered outcome: no_change with operation: none.",
+          "evidence": "Runs 49986626106 (wheels-linux-riscv64 7.58 MB) and 49986626202 (wheels-linux-riscv64 4.50 MB), 49986626227, 49986626003, 49986626007 all passed; prior fork run 49952068919 and 9 upstream runs passed both failing Node.js jobs; riscv64 repro check exit 0 (log sha256 cb69d63b41f3fd7546be96813f93042077f0e2a4910fe50cea259d4bb4318575).",
+          "lesson": "When a fork CI failure is a transient runner/container infrastructure error in an unrelated out-of-scope workflow and all target riscv64 builds pass, deliver no_change so trusted code reruns the failed jobs.",
+          "outcome": "adopted",
+          "title": "Classify unrelated rustup overlayfs EXDEV failure as no_change for CI rerun"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, ci-1499863217-49986626227-1, and cilog-ci-1499863217-49986626227-1, and inspected the full git diff of 8b128b925e6d..56ee61a6d43e.",
+          "why": "Identify the exact failing jobs, error messages, and whether any commit in our series touched the failing jobs or steps."
+        },
+        {
+          "what": "Queried all 6 fork workflow runs on 56ee61a6d43e, prior fork run 49952068919, artifact lists for 49986626106 and 49986626202, and recent upstream baseten-performance-client-nodejs.yml runs via github-authenticated.",
+          "why": "Verify whether the target riscv64 wheel builds passed and whether the Node.js rustup EXDEV failure is transient and unrelated to our changes."
+        },
+        {
+          "what": "Validated workflow YAML and matrix configuration in the pinned ubuntu-24.04-riscv reproduction image (uname -m == riscv64).",
+          "why": "Satisfy mandatory riscv64 reproduction verification and confirm the checked-out series on 56ee61a6d43e remains intact."
+        }
+      ],
+      "contribution_id": "basetenlabs--truss/85",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499863217-49986626227-1: rustup update stable failed with Invalid cross-device link (os error 18) renaming /usr/local/rustup/toolchains/stable-x86_64-unknown-linux-gnu/... to /usr/local/rustup/tmp/.../bk inside ghcr.io/napi-rs/napi-rs/nodejs-rust:lts-debian and lts-debian-aarch64.",
+          "what": "baseten-performance-client-nodejs.yml run 49986626035 failed in stable - x86_64-unknown-linux-gnu - node@20 and stable - aarch64-unknown-linux-gnu - node@20"
+        }
+      ],
+      "history_digest": "bb5ff479d6014352e747bc4062f5a54f97aba89a329bac43288b025acc6b56b8",
+      "open_items": [
+        "Trusted code rerun of the two failed jobs in baseten-performance-client-nodejs.yml run 49986626035 is needed to turn fork PR CI green.",
+        "If repeated reruns continue hitting overlayfs EXDEV on GitHub-hosted ubuntu-latest runners, a human decision will be needed on whether to wait for upstream/runner recovery or handle the unrelated Node.js workflow.",
+        "Upstream CONTRIBUTING.md (#2850) restricts PRs to Truss users based on their own usage and requires CLA Assistant sign-off; human review is needed before upstream submission."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the two failing jobs in ci-1499863217-49986626227-1 (stable - x86_64-unknown-linux-gnu - node@20 and stable - aarch64-unknown-linux-gnu - node@20 in baseten-performance-client-nodejs.yml run 49986626035) as transient Docker overlayfs/rustup EXDEV (os error 18) failures unrelated to our patch series. All 5 other fork workflows on 56ee61a6d43e passed, including both wheels-linux-riscv64 wheel builds (runs 49986626106 and 49986626202). Delivered outcome: no_change with operation: none so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI verification of target riscv64 wheel builds on 56ee61a6d43e",
+          "evidence": "Runs 49986626106 (baseten-performance-client, wheels-linux-riscv64 7583709 B) and 49986626202 (truss-transfer, wheels-linux-riscv64 4495688 B) succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and matrix integrity check in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 cb69d63b41f3fd7546be96813f93042077f0e2a4910fe50cea259d4bb4318575",
+          "result": "passed"
+        },
+        {
+          "check": "Rerun of failed baseten-performance-client-nodejs.yml jobs",
+          "evidence": "Workers never rerun CI directly; trusted code reruns failed jobs upon outcome: no_change.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "basetenlabs--truss/85@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:14:03.355786+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49991003355"
+    }
+  },
+  "digests": {
+    "report": "0b1b8d2da7feae8bebcc3843a4b9f4bb4ae6ddde42d732fe62a1c8b5ded4f868"
+  },
+  "evidence_id": "report-basetenlabs--truss--85-r3-49991003355",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the two failing jobs in ci-1499863217-49986626227-1 (stable - x86_64-unknown-linux-gnu - node@20 and stable - aarch64-unknown-linux-gnu - node@20 in baseten-performance-client-nodejs.yml run 49986626035) as transient Docker overlayfs/rustup EXDEV (os error 18) failures unrelated to our patch series. All 5 other fork workflows on 56ee61a6d43e passed, including both wheels-linux-riscv64 wheel builds (runs 49986626106 and 49986626202). Delivered outcome: no_change with operation: none so trusted code reruns the failed jobs."
+}
