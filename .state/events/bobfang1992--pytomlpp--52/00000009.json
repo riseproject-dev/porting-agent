@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T01:29:11.692804+00:00",
+  "cause": {
+    "id": "ci-1499871175-49936774002-1",
+    "type": "observation"
+  },
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49950826056
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

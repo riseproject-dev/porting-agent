@@ -1,0 +1,88 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153914190370,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153914190854,
+        "name": "Build wheels on Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153914190989,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153914191047,
+        "name": "Build wheels on Windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153914191128,
+        "name": "Build wheels on MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153961888039,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pytomlpp",
+    "repository_id": 1499871175,
+    "run_attempt": 1,
+    "run_id": 49936774002,
+    "test_merge_sha": null,
+    "workflow_id": 457158969,
+    "workflow_path": ".github/workflows/dists.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T01:29:11.692804+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "debug_present": false,
+  "evidence_id": "ci-1499871175-49936774002-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/dists.yml run 49936774002 attempt 1: passed"
+}

@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-17T01:29:11.692804+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "artifact": {
+      "artifact_id": 17068527554,
+      "run_id": "49946316102"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db",
+    "head_before": "ff8ddac4e66bac078298e3942ee37e11943e2268",
+    "patch": {
+      "base": "ff8ddac4e66bac078298e3942ee37e11943e2268",
+      "head": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aliyun-log-python-fastpb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept upstream commit 3b0a3de0 untouched and appended 6928cb6c (disable jobs.macos with if: false and remove macos from pre-release.needs) and c62d4d2d (pin jobs.linux to ubuntu-24.04). Left linux-cross unchanged since ppc64le failed only from a transient GHCR TCP reset and riscv64 already passed.",
+          "evidence": "linux/riscv64 reproduction exit 0 (cargo test 14/14, pytest 50/50, log sha256 b17c1b4550315f88c123216d5e9f2fb3616cafd7cb09a0e73df1baf5ba3ffbe5); YAML valid; Round 2 review 3/3 OK on mbox sha256 9e3450325c0716e8d1ed46398ea4d4c530e3bc6edfe6c0da4ec3a5f2a82dd720.",
+          "lesson": "When disabling a job with if: false on a fork, check downstream needs: lists (like pre-release) so dependent validation jobs are not unintentionally skipped.",
+          "outcome": "adopted",
+          "title": "Two fork-only {debug} commits for macos no_runner and linux ubuntu-24.04 pin"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all failing and cancelled jobs in ci-1499832617-49924103143-1 (Release run 49924103127 and Tests run 49924103143)",
+          "why": "Identify whether any failure was caused by the riscv64 patch (3b0a3de0) and determine minimal fork-only repairs within allowed_paths."
+        },
+        {
+          "what": "Appended {debug} commit 6928cb6c disabling jobs.macos with if: false and removing macos from jobs.pre-release.needs",
+          "why": "Both macos-latest jobs were cancelled with cause no_runner (Rule 3); removing macos from pre-release.needs ensures Pre-Release Check runs on fork CI instead of being skipped."
+        },
+        {
+          "what": "Appended {debug} commit c62d4d2d pinning jobs.linux.runs-on to ubuntu-24.04",
+          "why": "linux (i686) fails deterministically on ubuntu-latest (Ubuntu 26.04 / Docker 29.4.2, actions/runner-images#14790, PyO3/maturin-action#484) due to seccomp denying socketcall(2) in 32-bit glibc containers; pinning to ubuntu-24.04 keeps both x86_64 and i686 builds/tests running on fork CI without touching the upstream commit."
+        },
+        {
+          "what": "Ran direct linux/riscv64 Docker reproduction and 2-round independent 3-reviewer subagent review loop",
+          "why": "Verify native riscv64 Rust and Python tests pass and confirm workflow changes are clean, minimal, and regression-free."
+        }
+      ],
+      "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "ci-1499832617-49924103143-1; actions/runner-images#14790; PyO3/maturin-action#484; linux-cross (riscv64) job 153870223344 and Tests run 49924103143 already succeeded.",
+          "what": "Fork CI Release run 49924103127 had 2 no_runner cancellations (macos) and 2 unrelated Linux failures (linux i686 on Ubuntu 26.04 Docker 29.4.2; linux-cross ppc64le transient GHCR connection reset)"
+        }
+      ],
+      "history_digest": "74b384d2d1dba879ba8dc1b98adce3affefd0539c9b0acdbc28a52a77f10159f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "jobs.pre-release still listed macos in needs: [sdist, macos, windows, linux, linux-cross, musllinux, musllinux-cross] with default success() semantics, so skipping macos would skip Pre-Release Check on fork CI.",
+            "resolution": "Removed macos from jobs.pre-release.needs in commit 6928cb6c; Round 2 reviewers (3/3 OK) confirmed Pre-Release Check now runs with strict success() semantics across all 6 active build jobs while jobs.release remains skipped.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Disabling jobs.macos with if: false caused jobs.pre-release to be skipped"
+          }
+        ],
+        "round_digests": [
+          "3fb84df2afcaeb526efc4b364d0252b63a796bcf09dc083a8c775abd1dd666c8",
+          "9e3450325c0716e8d1ed46398ea4d4c530e3bc6edfe6c0da4ec3a5f2a82dd720"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers on mbox sha256 3fb84df2afcaeb526efc4b364d0252b63a796bcf09dc083a8c775abd1dd666c8) flagged one P1/P2 finding that jobs.pre-release would be skipped while macos remained in pre-release.needs. A fresh worker child fixed it in commit 6928cb6c. Round 2 (3 fresh reviewers on mbox sha256 9e3450325c0716e8d1ed46398ea4d4c530e3bc6edfe6c0da4ec3a5f2a82dd720) confirmed the fix and returned 3/3 OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/release.yml to resolve fork CI blockers unrelated to riscv64 (disable macos job after no_runner cancellation and remove macos from pre-release.needs; pin linux job to ubuntu-24.04 for the Ubuntu 26.04 Docker seccomp i686 DNS bug), verified on linux/riscv64 and cleared in Round 2 review.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker reproduction (uname -m, pip install -r requirements-dev.txt, cargo test --verbose, maturin develop, pytest -v tests/)",
+          "evidence": "exit 0; uname -m=riscv64; cargo test 14/14 passed; pytest 50/50 passed; log sha256 b17c1b4550315f88c123216d5e9f2fb3616cafd7cb09a0e73df1baf5ba3ffbe5",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "yaml.safe_load exit 0; macos.if=False, pre-release.needs omits macos, linux.runs-on=ubuntu-24.04, riscv64 in linux-cross targets",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 raised P1 on pre-release.needs; fixed by worker child; Round 2 returned 3/3 OK with 0 findings on mbox sha256 9e3450325c0716e8d1ed46398ea4d4c530e3bc6edfe6c0da4ec3a5f2a82dd720",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Skipped; full fork PR CI run after push will validate ubuntu-24.04 linux i686, linux-cross, and Pre-Release Check",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aliyun--aliyun-log-python-fastpb/68@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:53:30.031565+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49946316102"
+    }
+  },
+  "digests": {
+    "report": "f942df378e4eb0ed524b38cc151c6acc33f53e90a98a9b307053e0cbee82b6aa"
+  },
+  "evidence_id": "report-aliyun--aliyun-log-python-fastpb--68-r2-49946316102",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/release.yml to resolve fork CI blockers unrelated to riscv64 (disable macos job after no_runner cancellation and remove macos from pre-release.needs; pin linux job to ubuntu-24.04 for the Ubuntu 26.04 Docker seccomp i686 DNS bug), verified on linux/riscv64 and cleared in Round 2 review."
+}

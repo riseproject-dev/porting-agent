@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T01:29:11.692804+00:00",
+  "cause": {
+    "id": "branch:c62d4d2d35b1",
+    "type": "observation"
+  },
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49950826056
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
