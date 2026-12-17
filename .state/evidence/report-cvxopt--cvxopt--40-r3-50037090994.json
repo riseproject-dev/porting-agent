@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-17T11:12:41.167923+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "artifact": {
+      "artifact_id": 17108263033,
+      "run_id": "50037090994"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "51105f7fec7ac454e870c0905dd349466c189e79"
+      },
+      "series": {
+        "bytes": 9424,
+        "sha256": "8514c056eb64ca931981c433f0eb4a16a95c599e53bd505512f86f55e5a9f9d2",
+        "text": "From aeb61685d84aec1319b2d21c86bcbebee924f8b8 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:28:17 +0000\nSubject: [PATCH] Add Linux riscv64 CI and cibuildwheel support\n\n* Detect Debian/Ubuntu multiarch library directories (including\n  riscv64-linux-gnu) and /usr/lib64 when SuiteSparse is built from\n  source in setup.py\n* Support riscv64 in .ci-support/before_all_linux.sh (Rocky 10\n  manylinux_2_39 dependencies with pinned SuiteSparse 7.11.0 source,\n  and omitting -mtune=generic when building DSDP 5.8 on riscv64)\n* Configure riscv64 manylinux_2_39 and musllinux_1_2 wheel builds in\n  pyproject.toml\n* Add native ubuntu-24.04-riscv build, test, and cibuildwheel jobs to\n  .github/workflows/linux_build.yml using RISC-V GitHub Runners [1]\n\n[1]: https://ci.riseproject.dev/\n---\n .ci-support/before_all_linux.sh   | 40 +++++++++++++++-----\n .github/workflows/linux_build.yml | 62 +++++++++++++++++++++++++++++++\n pyproject.toml                    |  9 ++++-\n setup.py                          | 23 +++++++++---\n 4 files changed, 118 insertions(+), 16 deletions(-)\n\ndiff --git a/.ci-support/before_all_linux.sh b/.ci-support/before_all_linux.sh\nindex 682a82a..3ac540d 100755\n--- a/.ci-support/before_all_linux.sh\n+++ b/.ci-support/before_all_linux.sh\n@@ -1,4 +1,7 @@\n #!/bin/bash\n+set -e\n+\n+ARCH=$(uname -m)\n \n if ldd --version 2>&1 | grep -q musl; then\n     # Musl libc\n@@ -6,21 +9,38 @@ if ldd --version 2>&1 | grep -q musl; then\n     LIB_PATH=\"/usr/lib\"\n else\n     # Glibc\n-    ARCH=$(uname -m)\n-    yum install -y openblas-devel suitesparse-devel fftw-devel gsl-devel\n-    dnf install -y epel-release && yum install -y glpk-devel\n-    if [ \"$ARCH\" == \"x86_64\" ] || [ \"$ARCH\" == \"aarch64\" ]; then\n+    if [ \"$ARCH\" == \"riscv64\" ]; then\n+        dnf install -y openblas-devel fftw-devel patch\n         LIB_PATH=\"/usr/lib64\"\n-    elif [ \"$ARCH\" == \"i686\" ]; then\n-        LIB_PATH=\"/usr/lib\"\n+        SUITESPARSE_VERSION=7.11.0\n+        SUITESPARSE_SHA256=93ed4c4e546a49fc75884c3a8b807d5af4a91e39d191fbbc60a07380b12a35d1\n+        curl -fsSL -o \"v${SUITESPARSE_VERSION}.tar.gz\" \"https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/v${SUITESPARSE_VERSION}.tar.gz\"\n+        echo \"${SUITESPARSE_SHA256}  v${SUITESPARSE_VERSION}.tar.gz\" | sha256sum -c -\n+        tar xzf \"v${SUITESPARSE_VERSION}.tar.gz\"\n     else\n-        echo \"Unknown architecture: $ARCH\"\n-        exit 1\n+        yum install -y openblas-devel suitesparse-devel fftw-devel gsl-devel\n+        dnf install -y epel-release && yum install -y glpk-devel\n+        if [ \"$ARCH\" == \"x86_64\" ] || [ \"$ARCH\" == \"aarch64\" ]; then\n+            LIB_PATH=\"/usr/lib64\"\n+        elif [ \"$ARCH\" == \"i686\" ]; then\n+            LIB_PATH=\"/usr/lib\"\n+        else\n+            echo \"Unknown architecture: $ARCH\"\n+            exit 1\n+        fi\n     fi\n fi\n \n # Build DSDP\n-curl -o DSDP5.8.tar.gz https://www.mcs.anl.gov/hs/software/DSDP/DSDP5.8.tar.gz\n+curl -fsSL -o DSDP5.8.tar.gz https://www.mcs.anl.gov/hs/software/DSDP/DSDP5.8.tar.gz\n+DSDP_SHA256=26aa624525a636de272c0b329e2dfd01a0d5b7827f1c1c76f393d71e37dead70\n+echo \"${DSDP_SHA256}  DSDP5.8.tar.gz\" | sha256sum -c -\n+rm -rf DSDP5.8\n tar xzf DSDP5.8.tar.gz\n export CC=gcc\n-(cd DSDP5.8 && patch -p1 < ../.github/workflows/dsdp.patch && make LAPACKBLAS=\"-L$LIB_PATH -lopenblas\" PREFIX=/usr/local DSDPROOT=`pwd` install)\n+if [ \"$ARCH\" == \"riscv64\" ]; then\n+    DSDP_MAKE_ARGS=(OPTFLAGS=\"-O2 -fPIC\")\n+else\n+    DSDP_MAKE_ARGS=()\n+fi\n+(cd DSDP5.8 && patch -p1 < ../.github/workflows/dsdp.patch && make \"${DSDP_MAKE_ARGS[@]}\" LAPACKBLAS=\"-L$LIB_PATH -lopenblas\" PREFIX=/usr/local DSDPROOT=`pwd` install)\ndiff --git a/.github/workflows/linux_build.yml b/.github/workflows/linux_build.yml\nindex 0aa90f9..07509dd 100644\n--- a/.github/workflows/linux_build.yml\n+++ b/.github/workflows/linux_build.yml\n@@ -57,3 +57,65 @@ jobs:\n       run: |\n         python -c \"from cvxopt import blas,lapack,amd,cholmod,umfpack,glpk,dsdp,gsl,fftw\"\n         pytest --cov=cvxopt tests\n+\n+  build-riscv64:\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      SUITESPARSE_VERSION: 7.11.0\n+      SUITESPARSE_SHA256: 93ed4c4e546a49fc75884c3a8b807d5af4a91e39d191fbbc60a07380b12a35d1\n+      CVXOPT_BUILD_DSDP: 1\n+      CVXOPT_BUILD_FFTW: 1\n+      CVXOPT_BUILD_GLPK: 1\n+      CVXOPT_BUILD_GSL: 1\n+\n+    strategy:\n+      matrix:\n+        suitesparse: [src, lib]\n+\n+    steps:\n+    - name: Checkout source\n+      uses: actions/checkout@v4\n+      with:\n+        fetch-depth: 0\n+\n+    - name: Install dependencies\n+      run: |\n+        sudo apt-get update\n+        sudo apt-get install -y python3-dev python3-venv libopenblas-dev libsuitesparse-dev libdsdp-dev libfftw3-dev libglpk-dev libgsl0-dev\n+        python3 -m venv .venv\n+        echo \"$PWD/.venv/bin\" >> \"$GITHUB_PATH\"\n+        .venv/bin/python -m pip install --upgrade pip\n+        .venv/bin/pip install setuptools setuptools_scm build wheel pytest pytest-cov\n+\n+    - name: Get SuiteSparse source\n+      if: ${{ matrix.suitesparse == 'src' }}\n+      run: |\n+        wget https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/v${SUITESPARSE_VERSION}.tar.gz\n+        echo \"${SUITESPARSE_SHA256}  v${SUITESPARSE_VERSION}.tar.gz\" > SuiteSparse.sha256\n+        sha256sum -c SuiteSparse.sha256\n+        tar -xf v${SUITESPARSE_VERSION}.tar.gz\n+        echo \"CVXOPT_SUITESPARSE_SRC_DIR=SuiteSparse-${SUITESPARSE_VERSION}\" >> \"$GITHUB_ENV\"\n+\n+    - name: Build/install CVXOPT\n+      run: |\n+        python -m build --wheel\n+        pip install --no-index --find-links=${{github.workspace}}/dist cvxopt\n+\n+    - name: Test with pytest\n+      run: |\n+        python -c \"from cvxopt import blas,lapack,amd,cholmod,umfpack,glpk,dsdp,gsl,fftw\"\n+        pytest --cov=cvxopt tests\n+\n+  wheels-riscv64:\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+    - name: Checkout source\n+      uses: actions/checkout@v4\n+      with:\n+        fetch-depth: 0\n+\n+    - name: Build and test riscv64 wheels\n+      uses: pypa/cibuildwheel@v3.3.1\n+      env:\n+        CIBW_ARCHS_LINUX: riscv64\n+        CIBW_BUILD: cp312-manylinux_riscv64 cp312-musllinux_riscv64\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 6a25388..2b61ca3 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -33,14 +33,21 @@ test-requires = \"pytest\"\n test-command = \"pytest {package}/tests\"\n \n [tool.cibuildwheel.linux]\n-archs = \"x86_64 aarch64\"\n+archs = \"x86_64 aarch64 riscv64\"\n manylinux-x86_64-image = \"manylinux_2_28\"\n manylinux-aarch64-image = \"manylinux_2_28\"\n+manylinux-riscv64-image = \"manylinux_2_39\"\n musllinux-x86_64-image = \"musllinux_1_2\"\n musllinux-aarch64-image = \"musllinux_1_2\"\n+musllinux-riscv64-image = \"musllinux_1_2\"\n environment = {CVXOPT_BUILD_DSDP=\"1\", CVXOPT_BUILD_FFTW=\"1\", CVXOPT_BUILD_GLPK=\"1\", CVXOPT_BUILD_GSL=\"1\", CVXOPT_BLAS_LIB=\"openblas\", CVXOPT_LAPACK_LIB=\"openblas\", CVXOPT_SUITESPARSE_INC_DIR=\"/usr/include/suitesparse;/usr/include/suitesparse/suitesparse\"}\n before-all = \"./.ci-support/before_all_linux.sh\"\n \n+[[tool.cibuildwheel.overrides]]\n+select = \"*-manylinux_riscv64\"\n+inherit.environment = \"append\"\n+environment = {CVXOPT_BUILD_GLPK=\"0\", CVXOPT_BUILD_GSL=\"0\", CVXOPT_SUITESPARSE_SRC_DIR=\"SuiteSparse-7.11.0\"}\n+\n [tool.cibuildwheel.macos]\n archs = \"x86_64 arm64\"\n environment = {CVXOPT_BUILD_DSDP=\"1\", CVXOPT_BUILD_FFTW=\"1\", CVXOPT_BUILD_GLPK=\"1\", CVXOPT_BUILD_GSL=\"1\", CVXOPT_DSDP_LIB_DIR=\".local/lib\", CVXOPT_DSDP_INC_DIR=\".local/include\"}\ndiff --git a/setup.py b/setup.py\nindex 2f31d31..5996371 100644\n--- a/setup.py\n+++ b/setup.py\n@@ -1,6 +1,6 @@\n from setuptools import setup, Extension\n from glob import glob\n-import os, sys, platform\n+import os, sys, platform, sysconfig\n \n # Default names of BLAS and LAPACK libraries\n BLAS_LIB = ['blas']\n@@ -47,8 +47,17 @@ if platform.system() == \"Darwin\":\n     GLPK_LIB_DIR = PREFIX + '/lib'\n else:\n     SUITESPARSE_INC_DIR = \"/usr/include/suitesparse\"\n-    PREFIX= '/usr'\n-    if glob(\"/usr/lib/x86_64-linux-gnu/libsuitesparse*\"):\n+    PREFIX = '/usr'\n+    multiarch = sysconfig.get_config_var(\"MULTIARCH\")\n+    if multiarch and (\n+        glob(f\"{PREFIX}/lib/{multiarch}/libsuitesparse*\")\n+        or glob(f\"{PREFIX}/lib/{multiarch}/libopenblas*\")\n+        or glob(f\"{PREFIX}/lib/{multiarch}/libblas*\")\n+    ):\n+        # Ubuntu/Debian\n+        BLAS_LIB_DIR = f\"{PREFIX}/lib/{multiarch}\"\n+        SUITESPARSE_LIB_DIR = f\"{PREFIX}/lib/{multiarch}\"\n+    elif glob(\"/usr/lib/x86_64-linux-gnu/libsuitesparse*\"):\n         # Ubuntu/Debian\n         BLAS_LIB_DIR = PREFIX + \"/lib/x86_64-linux-gnu\"\n         SUITESPARSE_LIB_DIR = PREFIX + \"/lib/x86_64-linux-gnu\"\n@@ -56,8 +65,12 @@ else:\n         # Ubuntu/Debian\n         BLAS_LIB_DIR = PREFIX + \"/lib/aarch64-linux-gnu\"\n         SUITESPARSE_LIB_DIR = PREFIX + \"/lib/aarch64-linux-gnu\"\n-    elif glob(\"/usr/lib64/libsuitesparse*\"):\n-        # CentOS/Fedora/RedHat/AlmaLinux x86_64\n+    elif glob(\"/usr/lib/riscv64-linux-gnu/libsuitesparse*\") or glob(\"/usr/lib/riscv64-linux-gnu/lib*blas*\"):\n+        # Ubuntu/Debian\n+        BLAS_LIB_DIR = PREFIX + \"/lib/riscv64-linux-gnu\"\n+        SUITESPARSE_LIB_DIR = PREFIX + \"/lib/riscv64-linux-gnu\"\n+    elif glob(\"/usr/lib64/libsuitesparse*\") or glob(\"/usr/lib64/libopenblas*\") or glob(\"/usr/lib64/libblas*\"):\n+        # CentOS/Fedora/RedHat/AlmaLinux/Rocky\n         BLAS_LIB_DIR = PREFIX + \"/lib64\"\n         SUITESPARSE_LIB_DIR = PREFIX + \"/lib64\"\n     else:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha a5aff2916006346d4100aeb1a8ee2230869127a2 and cherry-picked 99496acee3e6878312393b64e21bce5c5c913254 verbatim, leaving the fork-only {debug} commit 51105f7fec7ac454e870c0905dd349466c189e79 out. The commit message already conforms to cvxopt/cvxopt commit rules and Rule 8.",
+          "evidence": "Tree SHA 3b89efb340e64b24091d44a745c2286074912381 matches 99496ac^{tree}; patches.mbox sha256 8514c056eb64ca931981c433f0eb4a16a95c599e53bd505512f86f55e5a9f9d2; 3/3 round-1 reviewers returned OK or OK with notes.",
+          "lesson": "A clean single non-debug commit that already follows upstream conventions and Rule 8 needs no rewording or squashing.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit on rewrite branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits of base_sha..expected_head on branch rewrite",
+          "why": "Drop the fork-only {debug} commit while preserving exact tree identity with the approved non-debug series and conforming to cvxopt/cvxopt commit conventions."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify against repository docs and recent PRs",
+          "why": "cvxopt/cvxopt has no PR template or CONTRIBUTING file; the PR text must accurately summarize changes, CI verification, and reviewer expectations."
+        },
+        {
+          "what": "Run independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Validate commit conventions, PR text accuracy, tree identity, scope, and security before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "cvxopt--cvxopt/40",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "576719142d471c7c907d947f356648b661126b087932d219b79e4ebdd2a047c1",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 18 writes 'all 9 extensions imported' referring to the 9 modules explicitly imported in linux_build.yml, whereas setup.py defines 11 C extensions total (also including base and misc_solvers).",
+            "resolution": "Deferred as an optional P2 note; the phrase accurately reflects the 9-module import check in linux_build.yml.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Imprecise extension count wording in PR verification bullet"
+          }
+        ],
+        "round_digests": [
+          "8514c056eb64ca931981c433f0eb4a16a95c599e53bd505512f86f55e5a9f9d2"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent reviewers in parallel covering commit conventions (OK), PR title/description and reviewer expectations (OK with 1 optional P2 note on 'all 9 extensions imported' wording), and series integrity, tree identity, scope, and security (OK). No P0 or P1 findings were raised; stopped with optional_only.",
+        "text_digest": "538b17810ef703f534e6329f05a77178279e5f8af6c52efb739ab76cdf3afd4e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for cvxopt/cvxopt by cherry-picking the single non-debug commit (99496ac) onto base_sha (a5aff29), dropping the fork-only {debug} macOS commit (51105f7), drafting the upstream PR title and description, and completing 1 round of 3 independent reviews with 0 P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 99496ac",
+          "evidence": "git -C fork rev-parse 99496ac^{tree} and HEAD^{tree} both equal 3b89efb340e64b24091d44a745c2286074912381",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution verification (max_commits<=3, title<=72, upper, no trailing period, Rule 8 reference)",
+          "evidence": "1 commit, 45-char title 'Add Linux riscv64 CI and cibuildwheel support', ends with '[1]: https://ci.riseproject.dev/', author matches checkout config",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "3 parallel reviewer children (commit conventions: OK; PR text/expectations: OK with notes [1 P2]; series/tree/security: OK); 0 P0, 0 P1",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cvxopt--cvxopt/40@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T10:54:38.287889+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50037090994"
+    }
+  },
+  "digests": {
+    "report": "2f3dae5a1ea02210e950a05efb218834257613f73fb20f40cfc8647d4cccfe54"
+  },
+  "evidence_id": "report-cvxopt--cvxopt--40-r3-50037090994",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for cvxopt/cvxopt by cherry-picking the single non-debug commit (99496ac) onto base_sha (a5aff29), dropping the fork-only {debug} macOS commit (51105f7), drafting the upstream PR title and description, and completing 1 round of 3 independent reviews with 0 P0/P1 findings."
+}

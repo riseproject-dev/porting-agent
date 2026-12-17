@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T11:12:41.167923+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "approved_head": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+    "artifact": {
+      "artifact_id": 17106454589,
+      "expires_at": "2027-01-16T11:11:18Z",
+      "run_id": "50037094483"
+    },
+    "base_sha": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+    "body": "This PR adds Linux `riscv64` wheel builds to `.github/workflows/pythonpackage.yml` using the existing shared `ubuntu-latest` + QEMU + `pypa/cibuildwheel` workflow:\n\n- Upgrade `docker/setup-qemu-action` from `v2` to `v3` (also covered by #29).\n- Upgrade `pypa/cibuildwheel` from `v2.23.3` to `v3.3.1` (also covered by #41), which includes official `riscv64` wheel support.\n- Add `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 riscv64`), following the existing `aarch64` setup.\n\n### Verification\n\n- Built the C++/Cython extension from source and ran `pytest` in a `linux/riscv64` container (`Python 3.12.3`, `g++ 13.3.0`): all 20 tests pass unmodified, and all build/test dependencies (`cython`, `setuptools`, `wheel`, `pytest`) install as pure-Python `py3-none-any` wheels from PyPI.\n- Verified in fork GitHub Actions CI (`ubuntu-latest` with QEMU via `pypa/cibuildwheel@v3.3.1`) that the Linux `wheels` job builds the `manylinux` and `musllinux` `riscv64` wheels alongside existing architectures, and passed `pytest` against the built wheels with temporary `CIBW_TEST_*_LINUX` settings during fork validation.\n\nNo source or packaging files were changed, and the sdist and PyPI upload steps remain unchanged.",
+    "candidate_tree": "07db812cadbd66730151b7302892e1cafa072ecd",
+    "clean_tree": "227451a50b7d0ce0f6a748c81ecec300c651e4f9",
+    "commits": [
+      {
+        "message": "build Linux riscv64 wheels\n\nUpgrade docker/setup-qemu-action to v3 and pypa/cibuildwheel to v3.3.1\n(which adds official riscv64 support) and add riscv64 to\nCIBW_ARCHS_LINUX alongside aarch64 on the shared ubuntu-latest runner.",
+        "tree": "227451a50b7d0ce0f6a748c81ecec300c651e4f9"
+      }
+    ],
+    "head": "dc3ed1d832cb5d856ef6920e6d87fe91995e600d",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403",
+    "text_digest": "7b6fab106459e5657f7fd2a84dd4f627cc0ac507c6479e623601c356418e4ef0",
+    "title": "Build Linux riscv64 wheels with cibuildwheel",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403"
+  },
+  "evidence_id": "submission-rewrite-dedupeio--doublemetaphone--42-r4-50037094483",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

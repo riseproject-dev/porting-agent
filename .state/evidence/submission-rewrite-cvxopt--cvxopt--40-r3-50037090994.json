@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T11:12:41.167923+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "approved_head": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "artifact": {
+      "artifact_id": 17108263033,
+      "expires_at": "2027-01-16T11:11:20Z",
+      "run_id": "50037090994"
+    },
+    "base_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
+    "body": "This PR adds Linux `riscv64` build, test, and `cibuildwheel` wheel support for CVXOPT.\n\n## Summary of changes\n\n* **`setup.py`**: Detect Debian/Ubuntu multiarch library directories via `sysconfig.get_config_var(\"MULTIARCH\")` (with an explicit `riscv64-linux-gnu` fallback) and detect `/usr/lib64` via `libopenblas*`/`libblas*` as well as `libsuitesparse*` when SuiteSparse is built from source.\n* **`.ci-support/before_all_linux.sh`**: Add `riscv64` support for both `musllinux_1_2` (Alpine) and `manylinux_2_39` (Rocky Linux 10):\n  * Install `openblas-devel`, `fftw-devel`, and `patch` via `dnf` on Rocky Linux 10 `riscv64`, and fetch/verify SuiteSparse 7.11.0 source (`sha256sum`) since `suitesparse-devel`, `gsl-devel`, and `glpk-devel` (EPEL) are not packaged on Rocky Linux 10 `riscv64`.\n  * Verify the DSDP 5.8 archive checksum and pass `OPTFLAGS=\"-O2 -fPIC\"` on `riscv64` so GCC does not reject `-mtune=generic`.\n* **`pyproject.toml`**: Add `riscv64` to `[tool.cibuildwheel.linux]` with `manylinux-riscv64-image = \"manylinux_2_39\"` and `musllinux-riscv64-image = \"musllinux_1_2\"`, plus a `*-manylinux_riscv64` override disabling GLPK/GSL and pointing `CVXOPT_SUITESPARSE_SRC_DIR` at `SuiteSparse-7.11.0`. Existing `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) settings are unchanged.\n* **`.github/workflows/linux_build.yml`**: Add native `ubuntu-24.04-riscv` jobs using [RISC-V GitHub Runners](https://ci.riseproject.dev/):\n  * `build-riscv64`: tests both `src` (SuiteSparse 7.11.0) and `lib` (system `libsuitesparse-dev`) builds with all optional extensions (`DSDP`, `FFTW`, `GLPK`, `GSL`), extension import checks, and `pytest --cov=cvxopt tests`.\n  * `wheels-riscv64`: builds and tests `cp312-manylinux_riscv64` and `cp312-musllinux_riscv64` wheels via `pypa/cibuildwheel@v3.3.1`.\n\n## Verification\n\n* `linux_build.yml`: existing `ubuntu-latest` (`x86_64`) jobs (`src` and `lib`), `build-riscv64` (`src` and `lib`, all 9 extensions imported and `pytest --cov=cvxopt tests` passing), and `wheels-riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels built and tested with `pytest`) all pass.\n* `windows_build.yml`: passes with no regressions.\n",
+    "candidate_tree": "aca49389816a16268f734b5fffb9c14a34072700",
+    "clean_tree": "3b89efb340e64b24091d44a745c2286074912381",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 CI and cibuildwheel support\n\n* Detect Debian/Ubuntu multiarch library directories (including\n  riscv64-linux-gnu) and /usr/lib64 when SuiteSparse is built from\n  source in setup.py\n* Support riscv64 in .ci-support/before_all_linux.sh (Rocky 10\n  manylinux_2_39 dependencies with pinned SuiteSparse 7.11.0 source,\n  and omitting -mtune=generic when building DSDP 5.8 on riscv64)\n* Configure riscv64 manylinux_2_39 and musllinux_1_2 wheel builds in\n  pyproject.toml\n* Add native ubuntu-24.04-riscv build, test, and cibuildwheel jobs to\n  .github/workflows/linux_build.yml using RISC-V GitHub Runners [1]\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3b89efb340e64b24091d44a745c2286074912381"
+      }
+    ],
+    "head": "ab69a2cc7d570ffe35921bde9b8e35469d27d1c9",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "8514c056eb64ca931981c433f0eb4a16a95c599e53bd505512f86f55e5a9f9d2",
+    "text_digest": "538b17810ef703f534e6329f05a77178279e5f8af6c52efb739ab76cdf3afd4e",
+    "title": "Add Linux riscv64 CI and cibuildwheel support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "8514c056eb64ca931981c433f0eb4a16a95c599e53bd505512f86f55e5a9f9d2"
+  },
+  "evidence_id": "submission-rewrite-cvxopt--cvxopt--40-r3-50037090994",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

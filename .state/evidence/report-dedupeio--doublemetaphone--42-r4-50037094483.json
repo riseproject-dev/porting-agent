@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T11:12:41.167923+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "artifact": {
+      "artifact_id": 17106454589,
+      "run_id": "50037094483"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "cae1b049b9bee7f81e77b997df89263bf2e2d575"
+      },
+      "series": {
+        "bytes": 1376,
+        "sha256": "df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403",
+        "text": "From 2a9e8df76faa0e301ef369a7f1dbc0c9cb1ca870 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 23:57:32 +0000\nSubject: [PATCH] build Linux riscv64 wheels\n\nUpgrade docker/setup-qemu-action to v3 and pypa/cibuildwheel to v3.3.1\n(which adds official riscv64 support) and add riscv64 to\nCIBW_ARCHS_LINUX alongside aarch64 on the shared ubuntu-latest runner.\n---\n .github/workflows/pythonpackage.yml | 6 +++---\n 1 file changed, 3 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/pythonpackage.yml b/.github/workflows/pythonpackage.yml\nindex 90557be..b9ebba8 100644\n--- a/.github/workflows/pythonpackage.yml\n+++ b/.github/workflows/pythonpackage.yml\n@@ -40,14 +40,14 @@ jobs:\n         python-version: '3.13'       \n     - name: Set up QEMU\n       if: runner.os == 'Linux'\n-      uses: docker/setup-qemu-action@v2\n+      uses: docker/setup-qemu-action@v3\n       with:\n         platforms: all    \n     - name: Build wheels\n-      uses: pypa/cibuildwheel@v2.23.3\n+      uses: pypa/cibuildwheel@v3.3.1\n       env:\n         CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n-        CIBW_ARCHS_LINUX: auto aarch64\n+        CIBW_ARCHS_LINUX: auto aarch64 riscv64\n         CIBW_SKIP: pp38-* pp39-* pp310-* pp311-* pp312-* pp313-*\n     - name: Build sdist\n       run: |\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 6239e7d75ae12ee1a01363a28b9caf805a0ac7fc, cherry-picked 64d0c594d0a3de585c267556a7768b3521f4850b, and amended the commit subject to 'build Linux riscv64 wheels' (26 chars, lowercase, no trailing period, no DCO trailer) with a 3-line wrapped body explaining the action upgrades and CIBW_ARCHS_LINUX addition.",
+          "evidence": "git rev-parse HEAD^{tree} == 64d0c594d0a3de585c267556a7768b3521f4850b^{tree} == 227451a50b7d0ce0f6a748c81ecec300c651e4f9; git diff 64d0c594..HEAD empty; series.mbox sha256 df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403; approved by Round 1 and Round 2 reviewers.",
+          "lesson": "Keeping a single focused commit with a short lowercase title matches dedupeio/doublemetaphone history and external PR precedent without altering any code.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit with terse project-style message"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshape non-debug commits on branch rewrite from base_sha 6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+          "why": "Remove fork-only {debug} commits (b6cca8fa, baa5dc2d, cae1b049) and align the single upstream commit message with dedupeio/doublemetaphone conventions while keeping the exact approved non-debug tree."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify via two-round review loop",
+          "why": "Ensure factual accuracy, compliance with maintainer expectations, absence of PR template gaps, and clean attribution before upstream submission."
+        }
+      ],
+      "contribution_id": "dedupeio--doublemetaphone/42",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "4740c756f29a20adb263215eb48902154a5895c9f47109db1eb9daf955f15af8",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 14 stated 'No source, packaging, or PyPI release-step files were changed', which contradicted editing .github/workflows/pythonpackage.yml where the PyPI upload step lives.",
+            "resolution": "Reworded line 14 to 'No source or packaging files were changed, and the sdist and PyPI upload steps remain unchanged.'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Contradictory claim that no PyPI release-step files were changed"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 12 stated the Linux wheels job 'builds and tests' riscv64 wheels without noting that CIBW_TEST_*_LINUX was only enabled temporarily in a fork-only {debug} commit.",
+            "resolution": "Clarified line 12 to state that the Linux wheels job builds the manylinux and musllinux riscv64 wheels and passed pytest with temporary CIBW_TEST_*_LINUX settings during fork validation; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR body implied submitted wheels job runs wheel-time pytest"
+          }
+        ],
+        "round_digests": [
+          "df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403",
+          "df1b2581ae0e8c1fac1415120424af85a5bf3b5a627165fd6f07f5ff61104403"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of independent review (3 reviewers in Round 1, 2 reviewers in Round 2) on series.mbox and text.md. Round 1 confirmed commit conventions, attribution, tree integrity, scope, and security, and identified 2 P1 wording inaccuracies in text.md; both were fixed in text.md and confirmed resolved with OK verdicts in Round 2.",
+        "text_digest": "7b6fab106459e5657f7fd2a84dd4f627cc0ac507c6479e623601c356418e4ef0"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for dedupeio/doublemetaphone: cherry-picked the single approved non-debug commit onto master on branch rewrite with a terse project-style subject, stripped all three fork-only {debug} commits, authored a concise PR title and body, and passed two rounds of independent review.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Verify rewrite tree matches approved non-debug commit 64d0c594d0a3de585c267556a7768b3521f4850b",
+          "evidence": "git -C fork rev-parse HEAD^{tree} 64d0c594d0a3de585c267556a7768b3521f4850b^{tree} both returned 227451a50b7d0ce0f6a748c81ecec300c651e4f9; git -C fork diff 64d0c594d0a3de585c267556a7768b3521f4850b HEAD returned empty output (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Verify upstream PR templates, CONTRIBUTING docs, and open Dependabot PRs via github-authenticated",
+          "evidence": "Confirmed dedupeio/.github returns 404, no PR template or CONTRIBUTING files exist in dedupeio/doublemetaphone, and PRs #29 and #41 remain open.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers): 2 P1 text-accuracy findings fixed in text.md; Round 2 (2 reviewers): both returned OK with no open findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "dedupeio--doublemetaphone/42@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T10:54:38.287889+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50037094483"
+    }
+  },
+  "digests": {
+    "report": "2ec9d6f3d1337c7712881d295df35aaeb5ed03a9deac002a31d373596c0d2cd7"
+  },
+  "evidence_id": "report-dedupeio--doublemetaphone--42-r4-50037094483",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for dedupeio/doublemetaphone: cherry-picked the single approved non-debug commit onto master on branch rewrite with a terse project-style subject, stripped all three fork-only {debug} commits, authored a concise PR title and body, and passed two rounds of independent review."
+}
