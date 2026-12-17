@@ -495,9 +495,9 @@
         "status": "completed"
       },
       {
-        "conclusion": "failure",
+        "conclusion": "success",
         "executed": true,
-        "job_id": 153986655849,
+        "job_id": 154536449385,
         "name": "Build Python 3 wheels on ubuntu-24.04-riscv",
         "runner_labels": [
           "ubuntu-24.04-riscv"
@@ -507,27 +507,7 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153986657850,
-        "name": "Build Python 3 wheels on windows-11-arm",
-        "runner_labels": [
-          "windows-11-arm"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153986659072,
-        "name": "Build Python 3 wheels on ubuntu-24.04-arm",
-        "runner_labels": [
-          "ubuntu-24.04-arm"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153986704376,
+        "job_id": 154536451834,
         "name": "Build Python 3 wheels on ubuntu-24.04",
         "runner_labels": [
           "ubuntu-24.04"
@@ -537,7 +517,17 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153986711403,
+        "job_id": 154536452992,
+        "name": "Build Python 3 wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154536524896,
         "name": "Build Python 3 wheels on windows-2025",
         "runner_labels": [
           "windows-2025"
@@ -547,7 +537,17 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153986735908,
+        "job_id": 154536545665,
+        "name": "Build Python 3 wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154536570504,
         "name": "Build source package",
         "runner_labels": [
           "ubuntu-24.04"
@@ -564,16 +564,13 @@
     "workflow_path": ".github/workflows/codeql-analysis.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-17T02:32:39.181963+00:00",
+  "collected_at": "2026-12-17T20:17:58.899611+00:00",
   "contribution_id": "legrandin--pycryptodome/24",
   "debug_present": false,
   "evidence_id": "ci-1499417135-49890375902-1",
   "kind": "ci",
-  "limitations": [
-    "see problems",
-    "job 'Build Python 3 wheels on ubuntu-24.04-riscv' failed (failure)"
-  ],
+  "limitations": [],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
-  "summary": ".github/workflows/codeql-analysis.yml run 49890375902 attempt 1: failed"
+  "summary": ".github/workflows/codeql-analysis.yml run 49890375902 attempt 1: passed"
 }

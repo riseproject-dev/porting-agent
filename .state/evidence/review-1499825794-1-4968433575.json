@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-17T20:17:58.899611+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "comment_ids": [
+      4968433575
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why is it needed on riscv64? Can't it use https://github.com/riseproject-dev/python-versions with https://github.com/actions/setup-python/pull/1302 ?",
+        "commit_id": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+        "id": 4968433575,
+        "intent": "repair",
+        "line": 56,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6399309580,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/pylsqpack/pull/1#discussion_r4968433575",
+        "version": "2026-12-17T20:11:02Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b"
+  },
+  "evidence_id": "review-1499825794-1-4968433575",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why is it needed on riscv64? Can't it use https://github.com/riseproject-dev/python-versions with https://github.com/actions/setup-python/pull/1302 ?"
+}

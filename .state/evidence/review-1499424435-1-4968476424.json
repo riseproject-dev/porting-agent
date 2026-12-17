@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-17T20:17:58.899611+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "comment_ids": [
+      4968471142,
+      4968476424
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Integrate that to https://github.com/riseproject-upstreaming/bcrypt/pull/1/changes/1aaff1ce09a8c5721c313a6653a67bdc413b2403#diff-ab7cd36ad831c30099773459b80595fd3b72612f333f6a2f4e11c2606176999fR43-R126",
+        "commit_id": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+        "id": 4968471142,
+        "intent": "repair",
+        "line": 128,
+        "path": ".github/workflows/wheel-builder.yml",
+        "review_id": 6399356764,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/bcrypt/pull/1#discussion_r4968471142",
+        "version": "2026-12-17T20:14:12Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "If it isn't tested on aarch64, no need to test it on riscv64",
+        "commit_id": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+        "id": 4968476424,
+        "intent": "repair",
+        "line": 185,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6399356764,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/bcrypt/pull/1#discussion_r4968476424",
+        "version": "2026-12-17T20:14:12Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "139372647685b6f46ea993f7a9ac399ac4993263"
+  },
+  "evidence_id": "review-1499424435-1-4968476424",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Integrate that to https://github.com/riseproject-upstreaming/bcrypt/pull/1/changes/1aaff1ce09a8c5721c313a6653a67bdc413b2403#diff-ab7cd36ad831c30099773459b80595fd3b72612f333f6a2f4e11c2606176999fR43-R126\n\nIf it isn't tested on aarch64, no need to test it on riscv64"
+}

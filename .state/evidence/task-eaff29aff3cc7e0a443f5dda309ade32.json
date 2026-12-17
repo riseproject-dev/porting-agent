@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-17T20:17:58.899611+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "ci.yml:",
+          "setup.py:",
+          "README.rst:",
+          "setup.cfg:",
+          "pyproject.toml:",
+          "tests:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-eaff29aff3cc7e0a443f5dda309ade32",
+        "path": ".state/evidence/history-eaff29aff3cc7e0a443f5dda309ade32.json",
+        "sha256": "e49771ab8e94739ec710f96eeaa93267baa0ccf6d3480d00830f0bacd0367537"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pyclipper 1.4.0` has zero runtime dependencies and 16 reverse dependencies in the project graph. This matches `setup.py` (no `install_requires`).\n\nBuild dependencies (`setuptools`, `wheel`, `setuptools_scm`, `cython` in `pyproject.toml`) and test dependencies (`sympy`, `pytest` in `.github/workflows/ci.yml`) are not represented as runtime `core:directlyDependsOn` edges in `project-graph`, so they were audited directly against PyPI: all 12 direct and transitive build/test packages publish `py3-none-any.whl` on public PyPI. Reverse dependencies include font tooling (`booleanoperations`, `beziers`) and OCR/document pipelines (`easyocr`, `rapidocr`, `rapidocr-onnxruntime`, `paddlex`, `python-doctr`, `onnxtr`, `mineru`, `modelscope`, `keras-ocr`, `cnstd`, `inference-models`, `mapbox-vector-tile`, `metafile-render`, `unstructured-paddleocr`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All wheel builds are orchestrated in `.github/workflows/ci.yml`; parameterizing `build_arch_wheels` to include `ubuntu-24.04-riscv` builds `cp310`-`cp314` `manylinux` `riscv64` wheels via `cibuildwheel`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel tests run automatically inside `cibuildwheel` via workflow-level `CIBW_TEST_REQUIRES: \"sympy pytest\"` and `CIBW_TEST_COMMAND: pytest {package}/tests -v` in `.github/workflows/ci.yml`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `deploy` job in `.github/workflows/ci.yml` depends on `build_arch_wheels`, merges all uploaded wheel artifacts with `actions/download-artifact@v4`, and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `setup.py` are architecture-independent with no platform-specific compiler flags, dependencies, or classifiers requiring modification.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` does not list supported wheel architectures and defers recent changelogs to GitHub Releases, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/clipper.cpp`, `src/clipper.hpp`, `src/extra_defines.hpp`, and `src/pyclipper/_pyclipper.pyx` contain portable C++ and Cython with no architecture-specific assembly, intrinsics, or `#ifdef` guards; downstream `riseproject-dev/python-wheels` builds and passes all tests on `riscv64` with zero patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-fonttools--pyclipper--47-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-fonttools--pyclipper--47-r0.json",
+            "sha256": "933a0114dde6ece6f3934e56ca975c47846afc7a64f335c62ffc8c16e220eedc"
+          },
+          "summary": "Completed upstream, CI, dependency-graph, PyPI, and maintainer research for fonttools/pyclipper. Recommended develop (configuration_integration) scoped to .github/workflows/ci.yml to add RISE native ubuntu-24.04-riscv wheel builds to build_arch_wheels, matching the project's native-runner ARM64 topology (commit 8a8fa8b) and @anthrotype's ubuntu-24.04-riscv pattern in fonttools/fonttools#4071. All 12 build and test dependencies are available as py3-none-any wheels on public PyPI."
+        },
+        {
+          "evidence_id": "ci-1499908672-50123920029-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci.yml run 50123920029 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T20:17:58.899611+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fonttools/pyclipper\n\n### Packages\n\npyclipper\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyclipper.yml (cibuildwheel)\n- version analysed: 1.4.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cython`, `setuptools`, `setuptools_scm`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `sympy`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-pyclipper`\n- python-wheels upstreaming-state already tracks this project (contributions: fonttools--pyclipper/630)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "6a8b5e0cb4fb4f15b2a794c117871f6855a0f55a8583b11d4d43744f05d30638",
+        "id": 6703391611,
+        "number": 47,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/47"
+      }
+    },
+    "contribution_id": "fonttools--pyclipper/47",
+    "dedupe_key": "fonttools--pyclipper/47@g0.r5:submission_rewrite",
+    "distributions": [
+      "pyclipper"
+    ],
+    "expected_head": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pyclipper",
+    "fork_name": "pyclipper",
+    "fork_repository_id": 1499908672,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-fonttools--pyclipper--47-r0",
+      "ci-1499908672-50123920029-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 47,
+    "upstream": "fonttools/pyclipper",
+    "upstream_facing": false,
+    "upstream_repository_id": 30908907
+  },
+  "digests": {
+    "task_id": "eaff29aff3cc7e0a443f5dda309ade328590a6bd5525c2b7f5ef285ceb9fbae4"
+  },
+  "evidence_id": "task-eaff29aff3cc7e0a443f5dda309ade32",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task fonttools--pyclipper/47@g0.r5:submission_rewrite"
+}

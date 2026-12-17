@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T20:17:58.899611+00:00",
+  "cause": {
+    "id": "review-1499825794-1-4968433575",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "evidence_id": "review-1499825794-1-4968433575",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 4
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50147170489
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 5
+  }
+}
