@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-17T05:03:44.532754+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "artifact": {
+      "artifact_id": 17081624543,
+      "run_id": "49963774869"
+    },
+    "changed_files": [
+      ".github/workflows/build-pypi.yml",
+      ".github/workflows/build-testpypi.yml"
+    ],
+    "head_after": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+    "head_before": "8a467481e508c933ccd64c08670bc3bb75db005d",
+    "patch": {
+      "base": "8a467481e508c933ccd64c08670bc3bb75db005d",
+      "head": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/apsw"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran `python3 setup.py build_ext --inplace` with `tools/setup-pypi.cfg` (`fetch = True`) inside the riscv64 container.",
+          "evidence": "Exit 1 (log sha256 7d0b5c78343af2f69dfd39f869c47429fedd407e460b81f098d78ca5bfa3de86): `https://sqlite.org/2026/sqlite-src-3550000.zip` blocked by sandbox egress allowlist (HTTP 403 / proxy SSL error).",
+          "lesson": "sqlite.org is outside the sandbox egress allowlist; build SQLite 3.55.0 amalgamation from allowlisted github.com/sqlite/sqlite instead.",
+          "outcome": "failed",
+          "title": "Fetch SQLite amalgamation via tools/setup-pypi.cfg in sandbox container"
+        },
+        {
+          "description": "Ran `python3 setup.py build_ext --inplace --use-system-sqlite-config` inside the riscv64 container.",
+          "evidence": "Exit 1 (log sha256 5b2c88f5102acf3c686eee05e6e9e72e59c326abf8f0da7cae3ff238fc5778e2): APSW 3.55.0.0 requires SQLite 3.55+ constants (`SQLITE_LIMIT_SCHEMA`, `SQLITE_CONFIG_ROWID_IN_VIEW`, etc.) absent from SQLite 3.45.1.",
+          "lesson": "APSW 3.55.0.0 must be built against SQLite 3.55.0+.",
+          "outcome": "failed",
+          "title": "Build APSW against pre-installed Ubuntu 24.04 libsqlite3-dev (3.45.1)"
+        },
+        {
+          "description": "Fetched `sqlite/sqlite` tag `version-3.55.0` from GitHub inside `ubuntu-24.04-riscv`, built `sqlite3.c`, compiled APSW with `CFLAGS=-O0` and `--enable-all-extensions --omit=icu --enable=COLUMN_METADATA`, and ran `APSW_HEAVY_DURATION=2 python3 -m apsw.tests -v`.",
+          "evidence": "Exit 0 (log sha256 ec76e4d1abe47e93d918c29a04359c37ce290251c733a0c7dd740f211c7e22c9): Ran 245 tests in 161.639s, OK (skipped=10) on riscv64. Earlier `-O2` attempt timed out at 2400s during the final tests because compiling the 250k-line amalgamation under QEMU took 37 min.",
+          "lesson": "Building SQLite 3.55.0 from GitHub with `CFLAGS=-O0` completes the full riscv64 compile and 245-test suite cleanly in ~20 min under QEMU.",
+          "outcome": "adopted",
+          "title": "Build SQLite 3.55.0 amalgamation from GitHub and run APSW build + tests on riscv64"
+        },
+        {
+          "description": "Commit `0e920a4f` adds `ubuntu-24.04-riscv` to `matrix.os` in `build-pypi.yml` and `build-testpypi.yml`. Commit `f344d23a` (`{debug}`) adds `pull_request: branches: [\"master\"]` to `build-testpypi.yml` and gates `pypi_publish` to `workflow_dispatch`.",
+          "evidence": "YAML validation exit 0 (log sha256 746c8de0208ccd9173a20ab4db26667cf0864c2e9422da7fea3756b1bc0b25c7); 1-round 3-reviewer review loop returned 3/3 Verdict: OK with 0 findings on series digest e9b7d3d1e23ed6bc08594f942f43220e32ea8ba537d7d4d501cb9242e2631f8a.",
+          "lesson": "Follows upstream native-per-architecture precedent (`b99f6929`, `#530`) and enables safe fork PR validation without publication.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-24.04-riscv to native matrix.os in both release workflows plus {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream workflow history, runner topology, and cibuildwheel v4.3 riscv64 support",
+          "why": "Confirm the plan's native-per-architecture runner recommendation and check PR CI trigger coverage before editing."
+        },
+        {
+          "what": "Built and tested APSW with SQLite 3.55.0 in the ubuntu-24.04-riscv reproduction container",
+          "why": "Mandatory riscv64 build and test reproduction confirming APSW compiles and passes `python3 -m apsw.tests -v` on riscv64."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv to matrix.os in build-pypi.yml and build-testpypi.yml, plus a separate {debug} PR trigger in build-testpypi.yml",
+          "why": "Enable Linux riscv64 wheel builds/tests/releases upstream and ensure the fork's development PR runs build-testpypi.yml validation."
+        }
+      ],
+      "contribution_id": "rogerbinns--apsw/72",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "HTTP 403 / proxy TLS error (log sha256 7d0b5c78343af2f69dfd39f869c47429fedd407e460b81f098d78ca5bfa3de86); bypassed by building SQLite 3.55.0 from github.com/sqlite/sqlite.",
+          "what": "Direct `setup.py fetch` from sqlite.org in sandbox container"
+        }
+      ],
+      "history_digest": "5832d06096f00af11fcf9a8675948527e72559eaebd2f47a6525dfcbc20fbcd8",
+      "open_items": [
+        "Fork PR CI must verify all 7 `pyver` targets (`cp311`..`cp315t`) x 2 libc (`manylinux_2_39_riscv64`, `musllinux_1_2_riscv64`) via `build-testpypi.yml` on `ubuntu-24.04-riscv`."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e9b7d3d1e23ed6bc08594f942f43220e32ea8ba537d7d4d501cb9242e2631f8a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series e9b7d3d1e23ed6bc08594f942f43220e32ea8ba537d7d4d501cb9242e2631f8a with 3 independent reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions). All 3 returned Verdict: OK with 0 findings; no changes were made after review."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/build-pypi.yml and .github/workflows/build-testpypi.yml, validated APSW 3.55.0.0 build and all 245 tests in the ubuntu-24.04-riscv container, added a separate {debug} PR trigger for build-testpypi.yml, and passed 1-round 3-reviewer review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct riscv64 build and `APSW_HEAVY_DURATION=2 python3 -m apsw.tests -v` in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, Ran 245 tests in 161.639s, OK (skipped=10), log sha256 ec76e4d1abe47e93d918c29a04359c37ce290251c733a0c7dd740f211c7e22c9.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix validation in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m = riscv64, YAML_OK, log sha256 746c8de0208ccd9173a20ab4db26667cf0864c2e9422da7fea3756b1bc0b25c7.",
+          "result": "passed"
+        },
+        {
+          "check": "Containerized cibuildwheel@v4.3 across all 7 pyver x 2 libc",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to GitHub Actions CI on the fork PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rogerbinns--apsw/72@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:53:15.305533+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49963774869"
+    }
+  },
+  "digests": {
+    "report": "707c81889cac651352209aeea58f57b757cc1490c9db45db4976584c1e5f007a"
+  },
+  "evidence_id": "report-rogerbinns--apsw--72-r1-49963774869",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/build-pypi.yml and .github/workflows/build-testpypi.yml, validated APSW 3.55.0.0 build and all 245 tests in the ubuntu-24.04-riscv container, added a separate {debug} PR trigger for build-testpypi.yml, and passed 1-round 3-reviewer review cleanly."
+}

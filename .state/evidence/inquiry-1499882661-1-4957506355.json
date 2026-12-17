@@ -1,0 +1,35 @@
+{
+  "collected_at": "2026-12-17T05:03:44.532754+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "why not using `pipx install cibuildwheel`?",
+        "commit_id": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32",
+        "id": 4957506355,
+        "intent": "inquiry",
+        "line": 31,
+        "path": ".github/workflows/release.yml",
+        "review_id": 6385417536,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/cmeel-tinyxml2/pull/1#discussion_r4957506355"
+      }
+    ],
+    "conversation_comments": []
+  },
+  "digests": {
+    "head": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32"
+  },
+  "evidence_id": "inquiry-1499882661-1-4957506355",
+  "kind": "human_inquiry",
+  "limitations": [
+    "Explanation-only; no repair or mutation requested."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "why not using `pipx install cibuildwheel`?"
+}

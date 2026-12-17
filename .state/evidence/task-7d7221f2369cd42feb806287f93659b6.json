@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-17T05:03:44.532754+00:00",
+  "contribution_id": "cmake-wheel--cmeel-zlib/39",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "8871af3fb2a0673edc00a08e2c1c10197afbae32",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-7d7221f2369cd42feb806287f93659b6",
+        "path": ".state/evidence/history-7d7221f2369cd42feb806287f93659b6.json",
+        "sha256": "13e8842d14ac76e84c534fd778108b733b7b05fdc18f48f581671c9947916f32"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-zlib` 1.3.2 has a single pure-Python runtime dependency (`cmeel`) and unblocks 1 reverse dependent (`cmeel-assimp` 6.0.5).\n\nComparing the graph with the checkout's `pyproject.toml`: the runtime edge to `cmeel` matches (added automatically by the `cmeel` build backend), while `pyproject.toml` also declares PEP 518 build-system requirement `cmeel[build]` (which pulls in `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`, omitted from the runtime graph). All runtime and build dependencies are available on public PyPI for `riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` to `jobs.wheel.steps` so `cibuildwheel` builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels natively.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` and pass `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}` to `actions/setup-python@v7` so Python 3.14 installs on `ubuntu-24.04-riscv` and tests installing the built wheel.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` in `.github/workflows/release.yml` already downloads all wheel artifacts via `actions/download-artifact@v8` with `merge-multiple: true`, attaches `dist/cmeel_zlib*.{whl,tar.gz}` to GitHub Releases, and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`; `jobs.check` (`re-actors/alls-green`) automatically gates all `test-wheel` matrix legs.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `has-sitelib = false`) and `CMakeLists.txt` (`ExternalProject_Add` for `madler/zlib` 1.3.2) are architecture-neutral and were verified to produce `cmeel_zlib-1.3.2-0-py3-none-manylinux_2_39_riscv64.whl` natively on `linux/riscv64` without changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 6-line summary with PyPI and CI badges and does not list supported platforms or architectures; no documentation files exist under `docs/`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The repository contains no C/C++ or assembly source files; it downloads upstream `madler/zlib` 1.3.2, which compiles and passes compression/decompression tests cleanly on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-zlib--39-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-zlib--39-r0.json",
+            "sha256": "db791866ba446742dc369eeda87c2dd8750c2727642175f8087c83d78a36f20b"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `cmake-wheel/cmeel-zlib` scoped to `.github/workflows/release.yml`. All build, runtime, and test dependencies (`cmeel`, `cmake` 4.5.1 riscv64 wheels, `cibuildwheel`, `simple503`) are available on public PyPI, and a native `linux/riscv64` container build verified `cmeel_zlib-1.3.2-0-py3-none-manylinux_2_39_riscv64.whl` builds and passes a ctypes round-trip test without source changes."
+        },
+        {
+          "evidence_id": "ci-1499886291-49938553218-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 49938553218 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T05:03:44.532754+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-zlib\n\n### Packages\n\ncmeel-zlib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-zlib.yml (cibuildwheel)\n- version analysed: 1.3.2 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "a67718ac190b34218b07f3323e652c68ec610300456b8f9bae00397621d24c9d",
+        "id": 6703370325,
+        "number": 39,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/39"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-zlib/39",
+    "dedupe_key": "cmake-wheel--cmeel-zlib/39@g0.r2:submission_rewrite",
+    "distributions": [
+      "cmeel-zlib"
+    ],
+    "expected_head": "cab48ee35c9dea3023850e6198423c52f8dfab62",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-zlib",
+    "fork_name": "cmeel-zlib",
+    "fork_repository_id": 1499886291,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-zlib--39-r0",
+      "ci-1499886291-49938553218-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 39,
+    "upstream": "cmake-wheel/cmeel-zlib",
+    "upstream_facing": false,
+    "upstream_repository_id": 930894062
+  },
+  "digests": {
+    "task_id": "7d7221f2369cd42feb806287f93659b607e848f6b3eee73aeb4419734ff91582"
+  },
+  "evidence_id": "task-7d7221f2369cd42feb806287f93659b6",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-zlib/39@g0.r2:submission_rewrite"
+}

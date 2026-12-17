@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T05:03:44.532754+00:00",
+  "cause": {
+    "id": "branch:f344d23a8f53",
+    "type": "observation"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f344d23a8f5376be1c50ac9d464f16b162305dc0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49980392092
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

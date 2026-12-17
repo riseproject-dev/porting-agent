@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-17T05:03:44.532754+00:00",
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "fe6d54a7ff599ee5759d10da418a52dd5d188c3c",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "pre-commit:",
+          "build(deps):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6966be7c9fa3bf5edf1fd8afc43cdeea",
+        "path": ".state/evidence/history-6966be7c9fa3bf5edf1fd8afc43cdeea.json",
+        "sha256": "916ca4859b83f0aae0c4f31a5aa2724183e7f9fd7eb111177fcaaf9ec78dc466"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-octomap` is a level-0 package whose only runtime dependency is `cmeel`, unblocking 4 robotics packages (`libcoal`, `coal-library`, `coal`, `hpp-fcl`).\n\nComparing the project graph against `fork/pyproject.toml` and `cmake-wheel/cmeel/pyproject.toml`:\n- Runtime dependency: `cmeel` (`cmeel-0.62.0-py3-none-any.whl` on public PyPI; `tomli` only for Python < 3.11).\n- Build-system requirement (`[build-system].requires` in `pyproject.toml`, not modeled as a runtime edge on `cmeel-octomap` in the graph): `cmeel[build]`, which pulls `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`. All have compatible wheels on public PyPI for `linux/riscv64` (including `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`).\n- Test dependencies (CI `test-wheel` job): `wheel` and `simple503` (and its transitive dependencies, including `charset-normalizer` with native `riscv64` wheels on public PyPI).\n- Reverse dependencies in the graph: `libcoal` 3.0.3, `coal-library` 3.0.1, `coal` 3.0.3, and `hpp-fcl` 2.4.4."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job in `.github/workflows/release.yml` runs `cibuildwheel` across `matrix.os`. Adding `ubuntu-24.04-riscv` (and adjusting `CIBW_*` env vars only if needed for `manylinux_2_39_riscv64` / `musllinux_riscv64` or `pipx` setup) enables native `riscv64` wheel builds.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job in `.github/workflows/release.yml` installs and verifies the built wheel on each `matrix.os` runner via `actions/setup-python@v7`, `simple503`, and `pip`. Adding `ubuntu-24.04-riscv` tests the built `riscv64` wheel natively and feeds into `check` (`re-actors/alls-green`).",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` depends on `test-wheel` and `test-sdist`, merges all uploaded wheel artifacts with `actions/download-artifact@v8`, and publishes `dist/cmeel_octomap*.{whl,tar.gz}` to GitHub Releases and PyPI. No separate release job edits are expected, though it lives in the same workflow file.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`build-backend = \"cmeel\"`, `has-sitelib = false`) and `cmeel.patch` (Unix `$ORIGIN` RPATH) are architecture-independent and already produce a working `cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl` in `riseproject-dev/python-wheels` with zero modifications.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains only badges and a one-line description with no architecture support table or platform list to update.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains no local C/C++ sources. The pinned `OctoMap/octomap` submodule (`007a0b5b`, v1.10.0) uses portable C++ and standard GCC flags with no architecture-specific assembly or intrinsics, and already compiles cleanly on `manylinux_2_39_riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-octomap--36-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-octomap--36-r0.json",
+            "sha256": "707563c874c9ae9c8c2dd02a6b827121f5dbb400506dd35876d850eac97bd6a2"
+          },
+          "summary": "Completed upstream research for cmake-wheel/cmeel-octomap. PyPI release 1.10.0 lacks a riscv64 wheel, while RISE already builds cmeel_octomap-1.10.0-5-py3-none-manylinux_2_39_riscv64.whl from tag v1.10.0.c5 with zero patches. Verified in linux/riscv64 Docker that all build, runtime, and test dependencies (cmeel[build], cmake>=3.31.2, wheel, simple503, and transitive deps) resolve strictly as wheels from public PyPI once pip is upgraded. Recommended develop (configuration_integration) on .github/workflows/release.yml to add ubuntu-24.04-riscv to the existing native-per-architecture wheel and test-wheel matrices."
+        },
+        {
+          "evidence_id": "ci-1499874661-49936796542-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 49936796542 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T05:03:44.532754+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-octomap\n\n### Packages\n\ncmeel-octomap\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-octomap.yml (cibuildwheel)\n- version analysed: 1.10.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "5ccdc830cab94342aab84d4de5d746738dba6cdbd82f3929c5967648237480fa",
+        "id": 6703362898,
+        "number": 36,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/36"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-octomap/36",
+    "dedupe_key": "cmake-wheel--cmeel-octomap/36@g0.r2:submission_rewrite",
+    "distributions": [
+      "cmeel-octomap"
+    ],
+    "expected_head": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-octomap",
+    "fork_name": "cmeel-octomap",
+    "fork_repository_id": 1499874661,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-octomap--36-r0",
+      "ci-1499874661-49936796542-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 36,
+    "upstream": "cmake-wheel/cmeel-octomap",
+    "upstream_facing": false,
+    "upstream_repository_id": 497345594
+  },
+  "digests": {
+    "task_id": "6966be7c9fa3bf5edf1fd8afc43cdeeac514bb0d60bb68d61f8ada69be8acc97"
+  },
+  "evidence_id": "task-6966be7c9fa3bf5edf1fd8afc43cdeea",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-octomap/36@g0.r2:submission_rewrite"
+}
