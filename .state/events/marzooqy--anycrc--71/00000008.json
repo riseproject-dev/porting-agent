@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T02:53:15.305533+00:00",
+  "cause": {
+    "id": "branch:d97b8bb054e1",
+    "type": "observation"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49962595244
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

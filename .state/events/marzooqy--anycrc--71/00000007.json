@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T02:53:15.305533+00:00",
+  "cause": {
+    "id": "49957061350",
+    "type": "result"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "branch_head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "previous_head": "bd29fd599564eccb0321908ea852a25e404c9b79",
+    "report_evidence_id": "report-marzooqy--anycrc--71-r1-49957061350",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49962595244
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

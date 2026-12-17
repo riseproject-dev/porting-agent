@@ -1,0 +1,889 @@
+{
+  "collected_at": "2026-12-17T02:53:15.305533+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n       os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n       pyver: [cp311, cp312, cp313, cp314, cp314t, cp315, cp315t]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-pypi.yml",
+          "proposed_change": "--- a/.github/workflows/build-pypi.yml\n+++ b/.github/workflows/build-pypi.yml\n@@ -9,7 +9,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-       os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n+       os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n        pyver: [cp311, cp312, cp313, cp314, cp314t, cp315, cp315t]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3 (containerized manylinux_2_39_riscv64 and musllinux_1_2_riscv64)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n       os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n       pyver: [cp311, cp312, cp313, cp314, cp314t, cp315, cp315t]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-testpypi.yml",
+          "proposed_change": "--- a/.github/workflows/build-testpypi.yml\n+++ b/.github/workflows/build-testpypi.yml\n@@ -10,7 +10,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-       os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n+       os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n        pyver: [cp311, cp312, cp313, cp314, cp314t, cp315, cp315t]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3 (containerized manylinux_2_39_riscv64 and musllinux_1_2_riscv64)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Bump actions for cibuildwheel arm native",
+          "Add Python 3.14 and free threaded 3.14",
+          "Harden actions",
+          "Remove Python 3.10",
+          "Workaround random qemu crashes"
+        ],
+        "observations": "Commits on `master` are almost all written directly by `@rogerbinns` (plus occasional Dependabot merges). Titles are short plain-English phrases (median 26 chars, max 51 chars in the 100-commit sample), never end with a period, do not use conventional-commit prefixes (`ci:`, `feat:`, etc.), and mostly start with a capital letter (80/100). About half include a brief body paragraph explaining rationale (for example commit `8a467481` or `3c5682c0`). No DCO `Signed-off-by:` trailer is required (1/100 had one, from a Dependabot commit). A single clean commit is preferred.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "50d5c95885..8a467481e5 (100 most recent non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 100 most recent non-merge commits on `master` (`50d5c95885..8a467481e5`): concise plain-English titles (median 26 chars, p90 39 chars, max 51 chars), no conventional-commit prefixes, 0 trailing periods, 80% capitalized first word, 49% with body, 1% with Signed-off-by.",
+            "url": "https://github.com/rogerbinns/apsw/commits/8a467481e508c933ccd64c08670bc3bb75db005d"
+          },
+          {
+            "finding": "Recent workflow commits by `@rogerbinns` use short descriptive titles such as 'Bump actions for cibuildwheel arm native', 'Add Python 3.14 and free threaded 3.14', and 'Harden actions'.",
+            "url": "https://github.com/rogerbinns/apsw/commits/master/.github/workflows/build-pypi.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 51,
+          "median": 26,
+          "p90": 39
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "doc/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no contributing guide exists.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d/.github"
+          },
+          {
+            "finding": "No `docs/` directory exists, and `doc/` has no contributing page; `doc/copyright.rst` records sole copyright by Roger Binns.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d/doc"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root listing contains no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d/.github"
+          },
+          {
+            "finding": "No `docs/` directory exists, and `doc/` contains only Sphinx documentation `.rst` files with no PR template.",
+            "url": "https://github.com/rogerbinns/apsw/tree/8a467481e508c933ccd64c08670bc3bb75db005d/doc"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use native runner rows (`ubuntu-24.04-riscv`) in `matrix.os` rather than reintroducing QEMU (`docker/setup-qemu-action`), matching commit `b99f6929` and `#530`.",
+          "Keep `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml` in sync.",
+          "Do not change action version pinning style (keep major-version tags per commit `8a467481`).",
+          "Run the full `python -m apsw.tests -v` suite via `cibuildwheel` on `ubuntu-24.04-riscv` across all seven configured `pyver` targets (`cp311` through `cp315t`) and both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+          "Keep the diff minimal and self-contained because `@rogerbinns` holds sole copyright (`any-OSI`) and may either merge the trivial matrix addition or re-apply it directly."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-pypi.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow YAML minimal, use native per-architecture runners instead of QEMU, keep `build-pypi.yml` and `build-testpypi.yml` aligned, and do not introduce SHA pinning or extra actions.",
+                "login": "rogerbinns",
+                "review_urls": [
+                  "https://github.com/rogerbinns/apsw/pull/530#issuecomment-2225597987",
+                  "https://github.com/rogerbinns/apsw/pull/635"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-testpypi.yml",
+            "reviewers": [
+              {
+                "expectations": "Validate wheel builds on TestPyPI workflow alongside `build-pypi.yml` with the exact same `matrix.os` list and `CIBW_TEST_COMMAND: python -m apsw.tests -v`.",
+                "login": "rogerbinns",
+                "review_urls": [
+                  "https://github.com/rogerbinns/apsw/pull/530#issuecomment-2225597987",
+                  "https://github.com/rogerbinns/apsw/pull/635"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent commits and PRs touching .github/workflows/build-pypi.yml and .github/workflows/build-testpypi.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@rogerbinns` reviewed Linux ARM wheel workflow PR `#530`, preferring native runners over QEMU and minimal workflow configuration.",
+            "url": "https://github.com/rogerbinns/apsw/pull/530#issuecomment-2225597987"
+          },
+          {
+            "finding": "`@rogerbinns` reviewed and merged Dependabot's `pypa/cibuildwheel` `4.2 -> 4.3` update across both `build-pypi.yml` and `build-testpypi.yml`.",
+            "url": "https://github.com/rogerbinns/apsw/pull/635"
+          },
+          {
+            "finding": "`@rogerbinns` directly maintains `build-testpypi.yml` and `build-pypi.yml`, testing changes in `build-testpypi.yml` and avoiding SHA pinning.",
+            "url": "https://github.com/rogerbinns/apsw/commit/8a467481e508c933ccd64c08670bc3bb75db005d"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "rogerbinns--apsw/72",
+    "dependency_graph": {
+      "assessment": "APSW is a Level-0 leaf package with zero runtime dependencies and seven direct reverse dependents in the graph (`aiosql`, `apswutils`, `lfx`, `orfdata`, `pbixray`, `rosbags`, `shillelagh`).\n\nComparing the graph against the checkout (`pyproject.toml` and PyPI `3.55.0.0` metadata):\n\n- **Runtime dependencies**: None in both the project graph (`0` `direct_dependency` rows) and PyPI metadata (`requires_dist: null`).\n- **Build dependencies**: `pyproject.toml` declares `[build-system] requires = [\"setuptools\"]` (`setuptools.build_meta`), which the graph omits because it models runtime `Requires-Dist` edges rather than PEP 518 build-system requirements. `setuptools` is pure Python (`py3-none-any`) on public PyPI.\n- **Test dependencies**: None beyond the Python standard library (`python -m apsw.tests -v`).\n- **Native libraries**: PyPI wheels fetch and statically compile the SQLite amalgamation via `tools/setup-pypi.cfg`, so no external shared libraries are required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/apsw",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?direction ?rel ?other ?otherLabel WHERE {\n  {\n    BIND(\"reverse_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/apsw> core:isDirectDependencyOf ?other .\n    BIND(core:isDirectDependencyOf AS ?rel)\n    OPTIONAL { ?other rdfs:label ?otherLabel }\n  }\n  UNION\n  {\n    BIND(\"direct_dependency\" AS ?direction)\n    ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/apsw> .\n    ?other core:isDirectDependencyOf ?ver .\n    BIND(core:isDirectDependencyOf AS ?rel)\n    OPTIONAL { ?other rdfs:label ?otherLabel }\n  }\n} ORDER BY ?direction ?other LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "rel",
+            "other",
+            "otherLabel"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiosql/16.2"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/apswutils/0.1.2"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lfx/1.14.0"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/orfdata/0.63.9"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pbixray/0.15.5"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/rosbags/0.11.11"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/shillelagh/1.4.6"
+              },
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "APSW (`rogerbinns/apsw`) is a zero-dependency CPython C extension wrapping SQLite 3.55+ for Python 3.11+.",
+      "PyPI 3.55.0.0 ships 94 wheels across x86_64, i686, aarch64, armv7l, Windows, macOS, and Pyodide, with zero riscv64 wheels.",
+      "APSW already builds and passes `python -m apsw.tests -v` on riscv64 downstream in `riseproject-dev/python-wheels` with zero patches.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `matrix.os` in `build-pypi.yml` and `build-testpypi.yml`.",
+      "Next: implement the 1-line matrix addition in both release workflows and verify `pypa/cibuildwheel@v4.3` builds and tests riscv64 wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Roger Binns (`@rogerbinns`)",
+        "role": "Sole author, maintainer, copyright holder, and release owner of APSW since 2004; owns all CI, packaging, and PyPI release workflows.",
+        "sources": [
+          "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/doc/copyright.rst",
+          "https://github.com/rogerbinns/apsw/pull/530#issuecomment-2225597987",
+          "https://github.com/rogerbinns/apsw/pull/554#issuecomment-2604968702",
+          "https://github.com/rogerbinns/apsw/releases/tag/3.55.0.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "APSW is a PEP 518 Python package using `setuptools.build_meta` (`pyproject.toml` requires only `setuptools`). PyPI binary wheels are built and tested via `pypa/cibuildwheel@v4.3` in `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml`:\n\n- `CIBW_BEFORE_BUILD`: `python -c \"import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')\"` (fetches the matching SQLite amalgamation and enables all standard extensions except ICU plus `COLUMN_METADATA`).\n- `CIBW_TEST_COMMAND`: `python -m apsw.tests -v` with `APSW_HEAVY_DURATION=2`.\n- Source distribution: `python setup.py sdist --for-pypi`.\n- Local/CodeQL build: `python3 setup.py fetch --sqlite build_ext --inplace --force --enable-all-extensions`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 3.55.0.0 (2026-12-14) publishes 95 files (1 sdist and 94 wheels for manylinux/musllinux x86_64/i686/aarch64/armv7l, macOS x86_64/arm64, Windows win32/win_amd64/win_arm64, and Pyodide wasm32) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "apsw",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/apsw/"
+        },
+        {
+          "evidence": "GitHub Releases publish architecture-independent source archives (`apsw-3.55.0.0.zip`, `apsw-3.55.0.0.tar.gz`) and Sigstore cosign bundles only, not binary wheels.",
+          "kind": "github_release",
+          "name": "rogerbinns/apsw releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/rogerbinns/apsw/releases"
+        },
+        {
+          "evidence": "Downstream distros already package APSW for riscv64, including Ubuntu `python3-apsw` (noble/ports), Alpine edge `py3-apsw` 3.53.4.0, and AOSC OS `apsw` 3.53.4.0.",
+          "kind": "distribution_package",
+          "name": "Linux distributions (Ubuntu, Alpine, AOSC, Debian, Fedora, Gentoo)",
+          "riscv64": "published",
+          "url": "https://repology.org/project/python:apsw/versions"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for apsw 3.53.4.0, 3.54.0.0, and 3.54.1.0 (cp312, cp313, cp314, cp314t), built without patches from upstream tags.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/apsw/"
+        }
+      ],
+      "riscv64_toolchain": "APSW compiles standard C against CPython 3.11+ headers and the bundled SQLite amalgamation with GCC/Clang and zero architecture-specific assembly or platform `#ifdef` branches in `src/`. `pypa/cibuildwheel@v4.3.0` (currently pinned in upstream workflows) natively supports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` across all seven upstream `pyver` entries (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`). Its `Architecture.bitness_archs` implementation resolves `archs = [\"auto64\", \"auto32\"]` in `pyproject.toml` to `{riscv64}` on a native `riscv64` host without error. The only PEP 518 build dependency (`setuptools`) publishes pure-Python `py3-none-any` wheels on public PyPI (latest `84.2.1`), so neither `PIP_EXTRA_INDEX_URL` nor `pypi.riseproject.dev` is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-pypi.yml",
+        ".github/workflows/build-testpypi.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 1-line `matrix.os` addition to `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml` on the fork branch.",
+        "Dispatch the wheel build workflow on the fork and verify `ubuntu-24.04-riscv` builds and passes `python -m apsw.tests -v` across `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+        "Inspect uploaded wheel artifacts to confirm `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel tags and submit a concise upstream PR referencing the verified CI run."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Both workflows define the `binary` build matrix (`matrix.os` x `matrix.pyver`) invoking `pypa/cibuildwheel@v4.3`. Adding `ubuntu-24.04-riscv` to `matrix.os` in both files enables native `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` builds. `pyproject.toml` (`archs = [\"auto64\", \"auto32\"]`), `setup.py`, and `tools/setup-pypi.cfg` require no changes.",
+          "paths": [
+            ".github/workflows/build-pypi.yml",
+            ".github/workflows/build-testpypi.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Testing runs inside `pypa/cibuildwheel@v4.3` via `CIBW_TEST_COMMAND: python -m apsw.tests -v` with `APSW_HEAVY_DURATION: 2` in both workflows. Adding `ubuntu-24.04-riscv` to `matrix.os` automatically runs the full test suite inside every built `riscv64` wheel container.",
+          "paths": [
+            ".github/workflows/build-pypi.yml",
+            ".github/workflows/build-testpypi.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "In both workflows, `binary` uploads `cibw-${{ matrix.os }}-${{ matrix.pyver }}` and `pypi_publish` collects `pattern: cibw-*` before invoking `pypa/gh-action-pypi-publish@release/v1`. Adding `ubuntu-24.04-riscv` to `matrix.os` automatically includes `riscv64` wheels in TestPyPI and PyPI releases.",
+          "paths": [
+            ".github/workflows/build-pypi.yml",
+            ".github/workflows/build-testpypi.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes required. `pyproject.toml` declares `requires = [\"setuptools\"]` and `[tool.cibuildwheel] archs = [\"auto64\", \"auto32\"]`, which `cibuildwheel@v4.3.0` resolves cleanly to `{riscv64}` on a `riscv64` runner; `MANIFEST.in` and `tools/setup-pypi.cfg` are architecture-independent.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes required. `doc/install.rst` and `README.rst` describe PyPI wheels generically ('pre-built binaries for common platforms') without listing CPU architectures, and `doc/changes.rst` is updated by `@rogerbinns` at release time.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes required. Audit of `src/` (`apsw.c`, `connection.c`, `vfs.c`, etc.) and `setup.py` found zero architecture-specific `#ifdef`s, assembly, or endianness/wordsize assumptions, and downstream `riseproject-dev/python-wheels` plus Alpine/Ubuntu/AOSC packages already compile and test APSW cleanly on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "APSW is a clean, bounded `configuration_integration` candidate for official `riscv64` PyPI wheels.\n\n- **Release coverage**: Latest PyPI release `3.55.0.0` (2026-12-14) publishes 94 binary wheels across Linux (`manylinux_2_28`/`manylinux_2_31` and `musllinux_1_2` for `x86_64`, `i686`, `aarch64`, `armv7l`), macOS, Windows, and Pyodide, with zero `riscv64` wheels.\n- **Dependencies and build system**: `pyproject.toml` requires only `setuptools` (pure-Python `py3-none-any` on public PyPI); there are zero runtime dependencies (`requires_dist: null`) and zero external test dependencies (`python -m apsw.tests -v`). SQLite is fetched and statically compiled via `tools/setup-pypi.cfg`. Neither `PIP_EXTRA_INDEX_URL` nor `pypi.riseproject.dev` is needed.\n- **Existing architecture precedent and runner topology**: Upstream explicitly uses a **native-per-architecture runner topology** (`os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]`). Commit `b99f6929` removed QEMU (`build_binary_qemu`) once `ubuntu-24.04-arm` became available, after earlier QEMU crashes (`426d5af3`, `pypa/cibuildwheel#2257`) and `@rogerbinns`'s statement in `#530` preferring native runners. Recommending `ubuntu-24.04-riscv` directly follows this established native-per-architecture precedent.\n- **cibuildwheel compatibility**: `pypa/cibuildwheel@v4.3.0` (already pinned in both workflows) natively supports `riscv64` with default images `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` for all seven `pyver` entries (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`), and resolves `pyproject.toml`'s `archs = [\"auto64\", \"auto32\"]` to `{riscv64}` without error.\n- **Fork guards and release graph**: Both `build-pypi.yml` and `build-testpypi.yml` trigger on `workflow_dispatch` with no `github.repository` fork guards; their `binary` job uploads `cibw-${{ matrix.os }}-${{ matrix.pyver }}` artifacts which `pypi_publish` downloads via `pattern: cibw-*`, so adding `ubuntu-24.04-riscv` automatically flows all `riscv64` wheels into PyPI publication.\n- **Risks**: (1) `musllinux_1_2_riscv64` or `cp311`/`cp315`/`cp315t` on `riscv64` has not been exercised by `riseproject-dev/python-wheels` (which built `cp312`–`cp314t` manylinux only), so CI verification on the fork must confirm all 7 `pyver` x 2 libc combinations pass `python -m apsw.tests -v`. (2) `@rogerbinns` generally closes third-party code PRs unmerged and re-applies accepted changes himself (`#530`, `#554`) to preserve sole copyright (`any-OSI`), so keeping the patch minimal and well-evidenced is essential.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.binary.strategy.matrix.os` in `.github/workflows/build-pypi.yml`.",
+        "Add `ubuntu-24.04-riscv` to `jobs.binary.strategy.matrix.os` in `.github/workflows/build-testpypi.yml`."
+      ],
+      "why": [
+        "PyPI `apsw 3.55.0.0` ships 94 wheels across x86_64/i686/aarch64/armv7l/Windows/macOS/Pyodide but zero `riscv64` wheels.",
+        "Upstream workflows already use a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `pypa/cibuildwheel@v4.3`.",
+        "APSW has zero runtime dependencies, zero arch-specific C code, and already builds and passes tests on `riscv64` in `riseproject-dev/python-wheels` with zero patches.",
+        "Adding `ubuntu-24.04-riscv` to `matrix.os` in `build-pypi.yml` and `build-testpypi.yml` is a minimal 1-line-per-file change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched Roger Binns' personal website, full blog archive listing, and '20 years of APSW' retrospective; searched rogerbinns.com for RISC-V and APSW build/packaging posts."
+        },
+        "findings": "Roger Binns' personal site (`rogerbinns.com`) and blog archive contain multiple APSW engineering posts through October 2026 but no posts mentioning RISC-V or restricting supported PyPI wheel architectures.",
+        "queries": [
+          "pi-web-access fetch_content https://www.rogerbinns.com/",
+          "pi-web-access fetch_content https://www.rogerbinns.com/blog/archive.html",
+          "pi-web-access fetch_content https://www.rogerbinns.com/blog/20-years-of-apsw.html",
+          "pi-web-access web_search 'site:rogerbinns.com apsw OR riscv OR blog'"
+        ],
+        "sources": [
+          {
+            "finding": "Full blog archive lists APSW posts ('APSW has bugs', 'APSW in colour (async)', '20 years of APSW', 'SQLite configuration', 'Python 3 C extension experience update') and zero RISC-V posts.",
+            "url": "https://www.rogerbinns.com/blog/archive.html"
+          },
+          {
+            "finding": "Retrospective on APSW design principles (zero dependencies, minimal version churn, thorough testing); no restrictions against new Linux CPU architectures.",
+            "url": "https://www.rogerbinns.com/blog/20-years-of-apsw.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all three workflow files in .github/workflows/, recent Actions runs for build-pypi.yml and build-testpypi.yml, 50 historical commits on build-pypi.yml and 30 on pyproject.toml, and cibuildwheel v4.3.0 riscv64 configuration."
+        },
+        "findings": "Upstream CI has three workflows: `codeql.yml` (push/PR/schedule C++ and Python CodeQL analysis), `build-testpypi.yml`, and `build-pypi.yml` (both `on: workflow_dispatch`, with no `github.repository` fork guards). Both release workflows use a native-per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) after `@rogerbinns` deliberately removed the QEMU job in commit `b99f6929` following QEMU crashes (`426d5af3`). Both workflows are kept in sync (`build-testpypi.yml` is used to validate changes before mirroring to `build-pypi.yml`). `pypa/cibuildwheel@v4.3` already pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` as defaults and supports all seven configured `pyver` targets.",
+        "queries": [
+          "Read fork/.github/workflows/build-pypi.yml, build-testpypi.yml, codeql.yml, and fork/pyproject.toml",
+          "github-authenticated actions_list list_workflows and list_workflow_runs for build-pypi.yml and build-testpypi.yml",
+          "github-authenticated list_commits path:.github/workflows/build-pypi.yml (50 commits) and path:pyproject.toml (30 commits)",
+          "github-authenticated get_commit full_patch for 3c5682c0, b99f6929, 426d5af3, 8a467481, 226ceb1f",
+          "github-authenticated get_file_contents pypa/cibuildwheel@v4.3.0 architecture.py, build-platforms.toml, defaults.toml, pinned_docker_images.cfg"
+        ],
+        "sources": [
+          {
+            "finding": "Production PyPI workflow (`on: workflow_dispatch`, no fork guard) builds binary wheels on native runners `[ubuntu-24.04, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]` x `[cp311, cp312, cp313, cp314, cp314t, cp315, cp315t]` with `pypa/cibuildwheel@v4.3`.",
+            "url": "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/.github/workflows/build-pypi.yml"
+          },
+          {
+            "finding": "TestPyPI mirror workflow (`on: workflow_dispatch`, no fork guard) has the exact same `matrix.os` and `matrix.pyver`, plus `permissions: {}` and `persist-credentials: false` added in `8a467481`.",
+            "url": "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/.github/workflows/build-testpypi.yml"
+          },
+          {
+            "finding": "Commit 'Bump actions for cibuildwheel arm native' (2025-05-07) deleted `build_binary_qemu` (`docker/setup-qemu-action@v3`) and added `ubuntu-24.04-arm` to the native `matrix.os` list.",
+            "url": "https://github.com/rogerbinns/apsw/commit/b99f69294a1d22db37ca954ef0d0660649c44f43"
+          },
+          {
+            "finding": "Commit 'Workaround random qemu crashes' (2025-02-07) pinned `tonistiigi/binfmt:qemu-v8.1.5` citing `pypa/cibuildwheel#2257`, showing prior QEMU instability before switching to native runners.",
+            "url": "https://github.com/rogerbinns/apsw/commit/426d5af380cebd9b11d4f8a0a1c95de63195470f"
+          },
+          {
+            "finding": "Most recent `build-pypi.yml` run (2026-12-14) completed with `conclusion: success`, publishing APSW 3.55.0.0 to PyPI.",
+            "url": "https://github.com/rogerbinns/apsw/actions/runs/49296828722"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v4.3.0` defines `manylinux_riscv64` and `musllinux_riscv64` targets for `cp39` through `cp315t` (covering all seven APSW `pyver` values).",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.0/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "Confirms `Architecture.bitness_archs` resolves `archs = [\"auto64\", \"auto32\"]` in `pyproject.toml` to `{Architecture.riscv64}` on native `riscv64` hosts without error.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.0/cibuildwheel/architecture.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected repository root documentation, all files under doc/, and build configuration under tools/ in checkout 8a467481."
+        },
+        "findings": "Documentation in `doc/install.rst` and `doc/about.rst` describes PyPI wheels generically ('pre-built binaries for common platforms') and does not maintain a table of supported CPU architectures, so no documentation edits are needed to add `riscv64` wheels. There is no `CONTRIBUTING` document or PR template in the repository. `doc/copyright.rst` confirms sole copyright by Roger Binns under `any-OSI`.",
+        "highlights": [
+          "`doc/install.rst` describes PyPI wheels generically without listing CPU architectures, so adding `riscv64` requires no doc edits.",
+          "`doc/about.rst` confirms zero runtime dependencies beyond Python 3.11+ and bundled SQLite; `python3 -m apsw.tests` is the full test suite.",
+          "`doc/copyright.rst` records sole copyright by `@rogerbinns` (`SPDX-License-Identifier: any-OSI`), explaining his no-third-party-code merge policy."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/doc/install.rst, fork/doc/about.rst, fork/doc/copyright.rst, fork/tools/setup-pypi.cfg",
+          "List fork/doc/ and fork/tools/ and search for architecture, wheel, and contributing references"
+        ],
+        "sources": [
+          {
+            "finding": "Documents PyPI installation ('pre-built binaries for common platforms' without enumerating CPU architectures), distribution packages, PEP 518 `setuptools` build, and `python3 -m apsw.tests` test suite.",
+            "url": "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/doc/install.rst"
+          },
+          {
+            "finding": "States APSW has no dependencies other than Python 3.11+ and SQLite (embedded in PyPI releases), and lists official support channels (Google Group `python-sqlite`, GitHub Discussions, author email).",
+            "url": "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/doc/about.rst"
+          },
+          {
+            "finding": "Sole copyright held by Roger Binns (2004-2026) under `SPDX-License-Identifier: any-OSI`, explaining his policy against merging third-party code PRs.",
+            "url": "https://github.com/rogerbinns/apsw/blob/8a467481e508c933ccd64c08670bc3bb75db005d/doc/copyright.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file for 'apsw'."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `apsw` (`rogerbinns/apsw`) in `riseproject-dev/sw-ecosystem`. Only an unrelated `sqlite.md` report exists for SQLite itself.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning the full `projects.yml` file; neither contains an entry for `apsw` or `rogerbinns/apsw`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:project-reports (584 files listed)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:projects.yml (searched for 'apsw')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains `sqlite.md` but no report for `apsw` or `rogerbinns/apsw`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` returned 0 matches for `apsw`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched both official community channels listed in README.rst and doc/about.rst: the python-sqlite Google Group and rogerbinns/apsw GitHub Discussions."
+        },
+        "findings": "Both community channels named in `README.rst` (`groups.google.com/group/python-sqlite` and `github.com/rogerbinns/apsw/discussions`) were searched for RISC-V, ARM64, and wheel build policy discussions. No threads discussing `riscv64` or opposing additional Linux wheel architectures were found.",
+        "queries": [
+          "pi-web-access web_search 'site:groups.google.com/g/python-sqlite riscv OR arm64 OR wheels'",
+          "pi-web-access web_search '\"python-sqlite\" \"apsw\" \"riscv\" OR \"riscv64\"'",
+          "pi-web-access web_search '\"python-sqlite\" \"apsw\" \"wheel\" OR \"arm64\" OR \"cibuildwheel\"'",
+          "pi-web-access web_search 'site:github.com/rogerbinns/apsw/discussions riscv OR wheel OR arm64'"
+        ],
+        "sources": [
+          {
+            "finding": "Preferred mailing list for APSW release announcements and discussion (per README.rst); web archive searches found no threads discussing riscv64 or objecting to riscv64 wheels.",
+            "url": "https://groups.google.com/group/python-sqlite"
+          },
+          {
+            "finding": "GitHub Discussions archive search returned general usage Q&A (e.g. `#424`, `#456`, `#593`) with no RISC-V or wheel-architecture threads.",
+            "url": "https://github.com/rogerbinns/apsw/discussions/424"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews by @rogerbinns across recent non-bot PRs (#530, #554, #561, #564, #620, #639) and workflow commit messages explaining his CI design decisions."
+        },
+        "findings": "Roger Binns (`@rogerbinns`) is the sole maintainer, reviewer, and release owner of APSW. His reviews and commit notes establish three concrete constraints:\n\n- **Native runners over QEMU**: He explicitly dropped QEMU for ARM64 once `ubuntu-24.04-arm` became available (`b99f6929`, `#530`), valuing fast native builds and minimal workflow YAML.\n- **Keep `build-testpypi.yml` and `build-pypi.yml` aligned**: He tests workflow changes in `build-testpypi.yml` and keeps both files matching, without SHA-pinning official `actions/*` or `pypa/*` actions (`8a467481`).\n- **No third-party code merges**: To retain sole copyright for `any-OSI` licensing, he typically closes external PRs unmerged and applies accepted changes himself (`#530`, `#554`, `#620`, `#639`). Keeping our PR to a clean, minimal 1-line `matrix.os` addition in each workflow maximizes the likelihood he either merges it as trivial config or adopts it directly.",
+        "highlights": [
+          "`@rogerbinns` is the sole maintainer and prefers native runner rows over QEMU to keep CI fast and workflow YAML small (`#530`, `b99f6929`).",
+          "`@rogerbinns` keeps `build-testpypi.yml` and `build-pypi.yml` in sync and intentionally uses major-version tags rather than SHA pins (`8a467481`).",
+          "`@rogerbinns` holds sole copyright (`any-OSI`) and typically re-applies accepted external PRs himself (`#530`, `#554`, `#620`, `#639`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments and get_reviews for rogerbinns/apsw#530, #554, #561, #564, #620, #639",
+          "github-authenticated get_commit full_patch for 8a467481, b99f6929, 426d5af3, 3c5682c0"
+        ],
+        "sources": [
+          {
+            "finding": "`@rogerbinns` emphasized preferring native runners over QEMU ('drop the qemu approach, have the ARM builds be way faster, and make the build config smaller') and keeping workflow config minimal.",
+            "url": "https://github.com/rogerbinns/apsw/pull/530#issuecomment-2225597987"
+          },
+          {
+            "finding": "`@rogerbinns` stated 'However I won't be merging it, as I don't accept third party code.' Consistent with closing `#530`, `#561`, `#564`, `#620`, and `#639` unmerged while applying accepted fixes himself.",
+            "url": "https://github.com/rogerbinns/apsw/pull/554#issuecomment-2604968702"
+          },
+          {
+            "finding": "`@rogerbinns` noted he tests workflow changes in `build-testpypi.yml` first and intentionally does not SHA-pin GitHub/PyPA actions because only a small set of official actions are used on manual dispatch.",
+            "url": "https://github.com/rogerbinns/apsw/commit/8a467481e508c933ccd64c08670bc3bb75db005d"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release 3.55.0.0 (all 95 files), public PyPI setuptools wheels, RISE simple index for apsw, GitHub Releases 3.55.0.0, and Linux distribution riscv64 packages."
+        },
+        "findings": "APSW has no separate release repository: `.github/workflows/build-pypi.yml` builds and publishes all PyPI wheels directly via OIDC trusted publishing (`pypa/gh-action-pypi-publish@release/v1`), while GitHub Releases host signed source archives. PyPI 3.55.0.0 ships 94 wheels across Linux (`x86_64`, `i686`, `aarch64`, `armv7l` on both `manylinux` and `musllinux`), macOS, Windows, and Pyodide, with zero `riscv64` wheels. All build (`setuptools` `py3-none-any`), runtime (none), and test (stdlib `unittest`) dependencies are available on public PyPI for `riscv64`, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is required.",
+        "queries": [
+          "curl https://pypi.org/pypi/apsw/3.55.0.0/json",
+          "pi-web-access fetch_content https://pypi.org/simple/setuptools/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/apsw/",
+          "github-authenticated get_latest_release rogerbinns/apsw",
+          "pi-web-access web_search '\"apsw\" \"riscv64\" OR \"riscv\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 3.55.0.0 (2026-12-14) links `https://github.com/rogerbinns/apsw`, declares `requires_python: '>=3.11'` and `requires_dist: null`, and publishes 95 files (1 sdist, 94 wheels) with 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/apsw/3.55.0.0/json"
+          },
+          {
+            "finding": "Sole build dependency `setuptools` publishes pure-Python `py3-none-any` wheels on public PyPI (e.g. `setuptools-84.2.1-py3-none-any.whl`); no RISE index needed.",
+            "url": "https://pypi.org/simple/setuptools/"
+          },
+          {
+            "finding": "RISE index publishes `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for apsw 3.53.4.0, 3.54.0.0, and 3.54.1.0 (cp312, cp313, cp314, cp314t), proving clean riscv64 builds.",
+            "url": "https://pypi.riseproject.dev/simple/apsw/"
+          },
+          {
+            "finding": "GitHub Releases publish signed source archives (`apsw-3.55.0.0.zip`, `apsw-3.55.0.0.tar.gz`) and Sigstore bundles; binary wheels are published solely to PyPI from `build-pypi.yml`.",
+            "url": "https://github.com/rogerbinns/apsw/releases/tag/3.55.0.0"
+          },
+          {
+            "finding": "Alpine Linux packages `py3-apsw` 3.53.4.0 on `riscv64` (musl), confirming musl/riscv64 compatibility alongside Ubuntu and AOSC glibc/riscv64 packages.",
+            "url": "https://pkgs.alpinelinux.org/package/edge/testing/riscv64/py3-apsw"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue #72 description, complete comment thread (0 comments), complete task history file (0 steering items, 0 prior plans, 0 timeline entries), and linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#72` has no comments and no prior history entries (`generation: 0`, `revision: 0`). It identifies `rogerbinns/apsw` as a Level-0 candidate whose build and test dependencies are satisfied on public PyPI without `pypi.riseproject.dev`. The linked downstream recipe in `riseproject-dev/python-wheels` builds `apsw` cleanly from upstream release tags using `cibuildwheel` with the exact same `CIBW_BEFORE_BUILD` and `CIBW_TEST_COMMAND` used upstream and zero patches.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#72",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-apsw.yml and docs/packages/apsw.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `rogerbinns/apsw` (`apsw`) as a Level-0 riscv64 upstreaming candidate with `setuptools` as sole build dependency, zero runtime/test dependencies, and no need for `pypi.riseproject.dev`. Zero issue comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/72"
+          },
+          {
+            "finding": "Downstream RISE recipe mirrors upstream `build-pypi.yml`'s `binary` job (`CIBW_BEFORE_BUILD`, `CIBW_TEST_COMMAND: python -m apsw.tests -v`, `APSW_HEAVY_DURATION=2`) with zero patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-apsw.yml"
+          },
+          {
+            "finding": "Records successful downstream `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheel builds for apsw 3.53.4.0, 3.54.0.0, and 3.54.1.0 across cp312, cp313, cp314, and cp314t.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/apsw.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in rogerbinns/apsw across RISC-V, architecture, wheel, manylinux/musllinux, and QEMU queries; read full comment threads of matching wheel issues #207 and #310."
+        },
+        "findings": "There are zero upstream issues in `rogerbinns/apsw` mentioning `riscv`, `riscv64`, `rv64`, `ppc64le`, `s390x`, or `loongarch64`. Earlier wheel-related issues (`#207` and `#310`) predate the official `cibuildwheel` workflow introduced in 2022 and show no objection to adding Linux architectures.",
+        "queries": [
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'arm64 aarch64 ppc64le s390x loongarch64 architecture wheel runner'",
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'cibuildwheel manylinux musllinux pypi wheel'",
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'arm64 wheel'",
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'linux wheel'",
+          "github-authenticated search_issues owner:rogerbinns repo:apsw query:'qemu architecture'",
+          "github-authenticated issue_read get_comments rogerbinns/apsw#207 and rogerbinns/apsw#310"
+        ],
+        "sources": [
+          {
+            "finding": "Historical discussion on PyPI wheel publishing ('Relationship to apsw-wheels?') explaining why `@rogerbinns` later adopted official PyPI wheels via cibuildwheel with bundled SQLite.",
+            "url": "https://github.com/rogerbinns/apsw/issues/310"
+          },
+          {
+            "finding": "Early wheel packaging issue ('Building a redistributable wheel package'); no RISC-V discussion.",
+            "url": "https://github.com/rogerbinns/apsw/issues/207"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in rogerbinns/apsw for RISC-V, architecture, wheel, cibuildwheel, and workflow terms; reviewed the 30 most recently updated PRs and full comment threads on all recent non-bot PRs."
+        },
+        "findings": "No upstream PR has ever proposed `riscv64` support. Architecture-related PR `#530` (Linux ARM wheels) is the closest precedent: `@rogerbinns` welcomed native runners to avoid QEMU complexity and re-implemented the requested Python version coverage directly in `master`. Across all recent non-bot PRs (`#530`, `#554`, `#561`, `#564`, `#620`, `#639`), `@rogerbinns` consistently closes external code PRs unmerged and applies accepted changes himself to preserve sole copyright (`any-OSI` license), while merging Dependabot workflow-version bump PRs.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:rogerbinns repo:apsw query:'riscv OR riscv64 OR arch OR wheel OR cibuildwheel OR workflow'",
+          "github-authenticated list_pull_requests owner:rogerbinns repo:apsw state:all perPage:30 sort:updated",
+          "github-authenticated pull_request_read get/get_comments/get_reviews for rogerbinns/apsw#530, #554, #561, #564, #620, #639"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#530` ('Include older supported Pythons when building Linux ARM wheels' by `@Jackenmen`): `@rogerbinns` closed it unmerged, implemented the change himself in commit `deec26a3`, and stated that native ARM runners would let him drop QEMU, speed up builds, and keep the build config smaller.",
+            "url": "https://github.com/rogerbinns/apsw/pull/530"
+          },
+          {
+            "finding": "PR `#554` by `@dspinellis`: `@rogerbinns` explicitly stated 'However I won't be merging it, as I don't accept third party code.'",
+            "url": "https://github.com/rogerbinns/apsw/pull/554"
+          },
+          {
+            "finding": "Dependabot PR bumping `pypa/cibuildwheel` from `4.2` to `4.3` in both `build-pypi.yml` and `build-testpypi.yml`; merged by `@rogerbinns`.",
+            "url": "https://github.com/rogerbinns/apsw/pull/635"
+          },
+          {
+            "finding": "Open Dependabot PR to bump `pypa/cibuildwheel` from `4.3` to `4.4`.",
+            "url": "https://github.com/rogerbinns/apsw/pull/649"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official APSW documentation website (rogerbinns.github.io/apsw/, rendered from doc/ at 3.55.0.0) and searched it for RISC-V, ARM, and wheel policy statements."
+        },
+        "findings": "The official website at `https://rogerbinns.github.io/apsw/` is the Sphinx-rendered build of `doc/` for APSW 3.55.0.0. It mirrors `doc/install.rst` and `doc/about.rst` and contains no additional platform restrictions, RISC-V discussions, or separate contributing guidelines.",
+        "queries": [
+          "pi-web-access fetch_content https://rogerbinns.github.io/apsw/",
+          "pi-web-access web_search 'site:rogerbinns.github.io/apsw/ wheels OR riscv OR arm'"
+        ],
+        "sources": [
+          {
+            "finding": "Official APSW 3.55.0.0 documentation site hosted on GitHub Pages, built directly from `doc/` in `rogerbinns/apsw`; contains no RISC-V restrictions or separate contribution policy.",
+            "url": "https://rogerbinns.github.io/apsw/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "APSW (`rogerbinns/apsw`) is a mature, standalone Python C extension wrapping the SQLite C API, maintained by Roger Binns (`@rogerbinns`). Its latest PyPI release (`3.55.0.0`, published 2026-12-14) ships 95 files (1 sdist and 94 binary wheels across Linux `x86_64`/`i686`/`aarch64`/`armv7l` for both `manylinux_2_28`/`manylinux_2_31` and `musllinux_1_2`, macOS `x86_64`/`arm64`, Windows `win_amd64`/`win32`/`win_arm64`, and Pyodide `wasm32`), with zero `riscv64` wheels.\n\nAPSW has no runtime dependencies (`requires_dist: null`) and only `setuptools` (pure Python `py3-none-any` on PyPI) as a PEP 518 build dependency; SQLite is fetched and statically embedded during PyPI wheel builds via `tools/setup-pypi.cfg`. The C source tree (`src/`) contains no architecture-specific assembly or conditional compilation, and downstream `riseproject-dev/python-wheels` already builds and tests `apsw` `3.53.4.0` through `3.54.1.0` on `riscv64` with zero patches using the exact upstream `cibuildwheel` commands. Both `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml` use a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) with `pypa/cibuildwheel@v4.3`, which natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for all seven configured `pyver` targets (`cp311` through `cp315t`) and handles `pyproject.toml`'s `archs = [\"auto64\", \"auto32\"]` cleanly on `riscv64`. Adding `ubuntu-24.04-riscv` to `matrix.os` in both workflows is a minimal, idiomatic `configuration_integration` change.",
+    "tracking_issue_description_digest": "80c046167feefccb334cdade85d1c5114408e7551d412080b7b8384a5211392f"
+  },
+  "digests": {
+    "artifact": "sha256:12c92b57f69ab1ff5270a10a37a6fc61f99da9a4faf824346b5a28cd968c437f"
+  },
+  "evidence_id": "plan-rogerbinns--apsw--72-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "APSW (rogerbinns/apsw) is a zero-dependency CPython C extension with no architecture-specific C code, no riscv64 wheels on PyPI 3.55.0.0, and an existing native-per-architecture cibuildwheel@v4.3 release topology (ubuntu-24.04, ubuntu-24.04-arm) across build-pypi.yml and build-testpypi.yml. Recommending develop (configuration_integration) to add ubuntu-24.04-riscv to matrix.os in both workflows."
+}

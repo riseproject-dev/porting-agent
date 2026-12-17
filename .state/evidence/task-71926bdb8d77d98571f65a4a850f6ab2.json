@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-17T02:53:15.305533+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yaml",
+      ".github/workflows/release.yaml",
+      "devtools/check-platform.sh",
+      "devtools/install-prerequisites.sh"
+    ],
+    "base_ref": "master",
+    "base_sha": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 76,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 75,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-71926bdb8d77d98571f65a4a850f6ab2",
+        "path": ".state/evidence/history-71926bdb8d77d98571f65a4a850f6ab2.json",
+        "sha256": "10d498f3e6bd636db010f7a15f874277c1504575424ae2cf3c25594d0e448ab0"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pysam` is a leaf package on PyPI with zero runtime dependencies and 9 direct PyPI reverse dependencies (`pybedtools`, `galaxy`, `muon`, `biocommons-seqrepo`, `piper`, etc.).\n\n- Build-time Python dependencies from `pyproject.toml` (`setuptools>=59.0`, `Cython>=3,<4`) and test dependencies (`pytest>=6`, `mypy`) are not represented as runtime `requiresDist` edges in the graph, and all of them publish pure-Python `py3-none-any` wheels on public PyPI.\n- On Debian/Ubuntu `resolute` (`riscv64`), `python3-pysam` (`0.23.3+ds-2build1`) dynamically links `libhts3t64`, `zlib1g`, `libc6`, and `python3` and has 15+ bioinformatics reverse dependencies (`python3-pybedtools`, `python3-htseq`, `python3-cooler`, `python3-pairtools`, etc.). Note that PyPI wheels statically compile vendored `htslib`, `samtools`, and `bcftools` rather than requiring system `libhts`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yaml",
+                ".github/workflows/release.yaml",
+                "devtools/check-platform.sh",
+                "devtools/install-prerequisites.sh"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`devtools/check-platform.sh` currently exits 2 on `riscv64` and must map `riscv64` to `riscv`. `devtools/install-prerequisites.sh` runs as `cibuildwheel` `before-all` and currently aborts on `manylinux_2_39_riscv64` (`dnf`) because EPEL lacks `samtools`/`bcftools`/`htslib-tools` for `riscv64`; it must fall back to `emulate=yes` (`devtools/emulate-tools.py`). `devtools/artifactname.py` was tested locally and already parses `riscv64` wheel tags without changes.",
+                  "paths": [
+                    "devtools/check-platform.sh",
+                    "devtools/install-prerequisites.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yaml` tests Linux `x86_64` and `linux/arm` (`ubuntu-26.04-arm`) in the `direct` job; adding a `linux/riscv` entry on `ubuntu-24.04-riscv` provides continuous `riscv64` build and `pytest` coverage matching the existing lean matrix policy (commit `8e87bb8c`).",
+                  "paths": [
+                    ".github/workflows/ci.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yaml` builds all official PyPI wheels on native per-architecture runners via `pypa/cibuildwheel@v4.2.1` and uploads them via `upload_pypi`. Adding `arch: riscv` (`ubuntu-24.04-riscv`, excluding `macos`) with `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39` and `CIBW_MUSLLINUX_RISCV64_IMAGE: musllinux_1_2` automatically flows `riscv64` wheels into `upload-artifact` and `upload_pypi`.",
+                  "paths": [
+                    ".github/workflows/release.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `setup.py` require no changes: `pyproject.toml` already delegates `before-all` to `devtools/install-prerequisites.sh`, sets `test-command = \"pytest {project}/tests\"`, and declares pure-Python build dependencies (`setuptools>=59.0`, `Cython>=3,<4`). `setup.py` has no architecture-specific branches blocking `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No documentation files require changes: `README.rst`, `INSTALL`, `doc/installation.rst`, and `doc/developer.rst` are architecture-neutral, and `NEWS` is updated only by `@jmarshall` on release commits.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes are needed in `pysam/`, `htslib/`, `samtools/`, or `bcftools/`: grep across `pysam/`, `setup.py`, `devtools/`, and `htslib/htscodecs/` found no `riscv64`-blocking architecture switches or assembly, `htslib/configure` recognizes `riscv64-unknown-linux-gnu`, and both `riseproject-dev/python-wheels` and Ubuntu 26.04 build `pysam` for `riscv64` with zero architecture patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pysam-developers--pysam--51-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pysam-developers--pysam--51-r0.json",
+            "sha256": "fcf5a8b53e2d216a53a23edd0b5628591aadd6b7915708812f7bc51a1f82019a"
+          },
+          "summary": "Recommend develop (configuration_integration) for pysam-developers/pysam: pysam 0.24.1 publishes 42 wheels (cp39-cp315 across macOS and Linux manylinux_2_28/musllinux_1_2 on x86_64 and aarch64) with no riscv64 wheels on PyPI. Upstream uses native per-architecture GitHub Actions runners with pypa/cibuildwheel@v4.2.1 (which already supports manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp39-cp315), and all build/test Python dependencies (setuptools, Cython, pytest, mypy) have pure-Python py3-none-any wheels on public PyPI. Adding linux/riscv64 support requires bounded configuration updates to .github/workflows/release.yaml, .github/workflows/ci.yaml, devtools/check-platform.sh, and devtools/install-prerequisites.sh (dnf fallback to devtools/emulate-tools.py when EPEL lacks samtools/bcftools/htslib-tools on riscv64)."
+        }
+      ],
+      "requested_at": "2026-12-17T02:53:15.305533+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pysam-developers/pysam\n\n### Packages\n\npysam\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pysam.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pysam\n- version analysed: 0.24.1 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython<4,>=3`, `setuptools>=59.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-pysam`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "8dd4c9b513a790d69bf813e192242e0ad67bc879a0fa159dfa596c77943fe132",
+        "id": 6703403469,
+        "number": 51,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/51"
+      }
+    },
+    "contribution_id": "pysam-developers--pysam/51",
+    "dedupe_key": "pysam-developers--pysam/51@g0.r1:development_patch",
+    "distributions": [
+      "pysam"
+    ],
+    "expected_head": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pysam",
+    "fork_name": "pysam",
+    "fork_repository_id": 1499973156,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-pysam-developers--pysam--51-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 51,
+    "upstream": "pysam-developers/pysam",
+    "upstream_facing": false,
+    "upstream_repository_id": 16557526
+  },
+  "digests": {
+    "task_id": "71926bdb8d77d98571f65a4a850f6ab26d2b7f211f7fd28c9cca53724bb27dd2"
+  },
+  "evidence_id": "task-71926bdb8d77d98571f65a4a850f6ab2",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task pysam-developers--pysam/51@g0.r1:development_patch"
+}

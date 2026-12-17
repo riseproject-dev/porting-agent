@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-17T02:53:15.305533+00:00",
+  "contribution_id": "marzooqy--anycrc/71",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073543542,
+      "run_id": "49957061350"
+    },
+    "changed_files": [
+      ".github/workflows/github-deploy.yml"
+    ],
+    "head_after": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "head_before": "bd29fd599564eccb0321908ea852a25e404c9b79",
+    "patch": {
+      "base": "bd29fd599564eccb0321908ea852a25e404c9b79",
+      "head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/anycrc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (96bd3373) appends ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os in .github/workflows/github-deploy.yml. Commit 2 (d97b8bb0, {debug}) adds pull_request: trigger, if: github.event_name == 'release' on upload_pypi, and CIBW_TEST_REQUIRES/CIBW_TEST_COMMAND scoped to matrix.os == 'ubuntu-24.04-riscv'.",
+          "evidence": "linux/riscv64 container built anycrc-2.1.0-cp311-abi3-linux_riscv64.whl with -DDISABLE_SIMD and passed test.py with and without bitarray 3.12.5 (exit 0, log sha256 5e56d46bf76112e9d8a67e34cbb60ca5e669c954a27e62ce0e78af37470e1370). PyYAML validation exit 0. Review loop Round 2 OK across all 3 reviewers.",
+          "lesson": "When a release-only cibuildwheel workflow has no test-command, scoping CIBW_TEST_REQUIRES and CIBW_TEST_COMMAND to ubuntu-24.04-riscv inside the {debug} commit validates every built riscv64 wheel in fork CI while keeping the upstream commit minimal.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row + scoped {debug} PR validation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to .github/workflows/github-deploy.yml build_wheels matrix",
+          "why": "Follow upstream native per-architecture runner precedent (commit 71cd0279, 'Build for ARM PCs') to build and publish Linux riscv64 wheels to PyPI via pypa/cibuildwheel@v4.3.5."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request trigger, release guard on upload_pypi, and cibuildwheel test.py validation on ubuntu-24.04-riscv",
+          "why": "github-deploy.yml only triggers on release: [published] and pyproject.toml has no cibuildwheel test-command, so fork PR CI needs a PR trigger and riscv64 wheel testing without affecting non-riscv64 runners or attempting PyPI upload."
+        }
+      ],
+      "contribution_id": "marzooqy--anycrc/71",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "595647e55d071c42c43d8e88357a631700022fc366a125d92dcdc6dba3125d8d",
+      "open_items": [
+        "Fork PR CI will verify pypa/cibuildwheel@v4.3.5 across all 10 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel variants (cp39, cp310, cp311-abi3, cp314t, cp315t) with bitarray and test.py on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In Round 1, github-deploy.yml invoked pypa/cibuildwheel@v4.3.5 with no test-command/CIBW_TEST_COMMAND and python-test.yml had no riscv64 job, so fork PR CI built riscv64 wheels without running test.py on riscv64.",
+            "resolution": "Amended {debug} commit (d97b8bb0) to set CIBW_TEST_REQUIRES='bitarray' and CIBW_TEST_COMMAND='python {project}/test.py' scoped to matrix.os == 'ubuntu-24.04-riscv'. Confirmed fixed in Round 2 by all 3 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Fork CI builds riscv64 wheels without running test.py on riscv64"
+          }
+        ],
+        "round_digests": [
+          "3bc2efdaf344e23ad8a768c2802ee8f3f47a43107e1dee989cdd9013dd4d542f",
+          "9dce078833e16ae01b1f78e26a841f8d97edf8f7961756d7a22a9a51c15d354e"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round (correctness/regressions, tests/validation, simplicity/scope/security/conventions). Round 1 flagged 1 P0 (no riscv64 test.py execution in fork CI); a worker fix pass amended the {debug} commit to enable CIBW_TEST_REQUIRES=bitarray and CIBW_TEST_COMMAND='python {project}/test.py' on ubuntu-24.04-riscv only. Round 2 confirmed the P0 fixed with no new issues and OK verdicts from all 3 reviewers."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os in .github/workflows/github-deploy.yml (commit 96bd3373) and added a separate {debug} commit (d97b8bb0) enabling pull_request validation, guarding upload_pypi to release events, and running test.py with bitarray inside cibuildwheel on ubuntu-24.04-riscv. Verified wheel build and test.py (with and without bitarray) in the linux/riscv64 reproduction container and passed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container build and test.py (without and with bitarray 3.12.5)",
+          "evidence": "docker run --platform linux/riscv64 ... exit 0; log sha256 5e56d46bf76112e9d8a67e34cbb60ca5e669c954a27e62ce0e78af37470e1370; built cp311-abi3-linux_riscv64 wheel with -DDISABLE_SIMD and all deps installed as binary wheels from public PyPI.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/github-deploy.yml",
+          "evidence": "python3 yaml.safe_load exit 0; verified 7 matrix.os entries and Build wheels env expressions.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel@v4.3.5 run on native ubuntu-24.04-riscv runner",
+          "evidence": "Deferred to fork PR GitHub Actions CI because Docker-in-Docker is not supported in the worker sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "marzooqy--anycrc/71@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:06:08.584268+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49957061350"
+    }
+  },
+  "digests": {
+    "report": "3323301e9095bd55897e37e032922660da34e7fab08243f07fea119110cf362e"
+  },
+  "evidence_id": "report-marzooqy--anycrc--71-r1-49957061350",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os in .github/workflows/github-deploy.yml (commit 96bd3373) and added a separate {debug} commit (d97b8bb0) enabling pull_request validation, guarding upload_pypi to release events, and running test.py with bitarray inside cibuildwheel on ubuntu-24.04-riscv. Verified wheel build and test.py (with and without bitarray) in the linux/riscv64 reproduction container and passed a 2-round review loop."
+}

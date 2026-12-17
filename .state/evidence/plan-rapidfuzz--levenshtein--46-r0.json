@@ -1,0 +1,711 @@
+{
+  "collected_at": "2026-12-17T02:53:15.305533+00:00",
+  "contribution_id": "rapidfuzz--levenshtein/46",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pythonbuild.yml",
+          "proposed_change": "diff --git a/.github/workflows/pythonbuild.yml b/.github/workflows/pythonbuild.yml\n--- a/.github/workflows/pythonbuild.yml\n+++ b/.github/workflows/pythonbuild.yml\n@@ -162,9 +162,36 @@ jobs:\n           name: artifact-${{ github.job }}-${{ strategy.job-index }}\n           path: ./wheelhouse/*.whl\n \n+  build_wheels_linux_riscv64:\n+    name: Build wheels on ubuntu-24.04-riscv/riscv64\n+    needs: [build_sdist]\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      CIBW_ARCHS_LINUX: riscv64\n+      CIBW_TEST_SKIP: \"*musllinux_*\"\n+      CIBW_BUILD_VERBOSITY: 3\n+\n+    steps:\n+      - uses: actions/download-artifact@v8\n+        with:\n+          name: artifact-sdist\n+          path: dist\n+\n+      - name: Copy wheel\n+        run: cp dist/*.tar.gz levenshtein.tar.gz\n+\n+      - name: Build wheel\n+        uses: pypa/cibuildwheel@v4.3.5\n+        with:\n+          package-dir: levenshtein.tar.gz\n+          output-dir: wheelhouse\n+\n+      - name: Upload wheels\n+        uses: actions/upload-artifact@v7\n+        with:\n+          name: artifact-${{ github.job }}-${{ strategy.job-index }}\n+          path: ./wheelhouse/*.whl\n \n   deploy-wheels:\n     if: github.event_name == 'release' && github.event.action == 'published'\n-    needs: [build_wheels_windows, build_wheels_macos, build_wheels_linux, build_wheels_linux_arm, build_sdist]\n+    needs: [build_wheels_windows, build_wheels_macos, build_wheels_linux, build_wheels_linux_arm, build_wheels_linux_riscv64, build_sdist]\n     name: deploy wheels to pypi\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "pypa/cibuildwheel@v4.3.5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "fix up release build",
+          "add support for 3.15 and drop support for 3.10",
+          "Enforce 100% type coverage in CI",
+          "fix: pyproject.toml metadata",
+          "docs: fix IPython formatting"
+        ],
+        "observations": "Commit titles are short, imperative, and mostly unprefixed lowercase (84/100), though conventional prefixes like `fix:` and `docs:` (and `ci:` in sister repo `rapidfuzz/RapidFuzz`) are also accepted. No trailing periods appear in any of the 100 sampled commits. Only dependabot commits carry `Signed-off-by:` trailers; DCO/CLA is not enforced. Most PRs are 1-2 focused commits merged directly.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "6b798310..759fe876"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`6b798310..759fe876`): median title length 21 chars, p90 52 chars, max 70 chars; 84 lowercase starts, 15 uppercase starts, 0 trailing periods, 9 `Signed-off-by:` trailers (dependabot), 14 commits with bodies.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/commits/759fe876b86e2ea244790b6a1f8d91f4277ad207"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 21,
+          "p90": 52
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, and `workflows/`; no contributing guide exists.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207/.github"
+          },
+          {
+            "finding": "`docs/` contains only `changelog.rst`, `conf.py`, `index.rst`, `installation.rst`, `levenshtein.rst`, and `requirements.txt`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207/docs"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root listing confirms no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, and `workflows/`; no PR template file or directory exists.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207/.github"
+          },
+          {
+            "finding": "`docs/` contains only Sphinx documentation files; no PR template exists.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use native `ubuntu-24.04-riscv` runners (RISE GitHub App is already installed on the `rapidfuzz` org); do not use QEMU emulation on `ubuntu-latest`.",
+          "Invoke `pypa/cibuildwheel` directly on `ubuntu-24.04-riscv`, matching `rapidfuzz/RapidFuzz#482`, without `actions/setup-python` or `pipx` workarounds.",
+          "Keep changes minimal and consistent across `.github/workflows/pythonbuild.yml`, including wiring the new job into `deploy-wheels.needs`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pythonbuild.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires native `ubuntu-24.04-riscv` runners rather than QEMU emulation, direct `pypa/cibuildwheel` action invocation without fragile custom `pipx` workarounds, green CI across wheel builds, and minimal changes scoped strictly to the workflow.",
+                "login": "maxbachmann",
+                "review_urls": [
+                  "https://github.com/rapidfuzz/Levenshtein/pull/84#issuecomment-3793976188",
+                  "https://github.com/rapidfuzz/Levenshtein/pull/91#issuecomment-5032247202",
+                  "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4141876412",
+                  "https://github.com/rapidfuzz/RapidFuzz/pull/475#issuecomment-4148149384"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/pythonbuild.yml (#84, #91, #103, #106)",
+          "Sister repo riscv64 CI PRs (rapidfuzz/RapidFuzz#474, #475, #482)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/tree/759fe876b86e2ea244790b6a1f8d91f4277ad207"
+          },
+          {
+            "finding": "`@maxbachmann` reviewed and merged PR `#84` modifying `.github/workflows/pythonbuild.yml`, requesting consistency across `tools/sdist.patch` and `pythonbuild.yml`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/pull/84#issuecomment-3793976188"
+          },
+          {
+            "finding": "`@maxbachmann` reviewed and merged PR `#91` modifying `.github/workflows/pythonbuild.yml`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/pull/91#issuecomment-5032247202"
+          },
+          {
+            "finding": "`@maxbachmann` reviewed and merged direct `pypa/cibuildwheel` usage on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/482"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "rapidfuzz--levenshtein/46",
+    "dependency_graph": {
+      "assessment": "Levenshtein 0.27.6 has a single direct runtime dependency (`rapidfuzz`) and 12 recorded reverse dependencies in the graph, including `python-levenshtein`.\n\nComparison with the checkout (`pyproject.toml` at `759fe876`): the graph reflects released `0.27.6` (`rapidfuzz<4.0.0,>=3.9.0`), whereas upstream `main` (`v0.28.0` in development) bumped the runtime dependency to `rapidfuzz >= 4.0.0, < 5.0.0`, which is not yet published on PyPI. The graph's transitive edge `rapidfuzz/3.14.7 -> numpy` is an optional extra (`[project.optional-dependencies].all = [\"numpy\"]` in `rapidfuzz/RapidFuzz/pyproject.toml`), not a required runtime dependency of `levenshtein`. Build-time dependencies (`scikit-build-core>=0.11`, `Cython>=3.1.6,<3.4.0`, and CMake/Ninja) and cibuildwheel test dependencies (`pytest`, `hypothesis==6.155.7`) are not represented as runtime edges in the graph and were audited separately against PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?source ?target ?targetName WHERE {\n  {\n    BIND(\"direct_dep\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein/0.27.6> core:directlyDependsOn ?target .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein/0.27.6> AS ?source)\n    OPTIONAL { ?target core:identityName ?targetName }\n  } UNION {\n    BIND(\"transitive_dep\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein/0.27.6> core:directlyDependsOn ?mid .\n    ?midVer core:isVersionOf ?mid .\n    ?midVer core:directlyDependsOn ?target .\n    BIND(?midVer AS ?source)\n    OPTIONAL { ?target core:identityName ?targetName }\n  } UNION {\n    BIND(\"reverse_dep\" AS ?relation)\n    ?source core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein> .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/levenshtein> AS ?target)\n    OPTIONAL { ?source core:identityName ?targetName }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "rapidfuzz (https://packagegraph.github.io/d/pkg/pypi/index/any/rapidfuzz)"
+        ],
+        "reverse_dependencies": [
+          "cer/1.2.0",
+          "textdistance/4.6.3",
+          "crfm-helm/0.5.16",
+          "weave/0.54.1",
+          "fire/0.7.1",
+          "ms-vlmeval/0.0.20",
+          "py-cord/2.8.1",
+          "xdev/1.5.6",
+          "lit-nlp/1.3.1",
+          "python-levenshtein/0.27.5",
+          "texterrors/1.1.9",
+          "redlines/0.6.2"
+        ],
+        "transitive_dependencies": [
+          "numpy (optional extra `all` of rapidfuzz/3.14.7, https://packagegraph.github.io/d/pkg/pypi/index/any/numpy)"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Levenshtein is a C++17 and Cython Python extension built with scikit-build-core and CMake, maintained by `@maxbachmann`.",
+      "PyPI 0.27.6 ships 88 wheels across Windows, macOS, and Linux x86_64/aarch64/armv7l, with no riscv64 wheels; RISE hosts 0.27.4 and 0.27.5 downstream.",
+      "The rapidfuzz org already has the RISE RISC-V Runners App installed and uses `ubuntu-24.04-riscv` with `pypa/cibuildwheel` in `rapidfuzz/RapidFuzz`.",
+      "Decision: park until `rapidfuzz >= 4.0.0, < 5.0.0` lands on PyPI, because upstream `main` currently fails `build_sdist` on that unreleased dependency.",
+      "Once `rapidfuzz 4.0.0` is published and upstream CI is green, restart with `refresh class=configuration_integration paths=.github/workflows/pythonbuild.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Max Bachmann (`@maxbachmann`)",
+        "role": "Sole active maintainer, release owner, and reviewer of `rapidfuzz/Levenshtein` and the `rapidfuzz` GitHub organization.",
+        "sources": [
+          "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/pyproject.toml",
+          "https://github.com/rapidfuzz/Levenshtein/releases/tag/v0.27.6",
+          "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4145865631"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Source distributions are built in `.github/workflows/pythonbuild.yml` (`build_sdist` on `ubuntu-latest`): Cython generates `src/Levenshtein/levenshtein_cpp.cxx` via `./src/Levenshtein/generate.sh`, `./tools/sdist.patch` drops `Cython` from `[build-system].requires`, `python -m build --sdist` produces the tarball, and `pip install dist/levenshtein-*.tar.gz -v` compiles the C++17 extension with `scikit-build-core>=0.11` and CMake (bundling `extern/rapidfuzz-cpp` when no system `rapidfuzz` >= 3.3.3 is found). Verification runs `python -m mypy.stubtest Levenshtein --ignore-missing-stub`, `pyrefly coverage check --output-format=github src/Levenshtein`, and `tools/seg_wrapper.sh pytest tests`. Wheel builds run `pypa/cibuildwheel@v4.3.5` against the sdist tarball with `[tool.cibuildwheel]` settings `enable = [\"pypy\"]`, `test-requires = [\"pytest\", \"hypothesis==6.155.7\"]`, and `test-command = \"pytest {package}/tests\"` (skipping tests on `musllinux` and `aarch64` in the current workflow).",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Cython",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 0.27.6 (published 2026-12-01) has 88 files (sdist plus wheels for Windows x86/x64/arm64, macOS x86_64/arm64, and Linux manylinux/musllinux x86_64/aarch64/armv7l for cp311-cp315, cp314t/cp315t, pp311/pp312) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "Levenshtein",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/Levenshtein/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v0.27.6 on 2026-12-01) tag source releases and trigger `.github/workflows/pythonbuild.yml` (`release: [published]`) to publish wheels to PyPI via OIDC; binary wheels are not attached as GitHub Release assets.",
+          "kind": "github_release",
+          "name": "rapidfuzz/Levenshtein Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/rapidfuzz/Levenshtein/releases"
+        },
+        {
+          "evidence": "RISE downstream index hosts `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for versions 0.27.4 and 0.27.5 built via `riseproject-dev/python-wheels` (`build-levenshtein.yml`).",
+          "kind": "other",
+          "name": "RISE python-wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/levenshtein/"
+        },
+        {
+          "evidence": "`conda-forge.yml` builds linux_64, linux_aarch64, linux_ppc64le, osx_64, osx_arm64, and win_64; no linux_riscv64 target is configured.",
+          "kind": "distribution_package",
+          "name": "conda-forge levenshtein-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/levenshtein-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "Standard GCC/G++ C++17 toolchain and CMake in `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers via `pypa/cibuildwheel@v4.3.5` on native `ubuntu-24.04-riscv` runners. `src/Levenshtein/` contains only portable C++17 and Cython code with no architecture-specific assembly or SIMD intrinsics. All build and test dependencies have pure-Python or official `riscv64` wheels on public PyPI (`scikit-build-core` 1.2.0 `py3-none-any`, `cmake` 4.5.1 `manylinux_2_31_riscv64`/`musllinux_1_2_riscv64`, `ninja` 1.13.2 `manylinux_2_31_riscv64`/`musllinux_1_2_riscv64`, `Cython` 3.3.2 `py3-none-any`, `pytest` 9.2.0 `py3-none-any`, `hypothesis` 6.155.7 `py3-none-any`, `sortedcontainers` 2.4.0 `py2.py3-none-any`, and `rapidfuzz` 3.14.7 with 14 official `riscv64` wheels for cp311-cp315/cp314t/cp315t manylinux and musllinux). The only missing runtime wheel is the unreleased `rapidfuzz >= 4.0.0, < 5.0.0` required by `rapidfuzz/Levenshtein` `main`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Monitor PyPI for the `rapidfuzz 4.0.0` release with `riscv64` wheels.",
+        "Verify `rapidfuzz/Levenshtein` `Build` workflow succeeds on `main`.",
+        "Restart this contribution with `refresh class=configuration_integration paths=.github/workflows/pythonbuild.yml`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/pythonbuild.yml` defines all platform wheel build jobs; adding a `build_wheels_linux_riscv64` job on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` is the only build-workflow change needed. `CMakeLists.txt` and `src/Levenshtein/CMakeLists.txt` are architecture-neutral (upstream `main` already merged CMake 4.5 compatibility fixes `9c269e9d` and `d0fb1969`).",
+          "paths": [
+            ".github/workflows/pythonbuild.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel testing runs inside `cibuildwheel` via `[tool.cibuildwheel]` in `pyproject.toml` (`pytest` and `hypothesis==6.155.7`, both pure-Python on PyPI), controlled per job by `CIBW_TEST_SKIP` in `.github/workflows/pythonbuild.yml` (`*musllinux_*` to match `build_wheels_linux`).",
+          "paths": [
+            ".github/workflows/pythonbuild.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`deploy-wheels` in `.github/workflows/pythonbuild.yml` publishes all `artifact-*` wheelhouse outputs to PyPI via `pypa/gh-action-pypi-publish@v1.14.3` on `release: [published]` and must include `build_wheels_linux_riscv64` in its `needs` list.",
+          "paths": [
+            ".github/workflows/pythonbuild.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `tools/sdist.patch` contain no architecture filters or architecture-specific dependencies; `[tool.cibuildwheel]` already enables `pypy` and pins pure-Python `hypothesis==6.155.7`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.rst` only lists macOS, Linux x86_64, and Windows and was not updated for existing `aarch64` or `armv7l` wheels; no documentation change is required for adding `riscv64` CI wheels.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/Levenshtein/Levenshtein-c/_levenshtein.cpp`, `_levenshtein.hpp`, `src/Levenshtein/levenshtein_cpp.pyx`, and bundled `extern/rapidfuzz-cpp` contain portable C++17/Cython code with no architecture-specific macros, assembly, or SIMD intrinsics; downstream `riseproject-dev/python-wheels` builds and tests `riscv64` wheels with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`rapidfuzz/Levenshtein` is parked temporarily because upstream `main` is mid-transition to unreleased `v0.28.0` and CI is currently broken on `main`.\n\n### Current blocker\n\n- Commit `2470c2ab` (2026-12-14, prior to task `base_sha` `759fe876`) changed `pyproject.toml` runtime dependency from `rapidfuzz >= 3.9.0, < 4.0.0` to `rapidfuzz >= 4.0.0, < 5.0.0` to support weighted `editops`/`opcodes`.\n- As of 2026-12-17, `rapidfuzz` `4.0.0` has not yet been published to PyPI (latest PyPI release is `3.14.7`; `rapidfuzz/RapidFuzz` `main` has commits `release 4.0.0` and `look into build issues` in progress).\n- Consequently, `.github/workflows/pythonbuild.yml` fails in `build_sdist` (`pip install dist/levenshtein-*.tar.gz -v`) on every recent push to `rapidfuzz/Levenshtein` `main` (runs 49405988475, 49406850350 on `759fe876`, 49905914572, and 49907204189 on `d0fb1969`), which skips every downstream `build_wheels_*` job (`needs: [build_sdist]`).\n- Additionally, `base_sha` `759fe876` predates two upstream CMake fixes (`9c269e9d` raising the CMake version cap to `4.5` and `d0fb1969` replacing `${ARGV}` with `${ARGN}` in `src/Levenshtein/CMakeLists.txt`). Starting development on `759fe876` now cannot verify `ubuntu-24.04-riscv` wheel builds or tests in CI.\n\n### Readiness once unblocked\n\n- **Release coverage**: PyPI `Levenshtein` `0.27.6` ships 88 files across Windows, macOS, and Linux `x86_64`/`aarch64`/`armv7l` (`manylinux` and `musllinux`) with 0 `riscv64` wheels; RISE hosts downstream `0.27.4` and `0.27.5` wheels on `pypi.riseproject.dev`.\n- **Build system and dependencies**: `scikit-build-core>=0.11`, CMake, C++17, and Cython with zero architecture-specific code in `src/Levenshtein/`. Every build and test dependency (`scikit-build-core`, `cmake`, `ninja`, `Cython`, `pytest`, `hypothesis==6.155.7`, `sortedcontainers`, `packaging`, `pathspec`, `pluggy`, `iniconfig`) and `rapidfuzz` `3.14.7` already have pure-Python or official `riscv64` wheels on public PyPI; no `pypi.riseproject.dev` index configuration is required.\n- **Architecture precedent and maintainer position**: `.github/workflows/pythonbuild.yml` uses a native-per-architecture Linux topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`/`armv7l`) after QEMU was removed in `de93cb71`. Sole maintainer `@maxbachmann` rejected QEMU emulation in `rapidfuzz/RapidFuzz#474`, installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization, and uses `runs-on: ubuntu-24.04-riscv` with `pypa/cibuildwheel` directly in `rapidfuzz/RapidFuzz/.github/workflows/releasebuild.yml` (`rapidfuzz/RapidFuzz#475`, `rapidfuzz/RapidFuzz#482`).\n- **Fork guards**: None on `build_sdist` or `build_wheels_*`; `deploy-wheels` is gated only on `github.event_name == 'release' && github.event.action == 'published'`.\n- **Proposed scope after unblock**: `admission_class: configuration_integration`, `allowed_paths: [\".github/workflows/pythonbuild.yml\"]`, adding a `build_wheels_linux_riscv64` job on `ubuntu-24.04-riscv` with `CIBW_ARCHS_LINUX: riscv64`, `CIBW_TEST_SKIP: \"*musllinux_*\"`, and `pypa/cibuildwheel@v4.3.5`, and adding `build_wheels_linux_riscv64` to `deploy-wheels.needs`.",
+      "required_changes": [
+        "Wait for `rapidfuzz >= 4.0.0, < 5.0.0` (including its official `riscv64` wheels) to be published on PyPI and for `rapidfuzz/Levenshtein` `main` CI to turn green.",
+        "Refresh the contribution onto the green `rapidfuzz/Levenshtein` `main` HEAD (past `d0fb1969`) with `refresh class=configuration_integration paths=.github/workflows/pythonbuild.yml`.",
+        "Add a `build_wheels_linux_riscv64` job on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.3.5` (with `CIBW_ARCHS_LINUX: riscv64` and `CIBW_TEST_SKIP: \"*musllinux_*\"`) and include it in `deploy-wheels.needs` in `.github/workflows/pythonbuild.yml`."
+      ],
+      "why": [
+        "Upstream `main` requires unreleased `rapidfuzz >= 4.0.0, < 5.0.0` (PyPI latest is `3.14.7`), causing `build_sdist` to fail and skip all wheel jobs in CI.",
+        "Task `base_sha` `759fe876` also predates two CMake build fixes (`9c269e9d`, `d0fb1969`) already pushed to upstream `main`.",
+        "Once `rapidfuzz 4.0.0` (with riscv64 wheels) is published on PyPI and `main` CI is green, this is a straightforward `configuration_integration` patch to `.github/workflows/pythonbuild.yml`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, `https://rapidfuzz.github.io/Levenshtein/`, and web search for any project blog or release announcements."
+        },
+        "findings": "The project does not maintain a blog; release notes are published in `HISTORY.md` and GitHub Releases.",
+        "justification": "Official project links (`README.md`, `pyproject.toml`, `rapidfuzz.github.io/Levenshtein`) and web search confirm there is no official project or maintainer blog covering `rapidfuzz/Levenshtein`.",
+        "queries": [
+          "web_search(query='\"rapidfuzz/Levenshtein\" OR \"Levenshtein\" maxbachmann blog OR announcement OR mailing list')",
+          "web_search(query='\"rapidfuzz\" \"Levenshtein\" riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Official site hosts only Sphinx API documentation and changelog, with no blog or news section.",
+            "url": "https://rapidfuzz.github.io/Levenshtein/"
+          },
+          {
+            "finding": "Web search found only a 2020 Show HN post by `@maxbachmann` introducing RapidFuzz, with no project blog or RISC-V blog posts.",
+            "url": "https://news.ycombinator.com/item?id=22725529"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (`pythonbuild.yml`, `docs.yml`), recent 15 `pythonbuild.yml` runs, failing job details on `759fe876` and `d0fb1969`, git history of `pythonbuild.yml` including `de93cb71`, and sister workflow `rapidfuzz/RapidFuzz/.github/workflows/releasebuild.yml`."
+        },
+        "findings": "`.github/workflows/pythonbuild.yml` runs `build_sdist` on `ubuntu-latest`, then parallel native wheel jobs (`build_wheels_windows`, `build_wheels_macos`, `build_wheels_linux` on `ubuntu-latest`, `build_wheels_linux_arm` on `ubuntu-24.04-arm`), and publishes on `release: [published]` via `deploy-wheels`. QEMU emulation (`docker/setup-qemu-action`) was removed in `de93cb71`. There are no fork guards blocking `build_sdist` or `build_wheels_*` on a fork.\n\nCrucially, CI on `rapidfuzz/Levenshtein` `main` has been failing since commit `2470c2ab` (2026-12-14), which changed `pyproject.toml` to require `rapidfuzz >= 4.0.0, < 5.0.0`. Every push since then (runs 49405988475, 49406850350 on `base_sha` `759fe876`, 49905914572, and 49907204189 on `d0fb1969`) fails in `Build source distribution` (`Build sdist` -> `pip install dist/levenshtein-*.tar.gz -v`) and skips all downstream wheel jobs. In addition, `base_sha` `759fe876` predates two CMake fixes (`9c269e9d`, `d0fb1969`) committed on 2026-12-16.",
+        "queries": [
+          "actions_list(owner='rapidfuzz', repo='Levenshtein', method='list_workflows')",
+          "actions_list(owner='rapidfuzz', repo='Levenshtein', method='list_workflow_runs', resource_id='pythonbuild.yml', perPage=15)",
+          "actions_list(owner='rapidfuzz', repo='Levenshtein', method='list_workflow_jobs', resource_id='49406850350'|'49907204189')",
+          "git -C ./fork log -n 15 --oneline -- .github/workflows/pythonbuild.yml",
+          "git -C ./fork show de93cb7 -- .github/workflows/pythonbuild.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Native-per-architecture Linux jobs: `build_wheels_linux` on `ubuntu-latest` and `build_wheels_linux_arm` on `ubuntu-24.04-arm` (`aarch64`, `armv7l`). All wheel jobs `needs: [build_sdist]`. No fork guards on build jobs; `deploy-wheels` runs only on `release: [published]`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/.github/workflows/pythonbuild.yml"
+          },
+          {
+            "finding": "Removed `docker/setup-qemu-action@v3` and `ppc64le`/`s390x` matrix entries from `build_wheels_linux` because emulated builds took too long.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/commit/de93cb71d7253b4d6fa73fe03f55f557e5bddba6"
+          },
+          {
+            "finding": "Run on task `base_sha` `759fe876` failed in `Build source distribution` (`Build sdist` step) and skipped all wheel-building jobs.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/actions/runs/49406850350"
+          },
+          {
+            "finding": "Latest run on upstream `main` (`d0fb1969`, after CMake fixes `9c269e9d` and `d0fb1969`) still fails in `Build source distribution` (`Build sdist` step) because `pyproject.toml` requires unreleased `rapidfuzz >= 4.0.0, < 5.0.0`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/actions/runs/49907204189"
+          },
+          {
+            "finding": "Sister workflow runs `linux-riscv64` on `runs-on: ubuntu-24.04-riscv` with `CIBW_ARCHS: riscv64` and `pypa/cibuildwheel` directly (no `actions/setup-python` step needed on the riscv64 wheel job).",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/blob/main/.github/workflows/releasebuild.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `README.md`, `HISTORY.md`, `SECURITY.md`, `pyproject.toml`, and all Sphinx source files under `docs/` (`index.rst`, `installation.rst`, `changelog.rst`, `conf.py`, `levenshtein.rst`)."
+        },
+        "findings": "Repository documentation is minimal and focused on end-user API usage (`README.md`, `HISTORY.md`, and Sphinx pages under `docs/`). There is no `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or PR template. `HISTORY.md` explicitly records why emulated architectures (`s390x`, `ppc64le`) were dropped in v0.27.3 and documents the unreleased `v0.28.0` changes on `main`. `docs/installation.rst` only mentions macOS, Linux x86_64, and Windows and was not updated when `aarch64` or `armv7l` wheels were added.",
+        "highlights": [
+          "`HISTORY.md` v0.27.3 explicitly documents dropping emulated `s390x`/`ppc64le` wheels due to excessive build times, confirming native runner preference.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `docs/installation.rst` omits already-shipped Linux `aarch64`/`armv7l` wheels."
+        ],
+        "queries": [
+          "read(./fork/README.md)",
+          "read(./fork/HISTORY.md)",
+          "read(./fork/docs/index.rst)",
+          "read(./fork/docs/installation.rst)",
+          "read(./fork/pyproject.toml)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python >= 3.11 requirement, `pip install levenshtein`, documentation link (`https://rapidfuzz.github.io/Levenshtein/`), and sponsorship links; no contributor guide or architecture matrix.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/README.md"
+          },
+          {
+            "finding": "Records v0.27.3 dropping s390x and ppc64le wheels due to long emulated build times, and unreleased v0.28.0 adding weights support to editops/opcodes.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/HISTORY.md"
+          },
+          {
+            "finding": "States pre-built wheels exist for macOS (10.9+), Linux x86_64, and Windows (does not list aarch64 or armv7l even though both are published).",
+            "url": "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/docs/installation.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanned the full 182,680-byte `projects.yml` for `levenshtein` and `rapidfuzz` (case-insensitive)."
+        },
+        "findings": "No ecosystem report exists for `Levenshtein` or `RapidFuzz` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 entries) and scanning the entirety of `riseproject-dev/sw-ecosystem/projects.yml` (182,680 bytes) with zero matches for `levenshtein` or `rapidfuzz`.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name'])",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains 0 files matching `levenshtein` or `rapidfuzz`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` (182,680 bytes) returned 0 lines matching `levenshtein` or `rapidfuzz`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, `docs/`, PyPI metadata, and web search for any project mailing list or forum."
+        },
+        "findings": "No project mailing list exists; all discussion takes place on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project metadata (`README.md`, `pyproject.toml`, `docs/`, and PyPI) and web search confirm that `rapidfuzz/Levenshtein` has no mailing list, Google Group, or Discourse forum; all issue and contribution discussion occurs on GitHub.",
+        "queries": [
+          "read(./fork/README.md) and read(./fork/pyproject.toml) for mailing list links",
+          "web_search(query='\"rapidfuzz/Levenshtein\" OR \"Levenshtein\" maxbachmann blog OR announcement OR mailing list')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only GitHub Homepage, Documentation, Repository, Issues, and Changelog; no mailing list or forum exists.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/blob/759fe876b86e2ea244790b6a1f8d91f4277ad207/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project metadata lists only GitHub URLs and maintainer email `pypi@maxbachmann.de`, with no mailing list.",
+            "url": "https://pypi.org/project/Levenshtein/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed comments and reviews on recent non-dependabot PRs in `rapidfuzz/Levenshtein` (`#72`, `#75`, `#84`, `#90`, `#91`) and riscv64 CI PRs in sister repository `rapidfuzz/RapidFuzz` (`#474`, `#475`, `#482`)."
+        },
+        "findings": "Max Bachmann (`@maxbachmann`) is the sole active maintainer and reviewer across the `rapidfuzz` organization (82 of the last 100 commits in `rapidfuzz/Levenshtein`). His reviews are concise and practical: he merges small, focused PRs quickly once CI is green, requires consistency across related workflow/packaging files (`#84`), rejects slow QEMU wheel emulation (`rapidfuzz/RapidFuzz#474`), and actively welcomes native `ubuntu-24.04-riscv` builds using the RISE RISC-V Runners App already installed on the `rapidfuzz` organization (`rapidfuzz/RapidFuzz#475`, `rapidfuzz/RapidFuzz#482`).",
+        "highlights": [
+          "`@maxbachmann` is the sole maintainer and explicitly rejected QEMU riscv64 emulation in `rapidfuzz/RapidFuzz#474` in favor of native `ubuntu-24.04-riscv`.",
+          "`@maxbachmann` already installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` org and merged direct `pypa/cibuildwheel` usage on `ubuntu-24.04-riscv` (`rapidfuzz/RapidFuzz#482`)."
+        ],
+        "queries": [
+          "pull_request_read(owner='rapidfuzz', repo='Levenshtein', pullNumber=72|75|84|90|91, method='get_reviews'|'get_comments')",
+          "pull_request_read(owner='rapidfuzz', repo='RapidFuzz', pullNumber=474|475|482, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "`@maxbachmann` rejected ~6h QEMU emulation for riscv64 wheels and stated native runners or cross-compilation are required.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4141876412"
+          },
+          {
+            "finding": "`@maxbachmann` confirmed installing the RISE RISC-V Runners GitHub App on the `rapidfuzz` GitHub organization.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4145865631"
+          },
+          {
+            "finding": "`@maxbachmann` confirmed native `ubuntu-24.04-riscv` runners are acceptable because RISE sponsors the hardware and builds do not waste GitHub-hosted runner time.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/475#issuecomment-4148149384"
+          },
+          {
+            "finding": "`@maxbachmann` expects all related build/CI files (`tools/sdist.patch`, `.github/workflows/pythonbuild.yml`) to be kept consistent in a single clean PR.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/pull/84#issuecomment-3793976188"
+          },
+          {
+            "finding": "`@maxbachmann` noted `hypothesis` newer versions started requiring Rust which breaks builds on some targets (explaining the `hypothesis==6.155.7` pin in `pyproject.toml`).",
+            "url": "https://github.com/rapidfuzz/Levenshtein/pull/91#issuecomment-5032247202"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `Levenshtein` 0.27.6, PyPI `rapidfuzz` 3.14.7 (and confirmed no 4.x release exists yet), PyPI build/test dependencies (`scikit-build-core`, `cmake`, `ninja`, `Cython`, `pytest`, `hypothesis==6.155.7`, `sortedcontainers`, `packaging`, `pathspec`, `pluggy`, `iniconfig`), RISE index `pypi.riseproject.dev/simple/levenshtein/`, wrapper repo `rapidfuzz/python-Levenshtein`, and `conda-forge/levenshtein-feedstock`."
+        },
+        "findings": "`Levenshtein` 0.27.6 on PyPI publishes 88 files (sdist + wheels for Windows, macOS, and Linux `x86_64`/`aarch64`/`armv7l` manylinux and musllinux) and 0 `riscv64` wheels. All build and test dependencies (`scikit-build-core` 1.2.0, `cmake` 4.5.1, `ninja` 1.13.2, `Cython` 3.3.2, `pytest` 9.2.0, `hypothesis` 6.155.7, `sortedcontainers` 2.4.0, `packaging` 26.4, `pathspec` 1.1.1, `pluggy` 1.7.0, `iniconfig` 2.3.1) have pure-Python or official `riscv64` wheels on public PyPI. Runtime dependency `rapidfuzz` 3.14.7 also ships 14 official `riscv64` wheels on public PyPI, so no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is needed. However, `rapidfuzz` 4.0.0 is not yet published on PyPI (currently in progress on `rapidfuzz/RapidFuzz` `main` as of 2026-12-17), which blocks `rapidfuzz/Levenshtein` `main`'s `rapidfuzz >= 4.0.0, < 5.0.0` constraint.",
+        "queries": [
+          "fetch_content / urllib on https://pypi.org/pypi/Levenshtein/json",
+          "fetch_content / urllib on https://pypi.org/pypi/rapidfuzz/json",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/levenshtein/', mode='raw')",
+          "get_file_contents(owner='rapidfuzz', repo='python-Levenshtein', path='pyproject.toml')",
+          "get_file_contents(owner='conda-forge', repo='levenshtein-feedstock', path='conda-forge.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 0.27.6 (requires `rapidfuzz<4.0.0,>=3.9.0`) publishes 88 files across Windows, macOS, and Linux x86_64/aarch64/armv7l, with 0 riscv64 wheels.",
+            "url": "https://pypi.org/project/Levenshtein/0.27.6/"
+          },
+          {
+            "finding": "Latest PyPI release of `rapidfuzz` is 3.14.7 with 14 official `riscv64` wheels (`cp311`-`cp315`, `cp314t`, `cp315t` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). No `rapidfuzz >= 4.0.0` release exists on PyPI yet.",
+            "url": "https://pypi.org/project/rapidfuzz/3.14.7/"
+          },
+          {
+            "finding": "RISE index publishes downstream `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `levenshtein` 0.27.4 and 0.27.5.",
+            "url": "https://pypi.riseproject.dev/simple/levenshtein/"
+          },
+          {
+            "finding": "Separate pure-Python compatibility wrapper package `python-Levenshtein` depends directly on `Levenshtein==<version>` and needs no riscv64 binary build of its own.",
+            "url": "https://github.com/rapidfuzz/python-Levenshtein/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Conda-forge feedstock builds `linux_64`, `linux_aarch64`, `linux_ppc64le`, `osx_64`, `osx_arm64`, and `win_64`; no `linux_riscv64` target.",
+            "url": "https://github.com/conda-forge/levenshtein-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, verified 0 comments on the issue, read the task history (0 prior steering items, plans, or timeline entries), and inspected the linked downstream python-wheels recipe and 0.27.5 license patch."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#46` (opened by `@luhenry`, 0 comments, no prior task history) requests upstream riscv64 wheel support for `rapidfuzz/Levenshtein` (`levenshtein`). The issue snapshot analyzed `v0.27.5` (`rapidfuzz<4.0.0,>=3.9.0`), noting that all dependencies are available on public PyPI without `pypi.riseproject.dev`. The downstream `riseproject-dev/python-wheels` recipe builds directly from the PyPI sdist with `cibuildwheel` and runs upstream tests without any architecture patches (the single downstream patch only bundles `rapidfuzz-cpp`'s license). Since the snapshot, upstream released `v0.27.6` and then bumped `main` to unreleased `v0.28.0` requiring `rapidfuzz >= 4.0.0, < 5.0.0`.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=46, method='get')",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=46, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-levenshtein.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='patches/levenshtein/0.27.5/0001-add-rapidfuzz-cpp-s-licence-next-to-the-package-s-ow.patch')"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming riscv64 wheels for `rapidfuzz/Levenshtein` (distribution `levenshtein`), classified as Level-0 candidate from python-wheels snapshot 2026-11-30 (0.27.5 analyzed with `rapidfuzz<4.0.0,>=3.9.0`). Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/46"
+          },
+          {
+            "finding": "Downstream recipe builds riscv64 wheels from PyPI sdist using cibuildwheel and runs upstream `pytest {package}/tests` plus a license file check; no riscv64 source fixes are needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-levenshtein.yml"
+          },
+          {
+            "finding": "Downstream patch only copies `rapidfuzz-cpp`'s MIT LICENSE alongside Levenshtein's GPL LICENSE for binary redistribution compliance and explicitly notes it is unrelated to riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/levenshtein/0.27.5/0001-add-rapidfuzz-cpp-s-licence-next-to-the-package-s-ow.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched and listed all 65 issues (open and closed, single page with hasNextPage=false) in `rapidfuzz/Levenshtein` and read key architecture, build, wheel, and packaging issues (`#36`, `#39`, `#65`, `#89`, `#99`, `#104`)."
+        },
+        "findings": "Across the entire 65-issue corpus of `rapidfuzz/Levenshtein`, there are zero issues mentioning RISC-V or `riscv64`. Past architecture and packaging issues (`#36` arm32v7, `#39` debian11 arm, `#65` `scikit-build-core` migration, `#89` free-threaded wheels, `#99` Cython `isfinite` build fix, `#104` Termux) show `@maxbachmann` actively maintains cross-platform CMake/Cython/cibuildwheel builds and responds promptly to build and wheel requests.",
+        "queries": [
+          "search_issues(owner='rapidfuzz', repo='Levenshtein', query='riscv OR riscv64 OR rv64 OR RVV')",
+          "list_issues(owner='rapidfuzz', repo='Levenshtein', perPage=100, orderBy='CREATED_AT', direction='DESC')",
+          "issue_read(owner='rapidfuzz', repo='Levenshtein', issue_number=36|39|65|89|99|104)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 65 issues in `rapidfuzz/Levenshtein` confirms 0 issues mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/issues"
+          },
+          {
+            "finding": "Issue requesting free-threaded wheels; `@maxbachmann` confirmed free-threaded wheels are built and published on PyPI.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/issues/89"
+          },
+          {
+            "finding": "Migration from `scikit-build` to `scikit-build-core` completed by `@maxbachmann` with `@LecrisUT`.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/issues/65"
+          },
+          {
+            "finding": "Historical arm32v7 source build issue resolved by `@maxbachmann` via CMake compatibility fixes.",
+            "url": "https://github.com/rapidfuzz/Levenshtein/issues/36"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 40 pull requests (open, closed, merged) in `rapidfuzz/Levenshtein`, searched for RISC-V/riscv64 PRs, and cross-checked sister repository `rapidfuzz/RapidFuzz` PRs `#474`, `#475`, and `#482`."
+        },
+        "findings": "`rapidfuzz/Levenshtein` has 40 total PRs and zero prior RISC-V/riscv64 PRs. However, sister repository `rapidfuzz/RapidFuzz` (same org and sole maintainer `@maxbachmann`) has direct precedent: `rapidfuzz/RapidFuzz#474` tried QEMU on `ubuntu-latest` (~6h), which `@maxbachmann` rejected in favor of native hardware; `@maxbachmann` then installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization, merged `rapidfuzz/RapidFuzz#475` (`runs-on: ubuntu-24.04-riscv`), and merged `rapidfuzz/RapidFuzz#482` using `pypa/cibuildwheel` directly on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "search_pull_requests(owner='rapidfuzz', repo='Levenshtein', query='riscv OR riscv64 OR rv64 OR RVV')",
+          "list_pull_requests(owner='rapidfuzz', repo='Levenshtein', state='all', perPage=100, sort='updated', direction='desc')",
+          "search_pull_requests(owner='rapidfuzz', repo='RapidFuzz', query='riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 40 pull requests in `rapidfuzz/Levenshtein` shows zero RISC-V/riscv64 PRs (search matched only 2 dependabot cibuildwheel release-note mentions in `#102` and `#103`).",
+            "url": "https://github.com/rapidfuzz/Levenshtein/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Sister repo PR by `@gounthar` adding riscv64 QEMU wheel builds; `@maxbachmann` merged it, then flagged ~6h QEMU runtime as unacceptable and installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` org.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474"
+          },
+          {
+            "finding": "Sister repo PR by `@gounthar` switching `rapidfuzz/RapidFuzz` riscv64 wheel builds from QEMU to native `ubuntu-24.04-riscv` runners; merged by `@maxbachmann`.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/475"
+          },
+          {
+            "finding": "Sister repo PR by `@gounthar` switching `ubuntu-24.04-riscv` to invoke `pypa/cibuildwheel` action directly without `pipx` workarounds; merged by `@maxbachmann`.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/482"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Sphinx documentation website linked from `README.md` and `pyproject.toml` (`[project.urls].Documentation`)."
+        },
+        "findings": "The project's official website is the GitHub Pages Sphinx site at `https://rapidfuzz.github.io/Levenshtein/`, deployed directly from `docs/` by `.github/workflows/docs.yml`. It mirrors `docs/index.rst`, `docs/installation.rst`, `docs/levenshtein.rst`, and `HISTORY.md`, and contains no separate governance, mailing list, blog, or RISC-V policy.",
+        "queries": [
+          "fetch_content(url='https://rapidfuzz.github.io/Levenshtein/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official GitHub Pages site built directly from `docs/` by `.github/workflows/docs.yml`; contains only Installation, Usage, and Changelog pages with no architecture roadmap or RISC-V discussion.",
+            "url": "https://rapidfuzz.github.io/Levenshtein/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`rapidfuzz/Levenshtein` is a Python C++17/Cython extension for computing edit distances and string similarities, built with `scikit-build-core>=0.11` and CMake. The codebase has no architecture-specific assembly, intrinsics, or CPU dispatch in `src/Levenshtein/`, and all build and test dependencies (`scikit-build-core`, `cmake`, `ninja`, `Cython`, `pytest`, `hypothesis==6.155.7`, and `rapidfuzz` `3.14.7`) already provide pure-Python or official `linux/riscv64` wheels on public PyPI.\n\nIts GitHub Actions workflow `.github/workflows/pythonbuild.yml` uses a native-per-architecture Linux topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64` and `armv7l`) after QEMU emulation for `ppc64le`/`s390x` was explicitly removed in commit `de93cb71`. Sole maintainer Max Bachmann (`@maxbachmann`) has already installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization and merged native `ubuntu-24.04-riscv` wheel builds using `pypa/cibuildwheel` directly in `rapidfuzz/RapidFuzz` (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`, `rapidfuzz/RapidFuzz#482`).\n\nHowever, this contribution is parked rather than started immediately because upstream `main` is mid-transition to `v0.28.0`: commit `2470c2ab` (2026-12-14, prior to task `base_sha` `759fe876`) changed `pyproject.toml` to require `rapidfuzz >= 4.0.0, < 5.0.0`, while PyPI only has `rapidfuzz` `3.14.7`. Consequently, `build_sdist` (`pip install dist/levenshtein-*.tar.gz -v`) fails on every recent push to `rapidfuzz/Levenshtein` `main` (runs 49405988475, 49406850350, 49905914572, 49907204189) and skips all downstream `build_wheels_*` jobs (`needs: [build_sdist]`). In addition, `base_sha` `759fe876` predates two CMake fixes (`9c269e9d`, `d0fb1969`) already merged on `main`. Once `rapidfuzz` `4.0.0` (with riscv64 wheels) is published on PyPI and `rapidfuzz/Levenshtein` `main` CI passes, a single `configuration_integration` patch to `.github/workflows/pythonbuild.yml` can add the `ubuntu-24.04-riscv` wheel job.",
+    "tracking_issue_description_digest": "dbe588fd6470da0b55087ef004e373ee5bf5c1138c632cf279989f222eab5299"
+  },
+  "digests": {
+    "artifact": "sha256:355e74567c780a23fa69d5de58ae0f0bd6e5eebcf756799b2bdfffce08d61121"
+  },
+  "evidence_id": "plan-rapidfuzz--levenshtein--46-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking rapidfuzz/Levenshtein temporarily until rapidfuzz >= 4.0.0, < 5.0.0 is published on PyPI and upstream main CI passes. Upstream main bumped pyproject.toml to rapidfuzz >= 4.0.0, < 5.0.0 in commit 2470c2ab (before base_sha 759fe876), causing build_sdist to fail and skip all wheel jobs on every recent push (runs 49405988475, 49406850350, 49905914572, 49907204189), and base_sha 759fe876 also predates two CMake fixes (9c269e9d, d0fb1969). Once rapidfuzz 4.0.0 lands on PyPI, rapidfuzz/Levenshtein is a straightforward configuration_integration change in .github/workflows/pythonbuild.yml using native ubuntu-24.04-riscv runners via the RISE GitHub App already installed on the rapidfuzz org (following rapidfuzz/RapidFuzz#475 and #482)."
+}

@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-17T02:53:15.305533+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073034981,
+      "run_id": "49936532152"
+    },
+    "changed_files": [
+      ".github/workflows/publish-python.yml",
+      "crates/bashkit-python/README.md",
+      "knowledge/runtimes/python-package.md"
+    ],
+    "head_after": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+    "head_before": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
+    "patch": {
+      "base": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
+      "head": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bashkit"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- os: linux`, `target: riscv64`, `runs-on: ubuntu-24.04-riscv` to publish-python.yml, gated host actions/setup-python on `matrix.os != 'linux'`, updated both platform docs to 8 native wheels, and added a {debug} commit for fork PR validation.",
+          "evidence": "Commits e4df97bd and cceb6da4; passed check_workflow_parity.py, check_okf.py, check_doc_links.py, 74 targeted unit tests in ubuntu-24.04-riscv (log sha256 67bfc0150b1d3ec9a8a76777765bad92e6b4e7598da6c0dba97f8b2ab54ef649), riscv64 PyPI wheel resolution check (log sha256 5150b64e18c5013a03559ba6438e6ff7d31f6d269908e750f11b9abee41a4dd4), and all 307 host scripts/tests unit tests.",
+          "lesson": "Gating actions/setup-python on non-Linux avoids riscv64 toolcache failures while preserving macOS/Windows builds, and keeping inspect's persist-credentials: false in the {debug} commit keeps test_ci_supply_chain.py green.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv glibc matrix row with container-only Linux setup and {debug} PR trigger"
+        },
+        {
+          "description": "Attempted clean debug build of crates/bashkit-python via maturin inside QEMU-emulated ubuntu-24.04-riscv.",
+          "evidence": "Timed out after 2400s under QEMU user-mode emulation after compiling ~120 of ~400 workspace crates (including ring v0.17.14 and tokio v1.54.1); upgrading pip resolved maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl in 2s.",
+          "lesson": "Upgrade pip on Ubuntu 24.04 riscv64 so maturin resolves as a wheel; full bashkit Rust compilation under QEMU exceeds local timeout and should run on native ubuntu-24.04-riscv in fork PR CI.",
+          "outcome": "inconclusive",
+          "title": "Full clean maturin build of crates/bashkit-python under QEMU riscv64 emulation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native Linux riscv64 glibc wheel row and gate host actions/setup-python in .github/workflows/publish-python.yml",
+          "why": "Follow the native per-architecture runner pattern from everruns/bashkit#1495 (ubuntu-24.04-arm) using PyO3/maturin-action v1.51.0's built-in quay.io/pypa/manylinux_2_39_riscv64:latest container without failing on missing riscv64 hosted Python toolcache."
+        },
+        {
+          "what": "Update platform lists and wheel count in knowledge/runtimes/python-package.md and crates/bashkit-python/README.md",
+          "why": "Satisfy CONTRIBUTING.md and series_requirement update-python-platform-docs so docs stay accurate to the 8 native wheel platforms."
+        },
+        {
+          "what": "Add separate {debug} commit enabling pull_request trigger on publish-python.yml with PR-safe checkout and signing/tag guards",
+          "why": "publish-python.yml has only release and workflow_dispatch triggers upstream; a {debug} PR trigger is required so fork PR CI builds and inspects the riscv64 wheel on ubuntu-24.04-riscv while satisfying test_ci_supply_chain.py."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 maturin build timed out at 2400s while compiling workspace dependencies (~120 crates compiled, zero compiler errors).",
+          "what": "Full clean maturin build of crates/bashkit-python timed out under QEMU riscv64 emulation"
+        }
+      ],
+      "history_digest": "7707a69efb65830a325d607ab6ad3185debcb71899cd2daa7e5d45561818cfb4",
+      "open_items": [
+        "Verify native ubuntu-24.04-riscv wheel build and twine check in fork PR CI once pushed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "In publish-python.yml:310, publish keeps `if: success()` and is skipped on pull_request transitively because sign-windows is skipped.",
+            "resolution": "Deferred: Rule 3 forbids modifying publisher steps unnecessarily, and GitHub Actions reliably skips publish when its needed sign-windows job is skipped.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "publish relies on transitive skip via sign-windows in {debug} commit"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Lines 566-570 explain historical abi3 adoption math from #2190 using the 7 platforms that existed at adoption.",
+            "resolution": "Deferred: phrasing is historical past tense explaining #2190; leaving it untouched keeps the diff minimal.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Historical abi3 wheel count math (42 -> 7) in knowledge/runtimes/python-package.md"
+          }
+        ],
+        "round_digests": [
+          "a0e022eb1105f79f655b3f4c5cad4abc1f2e0c072ce2d450b79713f718f42c5b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/docs) on series.mbox (a0e022eb1105f79f655b3f4c5cad4abc1f2e0c072ce2d450b79713f718f42c5b). Verdicts: OK, OK with notes, OK with notes. 0 P0, 0 P1, 2 optional P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 manylinux wheel publishing to .github/workflows/publish-python.yml on ubuntu-24.04-riscv, gated host actions/setup-python to non-Linux builds, updated platform docs in knowledge/runtimes/python-package.md and crates/bashkit-python/README.md, and added a {debug} commit to trigger publish-python.yml on fork pull requests.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv workflow parity, OKF, doc-links, and 74 supply-chain/release/doc unit tests",
+          "evidence": "exit 0, log sha256 67bfc0150b1d3ec9a8a76777765bad92e6b4e7598da6c0dba97f8b2ab54ef649",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv public PyPI wheel resolution for maturin, pytest, pytest-asyncio, pytest-timeout",
+          "evidence": "exit 0, maturin 1.16.0 (manylinux_2_31_riscv64 wheel) and pytest 9.2.0 installed cleanly, log sha256 5150b64e18c5013a03559ba6438e6ff7d31f6d269908e750f11b9abee41a4dd4",
+          "result": "passed"
+        },
+        {
+          "check": "Host full scripts/tests discovery plus check_workflow_parity, check_okf, check_doc_links",
+          "evidence": "307 tests ran in 21.6s, OK (2 Windows-only skipped)",
+          "result": "passed"
+        },
+        {
+          "check": "Full clean crates/bashkit-python wheel compilation under QEMU riscv64",
+          "evidence": "Timed out at 2400s under QEMU emulation; deferred to native ubuntu-24.04-riscv fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:52:17.830305+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49936532152"
+    }
+  },
+  "digests": {
+    "report": "d97029de989c3214f1b6224c91920520c5c5ac1aee8d1eca9844d8de0ef25a2a"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r1-49936532152",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 manylinux wheel publishing to .github/workflows/publish-python.yml on ubuntu-24.04-riscv, gated host actions/setup-python to non-Linux builds, updated platform docs in knowledge/runtimes/python-package.md and crates/bashkit-python/README.md, and added a {debug} commit to trigger publish-python.yml on fork pull requests."
+}

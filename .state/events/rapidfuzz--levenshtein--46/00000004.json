@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T02:53:15.305533+00:00",
+  "cause": {
+    "id": "49959934101",
+    "type": "result"
+  },
+  "contribution_id": "rapidfuzz--levenshtein/46",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-rapidfuzz--levenshtein--46-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49962595244
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream `main` requires unreleased `rapidfuzz >= 4.0.0, < 5.0.0` (PyPI latest is `3.14.7`), causing `build_sdist` to fail and skip all wheel jobs in CI.",
+    "phase": "parked"
+  }
+}
