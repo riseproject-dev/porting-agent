@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "comment_ids": [
+      4966888048
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why is that necessary, and why is it for `riscv64` only? If other platforms don't test, don't test on riscv64 specifically",
+        "commit_id": "cb0f03e2bc0efc9667cbb39af9ffa780a039bd7c",
+        "id": 4966888048,
+        "intent": "repair",
+        "line": 211,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6397333680,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/based58/pull/1#discussion_r4966888048"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "d2616ba0d59f0e9d55b62188d4d49dba6e40d097"
+  },
+  "evidence_id": "review-1499413040-1-4966888048",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why is that necessary, and why is it for `riscv64` only? If other platforms don't test, don't test on riscv64 specifically"
+}

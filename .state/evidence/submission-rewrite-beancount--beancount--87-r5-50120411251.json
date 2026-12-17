@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "approved_head": "80a433653561749f664fef0a4e7dc8739424ed50",
+    "artifact": {
+      "artifact_id": 17147538135,
+      "expires_at": "2027-01-16T18:08:59Z",
+      "run_id": "50120411251"
+    },
+    "base_sha": "a8dfa67d85d93412a5873844789f7b619f9132e1",
+    "body": "### Motivation\n\nBeancount does not currently publish Linux `riscv64` binary wheels on PyPI, and isolated PEP 517 builds from source fail on `linux/riscv64` because `flex-bin` and `bison-bin` do not publish `riscv64` wheels and their sdists fail to build on `ziglang`.\n\nAll runtime, test, and Meson/Ninja build dependencies of Beancount already have pure-Python or native `riscv64` wheels on public PyPI, and the C parser sources compile and pass tests cleanly on `linux/riscv64` using standard system `flex` and `bison`.\n\n### Changes\n\n- **`pyproject.toml`**: Exclude `riscv64` from the `flex-bin` and `bison-bin` PEP 517 build requirements (`(sys_platform == \"linux\" and platform_machine != \"riscv64\") or sys_platform == \"darwin\"`) so isolated builds and source installs on `linux/riscv64` use standard system `flex` and `bison` (which `meson.build` already locates). Other platforms (`x86_64`, `aarch64`, `darwin`, `win32`) are unchanged.\n- **`.github/workflows/wheels.yaml`**: Add a native `ubuntu-24.04-riscv` / `riscv64` matrix entry matching the existing `ubuntu-24.04-arm` / `aarch64` pattern, using [RISC-V GitHub Runners](https://ci.riseproject.dev/), and install system `flex` and `bison` inside the `manylinux_2_39_riscv64` container via `CIBW_BEFORE_ALL_LINUX`.\n\n### Verification\n\n- **Local `linux/riscv64` container (`ubuntu-24.04-riscv`)**:\n  - Verified PEP 508 environment marker evaluation across `linux/riscv64`, `linux/x86_64`, `linux/aarch64`, `darwin`, and `win32`.\n  - Built an isolated PEP 517 wheel (`beancount-3.2.3-cp312-cp312-linux_riscv64.whl`) and verified CLI entry points (`--help`).\n  - Ran the Meson C unit test (`beancount:tokens`: passed) and the full pytest suite (`pytest -q beancount`: 1110 passed, 21 skipped, 2 xfailed).\n- **GitHub Actions CI**:\n  - Ran `.github/workflows/wheels.yaml` on `ubuntu-24.04-riscv`: built and uploaded `manylinux_2_39_riscv64` wheels (`wheels-Linux-riscv64`) along with `sdist` and the other matrix targets.\n  - Verified `.github/workflows/install.yaml` (`install-from-sdist`, `install-from-sources`) and `mypy` in `.github/workflows/linting.yaml` pass.\n",
+    "candidate_tree": "4a444f8c2a7469259c06dd0211aadd5ee1ef4953",
+    "clean_tree": "46e2459b0f5eb98acb3249257e542eb2d9633bd6",
+    "commits": [
+      {
+        "message": "ci: build Linux riscv64 wheels\n\nGate flex-bin and bison-bin in pyproject.toml away from Linux riscv64,\nwhere neither package publishes wheels and their sdists fail on ziglang.\nAdd an ubuntu-24.04-riscv row to .github/workflows/wheels.yaml using\nRISC-V GitHub Runners [1] and install system flex and bison inside the\nmanylinux_2_39_riscv64 container via CIBW_BEFORE_ALL_LINUX.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "46e2459b0f5eb98acb3249257e542eb2d9633bd6"
+      }
+    ],
+    "head": "fb911fc5ff394e3e6af908e27ee49f467afc40ff",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348",
+    "text_digest": "f78736ec16d8f30bf5481a54d2c716c189a879abacaf15e96c45e14840aaf4fb",
+    "title": "ci: build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348"
+  },
+  "evidence_id": "submission-rewrite-beancount--beancount--87-r5-50120411251",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

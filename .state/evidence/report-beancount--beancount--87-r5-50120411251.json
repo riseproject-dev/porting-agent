@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "artifact": {
+      "artifact_id": 17147538135,
+      "run_id": "50120411251"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "80a433653561749f664fef0a4e7dc8739424ed50",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "80a433653561749f664fef0a4e7dc8739424ed50"
+      },
+      "series": {
+        "bytes": 2211,
+        "sha256": "4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348",
+        "text": "From 2a93ca94d0b494d9c3d90d7d7040f635605bde53 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 23:29:19 +0000\nSubject: [PATCH] ci: build Linux riscv64 wheels\n\nGate flex-bin and bison-bin in pyproject.toml away from Linux riscv64,\nwhere neither package publishes wheels and their sdists fail on ziglang.\nAdd an ubuntu-24.04-riscv row to .github/workflows/wheels.yaml using\nRISC-V GitHub Runners [1] and install system flex and bison inside the\nmanylinux_2_39_riscv64 container via CIBW_BEFORE_ALL_LINUX.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yaml | 3 +++\n pyproject.toml                | 4 ++--\n 2 files changed, 5 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yaml b/.github/workflows/wheels.yaml\nindex 6695d46..0e0c9dc 100644\n--- a/.github/workflows/wheels.yaml\n+++ b/.github/workflows/wheels.yaml\n@@ -22,6 +22,8 @@ jobs:\n             architecture: x86_64\n           - os: ubuntu-24.04-arm\n             architecture: aarch64\n+          - os: ubuntu-24.04-riscv\n+            architecture: riscv64\n           - os: macos-15-intel\n             architecture: x86_64\n           - os: macos-15\n@@ -56,6 +58,7 @@ jobs:\n         env:\n           CIBW_SKIP: '*-musllinux*'\n           CIBW_ARCHS: ${{ matrix.architecture }}\n+          CIBW_BEFORE_ALL_LINUX: ${{ matrix.architecture == 'riscv64' && 'dnf install -y flex bison' || '' }}\n \n       - uses: actions/upload-artifact@v4\n         with:\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 22035d9..0c3458a 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -1,8 +1,8 @@\n [build-system]\n build-backend = \"mesonpy\"\n requires = [\n-    'flex-bin ; sys_platform == \"linux\" or sys_platform == \"darwin\"',\n-    'bison-bin ; sys_platform == \"linux\" or sys_platform == \"darwin\"',\n+    'flex-bin ; (sys_platform == \"linux\" and platform_machine != \"riscv64\") or sys_platform == \"darwin\"',\n+    'bison-bin ; (sys_platform == \"linux\" and platform_machine != \"riscv64\") or sys_platform == \"darwin\"',\n     'winflexbison-bin>=2.5.25.1 ; sys_platform == \"win32\"',\n     \"meson-python >= 0.14.0\",\n     \"meson >= 1.2.1\",\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 and cherry-picked the sole non-debug commit 502dfe41307ce1406f5c3cf9f8bea4db84175868 (keeping its compliant ci: subject, <=72-char wrapped body, and RISC-V GitHub Runners [1] reference), dropping the three {debug} commits (5036393, da68220, 80a4336). Drafted concise upstream PR text with motivation, changes, and verification.",
+          "evidence": "Tree hash 46e2459b0f5eb98acb3249257e542eb2d9633bd6 matches 502dfe4^{tree} exactly; series.mbox sha256 4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348; text_digest f78736ec16d8f30bf5481a54d2c716c189a879abacaf15e96c45e14840aaf4fb; all 3 reviewers returned OK with 0 findings.",
+          "lesson": "Keeping the development commit compliant with upstream conventions during development makes submission rewrite clean with zero code or message churn.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha without code changes"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshaped non-debug commits from base_sha..expected_head onto branch rewrite and drafted upstream PR title/description",
+          "why": "Strip fork-only {debug} commits and verify commit messages, attribution, and PR text against beancount/beancount contribution guidelines and reviewer expectations."
+        },
+        {
+          "what": "Ran 3-reviewer parallel review loop on series.mbox and text.md",
+          "why": "Independently verify commit conventions, PR text accuracy, tree/scope integrity, and absence of {debug} leaks before producing porting-out/."
+        }
+      ],
+      "contribution_id": "beancount--beancount/87",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "c7f93709faf8c0fe871815060bce976139afaa0a09fb39694d6fabbbe2dacdeb",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel covering commit messages and attribution, PR text and reviewer expectations, and tree/scope/safety integrity. All 3 returned Verdict: OK with zero P0, P1, or P2 findings.",
+        "text_digest": "f78736ec16d8f30bf5481a54d2c716c189a879abacaf15e96c45e14840aaf4fb"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for beancount/beancount: rebuilt the single non-debug commit (502dfe4 -> 2a93ca9) on base_sha a8dfa67, stripped all three fork-only {debug} commits with identical tree 46e2459b0f5eb98acb3249257e542eb2d9633bd6, drafted upstream PR title and description matching project guidelines, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD and approved non-debug commit 502dfe4",
+          "evidence": "git rev-parse rewrite^{tree} == git rev-parse 502dfe4^{tree} == 46e2459b0f5eb98acb3249257e542eb2d9633bd6.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, contributing docs, and recent PR reviews (#1015, #1006)",
+          "evidence": "Confirmed no PR template or CONTRIBUTING.md in repo; reviewed PR #1015 and #1006 comments via github-authenticated MCP.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer parallel review loop (round 1)",
+          "evidence": "All 3 reviewers (commit messages/attribution, PR text/guidelines, tree/scope/safety) returned Verdict: OK with 0 findings on series 4218f221ab386d8b1d58c0f71ee1c5a38d9b5ad5b0ad4811bd0e35c504fc8348 and text f78736ec16d8f30bf5481a54d2c716c189a879abacaf15e96c45e14840aaf4fb.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "beancount--beancount/87@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:51:44.058374+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "50120411251"
+    }
+  },
+  "digests": {
+    "report": "3dc1d5750ddd51075996f328619ddd84083920ea595ea21f9c2b1625b96a0b83"
+  },
+  "evidence_id": "report-beancount--beancount--87-r5-50120411251",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for beancount/beancount: rebuilt the single non-debug commit (502dfe4 -> 2a93ca9) on base_sha a8dfa67, stripped all three fork-only {debug} commits with identical tree 46e2459b0f5eb98acb3249257e542eb2d9633bd6, drafted upstream PR title and description matching project guidelines, and passed a 3-reviewer independent review loop cleanly."
+}

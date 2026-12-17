@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17145424463,
+      "run_id": "50118613609"
+    },
+    "changed_files": [
+      ".github/workflows/python.yml"
+    ],
+    "head_after": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "head_before": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "patch": {
+      "base": "d3e62c738658173eaa5da6569f379431b135eac6",
+      "head": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bashkit"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.callback-platforms.strategy.matrix.os in .github/workflows/python.yml (`[macos-latest, windows-latest]` -> `[windows-latest]`) in commit d1e324f7ce48ad694619a211db420f1aebe653c0 on top of expected_head d3e62c738658173eaa5da6569f379431b135eac6, keeping execution_plan: [false, true] and all other jobs intact.",
+          "evidence": "Commit d1e324f7ce48; passed check_workflow_parity.py, check_okf.py, check_doc_links.py, and 50 unit tests in ubuntu-24.04-riscv (exit 0, log sha256 af65998e5833d6200ff0e7bc95b65e10f8bd70f10b9f942ef91c8e44e5598542); passed all 307 host scripts/tests (exit 0); passed 1-round review loop (3/3 OK).",
+          "lesson": "When a manual fork sync updates PR #1's base branch main to include an upstream Audit fix, only the remaining fork-only no_runner macos-latest matrix entries in python.yml need a {debug} commit.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling macos-latest in python.yml callback-platforms"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify fork main sync and PR #1 merge state after luhenry's resume command",
+          "why": "Confirm whether Audit in ci.yml is now unblocked by the manual sync of riseproject-upstreaming/bashkit main and check for any merge conflicts."
+        },
+        {
+          "what": "Append a {debug} commit removing macos-latest from callback-platforms in .github/workflows/python.yml",
+          "why": "Resolve the two Callback loops (macos-latest) jobs cancelled with cause=no_runner in fork CI run 50056204195 per Rule 3."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "57fca89d0a395d989e7d5c26f67dc02fff9173f7996e53291e9ef4ed309e6b63",
+      "open_items": [
+        "Observe fork PR #1 CI on d1e324f7ce48ad694619a211db420f1aebe653c0 to confirm ci.yml Audit/Check and python.yml pass cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "266c6037b5d121707577243e3b8d7c02474265648a5717aaff33c8723c55dd11"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 fresh read-only reviewers on series 266c6037 covering correctness/regressions, tests/validation, and simplicity/scope/security/conventions) returned Verdict: OK from all 3 reviewers with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (d1e324f7) removing macos-latest from jobs.callback-platforms.strategy.matrix.os in .github/workflows/python.yml to resolve the 2 no_runner cancellations in ci-1499901076-50056204204-1. Confirmed via github-authenticated that luhenry's manual fork sync updated riseproject-upstreaming/bashkit main to a9751938b4 (containing upstream Audit fix 9ea412d5da / everruns/bashkit#3146), unblocking ci.yml Audit on PR #1 without modifying ci.yml or site/. Validated in ubuntu-24.04-riscv and passed 1-round review loop (3/3 OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv uname -m, check_workflow_parity, check_okf, check_doc_links, and 50 CI/workflow/supply-chain/release/signing unit tests",
+          "evidence": "exit 0, log sha256 af65998e5833d6200ff0e7bc95b65e10f8bd70f10b9f942ef91c8e44e5598542",
+          "result": "passed"
+        },
+        {
+          "check": "Host full scripts/tests unittest discovery",
+          "evidence": "307 tests ran in 14.9s, OK (2 Windows-only skipped), exit 0, log sha256 39c089c57e9952c5a09644808259fd8c4b085b07626085b1faab8e0426925322",
+          "result": "passed"
+        },
+        {
+          "check": "Fork main branch sync and PR #1 mergeability via github-authenticated",
+          "evidence": "riseproject-upstreaming/bashkit main is at a9751938b4 (includes 9ea412d5da / #3146); PR #1 base.sha=a9751938b4, mergeable_state=unstable (no conflicts)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:42:43.100506+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50118613609"
+    }
+  },
+  "digests": {
+    "report": "a3469daadc6df410a78c6e576cbca1126e6250fc8a3bd2f522394c849a8c3672"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r5-50118613609",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (d1e324f7) removing macos-latest from jobs.callback-platforms.strategy.matrix.os in .github/workflows/python.yml to resolve the 2 no_runner cancellations in ci-1499901076-50056204204-1. Confirmed via github-authenticated that luhenry's manual fork sync updated riseproject-upstreaming/bashkit main to a9751938b4 (containing upstream Audit fix 9ea412d5da / everruns/bashkit#3146), unblocking ci.yml Audit on PR #1 without modifying ci.yml or site/. Validated in ubuntu-24.04-riscv and passed 1-round review loop (3/3 OK)."
+}

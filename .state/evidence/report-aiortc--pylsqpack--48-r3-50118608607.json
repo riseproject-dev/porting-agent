@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17147007744,
+      "run_id": "50118608607"
+    },
+    "changed_files": [],
+    "head_after": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b",
+    "head_before": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+    "patch": {
+      "base": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+      "head": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pylsqpack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended b4d5772afbdb92096bce46ffe74762b8d3d5d195 ({debug} Disable macos-latest in tests workflow) removing macos-latest from jobs.test.strategy.matrix.os only, followed by e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b ({debug} Pin mypy<2.5 in lint job) updating the lint install step to `pip install -r requirements/lint.txt 'mypy<2.5'`.",
+          "evidence": "linux/riscv64 Docker build/test passed (exit 0, 44/44 tests, log sha256 ff70cec18e804aaff11dd4e52073b910cbbb70680f2e4122458e95f285028565); local lint venv with mypy 2.4.1 passed ruff, mypy, and check-manifest (exit 0); Review Round 1 (series digest d1d11a4767083c33fd58f83a89b787a8e7eafe6f3d7bd50a6c39e441264eefbf) passed 3/3 OK with 0 findings.",
+          "lesson": "Keeping the Rule 3 macos-latest removal in its own {debug} commit and the owner-authorized mypy<2.5 pin in a second {debug} commit keeps both fork-only workarounds isolated and cleanly strippable at submission_rewrite.",
+          "outcome": "adopted",
+          "title": "Two fork-only {debug} commits in .github/workflows/tests.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed history.json, owner steering (luhenry choosing Option 1), plan.json, CI run 49920443723 evidence, and upstream aiortc/pylsqpack history.",
+          "why": "Confirm the authorized repair strategy and verify upstream main has not changed since base_sha 2b08e45005b05be23d9590701406c7a08e83af95."
+        },
+        {
+          "what": "Initialized the vendor/ls-qpack submodule and reproduced the pylsqpack build and 44-test suite in the linux/riscv64 Docker image, then tested `pip install -r requirements/lint.txt 'mypy<2.5'` with ruff, mypy, and check-manifest.",
+          "why": "Verify baseline riscv64 build/test health and confirm mypy<2.5 resolves the lint failure without affecting other linters."
+        },
+        {
+          "what": "Committed two fork-only {debug} commits on .github/workflows/tests.yml and ran a 1-round independent review loop with 3 fresh reviewers.",
+          "why": "Resolve both CI run 49920443723 failure causes (no_runner macos-latest cancellations and mypy 2.5.0 unused-ignore) cleanly per Rule 3 and owner steering."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "src/pylsqpack/binding.c:9:10: fatal error: lsqpack.h: No such file or directory (exit 1, log sha256 47cefde059dea7daa53d06d350f94f1664061fe57d454bbd1367ef53fe868063); resolved immediately by `git -C fork submodule update --init --recursive`.",
+          "what": "Initial Docker build failed because vendor/ls-qpack submodule was not yet initialized in ./fork"
+        }
+      ],
+      "history_digest": "f16db2e036a299e5c90d0227862ee43b33af3f05b128905fce091d62af18750a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d1d11a4767083c33fd58f83a89b787a8e7eafe6f3d7bd50a6c39e441264eefbf"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round completed with 3 fresh independent reviewers (correctness/regressions, tests/CI coverage, scope/steering/rules/security). All 3 returned OK with 0 findings on exact delivered series digest d1d11a4767083c33fd58f83a89b787a8e7eafe6f3d7bd50a6c39e441264eefbf."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/tests.yml per owner steering (Option 1) and Rule 3: disabling macos-latest (no_runner) and pinning mypy<2.5 in lint so fork CI passes while keeping the upstream PR scoped to .github/workflows/build.yml.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and unittest suite",
+          "evidence": "exit 0; built pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl and passed 44/44 tests in 0.100s (log sha256 ff70cec18e804aaff11dd4e52073b910cbbb70680f2e4122458e95f285028565).",
+          "result": "passed"
+        },
+        {
+          "check": "Lint suite with mypy<2.5 pin",
+          "evidence": "exit 0 in clean venv with mypy 2.4.1; ruff check, ruff format --check --diff, mypy (5 files), and check-manifest all passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/tests.yml",
+          "evidence": "python3 yaml.safe_load exited 0; jobs.test.strategy.matrix.os = [ubuntu-latest, windows-latest] and lint install runs pip install -r requirements/lint.txt 'mypy<2.5'.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI rerun on updated riscv64-dev head",
+          "evidence": "Runs automatically on GitHub Actions after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:42:43.100506+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50118608607"
+    }
+  },
+  "digests": {
+    "report": "6c7dd57b8485df048191646f008433cd01d40c31569d37bc48e76e4f1bbd856f"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r3-50118608607",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/tests.yml per owner steering (Option 1) and Rule 3: disabling macos-latest (no_runner) and pinning mypy<2.5 in lint so fork CI passes while keeping the upstream PR scoped to .github/workflows/build.yml."
+}

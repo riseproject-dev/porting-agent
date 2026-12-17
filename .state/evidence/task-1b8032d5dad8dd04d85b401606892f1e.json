@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-17T18:09:40.911027+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-1b8032d5dad8dd04d85b401606892f1e",
+        "path": ".state/evidence/history-1b8032d5dad8dd04d85b401606892f1e.json",
+        "sha256": "274d3a5a331afc3c999f9e8ff944b28844341ee9db52f3d65a490beb912e4476"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`glcontext` has zero runtime dependencies and one recorded reverse dependent (`moderngl/5.13.0`), with all build dependencies available as pure-Python wheels on public PyPI.\n\n- Runtime dependencies: None in the project graph (`glcontext/3.2.0`), matching `setup.py` and PyPI metadata (`requires_dist: null`).\n- Build dependencies: `pyproject.toml` requires only `setuptools` (`setuptools.build_meta`), and `.github/workflows/release.yml` installs `cibuildwheel==3.4.1`, `build`, `pip`, `wheel`, and `setuptools`. Verified in the project graph, PyPI metadata, and a live `linux/riscv64` Docker install that all of these (`setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `build-1.6.1-py3-none-any.whl`, `cibuildwheel-3.4.1-py3-none-any.whl`, `packaging-26.4-py3-none-any.whl`, `pyproject_hooks-1.3.3-py3-none-any.whl`) are pure-Python `py3-none-any` wheels on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- Reverse dependencies: `moderngl/5.13.0` directly depends on `glcontext`, matching the tracking issue note that upstreaming `glcontext` unblocks 1 downstream `python-wheels` port.\n- No conflicts or omissions between the project graph and the checkout's build configuration."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/release.yml` builds all release wheels via `cibuildwheel==3.4.1` across native per-architecture runners and needs `ubuntu-24.04-riscv` added to `matrix.os` plus a venv fallback skipping `actions/setup-python@v6` on `ubuntu-24.04-riscv`. `.github/workflows/build.yml` runs `tests/Containerfile` on `ubuntu-latest` against prerelease `moderngl` and does not build release wheels.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Upstream `.github/workflows/release.yml` does not run `CIBW_TEST_COMMAND` on any architecture, and `tests/Containerfile` installs `numpy` and prerelease `moderngl` from PyPI on `ubuntu-latest`. No test-file modifications are required; the worker should verify the built `riscv64` wheels contain `glcontext/x11.*.so` and `glcontext/egl.*.so` and pass an import/EGL check during development validation.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` is the sole release workflow: it uploads per-OS artifacts named `package-${{ matrix.os }}` and merges `package-*` into `glcontext-3.2.0` via `actions/upload-artifact/merge@v6`, so adding `ubuntu-24.04-riscv` automatically includes `riscv64` wheels in the merged release artifact.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` and `pyproject.toml` are architecture-independent (`platform.system().lower()` selects Linux `[x11, egl]`, `platforms=['any']`, `requires = [\"setuptools\"]`). No packaging metadata changes are needed for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains no CPU architecture support table or platform-exclusion text, and `CHANGELOG.md` is updated only in version-bump commits by `@szabolcsdombi`. No documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Both Linux C++ extensions (`glcontext/x11.cpp` and `glcontext/egl.cpp`) use standard C++ with `dlopen`/`dlsym` and X11/EGL/Python C APIs, with zero architecture-specific code or assembly. Verified `glcontext/egl.cpp` compiles and imports cleanly on `linux/riscv64`, and `riseproject-dev/python-wheels` verified both extensions on `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-moderngl--glcontext--44-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-moderngl--glcontext--44-r0.json",
+            "sha256": "53724570c0b7f5991ba9338b579db05e75854a4bc44441f04133355e69d807a2"
+          },
+          "summary": "Planned a bounded configuration_integration contribution to add native ubuntu-24.04-riscv wheel builds to moderngl/glcontext's .github/workflows/release.yml using cibuildwheel==3.4.1 (with a system-Python venv fallback bypassing actions/setup-python@v6 on ubuntu-24.04-riscv). Verified zero runtime dependencies, pure-Python build dependencies on public PyPI, architecture-independent C++ sources (egl.cpp compiled and imported on linux/riscv64), and absence of riscv64 wheels on PyPI 3.2.0."
+        },
+        {
+          "evidence_id": "ci-1499957264-50089814486-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 50089814486 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T18:09:40.911027+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/moderngl/glcontext\n\n### Packages\n\nglcontext\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-glcontext.yml (cibuildwheel)\n- version analysed: 3.1.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.6.2`, `wheel>=0.30.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-glcontext`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "9eeb381830614d3464806ee5fdc1af516db8b99a499666a53dfda8edcbb442bc",
+        "id": 6703383278,
+        "number": 44,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/44"
+      }
+    },
+    "contribution_id": "moderngl--glcontext/44",
+    "dedupe_key": "moderngl--glcontext/44@g0.r5:submission_rewrite",
+    "distributions": [
+      "glcontext"
+    ],
+    "expected_head": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/glcontext",
+    "fork_name": "glcontext",
+    "fork_repository_id": 1499957264,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-moderngl--glcontext--44-r0",
+      "ci-1499957264-50089814486-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 44,
+    "upstream": "moderngl/glcontext",
+    "upstream_facing": false,
+    "upstream_repository_id": 208420432
+  },
+  "digests": {
+    "task_id": "1b8032d5dad8dd04d85b401606892f1e21402873d218f03b64188d11674196bb"
+  },
+  "evidence_id": "task-1b8032d5dad8dd04d85b401606892f1e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task moderngl--glcontext/44@g0.r5:submission_rewrite"
+}

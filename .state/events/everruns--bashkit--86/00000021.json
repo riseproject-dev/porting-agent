@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T18:09:40.911027+00:00",
+  "cause": {
+    "id": "50118613609",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "branch_head": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "previous_head": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "report_evidence_id": "report-everruns--bashkit--86-r5-50118613609",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50122302351
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
