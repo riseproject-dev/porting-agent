@@ -66,6 +66,9 @@ class CiVerdict:
     # latest attempt of each workflow run on the head, by run id.
     interrupted_jobs: list[dict] = field(default_factory=list)
     attempts: dict[int, int] = field(default_factory=dict)
+    # While ``pending``: what is unfinished, a job by name with its status
+    # and start, or a run by workflow path when none of its listed jobs is.
+    unfinished: list[str] = field(default_factory=list)
 
 
 def job_executed(job: dict) -> bool:
@@ -223,6 +226,7 @@ def evaluate(*, runs: list[dict], jobs_by_run: dict[int, list[dict]], head_sha: 
     # can produce ``failed``.
     if pending:
         v.state = "pending"
+        v.unfinished = _unfinished(unfinished_runs, all_jobs)
     elif blocking_failures or any("failed runner-label check" in p for p in v.problems):
         v.state = "failed"
     elif any("did not execute" in p for p in v.problems):
@@ -232,6 +236,19 @@ def evaluate(*, runs: list[dict], jobs_by_run: dict[int, list[dict]], head_sha: 
     else:
         v.state = "passed"
     return v
+
+
+def _unfinished(runs: list[dict], jobs: list[dict]) -> list[str]:
+    """What keeps a verdict ``pending``: each unfinished job, with its status
+    and start, and each unfinished run none of whose listed jobs is."""
+    out = [f"job {j['name']!r} {j.get('status')}"
+           + (f" since {j['started_at']}" if j.get("started_at") else "")
+           for j in jobs if j.get("status") != "completed"]
+    for r in runs:
+        if not any(j.get("run_id") == r["id"] and j.get("status") != "completed" for j in jobs):
+            out.append(f"run {r.get('path') or r.get('name') or r['id']!r} {r.get('status')}"
+                       + (f" since {r['created_at']}" if r.get("created_at") else ""))
+    return out
 
 
 def evidence_record(*, evidence_id: str, contribution_id: str, policy_version: str,

@@ -112,6 +112,19 @@ class TestEveryJobRule(unittest.TestCase):
     def test_a_run_in_progress_is_pending(self):
         self.assertEqual(evaluate(widget_ci(status="in_progress")).state, "pending")
 
+    def test_a_pending_verdict_names_what_is_unfinished(self):
+        # A queued job is named with its status, and a run whose listed jobs
+        # are all done is named by its workflow path.
+        snap = widget_ci(conclusions={"Build": "failure"})
+        snap.jobs_by_run[RUN][0].update(status="queued", conclusion=None, started_at=None)
+        verdict = evaluate(snap)
+        self.assertEqual((verdict.state, verdict.unfinished), ("pending", ["job 'Tests' queued"]))
+        snap = widget_ci()
+        snap.runs[0].update(status="in_progress", conclusion=None, created_at="2026-11-25T13:59:00Z")
+        self.assertEqual(evaluate(snap).unfinished,
+                         ["run '.github/workflows/ci.yaml' in_progress since 2026-11-25T13:59:00Z"])
+        self.assertEqual(evaluate(widget_ci()).unfinished, [])
+
     def test_an_unfinished_run_with_terminal_jobs_uses_the_job_verdict(self):
         snap = widget_ci(conclusions={"Build": "cancelled"})
         snap.runs[0].update(status="queued", conclusion=None)
@@ -173,6 +186,11 @@ class TestObservation(unittest.TestCase):
         snap = widget_ci()
         snap.runs[0].update(status="in_progress", conclusion=None)
         self.assertEqual(evaluate(snap).state, "pending")
+        # The observation names it, so a wait on a queued job can be read
+        # from the report without access to the fork.
+        out = tick(live(), head=HEAD, ci=snap)
+        self.assertEqual(out.report["observation"][0]["ci"]["unfinished"],
+                         ["run '.github/workflows/ci.yaml' in_progress"])
 
     def test_an_unfinished_run_with_a_failed_job_and_none_interrupted_is_pending(self):
         snap = widget_ci(conclusions={"Build": "failure"})

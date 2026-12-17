@@ -205,7 +205,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
         # The upstream branch has no pull request: the build tests the clean
         # head by a dispatch on it (`handoff.dispatch_clean_head_ci`).
         dispatch_ref=handoff.UPSTREAM_REF if clean == rec["clean_head_sha"] else None)
-    entry["ci"] = {"repository": fork, "state": verdict.state, "problems": verdict.problems[:10]}
+    entry["ci"] = _ci_entry(fork, verdict)
     if ci_rerun.awaited(rec, clean, verdict.attempts):
         # A confirmed rerun recorded a newer attempt than this snapshot
         # shows: nothing is decided from the older one.
@@ -451,6 +451,15 @@ def _ci(api: collect.Api, record: dict, head: str, *, contracts: dict, policy: d
     a lost runner. Every run reads CI; no poll time is recorded."""
     return _ci_snapshot(api, record, head, contracts=contracts, policy=policy, now=now,
                         repository=repository)[:2]
+
+
+def _ci_entry(repository: str, verdict: ci_evidence.CiVerdict) -> dict:
+    """The ``ci`` of an observation entry: the verdict, its problems, and,
+    while ``pending``, what is still unfinished on the head."""
+    entry = {"repository": repository, "state": verdict.state, "problems": verdict.problems[:10]}
+    if verdict.unfinished:
+        entry["unfinished"] = [u[:300] for u in verdict.unfinished[:10]]
+    return entry
 
 
 def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, policy: dict,
@@ -766,8 +775,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     verdict, ev, snap = _ci_snapshot(
         api, cur, head, contracts=contracts, policy=policy, now=now,
         repository=cur["fork"]["name"], classify_interrupted=True)
-    entry["ci"] = {"repository": cur["fork"]["name"], "state": verdict.state,
-                   "problems": verdict.problems[:10]}
+    entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)
     awaited = ci_rerun.awaited(cur, head, verdict.attempts)
     cancelled = [j for j in verdict.interrupted_jobs if ci_evidence.job_cancelled(j)] \
         if verdict.state == "not_executed" else []
@@ -1190,8 +1198,7 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
         cur = _record_explanation(obs, entry, cur, inquiry, policy=policy, now=now)
     verdict, ev = _ci(api, cur, head, contracts=contracts, policy=policy, now=now,
                              repository=cur["fork"]["name"])
-    entry["ci"] = {"repository": cur["fork"]["name"], "state": verdict.state,
-                   "problems": verdict.problems[:10]}
+    entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)
     if ev is not None:
         obs.staged.append(("evidence", ev))
         entry["evidence"] = ev["evidence_id"]
@@ -1341,8 +1348,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
     repository = cur["upstream"]["full_name"]
     verdict, ev = _ci(api, cur, head, contracts=contracts, policy=policy, now=now,
                                     repository=repository)
-    entry["ci"] = {"repository": repository, "state": verdict.state,
-                   "problems": verdict.problems[:10]}
+    entry["ci"] = _ci_entry(repository, verdict)
     if ev is not None:
         obs.staged.append(("evidence", ev))
         entry["evidence"] = ev["evidence_id"]
