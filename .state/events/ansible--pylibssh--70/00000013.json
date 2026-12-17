@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T06:06:51.446070+00:00",
+  "cause": {
+    "id": "upstream-branch-67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "type": "tick"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head",
+    "from_state": "handoff.preparing",
+    "head": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49988963640
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {}
+}

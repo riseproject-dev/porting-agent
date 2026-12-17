@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T06:06:51.446070+00:00",
+  "cause": {
+    "id": "49983419470",
+    "type": "result"
+  },
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "details": {
+    "branch_head": "d589774ec442d4538cee8112920bf9f2714e9af2",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d589774ec442d4538cee8112920bf9f2714e9af2",
+    "previous_head": "c62d4d2d35b1e8b4c381d8c87a7a9ab5e847a0db",
+    "report_evidence_id": "report-aliyun--aliyun-log-python-fastpb--68-r4-49983419470",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49988963640
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T06:06:51.446070+00:00",
+  "cause": {
+    "id": "package-comment-7796930983",
+    "type": "tick"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/73#issuecomment-7796930983",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49988963640
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

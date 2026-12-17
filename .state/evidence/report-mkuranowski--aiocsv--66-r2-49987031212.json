@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-17T06:06:51.446070+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "artifact": {
+      "artifact_id": 17086840006,
+      "run_id": "49987031212"
+    },
+    "changed_files": [
+      ".github/workflows/deploy.yml"
+    ],
+    "head_after": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "head_before": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+    "patch": {
+      "base": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+      "head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aiocsv"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26-intel and macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/deploy.yml in one {debug} commit appended on top of d8def1421e2cf6ea3c7bcb72837f20d47eaf1586, leaving ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, and windows-11-arm intact.",
+          "evidence": "CI run 49960205853 job 153993323152 cancelled with cancel_cause=no_runner while all 14 other jobs succeeded; Docker linux/riscv64 build+test exit 0 (log sha256 f1c78db7a9069e0a12b1a3695ba9aa731d681ab96527cd092bcbce275dea927b, 59 passed, 2 skipped); YAML parse OK; 3/3 reviewers OK in review loop round 1.",
+          "lesson": "When a GitHub-hosted macos-* runner is cancelled with no_runner on the fork, disabling every macos-* entry of that matrix in a separate {debug} commit unblocks development CI without affecting upstream.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macOS runners in deploy.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history, plan, CI evidence ci-1499952905-49960205853-1, and fork Actions run 49960205853 jobs/artifacts, then ran direct linux/riscv64 reproduction in the pinned Docker image.",
+          "why": "Confirm the exact cause of the CI failure, verify that ubuntu-24.04-riscv wheels already built cleanly, and reproduce riscv64 build/tests locally."
+        },
+        {
+          "what": "Appended a single {debug} commit (6ad70a6282973cfb8471cf564899f7ddb92d7792) removing macos-26-intel and macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/deploy.yml.",
+          "why": "Follow Rule 3 for a GitHub-hosted macos-* no_runner cancellation by disabling all macos-* entries of that matrix on the fork without altering upstream non-debug commits."
+        }
+      ],
+      "contribution_id": "mkuranowski--aiocsv/66",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/aiocsv/actions/runs/49960205853/job/153993323152 (evidence ci-1499952905-49960205853-1): conclusion=cancelled, cancel_cause=no_runner, runner_labels=['macos-latest'].",
+          "what": "Fork CI run 49960205853 cancelled job 'Build wheels on macos-latest' (no_runner)"
+        }
+      ],
+      "history_digest": "318b668cfa6e5e2c561256a2d860206efec6273c7200ff58d61675af9b7ff0b4",
+      "open_items": [
+        "Await fork PR CI run of .github/workflows/deploy.yml on 6ad70a6282973cfb8471cf564899f7ddb92d7792 to confirm all remaining matrix jobs complete green without macOS no_runner cancellations."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "56793d2472aaa10f5673aa2d723dc529c54f6039995e8bc766c7b5478b2d003c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI validation, simplicity/scope/security/conventions) against series digest 56793d2472aaa10f5673aa2d723dc529c54f6039995e8bc766c7b5478b2d003c; all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49960205853 cancellation of 'Build wheels on macos-latest' (cause: no_runner; all other 14 jobs including ubuntu-24.04-riscv succeeded) and appended one fork-only {debug} commit disabling macos-26-intel and macos-latest in .github/workflows/deploy.yml. Verified linux/riscv64 wheel build and 59/61 pytest tests in Docker and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702",
+          "evidence": "exit 0, uname -m=riscv64, built aiocsv-1.4.2-cp312-cp312-linux_riscv64.whl, pytest -v: 59 passed, 2 skipped in 1.70s, log sha256 f1c78db7a9069e0a12b1a3695ba9aa731d681ab96527cd092bcbce275dea927b",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/deploy.yml",
+          "evidence": "python3 yaml.safe_load succeeded; matrix.os=['ubuntu-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-latest', 'windows-11-arm']",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "1 round, digest 56793d2472aaa10f5673aa2d723dc529c54f6039995e8bc766c7b5478b2d003c, 3/3 reviewers OK, 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mkuranowski--aiocsv/66@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:45:48.576168+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49987031212"
+    }
+  },
+  "digests": {
+    "report": "b4215eed789d808c9080738c3a0ea03d7a35c52994d9980d825f6ad390ce1131"
+  },
+  "evidence_id": "report-mkuranowski--aiocsv--66-r2-49987031212",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49960205853 cancellation of 'Build wheels on macos-latest' (cause: no_runner; all other 14 jobs including ubuntu-24.04-riscv succeeded) and appended one fork-only {debug} commit disabling macos-26-intel and macos-latest in .github/workflows/deploy.yml. Verified linux/riscv64 wheel build and 59/61 pytest tests in Docker and passed a 1-round 3-reviewer review loop cleanly."
+}

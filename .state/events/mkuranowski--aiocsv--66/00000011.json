@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T06:06:51.446070+00:00",
+  "cause": {
+    "id": "49987031212",
+    "type": "result"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "branch_head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "previous_head": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+    "report_evidence_id": "report-mkuranowski--aiocsv--66-r2-49987031212",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49988963640
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
