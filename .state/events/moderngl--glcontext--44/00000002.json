@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:19:41.432721+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "fork": "riseproject-upstreaming/glcontext",
+    "from_state": "queued.provisioning",
+    "head": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49940065821
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

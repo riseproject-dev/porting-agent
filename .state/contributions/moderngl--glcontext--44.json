@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -33,7 +33,13 @@
     "glcontext"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "name": "riseproject-upstreaming/glcontext",
+    "pr_number": null,
+    "repository_id": 1499957264
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +58,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +85,7 @@
     "number": 44,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/44"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-17T00:19:41.432721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
