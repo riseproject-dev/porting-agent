@@ -1,0 +1,108 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343194554,
+        "name": "Coverage (ubuntu)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343195238,
+        "name": "Build and Test (3.11.0-rc.2, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343195264,
+        "name": "Build (ubuntu, ubuntu-latest, x86_64, auto, --release --sdist -o dist --find-interpreter)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343195687,
+        "name": "Build (ubuntu-riscv64, ubuntu-latest, riscv64, auto, --release -o dist --find-interpreter)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343195751,
+        "name": "Build and Test (3.7, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154343196110,
+        "name": "Build (windows, windows-latest, false, --release -o dist --find-interpreter)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154343197631,
+        "name": "Tests",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154354134244,
+        "name": "Test (riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/base2048",
+    "repository_id": 1499922616,
+    "run_attempt": 1,
+    "run_id": 50064383410,
+    "test_merge_sha": null,
+    "workflow_id": 457217982,
+    "workflow_path": ".github/workflows/py-test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T13:59:22.428839+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "debug_present": false,
+  "evidence_id": "ci-1499922616-50064383410-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/py-test.yml run 50064383410 attempt 1: passed"
+}

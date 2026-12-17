@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T13:59:22.428839+00:00",
+  "cause": {
+    "id": "ci-1499922616-50064383410-1",
+    "type": "observation"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50069203839
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
