@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T16:46:13.694361+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17141325004,
+      "run_id": "50098129045"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "2b639ae21f34bd0f9bb4320d6f08ddbcd771259b",
+    "head_before": "351a3c149dc93e3102b2a5b64873257ee6770b5b",
+    "patch": {
+      "base": "351a3c149dc93e3102b2a5b64873257ee6770b5b",
+      "head": "2b639ae21f34bd0f9bb4320d6f08ddbcd771259b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/advent-of-code"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.test-c-and-cxx-bindings.strategy.matrix.os in commit c5f130ab48424b24b79780144ae320e950bb6950, and removed stable from jobs.test-rust.strategy.matrix.rust and '20.x' from jobs.test-wasm.strategy.matrix.node-version in commit 2b639ae21f34bd0f9bb4320d6f08ddbcd771259b.",
+          "evidence": "Upstream run https://github.com/fornwall/advent-of-code/actions/runs/33056869209 fails at the exact same steps for test-rust (stable) and test-wasm (20.x); PyYAML exit 0; actionlint v1.7.12 exit 0; linux/riscv64 make test-python exit 0 (log sha256 6ef120ab675daf53cb24c0c73923c3b17dcbdeda98c6010f1a38e9cb4e79427d); review loop round 1 returned 3x OK.",
+          "lesson": "Keeping no_runner and upstream-failing matrix exclusions in separate {debug} commits keeps ci.yml actionlint-clean while preserving all passing Ubuntu and riscv64 jobs.",
+          "outcome": "adopted",
+          "title": "Separate fork-only {debug} commits for no_runner and upstream-failing matrix entries"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI run 50084222389 on head 351a3c149dc93e3102b2a5b64873257ee6770b5b and newest completed upstream CI runs on fornwall/advent-of-code (including run 33056869209 on PR #71 against main).",
+          "why": "Classify each of the three non-passing jobs (test-c-and-cxx-bindings (macos-latest), test-rust (stable), test-wasm (20.x)) against Rule 3 and verify test-python-wheels-riscv64 and all other jobs already passed."
+        },
+        {
+          "what": "Appended {debug} commit c5f130ab48424b24b79780144ae320e950bb6950 removing macos-latest from test-c-and-cxx-bindings matrix, and separate {debug} commit 2b639ae21f34bd0f9bb4320d6f08ddbcd771259b removing stable from test-rust matrix and '20.x' from test-wasm matrix.",
+          "why": "Satisfy Rule 3 for no_runner cancelled jobs and upstream-failing jobs without weakening any riscv64 or remaining CI checks or altering non-{debug} commit 3ea81461d8bf257456fe5d23dbab0b51771c6ae5."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "1335e553209eb674d00500fc1cbc96cb71c1f5f8c1b36850abf862ceeb4ddde4",
+      "open_items": [
+        "Observe fork PR CI on riseproject-upstreaming/advent-of-code#1 after push to confirm all remaining jobs including test-python-wheels-riscv64, test-wasm (latest), test-c-and-cxx-bindings (ubuntu-latest), and actionlint pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "37fbdec38c5a550a3a39338ba745fe4af781e8737523c87c8902e1be7cfdc22f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions). All 3 returned OK with zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml per Rule 3: c5f130ab48424b24b79780144ae320e950bb6950 disables macos-latest in test-c-and-cxx-bindings (cancelled with no_runner in run 50084222389), and 2b639ae21f34bd0f9bb4320d6f08ddbcd771259b disables test-rust (stable) and test-wasm (20.x), both verified as already failing at the same steps in upstream run 33056869209 against main. Verified with actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (3x OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML syntax check on fork/.github/workflows/*.yml",
+          "evidence": "exit 0 across ci.yml, codeql.yml, release.yml, tag-release.yml",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint v1.7.12 on fork/.github/workflows/",
+          "evidence": "exit 0, zero lint errors or warnings",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 environment check (uname -m, python3, RUSTUP_TOOLCHAIN=stable rustc)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, rustc 1.100.1, log sha256 707ea92bc5316874f7ebd3555ca872112867cad298685467aeb4a0a69fe86316",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312 linux_riscv64 wheel and passed tests, log sha256 6ef120ab675daf53cb24c0c73923c3b17dcbdeda98c6010f1a38e9cb4e79427d",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on GitHub Actions",
+          "evidence": "Executes automatically after push to riseproject-upstreaming/advent-of-code riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T16:07:13.623624+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50098129045"
+    }
+  },
+  "digests": {
+    "report": "2f2a2612bb9c62fbeb36833858402f33b8caae3fecf20edb13409aa3dc6425bc"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r5-50098129045",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml per Rule 3: c5f130ab48424b24b79780144ae320e950bb6950 disables macos-latest in test-c-and-cxx-bindings (cancelled with no_runner in run 50084222389), and 2b639ae21f34bd0f9bb4320d6f08ddbcd771259b disables test-rust (stable) and test-wasm (20.x), both verified as already failing at the same steps in upstream run 33056869209 against main. Verified with actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (3x OK)."
+}

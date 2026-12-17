@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-17T16:46:13.694361+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17138652012,
+      "run_id": "50098124223"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [x] CI failure ci-1499915738-50080183385-1 (job 'ubuntu-24.04-riscv: Python 3.15', https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50080183385/job/154398498346 in run https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50080183385): Not caused by the patch (commit 0692164f37c72e5511e06e2cdd267f6e56f1c429). On runner rise-riscv-runner-grgp7eeq9, Set up job, actions/checkout, actions/setup-python@v7.1.0 (1s from hostedtoolcache), dtolnay/rust-toolchain (1.100.0), and Compile all succeeded. Step 6 ('Tests') started at 2026-12-17T15:02:18Z and at 2026-12-17T15:02:42Z (24s later) the job ended abruptly with conclusion 'failure' while step 6 remained status 'in_progress' (conclusion null), steps 7-11 and Post Run steps 21-22 remained status 'pending', no 'Complete job' step executed, and job logs returned HTTP 404. This is a runner crash / lost communication with the runner, not a build or test failure. Because the matrix uses default fail-fast, GitHub Actions then cancelled the remaining 6 ubuntu-24.04-riscv jobs (Python 3.12 had already passed Compile and Tests and was in Wheels; 3.13 and 3.15t had passed Compile and were in Tests) and 7 queued macos-latest jobs (all recorded with cancel_cause 'fail_fast', cancelled_jobs empty). All 21 non-riscv64 completed jobs (ubuntu-latest, ubuntu-24.04-arm, windows-latest across Python 3.11-3.15t) passed.\n- [x] Local linux/riscv64 reproduction on Python 3.15.2: Ran the exact CI Compile and Tests steps in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 using /opt/hostedtoolcache/Python/3.15.2/riscv64/bin/python3 and rustc 1.100.0. All requirements-dev.txt dependencies resolved as wheels from public PyPI (maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl, hypothesis-6.177.1-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl, librt-0.17.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_ [truncated: 1086 more characters]",
+        "expected_head": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+        "failure_cluster": "ci_runner_lost_communication",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "gh act was not run (not needed; direct linux/riscv64 Python 3.15.2 build, lint, and pytest passed and no workflow edits were made).",
+          "pyo3/maturin-action manylinux_2_39_riscv64 container wheel build and remaining matrix Python versions (3.11-3.15t) are deferred to the fork CI rerun."
+        ],
+        "validation_performed": [
+          "Inspected all 36 jobs of fork CI run 50080183385 via github-authenticated actions_list and verified job 154398498346 aborted mid-step (Tests in_progress, Post Run pending, no Complete job, logs HTTP 404).",
+          "Ran full Compile and Tests steps on linux/riscv64 with Python 3.15.2 and rustc 1.100.0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: pip install -r requirements-dev.txt, pip install --no-build-isolation ., flake8, mypy --strict, black --check, and pytest tests (69/69 passed, exit 0, log sha256 2ae8dd35f9f2766512dbc87a94c7c6715d5c46f54d8c26bcd1c6034c01f52938).",
+          "Verified upstream CI runs 50051720141 and 49666511339 on G-Research/ahocorasick_rs are green and fork HEAD 0692164f37c72e5511e06e2cdd267f6e56f1c429 matches plan-g-research--ahocorasick_rs--64-r0."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Queried GitHub Actions job steps for run 50080183385 and executed the exact CI Compile and Tests steps using Python 3.15.2 and rustc 1.100.0 in the pinned linux/riscv64 reproduction container.",
+          "evidence": "Job 154398498346 on rise-riscv-runner-grgp7eeq9 passed Compile, started Tests at 15:02:18Z, and terminated at 15:02:42Z with Tests left in_progress, Post Run steps pending, no Complete job, and HTTP 404 logs. Local linux/riscv64 Python 3.15.2 build, flake8, mypy --strict, black --check, and 69/69 pytest passed with exit 0 (log sha256 2ae8dd35f9f2766512dbc87a94c7c6715d5c46f54d8c26bcd1c6034c01f52938).",
+          "lesson": "A job whose active step stays in_progress with pending Post Run steps, missing Complete job, and HTTP 404 logs indicates runner disconnect/crash; delivering no_change triggers a clean rerun without unnecessary workflow edits.",
+          "outcome": "adopted",
+          "title": "Verify runner crash from job step state and reproduce Python 3.15.2 on linux/riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect all 36 jobs of fork CI run 50080183385 and reproduce the failing 'ubuntu-24.04-riscv: Python 3.15' leg locally in the pinned linux/riscv64 image",
+          "why": "Determine whether commit 0692164f37c72e5511e06e2cdd267f6e56f1c429 caused the failure in job 154398498346 (whose logs returned HTTP 404) or whether it was transient runner infrastructure failure."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50080183385/job/154398498346: runner rise-riscv-runner-grgp7eeq9, step 6 Tests status=in_progress conclusion=null, steps 7-22 pending, no Complete job, cilog unavailable HTTP 404.",
+          "what": "Fork CI job 'ubuntu-24.04-riscv: Python 3.15' (154398498346) in run 50080183385 aborted mid-step and triggered fail-fast cancellation of 13 remaining matrix jobs"
+        }
+      ],
+      "history_digest": "73605770e95631d22ca1e674e485834e0ee1490a79ed9081b336f7f7a2e99ea0",
+      "open_items": [
+        "Observe the rerun of fork CI run 50080183385 on head 0692164f37c72e5511e06e2cdd267f6e56f1c429 across all 7 ubuntu-24.04-riscv legs (3.11-3.15t) and 7 macos-latest legs (which were queued and fail-fast cancelled in attempt 1)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50080183385 failure in 'ubuntu-24.04-riscv: Python 3.15' (job 154398498346) as a runner crash/lost communication on rise-riscv-runner-grgp7eeq9, reproduced the full Python 3.15.2 build, lint, and 69/69 pytest suite cleanly in the pinned linux/riscv64 image, and delivered no_change to rerun CI.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub Actions job state inspection for run 50080183385",
+          "evidence": "21/21 ubuntu-latest, ubuntu-24.04-arm, windows-latest jobs passed; ubuntu-24.04-riscv 3.12 passed Compile+Tests; 3.15 aborted mid-Tests with HTTP 404 logs and fail-fast cancelled 13 jobs.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Python 3.15.2 Compile and Tests reproduction",
+          "evidence": "exit 0 in pinned ubuntu-24.04-riscv image: all requirements-dev.txt wheels from public PyPI, built ahocorasick_rs-1.0.4-cp315-cp315-linux_riscv64.whl, flake8/mypy/black clean, 69/69 pytest passed (sha256 2ae8dd35f9f2766512dbc87a94c7c6715d5c46f54d8c26bcd1c6034c01f52938).",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork CI rerun across all 35 matrix legs and wheel artifacts",
+          "evidence": "Deferred to trusted rerun triggered by no_change outcome.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T15:03:25.953797+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50098124223"
+    }
+  },
+  "digests": {
+    "report": "9704986a4b90b36b348a7ccebcd768385d466f2276efa25a9d439f64b6a36927"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r3-50098124223",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50080183385 failure in 'ubuntu-24.04-riscv: Python 3.15' (job 154398498346) as a runner crash/lost communication on rise-riscv-runner-grgp7eeq9, reproduced the full Python 3.15.2 build, lint, and 69/69 pytest suite cleanly in the pinned linux/riscv64 image, and delivered no_change to rerun CI."
+}

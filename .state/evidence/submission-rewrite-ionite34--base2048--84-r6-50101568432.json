@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-17T16:46:13.694361+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "approved_head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "artifact": {
+      "artifact_id": 17139252314,
+      "expires_at": "2027-01-16T16:41:45Z",
+      "run_id": "50101568432"
+    },
+    "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "body": "This PR adds Linux `riscv64` wheel building and native `riscv64` wheel verification to the release build workflow.\n\n### Changes\n- `.github/workflows/build.yml`:\n  - Add a `ubuntu-riscv64` matrix entry on `ubuntu-latest` using `messense/maturin-action@v1` with `target: riscv64` and `manylinux: auto`.\n  - Add a `Test (riscv64)` job on `ubuntu-24.04-riscv` ([RISC-V GitHub Runners](https://ci.riseproject.dev/)) that downloads the built `riscv64` wheel, installs it in a virtual environment, and runs `python -m pytest tests`.\n  - Upgrade deprecated `actions/upload-artifact@v2` to `v4` with per-target artifact names (`wheels-${{ matrix.os }}`).\n  - Switch the macOS matrix entry from the removed `--universal2` CLI flag to `target: universal2` for compatibility with maturin 1.x.\n- `.github/workflows/publish.yml`:\n  - Upgrade deprecated `actions/download-artifact@v2` to `v4` with `pattern: wheels-*` and `merge-multiple: true` to match the per-target artifacts uploaded by `build.yml`.\n- `pyproject.toml`:\n  - Relax `[build-system].requires` from `maturin>=0.13,<0.14` to `maturin>=0.13,<2.0` so isolated builds on `riscv64` can resolve public PyPI `riscv64` `maturin` wheels.\n\n### Verification\n- Built and tested the `riscv64` wheel in a `linux/riscv64` container (`python -m pytest tests`: 7 passed; `cargo test`: 6 passed).\n- Verified the `.github/workflows/build.yml` workflow jobs (`Build (ubuntu)`, `Build (ubuntu-riscv64)`, `Build (windows)`, and native `Test (riscv64)` on `ubuntu-24.04-riscv`).",
+    "candidate_tree": "9693dab83a6bda3941846f6822b9739afc99bed4",
+    "clean_tree": "a52f5717af3578646e5bc9efb197d78af312239f",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel build and test support\n\nAdd a linux/riscv64 wheel build row to .github/workflows/build.yml using\nmessense/maturin-action@v1 (target: riscv64, manylinux: auto) on\nubuntu-latest, and add a native wheel verification job running pytest on\nRISC-V GitHub Runners [1].\n\nUpgrade deprecated actions/upload-artifact@v2 and\nactions/download-artifact@v2 to v4 with per-job artifact names in\nbuild.yml and merge-multiple in publish.yml.\n\nRelax build-system.requires in pyproject.toml from maturin>=0.13,<0.14\nto maturin>=0.13,<2.0 so isolated builds on riscv64 can resolve\nmaturin's public PyPI riscv64 wheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "75b048e1c746808e8c0fa86bb202a5db158b238f"
+      },
+      {
+        "message": "Use target: universal2 for macOS builds in build.yml\n\nRelaxing pyproject.toml to maturin>=0.13,<2.0 causes\nmessense/maturin-action@v1 to install maturin 1.x, which removed the\n--universal2 CLI flag in favor of --target universal2-apple-darwin.\nPass target: universal2 to maturin-action and drop --universal2 from\nbuild-args on the macOS matrix row.",
+        "tree": "a52f5717af3578646e5bc9efb197d78af312239f"
+      }
+    ],
+    "head": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27",
+    "text_digest": "42f693aba2eb2fc2a9b0c97eb0c6e9fafefa74d46764b8d594fe3039c1515e20",
+    "title": "Add Linux riscv64 wheel build and test support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27"
+  },
+  "evidence_id": "submission-rewrite-ionite34--base2048--84-r6-50101568432",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

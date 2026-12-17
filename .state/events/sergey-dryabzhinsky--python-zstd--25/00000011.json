@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T16:46:13.694361+00:00",
+  "cause": {
+    "id": "provision-r2-1",
+    "type": "tick"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "fork": "riseproject-upstreaming/python-zstd",
+    "from_state": "queued.provisioning",
+    "head": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50104646973
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

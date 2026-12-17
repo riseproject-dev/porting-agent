@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T16:46:13.694361+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "artifact": {
+      "artifact_id": 17139252314,
+      "run_id": "50101568432"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993"
+      },
+      "series": {
+        "bytes": 5291,
+        "sha256": "662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27",
+        "text": "From 743634b6de6faeea0ad0ba74be359e536d71a609 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:28:09 +0000\nSubject: [PATCH 1/2] Add Linux riscv64 wheel build and test support\n\nAdd a linux/riscv64 wheel build row to .github/workflows/build.yml using\nmessense/maturin-action@v1 (target: riscv64, manylinux: auto) on\nubuntu-latest, and add a native wheel verification job running pytest on\nRISC-V GitHub Runners [1].\n\nUpgrade deprecated actions/upload-artifact@v2 and\nactions/download-artifact@v2 to v4 with per-job artifact names in\nbuild.yml and merge-multiple in publish.yml.\n\nRelax build-system.requires in pyproject.toml from maturin>=0.13,<0.14\nto maturin>=0.13,<2.0 so isolated builds on riscv64 can resolve\nmaturin's public PyPI riscv64 wheel.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build.yml   | 38 +++++++++++++++++++++++++++++++----\n .github/workflows/publish.yml |  5 +++--\n pyproject.toml                |  2 +-\n 3 files changed, 38 insertions(+), 7 deletions(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex e507dbb..d5110aa 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -12,31 +12,61 @@ jobs:\n   build:\n     name: Build\n     strategy:\n+      fail-fast: false\n       matrix:\n-        os: [\"ubuntu\", \"windows\", \"macos\"]\n         include:\n           - os: ubuntu\n+            runner: ubuntu-latest\n+            target: x86_64\n             build-manylinux: auto\n             build-args: --release --sdist -o dist --find-interpreter\n+          - os: ubuntu-riscv64\n+            runner: ubuntu-latest\n+            target: riscv64\n+            build-manylinux: auto\n+            build-args: --release -o dist --find-interpreter\n           - os: windows\n+            runner: windows-latest\n             build-manylinux: false\n             build-args: --release -o dist --find-interpreter\n           - os: macos\n+            runner: macos-latest\n             build-manylinux: auto\n             build-args: --release -o dist --universal2 --find-interpreter\n \n-    runs-on: ${{ matrix.os }}-latest\n+    runs-on: ${{ matrix.runner }}\n     steps:\n     - uses: actions/checkout@v3\n \n     - uses: messense/maturin-action@v1\n       with:\n+        target: ${{ matrix.target }}\n         manylinux: ${{ matrix.build-manylinux }}\n         command: build\n         args: ${{ matrix.build-args }}\n \n     - name: Upload wheels\n-      uses: actions/upload-artifact@v2\n+      uses: actions/upload-artifact@v4\n+      with:\n+        name: wheels-${{ matrix.os }}\n+        path: dist\n+\n+  test-riscv64:\n+    name: Test (riscv64)\n+    needs: build\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+    - uses: actions/checkout@v4\n+\n+    - name: Download riscv64 wheel\n+      uses: actions/download-artifact@v4\n       with:\n-        name: wheels\n+        name: wheels-ubuntu-riscv64\n         path: dist\n+\n+    - name: Install and test wheel\n+      run: |\n+        python3 -m venv .venv\n+        .venv/bin/python -m pip install --upgrade pip\n+        .venv/bin/python -m pip install dist/*.whl pytest\n+        .venv/bin/python -m pytest tests\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex 1e0d8ba..08e3827 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -15,9 +15,10 @@ jobs:\n     runs-on: ubuntu-latest\n     needs: build\n     steps:\n-      - uses: actions/download-artifact@v2\n+      - uses: actions/download-artifact@v4\n         with:\n-          name: wheels\n+          pattern: wheels-*\n+          merge-multiple: true\n       - name: Publish to PyPI\n         uses: messense/maturin-action@v1\n         env:\ndiff --git a/pyproject.toml b/pyproject.toml\nindex fd827a0..223a7d2 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -31,5 +31,5 @@ fuzz = [\n python-source = \"src-py\"\n \n [build-system]\n-requires = [\"maturin>=0.13,<0.14\"]\n+requires = [\"maturin>=0.13,<2.0\"]\n build-backend = \"maturin\"\n-- \n2.56.1\n\n\nFrom e01dbae4693ddfdd50d2a868836cf5dd5adb8f1c Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 04:56:37 +0000\nSubject: [PATCH 2/2] Use target: universal2 for macOS builds in build.yml\n\nRelaxing pyproject.toml to maturin>=0.13,<2.0 causes\nmessense/maturin-action@v1 to install maturin 1.x, which removed the\n--universal2 CLI flag in favor of --target universal2-apple-darwin.\nPass target: universal2 to maturin-action and drop --universal2 from\nbuild-args on the macOS matrix row.\n---\n .github/workflows/build.yml | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex d5110aa..700c7d8 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -31,8 +31,9 @@ jobs:\n             build-args: --release -o dist --find-interpreter\n           - os: macos\n             runner: macos-latest\n+            target: universal2\n             build-manylinux: auto\n-            build-args: --release -o dist --universal2 --find-interpreter\n+            build-args: --release -o dist --find-interpreter\n \n     runs-on: ${{ matrix.runner }}\n     steps:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha edd7fd9ab2741dc1297a39a61413a0cc4b867344, cherry-picked 9470b76d5a2fbe1071861fad5da1a9f2d0c6303d and acff4320a98ea097a396426c2361c2213f7f0c43 while dropping the three {debug} commits, wrapped commit 2's body to 72 columns, and left branch riscv64 untouched at expected_head.",
+          "evidence": "Both commit trees match the approved non-debug commit trees bit-for-bit (75b048e1c746808e8c0fa86bb202a5db158b238f and a52f5717af3578646e5bc9efb197d78af312239f); series SHA-256 662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27.",
+          "lesson": "Keeping the two non-debug commits in order matches upstream's merge-commit workflow and avoids unnecessary squashing.",
+          "outcome": "adopted",
+          "title": "Cherry-pick both non-debug commits in order onto branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshaped the approved riscv64-dev series onto branch rewrite from base_sha without {debug} commits and drafted upstream PR text.",
+          "why": "Prepare an upstream-ready commit series and pull request title/description conforming to ionite34/base2048 commit conventions and reviewer expectations."
+        }
+      ],
+      "contribution_id": "ionite34--base2048/84",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "d56d16395193a4a3acf52cd43934b034825d2140be5af2bfa93ca1dfc8f219b2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "text.md lists Build (ubuntu), Build (ubuntu-riscv64), Build (windows), and Test (riscv64) as verified without noting that Build (macos) was not exercised on the fork due to runner availability.",
+            "resolution": "Deferred as optional note: the Verification section accurately lists only the jobs exercised, and upstream CI will run Build (macos) when the PR is opened.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "PR Verification section omits why Build (macos) was not run on fork"
+          }
+        ],
+        "round_digests": [
+          "662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (tree equivalence/structure/attribution; commit messages/conventions; PR title/description/template/reviewer expectations) on series SHA-256 662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27 and text SHA-256 42f693aba2eb2fc2a9b0c97eb0c6e9fafefa74d46764b8d594fe3039c1515e20. Verdicts were OK, OK, and OK with notes (0 P0, 0 P1, 1 deferred P2).",
+        "text_digest": "42f693aba2eb2fc2a9b0c97eb0c6e9fafefa74d46764b8d594fe3039c1515e20"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for ionite34/base2048 on branch rewrite from base_sha edd7fd9ab2741dc1297a39a61413a0cc4b867344: cherry-picked the two approved non-debug commits in order without code changes, wrapped commit 2's body cleanly, drafted the upstream PR title and description matching the repository's conventions, and completed 1 review-loop round (3 reviewers: OK, OK, OK with notes; 0 P0, 0 P1, 1 deferred P2).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of every rewritten commit against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 9470b76d^{tree} (75b048e1c746808e8c0fa86bb202a5db158b238f) and HEAD^{tree} == acff4320^{tree} (a52f5717af3578646e5bc9efb197d78af312239f).",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream commit conventions, PR template, and contributing guidelines check",
+          "evidence": "Confirmed no PR template or CONTRIBUTING docs in ionite34/base2048; subjects are 46 and 52 chars without trailing periods; commit 1 cites RISC-V GitHub Runners [1] with reference line [1]: https://ci.riseproject.dev/.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 returned OK, OK, OK with notes (0 P0, 0 P1, 1 deferred P2) on series digest 662a2096965b47dd2671426f05b7f522d5d24c15e94b9d4d72f70711cabd7c27 and text digest 42f693aba2eb2fc2a9b0c97eb0c6e9fafefa74d46764b8d594fe3039c1515e20.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "ionite34--base2048/84@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T16:23:27.199942+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "50101568432"
+    }
+  },
+  "digests": {
+    "report": "81b49cec5443d0ad36d1bf6f3ee6de2f555c3aec4a0cb5c3070e0cb0d3ef88e5"
+  },
+  "evidence_id": "report-ionite34--base2048--84-r6-50101568432",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for ionite34/base2048 on branch rewrite from base_sha edd7fd9ab2741dc1297a39a61413a0cc4b867344: cherry-picked the two approved non-debug commits in order without code changes, wrapped commit 2's body cleanly, drafted the upstream PR title and description matching the repository's conventions, and completed 1 review-loop round (3 reviewers: OK, OK, OK with notes; 0 P0, 0 P1, 1 deferred P2)."
+}
