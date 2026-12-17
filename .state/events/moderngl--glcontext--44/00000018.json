@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T15:58:07.994811+00:00",
+  "cause": {
+    "id": "ci-1499957264-50089814486-1",
+    "type": "observation"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50094814561
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

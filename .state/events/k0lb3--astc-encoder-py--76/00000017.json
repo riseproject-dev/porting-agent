@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T15:58:07.994811+00:00",
+  "cause": {
+    "id": "ci-1499929718-50082222657-1",
+    "type": "observation"
+  },
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "bcabcab9778d20527963448ce632a5c4adfec071",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50094814561
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

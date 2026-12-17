@@ -1,0 +1,88 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "eb3822f18fda01aae5b7907571383d9cceb37211",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "bcabcab9778d20527963448ce632a5c4adfec071",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154405803481,
+        "name": "Build x86 manylinux wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154405803891,
+        "name": "Build wheels qemu on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154405804054,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154405804085,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154405804299,
+        "name": "Build x86 musllinux wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154448872913,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/astc-encoder-py",
+    "repository_id": 1499929718,
+    "run_attempt": 1,
+    "run_id": 50082222657,
+    "test_merge_sha": null,
+    "workflow_id": 457225882,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T15:58:07.994811+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "debug_present": false,
+  "evidence_id": "ci-1499929718-50082222657-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 50082222657 attempt 1: passed"
+}

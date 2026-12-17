@@ -1,0 +1,98 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432652398,
+        "name": "build",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432663025,
+        "name": "Build on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432663262,
+        "name": "Build on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432663336,
+        "name": "Build on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432663494,
+        "name": "Build on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154432663527,
+        "name": "Build on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154451051459,
+        "name": "Merge Artifacts",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/glcontext",
+    "repository_id": 1499957264,
+    "run_attempt": 1,
+    "run_id": 50089814486,
+    "test_merge_sha": null,
+    "workflow_id": 457255027,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T15:58:07.994811+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "debug_present": false,
+  "evidence_id": "ci-1499957264-50089814486-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 50089814486 attempt 1: passed"
+}
