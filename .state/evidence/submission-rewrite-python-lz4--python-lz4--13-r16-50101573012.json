@@ -1,0 +1,54 @@
+{
+  "collected_at": "2026-12-17T16:56:06.631869+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "approved_head": "5ff50ace4abd1890040d5a600889fad577b1decf",
+    "artifact": {
+      "artifact_id": 17139467692,
+      "expires_at": "2027-01-16T16:46:59Z",
+      "run_id": "50101573012"
+    },
+    "base_sha": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "body": "This PR adds Linux `riscv64` wheel builds (`cp39` through `cp314t`, manylinux) to `.github/workflows/build_dist.yml` and fixes three pre-existing CI/test issues encountered while validating the full build matrix.\n\n### Summary of changes\n\n1. **Install `tox` via `CIBW_TEST_REQUIRES` (`.github/workflows/build_dist.yml`)**: Installing `tox` in `CIBW_BEFORE_BUILD` placed `tox` and `virtualenv>=21.1` into the container's base Python, which `pypa/cibuildwheel@v3.3.0` later downgraded to `virtualenv==20.35.4` via `/constraints.txt` during wheel testing, breaking `tox` on Linux `cp310`-`cp314t`. Moving `tox` to `CIBW_TEST_REQUIRES` keeps it isolated in the test environment.\n2. **Pin Linux `wheels` runner to `ubuntu-24.04` (`.github/workflows/build_dist.yml`)**: `ubuntu-latest` now resolves to `ubuntu-26.04`, whose Docker 29.4.2 default seccomp profile blocks `socketcall(2)` (`actions/runner-images#14790`), breaking DNS resolution inside 32-bit `manylinux_2_28_i686` containers. Pinning to `ubuntu-24.04` matches `wheels_linux_arm` (`ubuntu-24.04-arm`).\n3. **Join `ThreadPool` in `tests/block/test_block_0.py::test_2`**: Each parametrized case created a `ThreadPool(2)` and called `pool.close()` without `pool.join()`, letting worker and handler threads accumulate faster than they were reclaimed and exhausting 32-bit `i686` address space with `RuntimeError: can't start new thread`. Calling `pool.join()` waits for pool threads to exit before the test returns.\n4. **Upgrade `actions/setup-python` to `v7.1.0` (`.github/workflows/build_dist.yml`)**: `actions/setup-python@v7.1.0` introduces the `mirror` input (`actions/setup-python#1302`), required to install CPython on `linux/riscv64` where `actions/python-versions` does not publish builds.\n5. **Add native `wheels_linux_riscv` job (`.github/workflows/build_dist.yml`)**:\n   - Mirrors `wheels_linux_arm` on `ubuntu-24.04-riscv` (provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/)), building and testing `cp39` through `cp314t` `manylinux_2_39_riscv64` wheels with `pypa/cibuildwheel@v3.3.0` and `PYLZ4_USE_SYSTEM_LZ4=False` so bundled LZ4 is used.\n   - Uses `actions/setup-python@v7.1.0` with `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main` only for the `riscv64` job.\n   - Native `ubuntu-24.04-riscv` is used instead of QEMU because free-threaded `cp313t` and `cp314t` tests consistently segfault or hang under QEMU user emulation even without `pytest-run-parallel`.\n   - Adds `wheels_linux_riscv` to `upload_pypi.needs` so tag releases publish `riscv64` wheels to PyPI.\n\n### Verification\n\n- Fork CI run: https://github.com/riseproject-upstreaming/python-lz4/actions/runs/50062452454 (all 33 active build/test jobs passed: `sdist`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv`, and `windows-latest` across `cp39`-`cp314t`; `upload_pypi` skipped as expected on PRs).\n- Note: `macos-15-intel` and `macos-latest` were temporarily disabled on the fork branch because GitHub Actions had no `macos-latest` runners available on the fork; that fork-only commit is omitted here so macOS jobs run normally on this PR.\n",
+    "candidate_tree": "12eeeaf7215ccb07463cb50cd00db9f348ba9d9f",
+    "clean_tree": "6980c9168a0559293e1061281a8e48b5a2699015",
+    "commits": [
+      {
+        "message": "Install tox via CIBW_TEST_REQUIRES\n\nInstalling tox in CIBW_BEFORE_BUILD places tox and its virtualenv>=21.1\ndependency into the container's base Python, which cibuildwheel@v3.3.0\nthen downgrades to virtualenv==20.35.4 via /constraints.txt during wheel\ntesting, causing tox to fail with ImportError/AttributeError on Linux\ncp310 through cp314t. Install tox via CIBW_TEST_REQUIRES instead so it\nruns inside the isolated test virtualenv.",
+        "tree": "4dc24cbe61b6ae21cad968e5c8fa1e99307631f1"
+      },
+      {
+        "message": "Pin Linux wheels job to ubuntu-24.04\n\nubuntu-latest now resolves to ubuntu-26.04, whose Docker 29.4.2 default\nseccomp profile blocks socketcall(2) (actions/runner-images#14790),\nbreaking DNS resolution inside 32-bit manylinux_2_28_i686 containers.\nPin the wheels job Linux runner to ubuntu-24.04, matching\nwheels_linux_arm (ubuntu-24.04-arm), so i686 builds succeed.",
+        "tree": "104f385edb4297ce7190cd5b0152afcef91a88cd"
+      },
+      {
+        "message": "Join ThreadPool in test_block_0.py::test_2\n\ntest_block_0.py::test_2 creates a ThreadPool(2) for every parametrized\ncase and calls pool.close() without pool.join(). Because close() only\nstops the pool from accepting new tasks, the worker and handler threads\nkeep winding down in the background and accumulate faster than they are\nreclaimed, exhausting 32-bit i686 virtual address space with\nRuntimeError: can't start new thread.\n\nCall pool.join() after pool.close() so all pool threads exit before the\ntest returns.",
+        "tree": "ad2abaea291e9afd6a1b14b74e81239866a00d2d"
+      },
+      {
+        "message": "Upgrade actions/setup-python to v7.1.0\n\nactions/setup-python v7.1.0 adds the mirror input\n(actions/setup-python#1302), which native ubuntu-24.04-riscv jobs need\nto install CPython from riseproject-dev/python-versions because\nactions/python-versions does not publish linux/riscv64 builds.",
+        "tree": "aebed0b9e7b707e74e6eb8e0ca708f491aca77bd"
+      },
+      {
+        "message": "Build Linux riscv64 wheels\n\nAdd a native wheels_linux_riscv job running on ubuntu-24.04-riscv\nprovided by RISC-V GitHub Runners [1], mirroring wheels_linux_arm, and\nwire it into upload_pypi.needs.\n\nUnder QEMU user emulation, free-threaded cp313t and cp314t tests\nconsistently crash (SIGSEGV) or hang even without pytest-run-parallel.\nRunning natively on ubuntu-24.04-riscv with pypa/cibuildwheel@v3.3.0\n(manylinux_2_39_riscv64) and actions/setup-python@v7.1.0 pointed at\nriseproject-dev/python-versions builds and tests all cp39 through\ncp314t wheels with PYLZ4_USE_SYSTEM_LZ4=False.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "6980c9168a0559293e1061281a8e48b5a2699015"
+      }
+    ],
+    "head": "6538ddffdb64d69cc29a8ce795b63e34052a6fe2",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4",
+    "text_digest": "164bcec942fcc754efd5661de94a24068b5098a45abcca8a5151910ea2109a9d",
+    "title": "Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4"
+  },
+  "evidence_id": "submission-rewrite-python-lz4--python-lz4--13-r16-50101573012",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

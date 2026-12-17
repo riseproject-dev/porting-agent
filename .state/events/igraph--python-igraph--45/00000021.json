@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T16:56:06.631869+00:00",
+  "cause": {
+    "id": "review-28992184-915-7813726549",
+    "type": "observation"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "evidence_id": "review-28992184-915-7813726549",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50106954549
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}

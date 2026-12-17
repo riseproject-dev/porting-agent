@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-17T16:56:06.631869+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 17139467692,
+      "run_id": "50101573012"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "5ff50ace4abd1890040d5a600889fad577b1decf",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "5ff50ace4abd1890040d5a600889fad577b1decf"
+      },
+      "series": {
+        "bytes": 9315,
+        "sha256": "9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4",
+        "text": "From e4132b7a83dd058a9514af7291d5cd70e9ec2fa8 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 00:42:57 +0000\nSubject: [PATCH 1/5] Install tox via CIBW_TEST_REQUIRES\n\nInstalling tox in CIBW_BEFORE_BUILD places tox and its virtualenv>=21.1\ndependency into the container's base Python, which cibuildwheel@v3.3.0\nthen downgrades to virtualenv==20.35.4 via /constraints.txt during wheel\ntesting, causing tox to fail with ImportError/AttributeError on Linux\ncp310 through cp314t. Install tox via CIBW_TEST_REQUIRES instead so it\nruns inside the isolated test virtualenv.\n---\n .github/workflows/build_dist.yml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/build_dist.yml b/.github/workflows/build_dist.yml\nindex d33b352..134a208 100644\n--- a/.github/workflows/build_dist.yml\n+++ b/.github/workflows/build_dist.yml\n@@ -88,7 +88,8 @@ jobs:\n           CIBW_BUILD: ${{ matrix.cibw_build }}\n           CIBW_SKIP: \"cp*-musllinux*\"\n           CIBW_TEST_SKIP: \"*-macosx_arm64 *-macosx_universal2:arm64 *-*linux_{ppc64le,s390x} *-win_arm64\"\n-          CIBW_BEFORE_BUILD: \"python -m pip install -U pip && python -m pip install tox\"\n+          CIBW_BEFORE_BUILD: \"python -m pip install -U pip\"\n+          CIBW_TEST_REQUIRES: \"tox\"\n       - name: Save wheels\n         uses: actions/upload-artifact@v5\n         with:\n@@ -128,7 +129,8 @@ jobs:\n           CIBW_BUILD: ${{ matrix.cibw_build }}\n           CIBW_SKIP: \"cp*-musllinux*\"\n           CIBW_ENABLE: cpython-freethreading\n-          CIBW_BEFORE_BUILD: \"python -m pip install -U pip && python -m pip install tox\"\n+          CIBW_BEFORE_BUILD: \"python -m pip install -U pip\"\n+          CIBW_TEST_REQUIRES: \"tox\"\n       - name: Save wheels\n         uses: actions/upload-artifact@v5\n         with:\n-- \n2.56.1\n\n\nFrom f975c050811a174043c2a943e2c16da19e97fea4 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 02:26:33 +0000\nSubject: [PATCH 2/5] Pin Linux wheels job to ubuntu-24.04\n\nubuntu-latest now resolves to ubuntu-26.04, whose Docker 29.4.2 default\nseccomp profile blocks socketcall(2) (actions/runner-images#14790),\nbreaking DNS resolution inside 32-bit manylinux_2_28_i686 containers.\nPin the wheels job Linux runner to ubuntu-24.04, matching\nwheels_linux_arm (ubuntu-24.04-arm), so i686 builds succeed.\n---\n .github/workflows/build_dist.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build_dist.yml b/.github/workflows/build_dist.yml\nindex 134a208..8e80855 100644\n--- a/.github/workflows/build_dist.yml\n+++ b/.github/workflows/build_dist.yml\n@@ -44,7 +44,7 @@ jobs:\n       fail-fast: false\n       matrix:\n         os:\n-          - ubuntu-latest\n+          - ubuntu-24.04 # ubuntu-26.04 Docker 29.4.2 blocks i686 socketcall\n           - macos-15-intel # x86\n           - macos-latest # arm\n           - windows-latest\n-- \n2.56.1\n\n\nFrom 6db3e71acbf072eac7534139423a7750eb050b0a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 21:25:17 +0000\nSubject: [PATCH 3/5] Join ThreadPool in test_block_0.py::test_2\n\ntest_block_0.py::test_2 creates a ThreadPool(2) for every parametrized\ncase and calls pool.close() without pool.join(). Because close() only\nstops the pool from accepting new tasks, the worker and handler threads\nkeep winding down in the background and accumulate faster than they are\nreclaimed, exhausting 32-bit i686 virtual address space with\nRuntimeError: can't start new thread.\n\nCall pool.join() after pool.close() so all pool threads exit before the\ntest returns.\n---\n tests/block/test_block_0.py | 1 +\n 1 file changed, 1 insertion(+)\n\ndiff --git a/tests/block/test_block_0.py b/tests/block/test_block_0.py\nindex f39da18..a5ef6ba 100644\n--- a/tests/block/test_block_0.py\n+++ b/tests/block/test_block_0.py\n@@ -112,4 +112,5 @@ def test_2(data, mode, store_size, dictionary):\n                  d_kwargs=d_kwargs, dictionary=dictionary)\n     data_out = pool.map(rt, data_in)\n     pool.close()\n+    pool.join()\n     assert data_in == data_out\n-- \n2.56.1\n\n\nFrom d915a2f17e898f0a2d7af852e02c67e2db3d4d82 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 13:07:51 +0000\nSubject: [PATCH 4/5] Upgrade actions/setup-python to v7.1.0\n\nactions/setup-python v7.1.0 adds the mirror input\n(actions/setup-python#1302), which native ubuntu-24.04-riscv jobs need\nto install CPython from riseproject-dev/python-versions because\nactions/python-versions does not publish linux/riscv64 builds.\n---\n .github/workflows/build_dist.yml | 6 +++---\n 1 file changed, 3 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/build_dist.yml b/.github/workflows/build_dist.yml\nindex 8e80855..80cfa1c 100644\n--- a/.github/workflows/build_dist.yml\n+++ b/.github/workflows/build_dist.yml\n@@ -23,7 +23,7 @@ jobs:\n         with:\n           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work\n       - name: Install Python 3.x\n-        uses: actions/setup-python@v6\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: 3.x\n       - name: Build sdist\n@@ -55,7 +55,7 @@ jobs:\n         with:\n           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work\n       - name: Install Python 3.x\n-        uses: actions/setup-python@v6\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: 3.x\n       - name: Set up QEMU # Needed to build aarch64 wheels\n@@ -114,7 +114,7 @@ jobs:\n         with:\n           fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work\n       - name: Install Python 3.x\n-        uses: actions/setup-python@v6\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: 3.x\n       - name: Setup environment\n-- \n2.56.1\n\n\nFrom 957f8995c64370f2d35ca5ee069e2c327f3f2556 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 13:08:05 +0000\nSubject: [PATCH 5/5] Build Linux riscv64 wheels\n\nAdd a native wheels_linux_riscv job running on ubuntu-24.04-riscv\nprovided by RISC-V GitHub Runners [1], mirroring wheels_linux_arm, and\nwire it into upload_pypi.needs.\n\nUnder QEMU user emulation, free-threaded cp313t and cp314t tests\nconsistently crash (SIGSEGV) or hang even without pytest-run-parallel.\nRunning natively on ubuntu-24.04-riscv with pypa/cibuildwheel@v3.3.0\n(manylinux_2_39_riscv64) and actions/setup-python@v7.1.0 pointed at\nriseproject-dev/python-versions builds and tests all cp39 through\ncp314t wheels with PYLZ4_USE_SYSTEM_LZ4=False.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build_dist.yml | 44 +++++++++++++++++++++++++++++++-\n 1 file changed, 43 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build_dist.yml b/.github/workflows/build_dist.yml\nindex 80cfa1c..ed36ea4 100644\n--- a/.github/workflows/build_dist.yml\n+++ b/.github/workflows/build_dist.yml\n@@ -137,9 +137,51 @@ jobs:\n           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}\n           path: ./wheelhouse/*.whl\n \n+  wheels_linux_riscv:\n+    name: Build wheels on ${{ matrix.os }} CIBW_BUILD=${{ matrix.cibw_build }}\n+    runs-on: ${{ matrix.os }}\n+    strategy:\n+      # since multiple builds run at the same time, cancelling them all when one\n+      # fails is wasteful and forces handling build problems one by one instead\n+      # of showing a \"full picture\"\n+      fail-fast: false\n+      matrix:\n+        os:\n+          - ubuntu-24.04-riscv\n+        cibw_build: [cp39-*, cp310-*, cp311-*, cp312-*, cp313-*, cp313t-*, cp314-*, cp314t-*]\n+    steps:\n+      - name: Check out repository\n+        uses: actions/checkout@v6\n+        with:\n+          fetch-depth: 0 # To ensure tags are retrieved to enable setuptools_scm to work\n+      - name: Install Python 3.x\n+        uses: actions/setup-python@v7.1.0\n+        with:\n+          python-version: 3.x\n+          mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main\n+      - name: Setup environment\n+        shell: bash -l {0}\n+        run: |\n+          echo \"CIBW_ENVIRONMENT=PYLZ4_USE_SYSTEM_LZ4=False\" >> \"$GITHUB_ENV\"\n+          echo \"CIBW_TEST_COMMAND=tox -c {project}\" >> \"$GITHUB_ENV\"\n+      - name: Build wheels\n+        uses: pypa/cibuildwheel@v3.3.0\n+        env:\n+          CIBW_ARCHS_LINUX: \"riscv64\"\n+          CIBW_BUILD: ${{ matrix.cibw_build }}\n+          CIBW_SKIP: \"cp*-musllinux*\"\n+          CIBW_ENABLE: cpython-freethreading\n+          CIBW_BEFORE_BUILD: \"python -m pip install -U pip\"\n+          CIBW_TEST_REQUIRES: \"tox\"\n+      - name: Save wheels\n+        uses: actions/upload-artifact@v5\n+        with:\n+          name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}\n+          path: ./wheelhouse/*.whl\n+\n   upload_pypi:\n     name: Upload to PyPI\n-    needs: [sdist, wheels, wheels_linux_arm]\n+    needs: [sdist, wheels, wheels_linux_arm, wheels_linux_riscv]\n     runs-on: ubuntu-latest\n     if: startsWith(github.ref, 'refs/tags/')\n     steps:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt base_sha..3c31d4c0cb594808f81de97feb1d509011e204e3 on branch rewrite without squashing, keeping the 5 logically atomic commits (CIBW_TEST_REQUIRES, ubuntu-24.04 pin, pool.join(), actions/setup-python@v7.1.0, wheels_linux_riscv) and dropping the fork-only {debug} macOS commit.",
+          "evidence": "All 5 tree SHAs match the approved series exactly (final tree 6980c9168a0559293e1061281a8e48b5a2699015; git diff 3c31d4c0cb594808f81de97feb1d509011e204e3..HEAD empty); series SHA-256 9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4.",
+          "lesson": "Keeping well-structured atomic commits from development avoids unnecessary rewriting while satisfying python-lz4's conventions.",
+          "outcome": "adopted",
+          "title": "Cherry-pick all 5 non-debug commits verbatim onto rewrite branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, fork git history, repository root/.github/docs, and recent upstream PRs (#300, #320).",
+          "why": "Verify commit conventions, absence of PR template or CONTRIBUTING docs, reviewer expectations, and exact approved non-debug commits."
+        },
+        {
+          "what": "Created branch rewrite from base_sha (029f36597b8d182484f3c38c6be6a71ad07ddc96) and cherry-picked the 5 non-debug commits, omitting {debug} Disable macOS runners on fork.",
+          "why": "Produce the upstream-ready series with identical intermediate and final trees and no code changes."
+        },
+        {
+          "what": "Drafted PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 2-round independent review loop.",
+          "why": "Validate commit conventions, PR text accuracy, reviewer expectations, and tree parity before writing porting-out/."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 16,
+      "failures": [],
+      "history_digest": "9639258cf21cd149d00573e17b605662fcf6ef778d97640251b2e28f6b15332c",
+      "open_items": [
+        "Verify macOS wheel jobs (macos-15-intel and macos-latest) on the upstream PR once opened, as they were temporarily disabled on the fork due to macos-latest no_runner cancellations."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 19 stated GitHub Actions had no macOS runners available on the fork, whereas history.json shows only macos-latest had no_runner cancellations while macos-15-intel ran.",
+            "resolution": "Updated text.md to specify that GitHub Actions had no macos-latest runners available on the fork; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overly broad macOS runner unavailability wording in PR description"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Patches 1-2 carry author github-actions[bot] while Patches 3-5 carry riseproject-upstreaming[bot], preserved verbatim by git cherry-pick from the approved series.",
+            "resolution": "Deferred: no project convention requires uniform author metadata, and preserving original cherry-picked authors keeps attribution faithful.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Mixed bot commit author identities across the 5-commit series"
+          }
+        ],
+        "round_digests": [
+          "9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4",
+          "9a0bff8945be198c87bfaa46d12ddfdee9198cca44ec84fa8df300faf612adc4"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 (3 reviewers) reviewed series 9a0bff89... and initial text.md, raising 1 P1 wording inaccuracy on macOS runner availability and 1 P2 note on mixed bot authors. Fixed the P1 in text.md and ran Round 2 (2 reviewers) on the final series and text_digest; Round 2 confirmed the P1 resolved with 0 P0/P1 remaining and only the deferred P2 note.",
+        "text_digest": "164bcec942fcc754efd5661de94a24068b5098a45abcca8a5151910ea2109a9d"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite for python-lz4/python-lz4: cherry-picked the 5 non-debug commits onto base_sha on branch rewrite (dropping the fork-only macOS {debug} commit), verified byte-identical intermediate and final trees, drafted PR title/description matching upstream conventions and reviewer expectations, and completed 2 review loop rounds.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree parity of every commit on branch rewrite against approved non-debug series",
+          "evidence": "All 5 commit tree SHAs identical to 029f3659..3c31d4c0; empty diff between 3c31d4c0 and rewrite HEAD (957f8995).",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING docs, and recent PRs (#300, #320) check",
+          "evidence": "Confirmed no PR template or CONTRIBUTING doc in fork root, .github/, or docs/; verified reviewer expectations.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers): 1 P1 fixed in text.md, 1 P2 deferred; Round 2 (2 reviewers): P1 verified resolved, 0 P0/P1 remaining.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r16:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T16:23:27.199942+00:00",
+      "revision": 16,
+      "task": "submission_rewrite",
+      "worker_run_id": "50101573012"
+    }
+  },
+  "digests": {
+    "report": "168b46243cca5b06146978fabdb8f444ae9b0925e4a25bd6d5d6beacd91f9153"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r16-50101573012",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite for python-lz4/python-lz4: cherry-picked the 5 non-debug commits onto base_sha on branch rewrite (dropping the fork-only macOS {debug} commit), verified byte-identical intermediate and final trees, drafted PR title/description matching upstream conventions and reviewer expectations, and completed 2 review loop rounds."
+}
