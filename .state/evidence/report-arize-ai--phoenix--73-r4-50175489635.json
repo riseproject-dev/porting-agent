@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-17T22:54:55.575162+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "artifact": {
+      "artifact_id": 17172253307,
+      "run_id": "50175489635"
+    },
+    "changed_files": [
+      ".github/workflows/phoenix-sqlean-build.yml"
+    ],
+    "head_after": "21d28c7c2e624374efcdb7f21fc0c7f9102f63f9",
+    "head_before": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "patch": {
+      "base": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+      "head": "21d28c7c2e624374efcdb7f21fc0c7f9102f63f9",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/phoenix"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced `timeout-minutes: 120` with `timeout-minutes: ${{ matrix.os == 'ubuntu-24.04-riscv' && 120 || 45 }}` at .github/workflows/phoenix-sqlean-build.yml:47 in a single appended commit (21d28c7c2e624374efcdb7f21fc0c7f9102f63f9), keeping matrix.os as a simple list and matching existing dynamic timeout-minutes usage in .github/workflows/plugin-evals.yml.",
+          "evidence": "YAML parsing and check-wheelhouse.py 35-wheel + 1-sdist check exited 0 in linux/riscv64 reproduction image (log sha256 7bf645a39d4250b716996f39d59ca8eee1f43ba42b67213534e01869fb3d2c94); 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Using an inline conditional expression on matrix.os avoids restructuring the matrix into objects while keeping the diff minimal and compliant with repository workflow style.",
+          "outcome": "adopted",
+          "title": "Inline matrix.os conditional expression for jobs.build.timeout-minutes"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Scope jobs.build.timeout-minutes per matrix leg in .github/workflows/phoenix-sqlean-build.yml",
+          "why": "In Arize-ai/phoenix#18884 comment 4970074963, luhenry replied 'Will do' to arize-phoenix-factory[bot] comment 4961704076 requesting `timeout-minutes: ${{ matrix.os == 'ubuntu-24.04-riscv' && 120 || 45 }}` so GitHub-hosted legs retain their 45-minute timeout."
+        }
+      ],
+      "contribution_id": "arize-ai--phoenix/73",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "cac5c099269102a0d4f66ed3f67daea65f14b521e4668142bd8b0706487db5f5",
+      "open_items": [
+        "Upstream maintainer response to luhenry's question on Arize-ai/phoenix#18884 comment 4970070426 asking whether Arize-ai prefers GitHub-hosted runners with QEMU or ubuntu-24.04-riscv (and any follow-up artifact isolation in .github/workflows/publish.yaml, which is outside current allowed_paths).",
+        "CLA signature on Arize-ai/phoenix#18884 (arize-phoenix-factory[bot] comment 7807359174 notes the CLA is not yet signed)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a8bf32bc88153a1a92e3d571419402da98f7a99738ff9a5281e9bf8a92bd62e4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel covering correctness/security, feedback/validation completeness, and simplicity/scope/commit conventions on series digest a8bf32bc88153a1a92e3d571419402da98f7a99738ff9a5281e9bf8a92bd62e4. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed upstream review feedback on Arize-ai/phoenix#18884 by scoping jobs.build.timeout-minutes in .github/workflows/phoenix-sqlean-build.yml to 120 minutes for ubuntu-24.04-riscv and 45 minutes for all other matrix legs, while leaving ubuntu-24.04-riscv unchanged pending upstream maintainer reply to luhenry's runner question. Verified in the linux/riscv64 reproduction image and approved cleanly in Round 1 by 3 independent reviewers.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "YAML syntax check of .github/workflows/phoenix-sqlean-build.yml and check-wheelhouse.py 35-wheel + 1-sdist check in linux/riscv64 image",
+          "evidence": "uname -m = riscv64; exit 0; log sha256 7bf645a39d4250b716996f39d59ca8eee1f43ba42b67213534e01869fb3d2c94",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and patches.mbox digest check",
+          "evidence": "series.bundle verified OK; patches.mbox sha256 a8bf32bc88153a1a92e3d571419402da98f7a99738ff9a5281e9bf8a92bd62e4",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions phoenix-sqlean-ci.yml and zizmor.yml on updated riscv64 branch",
+          "evidence": "Runs automatically on GitHub Actions after trusted push of 21d28c7c2e624374efcdb7f21fc0c7f9102f63f9",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "arize-ai--phoenix/73@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-17T22:30:53.008539+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50175489635"
+    }
+  },
+  "digests": {
+    "report": "3c2d83a4b4cd0d9206ccdc2f5e4fb810f34dfc2a09e63983b0ca108d48e96501"
+  },
+  "evidence_id": "report-arize-ai--phoenix--73-r4-50175489635",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed upstream review feedback on Arize-ai/phoenix#18884 by scoping jobs.build.timeout-minutes in .github/workflows/phoenix-sqlean-build.yml to 120 minutes for ubuntu-24.04-riscv and 45 minutes for all other matrix legs, while leaving ubuntu-24.04-riscv unchanged pending upstream maintainer reply to luhenry's runner question. Verified in the linux/riscv64 reproduction image and approved cleanly in Round 1 by 3 independent reviewers."
+}
