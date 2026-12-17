@@ -744,18 +744,23 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
         review_items.append({"id": review["id"], "body": body[:8000], "url": review.get("html_url"),
                              "reviewer": (review.get("user") or {}).get("login"), "commit_id": head,
                              **_trust_fields(trust, review)})
+    # A review comment written from the view of one commit of the pull
+    # request names that commit, not the head, while the review that
+    # submits it names the head: it is bound to the head by its review.
+    head_reviews = {review.get("id") for review in reviews if review.get("commit_id") == head}
     comment_items = []
     for comment in comments:
         body = (comment.get("body") or "").strip()
         trust = _feedback_trust(comment, allowed, maintainers)
-        if comment.get("id") in seen_comments or comment.get("commit_id") != head \
-                or trust is None or not body:
+        on_head = comment.get("commit_id") == head \
+            or comment.get("pull_request_review_id") in head_reviews
+        if comment.get("id") in seen_comments or not on_head or trust is None or not body:
             continue
         comment_items.append({"id": comment["id"], "body": body[:8000], "url": comment.get("html_url"),
                               "review_id": comment.get("pull_request_review_id"),
                               "reviewer": (comment.get("user") or {}).get("login"),
                               "path": comment.get("path"), "line": comment.get("line") or comment.get("original_line"),
-                              "commit_id": head, "intent": intent(body),
+                              "commit_id": comment.get("commit_id") or head, "intent": intent(body),
                               **_trust_fields(trust, comment)})
     conversation_items = []
     for comment in conversation:

@@ -160,5 +160,38 @@ class TestEveryCommentIsFeedback(unittest.TestCase):
         self.assertEqual(result["inquiry_conversation_comment_ids"], [])
 
 
+class TestCommentOfAReviewOnTheHead(unittest.TestCase):
+    """A review comment written from the view of one commit of the
+    development PR names that commit; the review that submits it names the
+    head, and binds it to the head."""
+
+    def feedback(self, review_commit):
+        class Api:
+            def paginate(self, path, **kw):
+                if path.endswith("/reviews?per_page=100"):
+                    return [{"id": 7, "commit_id": review_commit, "state": "CHANGES_REQUESTED",
+                             "body": "", "user": {"id": 1, "login": "owner"}}]
+                if "/pulls/1/comments" in path:
+                    return [{"id": 41, "commit_id": "b" * 40, "pull_request_review_id": 7,
+                             "body": "Why can't we use the same steps on `riscv64`?",
+                             "path": ".github/workflows/ci_test.yml", "line": 200,
+                             "user": {"id": 1, "login": "owner"}}]
+                return []
+
+        rec = late.running("development")
+        rec.update(phase="handoff", activity="awaiting_submission")
+        rec["fork"] = dict(rec["fork"], head_sha=SHA_A, pr_number=1)
+        return collect.development_review_feedback(Api(), rec, [1])
+
+    def test_a_comment_on_an_earlier_commit_of_a_review_on_the_head_is_feedback(self):
+        result = self.feedback(SHA_A)
+        self.assertEqual(result["comment_ids"], [41])
+        self.assertEqual(result["comments"][0]["commit_id"], "b" * 40)
+        self.assertEqual(result["review_ids"], [])
+
+    def test_a_comment_of_a_review_on_an_earlier_head_is_not(self):
+        self.assertIsNone(self.feedback("c" * 40))
+
+
 if __name__ == "__main__":
     unittest.main()
