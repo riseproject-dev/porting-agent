@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-17T02:18:14.149010+00:00",
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/dist.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "PYTHON-",
+          "DRIVERS-"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-841ea5622580ff2e5cbd6e81f46b96ec",
+        "path": ".state/evidence/history-841ea5622580ff2e5cbd6e81f46b96ec.json",
+        "sha256": "b6ece1bfeeda4bfb51f724f308fe24e6b4b0566c3bc1bba2b0871fb4b138b980"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pymongo` 4.20.3 has one required runtime dependency (`dnspython`, pure-Python), 20 optional-extra dependencies, and 123 direct reverse dependencies in the graph.\n\nComparing the graph against the checkout's `pyproject.toml` and `requirements/`: the graph merges `requires_dist` from `requirements.txt` (core runtime: `dnspython>=2.7.0,<3.0.0`) with all 8 optional extras (`aws`, `docs`, `encryption`, `gssapi`, `ocsp`, `snappy`, `test`, `zstd`) into a single `core:directlyDependsOn` relation, and omits PEP 517 `[build-system]` dependencies (`hatchling>1.24`, `setuptools>=65.0`, `hatch-requirements-txt>=0.4.1`). All core build, runtime (`dnspython`), and wheel-test dependencies are pure-Python `py3-none-any` wheels on public PyPI. Native optional extras (`cryptography`, `pymongocrypt`, `python-snappy`, `pykerberos`, `backports-zstd`) are not required to build or test `pymongo` wheels."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/dist.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/dist.yml` defines the `build_wheels` matrix (`buildplat`), QEMU setup, `cibuildwheel>=4.2.0,<5` invocation, and wheelhouse version assertions; adding `[ubuntu-latest, \"manylinux_riscv64\", \"cp3*-manylinux_riscv64\"]` builds all 7 CPython riscv64 wheels. `pyproject.toml` lists `[tool.cibuildwheel.linux] archs = \"x86_64 aarch64 ppc64le s390x i686\"` and should include `riscv64` for consistency.",
+                  "paths": [
+                    ".github/workflows/dist.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` executes `test-command = \"python {project}/tools/fail_if_no_c.py\"` from `pyproject.toml` inside each `manylinux_2_39_riscv64` wheel container, and `dist.yml` asserts all 7 wheel versions (`cp311`-`cp315t`) are produced. `.github/workflows/test-python.yml` requires a `mongod` server binary from `drivers-evergreen-tools`, which is unavailable for `linux/riscv64`, so no changes to `test-python.yml` are needed.",
+                  "paths": [
+                    ".github/workflows/dist.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`dist.yml`'s `collect_dist` job dynamically downloads and flattens all `wheel-*` artifacts into `all-dist-${{ github.run_id }}`, which `.github/workflows/release-python.yml` publishes directly to PyPI via `pypa/gh-action-pypi-publish`. No edits to `release-python.yml` are required.",
+                  "paths": [
+                    ".github/workflows/dist.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds `[tool.cibuildwheel.linux] archs` and the `hatchling`/`setuptools` build configuration. `_setup.py` and `hatch_build.py` already build standard binary wheels on `linux/riscv64` without modification.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `README.md`, `doc/`, nor the online MongoDB PyMongo documentation enumerates Linux CPU wheel architectures. Precedent PR `#2511` (`PYTHON-5520 Add windows arm64 wheel support`) modified only `.github/workflows/dist.yml` without editing `doc/changelog.rst`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All C extension sources (`bson/_cbsonmodule.c`, `bson/bson-endian.h`, `bson/buffer.c`, `bson/time64.c`, `pymongo/_cmessagemodule.c`) are portable C99/C11 with no architecture-specific assembly or endianness issues on little-endian riscv64; verified compiling cleanly with `riscv64-linux-gnu-gcc` in `ubuntu-24.04-riscv`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-mongodb--mongo-python-driver--49-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-mongodb--mongo-python-driver--49-r0.json",
+            "sha256": "9ca302c2ff60202132d0e0aea9acc6f3265a4429ab58bcfd87d6098f83a33b4c"
+          },
+          "summary": "Planned configuration_integration contribution for mongodb/mongo-python-driver (pymongo): add manylinux_riscv64 to .github/workflows/dist.yml (using the existing ubuntu-latest + QEMU + cibuildwheel>=4.2.0,<5 precedent) and riscv64 to [tool.cibuildwheel.linux] archs in pyproject.toml. Verified C extensions compile cleanly on linux/riscv64 in ubuntu-24.04-riscv and all build, runtime, and test dependencies are pure-Python on PyPI."
+        }
+      ],
+      "requested_at": "2026-12-17T02:18:14.149010+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/mongodb/mongo-python-driver\n\n### Packages\n\npymongo\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymongo.yml (cibuildwheel)\n- version analysed: 4.18.3 (no riscv64 wheel on pypi.org)\n- build requirements: `hatch-requirements-txt>=0.4.1`, `hatchling>1.24`, `setuptools>=65.0`\n- runtime dependencies: `dnspython<3.0.0,>=2.7.0`\n- test requirements used downstream: `pytest-asyncio==1.3.0`, `pytest>=8.2`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "36b0910d259c7b3fc8747fc7c6ba05d4b1e6b49982945f7e5dfc3649150bed5a",
+        "id": 6703397536,
+        "number": 49,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/49"
+      }
+    },
+    "contribution_id": "mongodb--mongo-python-driver/49",
+    "dedupe_key": "mongodb--mongo-python-driver/49@g0.r1:development_patch",
+    "distributions": [
+      "pymongo"
+    ],
+    "expected_head": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/mongo-python-driver",
+    "fork_name": "mongo-python-driver",
+    "fork_repository_id": 1499961207,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-mongodb--mongo-python-driver--49-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 49,
+    "upstream": "mongodb/mongo-python-driver",
+    "upstream_facing": false,
+    "upstream_repository_id": 108051
+  },
+  "digests": {
+    "task_id": "841ea5622580ff2e5cbd6e81f46b96ec246dc3dae31a22fb5d7a041940a6a4e9"
+  },
+  "evidence_id": "task-841ea5622580ff2e5cbd6e81f46b96ec",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task mongodb--mongo-python-driver/49@g0.r1:development_patch"
+}

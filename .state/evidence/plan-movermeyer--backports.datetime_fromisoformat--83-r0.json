@@ -1,0 +1,751 @@
+{
+  "collected_at": "2026-12-17T02:18:14.149010+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.22.0"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.12.3"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -106,15 +106,15 @@ jobs:\n-      - name: Set up QEMU # Needed to build aarch64 wheels, https://cibuildwheel.pypa.io/en/stable/faq/#emulation\n+      - name: Set up QEMU # Needed to build aarch64 and riscv64 wheels, https://cibuildwheel.pypa.io/en/stable/faq/#emulation\n         if: runner.os == 'Linux'\n         uses: docker/setup-qemu-action@v3\n         with:\n           platforms: all\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.22.0\n+        uses: pypa/cibuildwheel@v3.4.1\n         env:\n-          CIBW_ENABLE: pypy\n+          CIBW_ENABLE: pypy pypy-eol\n@@ -143,9 +143,9 @@ jobs:\n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.22.0\n+        uses: pypa/cibuildwheel@v3.4.1\n         env:\n-          CIBW_ENABLE: pypy\n+          CIBW_ENABLE: pypy pypy-eol",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "docker/setup-qemu-action@v3",
+            "pypa/cibuildwheel@v2.22.0"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-20.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add support for aarch64 wheel builds",
+          "Fix link to changelog in PyPI",
+          "Specify PyPy wheel builds explicitly",
+          "Bump version of Python used in workflows",
+          "Inline a copy of `_PyUnicode_Copy`"
+        ],
+        "observations": "Commits on `main` use short, imperative plain-English subjects (96/100 start with an uppercase letter, 4/100 start with a backtick-quoted identifier; 96/100 omit a trailing period; no conventional-commit prefixes). Only 35/100 include a commit body and only Dependabot commits (20/100) include `Signed-off-by:`. No CLA or DCO check is configured. Small PRs are typically 1 commit (`#48`, `#64`, `#69`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "d445135a1a067bc30763b449b6bf17dd72333f6c..13305acee0f82578679c12a1e4bf50999b148619"
+        },
+        "sources": [
+          {
+            "finding": "Measured the most recent 100 non-merge commits on `main` (`d445135a1a067bc30763b449b6bf17dd72333f6c..13305acee0f82578679c12a1e4bf50999b148619`, out of 123 total non-merge commits).",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 108,
+          "median": 36,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/tree/main"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml`, `pull_request_template.md`, and `workflows/`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/tree/main/.github"
+          },
+          {
+            "finding": "`docs/` contains only `RELEASING.md`; no contributing guide exists.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/tree/main/docs"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single pull request template with 5 required markdown section headings and no checklist items.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "### What are you trying to accomplish?\n<!--\nLink to an issue or provide enough context so that someone new can understand the 'why' behind this change.\n-->\n\n...\n\n### What approach did you choose and why?\n<!--\nThere are many ways to solve a problem. How did you approach this problem and why?\n-->\n\n...\n\n### What should reviewers focus on?\n<!--\nOutline anything you'd like reviewers to pay extra attention to. List open questions for discussion.\n-->\n\n...\n\n### The impact of these changes\n<!--\nAre there any specific impacts from this change that you'd like to call out?\n-->\n\n...\n\n### Testing\n<!--\nAre there any test results or screenshots that would be useful to include? How can a reviewer try out your change?\n-->\n\n...",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "### What are you trying to accomplish?",
+              "### What approach did you choose and why?",
+              "### What should reviewers focus on?",
+              "### The impact of these changes",
+              "### Testing"
+            ],
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Fill out all five sections of `.github/pull_request_template.md`, especially the Testing section with concrete riscv64 wheel build and test results.",
+          "Keep Linux wheel builds on the shared `ubuntu-latest` + `docker/setup-qemu-action@v3` (`platforms: all`) + `pypa/cibuildwheel` topology established in `#48`, rather than adding a custom runner job.",
+          "Preserve existing `cp38`-`cp312` and `pp38`-`pp310` wheel builds (use `pypa/cibuildwheel@v3.4.1`, not `v4.x` which dropped Python 3.8, and set `CIBW_ENABLE: pypy pypy-eol` so PyPy 3.8-3.10 remain enabled).",
+          "Add a concise bullet under `## Unreleased` in `CHANGELOG.md` matching `#48`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects wheel-build workflow changes to follow the existing shared `ubuntu-latest` + QEMU + `pypa/cibuildwheel` structure, preserve existing Python/PyPy/platform wheels, and include evidence of testing the wheel build.",
+                "login": "movermeyer",
+                "review_urls": [
+                  "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48#pullrequestreview-2288605229"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects test workflow changes to keep `tox` / `STRICT_WARNINGS=1` test runs green without breaking existing Python version coverage.",
+                "login": "movermeyer",
+                "review_urls": [
+                  "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/23#issuecomment-1333806635"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `cibuildwheel` configuration to remain centralized in `pyproject.toml` (`[tool.cibuildwheel.*]`) with minimal, targeted edits.",
+                "login": "movermeyer",
+                "review_urls": [
+                  "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48#pullrequestreview-2288605229",
+                  "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/64#pullrequestreview-2526096108"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.md",
+            "reviewers": [
+              {
+                "expectations": "Recorded `* Add support for aarch64 wheels` under `## Unreleased` in `#48`; keep changelog entries concise and under `## Unreleased`.",
+                "login": "movermeyer",
+                "review_urls": [
+                  "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48#pullrequestreview-2288605229"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs touching .github/workflows/publish.yml, .github/workflows/test.yml, pyproject.toml, CHANGELOG.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@movermeyer` authored, reviewed, and merged the `aarch64` wheel build change touching `.github/workflows/publish.yml`, `pyproject.toml`, and `CHANGELOG.md`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48"
+          },
+          {
+            "finding": "`@movermeyer` reviewed and merged `@edgarrmondragon`'s PR touching `pyproject.toml`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/64"
+          },
+          {
+            "finding": "`@movermeyer` authored and merged `.github/workflows/test.yml`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/16"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+    "dependency_graph": {
+      "assessment": "Leaf package with zero runtime dependencies and 3 direct PyPI reverse dependencies (`juju`, `m3u8`, `singer-sdk`).\n\nComparison with the checkout confirms zero runtime dependencies (`pyproject.toml` declares no `dependencies` list, matching PyPI `requires_dist: null`). The project graph does not model PEP 517 build-system or tox test dependencies; from `pyproject.toml` and `tox.ini`, the build dependency is `setuptools` and test dependencies are `pytest` and `pytz`, all of which ship pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI.",
+      "canonical_project": "backports-datetime-fromisoformat",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?direction ?rel ?other WHERE { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/backports-datetime-fromisoformat> AS ?id) { ?id core:isDirectDependencyOf ?other . BIND(\"reverse_dependency\" AS ?direction) BIND(\"isDirectDependencyOf\" AS ?rel) } UNION { ?id core:hasPackage ?pkg . FILTER(CONTAINS(STR(?pkg), \"/2.0.3\")) ?pkg ?rel ?other . FILTER(?rel IN (core:hasDirectDependency, core:dependsOn, core:hasDependency, core:hasBuildDependency, core:requires)) BIND(\"direct_dependency\" AS ?direction) } UNION { ?other core:isDirectDependencyOf ?pkg . ?id core:hasPackage ?pkg . FILTER(CONTAINS(STR(?pkg), \"/2.0.3\")) BIND(\"direct_dependency\" AS ?direction) BIND(\"isDirectDependencyOf_inv\" AS ?rel) } } LIMIT 200"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/juju/3.6.1.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/m3u8/6.0.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/singer-sdk/0.54.9"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`backports.datetime_fromisoformat` is a small C-extension backport of Python 3.11's `datetime.fromisoformat` for earlier Python 3 versions.",
+      "PyPI 2.0.3 ships 46 x86_64/aarch64/macOS/Windows wheels and 0 riscv64 wheels; the C code has no arch-specific paths and passes all 21 tests on linux/riscv64.",
+      "Decision: `develop` (`configuration_integration`) by adding `riscv64` to `[tool.cibuildwheel.linux]` and upgrading `pypa/cibuildwheel` to `v3.4.1`.",
+      "All build and test dependencies (`setuptools`, `pytest`, `pytz`) are pure-Python wheels on PyPI, so upstream needs no RISE index."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Michael Overmeyer (`@movermeyer`)",
+        "role": "Repository owner, sole author, release manager, and sole reviewer across all issues and pull requests.",
+        "sources": [
+          "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/pyproject.toml",
+          "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48",
+          "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/64"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The package uses `setuptools.build_meta` (`pyproject.toml` + `setup.py`) to compile one CPython C extension (`backports._datetime_fromisoformat`) from three C files (`module.c`, `_datetimemodule.c`, `timezone.c`).\n\n- Unit tests run via `tox` (`tox.ini`: `STRICT_WARNINGS=1`, deps `pytest` and `pytz`, command `pytest tests`) in `.github/workflows/test.yml` (`build` job on `ubuntu-latest` for Python 3.7-3.11; `build-old` job on `ubuntu-20.04` for Python 3.6).\n- Docs linting runs `rst-lint --encoding=utf-8 README.rst` in `.github/workflows/lint.yml`.\n- Release wheels and sdist are built in `.github/workflows/publish.yml` using `pypa/cibuildwheel` (`build_wheels` on `ubuntu-latest` and `macos-latest`, `build_wheels_windows` on `windows-latest`) and `python -m build` (`build_sdist` on `ubuntu-latest`).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 2.0.3 (verified via https://pypi.org/pypi/backports-datetime-fromisoformat/2.0.3/json) has 47 files: 1 sdist and 46 wheels covering cp38-cp312 on manylinux_2_17_{x86_64,aarch64}, musllinux_1_2_{x86_64,aarch64}, macosx_11_0_{x86_64,arm64,universal2}, win_amd64, and pp38-pp310 on manylinux_2_17_{x86_64,aarch64}. Zero riscv64 wheels exist.",
+          "kind": "pypi",
+          "name": "backports-datetime-fromisoformat",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/backports-datetime-fromisoformat/"
+        },
+        {
+          "evidence": "GitHub Releases (v0.0.1 through v2.0.3) are source tags that trigger `.github/workflows/publish.yml` to build and upload wheels to TestPyPI and PyPI; no binary release assets are attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "movermeyer/backports.datetime_fromisoformat",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/releases/tag/v2.0.3"
+        },
+        {
+          "evidence": "Downstream RISE index hosts one riscv64 wheel built by `riseproject-dev/python-wheels`: `backports_datetime_fromisoformat-2.0.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/backports-datetime-fromisoformat/"
+        }
+      ],
+      "riscv64_toolchain": "Standard GCC and CPython C-API headers on `linux/riscv64` build the C extension cleanly without modifications (`STRICT_WARNINGS=1` / `-Werror` produced zero warnings on Python 3.12.3 in the `ubuntu-24.04-riscv` reproduction container). For release wheels, `pypa/cibuildwheel@v3.4.1` provides first-class `riscv64` support in both `MANYLINUX_ARCHS` (`quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1`) and `MUSLLINUX_ARCHS` (`quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1`) with no experimental enable flag required, while retaining Python 3.8 support (dropped in `cibuildwheel` v4.0.0)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish.yml",
+        ".github/workflows/test.yml",
+        "pyproject.toml",
+        "CHANGELOG.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the configuration changes in `pyproject.toml`, `.github/workflows/publish.yml`, and `CHANGELOG.md` on the fork branch `riscv64-dev`.",
+        "Verify `cibuildwheel` builds `manylinux_riscv64` and `musllinux_riscv64` wheels cleanly and preserves existing `x86_64`, `aarch64`, and PyPy wheel targets.",
+        "Validate built `riscv64` wheels by installing them and running `pytest tests` on `linux/riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/publish.yml` must upgrade `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` and update `CIBW_ENABLE` to `pypy pypy-eol` (in `build_wheels` and `build_wheels_windows`); `docker/setup-qemu-action@v3` already sets `platforms: all`. `pyproject.toml` must add `\"riscv64\"` to `[tool.cibuildwheel.linux] archs`.",
+          "paths": [
+            ".github/workflows/publish.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yml` runs `tox` on x86_64 (`ubuntu-latest` and deprecated `ubuntu-20.04`) and does not run `cibuildwheel`. `pyproject.toml` does not currently set `test-requires`/`test-command` for `cibuildwheel`; both files are kept in scope in case riscv64 wheel testing is added or CI test verification is needed on PRs. `tox.ini` is architecture-independent and needs no changes.",
+          "paths": [
+            ".github/workflows/test.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish.yml` orchestrates `pre_build_sanity_check`, `build_wheels`, `build_wheels_windows`, `build_sdist`, `publish_to_test_pypi`, `pre_publish_sanity_check`, and `publish`. Both publish jobs merge `dist_*` artifacts, so riscv64 wheels produced by `build_wheels` flow through automatically.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds all `[tool.cibuildwheel]` build targets and `[tool.cibuildwheel.linux] archs`. `setup.py` and `MANIFEST.in` contain no architecture-specific logic or exclusions.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/RELEASING.md` do not enumerate CPU architectures. `CHANGELOG.md` recorded `* Add support for aarch64 wheels` in `#48` and has an `## Unreleased` section that can record riscv64 wheel support.",
+          "paths": [
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The C extension (`backports/datetime_fromisoformat/{module.c,_datetimemodule.c,_datetimemodule.h,timezone.c,timezone.h}`) contains no architecture-specific code, assembly, intrinsics, or endianness checks. Verified by building cleanly with `STRICT_WARNINGS=1` (`-Werror`) and passing all 21 tests (635 subtests) on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` change directly enables official `linux/riscv64` wheel builds in upstream's existing release pipeline:\n\n- **Release coverage**: PyPI `backports-datetime-fromisoformat` 2.0.3 publishes 46 wheels across Linux `x86_64`/`aarch64` (manylinux and musllinux), macOS, and Windows, with zero `riscv64` wheels. Downstream `riseproject-dev/python-wheels` currently builds a single `cp312` riscv64 wheel.\n- **Build system and dependencies**: Pure `setuptools` C extension with zero runtime dependencies. Every build and test dependency (`setuptools`, `pytest`, `pytz`, `iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`, `build`, `pyproject-hooks`) has pure-Python wheels on public PyPI; `pypi.riseproject.dev` is not needed. Live verification in `ubuntu-24.04-riscv` (`linux/riscv64`, Python 3.12.3) built cleanly with `STRICT_WARNINGS=1` and passed all 21 tests (635 subtests).\n- **Architecture precedent and topology**: In `#48`, `@movermeyer` established a shared `ubuntu-latest` host using `docker/setup-qemu-action@v3` (`platforms: all`) and `[tool.cibuildwheel.linux] archs = [\"x86_64\", \"aarch64\"]` in `pyproject.toml`. Adding `\"riscv64\"` to that shared list follows this precedent directly; a dedicated `ubuntu-24.04-riscv` runner row is unnecessary.\n- **cibuildwheel version constraint**: `.github/workflows/publish.yml` currently pins `pypa/cibuildwheel@v2.22.0`, which predates `riscv64` support. Upgrading to `pypa/cibuildwheel@v3.4.1` adds first-class `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support while retaining `cp38-*` (which `cibuildwheel` v4.0.0 dropped). Because `cibuildwheel` v3.x moved `pp38`/`pp39`/`pp310` into `pypy-eol`, `CIBW_ENABLE` must be updated from `pypy` to `pypy pypy-eol` in both `build_wheels` and `build_wheels_windows` so existing PyPy wheels are preserved.\n- **Release graph & fork guards**: Neither `.github/workflows/publish.yml` nor `.github/workflows/test.yml` has fork guards. `publish_to_test_pypi` and `publish` download artifacts via `pattern: dist_*`, so riscv64 wheels built in `build_wheels` automatically flow to TestPyPI and PyPI. Note that `publish.yml` triggers only on `release` and `workflow_dispatch`, so on the fork the worker should verify riscv64 wheel builds with `cibuildwheel` (and note `test.yml`'s `build-old` job uses deprecated `ubuntu-20.04`).\n- **Risks**: Low technical risk; main risk is maintainer responsiveness (open PRs `#68`, `#69` have awaited review since 2025). Keeping the diff minimal and well-tested maximizes mergeability.",
+      "required_changes": [
+        "Add `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` in `pyproject.toml` (`archs = [\"x86_64\", \"aarch64\", \"riscv64\"]`).",
+        "Upgrade `pypa/cibuildwheel@v2.22.0` to `pypa/cibuildwheel@v3.4.1` and update `CIBW_ENABLE: pypy` to `CIBW_ENABLE: pypy pypy-eol` in `.github/workflows/publish.yml` (`build_wheels` and `build_wheels_windows`).",
+        "Update the QEMU step comment in `.github/workflows/publish.yml` to mention `aarch64` and `riscv64`.",
+        "Add `* Add support for riscv64 wheels` under `## Unreleased` in `CHANGELOG.md` (replacing `* Nil`)."
+      ],
+      "why": [
+        "PyPI 2.0.3 ships 46 prebuilt wheels and 0 `riscv64` wheels, while the C extension builds cleanly with `-Werror` and passes all 21 tests on `linux/riscv64`.",
+        "Upstream already builds `aarch64` wheels on `ubuntu-latest` via `docker/setup-qemu-action@v3` (`platforms: all`) and `cibuildwheel` in `pyproject.toml` (`#48`).",
+        "Upgrading `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` (with `CIBW_ENABLE: pypy pypy-eol`) and adding `riscv64` to `[tool.cibuildwheel.linux] archs` is a bounded config-only change.",
+        "All build and test dependencies (`setuptools`, `pytest`, `pytz`) are pure-Python wheels on public PyPI, requiring no RISE index."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.rst`, `CHANGELOG.md`, `pyproject.toml`, and all 7 GitHub Releases for any project blog or external announcement channel."
+        },
+        "findings": "No project blog exists; release notes live in `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Authoritative project files (`README.rst`, `pyproject.toml`, `CHANGELOG.md`) and GitHub Releases contain no blog links, confirming there is no project blog.",
+        "queries": [
+          "local checkout: inspect README.rst, CHANGELOG.md, pyproject.toml for blog or announcement links",
+          "github-authenticated: list_releases(owner=movermeyer, repo=backports.datetime_fromisoformat)"
+        ],
+        "sources": [
+          {
+            "finding": "All 7 releases (v0.0.1 through v2.0.3) are published as GitHub Releases with no external blog links.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/releases"
+          },
+          {
+            "finding": "No blog or external announcement site is referenced.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active workflows (`.github/workflows/publish.yml`, `.github/workflows/test.yml`, `.github/workflows/lint.yml`), git history of workflow changes, and ran a live build and test verification in the `linux/riscv64` reproduction container."
+        },
+        "findings": "Upstream has three workflows (`publish.yml`, `test.yml`, `lint.yml`), none with fork guards (`actions_list` returned 0 recent runs because no commits were pushed since 2025-03-31). Linux wheel builds use a shared `ubuntu-latest` runner with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel`. Upgrading `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` with `CIBW_ENABLE: pypy pypy-eol` and adding `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` follows the exact `aarch64` precedent while preserving Python 3.8 and PyPy builds. Live verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (`linux/riscv64`, Python 3.12.3) built `backports_datetime_fromisoformat-2.0.3-cp312-cp312-linux_riscv64.whl` cleanly with `STRICT_WARNINGS=1` and passed all 21 tests (635 subtests) in 2.45s.",
+        "queries": [
+          "github-authenticated: actions_list(method=list_workflows, owner=movermeyer, repo=backports.datetime_fromisoformat)",
+          "github-authenticated: actions_list(method=list_workflow_runs, owner=movermeyer, repo=backports.datetime_fromisoformat)",
+          "local checkout: git show b1dcce07e6fd98373a2e438d3def4c77b65ef1b4",
+          "docker linux/riscv64 verification: STRICT_WARNINGS=1 pip install . pytest pytz && pytest -v tests"
+        ],
+        "sources": [
+          {
+            "finding": "Triggered on `release: [released]` and `workflow_dispatch` (`requested_release_tag`). No fork guard (`github.repository == ...`). `build_wheels` runs on `ubuntu-latest` and `macos-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v2.22.0` (`CIBW_ENABLE: pypy`). Uploads `dist_${{ matrix.os }}` which `publish_to_test_pypi` and `publish` download via `pattern: dist_*`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Triggered on `push` and `pull_request` to `main`. Runs `tox` on `ubuntu-latest` (Python 3.7-3.11) and `ubuntu-20.04` (Python 3.6; note `ubuntu-20.04` is deprecated on GitHub Actions). No fork guards.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Introduced `docker/setup-qemu-action` (`platforms: all`) and `[tool.cibuildwheel.linux] archs = [\"x86_64\", \"aarch64\"]` for shared-host QEMU wheel builds.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/commit/b1dcce07e6fd98373a2e438d3def4c77b65ef1b4"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v3.4.1` pins `quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1`, supports `riscv64` without an experimental enable flag, retains `cp38-*`, and moves `pp38`/`pp39`/`pp310` to the `pypy-eol` enable group.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.4.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, packaging, and configuration file in the upstream repository checkout."
+        },
+        "findings": "Documentation is minimal (`README.rst`, `CHANGELOG.md`, `docs/RELEASING.md`). No file enumerates supported CPU architectures except `pyproject.toml` (`[tool.cibuildwheel.*]`) and `CHANGELOG.md`. `docs/RELEASING.md` confirms that `publish.yml` can be tested via `workflow_dispatch` against TestPyPI before a real release.",
+        "highlights": [
+          "`README.rst` states development is \"complete\" outside minor bug fixes and recommends `; python_version < '3.11'`.",
+          "`docs/RELEASING.md` documents testing `publish.yml` via `workflow_dispatch` before tagging a GitHub Release.",
+          "`CHANGELOG.md` recorded `aarch64` wheel support in v2.0.2 and currently has an `## Unreleased` section."
+        ],
+        "queries": [
+          "local checkout: read README.rst, CHANGELOG.md, docs/RELEASING.md, pyproject.toml, setup.py, tox.ini, .github/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Describes the project as a C backport of Python 3.11's `datetime.fromisoformat` for Python < 3.11; notes development is \"complete\" outside minor bug fixes and does not list CPU architectures.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/README.rst"
+          },
+          {
+            "finding": "Documents the release process: update `pyproject.toml` and `CHANGELOG.md`, run `publish.yml` via `workflow_dispatch` for a TestPyPI developmental release, verify, then create a GitHub Release.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/docs/RELEASING.md"
+          },
+          {
+            "finding": "Records `Version 2.0.2: Add support for aarch64 wheels` and currently has `## Unreleased` with `* Nil`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanned all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `backport`, `datetime`, `fromisoformat`, and `movermeyer`."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `backports.datetime_fromisoformat`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` with zero matches.",
+        "queries": [
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; zero files match `backports.datetime_fromisoformat`, `backports-datetime-fromisoformat`, or `movermeyer`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Scanned all 6,572 lines; zero entries match `backports.datetime_fromisoformat`, `backports-datetime-fromisoformat`, or `movermeyer`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.rst`, `pyproject.toml`, `docs/RELEASING.md`, and GitHub repository settings (`has_discussions: false`) for any mailing list, forum, or discussion channel."
+        },
+        "findings": "No mailing list, forum, or GitHub Discussions channel exists for this project.",
+        "justification": "Authoritative project documentation (`README.rst`, `pyproject.toml`) and GitHub repository metadata (`has_discussions: false`) confirm that GitHub Issues and PRs are the sole discussion channel.",
+        "queries": [
+          "local checkout: inspect README.rst, pyproject.toml, docs/RELEASING.md for mailing list links",
+          "github-authenticated: search_repositories(query='repo:movermeyer/backports.datetime_fromisoformat')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only the GitHub repository and GitHub issue tracker; no mailing list or forum is referenced.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "GitHub repository metadata confirms `has_discussions: false` and `has_issues: true`; all project communication occurs on GitHub Issues and PRs.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all maintainer comments and PR reviews across the repository's 18 issues and 51 pull requests."
+        },
+        "findings": "Michael Overmeyer (`@movermeyer`) is the sole owner, author, and maintainer. His reviews are brief and pragmatic: he values clean, minimal changes that follow `.github/pull_request_template.md`, prefers verifying release workflow changes before merging (`#48`), and has accepted architecture wheel additions when they fit cleanly into `cibuildwheel` + `pyproject.toml`.",
+        "highlights": [
+          "Michael Overmeyer (`@movermeyer`) is the sole owner and reviewer; there is no `CODEOWNERS` file.",
+          "In `#48`, `@movermeyer` added `aarch64` wheels using QEMU on `ubuntu-latest` and `[tool.cibuildwheel.linux]` in `pyproject.toml`.",
+          "External PRs that are small and well-explained (`#64`) are approved concisely, though maintainer activity has been quiet since late 2024."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get_reviews/get_comments/get_review_comments) on #23, #27, #29, #48, #62, #63, #64, #69",
+          "github-authenticated: issue_read(get_comments) on #15, #25, #26, #34, #35, #61"
+        ],
+        "sources": [
+          {
+            "finding": "`@movermeyer` reviewed and merged his own `aarch64` wheel PR after verifying a manual `workflow_dispatch` run of `publish.yml`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48#pullrequestreview-2288605229"
+          },
+          {
+            "finding": "`@movermeyer` approved and merged `@edgarrmondragon`'s concise `pyproject.toml` PR (`Thank you!`).",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/64#pullrequestreview-2526096108"
+          },
+          {
+            "finding": "`@movermeyer` welcomed PRs (`PRs are welcome for this.`) when discussing PyPy CI support.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/23#issuecomment-1333806635"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 2.0.3 wheel list, RISE wheel index, `riseproject-dev/python-wheels` recipe, GitHub Releases, conda-forge feedstock existence, and every direct and transitive build/test dependency on public PyPI."
+        },
+        "findings": "PyPI is the sole official binary release channel (`backports-datetime-fromisoformat` 2.0.3: 46 wheels, 0 riscv64). No separate upstream release repository exists; `conda-forge/backports.datetime_fromisoformat-feedstock` returned 404. Every direct and transitive build/test dependency (`setuptools`, `pytest`, `pytz`, `iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`, `build`, `pyproject-hooks`) ships pure-Python `py3-none-any` or `py2.py3-none-any` wheels on public PyPI, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "pypi: https://pypi.org/pypi/backports-datetime-fromisoformat/2.0.3/json",
+          "rise-index: https://pypi.riseproject.dev/simple/backports-datetime-fromisoformat/",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-backports-datetime-fromisoformat.yml)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, docs/packages/backports-datetime-fromisoformat.yaml)",
+          "github-authenticated: get_file_contents(conda-forge/backports.datetime_fromisoformat-feedstock, conda-forge.yml)",
+          "pypi: audit build/test deps setuptools, pytest, pytz, packaging, iniconfig, pluggy, pygments, exceptiongroup, tomli, build, pyproject-hooks"
+        ],
+        "sources": [
+          {
+            "finding": "Version 2.0.3 publishes 46 wheels (cp38-cp312 on Linux x86_64/aarch64 manylinux & musllinux, macOS x86_64/arm64/universal2, Windows AMD64; pp38-pp310 on Linux x86_64/aarch64 manylinux) and 1 sdist; 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/backports-datetime-fromisoformat/2.0.3/json"
+          },
+          {
+            "finding": "Downstream RISE workflow builds riscv64 wheels using `cibuildwheel` with `cibw-test-requires: pytest pytz` and `cibw-test-command: pytest {package}/tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-backports-datetime-fromisoformat.yml"
+          },
+          {
+            "finding": "Hosts `backports_datetime_fromisoformat-2.0.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/backports-datetime-fromisoformat/"
+          },
+          {
+            "finding": "Build dependency `setuptools` (84.2.1) publishes pure-Python `py3-none-any` wheel on PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/json"
+          },
+          {
+            "finding": "Test dependency `pytest` (9.2.0) and all its transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`, `exceptiongroup`, `tomli`) publish `py3-none-any` wheels on PyPI; `pytz` (2026.6) publishes `py2.py3-none-any`.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), task history (0 steering items, 0 prior plans, 0 prior attempts), and the referenced downstream tracking issue `riseproject-dev/python-wheels#1411`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#83` requests upstreaming riscv64 support for `movermeyer/backports.datetime_fromisoformat` (`backports-datetime-fromisoformat`). It has no follow-up comments and no prior planning or development attempts in the task history. The issue confirms this is a Level-0 candidate whose dependencies are all available on public PyPI.",
+        "queries": [
+          "github-authenticated: issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=83)",
+          "github-authenticated: issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=83)",
+          "github-authenticated: issue_read(method=get, owner=riseproject-dev, repo=python-wheels, issue_number=1411)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` on 2026-11-30 with 0 comments; identifies `backports-datetime-fromisoformat` 2.0.3 as a Level-0 riscv64 upstreaming candidate whose build (`setuptools`) and test (`pytest`, `pytz`) dependencies are on PyPI without needing `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/83"
+          },
+          {
+            "finding": "Downstream tracking issue opened by `@luhenry` noting riscv64 wheel build added in `riseproject-dev/python-wheels#1385`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/1411"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 18 issues (2 open, 16 closed; single page, hasNextPage=false) in `movermeyer/backports.datetime_fromisoformat` and read comments on all packaging, wheel, and architecture-related issues."
+        },
+        "findings": "No upstream issue has ever mentioned `riscv`, `riscv64`, `rv64`, or `RVV`. Prior packaging issues show that `@movermeyer` is responsive to concrete wheel-building requests (`#26` led to wheel builds in v2.0.1; `#34` led to `aarch64` wheels in v2.0.2) and also fixes sdist compatibility bugs (`#61` in v2.0.3), while reminding users that the package is a no-op on Python 3.11+.",
+        "queries": [
+          "github-authenticated: list_issues(owner=movermeyer, repo=backports.datetime_fromisoformat, perPage=100)",
+          "github-authenticated: search_issues(owner=movermeyer, repo=backports.datetime_fromisoformat, query='riscv OR riscv64 OR aarch64 OR arm64 OR wheel')",
+          "github-authenticated: issue_read(method=get_comments) for #15, #25, #26, #34, #35, #61"
+        ],
+        "sources": [
+          {
+            "finding": "User reported ARM64 install failure requiring `Python.h`; `@movermeyer` closed it after releasing v2.0.2 with prebuilt `aarch64` wheels.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/issues/34"
+          },
+          {
+            "finding": "Requested prebuilt wheels; `@movermeyer` overhauled the build system and added wheel builds in v2.0.1.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/issues/26"
+          },
+          {
+            "finding": "Requested Python 3.12 wheels; `@movermeyer` noted the library is a no-op on Python 3.11+ and recommended PEP 508 marker `; python_version < '3.11'`, though v2.0.2 later included `cp312` wheels anyway.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/issues/35"
+          },
+          {
+            "finding": "Reported Python 3.13 sdist build failure (`_PyUnicode_Copy`); `@movermeyer` fixed it in v2.0.3 (`#62`) while reiterating that Python 3.11+ users should use `; python_version < '3.11'`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/issues/61"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 51 pull requests (3 open, 48 closed; single page) in `movermeyer/backports.datetime_fromisoformat` and read reviews, comments, and diffs for all non-Dependabot PRs relevant to CI, wheels, packaging, and platform support."
+        },
+        "findings": "No upstream pull request has ever proposed or discussed `riscv64`. The direct architectural precedent is `#48` (`Add support for aarch64 wheel builds`), where `@movermeyer` established the shared `ubuntu-latest` + `docker/setup-qemu-action` (`platforms: all`) + `pyproject.toml` `[tool.cibuildwheel.linux] archs` pattern. Open Dependabot PRs (`#65`, `#68`) and `#69` show that maintainer responsiveness has slowed since December 2024, which is a schedule risk rather than a technical objection.",
+        "queries": [
+          "github-authenticated: list_pull_requests(owner=movermeyer, repo=backports.datetime_fromisoformat, state=all, perPage=100)",
+          "github-authenticated: search_pull_requests(owner=movermeyer, repo=backports.datetime_fromisoformat, query='riscv OR riscv64 OR aarch64 OR arm64 OR wheel')",
+          "github-authenticated: pull_request_read(get/get_reviews/get_comments/get_review_comments) for #23, #27, #29, #48, #62, #63, #64, #69"
+        ],
+        "sources": [
+          {
+            "finding": "`@movermeyer` added `aarch64` wheel builds by adding `docker/setup-qemu-action` (`platforms: all`) to `.github/workflows/publish.yml`, moving cibuildwheel config to `pyproject.toml` with `[tool.cibuildwheel.linux] archs = [\"x86_64\", \"aarch64\"]`, and updating `CHANGELOG.md`, following `closeio/ciso8601#151`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/48"
+          },
+          {
+            "finding": "Open Dependabot PR bumping `pypa/cibuildwheel` from `2.22.0` to `2.23.2` (still older than riscv64 support in cibuildwheel 3.x).",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/68"
+          },
+          {
+            "finding": "Open community PR from `@ejd` (2025-07-29) replacing `ctypes.PyDLL` with `ctypes.pythonapi` for Android compatibility; unreviewed so far, indicating low maintainer activity in 2025.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/69"
+          },
+          {
+            "finding": "Merged community PR from `@edgarrmondragon` fixing the changelog URL in `pyproject.toml`; approved and merged by `@movermeyer` within 2 hours.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/64"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml`, PyPI project metadata, `README.rst`, and GitHub repository metadata for any external project website URL."
+        },
+        "findings": "The project has no standalone website; its official homepage and documentation URLs point directly to the GitHub repository.",
+        "justification": "Authoritative project metadata in `pyproject.toml` and PyPI sets both `Homepage` and `Documentation` to the GitHub repository URL, confirming no separate website exists.",
+        "queries": [
+          "local checkout: inspect pyproject.toml [project.urls] and README.rst",
+          "github-authenticated: search_repositories(query='repo:movermeyer/backports.datetime_fromisoformat')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` sets `Homepage`, `Documentation`, and `Repository` all to `https://github.com/movermeyer/backports.datetime_fromisoformat`.",
+            "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI metadata links exclusively to the GitHub repository; no standalone website exists.",
+            "url": "https://pypi.org/project/backports-datetime-fromisoformat/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`movermeyer/backports.datetime_fromisoformat` (`backports-datetime-fromisoformat` on PyPI) is a CPython C extension that backports Python 3.11's `date.fromisoformat`, `time.fromisoformat`, and `datetime.fromisoformat` to Python < 3.11. Its latest release (`v2.0.3`, published 2024-12-28) publishes 46 prebuilt wheels for Linux `x86_64`/`aarch64` (manylinux and musllinux), macOS, and Windows, plus an sdist, with no `riscv64` wheels on PyPI. Downstream, `riseproject-dev/python-wheels` builds and hosts a single `cp312` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheel on `pypi.riseproject.dev`.\n\nUpstream already builds Linux `aarch64` wheels on a shared `ubuntu-latest` runner via `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel` configured in `pyproject.toml` (`[tool.cibuildwheel.linux] archs = [\"x86_64\", \"aarch64\"]`), introduced by sole maintainer Michael Overmeyer (`@movermeyer`) in `#48`. However, `.github/workflows/publish.yml` pins `pypa/cibuildwheel@v2.22.0`, which predates `riscv64` support. Upgrading `pypa/cibuildwheel` to `v3.4.1` (the latest 3.x release that retains Python 3.8 support while providing first-class `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support), updating `CIBW_ENABLE` from `pypy` to `pypy pypy-eol` to preserve existing `pp38`/`pp39`/`pp310` builds, and adding `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` in `pyproject.toml` enables official riscv64 wheel builds with a minimal configuration change. Verification in the `linux/riscv64` Docker reproduction image confirmed clean compilation with `STRICT_WARNINGS=1` (`-Werror`) and 21/21 passing tests (635 subtests) using only public PyPI pure-Python dependencies.",
+    "tracking_issue_description_digest": "c8e04b75bbc8b2c121d66466fb0cd3a86c23fa68d84310bcddd2e2b807fd51ce"
+  },
+  "digests": {
+    "artifact": "sha256:a0cf6efcd6d8c097af10c471f1910e221fa346a56fae4195dc6b56a9398744ac"
+  },
+  "evidence_id": "plan-movermeyer--backports.datetime_fromisoformat--83-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration riscv64 wheel support for movermeyer/backports.datetime_fromisoformat: PyPI 2.0.3 lacks riscv64 wheels, the C extension compiles cleanly with STRICT_WARNINGS=1 and passes all 21 tests (635 subtests) on linux/riscv64 with pure-Python PyPI dependencies, and upstream already uses shared ubuntu-latest + QEMU + cibuildwheel in publish.yml and pyproject.toml (#48). Recommended upgrading pypa/cibuildwheel to v3.4.1 with CIBW_ENABLE: pypy pypy-eol, adding riscv64 to [tool.cibuildwheel.linux] archs in pyproject.toml, and updating CHANGELOG.md."
+}
