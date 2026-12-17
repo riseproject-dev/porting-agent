@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-17T18:50:05.628107+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "artifact": {
+      "artifact_id": 17150946444,
+      "run_id": "50122336355"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "head_before": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "patch": {
+      "base": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+      "head": "9da4adffced88688d054f7d1d959130cb24a5c55",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zstd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Split into two commits in .github/workflows/build-wheels.yml: (1) switch cp312-* and cp313-* from version: v2 to version: v3 (joerick/cibuildwheel@v3.2.1) while keeping manylinux_2_28 and musllinux_1_2; (2) add riscv64 to archs.linux for cp312-*, cp313-*, and cp314-* and update docker/setup-qemu-action@v1 platforms to 'arm64,riscv64'.",
+          "evidence": "linux/riscv64 Docker build_ext -j4 (-O3) and 35/35 functional tests passed (exit 0, log SHA-256 7aac5d62c92c900233ca8c72e7e641a2eea6a411d56d0f6b74259d0713639e3f); YAML parsed cleanly; pypa/cibuildwheel@v3.2.1 defaults.toml and architecture.py confirmed riscv64 manylinux_2_39/musllinux_1_2 defaults and Windows win32 retention; 3-reviewer round 1 completed with no valid P0/P1 issues.",
+          "lesson": "Keeping CIBW_MANYLINUX_RISCV64_IMAGE unset in the v3 step lets cibuildwheel@v3.2.1 automatically select manylinux_2_39 and musllinux_1_2 for riscv64 while preserving manylinux_2_28 for x86_64/aarch64.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-latest + QEMU cibuildwheel v3.2.1 riscv64 addition"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream workflow history, PRs #274/#295/#297/#300, issue #88, cibuildwheel@v3.2.1 defaults, and docker/setup-qemu-action@v1",
+          "why": "Confirm architecture precedent, version-upgrade requirements, and maintainer expectations before editing .github/workflows/build-wheels.yml"
+        },
+        {
+          "what": "Built bundled libzstd 1.5.7 C extension and ran unittest suite directly in the linux/riscv64 Ubuntu 24.04 Docker image",
+          "why": "Verify native riscv64 compilation and test behavior before and for the workflow change"
+        },
+        {
+          "what": "Committed a 2-commit series upgrading cp312-*/cp313-* to cibuildwheel v3 and adding riscv64 to QEMU platforms and archs.linux for cp312-*..cp314-*, then ran a 3-reviewer review loop",
+          "why": "Follow Rule 9 (separate version upgrade from riscv64 addition) and validate correctness, security, and scope before delivery"
+        }
+      ],
+      "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "8421acaa1c095d93ebbd9fde5c61893aafd7975a55867feb942f5a285bdbb11e",
+      "open_items": [
+        "Observe fork CI on the pushed head to confirm docker/setup-qemu-action@v1 executes riscv64 manylinux_2_39 and musllinux_1_2 containers cleanly and within GitHub Actions job duration limits (upgrade setup-qemu-action to @v3 only if @v1 fails on riscv64)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 1 asserted that switching cp312-*/cp313-* to cibuildwheel@v3.2.1 drops Windows 32-bit (win32) wheels because auto supposedly changed to auto64.",
+            "resolution": "Refuted directly against pypa/cibuildwheel@v3.2.1 source (defaults.toml sets archs=[\"auto\"] and architecture.py auto_archs adds Architecture.x86 when AMD64 is native on windows), so win32 is preserved without change.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "Claimed cibuildwheel v3 drops win32 on windows-latest"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Uploaded artifact names use matrix.cibw.version, so cp312-* and cp313-* artifacts change suffix from -v2 to -v3.",
+            "resolution": "Informational note; no workflow or script references artifact names by suffix, and this matches PR #297 when pp310/pp311 moved to v3.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Artifact name suffix changes from -v2 to -v3 for cp312 and cp313"
+          }
+        ],
+        "round_digests": [
+          "5196a34d09665d108b5815804ef289fc2b8a26103eb4dfb7fd93f8d4a06620bf"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series.mbox (SHA-256 5196a34d09665d108b5815804ef289fc2b8a26103eb4dfb7fd93f8d4a06620bf). Reviewers 2 and 3 returned OK with no findings. Reviewer 1 raised one P1 claiming cibuildwheel@v3.2.1 drops win32 on windows-latest and one P2 informational note about artifact suffix renaming; direct inspection of pypa/cibuildwheel@v3.2.1 defaults.toml and architecture.py proved auto_archs still includes x86 on AMD64 Windows, so the P1 was withdrawn and no code change was needed."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds, tests, and PyPI release coverage for CPython 3.12-3.14 in .github/workflows/build-wheels.yml via a 2-commit series (cibuildwheel v2->v3 upgrade for cp312/cp313, then riscv64 QEMU and archs.linux addition), verified on linux/riscv64 Docker and reviewed by 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker environment verification",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, gcc 13.3.0, setuptools 68.1.2 (log SHA-256 e932ad2e567e677316c1468adde2f69be4fe210df82f305bd5a40efcb3edcab2)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker build (-O3) and 35 functional unit tests",
+          "evidence": "exit 0, 27 C files compiled cleanly, 35/35 tests in tests/test_[cdrv]*.py passed in 0.097s (log SHA-256 7aac5d62c92c900233ca8c72e7e641a2eea6a411d56d0f6b74259d0713639e3f)",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load on fork/.github/workflows/build-wheels.yml exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of .github/workflows/build-wheels.yml",
+          "evidence": "Runs on fork PR after trusted pipeline pushes series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r3:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 3,
+      "task": "development_patch",
+      "worker_run_id": "50122336355"
+    }
+  },
+  "digests": {
+    "report": "354f9d1cee8d2a3db6269cb38bd34a3078e680c971b6076a0d91e8a171eb9ede"
+  },
+  "evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r3-50122336355",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds, tests, and PyPI release coverage for CPython 3.12-3.14 in .github/workflows/build-wheels.yml via a 2-commit series (cibuildwheel v2->v3 upgrade for cp312/cp313, then riscv64 QEMU and archs.linux addition), verified on linux/riscv64 Docker and reviewed by 3 independent reviewers."
+}

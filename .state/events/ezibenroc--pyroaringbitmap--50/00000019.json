@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T18:50:05.628107+00:00",
+  "cause": {
+    "id": "package-comment-7817055196",
+    "type": "tick"
+  },
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/50#issuecomment-7817055196",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50130443531
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

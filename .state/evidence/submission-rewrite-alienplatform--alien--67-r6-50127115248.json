@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:50:05.628107+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "approved_head": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "artifact": {
+      "artifact_id": 17152251238,
+      "expires_at": "2027-01-16T18:46:41Z",
+      "run_id": "50127115248"
+    },
+    "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
+    "body": "## Summary\n\n`alienplatform` on PyPI currently publishes four `cp310-abi3` wheels (`x86_64` and `aarch64` on Linux and macOS) with no `riscv64` wheel and no sdist. `crates/alien-bindings-python` has no architecture-specific code, and `PyO3/maturin-action@v1` cross-compiles `manylinux_2_31` `riscv64` wheels on standard GitHub-hosted Ubuntu runners without QEMU or third-party runners.\n\n## What changes\n\n- **`.github/workflows/python-bindings.yml`**: add a `riscv64` row (`os: ubuntu-latest`, `target: riscv64`, `manylinux: \"2_31\"`) to the `wheels` job matrix.\n- **`.github/workflows/release.yml`**: add a `riscv64` row (`runner: ubuntu-24.04`, `target: riscv64`, `manylinux: \"2_31\"`, `artifact: linux-riscv64`, `smoke: false`, matching the `macos-x86_64` cross-build precedent) to `build-python-wheels`, keeping `./.ci-tool-versions/.github/actions/scan-artifact` directly before `actions/upload-artifact`.\n- **`.github/workflows/release-stable.yml`**: add `qualified-python-linux-riscv64` to the required qualification artifacts in `resolve` and update the expected wheel count in `publish-python` from 4 to 5 to preserve fail-closed PyPI publishing.\n\n## How I tested\n\n- Ran `python3 -I scripts/check-artifact-paths.test.py` (20 unit tests passed) and `python3 -I scripts/check-artifact-paths.py` (all 24 workflow and composite action files passed).\n- Ran the `python-bindings.yml` `wheels` workflow on a fork; all 9 jobs passed, including `wheels (ubuntu-latest, riscv64, 2_31)` cross-compiling and uploading the `alienplatform-ubuntu-latest-riscv64` artifact on `ubuntu-latest` (https://github.com/riseproject-upstreaming/alien/actions/runs/49955323034).\n- Built the `alienplatform` wheel natively in a `linux/riscv64` Ubuntu 24.04 container (`rustc 1.99.0`, `maturin 1.16.0`), checked its `METADATA`, installed the wheel, and ran an import and storage smoke test.\n- Not run: `release.yml` and `release-stable.yml` end-to-end qualification and PyPI publishing (requires upstream release credentials and repository variables).",
+    "candidate_tree": "2dd6eda1773557c3e9f433862aaf091c9a5cc92c",
+    "clean_tree": "bcca36f52cf7a220bc7f9ef73ce6eb1ed090ef73",
+    "commits": [
+      {
+        "message": "ci: build and publish linux riscv64 python wheels\n\nPyPI currently ships four alienplatform cp310-abi3 wheels (x86_64 and\naarch64 on Linux and macOS) with no riscv64 wheel and no sdist. The\nPython bindings crate has no architecture-specific code, and\nPyO3/maturin-action@v1 cross-compiles manylinux_2_31 riscv64 wheels on\nstandard GitHub-hosted Ubuntu runners without QEMU or third-party\nrunners.\n\nAdd the linux/riscv64 matrix row to python-bindings.yml and release.yml\n(with smoke: false, matching the macos-x86_64 cross-build precedent),\nand update release-stable.yml to require qualified-python-linux-riscv64\nand expect five qualified wheels before publishing to PyPI.",
+        "tree": "bcca36f52cf7a220bc7f9ef73ce6eb1ed090ef73"
+      }
+    ],
+    "head": "7bd019c846643583df65edd71128eb59aea38e9c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4",
+    "text_digest": "9133f618c3f95f80bd4b957605a850f6df07bcd42c0ac9e47db3964da1b968c1",
+    "title": "ci: build and publish linux riscv64 python wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4"
+  },
+  "evidence_id": "submission-rewrite-alienplatform--alien--67-r6-50127115248",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

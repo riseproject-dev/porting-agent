@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T18:50:05.628107+00:00",
+  "cause": {
+    "id": "50122336355",
+    "type": "result"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "branch_head": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "previous_head": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "report_evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r3-50122336355",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50130443531
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

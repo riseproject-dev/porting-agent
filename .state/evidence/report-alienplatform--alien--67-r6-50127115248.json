@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T18:50:05.628107+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "artifact": {
+      "artifact_id": 17152251238,
+      "run_id": "50127115248"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "47815f3e4cce896496fb5c89c46a6346604e1e4e"
+      },
+      "series": {
+        "bytes": 3478,
+        "sha256": "c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4",
+        "text": "From 260840c3edc47c070696042c49bdbec117f8d587 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:11:03 +0000\nSubject: [PATCH] ci: build and publish linux riscv64 python wheels\n\nPyPI currently ships four alienplatform cp310-abi3 wheels (x86_64 and\naarch64 on Linux and macOS) with no riscv64 wheel and no sdist. The\nPython bindings crate has no architecture-specific code, and\nPyO3/maturin-action@v1 cross-compiles manylinux_2_31 riscv64 wheels on\nstandard GitHub-hosted Ubuntu runners without QEMU or third-party\nrunners.\n\nAdd the linux/riscv64 matrix row to python-bindings.yml and release.yml\n(with smoke: false, matching the macos-x86_64 cross-build precedent),\nand update release-stable.yml to require qualified-python-linux-riscv64\nand expect five qualified wheels before publishing to PyPI.\n---\n .github/workflows/python-bindings.yml | 3 +++\n .github/workflows/release-stable.yml  | 7 ++++---\n .github/workflows/release.yml         | 5 +++++\n 3 files changed, 12 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/python-bindings.yml b/.github/workflows/python-bindings.yml\nindex 396d583a..850530eb 100644\n--- a/.github/workflows/python-bindings.yml\n+++ b/.github/workflows/python-bindings.yml\n@@ -99,6 +99,9 @@ jobs:\n           - os: ubuntu-24.04-arm\n             target: aarch64\n             manylinux: \"2_28\"\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: \"2_31\"\n           - os: macos-15\n             target: aarch64\n             manylinux: \"off\"\ndiff --git a/.github/workflows/release-stable.yml b/.github/workflows/release-stable.yml\nindex 15328163..36c07eb3 100644\n--- a/.github/workflows/release-stable.yml\n+++ b/.github/workflows/release-stable.yml\n@@ -94,7 +94,8 @@ jobs:\n               qualified-ai-gateway qualified-bindings \\\n               qualified-client-sdks qualified-crates \\\n               qualified-image-digests qualified-npm \\\n-              qualified-python-linux-aarch64 qualified-python-linux-x86_64 \\\n+              qualified-python-linux-aarch64 qualified-python-linux-riscv64 \\\n+              qualified-python-linux-x86_64 \\\n               qualified-python-macos-aarch64 qualified-python-macos-x86_64; do\n               if ! jq -e --arg name \"$required\" 'index($name) != null' \\\n                 <<< \"$available_artifacts\" >/dev/null; then\n@@ -240,8 +241,8 @@ jobs:\n           import urllib.request\n \n           wheels = sorted(glob.glob(\"dist/*.whl\"))\n-          if len(wheels) != 4:\n-              raise SystemExit(f\"expected four qualified wheels, found {wheels}\")\n+          if len(wheels) != 5:\n+              raise SystemExit(f\"expected five qualified wheels, found {wheels}\")\n           expected = {\n               os.path.basename(path): hashlib.sha256(open(path, \"rb\").read()).hexdigest()\n               for path in wheels\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 068bad58..3db71e40 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -1021,6 +1021,11 @@ jobs:\n             manylinux: \"2_28\"\n             artifact: linux-aarch64\n             smoke: true\n+          - runner: ubuntu-24.04\n+            target: riscv64\n+            manylinux: \"2_31\"\n+            artifact: linux-riscv64\n+            smoke: false\n           - runner: macos-15\n             target: aarch64\n             manylinux: \"off\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked fe695b03 onto base_sha d577ecf2c87685e96d4f772a5218517f0e98691c on branch rewrite, amended the commit message to explain why within 72-character lines, wrote PR text matching AGENTS.md and recent upstream PRs, and fixed Round 1 review findings in text.md.",
+          "evidence": "Tree bcca36f52cf7a220bc7f9ef73ce6eb1ed090ef73 matches fe695b03^{tree}; series_digest c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4; Round 2 reviewers (2/2) returned OK.",
+          "lesson": "Cite only CI run URLs and verification phrasing directly recorded in history.json so reviewers can verify every claim from local evidence.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked commit with motivation-focused body and history-backed PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug series on base_sha (branch rewrite) and verified tree equality",
+          "why": "Exclude all five {debug} fork-CI commits while preserving the exact approved code tree and commit conventions."
+        },
+        {
+          "what": "Drafted upstream PR title and description and ran a 2-round review loop",
+          "why": "Ensure compliance with AGENTS.md, commit_rules, maintainer expectations, and exact factual backing from history.json."
+        }
+      ],
+      "contribution_id": "alienplatform--alien/67",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "bdf0995aaa32b36d34a630e0a2b6195f3f91eed807eb308aa5a88f5575ad2ec5",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:16 cited run 50113024475 (absent from history.json) and a wheel glob pattern from plan.json instead of the recorded green 9-job python-bindings.yml run and artifact name.",
+            "resolution": "Updated text.md:16 to cite recorded run https://github.com/riseproject-upstreaming/alien/actions/runs/49955323034 (all 9 jobs passed) and uploaded artifact alienplatform-ubuntu-latest-riscv64; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR description cited fork CI run ID and wheel filename pattern not recorded in history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:17 quoted literal import/storage expressions from plan.json next_steps rather than the summary recorded in history.json.",
+            "resolution": "Tightened text.md:17 to 'ran an import and storage smoke test' matching history.json verbatim; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PR description quoted literal smoke-test Python expressions from plan.json rather than history.json"
+          }
+        ],
+        "round_digests": [
+          "c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4",
+          "c61e65c149a6cca9efca623c9274c165da1aaa8c8f4b49cf0e200c96f2d749f4"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel reviewers (commit/tree OK, PR conventions/expectations OK, factual accuracy flagged 1 P1 unrecorded fork CI run URL and 1 P2 plan-derived smoke-test wording in text.md). Updated text.md without touching code or series.mbox, then ran Round 2 with 2 fresh reviewers; both confirmed the fixes and returned OK.",
+        "text_digest": "9133f618c3f95f80bd4b957605a850f6df07bcd42c0ac9e47db3964da1b968c1"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for alienplatform/alien: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite (dropping all five {debug} commits), refined the commit body to explain motivation within 72-char lines, drafted the Conventional Commits PR title and description, and completed a 2-round independent review loop with zero open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between approved non-debug commit fe695b03 and rewrite HEAD 260840c3",
+          "evidence": "git rev-parse fe695b03^{tree} == git rev-parse HEAD^{tree} == bcca36f52cf7a220bc7f9ef73ce6eb1ed090ef73",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules (prefix, lowercase, no trailing period, <=72 char lines, 1 commit, no Signed-off-by)",
+          "evidence": "Subject 49 chars ('ci: build and publish linux riscv64 python wheels'); max body line 71 chars; 1 commit; no trailers.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers): 2 OK, 1 flagged P1/P2 in text.md; Round 2 (2 fresh reviewers): 2/2 OK, zero findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "alienplatform--alien/67@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:25:42.611141+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "50127115248"
+    }
+  },
+  "digests": {
+    "report": "ae16abd295e6c93c459754944c9bb54adac931912aaedb89bae31f6e6f4eedd2"
+  },
+  "evidence_id": "report-alienplatform--alien--67-r6-50127115248",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for alienplatform/alien: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite (dropping all five {debug} commits), refined the commit body to explain motivation within 72-char lines, drafted the Conventional Commits PR title and description, and completed a 2-round independent review loop with zero open findings."
+}

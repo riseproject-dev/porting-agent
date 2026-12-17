@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499897638-50058852179-1",
-    "head": "575b3330300b19bfa79435584a84f7e61fe357c8",
+    "command_id": "package-comment-7817054055",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/56#issuecomment-7817054055",
+    "head": "5f957efb65856abd5209628335dc861ee05c5801",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1499897638-50058852179-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T18:50:05.628107+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-dnicolodi--python-siphash24--56-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 56,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/56"
   },
-  "updated_at": "2026-12-17T18:42:46.104209+00:00",
+  "updated_at": "2026-12-17T18:50:05.628107+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "2f762573726bd0775d85a7ac853958c4e76680a1",

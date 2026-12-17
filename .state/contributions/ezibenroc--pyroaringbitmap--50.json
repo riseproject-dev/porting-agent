@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499904875-50023240305-1",
-    "head": "e32933ad73545a1c39c4e944ba1a3f8231ae2863",
+    "command_id": "package-comment-7817055196",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/50#issuecomment-7817055196",
+    "head": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1499904875-50023240305-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T18:50:05.628107+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-ezibenroc--pyroaringbitmap--50-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 50,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/50"
   },
-  "updated_at": "2026-12-17T18:42:46.104209+00:00",
+  "updated_at": "2026-12-17T18:50:05.628107+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b337cfb266140f0c16296f7f606391e514f1583d",

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T18:50:05.628107+00:00",
+  "cause": {
+    "id": "branch:9da4adffced8",
+    "type": "observation"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50130443531
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "revision": 4
+  }
+}
