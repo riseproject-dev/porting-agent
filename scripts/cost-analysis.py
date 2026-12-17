@@ -270,36 +270,62 @@ def collect(args) -> list[dict]:
     return out
 
 
-def row(*cells) -> str:
-    return "| " + " | ".join(str(c) for c in cells) + " |"
+class Table:
+    """A Markdown table; `numeric` names the columns aligned right on a terminal."""
+
+    def __init__(self, title: str, headers: list[str], numeric: set[int]):
+        self.title, self.headers, self.numeric, self.rows = title, headers, numeric, []
+
+    def add(self, *cells) -> None:
+        self.rows.append([str(c) for c in cells])
+
+    def render(self, aligned: bool) -> list[str]:
+        rows = [[re.sub(r"\*\*(.*?)\*\*", r"\1", c) if aligned else c for c in r] for r in self.rows]
+        if not aligned:
+            return [f"## {self.title}", "", "| " + " | ".join(self.headers) + " |",
+                    "| " + " | ".join("---" for _ in self.headers) + " |",
+                    *("| " + " | ".join(r) + " |" for r in rows)]
+        widths = [max(len(c) for c in col) for col in zip(self.headers, *rows)]
+
+        def line(cells):
+            return "| " + " | ".join(c.rjust(w) if i in self.numeric else c.ljust(w)
+                                     for i, (c, w) in enumerate(zip(cells, widths))) + " |"
+
+        rule = "| " + " | ".join(("-" * (w - 1) + ":") if i in self.numeric else "-" * w
+                                 for i, w in enumerate(widths)) + " |"
+        return [f"## {self.title}", "", line(self.headers), rule, *(line(r) for r in rows)]
 
 
-def markdown(runs: list[dict], with_runs: bool) -> str:
+def markdown(runs: list[dict], with_runs: bool, aligned: bool = False) -> str:
+    """The report as Markdown; `aligned` pads the columns for a terminal."""
     if not runs:
         return "No runs match.\n"
     total = sum(r["cost"] for r in runs)
-    lines = ["## Cost per workflow", "",
-             row("Workflow", "Runs", "Total $", "Mean $/run", "Median $/run", "Max $/run", "Share"),
-             row(*["---"] * 7)]
+    tables = []
+
+    t = Table("Cost per workflow", ["Workflow", "Runs", "Total $", "Mean $/run", "Median $/run", "Max $/run",
+                                    "Share"], {1, 2, 3, 4, 5, 6})
     for wf, _ in WORKFLOWS:
         c = [r["cost"] for r in runs if r["workflow"] == wf]
         if c:
-            lines.append(row(wf, len(c), f"{sum(c):.2f}", f"{statistics.mean(c):.2f}",
-                             f"{statistics.median(c):.2f}", f"{max(c):.2f}", f"{100 * sum(c) / total:.0f}%"))
-    lines.append(row("**all**", len(runs), f"**{total:.2f}**", f"{total / len(runs):.2f}", "", "", "100%"))
+            t.add(wf, len(c), f"{sum(c):.2f}", f"{statistics.mean(c):.2f}", f"{statistics.median(c):.2f}",
+                  f"{max(c):.2f}", f"{100 * sum(c) / total:.0f}%")
+    t.add("**all**", len(runs), f"**{total:.2f}**", f"{total / len(runs):.2f}", "", "", "100%")
+    tables.append(t)
 
-    lines += ["", "## Cost per task kind", "",
-              row("Workflow", "Task kind", "Runs", "Total $", "Mean $/run", "Subagent share"), row(*["---"] * 6)]
+    t = Table("Cost per task kind", ["Workflow", "Task kind", "Runs", "Total $", "Mean $/run", "Subagent share"],
+              {2, 3, 4, 5})
     kinds = collections.defaultdict(list)
     for r in runs:
         kinds[(r["workflow"], r["kind"])].append(r)
     for (wf, kind), rs in sorted(kinds.items(), key=lambda kv: -sum(r["cost"] for r in kv[1])):
         c = sum(r["cost"] for r in rs)
         sub = sum(r["subagent_cost"] for r in rs)
-        lines.append(row(wf, kind, len(rs), f"{c:.2f}", f"{c / len(rs):.2f}", f"{100 * sub / c:.0f}%" if c else "-"))
+        t.add(wf, kind, len(rs), f"{c:.2f}", f"{c / len(rs):.2f}", f"{100 * sub / c:.0f}%" if c else "-")
+    tables.append(t)
 
-    lines += ["", "## Cost per tracking issue", "",
-              row("Issue", "Project", "Phase", "Planner $ (runs)", "Worker $ (runs)", "Total $"), row(*["---"] * 6)]
+    t = Table("Cost per tracking issue", ["Issue", "Project", "Phase", "Planner $ (runs)", "Worker $ (runs)",
+                                          "Total $"], {0, 3, 4, 5})
     issues = collections.defaultdict(list)
     for r in runs:
         issues[(r["issue"], r["project"])].append(r)
@@ -308,22 +334,28 @@ def markdown(runs: list[dict], with_runs: bool) -> str:
         for wf, _ in WORKFLOWS:
             sel = [r["cost"] for r in rs if r["workflow"] == wf]
             cells.append(f"{sum(sel):.2f} ({len(sel)})")
-        lines.append(row(f"#{issue}", project.replace("--", "/", 1), rs[0]["phase"], *cells,
-                         f"**{sum(r['cost'] for r in rs):.2f}**"))
-
-    estimated = [r for r in runs if r["estimated"]]
-    lines += ["", f"Runs: {len(runs)}, from {runs[0]['created'][:10]} to {runs[-1]['created'][:10]}. "
-              f"Estimated from the proxy log: {len(estimated)} runs, ${sum(r['cost'] for r in estimated):.2f}."]
+        t.add(f"#{issue}", project.replace("--", "/", 1), rs[0]["phase"], *cells,
+              f"**{sum(r['cost'] for r in rs):.2f}**")
+    tables.append(t)
 
     if with_runs:
-        lines += ["", "## Cost per run", "",
-                  row("Run", "Date", "Workflow", "Task", "Conclusion", "Main turns", "Subagent calls",
-                      "Main $", "Subagent $", "Total $"), row(*["---"] * 10)]
+        t = Table("Cost per run", ["Run", "Date", "Workflow", "Task", "Conclusion", "Main turns", "Subagent calls",
+                                   "Main $", "Subagent $", "Total $"], {5, 6, 7, 8, 9})
         for r in runs:
-            lines.append(row(f"[{r['run']}]({r['url']})", r["created"][:10], r["workflow"], r["title"],
-                             r["conclusion"], r["main_turns"], r["subagent_calls"], f"{r['main_cost']:.2f}",
-                             f"{r['subagent_cost']:.2f}", f"{r['cost']:.2f}" + (" (est.)" if r["estimated"] else "")))
-    return "\n".join(lines) + "\n"
+            t.add(r["run"] if aligned else f"[{r['run']}]({r['url']})", r["created"][:10], r["workflow"],
+                  r["title"], r["conclusion"], r["main_turns"], r["subagent_calls"], f"{r['main_cost']:.2f}",
+                  f"{r['subagent_cost']:.2f}", f"{r['cost']:.2f}" + (" (est.)" if r["estimated"] else ""))
+
+    estimated = [r for r in runs if r["estimated"]]
+    note = (f"Runs: {len(runs)}, from {runs[0]['created'][:10]} to {runs[-1]['created'][:10]}. "
+            f"Estimated from the proxy log: {len(estimated)} runs, ${sum(r['cost'] for r in estimated):.2f}.")
+    lines = []
+    for table in tables:
+        lines += table.render(aligned) + [""]
+    lines += [note, ""]
+    if with_runs:
+        lines += t.render(aligned) + [""]
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -337,7 +369,8 @@ def main() -> int:
     p.add_argument("--price-input", type=float, default=3.0, help="USD per million uncached input tokens")
     p.add_argument("--price-cached", type=float, default=0.15, help="USD per million cached input tokens")
     p.add_argument("--price-output", type=float, default=15.0, help="USD per million output tokens")
-    p.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p.add_argument("--format", choices=("markdown", "json"), default="markdown",
+                   help="markdown (default; columns are padded when stdout is a terminal) or json")
     p.add_argument("--runs", action="store_true", help="also print one Markdown row per run")
     p.add_argument("--jobs", type=int, default=6, help="parallel artifact downloads")
     p.add_argument("-v", "--verbose", action="store_true",
@@ -352,7 +385,7 @@ def main() -> int:
         json.dump(runs, sys.stdout, indent=1)
         sys.stdout.write("\n")
     else:
-        sys.stdout.write(markdown(runs, args.runs))
+        sys.stdout.write(markdown(runs, args.runs, aligned=sys.stdout.isatty()))
     return 0
 
 
