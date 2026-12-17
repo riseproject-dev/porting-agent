@@ -1,0 +1,168 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "207155071756f81378cd52b90e376b5b117639df",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116002,
+        "name": "🐳 manylinux_2_24_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116314,
+        "name": "🐳 manylinux_2_34_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116360,
+        "name": "🐳 manylinux_2_34_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116366,
+        "name": "🐳 manylinux_2_31_armv7l",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116391,
+        "name": "🐳 manylinux_2_34_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116433,
+        "name": "🐳 manylinux_2_28_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116438,
+        "name": "🐳 manylinux_2_28_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116466,
+        "name": "🐳 manylinux_2_34_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116468,
+        "name": "🐳 manylinux_2_24_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116517,
+        "name": "🐳 manylinux_2_28_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116520,
+        "name": "🐳 manylinux_2_24_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116543,
+        "name": "🐳 manylinux_2_24_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116589,
+        "name": "🐳 manylinux_2_39_riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153932116645,
+        "name": "🐳 manylinux_2_28_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pylibssh",
+    "repository_id": 1499836874,
+    "run_attempt": 1,
+    "run_id": 49941991787,
+    "test_merge_sha": null,
+    "workflow_id": 457121586,
+    "workflow_path": ".github/workflows/build-manylinux-container-images.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T01:18:01.082903+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "debug_present": false,
+  "evidence_id": "ci-1499836874-49941991787-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-manylinux-container-images.yml run 49941991787 attempt 1: passed"
+}

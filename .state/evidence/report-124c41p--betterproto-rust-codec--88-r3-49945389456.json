@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T01:18:01.082903+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "artifact": {
+      "artifact_id": 17068673057,
+      "run_id": "49945389456"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "40e2883d9cf0778d70ea0436cfe229a12015e14d",
+    "head_before": "d01532ece5559c194e09e900d2524021d584fe58",
+    "patch": {
+      "base": "d01532ece5559c194e09e900d2524021d584fe58",
+      "head": "40e2883d9cf0778d70ea0436cfe229a12015e14d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/betterproto-rust-codec"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Changed jobs.linux.runs-on from ubuntu-latest to ubuntu-24.04 in commit be3d431656224f725192cdc57e8681f44c76cc57 to avoid Docker 29.4.2 seccomp blocking socketcall(2) in manylinux2014_i686 on ubuntu-26.04, keeping the shared-runner Linux matrix topology. Added separate commit 40e2883d9cf0778d70ea0436cfe229a12015e14d ({debug}) setting if: false on jobs.macos per Rule 3 for no_runner cancellations.",
+          "evidence": "Commits be3d431656224f725192cdc57e8681f44c76cc57 and 40e2883d9cf0778d70ea0436cfe229a12015e14d; YAML valid; riscv64 wheel build and betterproto round-trip passed (exit 0, log sha256 c8a62382c706a0e7ceafe5d6b5d681d118f25bbd716e61c560d3c61ab1d9b260); 3/3 reviewers returned Verdict: OK.",
+          "lesson": "ubuntu-latest currently maps to ubuntu-26.04 with Docker 29.4.2, breaking 32-bit i386 glibc containers (manylinux2014_i686) via seccomp socketcall denial; pinning jobs.linux to ubuntu-24.04 fixes x86 without changing the shared runner topology.",
+          "outcome": "adopted",
+          "title": "Pin jobs.linux to ubuntu-24.04 and disable jobs.macos in a separate {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed failing job linux (x86) and cancelled jobs macos (x86_64) and macos (aarch64) in fork CI run 49927632632",
+          "why": "Identify root causes of all non-passing jobs in ci-1499806284-49927632632-1 before editing .github/workflows/CI.yml"
+        },
+        {
+          "what": "Appended two commits to riscv64-dev: (1) pin jobs.linux.runs-on to ubuntu-24.04, and (2) {debug} add if: false to jobs.macos",
+          "why": "Fix linux (x86) DNS failure under ubuntu-26.04 Docker 29.4.2 (actions/runner-images#14790, PyO3/maturin-action#484) that fail-fast cancelled linux (riscv64), and handle macOS no_runner cancellations per Rule 3"
+        },
+        {
+          "what": "Built and round-trip tested betterproto-rust-codec release wheel in the linux/riscv64 reproduction image and ran 3-reviewer review loop",
+          "why": "Complete mandatory riscv64 reproduction and independent review before delivering the repair series"
+        }
+      ],
+      "contribution_id": "124c41p--betterproto-rust-codec/88",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "RuntimeError: Given object is not a valid betterproto message (exit 1, log sha256 6503bd61cc7686a81d5f2f71f5a8c07d5458af456354a22fb0c65a23ab71862d); checked betterproto_rust_codec.pyi and re-ran with out = Sample(); deserialize(out, raw), which passed (exit 0).",
+          "what": "Initial round-trip smoke test snippet in the riscv64 container passed class Sample instead of an instance Sample() to betterproto_rust_codec.deserialize(msg, data)"
+        }
+      ],
+      "history_digest": "64b469c87012fa651b7848cb1782bb370d4bae5c78421b6a3356f9917d8e8ba8",
+      "open_items": [
+        "Fork GitHub Actions CI run on pull_request for head 40e2883d9cf0778d70ea0436cfe229a12015e14d to confirm all 7 Linux targets (including x86 and riscv64), Windows, and sdist pass on ubuntu-24.04."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ea3b420b446ea6247758029e42cd6bb97d60ea53b59f7db59936f3060eabbfb7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series ea3b420b446ea6247758029e42cd6bb97d60ea53b59f7db59936f3060eabbfb7 with 3 fresh read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All 3 returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49927632632 on d01532ece5559c194e09e900d2524021d584fe58 by pinning jobs.linux to ubuntu-24.04 to fix the ubuntu-26.04/Docker 29.4.2 socketcall DNS failure in manylinux2014_i686 (linux (x86)) and adding a separate {debug} commit disabling jobs.macos (if: false) due to no_runner on macos-latest. Verified riscv64 release wheel build and round-trip smoke test in the reproduction image and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of .github/workflows/CI.yml",
+          "evidence": "python3 yaml.safe_load parsed .github/workflows/CI.yml; jobs.linux.runs-on == ubuntu-24.04, 7 Linux targets including riscv64, jobs.macos.if == False",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 release wheel build and betterproto round-trip smoke test",
+          "evidence": "docker run --rm --platform linux/riscv64 exit 0; built betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl (420960 bytes) and passed serialize/deserialize round-trip; log sha256 c8a62382c706a0e7ceafe5d6b5d681d118f25bbd716e61c560d3c61ab1d9b260",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (round 1)",
+          "evidence": "All 3 fresh reviewer subagents (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned Verdict: OK with 0 findings on series sha256 ea3b420b446ea6247758029e42cd6bb97d60ea53b59f7db59936f3060eabbfb7",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:47:18.296959+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49945389456"
+    }
+  },
+  "digests": {
+    "report": "de6613ba452f54413426c9599025a7061ff76c4f0ddba4be1a6f04ac775b02a7"
+  },
+  "evidence_id": "report-124c41p--betterproto-rust-codec--88-r3-49945389456",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49927632632 on d01532ece5559c194e09e900d2524021d584fe58 by pinning jobs.linux to ubuntu-24.04 to fix the ubuntu-26.04/Docker 29.4.2 socketcall DNS failure in manylinux2014_i686 (linux (x86)) and adding a separate {debug} commit disabling jobs.macos (if: false) due to no_runner on macos-latest. Verified riscv64 release wheel build and round-trip smoke test in the reproduction image and passed a 1-round 3-reviewer review loop cleanly."
+}
