@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T06:39:45.882245+00:00",
+  "cause": {
+    "id": "ci-1499961207-49964825409-1",
+    "type": "observation"
+  },
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49993443179
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

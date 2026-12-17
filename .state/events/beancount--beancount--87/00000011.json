@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T06:39:45.882245+00:00",
+  "cause": {
+    "id": "49991853514",
+    "type": "result"
+  },
+  "contribution_id": "beancount--beancount/87",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/beancount/commit/502dfe41307ce1406f5c3cf9f8bea4db84175868, wheels.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934892065, including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891881), mypy, and all non-cancelled tests passed. Fork CI failed only on two pre-existing upstream bugs in linting.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891953) that already fail on base https://github.com/beancount/beancount/commit/a8dfa67d85d93412a5873844789f7b619f9132e1 (upstream https://github.com/beancount/beancount/actions/runs/47254643799, fork https://github.com/riseproject-upstreaming/beancount/actions/runs/49918637607) -- `lint` (`make lint`: no `lint` target in `Makefile`) and `pre-commit` (trailing whitespace in untouched `beancount/core/account_test.py`) -- plus 3 `no_runner` macos-latest cancellations in tests.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891956). Neither `Makefile` nor `beancount/core/account_test.py` is in `allowed_paths`, so disabling macOS in `tests.yaml` alone still leaves `linting.yaml` red. How should we proceed?\n\nOptions:\n1. Accept the current commit as-is and advance to submission, waiving the pre-existing `linting.yaml` failures and `macos-latest` cancellations.\n2. Push `{debug}` commit(s) disabling `macos` in `.github/workflows/tests.yaml` and `lint`/`pre-commit` in `.github/workflows/linting.yaml` on the fork so PR CI passes before submission rewrite strips `{debug}` commits.\n3. Park until upstream fixes `Makefile` and `beancount/core/account_test.py` on `master`, then rebase.\n\nRecommendation: Option 1 (`wheels.yaml` built `wheels-Linux-riscv64` cleanly and our series has no defects); choose Option 2 if green fork CI is required.",
+    "question_evidence_id": "question-beancount--beancount--87-r2-49991853514",
+    "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/beancount/commit/502dfe41307ce1406f5c3cf9f8bea4db84175868, wheels.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934892065, including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891881), mypy, and all non-cancelled tests passed. Fork CI failed only on two pre-existing upstream bugs in linting.yaml (https://github.com/",
+    "report_evidence_id": "report-beancount--beancount--87-r2-49991853514",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49993443179
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

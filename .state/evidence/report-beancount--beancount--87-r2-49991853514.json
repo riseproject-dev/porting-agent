@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-17T06:39:45.882245+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "artifact": {
+      "artifact_id": 17087168345,
+      "run_id": "49991853514"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/beancount/commit/502dfe41307ce1406f5c3cf9f8bea4db84175868, wheels.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934892065, including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891881), mypy, and all non-cancelled tests passed. Fork CI failed only on two pre-existing upstream bugs in linting.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891953) that already fail on base https://github.com/beancount/beancount/commit/a8dfa67d85d93412a5873844789f7b619f9132e1 (upstream https://github.com/beancount/beancount/actions/runs/47254643799, fork https://github.com/riseproject-upstreaming/beancount/actions/runs/49918637607) -- `lint` (`make lint`: no `lint` target in `Makefile`) and `pre-commit` (trailing whitespace in untouched `beancount/core/account_test.py`) -- plus 3 `no_runner` macos-latest cancellations in tests.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891956). Neither `Makefile` nor `beancount/core/account_test.py` is in `allowed_paths`, so disabling macOS in `tests.yaml` alone still leaves `linting.yaml` red. How should we proceed?\n\nOptions:\n1. Accept the current commit as-is and advance to submission, waiving the pre-existing `linting.yaml` failures and `macos-latest` cancellations.\n2. Push `{debug}` commit(s) disabling `macos` in `.github/workflows/tests.yaml` and `lint`/`pre-commit` in `.github/workflows/linting.yaml` on the fork so PR CI passes before submission rewrite strips `{debug}` commits.\n3. Park until upstream fixes `Makefile` and `beancount/core/account_test.py` on `master`, then rebase.\n\nRecommendation: Option 1 (`wheels.yaml` built `wheels-Linux-riscv64` cleanly and our series has no defects); choose Option 2 if green fork CI is required.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream CI failure in .github/workflows/linting.yaml job `lint`: `make lint` fails because `Makefile` (outside allowed_paths) has no `lint` target (reproduces on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 in upstream run 47254643799 and fork run 49918637607).",
+          "Pre-existing upstream CI failure in .github/workflows/linting.yaml job `pre-commit`: `trailing-whitespace` fails only on untouched `beancount/core/account_test.py` (outside allowed_paths, introduced in upstream commit 9747213802acb733ce53acc6e963f5961f47d6cd; reproduces on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1).",
+          "Three `macos-latest` jobs in .github/workflows/tests.yaml (run 49934891956: `test (macos, 3.10)`, `test (macos, 3.11)`, `test (macos, 3.14)`) were cancelled with `no_runner`; disabling macOS alone via a `{debug}` commit would still leave fork CI red due to `linting.yaml`."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/beancount/commit/502dfe41307ce1406f5c3cf9f8bea4db84175868, wheels.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934892065, including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891881), mypy, and all non-cancelled tests passed. Fork CI failed only on two pre-existing upstream bugs in linting.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891953) that already fail on base https://github.com/beancount/beancount/commit/a8dfa67d85d93412a5873844789f7b619f9132e1 (upstream https://github.com/beancount/beancount/actions/runs/47254643799, fork https://github.com/riseproject-upstreaming/beancount/actions/runs/49918637607) -- `lint` (`make lint`: no `lint` target in `Makefile`) and `pre-commit` (trailing whitespace in untouched `beancount/core/account_test.py`) -- plus 3 `no_runner` macos-latest cancellations in tests.yaml (https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891956). Neither `Makefile` nor `beancount/core/account_test.py` is in `allowed_paths`, so disabling macOS in `tests.yaml` alone still leaves `linting.yaml` red. How should we proceed?\n\nOptions:\n1. Accept the current commit as-is and advance to submission, waiving the pre-existing `linting.yaml` failures and `macos-latest` cancellations.\n2. Push `{debug}` commit(s) disabling `macos` in `.github/workflows/tests.yaml` and `lint`/`pre-commit` in `.github/workflows/linting.yaml` on the fork so PR CI passes before submission rewrite strips `{debug}` commits.\n3. Park until upstream fixes `Makefile` and `beancount/core/account_test.py` on `master`, then rebase.\n\nRecommendation: Option 1 (`wheels.yaml` built `wheels-Linux-riscv64` cleanly and our series has no defects); choose Option 2 if green fork CI is required.",
+        "expected_head": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a {debug} commit or trigger a new fork CI run because .github/workflows/linting.yaml will still deterministically fail on pre-existing upstream bugs outside allowed_paths until a human decides how to proceed."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs for 502dfe41307ce1406f5c3cf9f8bea4db84175868: wheels.yaml (49934892065, all 9 artifacts including wheels-Linux-riscv64 succeeded), install.yaml (49934891881, succeeded), tests.yaml (49934891956, 12/15 passed, 3 macos-latest jobs cancelled with no_runner), linting.yaml (49934891953, mypy passed, lint and pre-commit failed).",
+          "Verified pre-existing baseline failures on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 in upstream linting.yaml run 47254643799 and fork linting.yaml run 49918637607: both failed identically on `make lint` (missing Makefile target) and `pre-commit` (`trailing-whitespace` in untouched beancount/core/account_test.py from commit 9747213802acb733ce53acc6e963f5961f47d6cd).",
+          "Verified in the ubuntu-24.04-riscv reproduction container (uname -m == riscv64) that pyproject.toml and .github/workflows/wheels.yaml parse cleanly (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-beancount--beancount--87-r2-49991853514",
+    "report": {
+      "approaches": [
+        {
+          "description": "Report the exact causal evidence showing wheels.yaml (including riscv64), install.yaml, mypy, and all non-cancelled tests passed, while linting.yaml fails deterministically on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 outside allowed_paths, and ask a human to choose between accepting 502dfe4 as-is, authorizing fork-only {debug} workflow disables, or waiting for upstream.",
+          "evidence": "Upstream run 47254643799 and fork run 49918637607 on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 both failed identically on `lint` and `pre-commit`; fork wheels.yaml run 49934892065 passed all 9 artifacts including wheels-Linux-riscv64 (2534174 bytes).",
+          "lesson": "When deterministic pre-existing upstream failures outside allowed_paths block green CI alongside no_runner cancellations, ask a human rather than burning a repair try on a partial {debug} commit that cannot turn CI green.",
+          "outcome": "adopted",
+          "title": "Escalate pre-existing out-of-scope linting.yaml failures via needs_clarification"
+        },
+        {
+          "description": "Remove `macos` from the tests.yaml OS matrix per Rule 3 to resolve the 3 no_runner cancellations without touching linting.yaml.",
+          "evidence": "Even with tests.yaml green, .github/workflows/linting.yaml (`lint` and `pre-commit`) deterministically fails on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1, so the next CI run would still fail and consume a repair try.",
+          "lesson": "Only push a Rule 3 {debug} commit for cancelled runners when the remaining failures are also repairable or authorized to be bypassed.",
+          "outcome": "abandoned",
+          "title": "Push a {debug} commit disabling macos in .github/workflows/tests.yaml only"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited CI evidence ci-1499866780-49934892065-1, workflow runs on riseproject-upstreaming/beancount, and upstream baseline CI runs on beancount/beancount.",
+          "why": "Determine whether any failure on 502dfe41307ce1406f5c3cf9f8bea4db84175868 was caused by the riscv64 series or is fixable within allowed_paths."
+        },
+        {
+          "what": "Verified git history of Makefile, beancount/core/account_test.py, and .github/workflows/linting.yaml, and ran a TOML/YAML validation check in the ubuntu-24.04-riscv container.",
+          "why": "Confirm the root causes of `lint` and `pre-commit` failures exist unmodified on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 and that our touched files are clean."
+        }
+      ],
+      "contribution_id": "beancount--beancount/87",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891953 (job 153907702020); pre-existing on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1 in upstream run 47254643799 and fork run 49918637607.",
+          "what": "Fork linting.yaml job `lint` failed with `make: *** No rule to make target 'lint'. Stop.` (exit 2)."
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891953 (job 153907701903); introduced in upstream commit 9747213802acb733ce53acc6e963f5961f47d6cd; pre-existing in upstream run 47254643799 and fork run 49918637607. All checks on pyproject.toml and .github/workflows/wheels.yaml passed.",
+          "what": "Fork linting.yaml job `pre-commit` failed on `trailing-whitespace` in untouched `beancount/core/account_test.py` lines 81 and 85."
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/beancount/actions/runs/49934891956 (jobs 153907701952, 153907702104, 153907702293).",
+          "what": "Fork tests.yaml jobs `test (macos, 3.10)`, `test (macos, 3.11)`, and `test (macos, 3.14)` were cancelled with `no_runner` on `macos-latest`."
+        }
+      ],
+      "history_digest": "6d10c2a89bbdf5dcfc45b860a1152802001bd5514b3970fecd225e2da62ac831",
+      "open_items": [
+        "Awaiting human decision on whether to accept 502dfe41307ce1406f5c3cf9f8bea4db84175868 as-is, authorize fork-only {debug} disables for both tests.yaml (macos) and linting.yaml (lint, pre-commit), or park until upstream fixes master."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI on 502dfe41307ce1406f5c3cf9f8bea4db84175868: wheels.yaml (including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml, mypy, and all non-cancelled tests.yaml jobs passed. Remaining failures are two deterministic pre-existing upstream bugs in linting.yaml outside allowed_paths (missing `lint` target in Makefile; trailing whitespace in untouched beancount/core/account_test.py) plus three no_runner macos-latest cancellations in tests.yaml. Delivered needs_clarification for a human decision.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork wheels.yaml CI on 502dfe41307ce1406f5c3cf9f8bea4db84175868",
+          "evidence": "Run 49934892065 succeeded on all 8 platforms including Build wheels (ubuntu-24.04-riscv, riscv64) (job 153907701985), uploading wheels-Linux-riscv64 (2534174 bytes) and sdist.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork install.yaml and linting.yaml mypy job on 502dfe41307ce1406f5c3cf9f8bea4db84175868",
+          "evidence": "install.yaml run 49934891881 passed (install-from-sdist, install-from-sources); linting.yaml mypy job 153907701428 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream and fork baseline linting.yaml on base_sha a8dfa67d85d93412a5873844789f7b619f9132e1",
+          "evidence": "Upstream run 47254643799 and fork run 49918637607 both failed identically on `lint` and `pre-commit`, confirming pre-existing upstream failures.",
+          "result": "failed"
+        },
+        {
+          "check": "TOML and YAML syntax validation in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m reported riscv64, log sha256 1291bda8759c680e29728051d2a78542ec2642eddf0ea0aa0cb1d638df0cc25e.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "beancount--beancount/87@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:20:40.633256+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49991853514"
+    }
+  },
+  "digests": {
+    "report": "5b9c9f28fd4d73480549900bf5abc88dcd5a72bcfc990aa0941b37ce51d17efc"
+  },
+  "evidence_id": "report-beancount--beancount--87-r2-49991853514",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI on 502dfe41307ce1406f5c3cf9f8bea4db84175868: wheels.yaml (including Build wheels (ubuntu-24.04-riscv, riscv64)), install.yaml, mypy, and all non-cancelled tests.yaml jobs passed. Remaining failures are two deterministic pre-existing upstream bugs in linting.yaml outside allowed_paths (missing `lint` target in Makefile; trailing whitespace in untouched beancount/core/account_test.py) plus three no_runner macos-latest cancellations in tests.yaml. Delivered needs_clarification for a human decision."
+}

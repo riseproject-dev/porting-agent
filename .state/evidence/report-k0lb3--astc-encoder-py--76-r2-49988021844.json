@@ -1,0 +1,142 @@
+{
+  "collected_at": "2026-12-17T06:39:45.882245+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "artifact": {
+      "artifact_id": 17087208002,
+      "run_id": "49988021844"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "c96be81f86baddea54c2b2de99423e4b1a9278f5",
+    "head_before": "019ada485e712d62d635f4d48d10f870b6449c9d",
+    "patch": {
+      "base": "019ada485e712d62d635f4d48d10f870b6449c9d",
+      "head": "c96be81f86baddea54c2b2de99423e4b1a9278f5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/astc-encoder-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended only a single {debug} commit removing macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/release.yml, leaving build_wheels_ubuntu_manylinux on ubuntu-latest.",
+          "evidence": "Round 1 reviewer (task-2) raised a P0 finding showing ubuntu-latest maps to Ubuntu 26.04 + Docker 29.4.2 whose seccomp profile blocks 32-bit socketcall(2) in manylinux2014_i686, corroborated by prior state evidence.",
+          "lesson": "Instant (7-9 ms) DNS failures in manylinux2014_i686 on ubuntu-latest are deterministic Docker 29.4.2 seccomp socketcall(2) denials, not transient network flakes.",
+          "outcome": "abandoned",
+          "title": "Disable macos-latest only (assuming x86 manylinux DNS failure was transient)"
+        },
+        {
+          "description": "Appended commit 37422282168de27ff060f97fc00b4c2224ba4a80 pinning jobs.build_wheels_ubuntu_manylinux.runs-on to ubuntu-24.04, followed by {debug} commit c96be81f86baddea54c2b2de99423e4b1a9278f5 removing macos-latest from jobs.build_wheels.strategy.matrix.os.",
+          "evidence": "YAML valid (exit 0); riscv64 wheel build and ASTC round-trip passed in reproduction image (exit 0, log sha256 d3080eb1602b0bdcb54a3724edad60c352cc7d046f58d2662c90dd33bba57b23); Round 2 review loop confirmed P0 fixed with 3/3 reviewers returning OK with notes.",
+          "lesson": "Pinning manylinux2014_i686 jobs to ubuntu-24.04 resolves the Docker 29.4.2 seccomp issue while keeping all x86_64/i686 CPython and PyPy coverage intact.",
+          "outcome": "adopted",
+          "title": "Pin build_wheels_ubuntu_manylinux to ubuntu-24.04 and disable macos-latest in a separate {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-latest in build_wheels matrix via a standalone {debug} commit",
+          "why": "Build wheels on macos-latest was cancelled with cause no_runner in fork CI run 49959083686; Rule 3 requires disabling no_runner macos-* matrix entries in a dedicated {debug} commit."
+        },
+        {
+          "what": "Pin jobs.build_wheels_ubuntu_manylinux.runs-on from ubuntu-latest to ubuntu-24.04 in a separate non-debug commit",
+          "why": "Round 1 independent review identified that manylinux2014_i686 DNS failure on ubuntu-latest is deterministic under Ubuntu 26.04 + Docker 29.4.2 seccomp blocking 32-bit socketcall(2), not a transient DNS flake."
+        }
+      ],
+      "contribution_id": "k0lb3--astc-encoder-py/76",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "7e7b380329cb14c023704fa78693a0653e45c5c185d914cc2f24ed5629be3633",
+      "open_items": [
+        "Fork PR CI will verify build_wheels_ubuntu_manylinux succeeds end-to-end on ubuntu-24.04 after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "ubuntu-latest maps to Ubuntu 26.04 with Docker 29.4.2, blocking 32-bit socketcall(2) in manylinux2014_i686 containers and breaking downloads.python.org resolution for pp37/pp38.",
+            "resolution": "Added commit 37422282168de27ff060f97fc00b4c2224ba4a80 pinning jobs.build_wheels_ubuntu_manylinux.runs-on to ubuntu-24.04; confirmed fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "manylinux2014_i686 DNS failure on ubuntu-latest is deterministic"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local ASTC round-trip check asserts compressed/decompressed buffer lengths without pixel-similarity assertions.",
+            "resolution": "Deferred as optional; no Python or C++ code changed in this repair and _encoder_none.abi3.so executed cleanly.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Local riscv64 smoke test checks buffer lengths only"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "jobs.build_wheels_ubuntu_manylinux.name still reads 'Build x86 manylinux wheels on ubuntu-latest' after pinning runs-on to ubuntu-24.04.",
+            "resolution": "Deferred as purely cosmetic to keep the non-debug diff strictly 1 line and avoid changing historical check names.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Job display name still says ubuntu-latest"
+          }
+        ],
+        "round_digests": [
+          "a22b28a95a79ecb0374bf28687a49acac97c4a7fa0b02eb9d1bacef661519ec6",
+          "fe5ce861ce0268127fd67ab6de7f33f979c9bec9ec742addaac398854e4d9acf"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 (3 fresh reviewers) raised 1 P0 (deterministic manylinux2014_i686 socketcall/DNS failure on ubuntu-latest) and 1 P2 note. A worker fix pass pinned build_wheels_ubuntu_manylinux to ubuntu-24.04 in a separate commit before the {debug} macos-latest commit. Round 2 (3 fresh reviewers) confirmed P0 fixed with no regressions and returned OK with notes (only 2 optional P2 notes remaining)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49959083686 on 019ada485e712d62d635f4d48d10f870b6449c9d by pinning jobs.build_wheels_ubuntu_manylinux to ubuntu-24.04 (fixing the Ubuntu 26.04 / Docker 29.4.2 seccomp socketcall(2) DNS failure in manylinux2014_i686) and adding a separate {debug} commit removing macos-latest from jobs.build_wheels.strategy.matrix.os due to no_runner cancellation. Validated riscv64 wheel build and ASTC round-trip in Docker and passed a 2-round independent review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, install, and ASTC 4x4 LDR round-trip in reproduction image",
+          "evidence": "Exit 0; built astc_encoder_py-0.1.12-cp37-abi3-linux_riscv64.whl, loaded _encoder_none.abi3.so, passed round-trip (log sha256 d3080eb1602b0bdcb54a3724edad60c352cc7d046f58d2662c90dd33bba57b23).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0; confirmed matrix.os=['windows-latest'] and build_wheels_ubuntu_manylinux.runs-on='ubuntu-24.04'.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and changed_files verification",
+          "evidence": "series.bundle verified okay; changed_files is ['.github/workflows/release.yml']; HEAD is c96be81f86baddea54c2b2de99423e4b1a9278f5.",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest ./tests suite inside linux/riscv64 container",
+          "evidence": "Optional test dependencies lack public PyPI riscv64 wheels and sandbox egress cannot reach pypi.riseproject.dev; release.yml sets CIBW_TEST_SKIP='*'.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "k0lb3--astc-encoder-py/76@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:52:26.770879+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49988021844"
+    }
+  },
+  "digests": {
+    "report": "d3774aec1e80c98f9f8c928040f9a80b40c0a9075e5f43fef953271238506750"
+  },
+  "evidence_id": "report-k0lb3--astc-encoder-py--76-r2-49988021844",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49959083686 on 019ada485e712d62d635f4d48d10f870b6449c9d by pinning jobs.build_wheels_ubuntu_manylinux to ubuntu-24.04 (fixing the Ubuntu 26.04 / Docker 29.4.2 seccomp socketcall(2) DNS failure in manylinux2014_i686) and adding a separate {debug} commit removing macos-latest from jobs.build_wheels.strategy.matrix.os due to no_runner cancellation. Validated riscv64 wheel build and ASTC round-trip in Docker and passed a 2-round independent review loop."
+}
