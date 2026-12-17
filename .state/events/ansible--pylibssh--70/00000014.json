@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T06:14:03.355786+00:00",
+  "cause": {
+    "id": "ci-1499836874-49941991787-1",
+    "type": "observation"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "clean_head": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "evidence_id": "ci-1499836874-49941991787-1",
+    "from_state": "handoff.preparing",
+    "head": "207155071756f81378cd52b90e376b5b117639df",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49989181515
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {}
+}

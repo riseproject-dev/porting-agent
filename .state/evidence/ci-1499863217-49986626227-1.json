@@ -1,0 +1,616 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080120861,
+        "name": "test-baseten-performance-client",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080120932,
+        "name": "test-truss-transfer",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121314,
+        "name": "build-package / musllinux (ubuntu-22.04, x86)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121491,
+        "name": "build-package / windows (windows-latest, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121582,
+        "name": "build-package / musllinux (ubuntu-22.04, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121610,
+        "name": "build-package / sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121612,
+        "name": "build-package / linux (ubuntu-22.04, ppc64le, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121627,
+        "name": "build-package / linux (ubuntu-22.04, x86_64, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121670,
+        "name": "stable - x86_64-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121676,
+        "name": "build-package / linux (ubuntu-22.04, aarch64, manylinux_2_28, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121682,
+        "name": "build-package / linux (ubuntu-22.04, riscv64, auto, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121705,
+        "name": "build-package / musllinux (ubuntu-22.04, armv7)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121719,
+        "name": "build-package / linux (ubuntu-22.04, armv7, manylinux_2_28, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121731,
+        "name": "build-package / musllinux (ubuntu-22.04, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121786,
+        "name": "build-package / linux (ubuntu-22.04, x86, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121817,
+        "name": "build-package / windows (windows-latest, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121833,
+        "name": "build-package / linux (ubuntu-22.04, x86, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121842,
+        "name": "markdown-link-check",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121866,
+        "name": "build-package / musllinux (ubuntu-22.04, armv7)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121876,
+        "name": "build-package / musllinux (ubuntu-22.04, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121878,
+        "name": "build-package / linux (ubuntu-22.04, aarch64, manylinux_2_28, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121941,
+        "name": "build-package / linux (ubuntu-22.04, armv7, manylinux_2_28, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121946,
+        "name": "stable - riscv64gc-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121963,
+        "name": "stable - armv7-unknown-linux-gnueabihf - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080121970,
+        "name": "build-package / sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154080121980,
+        "name": "stable - x86_64-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122015,
+        "name": "stable - aarch64-linux-android - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122037,
+        "name": "build-package / musllinux (ubuntu-22.04, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122044,
+        "name": "build-package / linux (ubuntu-22.04, ppc64le, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122045,
+        "name": "build-package / linux (ubuntu-22.04, riscv64, auto, false)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122069,
+        "name": "build-package / linux (ubuntu-22.04, x86_64, auto, true)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122074,
+        "name": "build-package / musllinux (ubuntu-22.04, x86)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154080122076,
+        "name": "stable - aarch64-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122088,
+        "name": "stable - x86_64-unknown-linux-musl - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122100,
+        "name": "stable - aarch64-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122115,
+        "name": "stable - i686-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122161,
+        "name": "determine-python-versions",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122238,
+        "name": "stable - armv7-unknown-linux-musleabihf - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122264,
+        "name": "stable - armv7-linux-androideabi - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154080122309,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154080123411,
+        "name": "build-package / macos",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154080123639,
+        "name": "build-package / macos",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154080124243,
+        "name": "Build FreeBSD",
+        "runner_labels": [
+          "macos-13"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154081363296,
+        "name": "test-lowest-direct",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154081363300,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154081363329,
+        "name": "test (ubuntu-22.04, 3.9)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154081363413,
+        "name": "test (ubuntu-22.04, 3.15)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154086464104,
+        "name": "build-package / Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154086464139,
+        "name": "Publish truss-transfer to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088692953,
+        "name": "Test bindings on armv7-unknown-linux-gnueabihf - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088692989,
+        "name": "Test bindings on x86_64-unknown-linux-musl - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088693051,
+        "name": "Test bindings on aarch64-unknown-linux-musl - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088693191,
+        "name": "Build universal macOS binary",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088693216,
+        "name": "Test bindings on Linux-x64-gnu - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088693445,
+        "name": "Test bindings on ${{ matrix.settings.target }} - node@${{ matrix.node }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088693583,
+        "name": "Test bindings on aarch64-unknown-linux-gnu - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154088695337,
+        "name": "Publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154089746228,
+        "name": "build-package / Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154089746353,
+        "name": "Publish baseten-performance-client to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/truss",
+    "repository_id": 1499863217,
+    "run_attempt": 1,
+    "run_id": 49986626227,
+    "test_merge_sha": null,
+    "workflow_id": 457150731,
+    "workflow_path": ".github/workflows/pr.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T06:14:03.355786+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "debug_present": false,
+  "evidence_id": "ci-1499863217-49986626227-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'stable - x86_64-unknown-linux-gnu - node@20' failed (failure)",
+    "job 'stable - aarch64-unknown-linux-gnu - node@20' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/pr.yml run 49986626227 attempt 1: failed"
+}

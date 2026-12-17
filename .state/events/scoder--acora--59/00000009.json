@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-17T06:14:03.355786+00:00",
+  "cause": {
+    "id": "ci-silent-5acf291eee3d-r2",
+    "type": "observation"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "base_ref": "master",
+    "from_state": "development.waiting_ci",
+    "head": "5acf291eee3dce879d0f52300ad717026a3a5e82",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49989181515
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T06:14:03.355786+00:00",
+  "cause": {
+    "id": "package-comment-7797071404",
+    "type": "tick"
+  },
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f1318f79e94e2d4db18d45f86b17a5a40e952462",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/52#issuecomment-7797071404",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49989181515
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
