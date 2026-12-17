@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T22:06:03.417370+00:00",
+  "cause": {
+    "id": "release-937bc680b1ed-e3ce28a2093a9d8c",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "memory-allocator: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "e3ce28a2093a9d8c",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50168665205
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {}
+}
