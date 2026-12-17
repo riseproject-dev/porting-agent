@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-17T20:43:05.270409+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "artifact": {
+      "artifact_id": 17162327266,
+      "run_id": "50150579012"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "492ba197da8acd7786616ba820ba1ad0a00554b5"
+      },
+      "series": {
+        "bytes": 3513,
+        "sha256": "00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798",
+        "text": "From a44bdeb045b78b67695e0fdcf281e4f1c3cc36c0 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 17:57:35 +0000\nSubject: [PATCH 1/2] ci: build PyPy 3.11 Linux wheels on default manylinux\n image\n\ncibuildwheel >= 4.3 builds PyPy 3.11 v8.0 (pp311-pypy311_pp80), which\nthe EOL manylinux2014 image does not provide. Move pp311-manylinux* to\nits own matrix entry using cibuildwheel's default manylinux image while\nkeeping CPython 3.10-3.14 on manylinux2014.\n---\n .github/workflows/ci.yml | 11 +++++++++--\n 1 file changed, 9 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 30cb771..44201e5 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -50,14 +50,21 @@ jobs:\n         build: [\"*\"]\n         skip: [\"pp*\"]\n         include:\n-          # the manylinux2014 image also contains pypy3.9, and CPython 3.10-3.14\n+          # the manylinux2014 image contains CPython 3.10-3.14\n           - os: ubuntu-latest\n             arch: auto64\n             type: manylinux2014\n-            build: \"pp311-manylinux* cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"\n+            build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"\n             CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014\n             CIBW_MANYLINUX_I686_IMAGE: manylinux2014\n \n+          # the manylinux2014 image does not provide the current pypy3.11,\n+          # so build it on cibuildwheel's default manylinux image\n+          - os: ubuntu-latest\n+            arch: auto64\n+            type: pypy\n+            build: \"pp311-manylinux*\"\n+\n           - os: macos-latest\n             arch: universal2\n             build: \"*\"\n-- \n2.56.1\n\n\nFrom 3cafa3c74411c4111ce2006136cf2fff2f723335 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 04:09:41 +0000\nSubject: [PATCH 2/2] ci: build Linux riscv64 wheels on native runner\n\nParameterize build_arch_wheels with a matrix covering ubuntu-24.04-arm\n(arm64) and ubuntu-24.04-riscv (riscv64) via RISC-V GitHub Runners [1],\nmatching the native-runner topology introduced in 8a8fa8b.\n\nUpload artifacts per architecture (wheels-linux-${{ matrix.arch }}) so\ndeploy merges both ARM64 and RISC-V wheels.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/ci.yml | 14 +++++++++++---\n 1 file changed, 11 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 44201e5..3fd5272 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -98,8 +98,16 @@ jobs:\n         name: wheels-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.type }}\n \n   build_arch_wheels:\n-    name: Build wheels on Linux ARM64\n-    runs-on: ubuntu-24.04-arm\n+    name: Build wheels on Linux ${{ matrix.arch }}\n+    runs-on: ${{ matrix.os }}\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        include:\n+          - os: ubuntu-24.04-arm\n+            arch: arm64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n     steps:\n     - uses: actions/checkout@v4\n       with:\n@@ -117,7 +125,7 @@ jobs:\n     - uses: actions/upload-artifact@v4\n       with:\n         path: wheelhouse/*.whl\n-        name: wheels-linux-arm64\n+        name: wheels-linux-${{ matrix.arch }}\n \n   deploy:\n     name: Upload if tagged commit\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 6f41154 (PyPy 3.11 default manylinux split) and db7125b (native ubuntu-24.04-riscv matrix row) onto base_sha f998920 on branch rewrite, dropping {debug} commit 492ba19 and wrapping commit body lines to <= 72 chars while preserving Rule 8 RISC-V GitHub Runners [1] attribution.",
+          "evidence": "Tree hashes match byte-for-byte (C1 80913cac5b25741e294f2e448fef22c715ab4d05, C2 90014d65750955f3e625a58efc0f6a0f5fbed536); patches.mbox SHA-256 00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798; 3/3 reviewers returned Verdict: OK.",
+          "lesson": "Keeping the PyPy 3.11 fix and riscv64 addition as two separate commits aligns with repository conventions and lets upstream drop the PyPy commit cleanly if #68 or #64 merges first.",
+          "outcome": "adopted",
+          "title": "Preserve two focused non-debug commits on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified repository guidelines, commit conventions, PR templates, and CI run 50123920029 job durations and artifacts.",
+          "why": "Ensure the rewritten series and upstream PR text match fonttools/pyclipper conventions, maintainer expectations, and accurate fork CI metrics."
+        },
+        {
+          "what": "Rebuilt the two non-debug commits (6f41154 and db7125b) onto base_sha f998920 on branch rewrite in ./fork with wrapped commit bodies and drafted the PR title and body.",
+          "why": "Remove the fork-only {debug} commit (492ba19) while keeping every intermediate and final tree identical to the approved non-debug series."
+        },
+        {
+          "what": "Ran Round 1 of the independent review loop with 3 fresh read-only reviewers covering commit conventions/attribution, PR text/expectations, and series integrity/tree equivalence/scope.",
+          "why": "Validate the reshaped series and PR text before publishing porting-out/."
+        }
+      ],
+      "contribution_id": "fonttools--pyclipper/47",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "e49771ab8e94739ec710f96eeaa93267baa0ccf6d3480d00830f0bacd0367537",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series 00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798 and text digest 87f14f676cc2cdd528973c7c99e3165157b5af392a415f5b4209e186fd11596e covering commit conventions/attribution, PR title/description/expectations, and series integrity/tree equivalence/scope. All 3 returned Verdict: OK with 0 P0, 0 P1, and 0 P2 findings.",
+        "text_digest": "87f14f676cc2cdd528973c7c99e3165157b5af392a415f5b4209e186fd11596e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission of fonttools--pyclipper/47 from approved head 492ba197da8acd7786616ba820ba1ad0a00554b5 on base f998920369565dca56d346bb30c5741e273f0b9b: dropped the fork-only {debug} macOS commit, preserved both non-debug commits on branch rewrite with identical trees and wrapped commit bodies, wrote the upstream PR title and description, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of every rewritten commit against approved non-debug commits",
+          "evidence": "git rev-parse confirmed rewrite~1^{tree} == 6f41154^{tree} (80913cac5b25741e294f2e448fef22c715ab4d05) and rewrite^{tree} == db7125b^{tree} (90014d65750955f3e625a58efc0f6a0f5fbed536).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules, attribution, and Rule 8 compliance",
+          "evidence": "Both commits use ci: prefix, no trailing period, <= 72-char body lines, bot author matching checkout config, and commit 2 ends with [1]: https://ci.riseproject.dev/.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 50123920029 job durations and artifacts",
+          "evidence": "actions_list confirmed Build wheels on Linux riscv64 passed in 21m 43s (Build Wheels 18m 40s) and uploaded wheels-linux-riscv64 (3938012 bytes); arm64, x86_64 manylinux2014/pypy, windows, and sdist passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 fresh read-only reviewers returned Verdict: OK with 0 P0, 0 P1, and 0 P2 findings on series 00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798 and text digest 87f14f676cc2cdd528973c7c99e3165157b5af392a415f5b4209e186fd11596e.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "fonttools--pyclipper/47@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T20:17:58.899611+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "50150579012"
+    }
+  },
+  "digests": {
+    "report": "eef82e857c391f2e8fd66b3bab2dfcb6b9abf210b2b569d4a7e38d8c00d8f34a"
+  },
+  "evidence_id": "report-fonttools--pyclipper--47-r5-50150579012",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission of fonttools--pyclipper/47 from approved head 492ba197da8acd7786616ba820ba1ad0a00554b5 on base f998920369565dca56d346bb30c5741e273f0b9b: dropped the fork-only {debug} macOS commit, preserved both non-debug commits on branch rewrite with identical trees and wrapped commit bodies, wrote the upstream PR title and description, and passed a 3-reviewer independent review loop cleanly."
+}

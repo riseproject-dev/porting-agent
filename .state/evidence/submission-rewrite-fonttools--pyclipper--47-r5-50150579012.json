@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-17T20:43:05.270409+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "approved_head": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "artifact": {
+      "artifact_id": 17162327266,
+      "expires_at": "2027-01-16T20:41:25Z",
+      "run_id": "50150579012"
+    },
+    "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "body": "This PR adds native Linux `riscv64` manylinux wheel builds to `.github/workflows/ci.yml` and fixes the pre-existing `manylinux2014` PyPy 3.11 CI failure on `main`.\n\n### Changes\n\n1. **Build PyPy 3.11 Linux wheels on default manylinux image** (`.github/workflows/ci.yml`):\n   - `cibuildwheel >= 4.3` builds PyPy 3.11 v8.0 (`pp311-pypy311_pp80`), which the EOL `manylinux2014` image does not provide.\n   - Moves `pp311-manylinux*` to its own `ubuntu-latest` matrix entry (`type: pypy`) using `cibuildwheel`'s default manylinux image, while keeping CPython 3.10-3.14 on `manylinux2014`.\n   - Kept in a separate commit so it can be dropped cleanly if #68 or #64 is merged first.\n\n2. **Build Linux `riscv64` wheels on native runner** (`.github/workflows/ci.yml`):\n   - Parameterizes `build_arch_wheels` with a matrix covering `ubuntu-24.04-arm` (`arm64`) and `ubuntu-24.04-riscv` (`riscv64`) via [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the native-runner topology introduced in `8a8fa8b`.\n   - Builds CPython 3.10-3.14 `manylinux` wheels and runs the full `pytest {package}/tests -v` suite via `cibuildwheel`.\n   - Uploads per-architecture artifacts (`wheels-linux-${{ matrix.arch }}`) so `deploy` merges both ARM64 and RISC-V wheels for PyPI releases.\n   - `actions/setup-python` works directly on `ubuntu-24.04-riscv` because Python is pre-installed in the runner toolcache, so no architecture-specific setup workaround is needed.\n\n### Verification\n\nTested in fork CI ([run 50123920029](https://github.com/riseproject-upstreaming/pyclipper/actions/runs/50123920029)):\n\n- `Build wheels on Linux riscv64` (`ubuntu-24.04-riscv`): passed in 21m 43s (`cibuildwheel` build + test step: 18m 40s), built `cp310`-`cp314` `manylinux` wheels, passed all 40 pytest tests, and uploaded `wheels-linux-riscv64`.\n- `Build wheels on Linux arm64` (`ubuntu-24.04-arm`): passed (3m 05s).\n- `manylinux2014 auto64 on ubuntu-latest` (2m 22s) and `pypy auto64 on ubuntu-latest` (1m 08s): both passed.\n- `auto64 on windows-latest`, `auto32 on windows-latest`, and `Build Source Distribution`: all passed.",
+    "candidate_tree": "191c500f40de0b5219e62a082ab299711ff5f14a",
+    "clean_tree": "90014d65750955f3e625a58efc0f6a0f5fbed536",
+    "commits": [
+      {
+        "message": "ci: build PyPy 3.11 Linux wheels on default manylinux image\n\ncibuildwheel >= 4.3 builds PyPy 3.11 v8.0 (pp311-pypy311_pp80), which\nthe EOL manylinux2014 image does not provide. Move pp311-manylinux* to\nits own matrix entry using cibuildwheel's default manylinux image while\nkeeping CPython 3.10-3.14 on manylinux2014.",
+        "tree": "80913cac5b25741e294f2e448fef22c715ab4d05"
+      },
+      {
+        "message": "ci: build Linux riscv64 wheels on native runner\n\nParameterize build_arch_wheels with a matrix covering ubuntu-24.04-arm\n(arm64) and ubuntu-24.04-riscv (riscv64) via RISC-V GitHub Runners [1],\nmatching the native-runner topology introduced in 8a8fa8b.\n\nUpload artifacts per architecture (wheels-linux-${{ matrix.arch }}) so\ndeploy merges both ARM64 and RISC-V wheels.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "90014d65750955f3e625a58efc0f6a0f5fbed536"
+      }
+    ],
+    "head": "c03328a810bfcd0dc255c943e1747c6223a42539",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798",
+    "text_digest": "87f14f676cc2cdd528973c7c99e3165157b5af392a415f5b4209e186fd11596e",
+    "title": "ci: build Linux riscv64 wheels on native runner",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "00ef86823225ea77ef2fc998d7102dffd3fa467fc8a3071b7e94e0856b7f1798"
+  },
+  "evidence_id": "submission-rewrite-fonttools--pyclipper--47-r5-50150579012",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
