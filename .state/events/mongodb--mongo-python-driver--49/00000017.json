@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T19:42:34.993155+00:00",
+  "cause": {
+    "id": "upstream-pr-5885841573",
+    "type": "observation"
+  },
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "details": {
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "pr_number": 3289,
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_pr_closed_unmerged"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review"
+  },
+  "kind": "record_pr_closed_unmerged",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50141011517
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
