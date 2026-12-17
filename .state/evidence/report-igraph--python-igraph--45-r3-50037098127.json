@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T11:18:35.266842+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "artifact": {
+      "artifact_id": 17108866489,
+      "run_id": "50037098127"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d24a2724a941710830c4c90706ff24e46448554b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d24a2724a941710830c4c90706ff24e46448554b"
+      },
+      "series": {
+        "bytes": 3837,
+        "sha256": "dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0",
+        "text": "From 3213837613b965050ae786996f909b450b476fe1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:47:44 +0000\nSubject: [PATCH] ci: add Linux riscv64 wheel builds\n\nAdd native manylinux and musllinux Linux riscv64 wheel jobs on\nubuntu-24.04-riscv using RISC-V GitHub Runners [1], mirroring the\nexisting aarch64 jobs on ubuntu-22.04-arm.\n\nAdd a minimal test-riscv64 extra in setup.py (mirroring test-win-arm64\nand test-musl) so CI avoids compiling scientific dependencies from source,\nand configure CIBW_TEST_ENVIRONMENT with the RISE wheel index and\nPIP_PREFER_BINARY=true so cffi resolves as a binary wheel across Python\n3.11 through 3.15 while keeping source fallback available.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build.yml | 46 +++++++++++++++++++++++++++++++++++++\n setup.py                    |  9 ++++++++\n 2 files changed, 55 insertions(+)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex f667695..678c14f 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -102,6 +102,52 @@ jobs:\n           name: wheels-linux-aarch64-musllinux\n           path: ./wheelhouse/*.whl\n \n+  build_wheel_linux_riscv64_manylinux:\n+    name: Build wheels on Linux (riscv64/manylinux)\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+      - uses: actions/checkout@v7\n+        with:\n+          submodules: true\n+          fetch-depth: 0\n+\n+      - name: Build wheels (manylinux)\n+        uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          CIBW_BEFORE_BUILD: \"yum install -y flex bison libxml2-devel zlib-devel cairo-devel && pip install -U cmake pip setuptools wheel && python setup.py build_c_core\"\n+          CIBW_ARCHS_LINUX: riscv64\n+          CIBW_BUILD: \"*-manylinux_riscv64\"\n+          CIBW_TEST_EXTRAS: test-riscv64\n+          CIBW_TEST_ENVIRONMENT: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"\n+\n+      - uses: actions/upload-artifact@v7\n+        with:\n+          name: wheels-linux-riscv64-manylinux\n+          path: ./wheelhouse/*.whl\n+\n+  build_wheel_linux_riscv64_musllinux:\n+    name: Build wheels on Linux (riscv64/musllinux)\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+      - uses: actions/checkout@v7\n+        with:\n+          submodules: true\n+          fetch-depth: 0\n+\n+      - name: Build wheels (musllinux)\n+        uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          CIBW_BEFORE_BUILD: \"apk add flex bison libxml2-dev zlib-dev cairo-dev && pip install -U cmake pip setuptools wheel && python setup.py build_c_core\"\n+          CIBW_ARCHS_LINUX: riscv64\n+          CIBW_BUILD: \"*-musllinux_riscv64\"\n+          CIBW_TEST_EXTRAS: test-musl\n+          CIBW_TEST_ENVIRONMENT: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"\n+\n+      - uses: actions/upload-artifact@v7\n+        with:\n+          name: wheels-linux-riscv64-musllinux\n+          path: ./wheelhouse/*.whl\n+\n   build_wheel_macos:\n     name: Build wheels on macOS (${{ matrix.wheel_arch }})\n     runs-on: macos-latest\ndiff --git a/setup.py b/setup.py\nindex c5cc7fb..202f203 100644\n--- a/setup.py\n+++ b/setup.py\n@@ -1049,6 +1049,15 @@ options = {\n             \"pytest-timeout>=2.1.0\",\n             \"parameterized\",\n         ],\n+        # Dependencies needed for testing on Linux RISC-V; only those that are either\n+        # pure Python or have RISC-V wheels as we don't want to compile wheels in CI\n+        \"test-riscv64\": [\n+            \"cairocffi>=1.2.0\",\n+            \"networkx>=2.5\",\n+            \"pytest>=7.0.1\",\n+            \"pytest-timeout>=2.1.0\",\n+            \"parameterized\",\n+        ],\n         # Dependencies needed for building the documentation\n         \"doc\": [\n             \"Sphinx>=7.0.0\",\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt rewrite from base_sha with git cherry-pick fb01b0e16e53affba717d11b3dc8a0814df6dfd7, omitting {debug} commit d24a2724a941710830c4c90706ff24e46448554b. Kept the commit message intact (satisfies all commit_rules and Rule 8). Drafted PR title and body preserving .github/pull_request_template.md verbatim with unchecked copyright box for the human submitter and an automated/LLM disclosure note.",
+          "evidence": "git diff fb01b0e16e53affba717d11b3dc8a0814df6dfd7 3213837613b965050ae786996f909b450b476fe1 exited 0 (identical tree 1a14567af519f6cb3922ba88110aaa6b0611b0e2); series.mbox sha256 dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0; text.md sha256 3d5c11219d4df4afb7cb88f6a44126c7ea639d906288262a2528196f7e322fa5; 3 reviewers returned OK, OK, OK with notes (1 P2 deferred).",
+          "lesson": "Keeping the legal copyright checkbox unchecked (- [ ]) with template text verbatim while disclosing automated assistance honestly satisfies .github/pull_request_template.md without overstepping authority.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite and draft template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json (schema v4), history.json, .github/pull_request_template.md, .github/CONTRIBUTING.md, CHANGELOG.md, and recent upstream PRs (#896, #898, #899, #902, #907, #910).",
+          "why": "Verify commit conventions, PR template requirements, changelog conventions, and reviewer expectations before rebuilding the series."
+        },
+        {
+          "what": "Created branch rewrite at base_sha 8d282488551ac3f0adbce763813fc4cdc13d0809, cherry-picked non-debug commit fb01b0e16e53affba717d11b3dc8a0814df6dfd7 (dropping {debug} commit d24a2724a941710830c4c90706ff24e46448554b), drafted PR title/body in text.md, and ran 3 independent reviewers.",
+          "why": "Produce an upstream-ready series and PR text with identical final non-debug tree and independent review verification."
+        }
+      ],
+      "contribution_id": "igraph--python-igraph/45",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "2d53ccd143c3a50ab89c586bc15801d62bd7b36f30379b0cac07a0521b81ee2b",
+      "open_items": [
+        "Human submitter must review and check the copyright assignment checkbox in .github/pull_request_template.md before opening or merging the upstream PR.",
+        "Upstream repository maintainers must confirm ubuntu-24.04-riscv runner availability on igraph/python-igraph."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 10 notes that CIBW_TEST_ENVIRONMENT lets cffi resolve as a binary wheel while preserving source fallback; this refers to pip's PIP_PREFER_BINARY=true behavior rather than a verified cffi sdist build (libffi-devel is not explicitly installed).",
+            "resolution": "Deferred as an optional P2 wording note; the statement accurately reflects pip's non-only-binary policy and matches the commit message.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Source-fallback phrasing for cffi in PR description could be read as verified sdist build"
+          }
+        ],
+        "round_digests": [
+          "dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (tree integrity/debug removal, commit conventions/attribution, PR template/expectations) on series digest dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0 and text digest 3d5c11219d4df4afb7cb88f6a44126c7ea639d906288262a2528196f7e322fa5. Verdicts: OK, OK, OK with notes (1 optional P2 wording note deferred). Zero P0 or P1 findings.",
+        "text_digest": "3d5c11219d4df4afb7cb88f6a44126c7ea639d906288262a2528196f7e322fa5"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for igraph/python-igraph on branch rewrite from base_sha 8d282488551ac3f0adbce763813fc4cdc13d0809, dropping the fork-only {debug} macOS commit and preserving the single non-debug commit unchanged with a PR title and body matching .github/pull_request_template.md.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree invariance between rewrite HEAD and approved non-debug commit fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+          "evidence": "git -C ./fork diff --exit-code fb01b0e16e53affba717d11b3dc8a0814df6dfd7 3213837613b965050ae786996f909b450b476fe1 exited 0; both trees equal 1a14567af519f6cb3922ba88110aaa6b0611b0e2",
+          "result": "passed"
+        },
+        {
+          "check": "Debug commit d24a2724a941710830c4c90706ff24e46448554b removed and riscv64 branch preserved",
+          "evidence": "rewrite has 1 commit on base_sha; riscv64 remains at d24a2724a941710830c4c90706ff24e46448554b; git status --short is empty",
+          "result": "passed"
+        },
+        {
+          "check": "patches.mbox and text_digest SHA-256 consistency",
+          "evidence": "series_digest=dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0; text_digest=3d5c11219d4df4afb7cb88f6a44126c7ea639d906288262a2528196f7e322fa5",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 fresh reviewers (tree/invariance, commit conventions/attribution, PR template/expectations) returned OK, OK, OK with notes (0 P0, 0 P1, 1 P2 deferred)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "igraph--python-igraph/45@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T10:54:38.287889+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50037098127"
+    }
+  },
+  "digests": {
+    "report": "f5bf2268780cbd9dd72c3b7bb6f51bce047b5c1a80a9e537252f25fa26da83e1"
+  },
+  "evidence_id": "report-igraph--python-igraph--45-r3-50037098127",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for igraph/python-igraph on branch rewrite from base_sha 8d282488551ac3f0adbce763813fc4cdc13d0809, dropping the fork-only {debug} macOS commit and preserving the single non-debug commit unchanged with a PR title and body matching .github/pull_request_template.md."
+}

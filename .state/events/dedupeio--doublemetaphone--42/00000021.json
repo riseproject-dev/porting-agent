@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T11:18:35.266842+00:00",
+  "cause": {
+    "id": "upstream-branch-dc3ed1d832cb5d856ef6920e6d87fe91995e600d",
+    "type": "tick"
+  },
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/pythonpackage.yml",
+    "from_state": "handoff.preparing",
+    "head": "dc3ed1d832cb5d856ef6920e6d87fe91995e600d",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50040321086
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}

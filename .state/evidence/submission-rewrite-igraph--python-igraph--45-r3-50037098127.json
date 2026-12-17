@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T11:18:35.266842+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "approved_head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "artifact": {
+      "artifact_id": 17108866489,
+      "expires_at": "2027-01-16T11:13:15Z",
+      "run_id": "50037098127"
+    },
+    "base_sha": "8d282488551ac3f0adbce763813fc4cdc13d0809",
+    "body": "This PR adds native Linux `riscv64` `manylinux` and `musllinux` wheel builds to `.github/workflows/build.yml`, mirroring the existing `aarch64` wheel jobs.\n\n### Summary of changes\n\n- **`.github/workflows/build.yml`**:\n  - Add `build_wheel_linux_riscv64_manylinux` and `build_wheel_linux_riscv64_musllinux` jobs on `runs-on: ubuntu-24.04-riscv` (provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/)), matching the split-job topology of `build_wheel_linux_aarch64_manylinux` and `build_wheel_linux_aarch64_musllinux`.\n  - Use `pypa/cibuildwheel@v4.3.5` with `CIBW_ARCHS_LINUX: riscv64` and `CIBW_BUILD: \"*-manylinux_riscv64\"` / `\"*-musllinux_riscv64\"` to build and test repaired `cp311-abi3` wheels across CPython 3.11 through 3.15.\n  - Configure `CIBW_TEST_EXTRAS` (`test-riscv64` for manylinux, `test-musl` for musllinux) and `CIBW_TEST_ENVIRONMENT: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"` so `cffi` resolves as a binary wheel during wheel testing while preserving source fallback.\n  - Upload `wheels-linux-riscv64-manylinux` and `wheels-linux-riscv64-musllinux` artifacts via `actions/upload-artifact@v7`, matching the existing `wheels-linux-<arch>-<libc>` naming convention.\n- **`setup.py`**:\n  - Add a minimal `test-riscv64` extra (`cairocffi>=1.2.0`, `networkx>=2.5`, `pytest>=7.0.1`, `pytest-timeout>=2.1.0`, `parameterized`), mirroring `test-win-arm64` and `test-musl` so CI does not compile heavy scientific dependencies from source.\n\n### Validation\n\n- Built the `cp311-abi3` wheel and ran the test suite locally in an `ubuntu-24.04-riscv` container (`pytest`: 489 passed, 24 skipped, 8 subtests passed).\n- Ran `.github/workflows/build.yml` on the fork: both `Build wheels on Linux (riscv64/manylinux)` and `Build wheels on Linux (riscv64/musllinux)` succeeded alongside all other Linux, Windows, sdist, sanitizer, and WebAssembly jobs.\n\n### Notes\n\n- The `ubuntu-24.04-riscv` runner label is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n- Automated/LLM assistance was used during the preparation and verification of this PR.\n\n<!-- The following text must be left intact and the box checked before the PR can be merged. -->\n\n- [ ] By submitting this pull request, I assign the copyright of my contribution to _The igraph development team_.",
+    "candidate_tree": "48e70483cb96922c839af7a2c1c1974da18b5a2f",
+    "clean_tree": "1a14567af519f6cb3922ba88110aaa6b0611b0e2",
+    "commits": [
+      {
+        "message": "ci: add Linux riscv64 wheel builds\n\nAdd native manylinux and musllinux Linux riscv64 wheel jobs on\nubuntu-24.04-riscv using RISC-V GitHub Runners [1], mirroring the\nexisting aarch64 jobs on ubuntu-22.04-arm.\n\nAdd a minimal test-riscv64 extra in setup.py (mirroring test-win-arm64\nand test-musl) so CI avoids compiling scientific dependencies from source,\nand configure CIBW_TEST_ENVIRONMENT with the RISE wheel index and\nPIP_PREFER_BINARY=true so cffi resolves as a binary wheel across Python\n3.11 through 3.15 while keeping source fallback available.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "1a14567af519f6cb3922ba88110aaa6b0611b0e2"
+      }
+    ],
+    "head": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0",
+    "text_digest": "3d5c11219d4df4afb7cb88f6a44126c7ea639d906288262a2528196f7e322fa5",
+    "title": "ci: add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "dac87dd26f335397de47453bec95e3e6a73993b9d6c0793e565799772fc2b1d0"
+  },
+  "evidence_id": "submission-rewrite-igraph--python-igraph--45-r3-50037098127",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

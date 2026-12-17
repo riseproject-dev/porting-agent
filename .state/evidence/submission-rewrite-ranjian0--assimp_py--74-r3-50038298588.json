@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T11:18:35.266842+00:00",
+  "contribution_id": "ranjian0--assimp_py/74",
+  "data": {
+    "approved_head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "artifact": {
+      "artifact_id": 17108566829,
+      "expires_at": "2027-01-16T11:16:12Z",
+      "run_id": "50038298588"
+    },
+    "base_sha": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "body": "## Summary\n\nAdd native Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) to `.github/workflows/python-publish.yml` using the free native `ubuntu-24.04-riscv` runners ([RISC-V GitHub Runners](https://ci.riseproject.dev/)), following the existing native `ubuntu-24.04-arm` setup for `aarch64` with no QEMU emulation or cross-compilation tooling.\n\n- **`build_wheels_manylinux` and `build_wheels_musllinux`**: replace the `arch` list + ternary `runs-on` expression with `matrix.include` entries mapping `x86_64` (`ubuntu-latest`), `aarch64` (`ubuntu-24.04-arm`), and `riscv64` (`ubuntu-24.04-riscv`). `x86_64` and `aarch64` keep `manylinux2014`; `riscv64` uses `cibuildwheel==4.2.1`'s default `manylinux_2_39` image and `musllinux_1_2`.\n- **`CIBW_BUILD` filtering**: kept scoped per libc to `cp312-*`, `cp313-*`, and `cp314-*`, so free-threaded (`cp314t`) builds remain excluded.\n- **`inspect` job**: update the expected wheel count from `21` to `27` and add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (3 wheels each) to the platform-lane verification loop.\n- **No source or dependency changes**: `src/assimp_py.c`, `CMakeLists.txt`, and `pyproject.toml` require no changes, and all build and test dependencies (`cmake>=4.0`, `setuptools>=61`, `wheel`, `pytest`) resolve directly from public PyPI on `riscv64`.\n\n## Validation\n\n- Fork CI ([run 50009072816](https://github.com/riseproject-upstreaming/assimp_py/actions/runs/50009072816)): `Build manylinux wheels for riscv64` and `Build wheels on musllinux_1_2 for riscv64` built all 6 `riscv64` wheels (`cp312`/`cp313`/`cp314`) natively on `ubuntu-24.04-riscv` and passed `pytest {project}/tests` inside every container, alongside passing `x86_64`, `aarch64`, Windows (`AMD64`/`ARM64`), and sdist jobs.\n- Note: `macos-latest` runners were unavailable on the fork, so `build_wheels_mac` and downstream `inspect` were skipped in fork CI; the `inspect` count (`27` = 9 lanes x 3 CPython versions) and platform patterns were verified statically and will run end-to-end when the publish workflow runs with macOS runners enabled.",
+    "candidate_tree": "46c64b4e0389273790bc0152733a69b4bace7bdc",
+    "clean_tree": "5bab327d4a013bd3bf729cd380ff942d02e0d941",
+    "commits": [
+      {
+        "message": "publish: add native riscv64 Linux wheels\n\nAdd native Linux riscv64 wheel builds (manylinux_2_39 and musllinux_1_2)\nto python-publish.yml on ubuntu-24.04-riscv using the\nRISC-V GitHub Runners [1], matching the existing native ubuntu-24.04-arm\nrunner setup for aarch64 without QEMU emulation.\n\nUpdate the inspect job to expect 27 wheels (up from 21) and verify the\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 platform lanes.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "5bab327d4a013bd3bf729cd380ff942d02e0d941"
+      }
+    ],
+    "head": "d7cb60b86633b75353c2f954cbc42f8d426cc16a",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ece30ba1842133034d8d8a7687845403b27675b02faecdf4174c09c99a1864bb",
+    "text_digest": "c4c714c7d42627f04f94d8127f7c1c278ca616c39a721d99956a75b7655245d4",
+    "title": "publish: add native riscv64 Linux wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ece30ba1842133034d8d8a7687845403b27675b02faecdf4174c09c99a1864bb"
+  },
+  "evidence_id": "submission-rewrite-ranjian0--assimp_py--74-r3-50038298588",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
