@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T21:42:15.804669+00:00",
+  "cause": {
+    "id": "ci-1499926075-50123075365-2",
+    "type": "observation"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50164150488
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

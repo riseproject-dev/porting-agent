@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T21:42:15.804669+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17165084693,
+      "run_id": "50150583845"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/wheel-builder.yml"
+    ],
+    "head_after": "c41b173718440d157b915d630f2a36400353dc48",
+    "head_before": "139372647685b6f46ea993f7a9ac399ac4993263",
+    "patch": {
+      "base": "139372647685b6f46ea993f7a9ac399ac4993263",
+      "head": "c41b173718440d157b915d630f2a36400353dc48",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bcrypt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added REGISTRY: 'quay.io/pypa' only on the manylinux_2_39_riscv64 matrix row (with an exact PyPy exclude), defaulted container.image registry to ghcr.io/pyca, moved the static-node -v mounts to container.options gated on !matrix.MANYLINUX.REGISTRY, gated the static-node copy on !matrix.MANYLINUX.REGISTRY, gated dtolnay/rust-toolchain on matrix.MANYLINUX.REGISTRY, and exported RUSTUP_HOME=/root/.rustup only when /root/.rustup exists.",
+          "evidence": "Verified actions/runner DockerCommandManager.cs passes ContainerCreateOptions verbatim to docker create; YAML parses cleanly; 3 independent reviewers returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Using an optional REGISTRY matrix key keeps all 9 existing ghcr.io/pyca rows and 5 excludes untouched while avoiding empty /__e/node24 bind mounts on quay.io/pypa/manylinux_2_39_riscv64.",
+          "outcome": "adopted",
+          "title": "Unified manylinux matrix via optional REGISTRY key + conditional container.options"
+        },
+        {
+          "description": "Replaced the 3-version matrix (3.14t, 3.15, 3.15t) in linux-riscv64 with a single tests job on Python 3.14 via astral-sh/setup-uv, dtolnay/rust-toolchain, and Cargo target caching, wired into all-green.needs.",
+          "evidence": "nox -v (NOXSESSION=tests) passed 147/147 tests with 100% coverage in the riscv64 reproduction image (exit 0, log sha256 3a51075cb940a5b087ee271bb54da448ba9b540545bd41ef16128768deb2e7e1).",
+          "lesson": "A single native riscv64 tests job matches ubuntu-rolling:aarch64 in linux-distros while satisfying upstream's requirement to test every architecture that ships wheels.",
+          "outcome": "adopted",
+          "title": "Single Python 3.14 tests job for linux-riscv64 in ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Integrated manylinux_2_39_riscv64 into jobs.manylinux in .github/workflows/wheel-builder.yml and removed the separate manylinux-riscv64 job.",
+          "why": "Requested by owner @luhenry in review comment 4968471142 on riseproject-upstreaming/bcrypt#1."
+        },
+        {
+          "what": "Reduced linux-riscv64 in .github/workflows/ci.yml from a 3-Python matrix (3.14t, 3.15, 3.15t) to a single Python 3.14 nox -s tests job.",
+          "why": "Requested by owner @luhenry in review comment 4968476424 (no need to test configurations not tested on aarch64), while retaining single-job native riscv64 CI coverage matching ubuntu-rolling:aarch64 and satisfying @reaperhulk's requirement in pyca/bcrypt#1177."
+        },
+        {
+          "what": "Rewrote the series from base_sha (1 non-debug commit + 1 {debug} macOS commit) and validated in the riscv64 reproduction image and a 3-reviewer loop.",
+          "why": "Keep non-debug commit count at max_commits=1 per commit_rules, preserve the fork macOS no_runner workaround, and verify build/tests on riscv64."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "9e6ec3006badc902200787b13900018be84f716426647ec095c28e63af775b20",
+      "open_items": [
+        "Verify live fork CI for the refactored manylinux matrix (especially container.options -v ...:rw,rshared/:ro,rshared on ghcr.io/pyca/* jobs and quay.io/pypa/manylinux_2_39_riscv64) and the Python 3.14 linux-riscv64 job after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "In .github/workflows/wheel-builder.yml:92, moving the static-node bind mounts from container.volumes to container.options passes :rw,rshared and :ro,rshared verbatim to docker create, whereas actions/runner previously stripped those suffixes from container.volumes.",
+            "resolution": "Deferred for live fork CI verification on ubuntu-latest and ubuntu-24.04-arm (where systemd mounts / as shared); if any runner rejects rshared, drop the suffixes in a follow-up repair.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "container.options passes :rw,rshared and :ro,rshared verbatim to docker create"
+          }
+        ],
+        "round_digests": [
+          "75e048199342ec1a03020921ecb19a9b6dc5bb08f854b2c3544d565c53da6374"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents (correctness/regressions, tests/CI coverage, and scope/security/owner feedback) on series sha256 75e048199342ec1a03020921ecb19a9b6dc5bb08f854b2c3544d565c53da6374. Verdicts: OK with notes, OK, OK with notes. No P0 or P1 findings; 1 deferred P2 note regarding :rw,rshared/:ro,rshared mount flags in container.options."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed both development PR review comments from @luhenry via a clean rewrite from base_sha: integrated manylinux_2_39_riscv64 into jobs.manylinux in .github/workflows/wheel-builder.yml and trimmed linux-riscv64 in .github/workflows/ci.yml to a single Python 3.14 tests job matching ubuntu-rolling:aarch64 while keeping native CI coverage and the fork-only macOS {debug} commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 reproduction build and test suite (nox -v, NOXSESSION=tests)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 147 passed, 100% coverage; log sha256 3a51075cb940a5b087ee271bb54da448ba9b540545bd41ef16128768deb2e7e1",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for .github/workflows/ci.yml and .github/workflows/wheel-builder.yml",
+          "evidence": "python3 yaml.safe_load succeeded on both workflow files",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI for refactored wheel-builder.yml and ci.yml",
+          "evidence": "Runs on GitHub Actions after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r9.rerun2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T20:17:58.899611+00:00",
+      "revision": 9,
+      "task": "development_repair",
+      "worker_run_id": "50150583845"
+    }
+  },
+  "digests": {
+    "report": "f43d325e1ffd25994b231cc18b7dbcdfc536d00dffe21a4f44c4cdc77183e8d7"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r9-50150583845",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed both development PR review comments from @luhenry via a clean rewrite from base_sha: integrated manylinux_2_39_riscv64 into jobs.manylinux in .github/workflows/wheel-builder.yml and trimmed linux-riscv64 in .github/workflows/ci.yml to a single Python 3.14 tests job matching ubuntu-rolling:aarch64 while keeping native CI coverage and the fork-only macOS {debug} commit."
+}

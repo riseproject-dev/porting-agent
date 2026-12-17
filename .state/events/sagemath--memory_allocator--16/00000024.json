@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T21:42:15.804669+00:00",
+  "cause": {
+    "id": "inquiry-371352527-23-4969571212",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "comments": [
+      {
+        "body": "I don't understand why this is being removed, but I'm also not sure why it's here in the first place.\n\n@tobiasdiez ?",
+        "url": "https://github.com/sagemath/memory_allocator/pull/23#discussion_r4969571212"
+      }
+    ],
+    "evidence_id": "inquiry-371352527-23-4969571212",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "record_explanation"
+  },
+  "from": {},
+  "kind": "record_explanation",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50164150488
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}
