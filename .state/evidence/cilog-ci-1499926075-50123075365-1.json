@@ -1,0 +1,32 @@
+{
+  "collected_at": "2026-12-17T20:31:36.731994+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "ci_evidence_id": "ci-1499926075-50123075365-1",
+    "failing_jobs_not_read": 0,
+    "head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "job_id": 154550117483,
+        "name": "Build cp310-manylinux_riscv64",
+        "unavailable": "HTTP 404"
+      }
+    ],
+    "repository": "riseproject-upstreaming/quicksectx",
+    "run_attempt": 1,
+    "run_id": 50123075365,
+    "workflow": ".github/workflows/build_test.yml"
+  },
+  "digests": {
+    "jobs": "6492921f744e52c1ea69746c3551463d4a5b8ebb44efa925edce4e932264d865"
+  },
+  "evidence_id": "cilog-ci-1499926075-50123075365-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 1 failing jobs of run 50123075365 attempt 1: Build cp310-manylinux_riscv64"
+}
