@@ -1,0 +1,758 @@
+{
+  "collected_at": "2026-12-17T02:12:16.306769+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v6"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -10,16 +10,27 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-15]\n \n     steps:\n       - uses: actions/checkout@v6\n       - uses: actions/setup-python@v6\n+        if: matrix.os != 'ubuntu-24.04-riscv'\n         with:\n           python-version: '3.14'\n \n+      - name: venv (riscv64)\n+        if: matrix.os == 'ubuntu-24.04-riscv'\n+        run: |\n+          python3 -m venv .venv\n+          echo \"$PWD/.venv/bin\" >> \"$GITHUB_PATH\"\n+\n       - name: deps\n         run: python -m pip install -U cibuildwheel==3.4.1 build pip wheel setuptools\n \n       - name: sdist\n         run: python -m build --sdist --outdir package\n         if: matrix.os == 'ubuntu-latest'\n \n       - name: wheels\n         run: python -m cibuildwheel --output-dir package",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "docker build . -f tests/Containerfile"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update Containerfile",
+          "bump to version 3.2.0",
+          "free threaded wheels",
+          "fix build",
+          "update buildfiles",
+          "Add Linux AArch64 wheel build support"
+        ],
+        "observations": "Commit subjects are very short and informal (median 20 chars, p90 41 chars). Only 7 of 100 commits use a colon prefix (`publish:`, `CI:`, `x11:`), 63 start uppercase and 37 lowercase, only 1 ends with a period, only 5 have a commit body, and only 3 include `Signed-off-by:`. For a single-file workflow change, a single concise commit without a trailing period matches repository norms.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "13881c4..4e4cda6 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`13881c4..4e4cda6`) on `main` plus all 7 commits touching `.github/workflows/release.yml`.",
+            "url": "https://github.com/moderngl/glcontext/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 134,
+          "median": 20,
+          "p90": 41
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "States that contributions are welcome if they match the Development Guide (portable backends must load GL/X11/EGL dynamically at runtime and stay lightweight, with platform-specific dependencies limited to system libraries like `libdl` on Linux) and directs questions to GitHub Issues. No CLA or DCO requirement is stated.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/README.md"
+          }
+        ],
+        "instructions": [
+          "Pull requests must adhere to the Development Guide in `README.md` (keep backends portable by dynamically loading GL/X11/EGL at runtime).",
+          "No CLA, DCO, or `Signed-off-by:` trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains `## Development Guide` and `## Contributing` sections; no separate `CONTRIBUTING.md` or `DEVELOPMENT.md` file exists.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.containerignore`, `.github/`, `.gitignore`, `CHANGELOG.md`, `LICENSE`, `MANIFEST.in`, `README.md`, `glcontext/`, `pyproject.toml`, `setup.py`, and `tests/`; no PR template or `docs/` directory exists.",
+            "url": "https://github.com/moderngl/glcontext/tree/4e4cda6454f07ba69c7fba52952a1694a10e4431"
+          },
+          {
+            "finding": "`.github/` contains only `icon.svg` and `workflows/` (`build.yml`, `release.yml`); no pull request template exists.",
+            "url": "https://github.com/moderngl/glcontext/tree/4e4cda6454f07ba69c7fba52952a1694a10e4431/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the `.github/workflows/release.yml` diff minimal and aligned with the existing native-runner matrix (`ubuntu-24.04-arm`, `windows-11-arm`).",
+          "Verify via a `workflow_dispatch` run on the fork that `Build on ubuntu-24.04-riscv` succeeds and produces valid `manylinux` and `musllinux` `riscv64` wheels merged into the final artifact.",
+          "Do not modify `CHANGELOG.md` or bump the version; `@szabolcsdombi` updates `CHANGELOG.md` during release bumps."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, direct changes to `.github/workflows/release.yml` without adding unnecessary extra jobs or complexity, and expects `release.yml` to produce clean wheel artifacts via `cibuildwheel==3.4.1`.",
+                "login": "szabolcsdombi",
+                "review_urls": [
+                  "https://github.com/moderngl/glcontext/pull/44#issuecomment-7277278418",
+                  "https://github.com/moderngl/glcontext/commit/bd5de61d76653ab65ce815cd853a3148721cb05d"
+                ],
+                "role": "Author and sole active maintainer"
+              },
+              {
+                "expectations": "Expects architecture wheel build PRs to produce valid wheel artifacts when tested via a dry run of the release workflow.",
+                "login": "einarf",
+                "review_urls": [
+                  "https://github.com/moderngl/glcontext/pull/21#issuecomment-953691147",
+                  "https://github.com/moderngl/glcontext/pull/23#issuecomment-1062157968"
+                ],
+                "role": "Historical co-maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/release.yml",
+          "PRs #21, #23, #24, #44"
+        ],
+        "sources": [
+          {
+            "finding": "All 7 commits on `.github/workflows/release.yml` were authored by `@szabolcsdombi`; no `CODEOWNERS` file exists in the repository.",
+            "url": "https://github.com/moderngl/glcontext/commits/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "`@szabolcsdombi` prefers minimal, self-contained workflow edits and verifies wheel artifacts produced by `release.yml`.",
+            "url": "https://github.com/moderngl/glcontext/pull/44#issuecomment-7277278418"
+          },
+          {
+            "finding": "`@einarf` merged Linux `aarch64` wheel build support and verified produced artifacts in `#23`.",
+            "url": "https://github.com/moderngl/glcontext/pull/21#issuecomment-953691147"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "moderngl--glcontext/44",
+    "dependency_graph": {
+      "assessment": "`glcontext` has zero runtime dependencies and one recorded reverse dependent (`moderngl/5.13.0`), with all build dependencies available as pure-Python wheels on public PyPI.\n\n- Runtime dependencies: None in the project graph (`glcontext/3.2.0`), matching `setup.py` and PyPI metadata (`requires_dist: null`).\n- Build dependencies: `pyproject.toml` requires only `setuptools` (`setuptools.build_meta`), and `.github/workflows/release.yml` installs `cibuildwheel==3.4.1`, `build`, `pip`, `wheel`, and `setuptools`. Verified in the project graph, PyPI metadata, and a live `linux/riscv64` Docker install that all of these (`setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `build-1.6.1-py3-none-any.whl`, `cibuildwheel-3.4.1-py3-none-any.whl`, `packaging-26.4-py3-none-any.whl`, `pyproject_hooks-1.3.3-py3-none-any.whl`) are pure-Python `py3-none-any` wheels on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- Reverse dependencies: `moderngl/5.13.0` directly depends on `glcontext`, matching the tracking issue note that upstreaming `glcontext` unblocks 1 downstream `python-wheels` port.\n- No conflicts or omissions between the project graph and the checkout's build configuration.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/glcontext",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?role ?pkg ?ver ?p ?target WHERE {\n  {\n    BIND(\"direct_dep\" AS ?role)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/glcontext/3.2.0> AS ?ver)\n    ?ver ?p ?target .\n    FILTER(?p IN (core:dependsOn, core:hasDirectDependency, core:hasBuildDependency, core:hasRuntimeDependency, core:hasOptionalDependency, pypi:requiresDist))\n  }\n  UNION\n  {\n    BIND(\"reverse_dep\" AS ?role)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/glcontext> core:isDirectDependencyOf ?target .\n    BIND(core:isDirectDependencyOf AS ?p)\n  }\n  UNION\n  {\n    BIND(\"reverse_dep_ver\" AS ?role)\n    ?target ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/glcontext> .\n    FILTER(?p != core:isVersionOf && ?p != core:hasPackage)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "role",
+            "pkg",
+            "ver",
+            "p",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "role": {
+                "type": "literal",
+                "value": "reverse_dep_ver"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/moderngl/5.13.0"
+              }
+            },
+            {
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+              },
+              "role": {
+                "type": "literal",
+                "value": "reverse_dep_ver"
+              },
+              "target": {
+                "type": "bnode",
+                "value": "ba3a0e44183bf0d2ddbb01ec589b60b8"
+              }
+            },
+            {
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "role": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/moderngl/5.13.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`glcontext` is a C++ Python extension providing portable OpenGL contexts (X11/EGL on Linux) for `moderngl` with zero runtime dependencies.",
+      "PyPI release `3.2.0` ships 80 wheels across `x86_64` and `aarch64` (`manylinux`/`musllinux`), Windows, and macOS, but zero `riscv64` wheels.",
+      "Recommend `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/release.yml` following the native-runner matrix precedent.",
+      "Skip `actions/setup-python@v6` on `ubuntu-24.04-riscv` (no riscv64 binaries in `v6`) and run `cibuildwheel==3.4.1` via a venv on system Python 3.12.",
+      "All build dependencies are pure-Python wheels on public PyPI; `glcontext/egl.cpp` compiled and imported cleanly on `linux/riscv64`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Szabolcs Dombi (`@szabolcsdombi`)",
+        "role": "Author, PyPI owner, and sole active maintainer of `moderngl/glcontext` (authored all recent releases and all 7 commits on `.github/workflows/release.yml`).",
+        "sources": [
+          "https://github.com/moderngl/glcontext/commit/bd5de61d76653ab65ce815cd853a3148721cb05d",
+          "https://github.com/moderngl/glcontext/pull/44#issuecomment-7277278418",
+          "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/setup.py"
+        ]
+      },
+      {
+        "name": "Einar Forsvall (`@einarf`)",
+        "role": "Historical co-maintainer and PyPI owner who reviewed and merged Linux aarch64 and cibuildwheel PRs (`#21`, `#23`, `#24`) in 2019-2022.",
+        "sources": [
+          "https://github.com/moderngl/glcontext/pull/21#issuecomment-953691147",
+          "https://github.com/moderngl/glcontext/pull/23#issuecomment-1062109249"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Build backend: `setuptools.build_meta` configured in `pyproject.toml` (`requires = [\"setuptools\"]`) and `setup.py`.\n- On Linux, `setup.py` builds two C++ extensions: `glcontext.x11` (`glcontext/x11.cpp`, `-fpermissive`, links `libdl`) and `glcontext.egl` (`glcontext/egl.cpp`, `-fpermissive`, links `libdl`). Both dynamically load `libGL.so`, `libX11.so`, and `libEGL.so` at runtime via `dlopen`/`dlsym`.\n- PR and push CI (`.github/workflows/build.yml`): runs `docker build . -f tests/Containerfile` on `ubuntu-latest`, which installs `libegl1`, `libgl1`, `libgl1-mesa-dri`, `pytest`, `numpy`, and prerelease `moderngl`, clones `moderngl/moderngl`, installs `glcontext`, copies `tests/conftest.py`, and runs `python -m pytest -v tests` using the EGL standalone backend.\n- Release wheel build (`.github/workflows/release.yml`): triggered manually via `workflow_dispatch`; builds wheels across 6 native runners using `cibuildwheel==3.4.1` with `CIBW_BUILD: \"cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp313t-* cp314-* cp314t-*\"` and `CIBW_ENABLE: cpython-freethreading`, merges artifacts into `glcontext-3.2.0`, and does not run `CIBW_TEST_COMMAND`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `3.2.0` (uploaded 2026-11-30) publishes 80 binary wheels plus sdist for `x86_64`, `aarch64`, `win32`, `win_amd64`, `win_arm64`, and `macosx` (`cp38`-`cp314t`), and zero `riscv64` wheels (`https://pypi.org/pypi/glcontext/3.2.0/json`).",
+          "kind": "pypi",
+          "name": "glcontext",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/glcontext/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `3.2.0` at `https://github.com/moderngl/glcontext/releases/tag/3.2.0`) only publish git source tags with zero attached binary assets.",
+          "kind": "github_release",
+          "name": "moderngl/glcontext GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/moderngl/glcontext/releases"
+        },
+        {
+          "evidence": "Tracking issue `riseproject-dev/porting-agent#44` records Ubuntu 26.04 `riscv64` downstream package `python3-glcontext`, and `https://pypi.riseproject.dev/simple/glcontext/` publishes downstream RISE `riscv64` wheels for `3.0.0` and `3.1.0`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-glcontext",
+          "riscv64": "published",
+          "url": "https://github.com/riseproject-dev/porting-agent/issues/44"
+        }
+      ],
+      "riscv64_toolchain": "- C++ toolchain: Standard GCC (`riscv64-linux-gnu-g++`) on Ubuntu 24.04 (`ubuntu-24.04-riscv`) and inside `quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1` / `quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1` compiles `glcontext`'s C++ extensions cleanly. Local verification inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed `riscv64-linux-gnu-g++` compiles `glcontext/egl.cpp` into an ELF 64-bit UCB RISC-V shared object that imports cleanly in Python 3.12.3; `glcontext/x11.cpp` only requires `X11/Xlib.h` (`libx11-dev`), which is preinstalled in the PyPA `manylinux`/`musllinux` riscv64 containers (verified by `riseproject-dev/python-wheels` building `3.0.0` and `3.1.0` wheels).\n- Python wheel build toolchain: `cibuildwheel==3.4.1` has built-in `riscv64` support with pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images and `cp38`-`cp314t` platform configurations. All build dependencies (`setuptools`, `wheel`, `build`, `cibuildwheel`, `packaging`, `pyproject_hooks`) are pure-Python `py3-none-any` wheels on public PyPI.\n- GitHub Actions caveat: `actions/setup-python@v6` does not publish prebuilt `riscv64` Python binaries and lacks the `mirror` input (`actions/setup-python#1288`). On `ubuntu-24.04-riscv`, the workflow must skip `actions/setup-python@v6` and run `cibuildwheel==3.4.1` using a virtual environment created with the runner's system `python3` (3.12.3, which meets `cibuildwheel==3.4.1`'s `requires-python >= 3.11`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the minimal `.github/workflows/release.yml` update on the `riscv64-dev` branch of the fork.",
+        "Trigger `.github/workflows/release.yml` via `workflow_dispatch` on the fork and confirm `Build on ubuntu-24.04-riscv` and `Merge Artifacts` succeed.",
+        "Inspect the uploaded `package-ubuntu-24.04-riscv` / merged artifact to verify `manylinux` and `musllinux` `riscv64` wheels include both `x11` and `egl` `.so` extensions."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yml` builds all release wheels via `cibuildwheel==3.4.1` across native per-architecture runners and needs `ubuntu-24.04-riscv` added to `matrix.os` plus a venv fallback skipping `actions/setup-python@v6` on `ubuntu-24.04-riscv`. `.github/workflows/build.yml` runs `tests/Containerfile` on `ubuntu-latest` against prerelease `moderngl` and does not build release wheels.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Upstream `.github/workflows/release.yml` does not run `CIBW_TEST_COMMAND` on any architecture, and `tests/Containerfile` installs `numpy` and prerelease `moderngl` from PyPI on `ubuntu-latest`. No test-file modifications are required; the worker should verify the built `riscv64` wheels contain `glcontext/x11.*.so` and `glcontext/egl.*.so` and pass an import/EGL check during development validation.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` is the sole release workflow: it uploads per-OS artifacts named `package-${{ matrix.os }}` and merges `package-*` into `glcontext-3.2.0` via `actions/upload-artifact/merge@v6`, so adding `ubuntu-24.04-riscv` automatically includes `riscv64` wheels in the merged release artifact.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` and `pyproject.toml` are architecture-independent (`platform.system().lower()` selects Linux `[x11, egl]`, `platforms=['any']`, `requires = [\"setuptools\"]`). No packaging metadata changes are needed for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains no CPU architecture support table or platform-exclusion text, and `CHANGELOG.md` is updated only in version-bump commits by `@szabolcsdombi`. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Both Linux C++ extensions (`glcontext/x11.cpp` and `glcontext/egl.cpp`) use standard C++ with `dlopen`/`dlsym` and X11/EGL/Python C APIs, with zero architecture-specific code or assembly. Verified `glcontext/egl.cpp` compiles and imports cleanly on `linux/riscv64`, and `riseproject-dev/python-wheels` verified both extensions on `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`moderngl/glcontext` is a clean `configuration_integration` candidate for official upstream `riscv64` wheel builds.\n\n- **Release coverage**: PyPI `glcontext 3.2.0` (released 2026-11-30) ships 80 wheels across `manylinux`/`musllinux` (`x86_64` and `aarch64`), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`) for `cp38`-`cp314t`, plus sdist, with zero `riscv64` wheels. Downstream RISE wheels (`https://pypi.riseproject.dev/simple/glcontext/`) already prove `glcontext` builds and passes functional EGL standalone tests on `riscv64`.\n- **Architecture precedent**: In commit `bd5de61` (2026-11-30), `@szabolcsdombi` refactored `.github/workflows/release.yml` to a dedicated native per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) rather than a shared `ubuntu-latest` QEMU matrix. Adding `ubuntu-24.04-riscv` follows this exact native-per-architecture precedent.\n- **Toolchain and dependency availability**: `cibuildwheel==3.4.1` already pins `quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1` and defines `cp38`-`cp314t` `riscv64` identifiers. All build dependencies (`setuptools`, `wheel`, `build`, `cibuildwheel`) are pure-Python `py3-none-any` wheels on public PyPI, and `glcontext` has zero runtime dependencies, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.\n- **Key implementation detail (`actions/setup-python@v6`)**: Because `actions/setup-python@v6` lacks prebuilt `riscv64` Python binaries and lacks the `mirror` input (`actions/setup-python#1288`), the `ubuntu-24.04-riscv` row must skip `actions/setup-python@v6` (`if: matrix.os != 'ubuntu-24.04-riscv'`) and create a virtual environment with Ubuntu 24.04's system `python3` (3.12.3, satisfying `cibuildwheel==3.4.1`'s `requires-python >= 3.11`) and prepend it to `GITHUB_PATH` so the existing `deps` and `wheels` steps run unchanged without hitting PEP 668 `EXTERNALLY-MANAGED` errors.\n- **Risks**: Older CPython versions (`cp38`-`cp311`) may be absent from the `manylinux_2_39_riscv64` or `musllinux_1_2_riscv64` container images (downstream RISE builds produced `cp312`, `cp313`, `cp314`, `cp314t`). The worker should verify how `cibuildwheel==3.4.1` handles `CIBW_BUILD` on `ubuntu-24.04-riscv` during fork CI and, if needed, scope `CIBW_SKIP` or `CIBW_BUILD` cleanly for `ubuntu-24.04-riscv`. Also note `@szabolcsdombi` remarked in `#43` that ModernGL 6 beta bundles its own loader, so keeping the PR minimal and unobtrusive is essential for acceptance.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.release.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Guard `actions/setup-python@v6` with `if: matrix.os != 'ubuntu-24.04-riscv'` and add a `venv` step for `ubuntu-24.04-riscv` using system `python3` and `GITHUB_PATH` so `deps` and `wheels` run cleanly without PEP 668 errors.",
+        "Verify `cibuildwheel==3.4.1` `CIBW_BUILD` behavior on `ubuntu-24.04-riscv` (adjusting only if unavailable older interpreters cause an error) and confirm all `package-*` artifacts merge cleanly."
+      ],
+      "why": [
+        "PyPI `glcontext 3.2.0` publishes 80 wheels across `x86_64`, `aarch64`, Windows, and macOS, but zero `riscv64` wheels.",
+        "`.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`) with `cibuildwheel==3.4.1`, which has built-in `riscv64` manylinux and musllinux images.",
+        "All build dependencies are pure-Python wheels on public PyPI, and `glcontext` C++ sources are architecture-independent (`egl.cpp` verified on `linux/riscv64`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and inspected `moderngl/moderngl.github.io` and `moderngl/moderngl` README for any project blog or release newsletter."
+        },
+        "findings": "- The `moderngl` project does not maintain an official blog or newsletter; release history is tracked solely via `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Verified from `moderngl/moderngl.github.io`, `moderngl/moderngl` `README.md`, and web search that the project has no official blog or announcement feed.",
+        "queries": [
+          "web_search(queries=['moderngl blog OR newsletter OR mailing list OR discourse', 'moderngl glcontext riscv64 OR risc-v'])",
+          "get_file_contents(owner='moderngl', repo='moderngl.github.io', path='/')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository hosts only a static landing page (`index.html`, `scene.py`, `toys/`) and contains no blog posts or news feed.",
+            "url": "https://github.com/moderngl/moderngl.github.io"
+          },
+          {
+            "finding": "Release notes are minimal GitHub tags and `CHANGELOG.md` entries with no accompanying blog announcements.",
+            "url": "https://github.com/moderngl/glcontext/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active workflows, recent 22 workflow runs, full job list and artifact of release run `46410332823`, complete commit history of both `release.yml` (7 commits) and `build.yml`, plus `pypa/cibuildwheel` v3.4.1 and `actions/setup-python@v6` compatibility on `ubuntu-24.04-riscv`."
+        },
+        "findings": "- Upstream `.github/workflows/release.yml` uses a dedicated native per-architecture runner topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) rather than a shared `ubuntu-latest` QEMU matrix.\n- Neither `release.yml` nor `build.yml` contains any `github.repository == 'moderngl/glcontext'` fork guard.\n- `cibuildwheel==3.4.1` natively supports `riscv64` on `ubuntu-24.04-riscv` with pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.\n- Because `actions/setup-python@v6` lacks `riscv64` binaries and lacks the `mirror` input, `release.yml` must skip `actions/setup-python@v6` when `matrix.os == 'ubuntu-24.04-riscv'` and install `cibuildwheel==3.4.1 build pip wheel setuptools` in a virtual environment on Ubuntu 24.04's system `python3` (3.12.3, avoiding PEP 668 `EXTERNALLY-MANAGED` errors).",
+        "queries": [
+          "actions_list(owner='moderngl', repo='glcontext', method='list_workflows')",
+          "actions_list(owner='moderngl', repo='glcontext', method='list_workflow_runs', perPage=30)",
+          "actions_list(owner='moderngl', repo='glcontext', method='list_workflow_jobs', resource_id='46410332823')",
+          "actions_list(owner='moderngl', repo='glcontext', method='list_workflow_run_artifacts', resource_id='46410332823')",
+          "list_commits(owner='moderngl', repo='glcontext', path='.github/workflows/release.yml', perPage=30)",
+          "list_commits(owner='moderngl', repo='glcontext', path='.github/workflows/build.yml', perPage=30)",
+          "get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/pinned_docker_images.cfg', ref='v3.4.1')",
+          "get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/build-platforms.toml', ref='v3.4.1')",
+          "get_file_contents(owner='actions', repo='setup-python', path='action.yml', ref='v6')",
+          "issue_read(owner='actions', repo='setup-python', issue_number=1288, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Native per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) running `cibuildwheel==3.4.1` on `workflow_dispatch`, no fork guards, merges all `package-*` artifacts into `glcontext-3.2.0`.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Runs `docker build . -f tests/Containerfile` on `ubuntu-latest` for `push`, `pull_request`, and `workflow_dispatch`; no fork guards.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Release `3.2.0` workflow run on 2026-11-30 succeeded across all 6 native runner jobs (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) plus `Merge Artifacts`, producing artifact `glcontext-3.2.0` (2.2 MB).",
+            "url": "https://github.com/moderngl/glcontext/actions/runs/46410332823"
+          },
+          {
+            "finding": "`cibuildwheel==3.4.1` pins `quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1` for `[riscv64]`, and `build-platforms.toml` defines `cp38`-`cp314t` identifiers for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.4.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`actions/setup-python@v6` does not ship prebuilt `riscv64` Python binaries and its `action.yml` lacks the `mirror` input added later on `main`, so `actions/setup-python@v6` must be skipped on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/actions/setup-python/issues/1288"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all in-repository documentation (`README.md`, `CHANGELOG.md`, `setup.py`, `pyproject.toml`) and the ModernGL ReadTheDocs context creation documentation."
+        },
+        "findings": "- `README.md` is the primary documentation and states that Linux backends (`x11` and `egl`) link only `libdl` and load `libGL.so`, `libX11.so`, and `libEGL.so` dynamically at runtime.\n- No architecture support table or platform-exclusion policy exists in `README.md` or ModernGL's ReadTheDocs pages, so no documentation changes are required for adding `riscv64` wheel builds.\n- `CHANGELOG.md` is maintained only in release-bump commits by `@szabolcsdombi`.",
+        "highlights": [
+          "`README.md` specifies Linux backends link only `libdl` and load GL/X11/EGL dynamically via `dlopen`, imposing no `x86_64`-only constraint.",
+          "No architecture support matrix or platform-exclusion list exists in `README.md` or ModernGL ReadTheDocs; no docs edits are required."
+        ],
+        "queries": [
+          "read(path='fork/README.md')",
+          "read(path='fork/CHANGELOG.md')",
+          "read(path='fork/setup.py')",
+          "read(path='fork/pyproject.toml')",
+          "fetch_content(url='https://moderngl.readthedocs.io/en/stable/topics/context.html', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents backends (`wgl`, `x11`, `darwin`, `egl`), Development Guide (backends must dynamically load GL/X11/EGL at runtime; only platform-specific `libdl` on Linux is linked), and Contributing section (PRs welcome if matching Development Guide; questions go to GitHub Issues).",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/README.md"
+          },
+          {
+            "finding": "Records `3.2.0` ('Python 3.14 free-threaded wheels, arm wheels for linux and windows') and earlier releases; updated only by `@szabolcsdombi` during version bumps.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/CHANGELOG.md"
+          },
+          {
+            "finding": "ModernGL documentation notes context creation is handled by `glcontext` and refers users to `moderngl/glcontext` for backend details; contains no architecture-exclusion statements.",
+            "url": "https://moderngl.readthedocs.io/en/stable/topics/context.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched the full 182 KB `projects.yml` for `glcontext` or `moderngl`."
+        },
+        "findings": "- Verified that no matching project report or `projects.yml` entry exists for `moderngl/glcontext` or `moderngl` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searched the full `projects.yml` for `glcontext` and `moderngl`, confirming zero matching entries.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name', 'type', 'path'])",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; zero files match `glcontext` or `moderngl`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` contains zero occurrences of `glcontext` or `moderngl`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `moderngl/glcontext` README, `moderngl/moderngl` README, and web search for any mailing list, Discourse, or forum."
+        },
+        "findings": "- Neither `moderngl/glcontext` nor the parent `moderngl` organization operates a mailing list or Discourse forum; support and development discussion happens on GitHub Issues and the ModernGL Discord server.",
+        "justification": "Verified from `moderngl/glcontext` `README.md`, `moderngl/moderngl` `README.md`, and web search that the project has no mailing list or public forum; all project discussions are directed to GitHub Issues and Discord.",
+        "queries": [
+          "web_search(queries=['moderngl glcontext mailing list OR discourse OR forum OR blog'])",
+          "get_file_contents(owner='moderngl', repo='moderngl', path='README.md')",
+          "read(path='fork/README.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Contributing section directs all questions exclusively to `https://github.com/moderngl/glcontext/issues`; no mailing list or forum exists.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/README.md"
+          },
+          {
+            "finding": "Lists only Documentation (`moderngl.readthedocs.io`), PyPI, and the ModernGL Discord server as community channels; no mailing list exists.",
+            "url": "https://github.com/moderngl/moderngl/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all review comments and issue replies from active maintainer `@szabolcsdombi` and historical co-maintainer `@einarf` across CI, wheel-release, and recent PRs/issues."
+        },
+        "findings": "- `@szabolcsdombi` is the author and sole active maintainer (all recent commits, releases `2.4.0` through `3.2.0`, and all 7 commits on `.github/workflows/release.yml`).\n- `@szabolcsdombi` strongly favors minimal, direct changes to `.github/workflows/release.yml` over multi-job or over-engineered CI rewrites (as seen in closing `#44` and committing `bd5de61` directly).\n- `@einarf` was co-maintainer and PyPI owner during 2019-2022 (`#20`, `#21`, `#23`) but has not committed recently.",
+        "highlights": [
+          "`@szabolcsdombi` is the sole active maintainer and authored all 7 commits on `.github/workflows/release.yml`.",
+          "Keep the `.github/workflows/release.yml` diff minimal and direct: in `#44`, `@szabolcsdombi` preferred a concise matrix update over extra CI jobs."
+        ],
+        "queries": [
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=21, method='get_comments|get_reviews')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=23, method='get_comments|get_reviews')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=44, method='get_comments|get_reviews')",
+          "issue_read(owner='moderngl', repo='glcontext', issue_number=43, method='get_comments')",
+          "list_commits(owner='moderngl', repo='glcontext', path='.github/workflows/release.yml', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "`@szabolcsdombi` closed PR `#44` after directly applying a simpler change to `.github/workflows/release.yml` (commits `bd5de61`/`496d430`), demonstrating a strong preference for minimal, concise workflow changes.",
+            "url": "https://github.com/moderngl/glcontext/pull/44#issuecomment-7277278418"
+          },
+          {
+            "finding": "`@szabolcsdombi` authored all 7 commits on `.github/workflows/release.yml`, most recently expanding `matrix.os` to native `ubuntu-24.04-arm` and `windows-11-arm` runners.",
+            "url": "https://github.com/moderngl/glcontext/commit/bd5de61d76653ab65ce815cd853a3148721cb05d"
+          },
+          {
+            "finding": "Historical co-maintainer `@einarf` merged Linux `aarch64` wheel build support in `#21` and verified artifacts in `#23`.",
+            "url": "https://github.com/moderngl/glcontext/pull/21#issuecomment-953691147"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 6 repositories in the `moderngl` GitHub organization, all GitHub releases of `moderngl/glcontext`, the PyPI `3.2.0` release file list, and the RISE wheel index."
+        },
+        "findings": "- There is no separate release repository in the `moderngl` organization (the 6 org repos are `moderngl`, `moderngl-window`, `glcontext`, `opengl-registry`, `moderngl-compat`, and `moderngl.github.io`).\n- All release artifacts are built in `moderngl/glcontext` by `.github/workflows/release.yml` (`workflow_dispatch`), merged into one GitHub Actions artifact, and manually uploaded to PyPI by `@szabolcsdombi`.\n- PyPI `glcontext 3.2.0` ships 80 wheels across `x86_64`, `aarch64`, `win32`, `win_amd64`, `win_arm64`, and macOS, with zero `riscv64` wheels.",
+        "queries": [
+          "search_repositories(query='org:moderngl')",
+          "list_releases(owner='moderngl', repo='glcontext', perPage=30)",
+          "fetch_content(url='https://pypi.org/pypi/glcontext/3.2.0/json', mode='raw')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/glcontext/', mode='raw')"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI is the sole upstream binary release channel; `3.2.0` (uploaded 2026-11-30) has 80 wheels (`manylinux`/`musllinux` `x86_64` and `aarch64`, Windows `win32`/`win_amd64`/`win_arm64`, macOS `x86_64`/`arm64`) plus sdist, and zero `riscv64` wheels. Owners: `szabolcsdombi`, `einarf`, `cprogrammer1994`.",
+            "url": "https://pypi.org/project/glcontext/3.2.0/"
+          },
+          {
+            "finding": "No separate release repository exists; `.github/workflows/release.yml` builds and merges all release wheels into a single Actions artifact (`glcontext-3.2.0`) for manual upload to PyPI.",
+            "url": "https://github.com/moderngl/glcontext/blob/4e4cda6454f07ba69c7fba52952a1694a10e4431/.github/workflows/release.yml"
+          },
+          {
+            "finding": "RISE index currently hosts downstream `riscv64` wheels for `glcontext` `3.0.0` (`cp312`, `cp313`) and `3.1.0` (`cp312`, `cp313`, `cp314`, `cp314t`) for both `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/glcontext/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, task history file (0 prior steering items, 0 prior plans, 0 timeline entries), and all comments on `riseproject-dev/porting-agent#44`."
+        },
+        "findings": "- Tracking issue `riseproject-dev/porting-agent#44` nominates `moderngl/glcontext` (package `glcontext`) as a Level-0 `riscv64` upstreaming candidate with zero runtime dependencies and all build dependencies available as pure-Python wheels on public PyPI.\n- There are zero comments on `riseproject-dev/porting-agent#44` and zero prior plans, steering items, or worker attempts in `/tmp/gh-aw/agent/history.json`.\n- Note that the tracking issue analysed `3.1.0`; upstream has since released `3.2.0` on 2026-11-30 with `ubuntu-24.04-arm`, `windows-11-arm`, and free-threaded wheels, still without `riscv64`.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=44, method='get')",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=44, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `moderngl/glcontext` as a Level-0 riscv64 upstreaming candidate with zero runtime dependencies, pure-Python build dependencies on pypi.org, downstream recipe `build-glcontext.yml`, and 1 downstream port unblocked (`moderngl`). Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/44"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `glcontext` riscv64 wheels with `cibuildwheel` on `ubuntu-24.04-riscv` for both `manylinux` and `musllinux`, and validates both `egl` (live standalone OpenGL 3.3 context via Mesa llvmpipe) and `x11` (graceful no-display error).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-glcontext.yml"
+          },
+          {
+            "finding": "Records published RISE `riscv64` wheels for `glcontext` `3.0.0` (`cp312`, `cp313`) and `3.1.0` (`cp312`, `cp313`, `cp314`, `cp314t`) on both `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/glcontext.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 29 issues (100% of corpus, hasNextPage=false) in `moderngl/glcontext`, ran semantic search for RISC-V terms in both `moderngl/glcontext` and `moderngl/moderngl`, and read all architecture and recent maintainer discussions."
+        },
+        "findings": "- Zero RISC-V or `riscv64` issues exist in `moderngl/glcontext` (29 total issues, all closed) or in `moderngl/moderngl`.\n- Historical architecture precedent (`#20`) shows maintainers welcomed adding Linux `aarch64` wheel builds when contributed cleanly.\n- In `#43` (2026-11-30), `@szabolcsdombi` mentioned that ModernGL 6 beta bundles its own loader without `glcontext`, yet on the exact same day `@szabolcsdombi` released `glcontext` `3.2.0` adding `ubuntu-24.04-arm`, `windows-11-arm`, and `cp313t`/`cp314t` wheels to support existing ModernGL 5 users.",
+        "queries": [
+          "list_issues(owner='moderngl', repo='glcontext', perPage=100)",
+          "search_issues(owner='moderngl', repo='glcontext', query='riscv riscv64 rv64 RVV')",
+          "search_issues(owner='moderngl', repo='moderngl', query='riscv riscv64')",
+          "issue_read(owner='moderngl', repo='glcontext', issue_number=20, method='get_comments')",
+          "issue_read(owner='moderngl', repo='glcontext', issue_number=43, method='get_comments')",
+          "issue_read(owner='moderngl', repo='glcontext', issue_number=45, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 29 issues in `moderngl/glcontext` (all 29 closed); zero issues mention RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/moderngl/glcontext/issues"
+          },
+          {
+            "finding": "Issue `#20` ('Add support to release linux aarch64 wheels') requested Linux aarch64 wheels; `@einarf` accepted the request and closed it once aarch64 wheels were published in 2022.",
+            "url": "https://github.com/moderngl/glcontext/issues/20"
+          },
+          {
+            "finding": "On 2026-11-30, `@szabolcsdombi` noted that ModernGL 6 beta includes its own loader and runs without `glcontext`, though `@szabolcsdombi` still actively released `glcontext` `3.2.0` the same day with new Linux/Windows ARM and free-threaded wheels.",
+            "url": "https://github.com/moderngl/glcontext/issues/43"
+          },
+          {
+            "finding": "Recent maintainer interaction by `@szabolcsdombi` (2026-10-16) showing concise, pragmatic responses.",
+            "url": "https://github.com/moderngl/glcontext/issues/45"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 17 pull requests (open, closed, merged, unmerged) in `moderngl/glcontext` and read comments and reviews on all CI, wheel-building, and recent PRs (`#21`, `#23`, `#24`, `#30`, `#41`, `#42`, `#44`, `#46`)."
+        },
+        "findings": "- Zero RISC-V or `riscv64` pull requests exist in `moderngl/glcontext` (17 total PRs).\n- PR `#21` and PR `#23` show a clear precedent for accepting focused wheel-building CI additions.\n- PR `#44` (2026-11-30) is an important style signal: `@szabolcsdombi` preferred a minimal, self-contained change to `.github/workflows/release.yml` (commits `bd5de61` and `496d430`) over adding complex multi-step workarounds or extra PR jobs, and invited the contributor to verify the published wheels.",
+        "queries": [
+          "list_pull_requests(owner='moderngl', repo='glcontext', state='all', perPage=100)",
+          "search_pull_requests(owner='moderngl', repo='glcontext', query='riscv OR riscv64 OR rv64 OR aarch64 OR arm64 OR wheel')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=21, method='get|get_comments|get_reviews')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=23, method='get_comments|get_reviews')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=44, method='get|get_comments|get_reviews')",
+          "pull_request_read(owner='moderngl', repo='glcontext', pullNumber=46, method='get_comments|get_reviews')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 17 pull requests in `moderngl/glcontext` (4 open, 13 closed); zero PRs target RISC-V or riscv64.",
+            "url": "https://github.com/moderngl/glcontext/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "PR `#21` ('Add Linux AArch64 wheel build support') was merged by `@einarf` on 2021-10-28 with positive feedback ('Thanks! I'll just merge this for now and I'll do a dry run on publish before releasing a new version').",
+            "url": "https://github.com/moderngl/glcontext/pull/21"
+          },
+          {
+            "finding": "PR `#23` ('Update CI to use cibuildwheel') migrated wheel builds to `cibuildwheel` and was merged by `@einarf` after verifying produced artifacts.",
+            "url": "https://github.com/moderngl/glcontext/pull/23"
+          },
+          {
+            "finding": "PR `#44` ('CI: build free-threaded (cp313t, cp314t) wheels and test the build on 3.13t/3.14t') was closed unmerged on 2026-11-30 by `@szabolcsdombi`, who implemented a simpler direct update in commits `dbaf738`/`bd5de61`/`496d430` (pinning `cibuildwheel==3.4.1` and expanding the matrix) rather than adding extra CI jobs.",
+            "url": "https://github.com/moderngl/glcontext/pull/44"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official homepage (`https://moderngl.readthedocs.io/`), the `moderngl.github.io` repository, and `moderngl/moderngl` README for any website announcements or architecture policy."
+        },
+        "findings": "- `moderngl/glcontext` has no standalone project website beyond its GitHub repository, PyPI page, and the ModernGL ReadTheDocs site (`https://moderngl.readthedocs.io/`).\n- Neither `moderngl.readthedocs.io` nor `moderngl/moderngl.github.io` contains any RISC-V discussion or platform-support restriction.",
+        "queries": [
+          "web_search(queries=['moderngl glcontext website documentation'])",
+          "get_file_contents(owner='moderngl', repo='moderngl.github.io', path='/')",
+          "get_file_contents(owner='moderngl', repo='moderngl', path='README.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Official homepage linked from `moderngl/glcontext` GitHub metadata; covers ModernGL context creation via `glcontext` with no RISC-V or architecture restrictions.",
+            "url": "https://moderngl.readthedocs.io/en/stable/topics/context.html"
+          },
+          {
+            "finding": "Organization GitHub Pages repo contains only a minimal landing page (`index.html`, `scene.py`, `toys/`) with no blog, roadmap, or architecture policy.",
+            "url": "https://github.com/moderngl/moderngl.github.io"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`moderngl/glcontext` is a small C++ Python extension package (currently at `3.2.0`, released 2026-11-30) that provides portable headless and window-system OpenGL context backends (`x11` and `egl` on Linux, `wgl` on Windows, `darwin` on macOS) for `moderngl`.\n\nIts latest PyPI release (`3.2.0`) publishes 80 binary wheels plus an sdist across `manylinux`/`musllinux` (`x86_64` and `aarch64`), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`) for CPython 3.8 through 3.14 (including `cp313t` and `cp314t`), but zero `riscv64` wheels. The RISE downstream index (`https://pypi.riseproject.dev/simple/glcontext/`) already builds and publishes `riscv64` wheels for `3.0.0` and `3.1.0` via `cibuildwheel` on `ubuntu-24.04-riscv`.\n\nUpstream `.github/workflows/release.yml` was updated in commit `bd5de61` (2026-11-30) to use a dedicated native per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-15`) with `cibuildwheel==3.4.1`, which already ships built-in pinned `quay.io/pypa/manylinux_2_39_riscv64:2026.03.20-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.03.20-1` images. Adding `ubuntu-24.04-riscv` to `.github/workflows/release.yml` (while bypassing `actions/setup-python@v6` on `ubuntu-24.04-riscv` because `v6` has no riscv64 binaries or `mirror` input, and running `cibuildwheel==3.4.1` from a virtual environment on Ubuntu 24.04's system Python 3.12) is a bounded `configuration_integration` change that requires no source modifications and no external PyPI index.",
+    "tracking_issue_description_digest": "9eeb381830614d3464806ee5fdc1af516db8b99a499666a53dfda8edcbb442bc"
+  },
+  "digests": {
+    "artifact": "sha256:0d4771c06962bf42d095d94bc54969897c5a3f67f43b40a3ad151b491b73e98f"
+  },
+  "evidence_id": "plan-moderngl--glcontext--44-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution to add native ubuntu-24.04-riscv wheel builds to moderngl/glcontext's .github/workflows/release.yml using cibuildwheel==3.4.1 (with a system-Python venv fallback bypassing actions/setup-python@v6 on ubuntu-24.04-riscv). Verified zero runtime dependencies, pure-Python build dependencies on public PyPI, architecture-independent C++ sources (egl.cpp compiled and imported on linux/riscv64), and absence of riscv64 wheels on PyPI 3.2.0."
+}

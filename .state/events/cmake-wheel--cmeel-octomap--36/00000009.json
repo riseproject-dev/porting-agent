@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T02:12:16.306769+00:00",
+  "cause": {
+    "id": "ci-1499874661-49936796542-1",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49957086550
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
