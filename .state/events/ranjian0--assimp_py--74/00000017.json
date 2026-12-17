@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T11:23:55.830385+00:00",
+  "cause": {
+    "id": "upstream-branch-d7cb60b86633b75353c2f954cbc42f8d426cc16a",
+    "type": "tick"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-package.yml, .github/workflows/python-publish.yml",
+    "from_state": "handoff.preparing",
+    "head": "d7cb60b86633b75353c2f954cbc42f8d426cc16a",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50041001716
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

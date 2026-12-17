@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-17T11:23:55.830385+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17109485779,
+      "run_id": "50026433115"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+    "head_before": "340e0e977af12649f47f48fb43351c5e5495c46d",
+    "patch": {
+      "base": "340e0e977af12649f47f48fb43351c5e5495c46d",
+      "head": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/asyncmy"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/pypi.yml in commit 145f95906e4b5afead9d696559cbcacb7e0abed0, leaving the upstream-facing commit f2a0158e and all Linux/Windows matrix entries intact. Pushing this commit also triggers a fresh ubuntu-24.04-riscv CI run after runner loss in attempt 2.",
+          "evidence": "YAML validation passed; riscv64 wheel asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl built cleanly, all 7 Cython extensions imported, 27/27 non-DB pytest tests passed (log sha256 0c6bf2438a598998be1dcdb0977408e3de972d4bf2dcb9f6a8237e141ec8bbf4); 3 parallel reviewers all returned OK.",
+          "lesson": "When a GitHub-hosted macos-* job is cancelled with no_runner, disabling all macos-* entries of that matrix in a dedicated {debug} commit satisfies Rule 3 and avoids repeated fork CI queue cancellations.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit disabling all macos-* matrix rows in pypi.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing and cancelled jobs in fork CI run 49965676885 attempt 2",
+          "why": "Identify whether 'Build wheels on ubuntu-24.04-riscv' (failure) and 'Build wheels on macos-latest' (cancelled) require a patch or fork-only {debug} workflow adjustment."
+        },
+        {
+          "what": "Append a dedicated {debug} commit removing macos-15-intel and macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/pypi.yml",
+          "why": "Rule 3 requires disabling every macos-* entry of a matrix in a dedicated {debug} commit when a GitHub-hosted macos-* job is cancelled with no_runner, rather than delivering no_change."
+        },
+        {
+          "what": "Build and test asyncmy in the pinned ubuntu-24.04-riscv reproduction container and run the 3-reviewer review loop",
+          "why": "Confirm riscv64 wheel compilation, 7-module Cython imports, and non-DB unit tests pass cleanly, and validate the appended {debug} series independently."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/asyncmy/actions/runs/49965676885/job/154063126926 queued 2026-12-17T05:09:54Z to 07:50:37Z with cancel_cause=no_runner.",
+          "what": "Fork CI job 'Build wheels on macos-latest' cancelled with no_runner in run 49965676885 attempt 2"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/asyncmy/actions/runs/49965676885/job/154063127038 on rise-riscv-runner-lzwsrugap ended at 08:50:29Z with Step 3 ('Build wheels') still in_progress and HTTP 404 logs.",
+          "what": "Fork CI job 'Build wheels on ubuntu-24.04-riscv' failed mid-step with unavailable logs in run 49965676885 attempt 2"
+        }
+      ],
+      "history_digest": "5ad4e76dc527c27d0b5d7a91199123e632cea5a7e9d86b103fb37a099cfee254",
+      "open_items": [
+        "Fork PR CI on pushed head 145f95906e4b5afead9d696559cbcacb7e0abed0 must complete 'Build wheels on ubuntu-24.04-riscv' on a healthy runner to verify all 16 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels under cibuildwheel@v4.3.3."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a880f67478d19e74a59eda58ac50e7aa5d83269ca59619c132ee32c1b8fd60b5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering correctness/CI repair, scope/commit conventions, and workflow security on series digest a880f67478d19e74a59eda58ac50e7aa5d83269ca59619c132ee32c1b8fd60b5. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49965676885 attempt 2: 'Build wheels on macos-latest' was cancelled with no_runner, and 'Build wheels on ubuntu-24.04-riscv' terminated mid-step with HTTP 404 logs (runner loss). Appended a fork-only {debug} commit removing all macos-* entries (macos-15-intel, macos-latest) from .github/workflows/pypi.yml per Rule 3, re-verified riscv64 wheel build and 27 non-DB unit tests in ubuntu-24.04-riscv, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect CI run 49965676885 attempt 2 jobs and logs",
+          "evidence": "Confirmed macos-latest cancel_cause=no_runner (job 154063126926) and ubuntu-24.04-riscv runner termination mid-step with HTTP 404 log (job 154063127038); all other jobs succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/pypi.yml",
+          "evidence": "yaml.safe_load parsed jobs ['build_wheels', 'build_sdist', 'upload'] and matrix.os ['ubuntu-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-latest'].",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv environment check (uname -m, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv wheel build, 7-module Cython import, and non-DB pytest suite",
+          "evidence": "exit 0, built asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl, 27 passed / 2 skipped / 5 deselected, log sha256 0c6bf2438a598998be1dcdb0977408e3de972d4bf2dcb9f6a8237e141ec8bbf4",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel@v4.3.3 full 16-wheel manylinux/musllinux riscv64 matrix build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork PR CI on native ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r2.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:48:19.291306+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50026433115"
+    }
+  },
+  "digests": {
+    "report": "921a9160ad1d71986987c4e51c1b6b0ab2194e1620b838c0b65eac00a5bb3127"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r2-50026433115",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49965676885 attempt 2: 'Build wheels on macos-latest' was cancelled with no_runner, and 'Build wheels on ubuntu-24.04-riscv' terminated mid-step with HTTP 404 logs (runner loss). Appended a fork-only {debug} commit removing all macos-* entries (macos-15-intel, macos-latest) from .github/workflows/pypi.yml per Rule 3, re-verified riscv64 wheel build and 27 non-DB unit tests in ubuntu-24.04-riscv, and passed a 3-reviewer review loop cleanly."
+}

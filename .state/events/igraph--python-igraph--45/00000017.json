@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T11:23:55.830385+00:00",
+  "cause": {
+    "id": "upstream-branch-a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+    "type": "tick"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml",
+    "from_state": "handoff.preparing",
+    "head": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50041001716
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

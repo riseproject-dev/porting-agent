@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T11:23:55.830385+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "approved_head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "artifact": {
+      "artifact_id": 17109465900,
+      "expires_at": "2027-01-16T11:19:40Z",
+      "run_id": "50038293700"
+    },
+    "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "body": "## :rocket: What\n\nAdd `riscv64` to the Linux build matrix in `.github/workflows/build-maturin.yml` so both `baseten-performance-client` and `truss-transfer` build `manylinux_2_31_riscv64` Python wheels.\n\n## :computer: How\n\n- Added a `riscv64` platform entry (`runner: ubuntu-22.04`, `target: riscv64`, `manylinux: auto`, `ft: false`) to `jobs.linux.strategy.matrix.platform` in `.github/workflows/build-maturin.yml`.\n- Reused the existing SHA-pinned `chainguard-actions/PyO3-maturin-action` (`v1.51.0`), which cross-compiles `riscv64` wheels using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-22.04` without adding new actions or changing runner topology.\n- Set `ft: false` (matching `aarch64` and `armv7`) because `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` does not ship free-threaded Python interpreters.\n- Left `.github/workflows/baseten-performance-client-release.yml` and `.github/workflows/truss-transfer-build-maturin.yml` unchanged; both callers download `pattern: wheels-*` and preserve existing PyPI Trusted Publishing and manual `workflow_dispatch` publish gates, so both automatically pick up `wheels-linux-riscv64`.\n\n## :microscope: Testing\n\n- Verified Linux `riscv64` wheel cross-compilation in fork CI for both caller workflows:\n  - `baseten-performance-client-release.yml`: `build-package / linux (ubuntu-22.04, riscv64, auto, false)` succeeded and uploaded `wheels-linux-riscv64` (7,583,709 bytes) in run [49986626106](https://github.com/riseproject-upstreaming/truss/actions/runs/49986626106).\n  - `truss-transfer-build-maturin.yml`: `build-package / linux (ubuntu-22.04, riscv64, auto, false)` succeeded and uploaded `wheels-linux-riscv64` (4,495,688 bytes) in run [49986626202](https://github.com/riseproject-upstreaming/truss/actions/runs/49986626202).\n- Verified YAML syntax, SHA-pinned action references, and locked Cargo dependency resolution (`cargo metadata --locked --filter-platform riscv64gc-unknown-linux-gnu`) for both `baseten-performance-client/python_bindings` and `truss-transfer`.\n- `actionlint` was not run locally; `pr.yml` (`pre-commit` / `check-yaml`) and both caller workflows (`baseten-performance-client-release.yml` and `truss-transfer-build-maturin.yml`) will run on this pull request.",
+    "candidate_tree": "e5e1b856787c6da05c07371b8160e12bce2adaca",
+    "clean_tree": "4cba5191ca2781873a64c41ab88ac0b5dcb39e92",
+    "commits": [
+      {
+        "message": "ci: add Linux riscv64 wheel target to build-maturin workflow\n\nAdd a riscv64 platform entry to the linux matrix in build-maturin.yml so\nboth baseten-performance-client and truss-transfer build manylinux_2_31\nriscv64 wheels on ubuntu-22.04 via chainguard-actions/PyO3-maturin-action.\n\nSet ft: false on the riscv64 row (matching aarch64 and armv7) because\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64 does not ship\nfree-threaded Python interpreters.",
+        "tree": "4cba5191ca2781873a64c41ab88ac0b5dcb39e92"
+      }
+    ],
+    "head": "6a4333a2e803d40eb6f5a4abc102c9b4e08c709f",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d",
+    "text_digest": "b2c890265d3dd20929b539ba60dc66af628a83a30b8c1bb927379b847edf2b39",
+    "title": "ci: add Linux riscv64 wheel target to build-maturin workflow",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d"
+  },
+  "evidence_id": "submission-rewrite-basetenlabs--truss--85-r3-50038293700",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

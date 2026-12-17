@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-17T11:23:55.830385+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "artifact": {
+      "artifact_id": 17109465900,
+      "run_id": "50038293700"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d"
+      },
+      "series": {
+        "bytes": 1415,
+        "sha256": "9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d",
+        "text": "From 6c80f6bd00852f4dbc298afda9e495083d11e31f Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:20:06 +0000\nSubject: [PATCH] ci: add Linux riscv64 wheel target to build-maturin workflow\n\nAdd a riscv64 platform entry to the linux matrix in build-maturin.yml so\nboth baseten-performance-client and truss-transfer build manylinux_2_31\nriscv64 wheels on ubuntu-22.04 via chainguard-actions/PyO3-maturin-action.\n\nSet ft: false on the riscv64 row (matching aarch64 and armv7) because\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64 does not ship\nfree-threaded Python interpreters.\n---\n .github/workflows/build-maturin.yml | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/.github/workflows/build-maturin.yml b/.github/workflows/build-maturin.yml\nindex fa8d877..ce194fa 100644\n--- a/.github/workflows/build-maturin.yml\n+++ b/.github/workflows/build-maturin.yml\n@@ -60,6 +60,10 @@ jobs:\n             target: ppc64le\n             manylinux: auto\n             ft: true\n+          - runner: ubuntu-22.04\n+            target: riscv64\n+            manylinux: auto\n+            ft: false\n     steps:\n       - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1\n       - uses: chainguard-actions/actions-setup-python@0da0320881f1ca4ae313c5c241535edf62047a40 # v7.1.0\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 8b128b925e6d0b073521f05190ceaaab0610f071, cherry-picked 470228f4ab11d2c8faf47912a252516111a1f878 (omitting {debug} commits d05bcc93e73c and 56ee61a6d43e), verified exact tree equality (4cba5191ca2781873a64c41ab88ac0b5dcb39e92), and drafted PR text following .github/pull_request_template.md.",
+          "evidence": "git rev-parse rewrite^{tree} == 470228f4ab11^{tree} == 4cba5191ca2781873a64c41ab88ac0b5dcb39e92; series.mbox sha256 9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d; text.md sha256 b2c890265d3dd20929b539ba60dc66af628a83a30b8c1bb927379b847edf2b39; Round 2 3/3 reviewers OK.",
+          "lesson": "Explicitly naming the actual CI checks that run on PRs avoids implying CI runs actionlint when only pre-commit/check-yaml and caller workflows run.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and draft template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha on branch rewrite and verify tree equivalence",
+          "why": "Remove fork-only {debug} commits while keeping the exact approved non-debug tree and conforming to upstream commit conventions."
+        },
+        {
+          "what": "Author upstream PR title and description matching .github/pull_request_template.md and verify via 2-round independent review loop",
+          "why": "Meet all documented contributing instructions, PR template headings, and reviewer expectations before returning verdict: pass."
+        }
+      ],
+      "contribution_id": "basetenlabs--truss/85",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "3e4703f374ec8f9d2ac45c1e8a08734c861a1bc76edcc7f75b97afe8de5fe3f6",
+      "open_items": [
+        "Submitter must sign the Baseten CLA via CLA Assistant (cla-assistant.io/basetenlabs/truss) when opening the upstream PR.",
+        "Upstream CONTRIBUTING.md states a user-only contribution policy; human submitter should keep this policy in mind when opening the PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 21 said actionlint was not installed 'in the build environment; repository workflow checks will run on this pull request', which could imply CI runs actionlint (repo CI runs pre-commit/check-yaml, not actionlint).",
+            "resolution": "Rewrote bullet to state actionlint was not run locally and explicitly named pr.yml (pre-commit / check-yaml) and both caller workflows. Confirmed resolved in Round 2 by all 3 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Ambiguous actionlint CI check phrasing and sandbox wording in Testing section"
+          }
+        ],
+        "round_digests": [
+          "9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d",
+          "9110b0b2930ad8858b8fd39acb78098702cfae7030a07791b47f1ed5b9c67a4d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds with 3 fresh reviewers per round covering commit conventions/tree equivalence, PR template/contributing guidelines, and scope/security. Round 1 raised one P1/P2 finding on ambiguous actionlint/CI check phrasing in text.md; after fixing text.md, Round 2 returned 3/3 Verdict: OK with zero findings.",
+        "text_digest": "b2c890265d3dd20929b539ba60dc66af628a83a30b8c1bb927379b847edf2b39"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for basetenlabs/truss from approved head 56ee61a6d43e28ae27f749d50f7c31ada9491b0d on base 8b128b925e6d0b073521f05190ceaaab0610f071. Stripped both fork-only {debug} commits, preserved the single non-debug commit tree identically, wrote the PR title and body matching .github/pull_request_template.md, and passed a 2-round 3-reviewer review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite branch against approved non-debug commit",
+          "evidence": "rewrite^{tree} == 470228f4ab11^{tree} == 4cba5191ca2781873a64c41ab88ac0b5dcb39e92; riscv64 branch unchanged at 56ee61a6d43e28ae27f749d50f7c31ada9491b0d.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1 and Round 2)",
+          "evidence": "Round 1 found 1 P1/P2 phrasing issue in text.md; fixed and verified in Round 2 with 3/3 Verdict: OK, 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation and digest matching for proposal.json, patches.mbox, and report.json",
+          "evidence": "series_digest and text_digest match patches.mbox and proposal title+body byte-for-byte.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "basetenlabs--truss/85@g0.r3.rerun1:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T11:00:24.570858+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50038293700"
+    }
+  },
+  "digests": {
+    "report": "0e5b93753299718dcab784f5dd1c66ea7bdcd6281be8235f6496bea6761a890b"
+  },
+  "evidence_id": "report-basetenlabs--truss--85-r3-50038293700",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for basetenlabs/truss from approved head 56ee61a6d43e28ae27f749d50f7c31ada9491b0d on base 8b128b925e6d0b073521f05190ceaaab0610f071. Stripped both fork-only {debug} commits, preserved the single non-debug commit tree identically, wrote the PR title and body matching .github/pull_request_template.md, and passed a 2-round 3-reviewer review loop cleanly."
+}

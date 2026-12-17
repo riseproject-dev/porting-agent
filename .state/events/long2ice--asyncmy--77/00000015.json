@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T11:23:55.830385+00:00",
+  "cause": {
+    "id": "branch:145f95906e4b",
+    "type": "observation"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50041001716
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 3
+  }
+}
