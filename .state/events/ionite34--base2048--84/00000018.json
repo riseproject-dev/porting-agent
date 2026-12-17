@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T10:01:01.447256+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "cluster": "Tests",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50025677210
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

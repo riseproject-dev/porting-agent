@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T10:01:01.447256+00:00",
+  "cause": {
+    "id": "ci-1499977328-50009072816-1",
+    "type": "observation"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50025677210
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

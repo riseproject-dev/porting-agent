@@ -1,0 +1,133 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "25015bdd22da48e72bc01d7d8a35e1d7cd25e319",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154187807374,
+        "name": "Tests",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187807594,
+        "name": "Build (ubuntu, ubuntu-latest, x86_64, auto, --release --sdist -o dist --find-interpreter)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187807664,
+        "name": "Coverage (ubuntu)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187808141,
+        "name": "Build (ubuntu-riscv64, ubuntu-latest, riscv64, auto, --release -o dist --find-interpreter)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187808228,
+        "name": "Build (windows, windows-latest, false, --release -o dist --find-interpreter)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187808404,
+        "name": "Build and Test (3.7, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154187808940,
+        "name": "Build and Test (3.7, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154187809096,
+        "name": "Build and Test (3.11.0-rc.2, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154187809298,
+        "name": "Build and Test (3.11.0-rc.2, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154212032942,
+        "name": "Test (riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/base2048",
+    "repository_id": 1499922616,
+    "run_attempt": 1,
+    "run_id": 50019135567,
+    "test_merge_sha": null,
+    "workflow_id": 457217979,
+    "workflow_path": ".github/workflows/build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T10:01:01.447256+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "debug_present": false,
+  "evidence_id": "ci-1499922616-50019135567-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Tests' failed (failure)",
+    "job 'Build and Test (3.7, ubuntu-latest)' failed (failure)",
+    "job 'Build and Test (3.11.0-rc.2, ubuntu-latest)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build.yml run 50019135567 attempt 1: failed"
+}

@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 3,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499977328-50009072816-1",
+    "head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "revision": 3
+  },
+  "last_ci_evidence_id": "ci-1499977328-50009072816-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T10:01:01.447256+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-ranjian0--assimp_py--74-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -91,7 +101,7 @@
     "number": 74,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/74"
   },
-  "updated_at": "2026-12-17T08:25:36.122446+00:00",
+  "updated_at": "2026-12-17T10:01:01.447256+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "69e48d752d284c790d1748a6512a27d3d51c40b7",
