@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T00:13:51.643257+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qhull/37",
+  "data": {
+    "artifact": {
+      "artifact_id": 17062473545,
+      "run_id": "49929265945"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "09e1d30d61dcc213f7b8814d282c47819fbafdad",
+    "head_before": "17b7e3014a66be89902e3110d92ec65610357057",
+    "patch": {
+      "base": "17b7e3014a66be89902e3110d92ec65610357057",
+      "head": "09e1d30d61dcc213f7b8814d282c47819fbafdad",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-qhull"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to wheel and test-wheel os matrices in .github/workflows/release.yml, set CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64, and replaced pipx install cibuildwheel / cibuildwheel with actions/setup-python@v7 (3.13), python -m pip install cibuildwheel, and python -m cibuildwheel.",
+          "evidence": "Direct linux/riscv64 Docker reproduction exited 0 (log sha256 d92c50501b0831a3f98d032ecb4b6a8ee8b8a38df7dc470af8256b0c0e1bd5f8), building cmeel_qhull-8.0.2.1-1-py3-none-manylinux_2_39_riscv64.whl, confirming cibuildwheel 4.4.0 identifiers (cp313-manylinux_riscv64, cp313-musllinux_riscv64), installing via simple503, and passing rbox | qconvex smoke test. All 3 reviewers approved.",
+          "lesson": "All build, runtime, and test dependencies resolve as public PyPI wheels on linux/riscv64 without extra indexes, and actions/setup-python@v7 + python -m pip works cleanly across all runners without relying on pipx.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix rows with pip-installed cibuildwheel"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to wheel and test-wheel matrices, set CIBW_MANYLINUX_RISCV64_IMAGE, and install cibuildwheel via actions/setup-python@v7 and pip in .github/workflows/release.yml",
+          "why": "Match the existing native per-architecture runner precedent (ubuntu-24.04-arm), avoid failing on missing pipx in ubuntu-24.04-riscv, and wire riscv64 wheels into test-wheel, check-macos-linux, and tag-triggered releases."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qhull/37",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "1bc27ca94452a9e3046459636984ab166f79ab7cf04ae99a65a8a4e51fc8b0ea",
+      "open_items": [
+        "Fork PR CI will verify full end-to-end cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 container builds and all 5 OS matrix rows."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "test-wheel runs on glibc Ubuntu 24.04 (ubuntu-24.04-riscv) and installs manylinux_2_39_riscv64 from the local simple503 index, leaving musllinux_1_2_riscv64 untested at install time.",
+            "resolution": "Deferred: matches existing upstream design for ubuntu-24.04 and ubuntu-24.04-arm to keep the diff minimal; fork PR CI will verify both manylinux and musllinux wheel builds.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "musllinux_1_2_riscv64 wheel is not install-tested in test-wheel"
+          }
+        ],
+        "round_digests": [
+          "eeb7cf2574562090d4cbb8535d63ce2aa3b711de7269ebfdb312f172d34297e5"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewers (correctness/regressions: OK; tests/validation/CI coverage: OK with notes [1 P2 note]; simplicity/scope/security/conventions: OK) on series eeb7cf2574562090d4cbb8535d63ce2aa3b711de7269ebfdb312f172d34297e5. Zero P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux/riscv64 wheel build and install-test support to .github/workflows/release.yml using ubuntu-24.04-riscv, CIBW_MANYLINUX_RISCV64_IMAGE, and actions/setup-python@v7 + pip cibuildwheel installation; verified wheel build, local simple503 install, and qconvex smoke test directly in the linux/riscv64 reproduction image and passed a 1-round 3-reviewer loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build, cibuildwheel identifier check, simple503 install, and qconvex smoke test",
+          "evidence": "exit 0, log sha256 d92c50501b0831a3f98d032ecb4b6a8ee8b8a38df7dc470af8256b0c0e1bd5f8; built cmeel_qhull-8.0.2.1-1-py3-none-manylinux_2_39_riscv64.whl and verified libqhull_r.so.8.0.2 and rbox 10 D3 | qconvex s",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit hygiene checks on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load passed; LF line endings, single EOF newline, zero trailing whitespace",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI on fork PR",
+          "evidence": "Runs after trusted push to riseproject-upstreaming/cmeel-qhull riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qhull/37@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:10:01.989637+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49929265945"
+    }
+  },
+  "digests": {
+    "report": "61622613ec4b39722c45c5962d3c5b74f93cf0dddc368388c662085db446aec1"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qhull--37-r1-49929265945",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux/riscv64 wheel build and install-test support to .github/workflows/release.yml using ubuntu-24.04-riscv, CIBW_MANYLINUX_RISCV64_IMAGE, and actions/setup-python@v7 + pip cibuildwheel installation; verified wheel build, local simple503 install, and qconvex smoke test directly in the linux/riscv64 reproduction image and passed a 1-round 3-reviewer loop."
+}

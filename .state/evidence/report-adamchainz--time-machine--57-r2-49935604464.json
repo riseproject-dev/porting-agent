@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-17T00:13:51.643257+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "artifact": {
+      "artifact_id": 17063881791,
+      "run_id": "49935604464"
+    },
+    "changed_files": [
+      ".github/workflows/main.yml"
+    ],
+    "head_after": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "head_before": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+    "patch": {
+      "base": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+      "head": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/time-machine"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit ae8927fbce7d648a8ba2cef74a2cc01153e18b81 ('{debug} Disable macOS wheel matrix entries on fork CI') removing both { os: macos, arch: arm64 } and { os: macos, arch: x86_64 } from jobs.build.strategy.matrix.include in .github/workflows/main.yml while leaving runs-on, all other jobs, and the upstream commit untouched.",
+          "evidence": "CI run 49919598890 confirmed Build wheels for linux-riscv64 (job 153854365437, dist-linux-riscv64 858486 bytes) and all other jobs passed except macos-arm64 (job 153854365127, no_runner). Native riscv64 wheel build + 458 tests passed (exit 0, log sha256 cf09a1b118bc2c7b90275b0420681631e87063cce8bde3aef7de1c2f798805b9); PyYAML check passed; 3-reviewer loop passed with 0 P0/P1 findings.",
+          "lesson": "When a GitHub-hosted macos-* runner job is cancelled with no_runner on a fork, disabling every macos-* entry of that matrix in a dedicated {debug} commit unblocks fork CI without affecting upstream coverage.",
+          "outcome": "adopted",
+          "title": "Disable all macOS matrix entries on fork CI in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1499814318-49919598890-1.json, run 49919598890 artifacts, plan.json, and fork/.github/workflows/main.yml.",
+          "why": "Confirm the exact cause of CI failure on 72b3bbd0c3d7c30bcaa85e17c1e922e71823788a and verify that linux-riscv64 wheel builds and all other jobs succeeded."
+        },
+        {
+          "what": "Verified linux/riscv64 wheel build and unit tests in the pinned reproduction container before editing.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the C extension and unit test suite still pass natively on riscv64."
+        },
+        {
+          "what": "Appended {debug} commit ae8927fbce7d648a8ba2cef74a2cc01153e18b81 removing macos-arm64 and macos-x86_64 from jobs.build.strategy.matrix.include and ran a 3-reviewer review loop.",
+          "why": "Follow Rule 3 for a GitHub-hosted macos-* job cancelled with no_runner without altering the upstream commit or other architectures."
+        }
+      ],
+      "contribution_id": "adamchainz--time-machine/57",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "534d256763d152914f2a32e79e650369455203bbd8923233cad43aae51da57f5",
+      "open_items": [
+        "Fork CI on riseproject-upstreaming/time-machine must complete green across all remaining jobs (tests, coverage, and the 5 non-macOS wheel builds including linux-riscv64) on head ae8927fbce7d648a8ba2cef74a2cc01153e18b81."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that only macos-arm64 (macos-15) was cancelled with no_runner in run 49919598890 while macos-x86_64 (macos-15-intel) succeeded.",
+            "resolution": "Kept both macos entries disabled as explicitly required by Rule 3: for a GitHub-hosted macos-* runner cancelled with no_runner, disable every macos-* entry of that matrix in the {debug} commit.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macos-x86_64 disabled alongside macos-arm64 without macos-15-intel cancellation"
+          }
+        ],
+        "round_digests": [
+          "5c82fac10e1ecbb0e5f754da556377b8a560217bc823ca0a62c54d3e718764d4"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series digest 5c82fac10e1ecbb0e5f754da556377b8a560217bc823ca0a62c54d3e718764d4. Reviewers 1 and 3 returned OK with 0 findings; Reviewer 2 returned OK with 1 P2 note (deferred because Rule 3 mandates disabling every macos-* matrix entry)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49919598890 by appending a single {debug} commit disabling all macOS build matrix entries in .github/workflows/main.yml after Build wheels for macos-arm64 (macos-15) was cancelled with no_runner while Build wheels for linux-riscv64 and all other jobs succeeded.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction container probe (uname -m, python3, gcc)",
+          "evidence": "exit 0, log sha256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429 (riscv64, Python 3.12.3, GCC 13.3.0)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and unit tests (tests/test_time_machine.py, tests/test_cli.py)",
+          "evidence": "exit 0, log sha256 cf09a1b118bc2c7b90275b0420681631e87063cce8bde3aef7de1c2f798805b9 (time_machine-3.6.0-cp312-cp312-linux_riscv64.whl, 458 passed, 6 skipped)",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax and matrix validation of fork/.github/workflows/main.yml",
+          "evidence": "Confirmed 5 remaining build matrix entries (linux-aarch64, linux-riscv64, linux-x86_64, windows-AMD64, windows-ARM64), 0 macos entries, and unchanged release/tests/coverage jobs",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel 4.3.4 14-wheel riscv64 build on ubuntu-24.04-riscv",
+          "evidence": "Requires DinD; already succeeded in fork CI run 49919598890 (artifact dist-linux-riscv64, 858486 bytes) and will re-run on fork CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "adamchainz--time-machine/57@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:46:18.395945+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49935604464"
+    }
+  },
+  "digests": {
+    "report": "53c605ac18ffd7956b7f5d0ee007a19d484e51085a9022df034b0737b2aac32c"
+  },
+  "evidence_id": "report-adamchainz--time-machine--57-r2-49935604464",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49919598890 by appending a single {debug} commit disabling all macOS build matrix entries in .github/workflows/main.yml after Build wheels for macos-arm64 (macos-15) was cancelled with no_runner while Build wheels for linux-riscv64 and all other jobs succeeded."
+}

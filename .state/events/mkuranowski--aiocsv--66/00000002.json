@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:13:51.643257+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "fork": "riseproject-upstreaming/aiocsv",
+    "from_state": "queued.provisioning",
+    "head": "200487f70a33e6b346c93431ed9254d1f72b13b0",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49938884374
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
