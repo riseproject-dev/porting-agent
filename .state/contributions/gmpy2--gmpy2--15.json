@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T05:52:26.770879+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-gmpy2--gmpy2--15-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -129,12 +123,24 @@
     "number": 15,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/15"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T11:42:30.072973+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
     "full_name": "gmpy2/gmpy2",
     "repository_id": 32288304
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1498177417,
+    "head_sha": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "id": 5885768896,
+    "number": 739,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/gmpy2/gmpy2/pull/739"
+  }
 }

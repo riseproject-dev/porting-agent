@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T11:42:30.072973+00:00",
+  "cause": {
+    "id": "upstream-pr-5885768896",
+    "type": "observation"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "pr_number": 739,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/gmpy2/gmpy2/pull/739",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50043831851
+  },
+  "schema_version": 1,
+  "sequence": 41,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

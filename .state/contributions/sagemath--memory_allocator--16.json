@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-16T18:20:35.348401+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-sagemath--memory_allocator--16-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -123,12 +117,24 @@
     "number": 16,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/16"
   },
-  "updated_at": "2026-12-16T18:20:35.348401+00:00",
+  "updated_at": "2026-12-17T11:42:30.072973+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9d4cb6baf630ee2e937400eab75b25cd5c222d03",
     "full_name": "sagemath/memory_allocator",
     "repository_id": 371352527
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1498185252,
+    "head_sha": "5b57d797ccd5643eda6ffb3203c9961f56afaaff",
+    "id": 5885752842,
+    "number": 23,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/sagemath/memory_allocator/pull/23"
+  }
 }
