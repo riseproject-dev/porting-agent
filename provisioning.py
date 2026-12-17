@@ -802,6 +802,12 @@ def initialize(api, plan: dict) -> dict:
     observed = collect.branch_head(api, plan["fork"], DEV_REF)
     expected = head["head"] if plan.get("recorded") else plan["base_sha"]
     if not observed or observed["head"] != expected:
+        if head is None or replaced:
+            # GitHub serves a ref it has just written from a replica that may
+            # not hold it yet: what this pass wrote is unconfirmed, and the
+            # next pass reads the branch again before it writes anything.
+            raise ProvisionUnconfirmed("the development branch this pass wrote did not read back "
+                                       "at the base commit yet")
         raise ProvisionError("fork provisioning branch readback failed", failure="branch_conflict")
     return dict(plan, status="provisioned", fork_id=fork["id"], head_sha=observed["head"],
                 replaced_head=replaced, actions_read_only=True,

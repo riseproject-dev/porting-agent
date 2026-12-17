@@ -215,6 +215,29 @@ class TestProvisioning(unittest.TestCase):
             self.assertIsNone(fresh["replaced_head"])
             self.assertNotIn("replaced_head", provisioning.outcome(fresh, "provisioned"))
 
+    def test_a_branch_written_and_not_read_back_yet_is_unconfirmed(self):
+        # GitHub may answer the read of a ref it just created from a replica
+        # that does not hold it yet: a temporary failure, not a conflict.
+        for head in (None, SHA_B):
+            api = Api(head=head)
+            plan = provisioning.preflight(api, request(), OPEN)
+            write = api.write
+
+            def lagging(method, path, body, write=write, api=api, head=head):
+                out = write(method, path, body)
+                if "/git/refs" in path:
+                    api.head = head
+                return out
+            api.write = lagging
+            with self.assertRaises(provisioning.ProvisionUnconfirmed):
+                provisioning.initialize(api, plan)
+            self.assertEqual(provisioning.failure_outcome(plan, provisioning.ProvisionUnconfirmed(
+                "x"))["status"], "temporary")
+            # The next pass reads the branch at the base and writes no ref.
+            api.write, api.head, api.writes = write, SHA_C, []
+            self.assertEqual(provisioning.initialize(api, plan)["status"], "provisioned")
+            self.assertFalse([w for w in api.writes if "/git/refs" in w[1]])
+
     def test_the_branch_of_another_live_contribution_is_never_moved(self):
         rec = request()
         other = contribution(contribution_id="other--proj/9", activity="fix_needed")
