@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T01:12:00.373759+00:00",
+  "cause": {
+    "id": "49944443496",
+    "type": "result"
+  },
+  "contribution_id": "fonttools--pyclipper/47",
+  "details": {
+    "branch_head": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+    "previous_head": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "report_evidence_id": "report-fonttools--pyclipper--47-r1-49944443496",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49947779829
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

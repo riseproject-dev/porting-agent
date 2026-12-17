@@ -1,0 +1,782 @@
+{
+  "collected_at": "2026-12-17T01:12:00.373759+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "matrix_change_lines": 22,
+          "matrix_excerpt": "      matrix:\n        buildplat:\n          - [ubuntu-latest, manylinux_x86_64]\n          - [macos-latest, macosx_universal2]\n          - [windows-latest, win_amd64]\n        python:\n          - { py_ver: cp38, py_version: '3.8' }\n          - { py_ver: cp39, py_version: '3.9' }\n          - { py_ver: cp310, py_version: '3.10' }\n          - { py_ver: cp311, py_version: '3.11' }\n          - { py_ver: cp312, py_version: '3.12' }",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_test.yml",
+          "proposed_change": "Add a `build_wheels_riscv64` job running on `ubuntu-24.04-riscv` (native per-architecture runner, matching the existing per-platform runner topology) across `cp310`, `cp311`, `cp312` using `pypa/cibuildwheel@v4` (avoiding `actions/setup-python@v5`, which has no riscv64 builds, and avoiding upgrading `cibuildwheel==2.21.3` for existing `cp38` jobs) with `CIBW_BUILD: ${{ matrix.py_ver }}-manylinux_riscv64`, `CIBW_BEFORE_BUILD: \"pip install -r requirements.txt\"`, `CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest {project}/tests`, and `CIBW_ENVIRONMENT` omitting `-mtune=generic` (`CFLAGS='-O3 -g0 -pipe -fPIC'`, `LDFLAGS='-fPIC'`).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "pip install cibuildwheel==2.21.3"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4.1.7"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "actions/github-script",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 28,
+          "matrix_excerpt": "      matrix:\n        buildplat:\n          - [ubuntu-latest, manylinux_x86_64]\n          - [macos-latest, macosx_universal2]\n          - [windows-latest, win_amd64]\n        python:\n          - { py_ver: cp38, py_version: '3.8' }\n          - { py_ver: cp39, py_version: '3.9' }\n          - { py_ver: cp310, py_version: '3.10' }\n          - { py_ver: cp311, py_version: '3.11' }\n          - { py_ver: cp312, py_version: '3.12' }",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_publish.yml",
+          "proposed_change": "Add the matching `build_wheels_riscv64` job on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4` for `cp310`-`cp312`, upload `wheels-${{ matrix.py_ver }}-manylinux_riscv64` via `actions/upload-artifact@v4`, and add `build_wheels_riscv64` to `publish_to_pypi_N_release.needs` so `twine upload` and `softprops/action-gh-release@v2` publish the riscv64 wheels alongside existing wheels.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "pip install cibuildwheel==2.21.3"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "bump version to 0.4.1",
+          "bump up cython dependency version",
+          "release 0.4.0",
+          "fix version detection",
+          "use latest cibuildwheel",
+          "test mac universal with linux and windows"
+        ],
+        "observations": "Commits on `master` are almost exclusively short, lowercase, plain-English descriptions without conventional-commit prefixes or DCO sign-offs. No squash or commit-count policy is documented; keeping a clean single commit with a concise descriptive subject matches the repository's history.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "97636725c461bdcc53e5740e2039dfb8468b2815..56205f025f7e54ae719c6b2f13519584da8553b2"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`97636725..56205f02`): short lowercase single-line summaries (median 9 chars, p90 28 chars, max 60 chars), no required prefixes, no `Signed-off-by:` trailers (0/100), and only 1/100 has a commit body.",
+            "url": "https://github.com/jianlins/quicksectx/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 60,
+          "median": 9,
+          "p90": 28
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING` or `DEVELOPMENT` document exists; `README.rst` only notes under 'For Dev' that `__version__` is managed in `quicksectx/__init__.py`.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/README.rst"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/`; no pull request template exists in `.github/`, root, or `docs/`.",
+            "url": "https://github.com/jianlins/quicksectx/tree/93ebc15b05037836fa1ae48d1088e57269d23c0e/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes concise and non-disruptive to existing x86_64, macOS universal2, and Windows amd64 builds (especially Python 3.8 compatibility on existing platforms).",
+          "Verify riscv64 wheels build and pass `pytest {project}/tests` in `.github/workflows/build_test.yml`.",
+          "Preserve artifact naming (`wheels-*`) in `.github/workflows/build_publish.yml` so `publish_to_pypi_N_release` collects and publishes the riscv64 wheels cleanly."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_test.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal, preserve existing x86_64/macOS/Windows wheel builds and `pytest {project}/tests` verification, and ensure CI passes on pull requests.",
+                "login": "jianlins",
+                "review_urls": [
+                  "https://github.com/jianlins/quicksectx/pull/2#pullrequestreview-1011457824",
+                  "https://github.com/jianlins/quicksectx/pull/7"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep artifact naming compatible with `mv ./dist/**/quicksectx* ./dist/` and `rm -rf dist/wheels*` so `twine upload` and `softprops/action-gh-release@v2` publish all wheels without breaking existing releases.",
+                "login": "jianlins",
+                "review_urls": [
+                  "https://github.com/jianlins/quicksectx/pull/2#pullrequestreview-1011457824",
+                  "https://github.com/jianlins/quicksectx/pull/7",
+                  "https://github.com/jianlins/quicksectx/pull/8"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github-authenticated pull_request_read on jianlins/quicksectx #2, #7, #8, #27, #28, #29"
+        ],
+        "sources": [
+          {
+            "finding": "`@jianlins` is the sole reviewer and maintainer; no `CODEOWNERS` file exists.",
+            "url": "https://github.com/jianlins/quicksectx/pull/2#pullrequestreview-1011457824"
+          },
+          {
+            "finding": "`@jianlins` authored and merged `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml`.",
+            "url": "https://github.com/jianlins/quicksectx/pull/7"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "jianlins--quicksectx/53",
+    "dependency_graph": {
+      "assessment": "All build, runtime, and test dependencies of `quicksectx` are available as pure-Python wheels on public PyPI with no riscv64 blockers.\n\nThe project graph records `cython` as the sole direct and transitive runtime dependency of `quicksectx 0.4.1`, and lists two reverse dependencies (`PyRuSH 1.0.13` and `PyFastNER 1.0.10`, both maintained by `@jianlins`). Comparing with the checkout:\n- Runtime dependencies (`requirements.txt`): `Cython>=0.25,<3.2.0` matches the graph (`cython-3.1.8-py3-none-any.whl` is on public PyPI).\n- Build-system dependencies (`pyproject.toml`, omitted from runtime graph edges): `setuptools>=61.0.0`, `Cython>=0.25,<=3.0.8`, `wheel` (all have pure-Python `py3-none-any` / `py2.py3-none-any` wheels on public PyPI, including `Cython-3.0.8-py2.py3-none-any.whl`).\n- Test dependencies (CI `CIBW_TEST_REQUIRES`, omitted from runtime graph edges): `pytest` (`py3-none-any` wheel on public PyPI, along with pure-Python dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`).\n\nNo RISE extra index (`pypi.riseproject.dev`) is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/quicksectx",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkg ?pkgName WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/quicksectx/0.4.1> core:hasDependency ?d .\n    ?d core:dependencyTarget ?pkg .\n    OPTIONAL { ?pkg core:identityName ?pkgName }\n  } UNION {\n    BIND(\"transitive_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/quicksectx/0.4.1> core:directlyDependsOn+ ?pkg .\n    OPTIONAL { ?pkg core:identityName ?pkgName }\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?relation)\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/quicksectx> .\n    OPTIONAL { ?pkg core:packageName ?pkgName }\n  }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "pkg",
+            "pkgName"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyrush/1.0.13"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "PyRuSH"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyfastner/1.0.10"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "PyFastNER"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cython"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "cython"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cython"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "cython"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "transitive_dependency"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`quicksectx` is a Cython/C++ interval tree Python extension that ships PyPI wheels for x86_64 Linux, macOS universal2, and Windows amd64.",
+      "Upstream `0.4.1` lacks `linux/riscv64` wheels on PyPI and GitHub Releases, while RISE builds `cp310`-`cp312` riscv64 wheels downstream with zero patches.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel build, test, and release jobs.",
+      "Next step: update `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` to use `pypa/cibuildwheel` v3+/v4 on `ubuntu-24.04-riscv`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jianlin Shi (`@jianlins`)",
+        "role": "Repository owner, sole active maintainer, reviewer, and PyPI/GitHub release owner of `jianlins/quicksectx`.",
+        "sources": [
+          "https://github.com/jianlins/quicksectx/pull/2#pullrequestreview-1011457824",
+          "https://github.com/jianlins/quicksectx/pull/29",
+          "https://github.com/jianlins/quicksectx/issues/1#issuecomment-1291149026"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Packaging uses PEP 517 `setuptools.build_meta` (`pyproject.toml` + `setup.py`) with `cythonize` compiling `quicksect/quicksect.pyx` and `quicksectx/quicksectx.pyx` to C++ extensions. CI in `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` runs `python -m cibuildwheel --output-dir wheelhouse` with `CIBW_BEFORE_BUILD=\"pip install -r requirements.txt\"`, `CIBW_TEST_REQUIRES=pytest`, and `CIBW_TEST_COMMAND=\"pytest {project}/tests\"`, plus a separate `build_sdist` job running `python -m build --sdist --outdir dist/`. Local builds can also run `python3 setup.py build_ext --inplace` and `python3 -m pytest -v tests`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `0.4.1` (verified via `https://pypi.org/pypi/quicksectx/0.4.1/json`) publishes 15 binary wheels (`cp38`-`cp312` for `manylinux_2_17_x86_64.manylinux2014_x86_64`, `macosx_10_9_universal2`/`macosx_10_13_universal2`, and `win_amd64`) plus `quicksectx-0.4.1.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "quicksectx",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/quicksectx/"
+        },
+        {
+          "evidence": "Tag `0.4.1` is published by `.github/workflows/build_publish.yml` via `softprops/action-gh-release@v2` from the same `dist/*` wheel and sdist artifacts uploaded to PyPI; no `riscv64` wheels are attached.",
+          "kind": "github_release",
+          "name": "jianlins/quicksectx releases",
+          "riscv64": "absent",
+          "url": "https://github.com/jianlins/quicksectx/releases/tag/0.4.1"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `quicksectx-0.4.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, `cp311`, and `cp312` built by `riseproject-dev/python-wheels` from upstream tag `0.4.1`.",
+          "kind": "other",
+          "name": "RISE Python wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/quicksectx/"
+        },
+        {
+          "evidence": "Third-party source package `python-quicksectx` `0.4.1` in the `guix-science` channel; not an official upstream binary release channel.",
+          "kind": "distribution_package",
+          "name": "GNU Guix guix-science python-quicksectx",
+          "riscv64": "not_applicable",
+          "url": "https://toys.whereis.social/?show=python-quicksectx"
+        }
+      ],
+      "riscv64_toolchain": "Standard GCC C++ toolchain (`riscv64-linux-gnu-g++` / `gcc`) and CPython 3.10-3.14 inside `quay.io/pypa/manylinux_2_39_riscv64` are supported by `cibuildwheel >= 3.1.2` (latest `v4.4.0`, and RISE uses `pypa/cibuildwheel@v4.2.0` on `ubuntu-24.04-riscv`). All build, runtime, and test dependencies (`setuptools`, `wheel`, `Cython` 3.0.8/3.1.x, `pytest`) ship pure-Python `py3-none-any` / `py2.py3-none-any` wheels on public PyPI. Note: GCC 13.3.0 on `linux/riscv64` rejects `-mtune=generic` (`cc1plus: error: unknown cpu 'generic' for '-mtune'`), so `CFLAGS` for `riscv64` must omit `-mtune=generic`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_test.yml",
+        ".github/workflows/build_publish.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `build_wheels_riscv64` jobs in `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` on the fork branch `riscv64-dev`.",
+        "Verify `Build_Test` runs and passes all `cp310`-`cp312` `manylinux_riscv64` wheel build and `pytest` checks on `ubuntu-24.04-riscv` (and check whether `cp39` is also available in the pinned `manylinux_2_39_riscv64` image).",
+        "Prepare a clean single-commit PR targeting `jianlins/quicksectx` `master`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Both workflows define the `cibuildwheel` build jobs. Adding a `build_wheels_riscv64` job on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4` (without `actions/setup-python@v5` and without `-mtune=generic` in `CFLAGS`) enables `manylinux_riscv64` wheel builds while preserving existing `cibuildwheel==2.21.3` `cp38`-`cp312` jobs on x86_64, macOS, and Windows.",
+          "paths": [
+            ".github/workflows/build_test.yml",
+            ".github/workflows/build_publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run inside `cibuildwheel` via `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in both workflows. No changes to `tests/*.py` are needed.",
+          "paths": [
+            ".github/workflows/build_test.yml",
+            ".github/workflows/build_publish.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`publish_to_pypi_N_release` downloads all wheel artifacts, moves `./dist/**/quicksectx*` into `./dist/`, removes `dist/wheels*`, uploads to PyPI via `twine upload --skip-existing`, and attaches `dist/*` to the GitHub Release via `softprops/action-gh-release@v2`. Adding `build_wheels_riscv64` to `needs` and uploading artifacts named `wheels-${{ matrix.py_ver }}-manylinux_riscv64` integrates `riscv64` into the full release path.",
+          "paths": [
+            ".github/workflows/build_publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `MANIFEST.in`, and `requirements.txt` require no changes: `Cython>=0.25,<=3.0.8` (`Cython-3.0.8-py2.py3-none-any.whl`), `Cython>=0.25,<3.2.0` (`cython-3.1.8-py3-none-any.whl`), `setuptools`, and `wheel` all resolve as pure-Python wheels on `riscv64`, and `riseproject-dev/python-wheels` builds `0.4.1` without patching packaging files.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` contains no supported-platforms or wheel-architecture matrix, and there is no `docs/` directory.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`quicksect/quicksect.pyx`, `quicksectx/quicksectx.pyx`, and `quicksectx/quicksectx.pxd` contain only portable Cython/C++ interval-tree code with no assembly, SIMD intrinsics, or architecture conditionals, and compiled cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream `jianlins/quicksectx` (`0.4.1`) publishes binary wheels for `manylinux_x86_64`, `macosx_universal2`, and `win_amd64` on PyPI and GitHub Releases, but no `linux/riscv64` wheels. Its Cython/C++ sources (`quicksect/quicksect.pyx`, `quicksectx/quicksectx.pyx`, `quicksectx/quicksectx.pxd`) contain no architecture-specific code, and every build, runtime, and test dependency (`setuptools`, `wheel`, `Cython`, `pytest`) ships pure-Python `none-any` wheels on public PyPI.\n\nDownstream `riseproject-dev/python-wheels` already builds and tests `quicksectx 0.4.1` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.10-3.12 on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.2.0` with zero patches. Upstream's `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` already use a native-runner-per-platform topology (`ubuntu-latest`, `macos-latest`, `windows-latest`) rather than a shared QEMU multi-arch list, and local `linux/riscv64` Docker testing showed that `LotsaTestCase` brute-force tests are prohibitively slow under QEMU emulation, confirming that native `ubuntu-24.04-riscv` is the right runner choice.\n\nA dedicated `build_wheels_riscv64` job (using `ubuntu-24.04-riscv` and `pypa/cibuildwheel@v4` without `actions/setup-python@v5`, targeting `cp310`-`cp312` on `manylinux_riscv64`, and omitting `-mtune=generic` from `CFLAGS` because GCC 13 on riscv64 rejects `-mtune=generic`) avoids breaking existing `cp38` builds pinned to `cibuildwheel==2.21.3` on other platforms while wiring `riscv64` wheels directly into `publish_to_pypi_N_release` in `.github/workflows/build_publish.yml`.",
+      "required_changes": [
+        "Add a `build_wheels_riscv64` job in `.github/workflows/build_test.yml` running on `ubuntu-24.04-riscv` across `cp310`, `cp311`, and `cp312` using `pypa/cibuildwheel@v4` with `CIBW_BUILD: ${{ matrix.py_ver }}-manylinux_riscv64`, `CIBW_BEFORE_BUILD: \"pip install -r requirements.txt\"`, `CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest {project}/tests`, and `CFLAGS='-O3 -g0 -pipe -fPIC'` (omitting `-mtune=generic`).",
+        "Add the matching `build_wheels_riscv64` job in `.github/workflows/build_publish.yml`, upload `wheels-${{ matrix.py_ver }}-manylinux_riscv64` artifacts via `actions/upload-artifact@v4`, and add `build_wheels_riscv64` to `publish_to_pypi_N_release.needs`."
+      ],
+      "why": [
+        "`quicksectx` `0.4.1` has no `riscv64` wheels on PyPI or GitHub Releases, yet compiles cleanly on `linux/riscv64` with zero source patches.",
+        "All build, runtime, and test dependencies (`setuptools`, `wheel`, `Cython`, `pytest`) are pure-Python wheels on public PyPI.",
+        "A bounded workflow-only patch adding `ubuntu-24.04-riscv` jobs to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` adds official `riscv64` CI and releases."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for blog posts, release announcements, or developer articles mentioning `quicksectx`."
+        },
+        "findings": "No project blog or release announcement blog exists for `quicksectx`, and web search returned no blog posts discussing `quicksectx` on RISC-V.",
+        "justification": "Web searches and inspection of the maintainer's GitHub profile and release notes confirmed there is no blog associated with `quicksectx`.",
+        "queries": [
+          "web_search: '\"jianlins/quicksectx\" OR \"quicksectx\" blog OR mailing list'",
+          "web_search: '\"quicksectx\" riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are minimal GitHub Release notes (e.g., `0.4.1`: 'Build with Cython 3.1.3'); no blog is linked.",
+            "url": "https://github.com/jianlins/quicksectx/releases"
+          },
+          {
+            "finding": "Maintainer GitHub profile links no project blog for `quicksectx`.",
+            "url": "https://github.com/jianlins"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 workflow files in `.github/workflows/`, workflow commit history, GitHub Actions workflow list, and executed `linux/riscv64` build and test checks in the local reproduction container."
+        },
+        "findings": "The repository has 5 workflows; `build_test.yml` (PR/push CI) and `build_publish.yml` (tag release) are the active build/test/release pair, while `clean_artifacts.yml`, `pip_install_unitest.yml`, and `test_build_singleos.yml` are manual `workflow_dispatch` helpers. GitHub Actions `list_workflow_runs` returned 0 retained runs via API. Both active workflows use a native-runner-per-platform matrix (`ubuntu-latest`, `macos-latest`, `windows-latest`) with no shared multi-arch QEMU list and no fork guards.\n\nLocal `linux/riscv64` Docker checks (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, GCC 13.3.0) revealed two concrete findings:\n- `CFLAGS='-O3 -g0 -mtune=generic -pipe -fPIC'` failed during `python3 setup.py build_ext --inplace` with `cc1plus: error: unknown cpu 'generic' for '-mtune'`. Removing `-mtune=generic` (`CFLAGS='-O3 -g0 -pipe -fPIC'`) compiled both `quicksect.cpython-312-riscv64-linux-gnu.so` and `quicksectx.cpython-312-riscv64-linux-gnu.so` cleanly.\n- Running `python3 -m pytest -v tests` passed the first 7 tests (`NeighborTestCase`, `RelativeTestCase`, `LotsaTestCase::test_count`) and timed out at 300s inside `LotsaTestCase::test_find` under QEMU user-mode emulation because `LotsaTestCase` brute-force scans 106,000 intervals 250 times. Native `ubuntu-24.04-riscv` avoids QEMU overhead and already passes the full suite in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "github-authenticated actions_list (list_workflows, list_workflow_runs) on jianlins/quicksectx",
+          "read fork/.github/workflows/build_test.yml, build_publish.yml, clean_artifacts.yml, pip_install_unitest.yml, test_build_singleos.yml",
+          "git -C fork log --no-merges -- .github/workflows/",
+          "docker run --rm --platform linux/riscv64 against reproduction image"
+        ],
+        "sources": [
+          {
+            "finding": "Runs on `push` and `pull_request` to `master` and `dev` with no fork guard. Uses a per-platform native runner matrix (`ubuntu-latest`/`manylinux_x86_64`, `macos-latest`/`macosx_universal2`, `windows-latest`/`win_amd64`) across `cp38`-`cp312`, `actions/setup-python@v5`, `cibuildwheel==2.21.3`, and `CFLAGS='-O3 -g0 -mtune=generic -pipe -fPIC'`.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/.github/workflows/build_test.yml"
+          },
+          {
+            "finding": "Runs on tag pushes `*.*.*` with no fork guard. Builds wheels with the same matrix as `build_test.yml`, uploads `wheels-${{ matrix.python.py_ver }}-${{ matrix.buildplat[1] }}` artifacts, builds sdist, then `publish_to_pypi_N_release` downloads all artifacts, publishes to PyPI via `twine upload --skip-existing`, and creates a GitHub Release via `softprops/action-gh-release@v2`.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/.github/workflows/build_publish.yml"
+          },
+          {
+            "finding": "`cibuildwheel` v3.1.0 added default `riscv64` manylinux images and v3.1.2 enabled `riscv64` by default when targeting `riscv64`. The currently pinned `cibuildwheel==2.21.3` does not support `manylinux_riscv64`.",
+            "url": "https://cibuildwheel.pypa.io/en/v3.1.2/changelog/"
+          },
+          {
+            "finding": "Current `cibuildwheel` (`v4.4.0` latest) supports `cp39`-`cp315` for `manylinux_riscv64` (`cp38` was dropped in `cibuildwheel` 3.x).",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "`pypa/cibuildwheel` action uses the runner's system `python3` on native `riscv64` runners where `actions/setup-python` is unsupported.",
+            "url": "https://cibuildwheel.pypa.io/en/latest/ci-services/"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and packaging files in the repository checkout and verified no separate `docs/` directory or contributor guide exists."
+        },
+        "findings": "Documentation consists solely of `README.rst`, which contains installation, API usage, and a short note on version bumping. There is no `docs/` directory, no platform/architecture support matrix to update, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request template.",
+        "highlights": [
+          "`README.rst` has no platform or architecture support table, so no documentation edits are required.",
+          "The repository has no `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template.",
+          "`pyproject.toml` and `setup.py` define portable Cython extensions with no architecture-specific flags."
+        ],
+        "queries": [
+          "read fork/README.rst, fork/pyproject.toml, fork/setup.py, fork/MANIFEST.in, fork/requirements.txt, fork/dev-requirements.txt, fork/LICENSE",
+          "find fork/ -maxdepth 4 (checked for docs/, CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, PULL_REQUEST_TEMPLATE*)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install quicksectx`), usage examples for `quicksectx` and `quicksect`, pickle serialization since `0.3.7`, and a 'For Dev' note that version is controlled solely via `__version__` in `quicksectx/__init__.py`. Lists no supported architecture matrix.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/README.rst"
+          },
+          {
+            "finding": "Declares PEP 517 build-system (`setuptools>=61.0.0`, `Cython>=0.25,<=3.0.8`, `wheel`), `requires-python = \">=3.8\"`, dynamic dependencies from `requirements.txt`, and `Source = \"https://github.com/jianlins/quicksectx\"`.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/pyproject.toml"
+          },
+          {
+            "finding": "Defines Cython `Extension` objects for `quicksect.quicksect` and `quicksectx.quicksectx` with `cythonize(..., compiler_directives={'language_level': \"3\"})` and no architecture-specific flags or checks.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 583 report filenames in `riseproject-dev/sw-ecosystem/project-reports` and the full contents of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`."
+        },
+        "findings": "No ecosystem report exists for `quicksectx` or `quicksect` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 583 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning the entire `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/project-reports (583 entries checked for /quicksect/i)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/projects.yml (182762 bytes checked for /quicksect/i)",
+          "github-authenticated list_commits on riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 583 report files; zero entries match `quicksect` or `quicksectx`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Downloaded full `projects.yml` (SHA `696588c47826914210935fdab5ef646dcdc0fce7` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`); zero lines match `quicksect` or `quicksectx`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, package metadata, and web search for any mailing list, Google Group, or forum."
+        },
+        "findings": "No mailing list exists for `quicksectx`; support and development discussion occur solely through GitHub Issues and PRs.",
+        "justification": "Verified via `README.rst`, `pyproject.toml`, PyPI metadata, and web search that `quicksectx` has no mailing list or external discussion forum.",
+        "queries": [
+          "web_search: '\"jianlins/quicksectx\" OR \"quicksectx\" blog OR mailing list'",
+          "inspect fork/README.rst and fork/pyproject.toml for mailing list references"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no mailing list, forum, or chat channel links.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/README.rst"
+          },
+          {
+            "finding": "All user discussions and support happen on GitHub Issues; no mailing list is configured or referenced.",
+            "url": "https://github.com/jianlins/quicksectx"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all maintainer comments across all 5 issues and all reviews on the sole external PR `#2`, plus git authorship of all 217 non-merge commits."
+        },
+        "findings": "Jianlin Shi (`@jianlins`) is the sole maintainer and release owner of `jianlins/quicksectx`. Interactions on `#1`, `#3`, `#4`, `#5`, `#6`, and `#2` are brief, pragmatic, and receptive to packaging and multi-architecture wheel improvements. No formal style guide, CLA, or DCO is enforced; `@jianlins` merges changes from `dev` into `master` and triggers releases via `*.*.*` git tags.",
+        "highlights": [
+          "Jianlin Shi (`@jianlins`) is the sole maintainer, reviewer, and release owner of `jianlins/quicksectx`.",
+          "Past responses on `#1`, `#5`, `#6`, and `#2` show `@jianlins` is receptive to concise packaging and new-architecture wheel fixes.",
+          "No CLA, DCO, or formal review checklist is enforced."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_comments on jianlins/quicksectx#2",
+          "github-authenticated issue_read get_comments on jianlins/quicksectx #1, #3, #4, #5, #6",
+          "git -C fork shortlog -sn"
+        ],
+        "sources": [
+          {
+            "finding": "Sole PR review in the repository: `@jianlins` commented 'accepted' on `#2` and incorporated the fix directly.",
+            "url": "https://github.com/jianlins/quicksectx/pull/2#pullrequestreview-1011457824"
+          },
+          {
+            "finding": "`@jianlins` responded positively to Apple Silicon wheel requests and added wheels for requested Python versions.",
+            "url": "https://github.com/jianlins/quicksectx/issues/1#issuecomment-1291149026"
+          },
+          {
+            "finding": "`@jianlins` accepted the `pyproject.toml` build-system fix promptly ('thanks').",
+            "url": "https://github.com/jianlins/quicksectx/issues/6#issuecomment-1293705700"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `quicksectx 0.4.1`, GitHub Releases, downstream `pypi.riseproject.dev`, public PyPI wheels for all build/runtime/test dependencies, and third-party distribution channels."
+        },
+        "findings": "Upstream releases directly from `jianlins/quicksectx` to PyPI and GitHub Releases via `.github/workflows/build_publish.yml`; there is no separate release repository. PyPI `0.4.1` lacks `riscv64` wheels, while the downstream RISE index already carries `cp310`-`cp312` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels. Every build, runtime, and test dependency (`setuptools`, `wheel`, `Cython` 3.0.8 and 3.1.8, `pytest`) is available on public PyPI as a pure-Python `none-any` wheel, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "fetch_content raw: https://pypi.org/pypi/quicksectx/0.4.1/json",
+          "fetch_content raw: https://pypi.riseproject.dev/simple/quicksectx/",
+          "fetch_content raw: https://pypi.org/pypi/Cython/3.0.8/json, Cython/3.1.3/json, Cython/3.1.8/json, setuptools/75.6.0/json, wheel/0.45.1/json, pytest/8.3.4/json",
+          "github-authenticated list_releases and list_tags on jianlins/quicksectx",
+          "web_search: '\"quicksectx\" conda-forge OR anaconda OR debian OR fedora OR homebrew'"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.4.1` ships 15 wheels (`cp38`-`cp312` for `manylinux_2_17_x86_64.manylinux2014_x86_64`, `macosx_10_9_universal2`/`macosx_10_13_universal2`, `win_amd64`) and `quicksectx-0.4.1.tar.gz`. No `riscv64` wheel exists on PyPI.",
+            "url": "https://pypi.org/pypi/quicksectx/0.4.1/json"
+          },
+          {
+            "finding": "GitHub Release `0.4.1` is created by `.github/workflows/build_publish.yml` with the same `dist/*` artifacts as PyPI; no separate release repository exists.",
+            "url": "https://github.com/jianlins/quicksectx/releases/tag/0.4.1"
+          },
+          {
+            "finding": "RISE wheel index publishes `quicksectx-0.4.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, `cp311`, and `cp312`.",
+            "url": "https://pypi.riseproject.dev/simple/quicksectx/"
+          },
+          {
+            "finding": "Ships `Cython-3.0.8-py2.py3-none-any.whl` (pure-Python wheel usable on `riscv64`), satisfying `pyproject.toml`'s `Cython>=0.25,<=3.0.8` without `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/Cython/3.0.8/json"
+          },
+          {
+            "finding": "Ships `cython-3.1.8-py3-none-any.whl` (pure-Python wheel usable on `riscv64`), satisfying `requirements.txt`'s `Cython>=0.25,<3.2.0`.",
+            "url": "https://pypi.org/pypi/Cython/3.1.8/json"
+          },
+          {
+            "finding": "`pytest`, `setuptools`, and `wheel` all ship `py3-none-any` pure-Python wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/8.3.4/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), task history (0 steering items, 0 prior plans, 0 timeline entries), and linked downstream recipe and package manifest in `riseproject-dev/python-wheels`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#53` has no comments and `/tmp/gh-aw/agent/history.json` has no prior plans, steering items, or attempts. The linked downstream recipe in `riseproject-dev/python-wheels` proves `quicksectx 0.4.1` builds and passes `pytest {project}/tests` on native `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.2.0` and `quay.io/pypa/manylinux_2_39_riscv64` for CPython 3.10, 3.11, and 3.12 with zero source patches.",
+        "queries": [
+          "task.context.tracking_issue.description (riseproject-dev/porting-agent#53)",
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#53",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-quicksectx.yml and docs/packages/quicksectx.yaml",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `jianlins/quicksectx` (`0.4.1`) as a Level-0 riscv64 upstreaming candidate whose build, runtime, and test dependencies are available on public PyPI without `pypi.riseproject.dev`. Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/53"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `quicksectx` `0.4.1` via `riseproject-dev/python-wheels/.github/workflows/_build-cibuildwheel.yml` on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.2.0`, `quay.io/pypa/manylinux_2_39_riscv64`, `CIBW_TEST_REQUIRES=pytest`, and `CIBW_TEST_COMMAND='pytest {project}/tests'` with no patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-quicksectx.yml"
+          },
+          {
+            "finding": "Confirms `quicksectx 0.4.1` built and published `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp310`, `cp311`, and `cp312` (`cp38` and `cp39` entries have no wheel files).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/quicksectx.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 5 issues in `jianlins/quicksectx` (`hasNextPage: false`, all closed) and read every issue body and comment thread in full."
+        },
+        "findings": "All 5 upstream issues (`#1`, `#3`, `#4`, `#5`, `#6`) are closed and none mention RISC-V or `riscv64`. Prior architecture requests (`#1` and `#5` for Apple Silicon arm64) show `@jianlins` is receptive to adding prebuilt wheels for additional architectures and migrated from manual local builds to automated GitHub Actions `cibuildwheel` workflows to ensure clean multi-architecture wheels.",
+        "queries": [
+          "github-authenticated list_issues on jianlins/quicksectx (perPage=100, all states)",
+          "github-authenticated search_issues on jianlins/quicksectx: 'riscv riscv64 rv64 rvv'",
+          "github-authenticated search_issues on jianlins/quicksectx: 'wheel linux aarch64 arm64 architecture'",
+          "github-authenticated issue_read get & get_comments on #1, #3, #4, #5, #6"
+        ],
+        "sources": [
+          {
+            "finding": "Mac M1 support request by `@ck37` (`#1`); `@jianlins` responded by adding Apple Silicon wheels for Python 3.8, then 3.9 and 3.10 after `@angus-lherrou` requested them.",
+            "url": "https://github.com/jianlins/quicksectx/issues/1"
+          },
+          {
+            "finding": "Sdist missing `quicksect/quicksect.pyx` (`#3`); resolved by `@jianlins` in a subsequent release.",
+            "url": "https://github.com/jianlins/quicksectx/issues/3"
+          },
+          {
+            "finding": "`quicksect/__init__.py` omitted from wheel and sdist (`#4`); fixed by `@jianlins`.",
+            "url": "https://github.com/jianlins/quicksectx/issues/4"
+          },
+          {
+            "finding": "macOS M1 Python 3.8 wheel had x86_64 Mach-O binary (`#5`); `@jianlins` acknowledged local miniforge packaging error and later moved to GitHub Actions `cibuildwheel` with `macosx_universal2`.",
+            "url": "https://github.com/jianlins/quicksectx/issues/5"
+          },
+          {
+            "finding": "Fresh-environment source build failed without `pyproject.toml` (`#6`); `@jianlins` added `pyproject.toml` with `[build-system]` requirements.",
+            "url": "https://github.com/jianlins/quicksectx/issues/6"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 24 pull requests in `jianlins/quicksectx` (`#2` and `#7`-`#29`, all closed) and inspected PR `#2` (the only external PR) plus key workflow and release PRs (`#7`, `#8`, `#27`, `#28`, `#29`)."
+        },
+        "findings": "There are 24 historical PRs (`#2`, `#7`-`#29`), zero open PRs, and zero RISC-V PRs. PRs `#7`-`#29` are all self-merged by `@jianlins` from the `dev` branch into `master`. PR `#7` established the current `build_test.yml` and `build_publish.yml` workflows.",
+        "queries": [
+          "github-authenticated list_pull_requests on jianlins/quicksectx (state=all, perPage=100)",
+          "github-authenticated search_pull_requests on jianlins/quicksectx: 'riscv OR riscv64 OR rv64 OR rvv'",
+          "github-authenticated search_pull_requests on jianlins/quicksectx: 'wheel OR linux OR aarch64 OR arm64 OR cibuildwheel'",
+          "github-authenticated pull_request_read (get, get_reviews, get_comments, get_files) on #2, #7, #8, #27, #28, #29"
+        ],
+        "sources": [
+          {
+            "finding": "Only external PR (`#2`, by `@ck37`), fixing `cythonize` in `setup.py`; `@jianlins` left a `COMMENTED` review saying 'accepted' and applied the fix directly while closing `#2` unmerged.",
+            "url": "https://github.com/jianlins/quicksectx/pull/2"
+          },
+          {
+            "finding": "Merged by `@jianlins` on 2024-10-11; replaced older `wheelbuilder.yml` and `test_build.yml` with `.github/workflows/build_publish.yml` and `.github/workflows/build_test.yml` using `cibuildwheel==2.21.3`.",
+            "url": "https://github.com/jianlins/quicksectx/pull/7"
+          },
+          {
+            "finding": "Merged by `@jianlins` on 2025-08-25; bumped `requirements.txt` to `Cython>=0.25,<3.2.0` prior to `0.4.1`.",
+            "url": "https://github.com/jianlins/quicksectx/pull/28"
+          },
+          {
+            "finding": "Merged by `@jianlins` on 2025-08-25; bumped `quicksectx/__init__.py` to `0.4.1`.",
+            "url": "https://github.com/jianlins/quicksectx/pull/29"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml`, `setup.py`, `README.rst`, PyPI metadata, and web search for any project website."
+        },
+        "findings": "No separate project website exists; `quicksectx` uses its GitHub repository and PyPI page exclusively.",
+        "justification": "Authoritative metadata in `pyproject.toml`, `setup.py`, and PyPI lists only the GitHub repository URL (`https://github.com/jianlins/quicksectx`), and web search found no separate project website.",
+        "queries": [
+          "web_search: '\"quicksectx\" \"jianlins\" documentation OR website OR blog'",
+          "inspect fork/pyproject.toml [project.urls] and PyPI project URLs"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI project metadata lists only `https://github.com/jianlins/quicksectx` as Homepage and Source; no external website exists.",
+            "url": "https://pypi.org/project/quicksectx/"
+          },
+          {
+            "finding": "`[project.urls]` contains only `Source = \"https://github.com/jianlins/quicksectx\"`.",
+            "url": "https://github.com/jianlins/quicksectx/blob/master/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`quicksectx` (`jianlins/quicksectx`, latest release `0.4.1`) is a Cython/C++ Python extension implementing interval trees (`quicksect` and `quicksectx`). Its Cython sources are architecture-independent and all build, runtime, and test dependencies (`setuptools`, `wheel`, `Cython`, `pytest`) are available as pure-Python `none-any` wheels on public PyPI, so no RISE package index is needed.\n\nUpstream builds and publishes wheels for `manylinux_x86_64`, `macosx_universal2`, and `win_amd64` using GitHub Actions workflows (`.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml`) pinned to `cibuildwheel==2.21.3` on per-platform native runners (`ubuntu-latest`, `macos-latest`, `windows-latest`). No `riscv64` wheels are published on PyPI or GitHub Releases, and no upstream RISC-V issues or PRs exist. Downstream, `riseproject-dev/python-wheels` already builds `quicksectx 0.4.1` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.10-3.12 on `ubuntu-24.04-riscv` with `pypa/cibuildwheel@v4.2.0` and zero source patches.\n\nLocal verification in the `linux/riscv64` reproduction container confirmed that `quicksectx` compiles cleanly on `riscv64` GCC 13.3.0 once `-mtune=generic` is removed from `CFLAGS` (GCC 13 on riscv64 rejects `-mtune=generic` with `unknown cpu 'generic' for '-mtune'`). Because upstream already uses a native-runner-per-platform topology and `tests/test_quicksect.py` includes heavy brute-force loops (`LotsaTestCase`) that are slow under QEMU, adding a native `ubuntu-24.04-riscv` job using `pypa/cibuildwheel` (which does not require `actions/setup-python`) to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` is a bounded, low-risk `configuration_integration` change.",
+    "tracking_issue_description_digest": "12cba2fcd74fa522abbb4734052c7d927d4419f294c8482c6631277ecd8fbc15"
+  },
+  "digests": {
+    "artifact": "sha256:5716745983714ffd31a003c6d5053d395831e9578e2c84d1414fe2aff63ce412"
+  },
+  "evidence_id": "plan-jianlins--quicksectx--53-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `jianlins/quicksectx` (`0.4.1`) scoped to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml`. All build, runtime, and test dependencies are pure-Python wheels on public PyPI, no source patches are required, and a native `ubuntu-24.04-riscv` job using `pypa/cibuildwheel@v4` (omitting `-mtune=generic` from `CFLAGS`) enables official `manylinux_riscv64` CI and PyPI/GitHub releases."
+}

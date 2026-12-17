@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-17T01:12:00.373759+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "artifact": {
+      "artifact_id": 17067937274,
+      "run_id": "49944443496"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+    "head_before": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "patch": {
+      "base": "f998920369565dca56d346bb30c5741e273f0b9b",
+      "head": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyclipper"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Converted `build_arch_wheels` into a two-row matrix (`ubuntu-24.04-arm`/`arm64` and `ubuntu-24.04-riscv`/`riscv64`) with `fail-fast: false`, conditional Python setup for `riscv64`, `python -m pip install cibuildwheel`, and per-arch artifact names `wheels-linux-${{ matrix.arch }}`.",
+          "evidence": "Commit `9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6`; YAML valid; riscv64 wheel build + 40/40 pytest passed in `ubuntu-24.04-riscv` image (exit 0, log SHA-256 `e0281de8dbbd00cacf87304f687eb6274eea5cc389b03be8f934b0269dcf246a`); 3/3 reviewers returned OK.",
+          "lesson": "All build and test dependencies resolve as `py3-none-any` wheels from public PyPI on riscv64, and existing `pull_request: branches: [main]` covers fork CI without needing a `{debug}` commit.",
+          "outcome": "adopted",
+          "title": "Native-runner matrix in build_arch_wheels"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Parameterize `build_arch_wheels` in `.github/workflows/ci.yml` with a matrix for `ubuntu-24.04-arm` (`arm64`) and `ubuntu-24.04-riscv` (`riscv64`), skipping `actions/setup-python@v5` on `riscv64` and prepending `/opt/python-3.12/bin` to `$GITHUB_PATH`.",
+          "why": "Follows the verified plan (`plan-fonttools--pyclipper--47-r0`), commit `8a8fa8b`'s native-runner ARM64 topology, and `@anthrotype`'s `ubuntu-24.04-riscv` workflow pattern in `fonttools/fonttools#4071`."
+        }
+      ],
+      "contribution_id": "fonttools--pyclipper/47",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "6c42591829551e773d9b7a9b65075873da7f79f7e310e3f705574fb8466fb239",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e812956d36c8299203baba0f2f6848021df164df4e9cebc2e0ec2351d383da8a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series `e812956d36c8299203baba0f2f6848021df164df4e9cebc2e0ec2351d383da8a` covering (1) correctness and cross-architecture/deploy regressions, (2) tests, CI coverage, security, and commit rules, and (3) simplicity, scope, and plan/precedent alignment. All 3 reviewers returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Parameterized `build_arch_wheels` in `.github/workflows/ci.yml` to build and test `cp310`-`cp314` Linux `riscv64` manylinux wheels on RISE's native `ubuntu-24.04-riscv` runner alongside `ubuntu-24.04-arm`, validated in the riscv64 reproduction image (40/40 pytest passed) and approved cleanly by 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check of `.github/workflows/ci.yml`",
+          "evidence": "`python3 -c 'import yaml; yaml.safe_load(open(\"fork/.github/workflows/ci.yml\"))'` exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 wheel build (`python -m build --wheel`) and pytest suite (`pytest tests -v`)",
+          "evidence": "Exit 0 in `ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218...` (`uname -m`=riscv64); built `cp312-cp312-linux_riscv64.whl`, 40/40 passed in 3.63s (log SHA-256 `e0281de8dbbd00cacf87304f687eb6274eea5cc389b03be8f934b0269dcf246a`).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions `cibuildwheel` multi-version build on hosted `ubuntu-24.04-riscv` runner",
+          "evidence": "Deferred to fork PR CI after push (requires nested Docker on the hosted RISE runner).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--pyclipper/47@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:41:36.474378+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49944443496"
+    }
+  },
+  "digests": {
+    "report": "bc397ac1d0043fefdb9f9df7c5a3d381700b69d0ec464531f63701bf8bd84f5e"
+  },
+  "evidence_id": "report-fonttools--pyclipper--47-r1-49944443496",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parameterized `build_arch_wheels` in `.github/workflows/ci.yml` to build and test `cp310`-`cp314` Linux `riscv64` manylinux wheels on RISE's native `ubuntu-24.04-riscv` runner alongside `ubuntu-24.04-arm`, validated in the riscv64 reproduction image (40/40 pytest passed) and approved cleanly by 3 independent reviewers."
+}

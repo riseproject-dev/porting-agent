@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T01:12:00.373759+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "fork": "riseproject-upstreaming/acora",
+    "from_state": "queued.provisioning",
+    "head": "6260e123527bb82b39ac9738986bd311fe55e377",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49947779829
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
