@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:41:36.474378+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "pysam-developers--pysam/51",
+  "details": {
+    "fork": "riseproject-upstreaming/pysam",
+    "from_state": "queued.provisioning",
+    "head": "b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49943181040
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

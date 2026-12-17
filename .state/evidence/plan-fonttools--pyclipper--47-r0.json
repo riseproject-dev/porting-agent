@@ -1,0 +1,877 @@
+{
+  "collected_at": "2026-12-17T00:41:36.474378+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 18,
+          "matrix_excerpt": "  build_arch_wheels:\n    name: Build wheels on Linux ARM64\n    runs-on: ubuntu-24.04-arm\n    steps:\n    - uses: actions/checkout@v4\n      with:\n        fetch-depth: 0\n    - name: Set up Python\n      uses: actions/setup-python@v5\n      with:\n        python-version: \"3.x\"\n    - name: Install dependencies\n      run: pip install cibuildwheel\n    - name: Build Wheels\n      run: python -m cibuildwheel --output-dir wheelhouse .\n      env:\n        CIBW_BUILD: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"\n    - uses: actions/upload-artifact@v4\n      with:\n        path: wheelhouse/*.whl\n        name: wheels-linux-arm64",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -91,23 +91,37 @@ jobs:\n         name: wheels-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.type }}\n \n   build_arch_wheels:\n-    name: Build wheels on Linux ARM64\n-    runs-on: ubuntu-24.04-arm\n+    name: Build wheels on Linux ${{ matrix.arch }}\n+    runs-on: ${{ matrix.os }}\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        include:\n+          - os: ubuntu-24.04-arm\n+            arch: arm64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n     steps:\n     - uses: actions/checkout@v4\n       with:\n         fetch-depth: 0\n     - name: Set up Python\n+      if: matrix.arch != 'riscv64'\n       uses: actions/setup-python@v5\n       with:\n         python-version: \"3.x\"\n+    - name: Set up Python for riscv64\n+      if: matrix.arch == 'riscv64'\n+      run: |\n+        echo \"/opt/python-3.12/bin\" >> \"$GITHUB_PATH\"\n     - name: Install dependencies\n-      run: pip install cibuildwheel\n+      run: python -m pip install cibuildwheel\n     - name: Build Wheels\n       run: python -m cibuildwheel --output-dir wheelhouse .\n       env:\n         CIBW_BUILD: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"\n     - uses: actions/upload-artifact@v4\n       with:\n         path: wheelhouse/*.whl\n-        name: wheels-linux-arm64\n+        name: wheels-linux-${{ matrix.arch }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: use macos-15-intel as macos-13 runner is deprecated",
+          "build Linux arm64 wheels on native runners without qemu",
+          "build wheels for 3.14 and remove EOL versions",
+          "ci.yml: build pypy3.9 wheel with manylinux2014",
+          "Build wheels for Python 3.13"
+        ],
+        "observations": "Commits on `main` use short, direct imperative subjects (67 of 100 start lowercase, 27 uppercase; only 1 ends with a period). Optional area prefixes like `ci:` or `ci.yml:` are common for workflow changes. Bodies are optional (37 of 100 have bodies) and used to explain rationale; `Signed-off-by:` appeared in only 1 of 100 commits and is not required. PRs touching `.github/workflows/ci.yml` are typically 1-2 focused commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "ci.yml:",
+            "setup.py:",
+            "README.rst:",
+            "setup.cfg:",
+            "pyproject.toml:",
+            "tests:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "a74af7326a29..bb60146f2106 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`a74af7326a29..bb60146f2106`) on `main`: concise imperative subjects (median 42 chars, p90 75 chars, max 99 chars), mostly lowercase without trailing period, optional filename/area prefixes (`ci:`, `ci.yml:`, `setup.py:`, `README.rst:`), no DCO `Signed-off-by:` requirement.",
+            "url": "https://github.com/fonttools/pyclipper/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 99,
+          "median": 42,
+          "p90": 75
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "fonttools/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain no `CONTRIBUTING*` or `DEVELOPMENT.md` file, and `fonttools/.github` does not exist.",
+            "url": "https://github.com/fonttools/pyclipper/tree/f998920369565dca56d346bb30c5741e273f0b9b"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "fonttools/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/ci.yml`; no PR template exists at root, `.github/`, `docs/`, or org-level `fonttools/.github` (404).",
+            "url": "https://github.com/fonttools/pyclipper/tree/f998920369565dca56d346bb30c5741e273f0b9b/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use native `ubuntu-24.04-riscv` runner rather than QEMU emulation, matching commit `8a8fa8b` and `fonttools/fonttools#4071`.",
+          "Skip `actions/setup-python` on `riscv64` (`actions/setup-python#1288`) and use `/opt/python-3.12/bin` on `$GITHUB_PATH` with `python -m pip install cibuildwheel`.",
+          "Build CPython `manylinux` wheels (`cp310`-`cp314`) and run the full `pytest {package}/tests -v` test suite via `cibuildwheel`.",
+          "Keep the diff strictly scoped to `.github/workflows/ci.yml` without unrelated action upgrades or matrix churn."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal `cibuildwheel` workflow changes using native runners (`ubuntu-24.04-arm`, `ubuntu-24.04-riscv`) rather than QEMU, CPython manylinux wheels only (no musllinux or free-threaded Linux builds), and passing pytest test runs inside `cibuildwheel`.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/fonttools/pyclipper/pull/65#issuecomment-3581524336",
+                  "https://github.com/fonttools/pyclipper/pull/57#issuecomment-2422096972",
+                  "https://github.com/fonttools/fonttools/pull/4071#issuecomment-4114502011"
+                ],
+                "role": "Maintainer and sole reviewer/merger of `.github/workflows/ci.yml` changes"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ci.yml",
+          "Merged PRs touching .github/workflows/ci.yml (#66, #65, #57, #48, #44, #36)"
+        ],
+        "sources": [
+          {
+            "finding": "`@anthrotype` reviewed and merged `#65` touching `.github/workflows/ci.yml`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/65#issuecomment-3581524336"
+          },
+          {
+            "finding": "`@anthrotype` reviewed and merged `#57` touching `.github/workflows/ci.yml`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/57#issuecomment-2422096972"
+          },
+          {
+            "finding": "`@anthrotype` demonstrated his preferred `ubuntu-24.04-riscv` workflow pattern in `fonttools/fonttools#4071`.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "fonttools--pyclipper/47",
+    "dependency_graph": {
+      "assessment": "`pyclipper 1.4.0` has zero runtime dependencies and 16 reverse dependencies in the project graph. This matches `setup.py` (no `install_requires`).\n\nBuild dependencies (`setuptools`, `wheel`, `setuptools_scm`, `cython` in `pyproject.toml`) and test dependencies (`sympy`, `pytest` in `.github/workflows/ci.yml`) are not represented as runtime `core:directlyDependsOn` edges in `project-graph`, so they were audited directly against PyPI: all 12 direct and transitive build/test packages publish `py3-none-any.whl` on public PyPI. Reverse dependencies include font tooling (`booleanoperations`, `beziers`) and OCR/document pipelines (`easyocr`, `rapidocr`, `rapidocr-onnxruntime`, `paddlex`, `python-doctr`, `onnxtr`, `mineru`, `modelscope`, `keras-ocr`, `cnstd`, `inference-models`, `mapbox-vector-tile`, `metafile-render`, `unstructured-paddleocr`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyclipper",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkg WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pyclipper/1.4.0> core:directlyDependsOn ?pkg .\n    BIND(\"direct_dependency\" AS ?relation)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pyclipper> .\n    BIND(\"reverse_dependency\" AS ?relation)\n  }\n} ORDER BY ?relation ?pkg"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "pkg"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/beziers/0.6.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/booleanoperations/0.10.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cnstd/1.2.8"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/easyocr/1.7.2"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/inference-models/0.43.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/keras-ocr/0.9.3"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/mapbox-vector-tile/2.3.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/metafile-render/0.4.2"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/mineru/4.4.6"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/modelscope/1.40.3"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/onnxtr/0.10.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/paddlex/3.8.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/python-doctr/1.2.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/rapidocr-onnxruntime/1.4.4"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/rapidocr/3.10.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/unstructured-paddleocr/2.10.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`fonttools/pyclipper` is a Cython/C++ wrapper around Clipper 6.4.2; PyPI release `1.4.0` has no `riscv64` wheels.",
+      "All build and test dependencies (`cython`, `setuptools`, `setuptools_scm`, `wheel`, `pytest`, `sympy`) have `py3-none-any` wheels on public PyPI.",
+      "Maintainer `@anthrotype` already uses RISE's `ubuntu-24.04-riscv` runner in `fonttools/fonttools#4071` and native `ubuntu-24.04-arm` here.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `build_arch_wheels` in `.github/workflows/ci.yml`."
+    ],
+    "history": [
+      {
+        "decision": "QEMU-based `riscv64` wheel build PR in sibling repo `fonttools/fonttools` was rejected by `@anthrotype` due to >4h CI build time and closed in favor of native RISE runners (`fonttools/fonttools#4071`).",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/fonttools/fonttools/pull/4069#issuecomment-4113281415"
+        ],
+        "reviewers": [
+          "`@anthrotype`"
+        ],
+        "url": "https://github.com/fonttools/fonttools/pull/4069"
+      },
+      {
+        "decision": "Opened by `@anthrotype` in sibling repo `fonttools/fonttools` using RISE's native `ubuntu-24.04-riscv` runner (`echo \"/opt/python-3.12/bin\" >> \"$GITHUB_PATH\"` to bypass `actions/setup-python#1288`); remains open while evaluating build duration for `fonttools`'s large Cython suite.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/fonttools/fonttools/pull/4071#issuecomment-4114502011"
+        ],
+        "reviewers": [
+          "`@anthrotype`",
+          "`@gounthar`"
+        ],
+        "url": "https://github.com/fonttools/fonttools/pull/4071"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Cosimo Lupo (`@anthrotype`)",
+        "role": "Sole active maintainer and PyPI release owner of `fonttools/pyclipper`; reviews and merges CI/wheel PRs and cuts PyPI releases.",
+        "sources": [
+          "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/setup.py",
+          "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/README.rst",
+          "https://github.com/fonttools/pyclipper/pull/65#issuecomment-3581524336",
+          "https://github.com/fonttools/fonttools/pull/4071"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local source builds use PEP 517 isolated builds via `pyproject.toml` (`setuptools.build_meta` requiring `setuptools`, `wheel`, `setuptools_scm`, `cython`) and `setup.py` compiling `src/pyclipper/_pyclipper.pyx` and `src/clipper.cpp` as a C++ extension. Tests run with `pytest tests -v` (40 tests, requiring `pytest` and `sympy`).\n\nIn GitHub Actions (`.github/workflows/ci.yml`), `build_sdist` runs `pipx run build --sdist` and `pipx run twine check dist/*.tar.gz`; `build_wheels` runs `python -m cibuildwheel --output-dir wheelhouse .` on `macos-15-intel`, `macos-latest`, `windows-latest`, and `ubuntu-latest` (`x86_64`); `build_arch_wheels` runs `python -m cibuildwheel --output-dir wheelhouse .` natively on `ubuntu-24.04-arm` with `CIBW_BUILD: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"`, `CIBW_TEST_REQUIRES: \"sympy pytest\"`, and `CIBW_TEST_COMMAND: pytest {package}/tests -v`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "setuptools_scm",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.4.0 (`https://pypi.org/pypi/pyclipper/1.4.0/json`) publishes 35+ wheels for `manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_*`, `win32`, `win_amd64`, and `pyclipper-1.4.0.tar.gz`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "pyclipper",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pyclipper/"
+        },
+        {
+          "evidence": "The `deploy` job in `.github/workflows/ci.yml` creates a GitHub Release with tag notes via `softprops/action-gh-release@v2` (source archives only; binary wheels are published to PyPI).",
+          "kind": "github_release",
+          "name": "fonttools/pyclipper GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/fonttools/pyclipper/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `pyclipper-1.4.0-cp312/cp313/cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built from upstream tag `1.4.0` with zero patches via `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pyclipper/"
+        },
+        {
+          "evidence": "Alpine Linux v3.24 and v3.25 ship `py3-pyclipper` (`1.3.0_p5-r2`) for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux community (py3-pyclipper)",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-pyclipper"
+        }
+      ],
+      "riscv64_toolchain": "Native C++ (`g++` 13.3 on Ubuntu 24.04 riscv64 and GCC in `manylinux_2_39_riscv64`) and CPython 3.10-3.14 are fully supported on `linux/riscv64`. `cibuildwheel` (since v3.1.2) natively supports `riscv64` using `pypa/manylinux_2_39_riscv64` containers and produces PyPI-accepted `manylinux_2_39_riscv64` wheels.\n\nImportant runner detail: `actions/setup-python@v5` does not provide prebuilt Python binaries for `riscv64` (`actions/setup-python#1288`). On RISE's `ubuntu-24.04-riscv` runner, Python 3.10-3.15 are pre-installed under `/opt/python-3.12/bin` (and system `python3`), so workflows skip `actions/setup-python` on `riscv64` and prepend `/opt/python-3.12/bin` to `$GITHUB_PATH`, exactly as `@anthrotype` implemented in `fonttools/fonttools#4071`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/ci.yml` matrix change on the `riscv64-dev` branch of `riseproject-upstreaming/pyclipper`.",
+        "Verify the `Build wheels on Linux riscv64` job builds `cp310`-`cp314` `manylinux_2_39_riscv64` wheels and passes all 40 pytest tests on `ubuntu-24.04-riscv`.",
+        "Record actual wall-clock build duration on `ubuntu-24.04-riscv` for the upstream PR description given `@anthrotype`'s build-time sensitivity in `fonttools/fonttools#4071`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All wheel builds are orchestrated in `.github/workflows/ci.yml`; parameterizing `build_arch_wheels` to include `ubuntu-24.04-riscv` builds `cp310`-`cp314` `manylinux` `riscv64` wheels via `cibuildwheel`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run automatically inside `cibuildwheel` via workflow-level `CIBW_TEST_REQUIRES: \"sympy pytest\"` and `CIBW_TEST_COMMAND: pytest {package}/tests -v` in `.github/workflows/ci.yml`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `deploy` job in `.github/workflows/ci.yml` depends on `build_arch_wheels`, merges all uploaded wheel artifacts with `actions/download-artifact@v4`, and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` are architecture-independent with no platform-specific compiler flags, dependencies, or classifiers requiring modification.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` does not list supported wheel architectures and defers recent changelogs to GitHub Releases, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/clipper.cpp`, `src/clipper.hpp`, `src/extra_defines.hpp`, and `src/pyclipper/_pyclipper.pyx` contain portable C++ and Cython with no architecture-specific assembly, intrinsics, or `#ifdef` guards; downstream `riseproject-dev/python-wheels` builds and passes all tests on `riscv64` with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, self-contained CI configuration patch in `.github/workflows/ci.yml` can add official `linux/riscv64` manylinux wheel builds and tests to `fonttools/pyclipper`.\n\n- **Release gap & dependency readiness**: `pyclipper 1.4.0` on PyPI ships wheels for Linux `x86_64` and `aarch64`, macOS, and Windows, but none for `riscv64`. It has zero runtime dependencies, and every direct and transitive build/test dependency (`cython`, `setuptools`, `setuptools_scm`, `vcs_versioning`, `wheel`, `pytest`, `sympy`, `mpmath`, `packaging`, `pluggy`, `iniconfig`, `pygments`) is published on public PyPI as a pure-Python `py3-none-any` wheel. No `pypi.riseproject.dev` index configuration (`PIP_EXTRA_INDEX_URL`/`PIP_PREFER_BINARY`) is needed.\n- **Native-runner precedent**: In commit `8a8fa8b`, `@anthrotype` explicitly replaced `ubuntu-latest` + QEMU with a dedicated native runner (`ubuntu-24.04-arm`) in `build_arch_wheels`. In sibling repo `fonttools/fonttools`, `@anthrotype` rejected QEMU (`fonttools/fonttools#4069`) and authored `fonttools/fonttools#4071` using RISE's native `ubuntu-24.04-riscv` runner, proving both his preference for native runners and that the RISE RISC-V Runners GitHub App is already installed on the `fonttools` organization.\n- **Release graph integration**: Parameterizing `build_arch_wheels` as a matrix (`ubuntu-24.04-arm` and `ubuntu-24.04-riscv`, uploading `wheels-linux-${{ matrix.arch }}`) keeps `deploy.needs: [build_wheels, build_arch_wheels, build_sdist]` intact and automatically publishes `riscv64` wheels to PyPI on tagged releases via `actions/download-artifact@v4` (`merge-multiple: true`) and `pypa/gh-action-pypi-publish@release/v1`.\n- **Risks**: (1) `actions/setup-python@v5` does not support `riscv64` (`actions/setup-python#1288`), mitigated by skipping it on `riscv64` and adding `/opt/python-3.12/bin` to `$GITHUB_PATH` as in `fonttools/fonttools#4071`. (2) On `main`, the unrelated `build_wheels` `ubuntu-latest` job currently fails under `cibuildwheel 4.3` because `pp311-manylinux*` is not in `manylinux2014` (reported in `#68`); `build_arch_wheels` does not build PyPy and is unaffected, though fork CI status should be evaluated per-job. (3) If building `cp310`-`cp314` sequentially on `ubuntu-24.04-riscv` is slow, narrowing or splitting Python versions is a straightforward adjustment.",
+      "required_changes": [
+        "Parameterize `build_arch_wheels` in `.github/workflows/ci.yml` with a matrix covering `ubuntu-24.04-arm` (`arm64`) and `ubuntu-24.04-riscv` (`riscv64`) with `fail-fast: false`.",
+        "Gate `actions/setup-python@v5` on `matrix.arch != 'riscv64'` and add `/opt/python-3.12/bin` to `$GITHUB_PATH` when `matrix.arch == 'riscv64'`, matching `fonttools/fonttools#4071`.",
+        "Use `python -m pip install cibuildwheel` and upload artifacts as `wheels-linux-${{ matrix.arch }}` so `deploy` merges both ARM64 and RISC-V wheels cleanly."
+      ],
+      "why": [
+        "PyPI `pyclipper 1.4.0` has no `riscv64` wheels, while all 12 build and test dependencies already have `py3-none-any` wheels on public PyPI.",
+        "Native sources need zero patches (`riseproject-dev/python-wheels` already builds and tests `1.4.0` cleanly on `riscv64`).",
+        "`@anthrotype` already uses RISE's native `ubuntu-24.04-riscv` runner in `fonttools/fonttools#4071` and native `ubuntu-24.04-arm` in `build_arch_wheels`.",
+        "A bounded `.github/workflows/ci.yml` change adds `ubuntu-24.04-riscv` to `build_arch_wheels` and flows automatically into the `deploy` job."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub org profile, repository README, PyPI metadata, and web search for any project blog."
+        },
+        "findings": "Neither `fonttools/pyclipper` nor the `fonttools` organization maintains a standalone project blog; release notes are published in GitHub Releases.",
+        "justification": "Verified via the `fonttools` GitHub organization profile, `pyclipper` README/PyPI metadata, and web search that no dedicated project blog exists.",
+        "queries": [
+          "web_search '\"fonttools/pyclipper\" wiki OR blog OR mailing'",
+          "web_search '\"fonttools\" blog OR website OR discussions'"
+        ],
+        "sources": [
+          {
+            "finding": "Organization profile lists the Google Group as its blog URL and has no separate engineering blog; `pyclipper` publishes release announcements only via GitHub Releases.",
+            "url": "https://github.com/fonttools"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full commit history of .github/workflows/ci.yml (all 23 commits from initial creation to HEAD), recent GitHub Actions workflow runs, and local riscv64 Docker dependency resolution check."
+        },
+        "findings": "`.github/workflows/ci.yml` has a dedicated `build_arch_wheels` job for non-x86_64 Linux architectures that `@anthrotype` explicitly moved off QEMU to native `ubuntu-24.04-arm` in commit `8a8fa8b`. There are no fork guards on build jobs; `deploy` only triggers on tags and merges all uploaded wheel artifacts automatically via `actions/download-artifact@v4` (`merge-multiple: true`).\n\nLocal Docker check (`docker run --rm --platform linux/riscv64 ...` using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): `pip install --no-cache-dir --no-compile --prefer-binary cython setuptools setuptools_scm wheel pytest sympy` resolved all 12 direct and transitive packages as `py3-none-any.whl` from public PyPI (`cython 3.3.2`, `setuptools 84.2.1`, `setuptools_scm 10.3.4`, `vcs_versioning 2.6.0`, `wheel 0.48.0`, `pytest 9.2.0`, `sympy 1.14.0`, `mpmath 1.3.0`, `packaging 26.4`, `pluggy 1.7.0`, `iniconfig 2.3.1`, `pygments 2.21.0`); the subsequent `g++` C++ compilation of `clipper.cpp`/`_pyclipper.cpp` under QEMU user-mode emulation timed out at 240s (confirming why native `ubuntu-24.04-riscv` is required; native build-and-test pass is evidenced by `riseproject-dev/python-wheels`).",
+        "queries": [
+          "git log --oneline -n 30 -- .github/workflows/ci.yml in ./fork",
+          "git show 8a8fa8bb789054b1c304885a2058f9a12b622440 in ./fork",
+          "github_authenticated actions_list(list_workflow_runs) on fonttools/pyclipper",
+          "docker run --platform linux/riscv64 against ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Build + Deploy` with 4 jobs: `build_sdist`, `build_wheels` (x86_64 Linux, macOS, Windows), `build_arch_wheels` (native `ubuntu-24.04-arm` running `cibuildwheel` for `cp310`-`cp314` manylinux), and `deploy` (`needs: [build_wheels, build_arch_wheels, build_sdist]`, runs only on `refs/tags/`). No fork guards block build jobs on forks.",
+            "url": "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Commit by `@anthrotype` (`build Linux arm64 wheels on native runners without qemu`) replaced `ubuntu-latest` + `docker/setup-qemu-action@v1.2.0` with native `ubuntu-24.04-arm` in `build_arch_wheels`.",
+            "url": "https://github.com/fonttools/pyclipper/commit/8a8fa8bb789054b1c304885a2058f9a12b622440"
+          },
+          {
+            "finding": "Recent workflow run on `#68` highlights that unpinned `pip install cibuildwheel` now pulls `cibuildwheel 4.3`, where `pp311-manylinux*` on `manylinux2014` fails in `build_wheels` (unrelated to `build_arch_wheels`, which only builds CPython).",
+            "url": "https://github.com/fonttools/pyclipper/actions/runs/46294935591"
+          },
+          {
+            "finding": "Documents RISE `ubuntu-24.04-riscv` runner with pre-installed Python 3.10-3.15, GCC/G++, and full Docker daemon support for `cibuildwheel`.",
+            "url": "https://riscv-runners.riseproject.dev/docs/getting-started/configure"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete repository file tree inspected (15 tracked files); README.rst, pyproject.toml, setup.py, and LICENSE read in full; org-level fonttools/.github checked (404)."
+        },
+        "findings": "Documentation consists solely of `README.rst`, `pyproject.toml`, and `setup.py`. There is no `docs/` directory, `CONTRIBUTING.md`, `CODEOWNERS`, or PR template in `fonttools/pyclipper` or a `fonttools/.github` repository. `README.rst` does not list supported wheel architectures, so no documentation edits are needed when adding `riscv64` wheels.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `PULL_REQUEST_TEMPLATE`, or `docs/` directory exists in `fonttools/pyclipper` or `fonttools/.github`.",
+          "`README.rst` does not list wheel architectures and defers recent changelogs to GitHub Releases, so no documentation changes are required.",
+          "`pyproject.toml` and `setup.py` are architecture-independent with zero runtime dependencies and `python_requires=\">=3.10\"`."
+        ],
+        "queries": [
+          "Read README.rst, pyproject.toml, setup.py, LICENSE in ./fork",
+          "Check for CONTRIBUTING*, CODEOWNERS, PULL_REQUEST_TEMPLATE*, docs/ in ./fork and fonttools/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation from PyPI or source (`pip install .`), Clipper preprocessor directives, basic usage, authors (`@anthrotype` as maintainer), MIT/Boost licenses, and directs readers to GitHub Releases for recent changelogs. Lists no platform/architecture matrix.",
+            "url": "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/README.rst"
+          },
+          {
+            "finding": "Declares PEP 517 build backend `setuptools.build_meta` with build requirements `setuptools`, `wheel`, `setuptools_scm`, `cython` and pytest defaults (`testpaths = [\"tests\"]`, `addopts = \"-v -ra\"`).",
+            "url": "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/pyproject.toml"
+          },
+          {
+            "finding": "Defines C++ extension `pyclipper._pyclipper` from `src/pyclipper/_pyclipper.pyx` and `src/clipper.cpp`, `python_requires=\">=3.10\"`, no runtime `install_requires`, and no architecture-specific compiler flags.",
+            "url": "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 182,762 bytes of riseproject-dev/sw-ecosystem/projects.yml for pyclipper and fonttools."
+        },
+        "findings": "No ecosystem report exists for `pyclipper` or `fonttools/pyclipper` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing (584 files) and full `projects.yml` in `riseproject-dev/sw-ecosystem`; neither contains an entry for `pyclipper` or `fonttools`.",
+        "queries": [
+          "github_authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github_authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains zero entries matching `pyclipper` or `fonttools`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` returned zero matches for `pyclipper` or `fonttools`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the fonttools org mailing list from the GitHub org profile, searched Google Groups archives for pyclipper/riscv, and fetched the group URL."
+        },
+        "findings": "`fonttools/pyclipper` has no dedicated mailing list. The parent `fonttools` organization profile links to `https://groups.google.com/g/fonttools`, which currently displays a Google Groups banned-content warning and has no indexed discussions about `pyclipper` or `riscv64`; all project discussion occurs on GitHub issues and PRs.",
+        "queries": [
+          "web_search '\"fonttools\" mailing list OR google group OR blog'",
+          "web_search 'site:groups.google.com/g/fonttools pyclipper OR riscv'",
+          "fetch_content https://groups.google.com/g/fonttools"
+        ],
+        "sources": [
+          {
+            "finding": "The `fonttools` GitHub organization profile lists `https://groups.google.com/forum/#!forum/fonttools` (`fonttools@googlegroups.com`) as the organization mailing list; `pyclipper` has no dedicated list.",
+            "url": "https://github.com/fonttools"
+          },
+          {
+            "finding": "Direct fetch of the `fonttools` Google Group returns a Google Groups banned-content warning page, and web search returned zero threads mentioning `pyclipper` or `riscv`.",
+            "url": "https://groups.google.com/g/fonttools"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All recent CI, wheel, and architecture PRs in fonttools/pyclipper plus riscv64 wheel PRs in fonttools/fonttools reviewed by Cosimo Lupo."
+        },
+        "findings": "Cosimo Lupo (`@anthrotype`) is the sole active maintainer and release owner of `fonttools/pyclipper`. His reviews across `fonttools/pyclipper` (`#39`, `#57`, `#65`, commit `8a8fa8b`) and `fonttools/fonttools` (`#4069`, `#4071`) establish clear, consistent preferences: use `cibuildwheel`, use native runners (`ubuntu-24.04-arm`, `ubuntu-24.04-riscv`) instead of QEMU, keep CI run times bounded by building manylinux CPython wheels only (no musllinux or free-threaded Linux wheels), and keep PR diffs minimal and clean.",
+        "highlights": [
+          "Cosimo Lupo (`@anthrotype`) is the active maintainer and release owner; he already uses RISE's `ubuntu-24.04-riscv` runner in `fonttools/fonttools#4071`.",
+          "`@anthrotype` explicitly rejects QEMU for Linux wheel builds (`8a8fa8b`, `fonttools/fonttools#4069`) and expects native runners with bounded CI duration.",
+          "Keep the patch minimal and build CPython `manylinux` wheels only (no `musllinux`, no free-threaded Linux wheels), matching `build_arch_wheels`."
+        ],
+        "queries": [
+          "github_authenticated pull_request_read(get_comments, get_reviews, get_review_comments) on pyclipper PRs #68, #67, #66, #65, #64, #63, #57, #48, #44, #39, #36",
+          "github_authenticated pull_request_read(get_comments, get_reviews) on fonttools/fonttools #4071 and #4069"
+        ],
+        "sources": [
+          {
+            "finding": "`@anthrotype` rejected QEMU `riscv64` wheel builds in `fonttools/fonttools#4069` because CI took over 4 hours.",
+            "url": "https://github.com/fonttools/fonttools/pull/4069#issuecomment-4113281415"
+          },
+          {
+            "finding": "`@anthrotype` opened `fonttools/fonttools#4071` on RISE's `ubuntu-24.04-riscv` native runner, noting that building 12 wheels (manylinux + musllinux + free-threaded) still took 2h43m on `fonttools` and preferring manylinux-only without free-threaded or musllinux.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071#issuecomment-4114502011"
+          },
+          {
+            "finding": "`@anthrotype` reviewed `#65`, pointed to `fonttools/skia-pathops` CI as a reference, and merged with follow-up cleanup commits (`#66`).",
+            "url": "https://github.com/fonttools/pyclipper/pull/65#issuecomment-3581524336"
+          },
+          {
+            "finding": "`@anthrotype` asked that `aarch64` wheel support be built on top of `cibuildwheel` rather than legacy `multibuild`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/39#issuecomment-946672134"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Latest PyPI release 1.4.0, GitHub Releases, downstream RISE index, Alpine Linux package registry, and all direct/transitive build and test dependencies on public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`fonttools/pyclipper` publishes directly from `.github/workflows/ci.yml` (`deploy` job) to PyPI via OIDC trusted publishing (`pypa/gh-action-pypi-publish@release/v1`) and creates GitHub Releases via `softprops/action-gh-release@v2`. There is no separate release repository. PyPI `1.4.0` has zero `riscv64` wheels. All build (`cython`, `setuptools`, `setuptools_scm`, `vcs_versioning`, `wheel`) and test (`pytest`, `sympy`, `mpmath`, `packaging`, `pluggy`, `iniconfig`, `pygments`) dependencies are available as `py3-none-any.whl` on public PyPI, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/pyclipper/1.4.0/json",
+          "fetch_content https://pypi.riseproject.dev/simple/pyclipper/",
+          "fetch_content https://pypi.org/pypi/<dep>/json for cython, setuptools, setuptools-scm, wheel, pytest, sympy, mpmath, packaging, pluggy, iniconfig, pygments",
+          "github_authenticated list_releases(owner=fonttools, repo=pyclipper)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.4.0` (2025-12-01) has `home_page: https://github.com/fonttools/pyclipper`, `requires_python: >=3.10`, sdist `pyclipper-1.4.0.tar.gz`, and wheels for `manylinux2014_x86_64`, `manylinux_2_28_aarch64`, macOS, and Windows; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/pyclipper/1.4.0/json"
+          },
+          {
+            "finding": "Hosts downstream `pyclipper-1.4.0-cp312/cp313/cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/pyclipper/"
+          },
+          {
+            "finding": "Public PyPI publishes `cython-3.3.2-py3-none-any.whl` (pure-Python wheel), so Cython installs on `riscv64` without compiling from source and without needing `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/cython/3.3.2/json"
+          },
+          {
+            "finding": "GitHub Releases are created automatically by the `deploy` job in `.github/workflows/ci.yml` on tag pushes (`*.*.*`); no separate release repository exists.",
+            "url": "https://github.com/fonttools/pyclipper/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, task history (0 prior steering items, plans, or attempts), all tracking issue comments (0 comments), and referenced downstream recipe files in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#47` has no steering comments and no prior planning or development attempts in `history.json`. It identifies `fonttools/pyclipper` (`1.4.0`) as a Level-0 upstreaming candidate whose downstream RISE recipe (`riseproject-dev/python-wheels`) builds and tests cleanly with `cibuildwheel` and zero source patches.",
+        "queries": [
+          "Read task.context.tracking_issue.description and history.json for riseproject-dev/porting-agent#47",
+          "github_authenticated issue_read(get_comments) on riseproject-dev/porting-agent#47",
+          "github_authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-pyclipper.yml and docs/packages/pyclipper.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `fonttools/pyclipper` (`pyclipper` 1.4.0) as a Level-0 riscv64 upstreaming candidate whose build (`cython`, `setuptools`, `setuptools_scm`, `wheel`) and test (`pytest`, `sympy`) dependencies are available on public PyPI without `pypi.riseproject.dev`. There are no comments on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/47"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `pyclipper` directly from upstream tag `1.4.0` using `cibuildwheel` with `checkout-fetch-depth: 0`, `cibw-test-requires: sympy pytest`, `cibw-test-command: pytest {package}/tests -v`, and no patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyclipper.yml"
+          },
+          {
+            "finding": "Confirms published downstream `riscv64` wheels for `pyclipper 1.4.0` on CPython 3.12, 3.13, and 3.14 (`manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`) built on 2026-09-02.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyclipper.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 38 issues ever opened in fonttools/pyclipper (both open and closed) listed and inspected, with full comment threads read for all architecture, wheel, release, and governance issues."
+        },
+        "findings": "Across the entire 38-issue corpus of `fonttools/pyclipper`, there are zero issues mentioning RISC-V or `riscv64`. Prior architecture issues (`#38`, `#43` for `aarch64`; `#33` for `ppc64le`) show `@anthrotype` welcomes `cibuildwheel`-based wheel builds and cuts `.post` releases (`#26`, `#59`) when CI wheel additions are merged.",
+        "queries": [
+          "github_authenticated list_issues(owner=fonttools, repo=pyclipper, perPage=100) [all 38 issues]",
+          "github_authenticated search_issues(owner=fonttools, repo=pyclipper, query='riscv riscv64 rv64 rvv')",
+          "github_authenticated issue_read(get, get_comments) on #62, #59, #54, #46, #43, #38, #33, #26, #25"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting Linux `aarch64` wheels; resolved by `@anthrotype` switching to `cibuildwheel` in `#44`.",
+            "url": "https://github.com/fonttools/pyclipper/issues/38"
+          },
+          {
+            "finding": "Closed issue opened by `@anthrotype` to switch from `multibuild` to `cibuildwheel` and build `arm64` wheels; completed in `#44`.",
+            "url": "https://github.com/fonttools/pyclipper/issues/43"
+          },
+          {
+            "finding": "Open issue from 2020 on `ppc64le` under `multibuild`; `@anthrotype` noted he had not tested `ppc64le` and lacked time, showing openness to contributor-driven CI additions when simple.",
+            "url": "https://github.com/fonttools/pyclipper/issues/33"
+          },
+          {
+            "finding": "Open issue reporting minor calculation differences between x86 and arm architectures (no comments); no riscv64 issues exist anywhere in the repository.",
+            "url": "https://github.com/fonttools/pyclipper/issues/54"
+          },
+          {
+            "finding": "Closed issue where `@anthrotype` explained using PEP 440 `.post` releases when only CI/wheel build configuration changes without source code changes.",
+            "url": "https://github.com/fonttools/pyclipper/issues/59"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 28 pull requests ever opened in fonttools/pyclipper (open, closed, merged) plus org-wide riscv64 PR search across fonttools/*, with full diffs, comments, and reviews inspected."
+        },
+        "findings": "There are zero `riscv64` PRs in `fonttools/pyclipper`, but org-wide search uncovered decisive evidence in sibling repo `fonttools/fonttools`: `@anthrotype` rejected QEMU `riscv64` builds (`fonttools/fonttools#4069`) and authored `fonttools/fonttools#4071` using RISE's native `ubuntu-24.04-riscv` runner. In `fonttools/pyclipper`, recent wheel-matrix PRs (`#65`, `#67`, `#68`) edit `.github/workflows/ci.yml` directly and are small, focused changes.",
+        "queries": [
+          "github_authenticated list_pull_requests(owner=fonttools, repo=pyclipper, state=all, perPage=100) [all 28 PRs]",
+          "github_authenticated search_pull_requests(owner=fonttools, repo=pyclipper, query='riscv OR riscv64 OR rv64 OR rvv')",
+          "github_authenticated search_pull_requests(owner=fonttools, repo=pyclipper, query='arm64 OR aarch64 OR ppc64le OR s390x OR loong64')",
+          "github_authenticated search_pull_requests(query='org:fonttools riscv OR riscv64')",
+          "github_authenticated pull_request_read on pyclipper #68, #67, #66, #65, #64, #63, #57, #48, #44, #39, #36 and fonttools/fonttools #4071, #4069"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@anthrotype` in sibling repo `fonttools/fonttools` adding `ubuntu-24.04-riscv` via the RISE RISC-V Runners GitHub App, skipping `actions/setup-python` on `riscv64` (`actions/setup-python#1288`), prepending `/opt/python-3.12/bin` to `$GITHUB_PATH`, and running `python -m pip install cibuildwheel`. Proves the RISE RISC-V Runners app is already installed on the `fonttools` org.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071"
+          },
+          {
+            "finding": "Closed PR by `@gounthar` proposing `ubuntu-latest` + `docker/setup-qemu-action@v3` for `riscv64` in `fonttools/fonttools`. Rejected by `@anthrotype` because QEMU took over 4 hours, and superseded by `#4071` on native `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/fonttools/fonttools/pull/4069"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` replacing `multibuild` with `cibuildwheel` and adding Linux `aarch64` wheels (superseding `#39`).",
+            "url": "https://github.com/fonttools/pyclipper/pull/44"
+          },
+          {
+            "finding": "Merged PR adding Python 3.14 wheels and dropping EOL versions; `@anthrotype` reviewed and merged with follow-up commits in `#66`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/65"
+          },
+          {
+            "finding": "Open PR adding `windows-11-arm` to `build_wheels` matrix in `.github/workflows/ci.yml`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/67"
+          },
+          {
+            "finding": "Open PR adding Python 3.15 wheels; reports that `cibuildwheel 4.3` builds PyPy 3.11 v8.0 which `manylinux2014` lacks, causing the unrelated `ubuntu-latest` `build_wheels` PyPy job to fail on `main`.",
+            "url": "https://github.com/fonttools/pyclipper/pull/68"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked setup.py metadata, PyPI project page, README.rst links, and fonttools.readthedocs.io."
+        },
+        "findings": "`fonttools/pyclipper` has no standalone project website; its official home is the GitHub repository and PyPI page.",
+        "justification": "Verified via `setup.py`, `README.rst`, PyPI metadata, and web search that `fonttools/pyclipper` has no dedicated project website beyond GitHub and PyPI.",
+        "queries": [
+          "Inspect setup.py url, PyPI project_urls, and README.rst links",
+          "web_search '\"pyclipper\" website OR documentation' and 'site:fonttools.readthedocs.io pyclipper'"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI Homepage points directly to `https://github.com/fonttools/pyclipper` with no separate project website URL.",
+            "url": "https://pypi.org/project/pyclipper/"
+          },
+          {
+            "finding": "`url='https://github.com/fonttools/pyclipper'` confirms GitHub is the sole project homepage.",
+            "url": "https://github.com/fonttools/pyclipper/blob/f998920369565dca56d346bb30c5741e273f0b9b/setup.py"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`fonttools/pyclipper` is a small Cython and C++ wrapper around Angus Johnson's Clipper 6.4.2 library maintained by Cosimo Lupo (`@anthrotype`). Its latest PyPI release (`1.4.0`, published 2025-12-01) ships manylinux wheels for `x86_64` and `aarch64`, plus macOS and Windows wheels, but no `linux/riscv64` wheels. Downstream RISE automation (`riseproject-dev/python-wheels`) already builds and tests `pyclipper 1.4.0` on `riscv64` with `cibuildwheel` and zero source patches, and all 12 direct and transitive build and test dependencies resolve to pure-Python (`py3-none-any`) wheels on public PyPI without needing `pypi.riseproject.dev`.\n\nIn commit `8a8fa8b`, `@anthrotype` migrated `pyclipper`'s Linux ARM64 wheel job (`build_arch_wheels` in `.github/workflows/ci.yml`) from `ubuntu-latest` with QEMU to a dedicated native `ubuntu-24.04-arm` runner. Furthermore, in sibling repository `fonttools/fonttools`, `@anthrotype` rejected a QEMU riscv64 PR (`fonttools/fonttools#4069`) and opened `fonttools/fonttools#4071` using RISE's native `ubuntu-24.04-riscv` runner, confirming the RISE RISC-V Runners GitHub App is already installed on the `fonttools` organization. We recommend `develop` under `configuration_integration` scoped strictly to `.github/workflows/ci.yml` to parameterize `build_arch_wheels` across `ubuntu-24.04-arm` and `ubuntu-24.04-riscv`.",
+    "tracking_issue_description_digest": "6a8b5e0cb4fb4f15b2a794c117871f6855a0f55a8583b11d4d43744f05d30638"
+  },
+  "digests": {
+    "artifact": "sha256:b3e9c3022925c5b794cc5d57cc647bf15c80f8e5430115f3877fdf93f75d757e"
+  },
+  "evidence_id": "plan-fonttools--pyclipper--47-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream, CI, dependency-graph, PyPI, and maintainer research for fonttools/pyclipper. Recommended develop (configuration_integration) scoped to .github/workflows/ci.yml to add RISE native ubuntu-24.04-riscv wheel builds to build_arch_wheels, matching the project's native-runner ARM64 topology (commit 8a8fa8b) and @anthrotype's ubuntu-24.04-riscv pattern in fonttools/fonttools#4071. All 12 build and test dependencies are available as py3-none-any wheels on public PyPI."
+}
