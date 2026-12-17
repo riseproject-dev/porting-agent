@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-17T01:23:41.258480+00:00",
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "data": {
+    "artifact": {
+      "artifact_id": 17069355439,
+      "run_id": "49946319233"
+    },
+    "changed_files": [
+      ".github/workflows/buildwheels.yml"
+    ],
+    "head_after": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+    "head_before": "b337cfb266140f0c16296f7f606391e514f1583d",
+    "patch": {
+      "base": "b337cfb266140f0c16296f7f606391e514f1583d",
+      "head": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/PyRoaringBitMap"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os and changed CIBW_ARCHS_LINUX to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}` in commit 267e330d. Added `pull_request:` trigger to .github/workflows/buildwheels.yml in separate `{debug}` commit 9a8ce5f5 so fork PR CI runs the workflow without enabling PyPI publication.",
+          "evidence": "Linux/riscv64 Docker build and test passed (exit 0, log sha256 35e5fa4f8c703261b957b6e906252b6c98294a365c003c9192713423ba56f67b: 123 pytest passed, 226 doctests passed); YAML validation passed; 3 parallel reviewers returned OK with 0 findings on series sha256 dba0f202208a81a8b4801df7cac7c5617e71fd5da657ec55287e3f6fd9bba74e.",
+          "lesson": "Checking upstream workflow triggers caught that buildwheels.yml lacked a pull_request trigger, requiring a separate {debug} commit for fork PR CI validation.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with ARM64-scoped CIBW_ARCHS_LINUX and {debug} pull_request trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched repository history, upstream PRs/issues, and verified plan-ezibenroc--pyroaringbitmap--50-r0 against current repository state",
+          "why": "Confirm runner topology precedent, commit conventions, workflow triggers, and dependency availability before editing"
+        },
+        {
+          "what": "Built pyroaring-1.2.0 wheel and ran pytest test.py -v and python cydoctest.py -v inside the pinned linux/riscv64 reproduction image",
+          "why": "Prove unmodified pyroaring 1.2.0 builds and passes its test suite on rv64gc using only public PyPI wheels under PIP_ONLY_BINARY=hypothesis"
+        },
+        {
+          "what": "Committed minimal 2-line workflow change to .github/workflows/buildwheels.yml and separate {debug} pull_request trigger commit, then ran independent review loop",
+          "why": "Enable native riscv64 manylinux/musllinux wheel builds/tests matching existing native-per-architecture Linux topology and allow fork PR CI to execute buildwheels.yml"
+        }
+      ],
+      "contribution_id": "ezibenroc--pyroaringbitmap/50",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "48a6420a821a4e1a86c639795b90f0d2ec78f2082dbf7eb199ae37c93e5bf084",
+      "open_items": [
+        "Verify full cibuildwheel matrix (manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp310-cp315t) on the live ubuntu-24.04-riscv runner once fork PR CI executes."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "dba0f202208a81a8b4801df7cac7c5617e71fd5da657ec55287e3f6fd9bba74e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (sha256 dba0f202208a81a8b4801df7cac7c5617e71fd5da657ec55287e3f6fd9bba74e) covering correctness/regressions, tests/CI/security, and simplicity/scope/commit conventions. All 3 returned OK with zero findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds and fixed CIBW_ARCHS_LINUX in .github/workflows/buildwheels.yml, plus a {debug} commit adding pull_request trigger for fork PR validation. Built and tested pyroaring 1.2.0 on linux/riscv64 in Docker (123 pytest + 226 doctests passed) and passed 1-round 3-reviewer loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, python3, gcc, g++)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, gcc/g++ 13.3.0, log sha256 1bedaed10eecbd03054bec6b84628094885ebfe1fb351e5d35ffa72b7325a96c",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and test suite (python -m build --wheel, pytest test.py -v, python cydoctest.py -v)",
+          "evidence": "exit 0, built pyroaring-1.2.0-cp312-cp312-linux_riscv64.whl, 123 pytest passed, 226 doctests passed, log sha256 35e5fa4f8c703261b957b6e906252b6c98294a365c003c9192713423ba56f67b",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/buildwheels.yml",
+          "evidence": "python3 yaml.safe_load succeeded after both commits, matrix os includes ubuntu-24.04-riscv and on includes pull_request",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 reviewed sha256 dba0f202208a81a8b4801df7cac7c5617e71fd5da657ec55287e3f6fd9bba74e; 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork GitHub Actions buildwheels.yml run on ubuntu-24.04-riscv",
+          "evidence": "Runs after trusted controller pushes series.bundle to riseproject-upstreaming/PyRoaringBitMap riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ezibenroc--pyroaringbitmap/50@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:53:30.031565+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49946319233"
+    }
+  },
+  "digests": {
+    "report": "1a85d87f0c7a9ce351614ff53f8711058d6d83ef27b5c9977da14206fa907909"
+  },
+  "evidence_id": "report-ezibenroc--pyroaringbitmap--50-r1-49946319233",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds and fixed CIBW_ARCHS_LINUX in .github/workflows/buildwheels.yml, plus a {debug} commit adding pull_request trigger for fork PR validation. Built and tested pyroaring 1.2.0 on linux/riscv64 in Docker (123 pytest + 226 doctests passed) and passed 1-round 3-reviewer loop cleanly."
+}

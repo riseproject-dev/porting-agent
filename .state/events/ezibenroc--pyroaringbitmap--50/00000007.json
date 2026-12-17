@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T01:23:41.258480+00:00",
+  "cause": {
+    "id": "49946319233",
+    "type": "result"
+  },
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "details": {
+    "branch_head": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+    "previous_head": "b337cfb266140f0c16296f7f606391e514f1583d",
+    "report_evidence_id": "report-ezibenroc--pyroaringbitmap--50-r1-49946319233",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49950016801
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
