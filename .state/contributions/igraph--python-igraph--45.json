@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499919193-49994365369-1",
-    "head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "command_id": "package-comment-7804666908",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/45#issuecomment-7804666908",
+    "head": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1499919193-49994365369-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T11:37:00.273414+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-igraph--python-igraph--45-r0",
   "prerequisite_ids": [],
@@ -116,7 +123,7 @@
     "number": 45,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/45"
   },
-  "updated_at": "2026-12-17T11:30:01.353537+00:00",
+  "updated_at": "2026-12-17T11:37:00.273414+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8d282488551ac3f0adbce763813fc4cdc13d0809",

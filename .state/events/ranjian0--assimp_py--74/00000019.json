@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T11:37:00.273414+00:00",
+  "cause": {
+    "id": "package-comment-7804668055",
+    "type": "tick"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "d7cb60b86633b75353c2f954cbc42f8d426cc16a",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/74#issuecomment-7804668055",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50043049767
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

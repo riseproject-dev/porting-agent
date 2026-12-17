@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T11:37:00.273414+00:00",
+  "cause": {
+    "id": "package-comment-7804666908",
+    "type": "tick"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/45#issuecomment-7804666908",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50043049767
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
