@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T11:48:19.828566+00:00",
+  "cause": {
+    "id": "upstream-pr-5885794493",
+    "type": "observation"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "6a4333a2e803d40eb6f5a4abc102c9b4e08c709f",
+    "pr_number": 2925,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/basetenlabs/truss/pull/2925",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50045285202
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

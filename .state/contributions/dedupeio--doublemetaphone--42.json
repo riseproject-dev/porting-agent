@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T11:30:01.353537+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-dedupeio--doublemetaphone--42-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 42,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/42"
   },
-  "updated_at": "2026-12-17T11:30:01.353537+00:00",
+  "updated_at": "2026-12-17T11:48:19.828566+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
     "full_name": "dedupeio/doublemetaphone",
     "repository_id": 55995721
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499894204,
+    "head_sha": "dc3ed1d832cb5d856ef6920e6d87fe91995e600d",
+    "id": 5885854297,
+    "number": 42,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/dedupeio/doublemetaphone/pull/42"
+  }
 }

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T11:48:19.828566+00:00",
+  "cause": {
+    "id": "upstream-pr-5885807597",
+    "type": "observation"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "8feb99c84215573cb328bf17abc9a03cbb7b86f7",
+    "pr_number": 26,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/marzooqy/anycrc/pull/26",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50045285202
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

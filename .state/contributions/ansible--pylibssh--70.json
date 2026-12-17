@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T06:20:40.633256+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-ansible--pylibssh--70-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 70,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/70"
   },
-  "updated_at": "2026-12-17T06:20:40.633256+00:00",
+  "updated_at": "2026-12-17T11:48:19.828566+00:00",
   "upstream": {
     "base_ref": "devel",
     "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",
     "full_name": "ansible/pylibssh",
     "repository_id": 233623683
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "devel",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499836874,
+    "head_sha": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "id": 5885813502,
+    "number": 967,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/ansible/pylibssh/pull/967"
+  }
 }

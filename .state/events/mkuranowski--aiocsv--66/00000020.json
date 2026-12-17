@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T11:48:19.828566+00:00",
+  "cause": {
+    "id": "upstream-pr-5885815942",
+    "type": "observation"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "eb617b4d4478f7b97fa5798b5a2428038ef2c509",
+    "pr_number": 41,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/MKuranowski/aiocsv/pull/41",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50045285202
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

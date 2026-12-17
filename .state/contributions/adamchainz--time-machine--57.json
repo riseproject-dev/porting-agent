@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T05:59:35.944942+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-adamchainz--time-machine--57-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -123,12 +117,24 @@
     "number": 57,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
   },
-  "updated_at": "2026-12-17T05:59:35.944942+00:00",
+  "updated_at": "2026-12-17T11:48:19.828566+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
     "full_name": "adamchainz/time-machine",
     "repository_id": 259841110
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499814318,
+    "head_sha": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "id": 5885828351,
+    "number": 720,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/adamchainz/time-machine/pull/720"
+  }
 }

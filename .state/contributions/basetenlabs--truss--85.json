@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -91,14 +91,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T11:42:30.072973+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-basetenlabs--truss--85-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -135,12 +129,24 @@
     "number": 85,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/85"
   },
-  "updated_at": "2026-12-17T11:42:30.072973+00:00",
+  "updated_at": "2026-12-17T11:48:19.828566+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
     "full_name": "basetenlabs/truss",
     "repository_id": 511003180
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499863217,
+    "head_sha": "6a4333a2e803d40eb6f5a4abc102c9b4e08c709f",
+    "id": 5885794493,
+    "number": 2925,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/basetenlabs/truss/pull/2925"
+  }
 }

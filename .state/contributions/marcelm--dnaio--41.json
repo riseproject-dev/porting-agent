@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T07:33:24.665154+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-marcelm--dnaio--41-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 41,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/41"
   },
-  "updated_at": "2026-12-17T07:33:24.665154+00:00",
+  "updated_at": "2026-12-17T11:48:19.828566+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",
     "full_name": "marcelm/dnaio",
     "repository_id": 138597567
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499941909,
+    "head_sha": "b46ce0396dab5244060602fc205d780c800cf3d4",
+    "id": 5885858414,
+    "number": 162,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/marcelm/dnaio/pull/162"
+  }
 }
