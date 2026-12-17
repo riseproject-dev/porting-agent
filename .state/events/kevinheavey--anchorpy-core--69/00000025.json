@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T23:21:57.561170+00:00",
+  "cause": {
+    "id": "50166665159",
+    "type": "result"
+  },
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "details": {
+    "branch_head": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "previous_head": "9747fbd45211fa3c438296624e79dccea0fd4cc0",
+    "report_evidence_id": "report-kevinheavey--anchorpy-core--69-r6-50166665159",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50181954033
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

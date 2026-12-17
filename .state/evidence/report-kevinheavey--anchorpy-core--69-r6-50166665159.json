@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-17T23:21:57.561170+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "artifact": {
+      "artifact_id": 17174931490,
+      "run_id": "50166665159"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "head_before": "9747fbd45211fa3c438296624e79dccea0fd4cc0",
+    "patch": {
+      "base": "9747fbd45211fa3c438296624e79dccea0fd4cc0",
+      "head": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/anchorpy-core"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote riscv64-dev on base_sha 353a8e2dbdaf9dd16bad40cc451daeb16894365f into 3 commits: a4bf241 (src/idl.rs lifetime fix), faf15ef (CI workflow updates with `args: --release --universal2 --out dist` and `runs-on: ubuntu-24.04` for `jobs.linux`), and ed500d7 (add riscv64 to linux-cross).",
+          "evidence": "HEAD ed500d705a4bd7d92ed6c363e547398a670759d3; net diff vs 9747fbd touches only .github/workflows/build.yml; PyO3/maturin-action@v1 src/index.ts lines 1040-1041/1178-1192 confirm `--universal2` prepares aarch64-apple-darwin; actions/runner-images#14790 and PyO3/maturin-action#484 confirm ubuntu-24.04 resolves i686 container DNS; YAML valid; 3/3 reviewers OK.",
+          "lesson": "Check pinned tool versions in pyproject.toml (maturin 0.13.7) before changing CLI flags, and check runner-image Docker seccomp regressions when 32-bit i386 glibc containers fail DNS on ubuntu-latest.",
+          "outcome": "adopted",
+          "title": "Restore `--universal2` flag in macos_universal2 and pin jobs.linux to ubuntu-24.04"
+        },
+        {
+          "description": "Upgraded pip inside a Python 3.12 venv in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702, installed prebuilt maturin 1.16.0 riscv64 wheel plus jsonalias and pytest, built anchorpy_core with RUSTFLAGS=\"-D warnings\" and PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1, and ran pytest -v.",
+          "evidence": "Exit 0, log sha256 c59ce0f577c316b89d09a4e54730b7a3975d9bb702493f7d05efe300e38ace09, built anchorpy_core-0.2.0-cp37-abi3-linux_riscv64.whl (882494 bytes) with 0 warnings, 4/4 pytest tests passed in 0.81s.",
+          "lesson": "Prebuilt maturin riscv64 wheel and CARGO_TARGET_DIR=/tmp/cargo-target reliably validate the build while keeping ./fork clean.",
+          "outcome": "adopted",
+          "title": "Verify riscv64 wheel build under RUSTFLAGS=\"-D warnings\" and pytest in the riscv64 container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose macos_universal2 failure in build.yml run 50136843145 and restore maturin 0.13.7 universal2 flags",
+          "why": "Job 154598560987 failed with `Unknown target triple universal2-apple-darwin` because pyproject.toml pins maturin>=0.13.6,<0.14 (v0.13.7), which expects `--universal2` rather than `--target universal2-apple-darwin`."
+        },
+        {
+          "what": "Diagnose linux (i686) failure in build.yml run 50136843145 and pin jobs.linux to ubuntu-24.04",
+          "why": "Job 154598561393 failed DNS resolution (`vault.centos.org`) inside `quay.io/pypa/manylinux2014_i686:latest` on `ubuntu-latest` (`ubuntu-26.04`) due to Docker 29.4.2 blocking `socketcall(2)` in i386 glibc containers (actions/runner-images#14790, PyO3/maturin-action#484)."
+        },
+        {
+          "what": "Rewrite the 3-commit series on base_sha 353a8e2, validate riscv64 build + pytest in the reproduction image, and run the 3-reviewer review loop",
+          "why": "Keep Rule 9 commit separation clean (src/idl.rs fix, CI workflow modernization, riscv64 target addition) and confirm zero warnings, passing tests, and clean independent review."
+        }
+      ],
+      "contribution_id": "kevinheavey--anchorpy-core/69",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "ea3946b133a4fa59417167b096b1712947b2c19b0e09427fe1b2aff12ced4cb4",
+      "open_items": [
+        "Observe fork PR #1 CI run after push to confirm macos_universal2 and linux (i686) (plus linux (x86_64) on ubuntu-24.04) pass alongside the already-green jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d1339d7916a470bd41973588e92002b46293a95771c6087264a68a60f0a7bb19"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions) on series sha256 d1339d7916a470bd41973588e92002b46293a95771c6087264a68a60f0a7bb19; all 3 returned verdict OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired the two failing jobs in build.yml run 50136843145 (macos_universal2 and linux (i686)) by restoring upstream `args: --release --universal2 --out dist` for maturin 0.13.7 compatibility and pinning `jobs.linux` to `ubuntu-24.04` to avoid the Ubuntu 26.04 Docker 29.4.2 i386 seccomp socketcall regression. Verified riscv64 wheel build + 4/4 pytest in the riscv64 container and passed a 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container maturin build --release (RUSTFLAGS=\"-D warnings\", PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1) + pytest -v",
+          "evidence": "Exit 0, log sha256 c59ce0f577c316b89d09a4e54730b7a3975d9bb702493f7d05efe300e38ace09, built anchorpy_core-0.2.0-cp37-abi3-linux_riscv64.whl, 4/4 pytest passed in 0.81s.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/{build,lint,nox,release}.yml",
+          "evidence": "python3 yaml.safe_load parsed all 4 workflow files with exit 0.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions) returned verdict OK with 0 findings on series sha256 d1339d7916a470bd41973588e92002b46293a95771c6087264a68a60f0a7bb19.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--anchorpy-core/69@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T21:42:15.804669+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "50166665159"
+    }
+  },
+  "digests": {
+    "report": "a7149273719a2986c8d5fba8c37421302662157b812bc75032177f1075404943"
+  },
+  "evidence_id": "report-kevinheavey--anchorpy-core--69-r6-50166665159",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired the two failing jobs in build.yml run 50136843145 (macos_universal2 and linux (i686)) by restoring upstream `args: --release --universal2 --out dist` for maturin 0.13.7 compatibility and pinning `jobs.linux` to `ubuntu-24.04` to avoid the Ubuntu 26.04 Docker 29.4.2 i386 seccomp socketcall regression. Verified riscv64 wheel build + 4/4 pytest in the riscv64 container and passed a 3-reviewer review loop with 0 findings."
+}

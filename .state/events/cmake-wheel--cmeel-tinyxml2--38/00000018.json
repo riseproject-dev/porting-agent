@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T23:21:57.561170+00:00",
+  "cause": {
+    "id": "50173297218",
+    "type": "result"
+  },
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "details": {
+    "branch_head": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+    "previous_head": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+    "report_evidence_id": "report-cmake-wheel--cmeel-tinyxml2--38-r4-50173297218",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50181954033
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

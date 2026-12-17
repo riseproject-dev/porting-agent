@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T23:21:57.561170+00:00",
+  "cause": {
+    "id": "branch:a219d07c5546",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a219d07c5546bc757075a32c2fb17f42e04034e9",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 6
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50181954033
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "revision": 7
+  }
+}

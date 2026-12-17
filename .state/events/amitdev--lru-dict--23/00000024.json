@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T23:21:57.561170+00:00",
+  "cause": {
+    "id": "upstream-branch-c73ef5f56fab527754424285bf4a9160d491d7f3",
+    "type": "tick"
+  },
+  "contribution_id": "amitdev--lru-dict/23",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-and-deploy.yml",
+    "from_state": "handoff.preparing",
+    "head": "c73ef5f56fab527754424285bf4a9160d491d7f3",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50181954033
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}

@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-17T23:21:57.561170+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "artifact": {
+      "artifact_id": 17175246478,
+      "run_id": "50173297218"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+    "head_before": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+    "patch": {
+      "base": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+      "head": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-tinyxml2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from matrix.os in wheel and test-wheel in .github/workflows/release.yml in a single {debug} commit appended onto expected_head (92ac7075347657d1762478fdad2d1f02cd872bbe), keeping all Linux runners (ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv) and the upstream commit intact.",
+          "evidence": "Run 50132090598 job 154581866105 (Build cp314 macos-15) had cancel_cause no_runner while all Linux build jobs including Build cp314 ubuntu-24.04-riscv passed; riscv64 container build and test exited 0 (log sha256 cb97a17e0a8687086dd47879a8a494f4d5a72b6a8a3499b189961fd83e2d7ec3); Round 1 review had 0 P0 findings.",
+          "lesson": "Rule 3 requires disabling all macos-* entries in the affected matrices via a {debug} commit when a GitHub-hosted macos-* runner hits no_runner.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit disabling macos-* matrix entries"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1499882661-50132090598-1.json, and live GitHub Actions jobs for riseproject-upstreaming/cmeel-tinyxml2 run 50132090598.",
+          "why": "Identify whether any Linux/riscv64 job failed or if check-macos-linux failed solely due to the cancelled macos-15 job."
+        },
+        {
+          "what": "Appended {debug} commit f03e5c5e5b8cdb47a9c02b124fb8945115047ae3 removing macos-15-intel and macos-15 from wheel and test-wheel matrices in .github/workflows/release.yml.",
+          "why": "Follow Rule 3 for a GitHub-hosted macos-* runner cancelled with no_runner, unblocking test-wheel and check-macos-linux on the fork without altering the upstream-bound commit 92ac7075347657d1762478fdad2d1f02cd872bbe."
+        },
+        {
+          "what": "Validated workflow YAML/hygiene and full riscv64 wheel build, xmltest, simple503 install, and libtinyxml2.so load in the riscv64 reproduction container.",
+          "why": "Satisfy mandatory riscv64 reproduction and verify the edited workflow and wheel build cleanly."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Upgrading pip to 26.3.1 in its own step first resolved cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl from public PyPI; subsequent single-venv reproduction exited 0 in ~7.5 minutes (log sha256 cb97a17e0a8687086dd47879a8a494f4d5a72b6a8a3499b189961fd83e2d7ec3).",
+          "what": "First riscv64 container reproduction timed out at 600s because running pip install -U pip build cmeel[build] in one command used Ubuntu 24.04 pip 24.0 to resolve cmake as an sdist."
+        }
+      ],
+      "history_digest": "1ff7a66939fcc3048db8fc0e32fa5528cb443d9101d12b61de8c8a91426bf5c9",
+      "open_items": [
+        "Live fork CI execution of wheel, test-wheel (including ubuntu-24.04-riscv setup-python mirror), sdist, test-sdist, and check-macos-linux will run after trusted push.",
+        "Drop the fork-only {debug} commit f03e5c5e5b8cdb47a9c02b124fb8945115047ae3 during submission_rewrite before upstreaming."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted only Build cp314 macos-15 was cancelled with no_runner in run 50132090598 and suggested keeping macos-15-intel in wheel and test-wheel.",
+            "resolution": "Not applied: Rule 3 explicitly requires disabling every macos-* entry of that matrix in the {debug} commit when a GitHub-hosted macos-* runner hits no_runner.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Reviewer 3 suggested keeping macos-15-intel since only macos-15 hit no_runner"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted removing macos-15-intel and macos-15 removes macOS fork coverage and must not be retained on upstream submission.",
+            "resolution": "Accepted as fork-only {debug} commit per Rule 3; submission_rewrite drops all {debug} commits, restoring both macOS runners from 92ac7075347657d1762478fdad2d1f02cd872bbe.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Reviewer 2 noted {debug} commit disables all macOS runners on fork and must be dropped upstream"
+          }
+        ],
+        "round_digests": [
+          "ff26efb63c28f2aa5c420b209aa25f9b855994570876464e55cf6a6f42d85eab"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series digest ff26efb63c28f2aa5c420b209aa25f9b855994570876464e55cf6a6f42d85eab (commit f03e5c5e5b8cdb47a9c02b124fb8945115047ae3). Reviewer 1 returned OK with no findings, Reviewer 2 returned OK with 1 P2 note, and Reviewer 3 raised 1 P1 suggesting keeping macos-15-intel. Zero P0 findings; both notes were deferred because Rule 3 explicitly mandates disabling every macos-* matrix entry in the {debug} commit when a GitHub-hosted macos-* runner hits no_runner. Stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed CI run 50132090598 failure as GitHub cancelling Build cp314 macos-15 with cause no_runner, which skipped test-wheel and failed check-macos-linux while Build cp314 ubuntu-24.04-riscv passed. Appended a fork-only {debug} commit disabling macos-* matrix entries in wheel and test-wheel per Rule 3, validated in the riscv64 container, and completed Round 1 review.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct riscv64 container YAML/hygiene check, cmeel wheel build, CTest xmltest, simple503 install, and ctypes.CDLL load",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0; log sha256 cb97a17e0a8687086dd47879a8a494f4d5a72b6a8a3499b189961fd83e2d7ec3",
+          "result": "passed"
+        },
+        {
+          "check": "Commit and scope rules check on appended {debug} commit",
+          "evidence": "Commit f03e5c5e5b8cdb47a9c02b124fb8945115047ae3 touches only .github/workflows/release.yml (2 lines), subject starts with {debug} (43 chars, no period), cites run 50132090598",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow execution on fork PR",
+          "evidence": "Runs on fork PR after trusted push; gh act skipped because cibuildwheel requires Docker-in-Docker",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-tinyxml2/38@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T22:19:25.256909+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50173297218"
+    }
+  },
+  "digests": {
+    "report": "d424f926dff9f224605c8dd263e9c5d3334215f9882f14e9f0a621f716fb27c1"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-tinyxml2--38-r4-50173297218",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed CI run 50132090598 failure as GitHub cancelling Build cp314 macos-15 with cause no_runner, which skipped test-wheel and failed check-macos-linux while Build cp314 ubuntu-24.04-riscv passed. Appended a fork-only {debug} commit disabling macos-* matrix entries in wheel and test-wheel per Rule 3, validated in the riscv64 container, and completed Round 1 review."
+}
