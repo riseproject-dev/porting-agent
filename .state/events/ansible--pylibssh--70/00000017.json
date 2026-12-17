@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T13:31:48.107388+00:00",
+  "cause": {
+    "id": "ci-233623683-50045392907-1",
+    "type": "observation"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "evidence_id": "ci-233623683-50045392907-1",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_upstream_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review"
+  },
+  "kind": "record_upstream_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50064309245
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

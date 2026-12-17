@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T13:31:48.107388+00:00",
+  "cause": {
+    "id": "50055573808",
+    "type": "result"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "branch_head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "previous_head": "25015bdd22da48e72bc01d7d8a35e1d7cd25e319",
+    "report_evidence_id": "report-ionite34--base2048--84-r5-50055573808",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50064309245
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

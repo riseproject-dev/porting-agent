@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T13:31:48.107388+00:00",
+  "cause": {
+    "id": "ci-1499897638-50058852179-1",
+    "type": "observation"
+  },
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "575b3330300b19bfa79435584a84f7e61fe357c8",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50064309245
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

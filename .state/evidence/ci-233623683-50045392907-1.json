@@ -1,0 +1,1142 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277972933,
+        "name": "🐳 manylinux_2_34_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973294,
+        "name": "🐳 manylinux_2_28_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973360,
+        "name": "🐳 manylinux_2_28_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973373,
+        "name": "🐳 manylinux_2_28_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973382,
+        "name": "🐳 manylinux_2_24_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973446,
+        "name": "🐳 manylinux_2_34_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973486,
+        "name": "🐳 manylinux_2_24_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973520,
+        "name": "🐳 manylinux_2_34_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973529,
+        "name": "🐳 manylinux_2_39_riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973562,
+        "name": "🐳 manylinux_2_31_armv7l",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973624,
+        "name": "🐳 manylinux_2_28_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973658,
+        "name": "🐳 manylinux_2_34_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973672,
+        "name": "🐳 manylinux_2_24_s390x",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277973745,
+        "name": "🐳 manylinux_2_24_ppc64le",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154277981155,
+        "name": "⚙️ Pre-set global build settings",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278122031,
+        "name": "👷📝 v1.4.1.dev451+g21fd9fd changelog [mode: nightly]",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278122683,
+        "name": "🧹 Linters / build-docs@🐍3.11@💻ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278122831,
+        "name": "🧹 Linters / make-changelog@🐍3.11@💻ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278122940,
+        "name": "🧹 Linters / pre-commit@🐍3.11@💻ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278456587,
+        "name": "👷 an sdist 📦 v1.4.1.dev451+g21fd9fd under 3.10 [mode: test]",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278456693,
+        "name": "👷 an sdist 📦 v1.4.1.dev451+g21fd9fd under 3.15 [mode: test]",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278456789,
+        "name": "👷 an sdist 📦 v1.4.1.dev451+g21fd9fd under 3.9 [mode: test]",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855231,
+        "name": "📦 v1.4.1.dev451+g21fd9fd [mode: test] manylinux [odd] / Build wheels on ubuntu-latest under QEMU",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855571,
+        "name": "📦 v1.4.1.dev451+g21fd9fd [mode: test] manylinux [tested] / Build wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855588,
+        "name": "📦 v1.4.1.dev451+g21fd9fd [mode: test] macOS / Build wheels on macos-26",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855683,
+        "name": "📦 RPM / ubi9/ubi:9.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855762,
+        "name": "📦 v1.4.1.dev451+g21fd9fd [mode: test] manylinux [tested] / Build wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855780,
+        "name": "📦 RPM / ubi9/ubi:9.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855866,
+        "name": "📦 RPM / fedora:44",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855902,
+        "name": "📦 RPM / fedora:45",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855974,
+        "name": "📦 RPM / ubi9/ubi:9.2",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278855983,
+        "name": "📦 RPM / centos/centos:stream9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278856042,
+        "name": "📦 RPM / centos/centos:stream10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154278856088,
+        "name": "📦 RPM / ubi9/ubi:9.4",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605107,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605174,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605191,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605255,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605317,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605333,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605375,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605381,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605388,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605485,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605509,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605602,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605614,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605647,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605678,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605711,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605738,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282605825,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606001,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606014,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606028,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606196,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606216,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606252,
+        "name": "🧪 Test / 🐍 3.15@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606257,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606311,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606479,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606643,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606703,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606739,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606796,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606809,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606886,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282606987,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-24.04-arm | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607025,
+        "name": "🧪 Test / 🐍 3.10@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607055,
+        "name": "🧪 Test / 🐍 3.14@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607063,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607077,
+        "name": "🧪 Test / 🐍 3.13@ubuntu-24.04-arm | source dist",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607100,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-22.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607118,
+        "name": "🧪 Test / 🐍 3.12@ubuntu-24.04 | binary dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607133,
+        "name": "🧪 Test / 🐍 3.9@ubuntu-22.04 | source dist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282607193,
+        "name": "🧪 Test / 🐍 3.11@ubuntu-24.04 | source dist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282653688,
+        "name": "🧪 Test / 🐍 3.14@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282653707,
+        "name": "🧪 Test / 🐍 3.13@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282653829,
+        "name": "🧪 Test / 🐍 3.15@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282653899,
+        "name": "🧪 Test / 🐍 3.11@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282653933,
+        "name": "🧪 Test / 🐍 3.14@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654071,
+        "name": "🧪 Test / 🐍 3.14@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654084,
+        "name": "🧪 Test / 🐍 3.13@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654183,
+        "name": "🧪 Test / 🐍 3.13@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654213,
+        "name": "🧪 Test / 🐍 3.12@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654219,
+        "name": "🧪 Test / 🐍 3.13@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154282654255,
+        "name": "🧪 Test / 🐍 3.9@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654256,
+        "name": "🧪 Test / 🐍 3.11@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654324,
+        "name": "🧪 Test / 🐍 3.10@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654445,
+        "name": "🧪 Test / 🐍 3.10@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654449,
+        "name": "🧪 Test / 🐍 3.9@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654452,
+        "name": "🧪 Test / 🐍 3.12@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654581,
+        "name": "🧪 Test / 🐍 3.14@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654763,
+        "name": "🧪 Test / 🐍 3.15@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654794,
+        "name": "🧪 Test / 🐍 3.12@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654799,
+        "name": "🧪 Test / 🐍 3.9@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654801,
+        "name": "🧪 Test / 🐍 3.11@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654818,
+        "name": "🧪 Test / 🐍 3.10@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654830,
+        "name": "🧪 Test / 🐍 3.11@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654857,
+        "name": "🧪 Test / 🐍 3.10@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654917,
+        "name": "🧪 Test / 🐍 3.15@macos-26 | source dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654919,
+        "name": "🧪 Test / 🐍 3.9@macos-26 | binary dist",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282654980,
+        "name": "🧪 Test / 🐍 3.12@macos-26-intel | source dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154282655119,
+        "name": "🧪 Test / 🐍 3.15@macos-26-intel | binary dist",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154339452589,
+        "name": "Verify 🐍📦 metadata",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154339789919,
+        "name": "check",
+        "runner_labels": [
+          "Ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154339846686,
+        "name": "📦 Publish ${{ needs.pre-setup.outputs.git-tag }} to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154339846844,
+        "name": "📦 Publish ${{ needs.pre-setup.outputs.git-tag }} to TestPyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154339847573,
+        "name": "Publish post-release Git tag for ${{ needs.pre-setup.outputs.git-tag }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154339848470,
+        "name": "Publish nightlies to Dumb PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154339849345,
+        "name": "Publish a GitHub Release for ${{ needs.pre-setup.outputs.git-tag }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "ansible/pylibssh",
+    "repository_id": 233623683,
+    "run_attempt": 1,
+    "run_id": 50045392907,
+    "test_merge_sha": null,
+    "workflow_id": 56882831,
+    "workflow_path": ".github/workflows/ci-cd.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T13:31:48.107388+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "debug_present": false,
+  "evidence_id": "ci-233623683-50045392907-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' failed (failure)",
+    "job 'check' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci-cd.yml run 50045392907 attempt 1: failed"
+}
