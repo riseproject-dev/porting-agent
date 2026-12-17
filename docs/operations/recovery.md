@@ -54,7 +54,7 @@ The time a run waits for a hosted runner is never charged to a task: a planner o
 
 ## The four retry counters
 
-A contribution counts its retries in four counters, each with a limit in `policy.json`. When one reaches its limit, the contribution waits for a human, and `pending_human_action.counter` of the record names the counter. `/upstreaming resume` starts again exactly the counter the wait names, and no other.
+A contribution counts its retries in four counters, each with a limit in `policy.yaml`. When one reaches its limit, the contribution waits for a human, and `pending_human_action.counter` of the record names the counter. `/upstreaming resume` starts again exactly the counter the wait names, and no other.
 
 | Counter | What it counts | Limit | When it starts again |
 | --- | --- | --- | --- |

@@ -17,7 +17,7 @@ on:
     branches: [main]
     paths:
       - '*.py'
-      - 'policy.json'
+      - 'policy.yaml'
       - 'pyproject.toml'
       - 'schemas/**'
       - 'scripts/**'
@@ -116,7 +116,7 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       - name: Migrate the committed state
         id: migrate
         run: |
@@ -194,7 +194,7 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       # One token of the control App serves every step of the job: the reads
       # of GitHub (runs, artifacts, jobs, issues, commits), the state commit,
       # the submission package and the projections onto the tracking issues,

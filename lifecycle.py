@@ -383,7 +383,7 @@ def current_counter(name):
 # and expanded into ``LIFECYCLE`` when this module is imported, so the table
 # holds every row. ``FLAGS`` are the orthogonal overrides (``paused``) that
 # do not change phase or activity. ``BUDGETS`` names every retry budget: what
-# one charge is, where the count lives, the ``policy.json`` key that sets its
+# one charge is, where the count lives, the ``policy.yaml`` key that sets its
 # limit, and the exhaustion verbs that leave it.
 #
 # ``DIAGRAM_SECTIONS`` is presentation metadata used to render the table as
@@ -567,7 +567,7 @@ class Flag:
 class Budget:
     """A retry budget.
 
-    The limit is the value at ``policy_key`` in ``policy.json``. ``unit``
+    The limit is the value at ``policy_key`` in ``policy.yaml``. ``unit``
     is what one charge is, ``counter`` where the count lives and what starts
     it again. When the count reaches the limit, one of ``exhaustion_verbs``
     is taken instead of the charging verb, from the charging state or the
@@ -4024,9 +4024,9 @@ def _check_reminder_policy(policy: dict, problems: list[str]) -> None:
     """The policy key of the reminders is a positive integer."""
     try:
         if int(policy_value(policy, REMINDER_KEY)) <= 0:
-            problems.append(f"policy.json: {REMINDER_KEY} is not positive")
+            problems.append(f"policy.yaml: {REMINDER_KEY} is not positive")
     except (KeyError, TypeError, ValueError):
-        problems.append(f"policy.json has no integer {REMINDER_KEY}")
+        problems.append(f"policy.yaml has no integer {REMINDER_KEY}")
 
 
 def _check_no_automatic_planning(problems: list[str]) -> None:
@@ -4414,7 +4414,7 @@ def _check_budgets(policy: dict, problems: list[str]) -> None:
         try:
             limit = budget_limit(name, policy)
         except (KeyError, TypeError, ValueError):
-            problems.append(f"budget {name}: policy.json has no integer {b.policy_key}")
+            problems.append(f"budget {name}: policy.yaml has no integer {b.policy_key}")
             continue
         if limit <= 0:
             problems.append(f"budget {name}: limit {limit} is not positive")
@@ -4442,7 +4442,7 @@ def _check_budgets(policy: dict, problems: list[str]) -> None:
         if int(policy_value(policy, SOURCE_READS_MINUTES_KEY)) <= 0:
             problems.append(f"budget github_failures: {SOURCE_READS_MINUTES_KEY} is not positive")
     except (KeyError, TypeError, ValueError):
-        problems.append(f"budget github_failures: policy.json has no integer {SOURCE_READS_MINUTES_KEY}")
+        problems.append(f"budget github_failures: policy.yaml has no integer {SOURCE_READS_MINUTES_KEY}")
     for e in edges:
         for name in e.transition.exhausts:
             if name not in BUDGETS or e.verb not in BUDGETS[name].exhaustion_verbs:
@@ -4844,11 +4844,11 @@ def private_engine_uses(root) -> list[str]:
 
 def check_table(policy: dict | None = None) -> list[str]:
     """Every consistency problem of the lifecycle tables; empty when coherent."""
-    import json
     from pathlib import Path
 
     if policy is None:
-        policy = json.loads((Path(__file__).resolve().parent / "policy.json").read_text())
+        import common
+        policy = common.load_policy()
     problems: list[str] = []
     if not _check_graph("", LIFECYCLE, INITIAL_STATE,
                         lambda k: LIFECYCLE[k].kind == "terminal", problems):
