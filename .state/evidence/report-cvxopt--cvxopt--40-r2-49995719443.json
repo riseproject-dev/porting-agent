@@ -1,0 +1,92 @@
+{
+  "collected_at": "2026-12-17T07:07:55.565969+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "artifact": {
+      "artifact_id": 17089692426,
+      "run_id": "49995719443"
+    },
+    "changed_files": [],
+    "head_after": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "head_before": "99496acee3e6878312393b64e21bce5c5c913254",
+    "patch": {
+      "base": "99496acee3e6878312393b64e21bce5c5c913254",
+      "head": "51105f7fec7ac454e870c0905dd349466c189e79",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cvxopt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Uncommented `if: false` under `jobs.build` in `.github/workflows/macos_build.yml` in a single `{debug}` commit appended on top of `99496acee3e6878312393b64e21bce5c5c913254`, leaving all Linux, riscv64, and Windows workflows and source files untouched.",
+          "evidence": "GitHub Actions runs 49954302256 (Linux/riscv64) and 49954302182 (Windows) passed completely; only run 49954302181 job 153973576495 (`build (3.14, src)` on `macos-latest`) cancelled with `no_runner`. YAML/syntax validation in riscv64 image exited 0 (log sha256 b2144dd14a2a00c2cc10a56783c6616bf6630c297490708361cb5f565d9d0fe3); 3 reviewers in round 1 returned OK with 0 findings.",
+          "lesson": "When only a hosted macos-latest workflow is cancelled with no_runner on the fork while all Linux/riscv64/Windows jobs pass, a minimal {debug} commit adding `if: false` to the macOS job is the cleanest Rule 3 repair.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest job on fork via standalone {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI evidence ci-1499890265-49954302256-1 and GitHub Actions runs on riseproject-upstreaming/cvxopt for head 99496acee3e6878312393b64e21bce5c5c913254",
+          "why": "Identify which workflow and job failed and confirm whether any Linux, riscv64, or Windows jobs failed."
+        },
+        {
+          "what": "Append a fork-only {debug} commit setting if: false on jobs.build in .github/workflows/macos_build.yml",
+          "why": "Disable the hosted macos-latest runner cancelled with cause no_runner per Rule 3 so fork CI completes cleanly without altering upstream-bound code or workflows."
+        }
+      ],
+      "contribution_id": "cvxopt--cvxopt/40",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "ad10b587c999902c8e9f63ba0061ebe200dbbc329f236f7528fe18bd3b7c2746",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "295ab36889d04bc68a8b3495b2a237d25886cd8ef809f2d9c31a5a61b5c831c1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round of 3 independent read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security) reviewed series digest 295ab36889d04bc68a8b3495b2a237d25886cd8ef809f2d9c31a5a61b5c831c1. All 3 returned verdict OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI evidence ci-1499890265-49954302256-1 on 99496acee3e6878312393b64e21bce5c5c913254: all Linux, riscv64 (build-riscv64 src/lib and wheels-riscv64), and Windows jobs passed, and only macOS build (3.14, src) on macos-latest was cancelled with cause no_runner. Appended a standalone {debug} commit disabling jobs.build via if: false in .github/workflows/macos_build.yml per Rule 3, validated in the riscv64 reproduction image, and passed 1 round of 3 independent reviews with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory riscv64 reproduction image syntax and YAML validation (uname -m = riscv64, yaml.safe_load on workflows asserting macos_build.yml build.if is False, tomllib.load on pyproject.toml, bash -n .ci-support/before_all_linux.sh, py_compile setup.py)",
+          "evidence": "exit 0, log sha256 b2144dd14a2a00c2cc10a56783c6616bf6630c297490708361cb5f565d9d0fe3",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI verification of expected_head 99496acee3e6878312393b64e21bce5c5c913254 via GitHub Actions API",
+          "evidence": "Runs 49954302256 (5/5 Linux & riscv64 jobs) and 49954302182 (Windows) succeeded; only run 49954302181 job 153973576495 cancelled with no_runner",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cvxopt--cvxopt/40@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T06:46:27.965914+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49995719443"
+    }
+  },
+  "digests": {
+    "report": "ed083aed020ca465fa39e824cda92d39a9981c41a1bb67fb286552e04b3bf5dd"
+  },
+  "evidence_id": "report-cvxopt--cvxopt--40-r2-49995719443",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI evidence ci-1499890265-49954302256-1 on 99496acee3e6878312393b64e21bce5c5c913254: all Linux, riscv64 (build-riscv64 src/lib and wheels-riscv64), and Windows jobs passed, and only macOS build (3.14, src) on macos-latest was cancelled with cause no_runner. Appended a standalone {debug} commit disabling jobs.build via if: false in .github/workflows/macos_build.yml per Rule 3, validated in the riscv64 reproduction image, and passed 1 round of 3 independent reviews with 0 findings."
+}
