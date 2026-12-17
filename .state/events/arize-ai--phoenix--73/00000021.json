@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T22:30:53.008539+00:00",
+  "cause": {
+    "id": "review-564072810-18884-4970074963",
+    "type": "observation"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "evidence_id": "review-564072810-18884-4970074963",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50173222121
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}

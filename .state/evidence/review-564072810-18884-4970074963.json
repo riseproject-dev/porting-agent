@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-17T22:30:53.008539+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "comment_ids": [
+      4970070426,
+      4970074963
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Would you be more comfortable to use the GitHub-Hosted runners with QEMU? You can find more information on these RISC-V Runners at https://ci.riseproject.dev",
+        "commit_id": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+        "id": 4970070426,
+        "intent": "repair",
+        "line": 58,
+        "path": ".github/workflows/phoenix-sqlean-build.yml",
+        "review_id": 6401369222,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/Arize-ai/phoenix/pull/18884#discussion_r4970070426",
+        "version": "2026-12-17T22:23:43Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Will do",
+        "commit_id": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+        "id": 4970074963,
+        "intent": "repair",
+        "line": 47,
+        "path": ".github/workflows/phoenix-sqlean-build.yml",
+        "review_id": 6401374600,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/Arize-ai/phoenix/pull/18884#discussion_r4970074963",
+        "version": "2026-12-17T22:24:09Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "a686e244679663ce66f39c5f1a9963ead3eb7427"
+  },
+  "evidence_id": "review-564072810-18884-4970074963",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Would you be more comfortable to use the GitHub-Hosted runners with QEMU? You can find more information on these RISC-V Runners at https://ci.riseproject.dev\n\nWill do"
+}
