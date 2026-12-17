@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-17T01:05:42.212845+00:00",
+  "cause": {
+    "id": "49911490406",
+    "type": "result"
+  },
+  "contribution_id": "acsylla--acsylla/60",
+  "details": {
+    "branch_head": "373e0aa391623004a6215669578e37e974adde60",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "patch adds forbidden workflow content",
+    "check_stage": "worker_gate",
+    "from_state": "development.agent_running",
+    "head": "373e0aa391623004a6215669578e37e974adde60",
+    "previous_head": "2a58f256fde8932ad080c0f5727acb117c29b0ee",
+    "report_evidence_id": "report-acsylla--acsylla--60-r1-49911490406",
+    "result_status": "pushed",
+    "to_state": "development.fix_needed",
+    "verb": "reject_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 1
+  },
+  "kind": "reject_pushed_patch",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49947299118
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 2
+  }
+}

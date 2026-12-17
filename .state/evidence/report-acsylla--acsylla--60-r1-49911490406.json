@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T01:05:42.212845+00:00",
+  "contribution_id": "acsylla--acsylla/60",
+  "data": {
+    "artifact": {
+      "artifact_id": 17066323480,
+      "run_id": "49911490406"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "patch adds forbidden workflow content",
+      "stage": "worker_gate"
+    },
+    "head_after": "373e0aa391623004a6215669578e37e974adde60",
+    "head_before": "2a58f256fde8932ad080c0f5727acb117c29b0ee",
+    "patch": {
+      "base": "2a58f256fde8932ad080c0f5727acb117c29b0ee",
+      "head": "373e0aa391623004a6215669578e37e974adde60",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/acsylla"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created ci-linux-riscv64.yml, release-linux-riscv64.yml, ci-musllinux-riscv64.yml, and release-musllinux-riscv64.yml mirroring aarch64 workflows with quay.io/pypa/manylinux_2_39_riscv64 and quay.io/pypa/musllinux_1_2_riscv64, added bin/build_manylinux_2_39_wheel.sh, enabled parallel make in Makefile (using portable NPROC detection) and bin/build_musllinux_1_2_wheel.sh, and updated README.md.",
+          "evidence": "Full riscv64 wheel build (libuv 1.53.0, jemalloc 5.3.0, cpp-driver 2.16.2, Cython wheel acsylla-1.2.0-cp312-cp312-linux_riscv64.whl), wheel install, asyncio API smoke test, and pytest --collect-only (896 tests) passed with exit 0 (log sha256 83fd5c0c64771d8123056e8a69fd8ac0670e4a8992364316bdfc18710b6821aa). All 3 independent reviewers returned OK.",
+          "lesson": "Using $(MAKE) -j$(NPROC) in Makefile avoids GNU Make jobserver fallback to -j1 and cuts riscv64 QEMU build time ~4x without altering compiler flags or non-riscv64 behavior.",
+          "outcome": "adopted",
+          "title": "Per-architecture ubuntu-latest + QEMU workflows with parallel make"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 CI and release workflows for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 modeled on upstream's aarch64 ubuntu-latest + QEMU workflows",
+          "why": "Follow verified plan plan-acsylla--acsylla--60-r0 and upstream's per-architecture workflow precedent (#72, #105, #108) while keeping native x86_64 cassandra:latest on ubuntu-latest."
+        },
+        {
+          "what": "Add bin/build_manylinux_2_39_wheel.sh and enable portable parallel make jobs in Makefile and bin/build_musllinux_1_2_wheel.sh",
+          "why": "Single-threaded cpp-driver compilation under riscv64 QEMU reached only 24% in 15 minutes; parallel make -j$(NPROC) keeps emulated builds well below GitHub Actions' 6-hour job limit while preserving Linux and macOS compatibility."
+        },
+        {
+          "what": "Update README.md with the ci-linux-riscv64.yml badge and riscv64 Docker build commands",
+          "why": "Keep user-facing wheel-building instructions aligned with x86_64 and aarch64 examples per upstream precedent (#105)."
+        }
+      ],
+      "contribution_id": "acsylla--acsylla/60",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "ports.ubuntu.com returned HTTP 403 due to container egress allowlist (log sha256 22dea8b6bd99618ecc1de62bdc97f8c834efadff2e1859b4e094247b4140386f). Resolved by building libuv 1.53.0 statically from GitHub source via CMake, matching upstream's static libuv linking.",
+          "what": "Initial baseline reproduction attempted apt-get install libuv1-dev inside the isolated container"
+        },
+        {
+          "evidence": "Makefile invoked bare `make` causing `jobserver unavailable: using -j1`, reaching 24% in 900s. Resolved by updating Makefile to use portable NPROC and $(MAKE) -j$(NPROC), completing the full build and tests in ~32 min.",
+          "what": "Single-threaded baseline Makefile cpp-driver build timed out at 900s under QEMU"
+        }
+      ],
+      "history_digest": "16dd7196e5af0e9cbfe4748d41eeeb9a1df90fc54c5ab08ad3f82d4c60049fef",
+      "open_items": [
+        "Fork GitHub Actions CI will execute ci-linux-riscv64.yml and ci-musllinux-riscv64.yml against live cassandra:latest across all 9 Python versions (3.9 through 3.15t) once pushed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e3f444af8f25443f641ba00c404e927b850b17ed9487ba2775adeb34f8941706"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/plan/conventions on series e3f444af8f25443f641ba00c404e927b850b17ed9487ba2775adeb34f8941706. All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux_2_39 and musllinux_1_2 CI and release workflows, bin/build_manylinux_2_39_wheel.sh, portable parallel make jobs in Makefile and bin/ scripts, and README.md riscv64 build documentation. Validated full riscv64 wheel build, installation, runtime API smoke test, and pytest collection in the pinned Ubuntu 24.04 riscv64 image, and passed 1-round independent review with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct riscv64 wheel build, install, asyncio API smoke test, and pytest collection in ubuntu-24.04-riscv",
+          "evidence": "exit 0, built acsylla-1.2.0-cp312-cp312-linux_riscv64.whl (4.4M), collected 896 tests, log sha256 83fd5c0c64771d8123056e8a69fd8ac0670e4a8992364316bdfc18710b6821aa",
+          "result": "passed"
+        },
+        {
+          "check": "Shell syntax validation (bash -n) on bin/build_manylinux_2_39_wheel.sh and bin/build_musllinux_1_2_wheel.sh",
+          "evidence": "exit 0",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation (yaml.safe_load) on all 4 new riscv64 workflow files",
+          "evidence": "exit 0, parsed ci-linux-riscv64.yml, ci-musllinux-riscv64.yml, release-linux-riscv64.yml, release-musllinux-riscv64.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Full Cassandra integration test suite across Python 3.9-3.15t in PyPA manylinux_2_39_riscv64 and musllinux_1_2_riscv64 containers",
+          "evidence": "Deferred to GitHub Actions CI on the fork development PR",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "acsylla--acsylla/60@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:36:00.721364+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49911490406"
+    }
+  },
+  "digests": {
+    "report": "03605c9af63b3d9bb342d7f351887eb028882d9912be9ca0ef9812fd327eebdb"
+  },
+  "evidence_id": "report-acsylla--acsylla--60-r1-49911490406",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux_2_39 and musllinux_1_2 CI and release workflows, bin/build_manylinux_2_39_wheel.sh, portable parallel make jobs in Makefile and bin/ scripts, and README.md riscv64 build documentation. Validated full riscv64 wheel build, installation, runtime API smoke test, and pytest collection in the pinned Ubuntu 24.04 riscv64 image, and passed 1-round independent review with 0 findings."
+}
