@@ -1,0 +1,48 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "2480deb60eec9e85d49c65ce05812d659bf6e441",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154036838435,
+        "name": "build_wheels (x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154036838942,
+        "name": "build_wheels (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/atomic-dict",
+    "repository_id": 1500000621,
+    "run_attempt": 1,
+    "run_id": 49973386012,
+    "test_merge_sha": null,
+    "workflow_id": 457409650,
+    "workflow_path": ".github/workflows/wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T04:30:05.353470+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "debug_present": false,
+  "evidence_id": "ci-1500000621-49973386012-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/wheels.yml run 49973386012 attempt 1: passed"
+}

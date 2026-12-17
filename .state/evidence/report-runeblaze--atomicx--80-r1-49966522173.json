@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-17T04:30:05.353470+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "artifact": {
+      "artifact_id": 17079949031,
+      "run_id": "49966522173"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "de23e36b769074abf40432d1545220eb39b0cce0",
+    "head_before": "a3c350545a1507952585d7355fcbf51df3b88bdc",
+    "patch": {
+      "base": "a3c350545a1507952585d7355fcbf51df3b88bdc",
+      "head": "de23e36b769074abf40432d1545220eb39b0cce0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/atomicx"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Add `linux-gil-riscv64` on `ubuntu-latest` with `target: riscv64gc-unknown-linux-gnu` and `manylinux: 2_31` (using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU), add `test-linux-riscv64` on `ubuntu-24.04-riscv` with `pip install --upgrade pip` before installing `pytest` and `dist/*.whl`, and add `linux-gil-riscv64` to `release.needs`.",
+          "evidence": "Verified `riscv64gc-unknown-linux-gnu` + `2_31` in `PyO3/maturin-action/src/containers.ts`; built `atomicx-0.0.15-cp38-abi3-manylinux_2_34_riscv64.whl` and passed 34/34 pytest tests in pinned riscv64 container (exit 0, log sha256 `006abd0da6a99780a749b54185484240ba4499f015f53b152a7434d4dabc408f`); 3/3 reviewers returned OK.",
+          "lesson": "Always verify Rust target triple keys in `PyO3/maturin-action/src/containers.ts` (`riscv64gc-unknown-linux-gnu`, not `riscv64-unknown-linux-gnu`) and upgrade Ubuntu 24.04's bundled pip 24.0 so `manylinux_2_31_riscv64` wheels are recognized.",
+          "outcome": "adopted",
+          "title": "Cross-compile riscv64 wheel via PyO3/maturin-action and test natively on ubuntu-24.04-riscv"
+        },
+        {
+          "description": "Initial container reproduction ran `pip install maturin pytest` using Ubuntu 24.04's bundled pip 24.0.",
+          "evidence": "Pip 24.0 downloaded `maturin-1.16.0.tar.gz` instead of the `manylinux_2_31_riscv64` wheel and timed out after 900s compiling maturin from source under QEMU.",
+          "lesson": "Upgrading `pip` first (`pip install --upgrade pip`) resolves `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` immediately and is required in `test-linux-riscv64` as well.",
+          "outcome": "failed",
+          "title": "Install maturin and pytest in Ubuntu 24.04 riscv64 venv without upgrading pip"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream git/issue/PR history and `PyO3/maturin-action` source (`src/index.ts`, `src/containers.ts`) for Linux riscv64 target and container resolution.",
+          "why": "Confirm exact target triple, manylinux container mapping, and workflow conventions before editing `.github/workflows/CI.yml`."
+        },
+        {
+          "what": "Built the release `cp38-abi3` wheel and ran `pytest tests -q` inside the pinned `ubuntu-24.04-riscv` container.",
+          "why": "Verify native `riscv64` compilation, wheel installation, pure-wheel public PyPI dependency resolution, and full test suite pass."
+        },
+        {
+          "what": "Updated `.github/workflows/CI.yml` with `linux-gil-riscv64`, `test-linux-riscv64`, and `release.needs` wiring, committed on `riscv64-dev`, and ran a 3-reviewer review loop.",
+          "why": "Satisfy plan `plan-runeblaze--atomicx--80-r0` within `allowed_paths` and validate the patch series before delivery."
+        }
+      ],
+      "contribution_id": "runeblaze--atomicx/80",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Resolved by adding `pip install --upgrade pip` (downloaded `maturin-1.16.0` wheel in 1s) and raising the container timeout to 1800s; full release build + 34/34 pytest tests then passed in 12m44s (exit 0).",
+          "what": "First riscv64 container build timed out at 900s compiling `maturin` from sdist under pip 24.0; second run with upgraded pip reached 26/27 crates at 900s under QEMU release compilation."
+        }
+      ],
+      "history_digest": "9c6effea956473c00eb9d8dba244922e6c1ff69333f6c03f179fae04f6a2b9c4",
+      "open_items": [
+        "Observe live GitHub Actions execution of `linux-gil-riscv64` and `test-linux-riscv64` on the fork PR after trusted push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "811eb66c0e32d070b1c333121fb61776054a1abf4965ffb64248c1a1ff296a24"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh parallel read-only reviewers covering correctness/regressions, tests/security, and simplicity/scope/commit conventions on series digest 811eb66c0e32d070b1c333121fb61776054a1abf4965ffb64248c1a1ff296a24. All three reviewers returned OK with zero findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 cp38-abi3 wheel building (`linux-gil-riscv64`), native `ubuntu-24.04-riscv` pytest verification (`test-linux-riscv64`), and release job wiring to `.github/workflows/CI.yml`, verified locally in the pinned `linux/riscv64` image (34/34 pytest tests passing) and reviewed cleanly in 1 review-loop round.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct riscv64 release wheel build and pytest suite in pinned ubuntu-24.04-riscv container",
+          "evidence": "exit 0; `uname -m` = `riscv64`; built `atomicx-0.0.15-cp38-abi3-manylinux_2_34_riscv64.whl`; `34 passed in 4.41s`; log sha256 `006abd0da6a99780a749b54185484240ba4499f015f53b152a7434d4dabc408f`.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and job/needs structure validation",
+          "evidence": "`yaml.safe_load` parsed `.github/workflows/CI.yml` cleanly with `linux-gil-riscv64`, `test-linux-riscv64`, and updated `release.needs`.",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle and scope verification",
+          "evidence": "`git bundle verify ../porting-out/series.bundle` passed; only `.github/workflows/CI.yml` changed between `a3c350545a1507952585d7355fcbf51df3b88bdc` and `de23e36b769074abf40432d1545220eb39b0cce0`.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop",
+          "evidence": "Round 1 reviewed series sha256 `811eb66c0e32d070b1c333121fb61776054a1abf4965ffb64248c1a1ff296a24`; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "runeblaze--atomicx/80@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T03:12:25.141111+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49966522173"
+    }
+  },
+  "digests": {
+    "report": "5eb4c03680f74b887ca10b89956fbd7a924dfa04d794d94133ae2d875621ced2"
+  },
+  "evidence_id": "report-runeblaze--atomicx--80-r1-49966522173",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 cp38-abi3 wheel building (`linux-gil-riscv64`), native `ubuntu-24.04-riscv` pytest verification (`test-linux-riscv64`), and release job wiring to `.github/workflows/CI.yml`, verified locally in the pinned `linux/riscv64` image (34/34 pytest tests passing) and reviewed cleanly in 1 review-loop round."
+}

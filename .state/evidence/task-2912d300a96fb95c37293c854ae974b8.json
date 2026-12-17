@@ -1,0 +1,173 @@
+{
+  "collected_at": "2026-12-17T04:30:05.353470+00:00",
+  "contribution_id": "apache--arrow-adbc/61",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/packaging.yml",
+      "ci/scripts/python_util.sh",
+      "ci/scripts/python_wheel_unix_relocate.sh",
+      "ci/scripts/python_wheel_unix_test.sh",
+      "docs/source/development/nightly.rst"
+    ],
+    "base_ref": "main",
+    "base_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "build",
+          "chore",
+          "ci",
+          "docs",
+          "feat",
+          "fix",
+          "perf",
+          "refactor",
+          "revert",
+          "style",
+          "test"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2912d300a96fb95c37293c854ae974b8",
+        "path": ".state/evidence/history-2912d300a96fb95c37293c854ae974b8.json",
+        "sha256": "aa324162d4d50947414ec100b5f7ff63346fdbf2b96ec0245eebc4037f123dd8"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499840871-49928680440-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'check PR' failed (failure)",
+            "job 'JNI Libraries/macOS arm64v8' did not execute (cancelled)",
+            "job 'Python arm64v8 macOS' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/packaging.yml run 49928680440 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`adbc-driver-manager` has zero required runtime dependencies and 19 direct reverse dependencies in PyPI (including `polars`, `duckdb`, `chdb`, and all ADBC Python drivers). Comparing the project graph against `python/adbc_driver_manager/pyproject.toml` reveals two graph modeling differences:\n- The graph flattens optional extras (`[dbapi]`: `pandas`, `pyarrow`; `[test]`: `duckdb`, `pandas`, `polars`, `pyarrow`, `pytest`, `typing-extensions`) into `core:directlyDependsOn` (6 direct, 78 transitive edges), whereas `pyproject.toml` declares no unconditional runtime dependencies.\n- The graph omits PEP 517 build-system dependencies (`Cython >= 3.3.0`, `setuptools >= 77.0.0`), both of which are available as `py3-none-any` wheels on public PyPI.\nBecause all build dependencies and `pytest` are pure-Python wheels on public PyPI, `adbc-driver-manager` can be built and smoke-tested on `linux/riscv64` without `pypi.riseproject.dev`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/packaging.yml",
+                "ci/scripts/python_util.sh",
+                "ci/scripts/python_wheel_unix_relocate.sh",
+                "ci/scripts/python_wheel_unix_test.sh",
+                "docs/source/development/nightly.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/packaging.yml` orchestrates manylinux wheel builds and needs a `python-manylinux-riscv64` job using QEMU + `cibuildwheel` for `adbc_driver_manager`. `ci/scripts/python_util.sh` and `ci/scripts/python_wheel_unix_relocate.sh` hardcode `amd64`/`arm64v8` and `manylinux_2_28` assertions, so they are included in case the implementation reuses them.",
+                  "paths": [
+                    ".github/workflows/packaging.yml",
+                    "ci/scripts/python_util.sh",
+                    "ci/scripts/python_wheel_unix_relocate.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/packaging.yml` runs wheel tests (`cibuildwheel` test stage or container test steps) for `riscv64` using `pytest>=9` from public PyPI on PyArrow-free tests; `ci/scripts/python_wheel_unix_test.sh` is included if shared test helpers are adapted.",
+                  "paths": [
+                    ".github/workflows/packaging.yml",
+                    "ci/scripts/python_wheel_unix_test.sh"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/packaging.yml` `release` and `upload-gemfury` jobs collect all `*.whl` artifacts from their `needs` jobs. Adding `python-manylinux-riscv64` to both `needs` lists automatically feeds `riscv64` wheels to GitHub Releases, Gemfury nightlies, and `dev/release/post-03-python.sh` PyPI uploads (no change needed to `post-03-python.sh`).",
+                  "paths": [
+                    ".github/workflows/packaging.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`python/adbc_driver_manager/pyproject.toml` and `setup.py` are already architecture-neutral (Cython + setuptools + C++17, copying C++ sources from `c/driver_manager/` and `c/vendor/`), verified by downstream `riseproject-dev/python-wheels` builds of 1.13.0 on `manylinux_2_39_riscv64` with zero packaging patches.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/source/development/nightly.rst` contains the 'Supported platforms for nightly Python wheels' matrix and may be updated if nightly `riscv64` wheels are published to Gemfury.",
+                  "paths": [
+                    "docs/source/development/nightly.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native C/C++ source changes are required: `c/driver_manager/adbc_driver_manager.cc:138-143` already implements `#elif defined(__riscv) || defined(_M_RISCV)` returning `riscv64` for `__riscv_xlen == 64`, and `c/vendor/backward/backward.hpp:4298` already handles `#elif defined(__riscv)`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-apache--arrow-adbc--61-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-apache--arrow-adbc--61-r0.json",
+            "sha256": "1fee5d52a8f2b1050ff27e6cf52642d9fbca109580d1722db83d0f9b4c06dad3"
+          },
+          "summary": "Completed full upstream research for apache/arrow-adbc (adbc-driver-manager). Decision: develop (configuration_integration). Native C++ support for linux_riscv64 already exists in c/driver_manager/adbc_driver_manager.cc and c/vendor/backward/backward.hpp, PyPI 1.13.0 ships zero riscv64 wheels, and all build deps plus pytest are pure-Python wheels on public PyPI. Recommended adding a dedicated QEMU-backed cibuildwheel job (python-manylinux-riscv64) to .github/workflows/packaging.yml using ASF-allowlisted SHA-pinned actions and wiring it into release and upload-gemfury."
+        }
+      ],
+      "requested_at": "2026-12-17T04:30:05.353470+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/apache/arrow-adbc\n\n### Packages\n\nadbc-driver-manager\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-adbc-driver-manager.yml (cibuildwheel)\n- version analysed: 1.13.0 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.3.0`, `setuptools>=77.0.0`\n- runtime dependencies: `typing-extensions`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "2f6e899d30e86709c575fb44ff781b0d737eeb383612fb9149acec72a70ba7f0",
+        "id": 6703433114,
+        "number": 61,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/61"
+      }
+    },
+    "contribution_id": "apache--arrow-adbc/61",
+    "dedupe_key": "apache--arrow-adbc/61@g0.r2:development_repair",
+    "distributions": [
+      "adbc-driver-manager"
+    ],
+    "expected_head": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/arrow-adbc",
+    "fork_name": "arrow-adbc",
+    "fork_repository_id": 1499840871,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499840871-49928680440-1",
+      "plan-apache--arrow-adbc--61-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 61,
+    "upstream": "apache/arrow-adbc",
+    "upstream_facing": false,
+    "upstream_repository_id": 498785517
+  },
+  "digests": {
+    "task_id": "2912d300a96fb95c37293c854ae974b82ed90be14183c4c6ebb0404691ff80f4"
+  },
+  "evidence_id": "task-2912d300a96fb95c37293c854ae974b8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task apache--arrow-adbc/61@g0.r2:development_repair"
+}
