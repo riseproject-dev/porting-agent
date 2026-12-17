@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-17T14:15:39.779600+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "comment_ids": [
+      4961052193
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "`joerick/cibuildwheel` _is_ `pypa/cibuildwheel`. Simply update this line to `pypa/cibuildwheel@v4.4.0` and integrate `riscv64` instead of adding another step.",
+        "commit_id": "5f3ba44b673f894d067a974e9f6d333e29a5e857",
+        "id": 4961052193,
+        "intent": "repair",
+        "line": 119,
+        "path": ".github/workflows/release.yml",
+        "review_id": 6389817614,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/astc-encoder-py/pull/1#discussion_r4961052193"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "c96be81f86baddea54c2b2de99423e4b1a9278f5"
+  },
+  "evidence_id": "review-1499929718-1-4961052193",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "`joerick/cibuildwheel` _is_ `pypa/cibuildwheel`. Simply update this line to `pypa/cibuildwheel@v4.4.0` and integrate `riscv64` instead of adding another step."
+}

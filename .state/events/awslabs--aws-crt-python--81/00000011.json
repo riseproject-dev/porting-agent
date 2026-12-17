@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-17T14:15:39.779600+00:00",
+  "cause": {
+    "id": "ci-silent-7f3b9a00a0d6-r3",
+    "type": "observation"
+  },
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "state": "disabled_manually",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/closed-issue-message.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/docs.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job handle-stale-discussions writes discussions and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/handle-stale-discussions.yml",
+        "state": "disabled_fork",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job add-regression-label writes issues and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/issue-regression-labeler.yml",
+        "state": "disabled_manually",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/lint.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job cleanup writes issues, pull-requests and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/stale_issue.yml",
+        "state": "disabled_fork",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50072831649
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

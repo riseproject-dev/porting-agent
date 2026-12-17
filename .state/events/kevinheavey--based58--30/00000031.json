@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T14:15:39.779600+00:00",
+  "cause": {
+    "id": "review-1499413040-1-4957569915",
+    "type": "observation"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "evidence_id": "review-1499413040-1-4957569915",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 7
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50072831649
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 8
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "collected_at": "2026-12-17T14:15:39.779600+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      ".github/workflows/test.yml",
+      "pyproject.toml",
+      "setup.py"
+    ],
+    "base_ref": "main",
+    "base_sha": "eb3822f18fda01aae5b7907571383d9cceb37211",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "chore(",
+          "fix("
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-64595ea3a0f971d6eb488fc5dab352e6",
+        "path": ".state/evidence/history-64595ea3a0f971d6eb488fc5dab352e6.json",
+        "sha256": "b3bc91987a806c3c6c6c754531b3c79fe4c2ad928719197f12c79f3f2cdeffcb"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              4961052193
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "`joerick/cibuildwheel` _is_ `pypa/cibuildwheel`. Simply update this line to `pypa/cibuildwheel@v4.4.0` and integrate `riscv64` instead of adding another step.",
+                "commit_id": "5f3ba44b673f894d067a974e9f6d333e29a5e857",
+                "id": 4961052193,
+                "line": 119,
+                "path": ".github/workflows/release.yml",
+                "review_id": 6389817614,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/astc-encoder-py/pull/1#discussion_r4961052193"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1499929718-1-4961052193",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "`joerick/cibuildwheel` _is_ `pypa/cibuildwheel`. Simply update this line to `pypa/cibuildwheel@v4.4.0` and integrate `riscv64` instead of adding another step."
+        },
+        {
+          "evidence_id": "ci-1499929718-49993013126-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 49993013126 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`astc-encoder-py` has one runtime dependency (`archspec>=0.2`), three pure-Python build dependencies, and one reverse dependency (`UnityPy`).\n\nComparing the project graph against `pyproject.toml`:\n- Runtime dependency: `archspec>=0.2` (pure-Python `py3-none-any` wheel on PyPI). The graph records all 5 `requires_dist` entries without separating the `tests` extra marker.\n- Optional `tests` extra: `pytest>=8.3.3` (pure-Python), `imagehash>=4.3.1` (pure-Python, transitively requiring `numpy`, `scipy`, `pillow`, `pywavelets`), `pillow>=10.4.0`, and `psutil>=6.0.0`. None of `pillow`, `psutil`, `numpy`, `scipy`, or `pywavelets` currently publish `riscv64` wheels on public PyPI, though all 5 have manylinux `riscv64` wheels on `https://pypi.riseproject.dev/simple`.\n- Build-system requirements omitted from wheel metadata in the graph: `pyproject.toml` specifies `setuptools<72.2.0`, `wheel`, and `archspec >= 0.2`, all of which are pure-Python wheels on public PyPI.\n- Reverse dependency: `UnityPy` 1.25.4 directly depends on `astc-encoder-py`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                ".github/workflows/test.yml",
+                "pyproject.toml",
+                "setup.py"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`setup.py` needs a guard so non-cibuildwheel builds on `riscv64` do not pass `-march=native` (which GCC 13 on `linux-riscv64` rejects with `ISA string must begin with rv32 or rv64`). `.github/workflows/release.yml` and `pyproject.toml` control the `cibuildwheel` version, Linux architecture list, and build/skip filters needed to build `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+                  "paths": [
+                    "setup.py",
+                    "pyproject.toml",
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs `pip install .[tests]` and `pytest -vs ./tests` on `ubuntu-latest` and `windows-latest` on `push`. Included in `allowed_paths` in case a `riscv64` smoke test or workflow test adjustment is needed; note that `release.yml` currently sets `CIBW_TEST_SKIP: \"*\"` on all wheel builds.",
+                  "paths": [
+                    ".github/workflows/test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` orchestrates all wheel builds and `upload_pypi` (`pypa/gh-action-pypi-publish@release/v1`), which downloads artifacts from `build_wheels`, `build_wheels_qemu`, `build_wheels_ubuntu_manylinux`, `build_wheels_ubuntu_musllinux`, and `build_sdist`. Placing the `riscv64` wheel build inside `build_wheels_qemu` ensures the `wheels_qemu` artifact automatically flows into `upload_pypi`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines `[build-system]`, `[project]`, and `[tool.cibuildwheel.linux]` (`archs` and `build`). `setup.py` defines `ASTCExtension`, `CustomBuildExt`, and `bdist_wheel_abi3` (`cp37-abi3` wheel tagging).",
+                  "paths": [
+                    "pyproject.toml",
+                    "setup.py"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` already states that prebuilt wheels are provided for all platforms covered by `cibuildwheel`, and `astc_encoder/__init__.py` already accurately states that platforms other than `x86_64` and `aarch64` use the scalar `_encoder_none` backend. No documentation edits are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/pybind.cpp` and `src/astcenc_error_metrics.cpp` contain no architecture-specific code, and the vendored `src/astc-encoder` submodule compiles cleanly on `riscv64` with its scalar fallback (`astcenc_vecmathlib_none_4.h`), as proven by the downstream `riseproject-dev/python-wheels` `riscv64` wheels. `astc_encoder/encoder.py` falls through cleanly to `_encoder_none` on `riscv64` (verified in Docker). Enabling the RVV SIMD backend added upstream in `ARM-software/astc-encoder#594` (April 2026) is out of scope for this initial `configuration_integration` contribution.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-k0lb3--astc-encoder-py--76-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-k0lb3--astc-encoder-py--76-r0.json",
+            "sha256": "f326e8237874efe1e3d25b5f47449cd1a99dab27b2cd56bdf6a29a2ea97833ac"
+          },
+          "summary": "Planned riscv64 support for K0lb3/astc-encoder-py (0.1.12). PyPI currently publishes 39 wheels across Linux (x86_64, i686, aarch64, ppc64le, s390x, armv7l), macOS, and Windows, with no riscv64 wheels. All build and runtime dependencies (setuptools<72.2.0, wheel, archspec>=0.2) are pure-Python on public PyPI, and downstream riseproject-dev/python-wheels already builds working cp37-abi3 manylinux and musllinux riscv64 wheels without C++ patches. Docker verification on linux/riscv64 (Ubuntu 24.04, GCC 13.3.0) confirmed archspec works cleanly on riscv64 while setup.py fails non-cibuildwheel source builds due to -march=native. Recommended decision: develop (configuration_integration) scoped to .github/workflows/release.yml, .github/workflows/test.yml, pyproject.toml, and setup.py."
+        }
+      ],
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/K0lb3/astc-encoder-py\n\n### Packages\n\nastc-encoder-py\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-astc-encoder-py.yml (cibuildwheel)\n- version analysed: 0.1.12 (no riscv64 wheel on pypi.org)\n- build requirements: `archspec>=0.2`, `setuptools<72.2.0`, `wheel`\n- runtime dependencies: `archspec>=0.2`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "8217d9a039ddcb92030f077fecc2f4ddf1a7a9796aa7b10329f9cb34942163d1",
+        "id": 6703474616,
+        "number": 76,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/76"
+      }
+    },
+    "contribution_id": "k0lb3--astc-encoder-py/76",
+    "dedupe_key": "k0lb3--astc-encoder-py/76@g0.r4:development_repair",
+    "distributions": [
+      "astc-encoder-py"
+    ],
+    "expected_head": "c96be81f86baddea54c2b2de99423e4b1a9278f5",
+    "feedback_evidence_ids": [
+      "review-1499929718-1-4961052193"
+    ],
+    "fork": "riseproject-upstreaming/astc-encoder-py",
+    "fork_name": "astc-encoder-py",
+    "fork_repository_id": 1499929718,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1499929718-1-4961052193",
+      "ci-1499929718-49993013126-1",
+      "plan-k0lb3--astc-encoder-py--76-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 76,
+    "upstream": "K0lb3/astc-encoder-py",
+    "upstream_facing": false,
+    "upstream_repository_id": 866789570
+  },
+  "digests": {
+    "task_id": "64595ea3a0f971d6eb488fc5dab352e6842a7074c2982c85a495f5bf3d27b889"
+  },
+  "evidence_id": "task-64595ea3a0f971d6eb488fc5dab352e6",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task k0lb3--astc-encoder-py/76@g0.r4:development_repair"
+}

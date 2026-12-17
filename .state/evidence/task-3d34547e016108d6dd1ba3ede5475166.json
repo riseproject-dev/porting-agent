@@ -1,0 +1,181 @@
+{
+  "collected_at": "2026-12-17T14:15:39.779600+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "CHANGELOG.rst"
+    ],
+    "base_ref": "develop",
+    "base_sha": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-3d34547e016108d6dd1ba3ede5475166",
+        "path": ".state/evidence/history-3d34547e016108d6dd1ba3ede5475166.json",
+        "sha256": "67199b8791e77ca672b03f342c82d8ae7b6cb5c1bfcb538964913e6ed4f69a87"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              4961001281
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Remove that change to `CHANGELOG.rst`",
+                "commit_id": "30bff1455641221046b5b8fc46174da2961ca1d2",
+                "id": 4961001281,
+                "line": 10,
+                "path": "CHANGELOG.rst",
+                "review_id": 6389754454,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/python-zlib-ng/pull/1#discussion_r4961001281"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1499968909-1-4961001281",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Remove that change to `CHANGELOG.rst`"
+        },
+        {
+          "evidence_id": "ci-1499968909-50005029990-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci.yml run 50005029990 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`zlib-ng` has zero runtime dependencies and 4 direct reverse dependencies in the package graph (`aiohttp-fast-zlib`, `aiohttp-zlib-ng`, `ccxt`, and `xopen`).\n\nComparing with the checkout confirms:\n- Runtime dependencies: none (`requires_dist` is absent in `pyproject.toml` and PyPI 1.1.0 metadata).\n- Build dependencies (`pyproject.toml`): `setuptools>=77` and `setuptools-scm>=8` (both pure-Python `py3-none-any` wheels on PyPI), plus the bundled `zlib-ng` 2.3.3 C submodule built via `cmake`.\n- Test dependencies (`tox.ini`, `.github/workflows/ci.yml`): `pytest`, `pytest-timeout` (`py3-none-any`), and `coverage` (publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on PyPI).\n- No `pypi.riseproject.dev` index or `PIP_EXTRA_INDEX_URL` setting is required for any build or test dependency."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "CHANGELOG.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add an `os: ubuntu-latest`, `cibw_archs_linux: \"riscv64\"` row to `build_wheels.strategy.matrix.include` and extend the `Set up QEMU` step (`docker/setup-qemu-action@v4`) to enable `riscv64` emulation. `setup.py` already builds `zlib-ng` 2.3.3 cleanly on `linux/riscv64` via CMake with no modifications needed.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs `CIBW_TEST_COMMAND_LINUX` (`test_zlib_compliance.py`, `test_gzip_compliance.py`, `test_gzip_ng.py`) inside each built `riscv64` wheel container. Optionally extend `test-arch` in `.github/workflows/ci.yml` to also test `quay.io/pypa/manylinux_2_39_riscv64` on `develop`/`main`/tag pushes.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`build_wheels` uploads `cibw-${{ runner.os }}-${{ runner.arch }}-${{ matrix.cibw_archs_linux }}` (`cibw-Linux-X64-riscv64`) and `upload_to_pypi` downloads `pattern: cibw-*`, automatically publishing `riscv64` wheels to PyPI on tag pushes once the `build_wheels` matrix entry is added.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `MANIFEST.in`, and `setup.py` are architecture-independent and require no changes for `riscv64` wheel building or metadata.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`.github/PULL_REQUEST_TEMPLATE.md` requires adding PR details to `CHANGELOG.rst`, matching `#73` (Windows arm64) and `#79` (PyPy). `README.rst` and `docs/index.rst` do not list supported architectures and need no edits.",
+                  "paths": [
+                    "CHANGELOG.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/zlib_ng/zlib_ngmodule.c` has no architecture-specific code, and the bundled `zlib-ng` 2.3.3 C library already includes `arch/riscv/` support and built cleanly in Docker on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pycompression--python-zlib-ng--58-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pycompression--python-zlib-ng--58-r0.json",
+            "sha256": "e9c388f5f7f788c5be19497c37d0584ebb5c97e788357036540a630f2dc7c266"
+          },
+          "summary": "Planned riscv64 support for pycompression/python-zlib-ng (zlib-ng). Latest PyPI release 1.1.0 ships 80 wheels across Linux x86_64/aarch64, macOS, and Windows, but zero riscv64 wheels. All build and test dependencies are on public PyPI, unmodified develop builds zlib-ng 2.3.3 cleanly on linux/riscv64 via CMake in Docker, and .github/workflows/ci.yml already uses ubuntu-latest + QEMU for aarch64 wheel builds. Recommending develop under configuration_integration scoped to .github/workflows/ci.yml and CHANGELOG.rst."
+        }
+      ],
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pycompression/python-zlib-ng\n\n### Packages\n\nzlib-ng\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zlib-ng.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/zlib-ng\n- version analysed: 1.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-scm>=8`, `setuptools>=77`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "8d44b23abf16e4b8dbc71a3ef9743ce0d9b515c8bdcf2bfcc0c73634b0fd5bf5",
+        "id": 6703424605,
+        "number": 58,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/58"
+      }
+    },
+    "contribution_id": "pycompression--python-zlib-ng/58",
+    "dedupe_key": "pycompression--python-zlib-ng/58@g0.r4:development_repair",
+    "distributions": [
+      "zlib-ng"
+    ],
+    "expected_head": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+    "feedback_evidence_ids": [
+      "review-1499968909-1-4961001281"
+    ],
+    "fork": "riseproject-upstreaming/python-zlib-ng",
+    "fork_name": "python-zlib-ng",
+    "fork_repository_id": 1499968909,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1499968909-1-4961001281",
+      "ci-1499968909-50005029990-1",
+      "plan-pycompression--python-zlib-ng--58-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 58,
+    "upstream": "pycompression/python-zlib-ng",
+    "upstream_facing": false,
+    "upstream_repository_id": 592174836
+  },
+  "digests": {
+    "task_id": "3d34547e016108d6dd1ba3ede5475166deb12044db6859e886778d23ca799467"
+  },
+  "evidence_id": "task-3d34547e016108d6dd1ba3ede5475166",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task pycompression--python-zlib-ng/58@g0.r4:development_repair"
+}

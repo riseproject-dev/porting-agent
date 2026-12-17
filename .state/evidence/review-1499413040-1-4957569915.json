@@ -1,0 +1,91 @@
+{
+  "collected_at": "2026-12-17T14:15:39.779600+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "comment_ids": [
+      4957544729,
+      4957548273,
+      4957563427,
+      4957569915
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why this change? Describe it in the commit description if it's really necessary.",
+        "commit_id": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+        "id": 4957544729,
+        "intent": "repair",
+        "line": 23,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6385461995,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/based58/pull/1#discussion_r4957544729"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Same thing here, you'll need to add comments for it.",
+        "commit_id": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+        "id": 4957548273,
+        "intent": "repair",
+        "line": 37,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6385461995,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/based58/pull/1#discussion_r4957548273"
+      },
+      {
+        "author_association": "NONE",
+        "body": "```\npython3 -m venv /tmp/venv\nsource /tmp/env/bin/activate\npip3 install -U pip pytest\npip3 install ${{ env.name }} --no-index --find-links /io/dist/ --force-reinstall\ncd tests && python3 -m pytest\n```\n\nAnd why is the venv even necessary?",
+        "commit_id": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+        "id": 4957563427,
+        "intent": "repair",
+        "line": 138,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6385461995,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/based58/pull/1#discussion_r4957563427"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Break out the `riscv64` enablement in a different commit.",
+        "commit_id": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+        "id": 4957569915,
+        "intent": "repair",
+        "line": 189,
+        "path": ".github/workflows/build.yml",
+        "review_id": 6385461995,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/based58/pull/1#discussion_r4957569915"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "8d205becc32b18cbe509c25ac797689e67b5c2ad"
+  },
+  "evidence_id": "review-1499413040-1-4957569915",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why this change? Describe it in the commit description if it's really necessary.\n\nSame thing here, you'll need to add comments for it.\n\n```\npython3 -m venv /tmp/venv\nsource /tmp/env/bin/activate\npip3 install -U pip pytest\npip3 install ${{ env.name }} --no-index --find-links /io/dist/ --force-reinstall\ncd tests && python3 -m pytest\n```\n\nAnd why is the venv even necessary?\n\nBreak out the `riscv64` enablement in a different commit."
+}
