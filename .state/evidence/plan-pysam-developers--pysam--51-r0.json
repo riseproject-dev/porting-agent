@@ -1,0 +1,844 @@
+{
+  "collected_at": "2026-12-17T02:45:58.998338+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 8,
+          "matrix_excerpt": "    runs-on: ${{ case(matrix.kind == 'macos',\n                      case(matrix.arch == 'arm', 'macos-latest', 'macos-15-intel'),\n                      case(matrix.arch == 'arm', 'ubuntu-24.04-arm', 'ubuntu-latest')) }}\n    strategy:\n      matrix:\n        kind: [macos, many, musl]\n        arch: [arm, intel]\n        build: [\"cp39-* cp310-* cp311-*\", \"cp312-* cp313-*\", \"cp314-* cp315-*\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yaml",
+          "proposed_change": "--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -12,12 +12,16 @@ jobs:\n   build_wheels:\n     runs-on: ${{ case(matrix.kind == 'macos',\n                       case(matrix.arch == 'arm', 'macos-latest', 'macos-15-intel'),\n-                      case(matrix.arch == 'arm', 'ubuntu-24.04-arm', 'ubuntu-latest')) }}\n+                      case(matrix.arch == 'arm', 'ubuntu-24.04-arm',\n+                           matrix.arch == 'riscv', 'ubuntu-24.04-riscv',\n+                           'ubuntu-latest')) }}\n     strategy:\n       matrix:\n         kind: [macos, many, musl]\n-        arch: [arm, intel]\n+        arch: [arm, intel, riscv]\n         build: [\"cp39-* cp310-* cp311-*\", \"cp312-* cp313-*\", \"cp314-* cp315-*\"]\n+        exclude:\n+          - kind: macos\n+            arch: riscv\n@@ -43,6 +47,8 @@ jobs:\n           CIBW_MANYLINUX_X86_64_IMAGE:  manylinux_2_28\n           CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28\n+          CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39\n           CIBW_MUSLLINUX_X86_64_IMAGE:  musllinux_1_2\n           CIBW_MUSLLINUX_AARCH64_IMAGE: musllinux_1_2\n+          CIBW_MUSLLINUX_RISCV64_IMAGE: musllinux_1_2",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.1",
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "cross-platform-actions/action",
+              "version": "v1"
+            },
+            {
+              "name": "conda-incubator/setup-miniconda",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "    runs-on: ${{ case(matrix.os == 'linux/arm', 'ubuntu-26.04-arm', matrix.os == 'linux/x86', 'ubuntu-latest',\n                      matrix.os == 'macos',     'macos-latest',     matrix.os == 'macos/x86', 'macos-15-intel',\n                      'unknown') }}\n    strategy:\n      matrix:\n        os: [linux/x86, macos]\n        python-version: [\"3.15\", \"3.14\"]\n        include:\n          - os: linux/arm\n            python-version: \"3.13\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yaml",
+          "proposed_change": "--- a/.github/workflows/ci.yaml\n+++ b/.github/workflows/ci.yaml\n@@ -7,7 +7,8 @@ permissions: {}\n jobs:\n   direct:\n     runs-on: ${{ case(matrix.os == 'linux/arm', 'ubuntu-26.04-arm', matrix.os == 'linux/x86', 'ubuntu-latest',\n+                      matrix.os == 'linux/riscv', 'ubuntu-24.04-riscv',\n                       matrix.os == 'macos',     'macos-latest',     matrix.os == 'macos/x86', 'macos-15-intel',\n                       'unknown') }}\n@@ -16,6 +17,8 @@ jobs:\n         include:\n           - os: linux/arm\n             python-version: \"3.13\"\n+          - os: linux/riscv\n+            python-version: \"3.12\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "conda-incubator/setup-miniconda@v4"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Reduce the number of 'direct' CI jobs",
+          "Update release workflows for Python 3.14, Intel macOS runner, etc",
+          "Emulate samtools et al if these tools are not available",
+          "Apply basic GitHub Actions workflow hardening",
+          "Enable musllinux wheel builds and update cibuildwheel"
+        ],
+        "observations": "Commits use imperative mood with a capitalized subject line (50 to 75 characters, no trailing period, no `ci:`/`fix:` conventional-commit prefix) and typically include a concise, well-wrapped (~72-76 chars) multi-paragraph body explaining motivation and trade-offs. Issue/PR references appear in the body (`Fixes #N`, `Closes #N`). No `Signed-off-by:` trailer is used. Maintainer `@jmarshall` prefers small, logically atomic commits and preserves contributor authorship.",
+        "rules": {
+          "body_line_max_length": 76,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 75,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "last 150 non-merge commits reachable from master (b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 150 non-merge commits on master: 100% start with an uppercase letter, 0% end with a period, 0% use conventional-commit colon prefixes, 0% include Signed-off-by trailers, and 81/120 include explanatory bodies.",
+            "url": "https://github.com/pysam-developers/pysam/commits/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d"
+          }
+        ],
+        "title_lengths": {
+          "max": 75,
+          "median": 57,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "doc/developer.rst",
+            "summary": "Describes repository layout, Python 3.9 minimum language level (forbidding Python 3.10+ syntax in both pysam source and infrastructure scripts), importing htslib/samtools/bcftools, running pytest tests, and building Sphinx docs.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/doc/developer.rst"
+          }
+        ],
+        "instructions": [
+          "Maintain Python 3.9 compatibility in all pysam source code and infrastructure scripts (do not use Python 3.10+ syntax such as `type | None` or parenthesized `with` statements).",
+          "Run unit tests via `pytest tests` (with `tests/*_data` generated automatically or via `make`).",
+          "Follow flake8 settings in `setup.cfg` (`max-line-length = 120`) for any Python scripts.",
+          "No CLA or `Signed-off-by:` DCO trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "doc/developer.rst",
+          "doc/installation.rst",
+          "README.rst",
+          "INSTALL"
+        ],
+        "sources": [
+          {
+            "finding": "Developer guide specifying Python 3.9 minimum language level for source code and infrastructure scripts, directory organization, Sphinx doc build, and pytest unit test execution.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/doc/developer.rst"
+          },
+          {
+            "finding": "Configures flake8 (max-line-length = 120, max-complexity = 23) for Python code style.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/setup.cfg"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": ".github/ contains only workflows/ (ci.yaml and release.yaml); no pull request template exists anywhere in the repository.",
+            "url": "https://github.com/pysam-developers/pysam/tree/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow existing GitHub Actions idioms (`case()`, `permissions: {}`, `persist-credentials: false`, native runners with `CIBW_ARCHS: native`).",
+          "Keep `ci.yaml` matrix lean (one `linux/riscv` entry matching `linux/arm`).",
+          "Keep `devtools/*.sh` POSIX `/bin/sh -e` compatible and reuse `devtools/emulate-tools.py` via `emulate=yes` when EPEL lacks `samtools`/`bcftools`/`htslib-tools` on `riscv64`.",
+          "Keep commits small, atomic, and well-explained in imperative mood with no trailing period."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep the CI matrix lean so every platform is covered without redundant jobs, preserve workflow hardening (`permissions: {}`, `persist-credentials: false`), and verify CI passes cleanly.",
+                "login": "jmarshall",
+                "review_urls": [
+                  "https://github.com/pysam-developers/pysam/pull/1009#issuecomment-825675808",
+                  "https://github.com/pysam-developers/pysam/commit/8e87bb8caf4bac9c3a3ca6755a33bf2c9d01de7a"
+                ],
+                "role": "Primary maintainer and CI author"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yaml",
+            "reviewers": [
+              {
+                "expectations": "Use native runners (`CIBW_ARCHS: native`), verify architecture via `devtools/check-platform.sh`, keep `many` and `musl` jobs parallel, and preserve `case()` expression style and workflow hardening.",
+                "login": "jmarshall",
+                "review_urls": [
+                  "https://github.com/pysam-developers/pysam/commit/3db05f9e7e8be9718cd8008af012010fba65f4c8",
+                  "https://github.com/pysam-developers/pysam/pull/1420"
+                ],
+                "role": "Primary maintainer and release workflow owner"
+              },
+              {
+                "expectations": "Welcomes clean architecture additions to wheel building workflows that pass CI.",
+                "login": "AndreasHeger",
+                "review_urls": [
+                  "https://github.com/pysam-developers/pysam/pull/1071#issuecomment-1078035278"
+                ],
+                "role": "Co-maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "devtools/check-platform.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep POSIX `/bin/sh -e` portability and simple `case` mapping from `uname -m` to `EXPECTED_ARCH`.",
+                "login": "jmarshall",
+                "review_urls": [
+                  "https://github.com/pysam-developers/pysam/commit/6a5b80cab57be7a2188b880026bdade10ab6c041",
+                  "https://github.com/pysam-developers/pysam/commit/1f32fb4deca38a601d8e3f9b73f8a0d64966b0d2"
+                ],
+                "role": "Author and maintainer of devtools/check-platform.sh"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "devtools/install-prerequisites.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep POSIX `/bin/sh -e` portability, install `curl-devel`/`openssl-devel` where available, and fall back cleanly to `emulate=yes` (`devtools/emulate-tools.py`) when `samtools`/`bcftools`/`htslib-tools` packages are unavailable.",
+                "login": "jmarshall",
+                "review_urls": [
+                  "https://github.com/pysam-developers/pysam/commit/0c203482602f36d8fa743dd09470121fc9926a25",
+                  "https://github.com/pysam-developers/pysam/commit/a6b21fd8512ea66149194969445d63efc3f2240a"
+                ],
+                "role": "Author and maintainer of devtools/install-prerequisites.sh"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/ci.yaml, .github/workflows/release.yaml, devtools/check-platform.sh, devtools/install-prerequisites.sh"
+        ],
+        "sources": [
+          {
+            "finding": "All 15 recent commits to release.yaml were authored and merged by `@jmarshall`.",
+            "url": "https://github.com/pysam-developers/pysam/commits/master/.github/workflows/release.yaml"
+          },
+          {
+            "finding": "All 15 recent commits to ci.yaml were authored and merged by `@jmarshall`.",
+            "url": "https://github.com/pysam-developers/pysam/commits/master/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "All commits to devtools/install-prerequisites.sh and devtools/check-platform.sh were authored by `@jmarshall`.",
+            "url": "https://github.com/pysam-developers/pysam/commits/master/devtools/install-prerequisites.sh"
+          },
+          {
+            "finding": "`@AndreasHeger` reviewed and merged Linux AArch64 wheel build support PR #1071.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1071"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pysam-developers--pysam/51",
+    "dependency_graph": {
+      "assessment": "`pysam` is a leaf package on PyPI with zero runtime dependencies and 9 direct PyPI reverse dependencies (`pybedtools`, `galaxy`, `muon`, `biocommons-seqrepo`, `piper`, etc.).\n\n- Build-time Python dependencies from `pyproject.toml` (`setuptools>=59.0`, `Cython>=3,<4`) and test dependencies (`pytest>=6`, `mypy`) are not represented as runtime `requiresDist` edges in the graph, and all of them publish pure-Python `py3-none-any` wheels on public PyPI.\n- On Debian/Ubuntu `resolute` (`riscv64`), `python3-pysam` (`0.23.3+ds-2build1`) dynamically links `libhts3t64`, `zlib1g`, `libc6`, and `python3` and has 15+ bioinformatics reverse dependencies (`python3-pybedtools`, `python3-htseq`, `python3-cooler`, `python3-pairtools`, etc.). Note that PyPI wheels statically compile vendored `htslib`, `samtools`, and `bcftools` rather than requiring system `libhts`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pysam",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?kind ?pkg ?rel ?target WHERE {\n  {\n    BIND(\"direct_dep_0.24.1\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/pysam/0.24.1> AS ?pkg)\n    ?pkg ?rel ?target .\n    FILTER(?rel IN (core:directlyDependsOn, pypi:requiresDist, core:dependsOn))\n  }\n  UNION\n  {\n    BIND(\"pypi_rev_dep\" AS ?kind)\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pysam> .\n    BIND(core:directlyDependsOn AS ?rel)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/pysam> AS ?target)\n  }\n  UNION\n  {\n    BIND(\"deb_riscv64_dep\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-pysam/0.23.3%2Bds-2build1> AS ?pkg)\n    ?pkg core:directlyDependsOn ?target .\n    BIND(core:directlyDependsOn AS ?rel)\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "debian_resolute_riscv64_dependencies": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/zlib1g",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libc6",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libhts3t64"
+        ],
+        "debian_resolute_riscv64_reverse_dependencies_sample": [
+          "ariba",
+          "atropos",
+          "iva",
+          "lumpy-sv",
+          "mapdamage",
+          "nanopolish",
+          "python3-cooler",
+          "python3-htseq",
+          "python3-pairtools",
+          "python3-pybedtools",
+          "python3-sqt",
+          "python3-vcf",
+          "tiddit",
+          "umis",
+          "yanosim"
+        ],
+        "direct_runtime_dependencies_pypi_0_24_1": [],
+        "pypi_reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/biocommons-seqrepo/0.6.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-app/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-data/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-tool-util/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/muon/0.2.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/piper/0.15.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pybedtools/0.12.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/rust/1.3.1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pysam` is a Python/Cython wrapper around vendored `htslib`, `samtools`, and `bcftools` for genomic file formats.",
+      "PyPI `0.24.1` ships 42 wheels for macOS and Linux (`x86_64` and `aarch64`), with no `riscv64` wheels; Ubuntu 26.04 and RISE already build `riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` CI testing and `manylinux_2_39` / `musllinux_1_2` wheel builds.",
+      "All Python build and test dependencies (`setuptools`, `Cython`, `pytest`, `mypy`) have pure-Python wheels on public PyPI; no extra index is needed.",
+      "Next: update `.github/workflows/release.yaml`, `.github/workflows/ci.yaml`, `devtools/check-platform.sh`, and `devtools/install-prerequisites.sh`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "John Marshall (`@jmarshall`)",
+        "role": "Primary active maintainer, CI/workflow author, reviewer, and PyPI release owner for pysam-developers/pysam.",
+        "sources": [
+          "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/AUTHORS",
+          "https://github.com/pysam-developers/pysam/actions/runs/34100834410",
+          "https://github.com/pysam-developers/pysam/pull/1434"
+        ]
+      },
+      {
+        "name": "Andreas Heger (`@AndreasHeger`)",
+        "role": "Original author, package metadata author, and co-maintainer who merged Linux aarch64 wheel support (#1071).",
+        "sources": [
+          "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/pyproject.toml",
+          "https://github.com/pysam-developers/pysam/pull/1071"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Direct builds run `python setup.py build` (which configures and builds vendored `htslib` in `<build_temp>/htslib` via `autoconf`/`make` during `build_ext.build_extensions()`, then compiles Cython extensions with `setuptools` and `Cython>=3,<4`) and test via `PYTHONPATH=$(echo $GITHUB_WORKSPACE/build/lib.*) pytest`.\n\n- CI (`.github/workflows/ci.yaml`): `direct` tests Linux (`x86_64`, `arm64`) and macOS (`arm64`, `x86_64`) across Python 3.9 to 3.15; `system` tests FreeBSD 15.1 and NetBSD 11.0 via `cross-platform-actions/action@v1`; `sdist` builds and installs from `python setup.py sdist` on Linux and macOS; `conda` tests a Conda build on Ubuntu.\n- Release (`.github/workflows/release.yaml`): `build_wheels` runs `pypa/cibuildwheel@v4.2.1` on native `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, and `macos-15-intel` runners using `[tool.cibuildwheel]` in `pyproject.toml` (`before-all` invokes `devtools/install-prerequisites.sh`, `test-command` runs `pytest {project}/tests`), `build_sdist` creates the sdist, and `upload_pypi` publishes via `pypa/gh-action-pypi-publish@release/v1`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "autoconf",
+        "make",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "pysam 0.24.1 on PyPI publishes 43 files: 1 sdist and 42 wheels for cp39-cp315 across macosx_x86_64, macosx_arm64, manylinux_2_24/2_28_x86_64, manylinux_2_24/2_28_aarch64, musllinux_1_2_x86_64, and musllinux_1_2_aarch64; 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "pysam",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pysam/"
+        },
+        {
+          "evidence": "GitHub Releases publish source tags only (latest v0.24.1 on 2026-09-07); binary wheels are published to PyPI via .github/workflows/release.yaml.",
+          "kind": "github_release",
+          "name": "pysam-developers/pysam Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pysam-developers/pysam/releases"
+        },
+        {
+          "evidence": "Bioconda recipe for pysam 0.24.1 lists extra.additional-platforms as linux-aarch64 and osx-arm64 only (plus default linux-64 and osx-64), with no linux-riscv64.",
+          "kind": "distribution_package",
+          "name": "Bioconda pysam",
+          "riscv64": "absent",
+          "url": "https://github.com/bioconda/bioconda-recipes/blob/master/recipes/pysam/meta.yaml"
+        },
+        {
+          "evidence": "Debian/Ubuntu resolute ships python3-pysam 0.23.3+ds-2build1 for riscv64, linking against system libhts3t64, zlib1g, libc6, and python3.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (resolute) python3-pysam",
+          "riscv64": "published",
+          "url": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-pysam"
+        },
+        {
+          "evidence": "Downstream RISE index hosts pysam 0.24.1 wheels for cp312, cp313, and cp314 tagged manylinux_2_38_riscv64.manylinux_2_39_riscv64 built from riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pysam/"
+        }
+      ],
+      "riscv64_toolchain": "Linux `riscv64` has full tier-1 C toolchain support (GCC 13.3 on Ubuntu 24.04 `riscv64`, GCC 14+ in `manylinux_2_39_riscv64` AlmaLinux 10, and Alpine musl GCC in `musllinux_1_2_riscv64`).\n\n- `pypa/cibuildwheel@v4.2.1` (already pinned in `.github/workflows/release.yaml`) ships `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, both with CPython 3.9 through 3.15 (`cp39` to `cp315`).\n- All Python build and test dependencies (`setuptools>=59.0`, `Cython>=3,<4`, `pytest>=6`, `mypy`) publish pure-Python `py3-none-any.whl` packages on public PyPI, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY` is required.\n- Vendored `htslib-1.25`, `samtools-1.25`, and `bcftools-1.25` have no `riscv64`-incompatible assembly; `htslib/configure` recognizes `riscv64-unknown-linux-gnu` cleanly.\n- Local Docker check using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed `pip install Cython pytest setuptools` succeeds from public PyPI on `riscv64` (`Cython 3.3.2`) and `htslib/configure` detects `riscv64-unknown-linux-gnu` and `zlib`; full compilation inside the sandboxed container stopped at missing `libbz2-dev` because `ports.ubuntu.com` is blocked by the sandbox egress allowlist (not a `riscv64` defect)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yaml",
+        ".github/workflows/release.yaml",
+        "devtools/check-platform.sh",
+        "devtools/install-prerequisites.sh"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `riscv64` (`actual=riscv`) recognition to `devtools/check-platform.sh`.",
+        "Update the `dnf` branch of `devtools/install-prerequisites.sh` to fall back to `emulate=yes` (`devtools/emulate-tools.py`) when `samtools`, `bcftools`, or `htslib-tools` are unavailable on `riscv64`.",
+        "Add `arch: riscv` (`ubuntu-24.04-riscv`, `manylinux_2_39`, `musllinux_1_2`, excluding `macos`) to `.github/workflows/release.yaml`.",
+        "Add a `linux/riscv` entry (`ubuntu-24.04-riscv`) to the `direct` job in `.github/workflows/ci.yaml`.",
+        "Verify `ci.yaml` and a `release/*` branch run of `release.yaml` on the fork across `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`devtools/check-platform.sh` currently exits 2 on `riscv64` and must map `riscv64` to `riscv`. `devtools/install-prerequisites.sh` runs as `cibuildwheel` `before-all` and currently aborts on `manylinux_2_39_riscv64` (`dnf`) because EPEL lacks `samtools`/`bcftools`/`htslib-tools` for `riscv64`; it must fall back to `emulate=yes` (`devtools/emulate-tools.py`). `devtools/artifactname.py` was tested locally and already parses `riscv64` wheel tags without changes.",
+          "paths": [
+            "devtools/check-platform.sh",
+            "devtools/install-prerequisites.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yaml` tests Linux `x86_64` and `linux/arm` (`ubuntu-26.04-arm`) in the `direct` job; adding a `linux/riscv` entry on `ubuntu-24.04-riscv` provides continuous `riscv64` build and `pytest` coverage matching the existing lean matrix policy (commit `8e87bb8c`).",
+          "paths": [
+            ".github/workflows/ci.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yaml` builds all official PyPI wheels on native per-architecture runners via `pypa/cibuildwheel@v4.2.1` and uploads them via `upload_pypi`. Adding `arch: riscv` (`ubuntu-24.04-riscv`, excluding `macos`) with `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39` and `CIBW_MUSLLINUX_RISCV64_IMAGE: musllinux_1_2` automatically flows `riscv64` wheels into `upload-artifact` and `upload_pypi`.",
+          "paths": [
+            ".github/workflows/release.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` require no changes: `pyproject.toml` already delegates `before-all` to `devtools/install-prerequisites.sh`, sets `test-command = \"pytest {project}/tests\"`, and declares pure-Python build dependencies (`setuptools>=59.0`, `Cython>=3,<4`). `setup.py` has no architecture-specific branches blocking `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No documentation files require changes: `README.rst`, `INSTALL`, `doc/installation.rst`, and `doc/developer.rst` are architecture-neutral, and `NEWS` is updated only by `@jmarshall` on release commits.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed in `pysam/`, `htslib/`, `samtools/`, or `bcftools/`: grep across `pysam/`, `setup.py`, `devtools/`, and `htslib/htscodecs/` found no `riscv64`-blocking architecture switches or assembly, `htslib/configure` recognizes `riscv64-unknown-linux-gnu`, and both `riseproject-dev/python-wheels` and Ubuntu 26.04 build `pysam` for `riscv64` with zero architecture patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` contribution can add official `linux/riscv64` CI testing and PyPI wheel builds to `pysam-developers/pysam`.\n\n- **Release coverage**: `pysam 0.24.1` on PyPI publishes 42 wheels covering CPython 3.9 to 3.15 for macOS (`x86_64`, `arm64`) and Linux (`manylinux_2_28` and `musllinux_1_2` on `x86_64` and `aarch64`), with no `riscv64` wheels. There is no separate wheels repository.\n- **Dependencies and toolchain**: `pysam` has zero runtime Python dependencies. Build (`setuptools>=59.0`, `Cython>=3,<4`) and test (`pytest`, `mypy`) dependencies all publish pure-Python `py3-none-any` wheels on public PyPI, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed. `pypa/cibuildwheel@v4.2.1` (already used in `.github/workflows/release.yaml`) ships both `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` with CPython 3.9 through 3.15.\n- **Native per-architecture runner precedent**: Upstream migrated away from slow QEMU emulation to native per-architecture GitHub Actions runners in commit `3db05f9e` (`ubuntu-24.04-arm`, `ubuntu-latest`, `macos-latest`, `macos-15-intel` with `CIBW_ARCHS: native` in `release.yaml`, and `ubuntu-26.04-arm` in `ci.yaml`). Therefore `ubuntu-24.04-riscv` is the exact topology precedent.\n- **Required helper script updates**: `devtools/check-platform.sh` currently rejects `riscv64` with exit code 2 and must recognize `riscv64` (`actual=riscv`). `devtools/install-prerequisites.sh` must update its `dnf` branch (used in AlmaLinux 10-based `manylinux_2_39_riscv64`) so that when `epel-release` or `samtools`/`bcftools`/`htslib-tools` are unavailable on `riscv64`, it installs the available build libraries (`zlib-devel`, `bzip2-devel`, `xz-devel`, plus `curl-devel`/`openssl-devel` if present) and sets `emulate=yes` to symlink `devtools/emulate-tools.py`, matching the existing `yum` and `apk` (`musllinux`) fallback.\n- **Fork guards and risks**: Neither `ci.yaml` nor `release.yaml` has fork guards; `release.yaml` triggers on `release/*` branches and `v*` tags (with `upload_pypi` gated by GitHub Environments). Risks to verify during development: (1) whether `actions/setup-python@v7` provides Python 3.12/3.13/3.14 on `ubuntu-24.04-riscv` in `ci.yaml` (fallback: use system Python 3.12 or verify available toolcache versions); (2) whether `curl-devel`/`openssl-devel` are present in `manylinux_2_39_riscv64` (note `#1420` dynamically loads `libcurl`/`libcrypto`, and `htslib` gracefully disables libcurl if headers are absent); (3) whether `musllinux_1_2_riscv64` builds and passes all `pytest` tests cleanly across `cp39` to `cp315`.",
+      "required_changes": [
+        "Update `devtools/check-platform.sh` to map `riscv64` (`uname -m`) to `actual=riscv`.",
+        "Update `devtools/install-prerequisites.sh` `dnf` branch to handle missing EPEL `samtools`/`bcftools`/`htslib-tools` (and optional `curl-devel`/`openssl-devel`) on `riscv64` by falling back to `emulate=yes`.",
+        "Update `.github/workflows/release.yaml` to add `riscv` to `matrix.arch` on `ubuntu-24.04-riscv` (excluding `macos`) and set `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39` and `CIBW_MUSLLINUX_RISCV64_IMAGE: musllinux_1_2`.",
+        "Update `.github/workflows/ci.yaml` to add a `linux/riscv` matrix entry running on `ubuntu-24.04-riscv`."
+      ],
+      "why": [
+        "PyPI `pysam 0.24.1` ships 42 wheels for `x86_64` and `aarch64`/`arm64` but zero `riscv64` wheels.",
+        "Upstream already uses native per-architecture GitHub Actions runners with `pypa/cibuildwheel@v4.2.1`, which supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+        "All build and test Python dependencies (`setuptools`, `Cython`, `pytest`, `mypy`) have pure-Python wheels on public PyPI, and no native C/Cython patches are required.",
+        "Only four configuration/helper files need bounded updates: `release.yaml`, `ci.yaml`, `devtools/check-platform.sh`, and `devtools/install-prerequisites.sh`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, pyproject.toml [project.urls], ReadTheDocs, and web search for any official pysam blog or announcement channel."
+        },
+        "findings": "No official project blog exists for `pysam`; release notes and announcements are published in `NEWS`, ReadTheDocs (`release.html`), and GitHub Releases.",
+        "justification": "Verified via README.rst, pyproject.toml [project.urls], ReadTheDocs, and web search that pysam-developers maintains no official blog; all release announcements occur in NEWS and GitHub Releases.",
+        "queries": [
+          "web_search \"pysam\" blog OR announcement release riscv64 OR wheel",
+          "inspect README.rst, pyproject.toml, and pysam.readthedocs.io for blog links"
+        ],
+        "sources": [
+          {
+            "finding": "[project.urls] lists only Documentation and Release notes on pysam.readthedocs.io; no blog or news feed URL exists.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/pyproject.toml"
+          },
+          {
+            "finding": "README.rst links only to Bioconda, PyPI, ReadTheDocs, samtools, and pysam-user-group; no project blog exists.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows (ci.yaml, release.yaml), all devtools scripts, the last 15 commits on both workflows, all commits on check-platform.sh and install-prerequisites.sh, and the latest workflow runs."
+        },
+        "findings": "Both `.github/workflows/ci.yaml` and `.github/workflows/release.yaml` are hand-written by `@jmarshall`, use native per-architecture GitHub Actions runners (no QEMU emulation), and have no fork guards.\n\n- In `release.yaml`, `build_wheels` runs on `ubuntu-24.04-arm` / `ubuntu-latest` / `macos-latest` / `macos-15-intel` with `CIBW_ARCHS: native`, `devtools/check-platform.sh` (which currently only accepts `arm*|aarch*` and `x86*` and exits 2 on `riscv64`), `pypa/cibuildwheel@v4.2.1`, and `devtools/artifactname.py` (verified locally to handle `riscv64` wheel filenames cleanly).\n- `pyproject.toml` sets `before-all = \"{project}/devtools/install-prerequisites.sh {project}/devtools/emulate-tools.py /usr/local/bin\"`. The `dnf` branch in `devtools/install-prerequisites.sh` currently runs `dnf -y install epel-release` and `dnf -y install ... samtools bcftools htslib-tools` with `#!/bin/sh -e`, which fails on `manylinux_2_39_riscv64` because EPEL lacks those packages for `riscv64`; falling back to `emulate=yes` matches the existing `yum` and `apk` branches.\n- `ci.yaml` tests `linux/arm` natively on `ubuntu-26.04-arm` (Python 3.13) following commit `8e87bb8c` (keeping `direct` jobs lean by testing each platform and Python version once).",
+        "queries": [
+          "actions_list list_workflows pysam-developers/pysam",
+          "actions_list list_workflow_runs ci.yaml and release.yaml",
+          "list_commits .github/workflows/ci.yaml, .github/workflows/release.yaml, devtools/check-platform.sh, devtools/install-prerequisites.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native per-architecture runners (ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel) with pypa/cibuildwheel@v4.2.1, CIBW_ARCHS=native, and matrix kind=[macos, many, musl], arch=[arm, intel], build=[cp39-311, cp312-313, cp314-315]. No fork guards.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/.github/workflows/release.yaml"
+          },
+          {
+            "finding": "Uses native ubuntu-26.04-arm for linux/arm (Python 3.13) alongside ubuntu-latest, macos-latest, and macos-15-intel in direct job; runs sdist, conda, and BSD VM tests. No fork guards.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "Commit by `@jmarshall` migrating ARM wheel builds from Cirrus CI / QEMU emulation to native GitHub Actions ARM runners (ubuntu-24.04-arm, macos-latest) and splitting manylinux/musllinux jobs to run in parallel.",
+            "url": "https://github.com/pysam-developers/pysam/commit/3db05f9e7e8be9718cd8008af012010fba65f4c8"
+          },
+          {
+            "finding": "Commit by `@jmarshall` introducing devtools/emulate-tools.py and wiring devtools/install-prerequisites.sh to symlink samtools/bcftools/bgzip/tabix when native packages are absent (already used on musllinux/apk and yum fallback).",
+            "url": "https://github.com/pysam-developers/pysam/commit/0c203482602f36d8fa743dd09470121fc9926a25"
+          },
+          {
+            "finding": "Latest Publish wheels run (#123 on tag v0.24.1, 2026-09-07) succeeded across all macOS, manylinux, and musllinux matrix jobs.",
+            "url": "https://github.com/pysam-developers/pysam/actions/runs/34100834410"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level and doc/ documentation files in the upstream checkout at b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d."
+        },
+        "findings": "Documentation in `README.rst`, `INSTALL`, `doc/installation.rst`, and `doc/developer.rst` does not restrict supported Linux CPU architectures; `NEWS` summarizes built wheel architectures on release commits.\n\n- `doc/developer.rst` specifies Python 3.9 as the minimum language level for both `pysam` code and infrastructure scripts (avoiding Python 3.10+ syntax such as `type | None`).\n- `doc/installation.rst` explains both builtin (vendored `htslib`) and external `htslib` builds, and notes that `pip install pysam` uses prebuilt wheels when available.",
+        "highlights": [
+          "`doc/developer.rst` requires Python 3.9 compatibility across both `pysam` code and infrastructure scripts.",
+          "No user documentation restricts Linux CPU architectures; `NEWS` lists wheel architectures on release commits only."
+        ],
+        "queries": [
+          "read ./fork/README.rst, ./fork/INSTALL, ./fork/AUTHORS, ./fork/NEWS, ./fork/pyproject.toml, ./fork/setup.cfg",
+          "read ./fork/doc/developer.rst, ./fork/doc/installation.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python >=3.9 minimum language level (no 3.10+ union syntax or parenthesized context managers in pysam or infrastructure scripts), directory layout, Sphinx doc build, and pytest test invocation.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/doc/developer.rst"
+          },
+          {
+            "finding": "Release notes for 0.24.1 explicitly list wheel platforms ('macOS and Linux (manylinux_2_28 and musllinux_1_2) on both ARM and x86-64'); updated only by `@jmarshall` on release commits.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/NEWS"
+          },
+          {
+            "finding": "Specifies requires-python>=3.9, build-system setuptools>=59.0 and Cython>=3,<4, and [tool.cibuildwheel] before-all and test-command.",
+            "url": "https://github.com/pysam-developers/pysam/blob/b367cc1f9f09c357a267eb7ef2c0e675dd1d5e5d/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file for pysam, htslib, samtools, and bcftools."
+        },
+        "findings": "No RISE software ecosystem report exists for `pysam` (or its vendored libraries `htslib`, `samtools`, `bcftools`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching all of projects.yml for pysam, htslib, samtools, and bcftools; zero matches exist.",
+        "queries": [
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "get_file_contents riseproject-dev/sw-ecosystem projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no matching report for pysam, htslib, samtools, or bcftools.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "projects.yml contains no entry matching pysam, htslib, samtools, or bcftools.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered pysam-user-group from README.rst, fetched its Google Groups index, and ran web search across the archive for riscv, aarch64, arm64, and wheel discussions."
+        },
+        "findings": "`README.rst` links to the `pysam-user-group` Google Group (`https://groups.google.com/g/pysam-user-group`). Fetching the group index and searching its archive for RISC-V, `aarch64`, `arm64`, and wheel discussions returned no RISC-V threads; active development and release discussions happen on GitHub Issues and PRs.",
+        "queries": [
+          "fetch_content https://groups.google.com/g/pysam-user-group",
+          "web_search site:groups.google.com \"pysam-user-group\" riscv OR aarch64 OR arm64 OR wheel"
+        ],
+        "sources": [
+          {
+            "finding": "Google Group linked from README.rst has 478 threads, mostly legacy user questions and recent spam; web search found no RISC-V or riscv64 discussions.",
+            "url": "https://groups.google.com/g/pysam-user-group"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer reviews, comments, and commit messages across 14 PRs and 2 architecture issues authored or reviewed by `@jmarshall` and `@AndreasHeger`."
+        },
+        "findings": "John Marshall (`@jmarshall`) is the active primary maintainer, CI/release owner, and reviewer for `pysam-developers/pysam`; Andreas Heger (`@AndreasHeger`) is the founder and co-maintainer.\n\n- Both maintainers welcomed earlier Linux `aarch64` (`#1029`, `#1071`) and macOS `arm64` (`#1135`) wheel support.\n- `@jmarshall` maintains strict engineering standards for workflows and packaging: keep the CI matrix lean (commit `8e87bb8c`), use native GitHub Actions runners rather than slow QEMU emulation (commit `3db05f9e`), preserve Python 3.9 compatibility in scripts, and use minimal, well-explained commits.",
+        "highlights": [
+          "`@jmarshall` is the primary active maintainer and release owner; keep changes minimal, well-tested, and aligned with native runner precedent.",
+          "Both `@jmarshall` and `@AndreasHeger` welcomed prior `aarch64` (`#1029`, `#1071`) and macOS `arm64` (`#1135`) wheel contributions.",
+          "Avoid expanding CI unnecessarily: `ci.yaml` tests each platform/Python version sparingly (commit `8e87bb8c`) and `release.yaml` uses native runners (`CIBW_ARCHS: native`)."
+        ],
+        "queries": [
+          "pull_request_read get_comments and get_reviews on #1009, #1030, #1071, #1168, #1173, #1216, #1219, #1245, #1406, #1415, #1420, #1426, #1427, #1434",
+          "issue_read get_comments on #1029 and #1135"
+        ],
+        "sources": [
+          {
+            "finding": "`@jmarshall` emphasizes clean git history, accurate authorship attribution, and concise GitHub Actions workflows.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1009#issuecomment-925288813"
+          },
+          {
+            "finding": "`@jmarshall` reviews packaging changes with deep knowledge of PEP 517/setuptools and prefers minimal, standards-compliant fixes.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1216#issuecomment-1712498809"
+          },
+          {
+            "finding": "`@jmarshall` scrutinizes large or unvetted external PRs and expects contributors to engage in good faith with focused, well-justified changes.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1427#issuecomment-6541530862"
+          },
+          {
+            "finding": "`@jmarshall` frequently rewrites or refines small fixes directly and expects accompanying tests.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1406#issuecomment-4406062989"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pysam-developers org repositories, GitHub Releases, public PyPI pysam 0.24.1 and all build/test dependencies, RISE PyPI simple index, Bioconda recipe, and Debian/Ubuntu resolute riscv64 packages."
+        },
+        "findings": "`pysam-developers` has no separate wheels repository (only `pysam` and WIP `pysam2`). Official wheels are built and published directly from `pysam-developers/pysam` via `.github/workflows/release.yaml`.\n\n- Public PyPI (`pysam 0.24.1`) has 42 wheels across CPython 3.9 to 3.15 for macOS (`x86_64`, `arm64`) and Linux (`manylinux_2_28`, `musllinux_1_2` on `x86_64` and `aarch64`), with zero `riscv64` wheels.\n- Every build and test Python dependency (`setuptools`, `Cython`, `pytest`, `mypy`) has pure-Python `py3-none-any` wheels on public PyPI (`cython-3.3.2-py3-none-any.whl`, `setuptools-80.9.0-py3-none-any.whl`, `pytest-9.2.0-py3-none-any.whl`, `mypy-2.4.1-py3-none-any.whl`). RISE also mirrors compiled `cython` and `mypy` `riscv64` wheels on `https://pypi.riseproject.dev/simple`, but upstream does not need `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY`.\n- Bioconda ships `linux-aarch64` and `osx-arm64` but not `linux-riscv64`; Ubuntu 26.04 (`resolute`) ships `python3-pysam` (`0.23.3+ds-2build1`) on `riscv64`.",
+        "queries": [
+          "search_repositories org:pysam-developers",
+          "list_releases pysam-developers/pysam",
+          "project_graph_query pysam 0.24.1 files, cython, mypy, pytest pure-Python wheels",
+          "fetch_content https://pypi.org/simple/pysam/, https://pypi.riseproject.dev/simple/pysam/, https://pypi.org/pypi/setuptools/80.9.0/json, https://pypi.org/pypi/pytest/9.0.2/json",
+          "get_file_contents bioconda/bioconda-recipes recipes/pysam/meta.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release pysam 0.24.1 has 43 files (1 sdist + 42 wheels for cp39-cp315 on macosx x86_64/arm64, manylinux_2_24/2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64); zero riscv64 wheels.",
+            "url": "https://pypi.org/simple/pysam/"
+          },
+          {
+            "finding": "RISE wheel index publishes pysam 0.24.1 wheels for cp312, cp313, and cp314 tagged manylinux_2_38_riscv64.manylinux_2_39_riscv64.",
+            "url": "https://pypi.riseproject.dev/simple/pysam/"
+          },
+          {
+            "finding": "cibuildwheel v4.2.1 pins quay.io/pypa/manylinux_2_39_riscv64 and quay.io/pypa/musllinux_1_2_riscv64, with cp39-cp315 in build-platforms.toml.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.2.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Bioconda builds pysam 0.24.1 for linux-64, osx-64, linux-aarch64, and osx-arm64 only; no linux-riscv64.",
+            "url": "https://github.com/bioconda/bioconda-recipes/blob/master/recipes/pysam/meta.yaml"
+          },
+          {
+            "finding": "Build dependency setuptools publishes pure-Python py3-none-any wheels on public PyPI; Cython (3.3.2), pytest (9.2.0), and mypy (2.4.1) also publish pure-Python py3-none-any wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/80.9.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue #51 description, checked all comments (0 comments), read /tmp/gh-aw/agent/history.json (0 prior steering/plans/timeline entries), and inspected both linked downstream files in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#51` has no comments and no prior planning or worker history. Downstream `riseproject-dev/python-wheels` already builds and verifies `pysam 0.24.1` `manylinux_2_39_riscv64` wheels on `ubuntu-24.04-riscv` using `cibuildwheel` with zero architecture source patches.\n\n- The single downstream patch only bundles vendored license files (`LICENSE.htslib`, `LICENSE.samtools`, `LICENSE.bcftools`) at the repository root.\n- The downstream `cibw-before-all-linux` command reveals a critical packaging detail: `samtools`, `bcftools`, and `htslib-tools` are not packaged in EPEL for `riscv64`, so the `dnf` branch must fall back to upstream's own `devtools/emulate-tools.py`.",
+        "queries": [
+          "issue_read get_comments riseproject-dev/porting-agent#51",
+          "get_file_contents riseproject-dev/python-wheels .github/workflows/build-pysam.yml",
+          "get_file_contents riseproject-dev/python-wheels patches/pysam/0.24.1"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies pysam 0.24.1 as a Level-0 riscv64 upstreaming candidate with no runtime deps, build deps Cython<4,>=3 and setuptools>=59.0, and no comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/51"
+          },
+          {
+            "finding": "Downstream workflow builds pysam 0.24.1 manylinux_riscv64 wheels on ubuntu-24.04-riscv via cibuildwheel; notes that EPEL lacks samtools/bcftools/htslib-tools on riscv64 and falls back to upstream devtools/emulate-tools.py.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pysam.yml"
+          },
+          {
+            "finding": "Single downstream patch only copies vendored LICENSE files for htslib, samtools, and bcftools to the repo root for RISE wheel license policy; zero riscv64 architecture patches are needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/264815d2402c0d669ea66a0c256bec7012dce22d/patches/pysam/0.24.1/0001-Widen-the-default-license_files-glob-to-cover-vendor.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in pysam-developers/pysam across three architecture and wheel-building queries; all result sets were complete without truncation, and key precedent issues #1029 and #1135 were read in full."
+        },
+        "findings": "There are zero upstream issues mentioning RISC-V, `riscv64`, `rv64`, `ppc64le`, `s390x`, or `loong64` in `pysam-developers/pysam`.\n\n- Architecture precedent comes from `#1029` (Linux `aarch64` wheels) and `#1135` (macOS `arm64` wheels), both of which maintainers (`@jmarshall` and `@AndreasHeger`) welcomed and resolved by extending the `cibuildwheel` release workflow.",
+        "queries": [
+          "search_issues pysam-developers/pysam: riscv riscv64 rv64 risc-v",
+          "search_issues pysam-developers/pysam: aarch64 arm64 wheels cibuildwheel manylinux musllinux",
+          "search_issues pysam-developers/pysam: ppc64le s390x loong64 architecture platform"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'Add AArch64 wheel support' (opened by `@odidev`, closed 2022-03-24 by `@AndreasHeger` via PR #1071); both `@jmarshall` and `@AndreasHeger` welcomed AArch64 wheel builds via cibuildwheel on GitHub Actions.",
+            "url": "https://github.com/pysam-developers/pysam/issues/1029"
+          },
+          {
+            "finding": "Closed issue 'Mac ARM64 wheels are not available'; `@jmarshall` closed it on 2023-10-05 after enabling ARM macOS wheels in release 0.22.0.",
+            "url": "https://github.com/pysam-developers/pysam/issues/1135"
+          },
+          {
+            "finding": "Historical issue 'macOS and Linux wheels' establishing upstream's commitment to publishing prebuilt binary wheels on PyPI.",
+            "url": "https://github.com/pysam-developers/pysam/issues/722"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs for RISC-V and architecture/wheel keywords (0 RISC-V PRs, 22 wheel/arch PRs), plus inspected the 30 most recently updated PRs and read discussions on #1009, #1030, #1071, #1168, #1173, #1216, #1219, #1420, #1421, #1426, #1427, and #1434."
+        },
+        "findings": "There are zero upstream PRs for RISC-V or `riscv64` in `pysam-developers/pysam`.\n\n- Prior architecture additions (`#1030`, `#1071` for Linux `aarch64`) were accepted cleanly.\n- Recent wheel-related PRs (`#1420`, `#1434`) show `@jmarshall` actively modernizing Linux wheel builds: dynamically loading `libcurl` and `libcrypto` via `dlopen()` during wheel builds (which removes the need to bundle 20+ networking libraries) and deferring `htslib` configuration to `build_ext`.\n- Note from `#1427`: `@jmarshall` scrutinizes contributor authenticity and expects concise, well-tested, idiomatic changes.",
+        "queries": [
+          "search_pull_requests pysam-developers/pysam: riscv OR riscv64 OR rv64",
+          "search_pull_requests pysam-developers/pysam: aarch64 OR arm64 OR cibuildwheel OR manylinux OR musllinux OR wheel",
+          "list_pull_requests pysam-developers/pysam state=all sort=updated perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@odidev` ('Add Linux AArch64 wheel build support') adding aarch64 wheel builds to GitHub Actions; merged by `@AndreasHeger`.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1071"
+          },
+          {
+            "finding": "Merged PR by `@jmarshall` ('Prevent libcurl/libcrypto/et al being bundled in Linux wheels') dynamically loading libcurl.so.4 and libcrypto.so.{4,3,1.1} via dlopen() when CIBUILDWHEEL is set, avoiding bundling 20+ libraries and fixing Debian/Ubuntu/Fedora CA bundle paths.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1420"
+          },
+          {
+            "finding": "Merged PR by `@jmarshall` (2026-12-09) overhauling setup.py to defer HTSlib configure/build to build_ext.build_extensions() in <build_temp>/htslib and drop Cythonised .c files from the sdist.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1434"
+          },
+          {
+            "finding": "Open PR by `@DylanCosto` ('Enable libdeflate in Linux wheels') touching CI/prerequisites; no maintainer review yet.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1421"
+          },
+          {
+            "finding": "Open PR by `@smeng9` ('Build on Windows with MinGW-w64, test on CI, and release wheels'); `@jmarshall` expressed strict scrutiny of unvetted or automated PRs.",
+            "url": "https://github.com/pysam-developers/pysam/pull/1427"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official project documentation site linked from README.rst and pyproject.toml (https://pysam.readthedocs.io/en/latest/)."
+        },
+        "findings": "The official project website is `https://pysam.readthedocs.io/en/latest/`, rendered directly from `doc/` in `pysam-developers/pysam`. It documents installation via `pip install pysam` and Bioconda, notes the vendored `htslib-1.25`/`samtools-1.25`/`bcftools-1.25` versions, and contains no RISC-V discussion or platform exclusion.",
+        "queries": [
+          "fetch_content https://pysam.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs site built from doc/ in pysam-developers/pysam (dated Dec 11, 2026, version 0.24.1, wrapping htslib-1.25/samtools-1.25/bcftools-1.25); links to PyPI and htslib.org, with no separate architecture policy.",
+            "url": "https://pysam.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pysam` (`pysam-developers/pysam`) is a Cython/C Python extension wrapping vendored `htslib-1.25`, `samtools-1.25`, and `bcftools-1.25`. Its latest PyPI release (`0.24.1`, published 2026-09-07) ships 42 binary wheels covering CPython 3.9 through 3.15 across macOS (`x86_64`, `arm64`) and Linux (`manylinux_2_28` and `musllinux_1_2` on `x86_64` and `aarch64`), plus an sdist, with no `riscv64` wheels.\n\nUpstream already builds all Linux and macOS wheels on native per-architecture GitHub Actions runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`) using `pypa/cibuildwheel@v4.2.1` with `CIBW_ARCHS: native`, and tests `linux/arm` natively on `ubuntu-26.04-arm` in `.github/workflows/ci.yaml`. `cibuildwheel@v4.2.1` already ships `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images covering CPython 3.9 through 3.15. Every Python build and test dependency (`setuptools`, `Cython`, `pytest`, `mypy`) publishes pure-Python `py3-none-any` wheels on public PyPI, and `pysam` has zero runtime Python dependencies.\n\nDownstream evidence from `riseproject-dev/python-wheels` (which builds and publishes `pysam 0.24.1` `manylinux_2_39_riscv64` wheels with no architecture source patches) and Ubuntu 26.04 (`python3-pysam` on `riscv64`) confirms that no C/Cython native source changes are needed. A bounded `configuration_integration` change updating `.github/workflows/release.yaml`, `.github/workflows/ci.yaml`, `devtools/check-platform.sh`, and `devtools/install-prerequisites.sh` (adding `riscv64` recognition and a `dnf` fallback to `devtools/emulate-tools.py` when EPEL lacks `samtools`/`bcftools`/`htslib-tools` on `riscv64`) can add official `riscv64` CI and wheel builds.",
+    "tracking_issue_description_digest": "8dd4c9b513a790d69bf813e192242e0ad67bc879a0fa159dfa596c77943fe132"
+  },
+  "digests": {
+    "artifact": "sha256:7f96bfa782b3316f1aece53369369fce229743c7e9a819ffe97530c23f57fd88"
+  },
+  "evidence_id": "plan-pysam-developers--pysam--51-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend develop (configuration_integration) for pysam-developers/pysam: pysam 0.24.1 publishes 42 wheels (cp39-cp315 across macOS and Linux manylinux_2_28/musllinux_1_2 on x86_64 and aarch64) with no riscv64 wheels on PyPI. Upstream uses native per-architecture GitHub Actions runners with pypa/cibuildwheel@v4.2.1 (which already supports manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp39-cp315), and all build/test Python dependencies (setuptools, Cython, pytest, mypy) have pure-Python py3-none-any wheels on public PyPI. Adding linux/riscv64 support requires bounded configuration updates to .github/workflows/release.yaml, .github/workflows/ci.yaml, devtools/check-platform.sh, and devtools/install-prerequisites.sh (dnf fallback to devtools/emulate-tools.py when EPEL lacks samtools/bcftools/htslib-tools on riscv64)."
+}

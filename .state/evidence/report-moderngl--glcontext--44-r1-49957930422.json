@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-17T02:45:58.998338+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073147565,
+      "run_id": "49957930422"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ed9550221eedeec84bc47dd1fb87027875414f88",
+    "head_before": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "patch": {
+      "base": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+      "head": "ed9550221eedeec84bc47dd1fb87027875414f88",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/glcontext"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.release.strategy.matrix.os, guarded actions/setup-python@v6 with if: matrix.os != 'ubuntu-24.04-riscv', added a venv step creating ${RUNNER_TEMP:-/tmp}/venv from system python3 and prepending it to GITHUB_PATH, and added pull_request: in a separate {debug} commit.",
+          "evidence": "linux/riscv64 Docker reproduction exited 0 (log sha256 85f3c4014faecaaebc876b36ff22002ca9eb1179019a2441df77fbab687814d0); YAML parsed cleanly; 3 independent reviewers returned OK with 0 findings on series digest afc0a9dbaba43c2daf76b39f8f644d549e66fab9ee2bc647db8d8fa5a4520794.",
+          "lesson": "Creating the venv under ${RUNNER_TEMP:-/tmp}/venv keeps the checkout clean for cibuildwheel while avoiding PEP 668 EXTERNALLY-MANAGED errors on Ubuntu 24.04.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with RUNNER_TEMP venv fallback and {debug} pull_request trigger"
+        },
+        {
+          "description": "Attempted apt-get update && apt-get install libx11-dev libegl1 inside the linux/riscv64 reproduction container to compile both x11.cpp and egl.cpp locally.",
+          "evidence": "apt-get update exited 100 (HTTP 403 Forbidden from egress proxy for ports.ubuntu.com; log sha256 d9e2d42b13202ef7590740046bf63002451afee465d87f35528566a8c173587b).",
+          "lesson": "Use preinstalled g++/python3-venv/python3-dev plus public PyPI for local riscv64 verification and rely on fork PR CI inside PyPA manylinux/musllinux containers for full x11+egl wheel builds.",
+          "outcome": "failed",
+          "title": "Install libx11-dev and libegl1 via apt-get in reproduction container for full x11+egl wheel test"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to .github/workflows/release.yml matrix with venv fallback for actions/setup-python@v6",
+          "why": "Follow upstream native per-architecture runner precedent (ubuntu-24.04-arm, windows-11-arm) and plan-moderngl--glcontext--44-r0 while avoiding missing riscv64 binaries in actions/setup-python@v6."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request trigger on .github/workflows/release.yml",
+          "why": "Upstream release.yml only has workflow_dispatch, so fork development PR CI would not otherwise execute Build on ubuntu-24.04-riscv."
+        }
+      ],
+      "contribution_id": "moderngl--glcontext/44",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "exit 100, log sha256 d9e2d42b13202ef7590740046bf63002451afee465d87f35528566a8c173587b; did not block venv, PyPI, cibuildwheel, sdist, or glcontext/egl.cpp verification.",
+          "what": "apt-get update inside reproduction container failed due to egress proxy 403 for ports.ubuntu.com"
+        }
+      ],
+      "history_digest": "318d37eaad09f0eb37b206bc30ba99ded79e6914a35b60458d30e8371390487b",
+      "open_items": [
+        "Verify in fork PR CI that cibuildwheel==3.4.1 builds all intended CPython versions cleanly on ubuntu-24.04-riscv under the existing CIBW_BUILD filter (cp38-cp314t) and that package-ubuntu-24.04-riscv merges into glcontext-3.2.0."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "afc0a9dbaba43c2daf76b39f8f644d549e66fab9ee2bc647db8d8fa5a4520794"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 completed with 3 independent reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions) reviewing series digest afc0a9dbaba43c2daf76b39f8f644d549e66fab9ee2bc647db8d8fa5a4520794. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/release.yml with a system-Python venv fallback bypassing actions/setup-python@v6, plus a separate {debug} commit adding a pull_request trigger so fork PR CI validates the release workflow.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker reproduction: venv + PyPI pure-Python deps + sdist + cibuildwheel --print-build-identifiers + egl.cpp compile/import",
+          "evidence": "exit 0, uname -m=riscv64, 18 riscv64 build identifiers, egl.cpython-312-riscv64-linux-gnu.so imported; log sha256 85f3c4014faecaaebc876b36ff22002ca9eb1179019a2441df77fbab687814d0",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load succeeded on both commits; triggers=['workflow_dispatch', 'pull_request'], 7 matrix.os entries.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/security, tests/CI coverage, simplicity/conventions) returned OK with 0 findings on series digest afc0a9dbaba43c2daf76b39f8f644d549e66fab9ee2bc647db8d8fa5a4520794.",
+          "result": "passed"
+        },
+        {
+          "check": "Local x11.cpp compilation and live EGL context test in reproduction container",
+          "evidence": "libx11-dev and libegl1 absent from base image and ports.ubuntu.com blocked by egress proxy (HTTP 403); covered by PyPA manylinux/musllinux containers in fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "moderngl--glcontext/44@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:12:16.306769+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49957930422"
+    }
+  },
+  "digests": {
+    "report": "439456c2346b590f5d625e6a28300e9b7eded6630aaf7f6b8fc11ff889eede0d"
+  },
+  "evidence_id": "report-moderngl--glcontext--44-r1-49957930422",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/release.yml with a system-Python venv fallback bypassing actions/setup-python@v6, plus a separate {debug} commit adding a pull_request trigger so fork PR CI validates the release workflow."
+}

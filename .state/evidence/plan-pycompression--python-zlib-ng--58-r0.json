@@ -1,0 +1,795 @@
+{
+  "collected_at": "2026-12-17T02:45:58.998338+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7"
+            },
+            {
+              "name": "uraimo/run-on-arch-action",
+              "version": "v3"
+            },
+            {
+              "name": "conda-incubator/setup-miniconda",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os:\n          - ubuntu-latest\n          - macos-15-intel\n          - macos-latest\n          - windows-latest\n          - windows-11-arm\n        cibw_archs_linux: [\"x86_64\"]\n        build_sdist: [true]\n        include:\n          - os: \"ubuntu-latest\"\n            cibw_archs_linux: \"aarch64\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -217,6 +217,8 @@ jobs:\n         include:\n           - os: \"ubuntu-latest\"\n             cibw_archs_linux: \"aarch64\"\n+          - os: \"ubuntu-latest\"\n+            cibw_archs_linux: \"riscv64\"\n     steps:\n       - uses: actions/checkout@v7\n         with:\n@@ -234,10 +236,10 @@ jobs:\n         with:\n           arch: ${{ matrix.os == 'windows-11-arm' && 'arm64' || 'x64' }}\n       - name: Set up QEMU\n-        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux == 'aarch64'}}\n+        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux != 'x86_64'}}\n         uses: docker/setup-qemu-action@v4\n         with:\n-          platforms: arm64\n+          platforms: ${{ matrix.cibw_archs_linux == 'aarch64' && 'arm64' || 'riscv64' }}\n       - name: Build wheels\n         run: cibuildwheel --output-dir dist",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add windows arm64 wheelbuilding (#73)",
+          "Re-enable PyPy wheel builds",
+          "Add extra pypy version, remove redundant sdist build",
+          "Publish to PyPI according to PyPA recommended method",
+          "Update included zlib-ng distribution to 2.3.3."
+        ],
+        "observations": "Commits use concise, imperative English titles starting with an uppercase letter (198 of 200) and no conventional-commit prefixes (0 of 200). Most titles omit a trailing period (191 of 200) and omit a body (188 of 200). `Signed-off-by:` trailers are not required (2 of 200). External PRs are merged either via merge commit or squash merge by `@rhpvorderman`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 200,
+          "range": "7924b3df2585..39cec01898a4 (last 200 non-merge commits on develop)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 200 non-merge commits (`7924b3df2585..39cec01898a4`) on `develop`: short imperative sentences starting with a capital letter, no conventional-commit prefixes, no `Signed-off-by:` requirement.",
+            "url": "https://github.com/pycompression/python-zlib-ng/commits/develop"
+          }
+        ],
+        "title_lengths": {
+          "max": 85,
+          "median": 30,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.rst",
+            "summary": "The Contributing section welcomes PRs and bug reports via GitHub; no CLA or DCO is required.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/README.rst"
+          },
+          {
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "summary": "Pull request checklist requiring a user-facing bullet in `CHANGELOG.rst` and documentation updates when applicable.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "instructions": [
+          "Target pull requests against the `develop` branch (default branch; `main` is updated only on release).",
+          "Add pull request details as a user-facing bullet under the current unreleased section in `CHANGELOG.rst`.",
+          "Update documentation if needed and verify Sphinx builds cleanly with `tox -e docs` (`sphinx-build -a -W -n`).",
+          "Ensure `tox -e lint` (`flake8` max-line-length 88, `mypy`) and CI tests pass.",
+          "Do not skip tests on newly added wheel architectures (`CIBW_TEST_SKIP` is rejected)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Contains a `Contributing` section inviting PRs and issues on GitHub; no standalone `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md` exists.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/README.rst"
+          },
+          {
+            "finding": "Requires contributors to add pull request details to `CHANGELOG.rst` and update documentation if needed.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Defines lint (`flake8` with max-line-length 88, `mypy`), test (`pytest`), docs (`sphinx-build -a -W -n`), and `twine_check` environments run in CI.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/tox.ini"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` containing a `### Checklist` section with two items: `CHANGELOG.rst` entry and documentation update if needed.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Confirmed `.github/` contains only `PULL_REQUEST_TEMPLATE.md`, `release_checklist.md`, and `workflows/`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/tree/develop/.github"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Pull request details were added to CHANGELOG.rst",
+              "Documentation was updated (if needed)"
+            ],
+            "content": "\n### Checklist\n- [ ] Pull request details were added to CHANGELOG.rst\n- [ ] Documentation was updated (if needed)\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "### Checklist"
+            ],
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Every newly enabled wheel architecture must be tested in CI; do not use `CIBW_TEST_SKIP`.",
+          "Verify wheel building and testing in fork CI before proposing upstream.",
+          "Add a concise user-facing bullet to `CHANGELOG.rst` under a new unreleased section at the top of the file."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires newly added wheel architectures to run the test suite during `cibuildwheel` (never `CIBW_TEST_SKIP`) and prefers evidence that both tests and wheel builds pass in a fork before merging.",
+                "login": "rhpvorderman",
+                "review_urls": [
+                  "https://github.com/pycompression/python-zlib-ng/pull/73#pullrequestreview-3534131310",
+                  "https://github.com/pycompression/python-zlib-ng/pull/80#issuecomment-4854042429",
+                  "https://github.com/pycompression/python-zlib-ng/pull/16#issuecomment-1805318627"
+                ],
+                "role": "Sole maintainer and reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.rst",
+            "reviewers": [
+              {
+                "expectations": "Expects a concise, user-facing bullet under the top unreleased version heading (e.g., `version 1.1.1-dev` or `version 1.2.0-dev`) matching the existing `+ Wheels are now built for ... architectures.` style.",
+                "login": "rhpvorderman",
+                "review_urls": [
+                  "https://github.com/pycompression/python-zlib-ng/pull/73#pullrequestreview-3534131310",
+                  "https://github.com/pycompression/python-zlib-ng/pull/84#pullrequestreview-5626786016"
+                ],
+                "role": "Sole maintainer and reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ci.yml",
+          "git log -- CHANGELOG.rst",
+          "PR reviews on #73, #79, #80, #84, #85"
+        ],
+        "sources": [
+          {
+            "finding": "`@rhpvorderman` reviewed and approved `.github/workflows/ci.yml` and `CHANGELOG.rst` changes for Windows arm64 wheel builds.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/73#pullrequestreview-3534131310"
+          },
+          {
+            "finding": "`@rhpvorderman` asked for new targets to be exercised in `.github/workflows/ci.yml` so they are actually tested.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/80#issuecomment-4854042429"
+          },
+          {
+            "finding": "`@rhpvorderman` rejected untested wheel builds (`CIBW_TEST_SKIP`).",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/16#issuecomment-1805318627"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add pull request details to CHANGELOG.rst as required by the pull request template checklist.",
+          "id": "changelog-entry",
+          "paths": [
+            "CHANGELOG.rst"
+          ],
+          "source_url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+        }
+      ]
+    },
+    "contribution_id": "pycompression--python-zlib-ng/58",
+    "dependency_graph": {
+      "assessment": "`zlib-ng` has zero runtime dependencies and 4 direct reverse dependencies in the package graph (`aiohttp-fast-zlib`, `aiohttp-zlib-ng`, `ccxt`, and `xopen`).\n\nComparing with the checkout confirms:\n- Runtime dependencies: none (`requires_dist` is absent in `pyproject.toml` and PyPI 1.1.0 metadata).\n- Build dependencies (`pyproject.toml`): `setuptools>=77` and `setuptools-scm>=8` (both pure-Python `py3-none-any` wheels on PyPI), plus the bundled `zlib-ng` 2.3.3 C submodule built via `cmake`.\n- Test dependencies (`tox.ini`, `.github/workflows/ci.yml`): `pytest`, `pytest-timeout` (`py3-none-any`), and `coverage` (publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on PyPI).\n- No `pypi.riseproject.dev` index or `PIP_EXTRA_INDEX_URL` setting is required for any build or test dependency.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/zlib-ng",
+      "query": {
+        "sparql_package_properties": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/zlib-ng/1.1.0> ?p ?o .\n  FILTER(?p != core:producedBinary)\n}",
+        "sparql_reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dependent WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/zlib-ng> core:isDirectDependencyOf ?dependent .\n} ORDER BY ?dependent"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "latest_version": "1.1.0",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/zlib-ng",
+        "requires_python": ">=3.9",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohttp-fast-zlib/0.3.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohttp-zlib-ng/0.3.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ccxt/4.5.97",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/xopen/2.1.0"
+        ],
+        "transitive_runtime_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pycompression/python-zlib-ng` provides Python C-extension bindings for the bundled `zlib-ng` 2.3.3 C library.",
+      "PyPI `zlib-ng` 1.1.0 publishes 80 wheels across Linux x86_64/aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add Linux `riscv64` wheel building and testing in `.github/workflows/ci.yml` plus a `CHANGELOG.rst` entry.",
+      "Local Docker `linux/riscv64` verification confirmed `setup.py` builds `zlib-ng` 2.3.3 with CMake and GCC 13.3 without source patches or `pypi.riseproject.dev`.",
+      "Next: implement the `riscv64` `cibuildwheel` matrix row following the `aarch64` QEMU precedent on `ubuntu-latest` and validate in fork CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Ruben Vorderman (`@rhpvorderman`)",
+        "role": "Primary author, sole active maintainer, reviewer, and release manager at Leiden University Medical Center (281 of 298 commits).",
+        "sources": [
+          "https://github.com/pycompression/python-zlib-ng/blob/develop/pyproject.toml",
+          "https://github.com/pycompression/python-zlib-ng/pull/73#pullrequestreview-3534131310",
+          "https://github.com/pycompression/python-zlib-ng/issues/72#issuecomment-3595209605"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`python-zlib-ng` uses `setuptools.build_meta` (`setuptools>=77`, `setuptools-scm>=8`) with a custom `BuildZlibNGExt` in `setup.py` that builds the bundled `src/zlib_ng/zlib-ng` git submodule (2.3.3) as a static library (`libz-ng.a`) using CMake on Linux and Windows (or `./configure` and `make` on macOS), unless `PYTHON_ZLIB_NG_LINK_DYNAMIC` is set.\n\nAll CI and release automation lives in `.github/workflows/ci.yml`:\n- `lint` (`ubuntu-latest`, Python 3.11): `tox -e lint` (`flake8`, `mypy`).\n- `package-checks` (`ubuntu-latest`, Python 3.11): `tox -e docs` (Sphinx) and `tox -e twine_check`.\n- `test-static` (`ubuntu-latest`, `macos-latest`, `macos-15-intel`, `windows-latest`, `windows-11-arm`): `tox` (`coverage run -m pytest tests`) across CPython 3.11-3.15, 3.14t/3.15t, and PyPy 3.11-3.12.\n- `test-arch` (`ubuntu-latest`, push to `develop`/`main`/tags only): `uraimo/run-on-arch-action@v3` with `quay.io/pypa/manylinux2014_aarch64`, installing via `pip install . pytest` and running `pytest tests`.\n- `test-dynamic` (`ubuntu-latest`, macOS, Windows): conda-forge `zlib-ng` dynamic linking tests.\n- `test-sanitizers` (`ubuntu-latest` containers): ASan on CPython 3.14 and TSan on CPython 3.14t.\n- `make_sdist` and `build_wheels` (tag pushes only): `pipx run build --sdist` and `cibuildwheel --output-dir dist`, testing Linux wheels with `pytest {project}/tests/test_zlib_compliance.py {project}/tests/test_gzip_compliance.py {project}/tests/test_gzip_ng.py`.\n- `upload_to_pypi` (tag pushes only): `pypa/gh-action-pypi-publish@release/v1` using OIDC trusted publishing.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-scm",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.1.0 (published 2026-11-04) has 81 files: 1 sdist and 80 wheels covering linux x86_64/aarch64 (manylinux2014/manylinux_2_17/manylinux_2_28 and musllinux_1_2), macosx x86_64/arm64, and win amd64/arm64. Zero riscv64 wheels exist across all releases.",
+          "kind": "pypi",
+          "name": "zlib-ng",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/zlib-ng/"
+        },
+        {
+          "evidence": "GitHub releases contain tag release notes and source archives only; binary wheels are published solely to PyPI via upload_to_pypi.",
+          "kind": "github_release",
+          "name": "pycompression/python-zlib-ng releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pycompression/python-zlib-ng/releases/tag/v1.1.0"
+        },
+        {
+          "evidence": "conda-forge.yml configures linux_aarch64, linux_ppc64le, and osx_arm64 providers only; no linux_riscv64 target is configured.",
+          "kind": "distribution_package",
+          "name": "conda-forge python-zlib-ng",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/python-zlib-ng-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "C and Python toolchains fully support `linux/riscv64`. `setup.py` invokes `cmake` to compile the bundled `zlib-ng` 2.3.3 C library (which includes `arch/riscv/` support) and compiles `src/zlib_ng/zlib_ngmodule.c` (portable CPython C-API code with zero architecture-specific `#ifdef`s). `cibuildwheel` (4.4.0 on PyPI) natively supports `CIBW_ARCHS_LINUX=riscv64` with `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython 3.11-3.15 (including free-threaded builds).\n\nAll direct and transitive build and test dependencies are available on public PyPI without `pypi.riseproject.dev`:\n- `setuptools==84.2.1` (`py3-none-any`)\n- `setuptools-scm==10.3.4` (`py3-none-any`)\n- `pytest==9.2.0` (`py3-none-any`)\n- `pytest-timeout==2.4.0` (`py3-none-any`)\n- `coverage==7.18.0` (`manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels)\n- `tox==4.69.1`, `cibuildwheel==4.4.0`, `twine==7.0.0`, `build==1.6.1` (`py3-none-any`)\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, CMake 3.28.3, GCC 13.3.0) built `zlib_ng-0.1.dev298+g39cec0189-cp312-cp312-linux_riscv64.whl` from unmodified `develop` (with submodule `12731092979c`) and ran `tests/test_zlib_compliance.py` passing 28 tests with no RVV `SIGILL` before hitting the 300-second QEMU command timeout."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "CHANGELOG.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/ci.yml` and `CHANGELOG.rst` changes on the fork branch `riscv64-dev`.",
+        "Verify `cibuildwheel` builds and tests `manylinux` and `musllinux` `riscv64` wheels on `ubuntu-latest` + QEMU in fork CI (and check total job runtime and `CIBW_ENABLE: \"pypy\"` behavior on `riscv64`).",
+        "Verify `tox -e lint` and `tox -e docs` pass with the `CHANGELOG.rst` update."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add an `os: ubuntu-latest`, `cibw_archs_linux: \"riscv64\"` row to `build_wheels.strategy.matrix.include` and extend the `Set up QEMU` step (`docker/setup-qemu-action@v4`) to enable `riscv64` emulation. `setup.py` already builds `zlib-ng` 2.3.3 cleanly on `linux/riscv64` via CMake with no modifications needed.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` runs `CIBW_TEST_COMMAND_LINUX` (`test_zlib_compliance.py`, `test_gzip_compliance.py`, `test_gzip_ng.py`) inside each built `riscv64` wheel container. Optionally extend `test-arch` in `.github/workflows/ci.yml` to also test `quay.io/pypa/manylinux_2_39_riscv64` on `develop`/`main`/tag pushes.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`build_wheels` uploads `cibw-${{ runner.os }}-${{ runner.arch }}-${{ matrix.cibw_archs_linux }}` (`cibw-Linux-X64-riscv64`) and `upload_to_pypi` downloads `pattern: cibw-*`, automatically publishing `riscv64` wheels to PyPI on tag pushes once the `build_wheels` matrix entry is added.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `MANIFEST.in`, and `setup.py` are architecture-independent and require no changes for `riscv64` wheel building or metadata.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`.github/PULL_REQUEST_TEMPLATE.md` requires adding PR details to `CHANGELOG.rst`, matching `#73` (Windows arm64) and `#79` (PyPy). `README.rst` and `docs/index.rst` do not list supported architectures and need no edits.",
+          "paths": [
+            "CHANGELOG.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/zlib_ng/zlib_ngmodule.c` has no architecture-specific code, and the bundled `zlib-ng` 2.3.3 C library already includes `arch/riscv/` support and built cleanly in Docker on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding Linux `riscv64` wheel building and testing to `pycompression/python-zlib-ng` is a clean, bounded `configuration_integration` change.\n\n**Release coverage and dependencies:**\n- PyPI `zlib-ng` 1.1.0 publishes 80 wheels for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), with zero `riscv64` wheels.\n- `zlib-ng` has zero runtime dependencies, and all build and test dependencies (`setuptools>=77`, `setuptools-scm>=8`, `pytest`, `pytest-timeout`, `coverage`, `cibuildwheel`, `tox`, `twine`, `build`) have `py3-none-any` or `riscv64` wheels on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n\n**Build and native source verification:**\n- `src/zlib_ng/zlib_ngmodule.c` contains no architecture-specific code, and `setup.py` invokes CMake on Linux to build the bundled `zlib-ng` 2.3.3 submodule (`12731092979c`).\n- Local verification in the `linux/riscv64` Docker reproduction image built `zlib_ng` cleanly and passed `tests/test_zlib_compliance.py` tests without the RVV `SIGILL` that affected `riseproject-dev/python-wheels`'s older 1.0.0 native-hardware build.\n\n**Existing architecture precedent and release graph:**\n- In `.github/workflows/ci.yml`, `build_wheels` runs on `ubuntu-latest` for Linux `aarch64` using a `strategy.matrix.include` row (`cibw_archs_linux: \"aarch64\"`) and `docker/setup-qemu-action@v4` (`platforms: arm64`). This is an `ubuntu-latest` + QEMU topology rather than a dedicated native runner topology, so `riscv64` should follow that exact `ubuntu-latest` + QEMU precedent (adding an `include` row with `cibw_archs_linux: \"riscv64\"` and updating `Set up QEMU` to support `riscv64`).\n- `upload_to_pypi` downloads `pattern: cibw-*`, so `cibw-Linux-X64-riscv64` wheels are automatically published to PyPI on tag pushes.\n- Optionally, `test-arch` (which runs `uraimo/run-on-arch-action@v3` on `quay.io/pypa/manylinux2014_aarch64` for pushes to `develop`/`main`/tags) can also be extended with a `riscv64` matrix entry (`quay.io/pypa/manylinux_2_39_riscv64`) so `riscv64` is tested on every `develop` push, not only tag releases.\n\n**Fork guards and testing in fork CI:**\n- There are no `github.repository` fork guards in `.github/workflows/ci.yml`, though `build_wheels` is gated on `github.event_name == 'push' && startsWith(github.ref, 'refs/tags')` and `test-arch` on `develop`/`main`/tags. During development on the fork, the worker can verify `riscv64` wheel builds and tests via tag push or workflow trigger as appropriate, while ensuring the final upstream PR keeps the upstream trigger semantics.\n\n**Risks:**\n- QEMU user-mode emulation of `cibuildwheel` across all CPython 3.11-3.15 + 3.14t/3.15t manylinux and musllinux targets may be slow; verify job runtime stays well within GitHub Actions' 6-hour job limit.\n- `cibuildwheel` on `riscv64` builds CPython wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`); PyPy is unavailable on `riscv64`, so confirm `CIBW_ENABLE: \"pypy\"` gracefully produces no PyPy targets on `riscv64` without error.\n- Open PR `#96` (stable ABI `cp311-abi3`) also edits `.github/workflows/ci.yml` and `CHANGELOG.rst`; keep the `riscv64` diff minimal to avoid unnecessary merge conflicts.",
+      "required_changes": [
+        "Add `- os: \"ubuntu-latest\"` / `cibw_archs_linux: \"riscv64\"` to `build_wheels.strategy.matrix.include` in `.github/workflows/ci.yml`.",
+        "Update the `Set up QEMU` step in `build_wheels` (`.github/workflows/ci.yml`) to run for `riscv64` as well as `aarch64` with the matching QEMU platform.",
+        "Optionally add a `riscv64` container entry to `test-arch` in `.github/workflows/ci.yml` so `develop` pushes test `riscv64` before tag releases.",
+        "Add a user-facing bullet under a new unreleased version heading at the top of `CHANGELOG.rst`."
+      ],
+      "why": [
+        "PyPI `zlib-ng` 1.1.0 ships 80 wheels across Linux x86_64/aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+        "Unmodified `develop` builds `zlib-ng` 2.3.3 cleanly on `linux/riscv64` via CMake with zero missing public-PyPI dependencies.",
+        "`.github/workflows/ci.yml` already builds `aarch64` wheels on `ubuntu-latest` via `docker/setup-qemu-action@v4`, providing a direct precedent for `riscv64`.",
+        "Maintainer `@rhpvorderman` welcomes CI-tested architecture wheel builds verified in a fork (`#72`, `#73`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project metadata (`pyproject.toml`, `README.rst`, `docs/index.rst`, ReadTheDocs, GitHub releases) for an official project blog or release news feed."
+        },
+        "findings": "No official project blog exists; release notes and project updates are published exclusively via `CHANGELOG.rst` and GitHub Releases.",
+        "justification": "Authoritative project sources (`pyproject.toml`, `README.rst`, `docs/index.rst`, ReadTheDocs, and GitHub Releases) link no project blog or external news channel.",
+        "queries": [
+          "local checkout: inspect README.rst, docs/index.rst, pyproject.toml for blog or news links",
+          "pi-web-access: fetch_content(https://python-zlib-ng.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "No blog URL is declared in project metadata.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/pyproject.toml"
+          },
+          {
+            "finding": "Release announcements are published solely as GitHub Releases and `CHANGELOG.rst` entries.",
+            "url": "https://github.com/pycompression/python-zlib-ng/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the full `.github/workflows/ci.yml`, recent commit history of the workflow, the last 15 GitHub Actions runs (including `v1.1.0` release run `41703475823` and `develop` run `41835198295`), and ran a `linux/riscv64` Docker build check."
+        },
+        "findings": "All CI and release logic lives in `.github/workflows/ci.yml` with no `github.repository` fork guards. However, `test-arch` only runs on `refs/tags`, `develop`, or `main` (`if: startsWith(github.ref, 'refs/tags') || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'`), and `make_sdist`, `build_wheels`, and `upload_to_pypi` only run on `push` to `refs/tags`. In `build_wheels`, Linux `aarch64` runs on `ubuntu-latest` via `strategy.matrix.include` (`cibw_archs_linux: \"aarch64\"`) with `docker/setup-qemu-action@v4` (`platforms: arm64`) and `cibuildwheel --output-dir dist`, uploading `cibw-${{ runner.os }}-${{ runner.arch }}-${{ matrix.cibw_archs_linux }}` for `upload_to_pypi` (`pattern: cibw-*`).\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) confirmed `pip install . pytest pytest-timeout` builds `zlib_ng-0.1.dev298+g39cec0189-cp312-cp312-linux_riscv64.whl` cleanly with CMake 3.28.3 and GCC 13.3.0, and `tests/test_zlib_compliance.py` passed 28 tests without RVV `SIGILL` before hitting the 300s QEMU timeout.",
+        "queries": [
+          "local checkout: read fork/.github/workflows/ci.yml",
+          "github-authenticated: actions_list(list_workflow_runs, pycompression/python-zlib-ng, perPage=15)",
+          "local checkout: git log --no-merges -n 20 -- .github/workflows/ci.yml",
+          "docker run --rm --platform linux/riscv64 reproduction image build and pytest verification"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow handles linting, docs, static/dynamic/arch/sanitizer tests, sdist/wheel builds (`cibuildwheel`), and PyPI publishing. Uses `ubuntu-latest` + `docker/setup-qemu-action@v4` for `aarch64` wheel builds and `uraimo/run-on-arch-action@v3` for `test-arch`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/39cec01898a4a44ac988a40e98fd8d8cbbcaacd9/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Successful `v1.1.0` tag release CI run (2026-11-04) that built and published all 80 wheels and sdist to PyPI.",
+            "url": "https://github.com/pycompression/python-zlib-ng/actions/runs/41703475823"
+          },
+          {
+            "finding": "Latest `develop` push CI run at `39cec01898a4` completed with conclusion `success`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/actions/runs/41835198295"
+          },
+          {
+            "finding": "Recent workflow refactor adopting PyPA trusted publishing (`make_sdist`, `build_wheels`, `upload_to_pypi`) and adding `test-sanitizers`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/89"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in the repository root, `docs/`, and `.github/`, plus the published ReadTheDocs site."
+        },
+        "findings": "Documentation is built with Sphinx (`tox -e docs` with `-W -n`) from `docs/index.rst`, which includes sections from `README.rst` and `CHANGELOG.rst`. Neither `README.rst` nor `docs/index.rst` enumerates supported CPU architectures (previous arm64 additions in `#49` and `#73` did not modify `README.rst` or `docs/index.rst`). `.github/PULL_REQUEST_TEMPLATE.md` requires adding pull request details to `CHANGELOG.rst`.",
+        "highlights": [
+          "`.github/PULL_REQUEST_TEMPLATE.md` requires adding pull request details to `CHANGELOG.rst` (followed by `#73` and `#79`).",
+          "Neither `README.rst` nor `docs/index.rst` lists an architecture support matrix, so no documentation prose changes are needed.",
+          "`docs/index.rst` includes `CHANGELOG.rst` via symlink, and CI checks Sphinx builds with `-W -n` via `tox -e docs`."
+        ],
+        "queries": [
+          "local checkout: read fork/README.rst, fork/docs/index.rst, fork/CHANGELOG.rst, fork/.github/PULL_REQUEST_TEMPLATE.md, fork/.github/release_checklist.md, fork/pyproject.toml, fork/tox.ini",
+          "pi-web-access: fetch_content(https://python-zlib-ng.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "Describes Linux/Windows/macOS installation and has a brief Contributing section inviting PRs and issues on GitHub; does not maintain a per-architecture wheel support table.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/README.rst"
+          },
+          {
+            "finding": "Sphinx documentation master including `README.rst` and `CHANGELOG.rst` via symlinks in `docs/includes/`; no architecture-specific matrix to update.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/docs/index.rst"
+          },
+          {
+            "finding": "Requires a two-item checklist: adding PR details to `CHANGELOG.rst` and updating documentation if needed.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Documents release workflow: update `CHANGELOG.rst`, run ASan, merge release branch to `main`, push annotated tag to trigger wheel/sdist build and PyPI upload, merge `main` back to `develop`, update ReadTheDocs and conda-forge.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/.github/release_checklist.md"
+          },
+          {
+            "finding": "User-facing changelog; records architecture wheel additions (e.g., Windows arm64 in 1.1.0, macOS arm64 in 0.5.0).",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/CHANGELOG.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full `project-reports/` directory listing and `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f`."
+        },
+        "findings": "No `sw-ecosystem` project report exists for `pycompression/python-zlib-ng` at commit `87dbb7c2da5f`. `project-reports/zlib-ng.md` documents the underlying C library `zlib-ng/zlib-ng`, which `python-zlib-ng` bundles as a git submodule (2.3.3).",
+        "justification": "Verified both `projects.yml` and the complete `project-reports/` directory in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f`: no report exists for `pycompression/python-zlib-ng` (`project-reports/zlib-ng.md` is for the C library `zlib-ng/zlib-ng`).",
+        "queries": [
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, project-reports/zlib-ng.md)",
+          "github-authenticated: list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no entry for `pycompression/python-zlib-ng` (only `zlib-ng/zlib-ng`, `madler/zlib`, and `trifectatechfoundation/zlib-rs`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Covers the upstream C library `zlib-ng/zlib-ng` (maintained by Hans Kristian Rosbach), not the Python bindings repository `pycompression/python-zlib-ng`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports/zlib-ng.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project metadata (`pyproject.toml`, `README.rst`, `docs/index.rst`, ReadTheDocs) for mailing lists, Discourse forums, or chat channels."
+        },
+        "findings": "No project mailing list, Discourse, or external forum exists; all project communication occurs on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project sources (`README.rst`, `pyproject.toml`, `docs/index.rst`, and ReadTheDocs) list no mailing list, forum, or chat channel and direct all contributor communication to GitHub Issues and PRs.",
+        "queries": [
+          "local checkout: inspect README.rst, docs/index.rst, pyproject.toml, .github/release_checklist.md for mailing list or forum links",
+          "pi-web-access: fetch_content(https://python-zlib-ng.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "Contributing section directs all bug reports, PRs, and discussions solely to the GitHub issue tracker; no mailing list or forum is listed.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/README.rst"
+          },
+          {
+            "finding": "Project metadata lists only the GitHub repository and ReadTheDocs URLs plus maintainer email; no mailing list exists.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed maintainer activity across all 298 commits (281 by Ruben Vorderman) and all substantive external PR reviews and architecture discussions."
+        },
+        "findings": "Ruben Vorderman (`@rhpvorderman`, Leiden University Medical Center) is the sole maintainer and reviewer of `pycompression/python-zlib-ng` (281 of 298 commits). His review history shows three clear, consistent expectations:\n- New architectures must be tested in CI; publishing untested wheels (`CIBW_TEST_SKIP`) is rejected (`#16`).\n- Automated wheel building for new architectures is welcomed when the contributor verifies both tests and wheel builds in a fork (`#72`, `#73`).\n- User-facing changes, including new wheel architectures, must include a bullet in `CHANGELOG.rst` (`#73`, `#79`, `.github/PULL_REQUEST_TEMPLATE.md`).",
+        "highlights": [
+          "Ruben Vorderman (`@rhpvorderman`) is the sole maintainer and reviewer (281 of 298 commits).",
+          "He rejects untested wheels (`#16`) but welcomes CI-tested architecture wheel builds verified in a fork (`#72`, `#73`).",
+          "All merged CI/architecture PRs (`#73`, `#79`) update `CHANGELOG.rst` alongside `.github/workflows/ci.yml`."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get_reviews, get_comments, get_review_comments) on #16, #18, #40, #55, #73, #79, #80, #84, #85",
+          "github-authenticated: issue_read(get_comments) on #72, #78, #19",
+          "local checkout: git shortlog -sn --all"
+        ],
+        "sources": [
+          {
+            "finding": "`@rhpvorderman` confirmed he is happy to enable automated wheel builds for new architectures in CI when builds complete and pass tests, without committing to personal hardware debugging.",
+            "url": "https://github.com/pycompression/python-zlib-ng/issues/72#issuecomment-3595209605"
+          },
+          {
+            "finding": "`@rhpvorderman` rejected publishing untested wheels (`CIBW_TEST_SKIP`), stating publishing untested wheels is not an option.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/16#issuecomment-1805318627"
+          },
+          {
+            "finding": "`@rhpvorderman` approved and merged Windows arm64 CI wheel builds after the contributor verified tests and wheel builds in a fork and updated `CHANGELOG.rst`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/73#pullrequestreview-3534131310"
+          },
+          {
+            "finding": "`@rhpvorderman` explicitly asked the contributor to add the new target to `.github/workflows/ci.yml` so it is actually tested in CI.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/80#issuecomment-4854042429"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `zlib-ng` 1.1.0 wheel inventory, all build/test dependencies on public PyPI, the RISE Python wheels index, GitHub Releases, and the conda-forge feedstock."
+        },
+        "findings": "Upstream publishes binary wheels solely to PyPI via `.github/workflows/ci.yml` (`build_wheels` + `upload_to_pypi`). Release `1.1.0` ships 80 wheels across Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), with zero `riscv64` wheels. Every build and test dependency (`setuptools`, `setuptools-scm`, `pytest`, `pytest-timeout`, `tox`, `cibuildwheel`, `twine`, `build`, `coverage`) has `py3-none-any` or `riscv64` wheels on public PyPI, confirming no `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is needed.",
+        "queries": [
+          "pypi.org/pypi/zlib-ng/json (latest release 1.1.0, 81 files)",
+          "pypi.org/pypi/{setuptools,setuptools-scm,pytest,pytest-timeout,coverage,tox,cibuildwheel,twine,build}/json",
+          "pi-web-access: fetch_content(https://pypi.riseproject.dev/simple/zlib-ng/)",
+          "github-authenticated: get_file_contents(conda-forge/python-zlib-ng-feedstock, conda-forge.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 1.1.0 publishes 80 wheels (linux x86_64/aarch64 manylinux and musllinux, macos x86_64/arm64, win amd64/arm64 across cp39-cp315, cp314t/cp315t, pp311/pp312) plus 1 sdist; 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/zlib-ng/1.1.0/json"
+          },
+          {
+            "finding": "Hosts downstream riscv64 manylinux_2_31/2_39 and musllinux_1_2 wheels for 1.0.0 and 1.0.1.dev0 (cp312-cp314, cp314t), but not 1.1.0.",
+            "url": "https://pypi.riseproject.dev/simple/zlib-ng/"
+          },
+          {
+            "finding": "Conda-forge feedstock builds linux_aarch64, linux_ppc64le, and osx_arm64, with no linux_riscv64 configuration.",
+            "url": "https://github.com/conda-forge/python-zlib-ng-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "GitHub release v1.1.0 published 2026-11-04; wheels are built and uploaded directly to PyPI from `.github/workflows/ci.yml`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/releases/tag/v1.1.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all issue comments (0 comments), task history file (0 steering items, 0 prior plans, 0 prior attempts), and all linked downstream python-wheels recipe, patch, and package metadata files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#58` identifies `pycompression/python-zlib-ng` as a Level-0 riscv64 upstreaming candidate whose build and test dependencies are all on public PyPI. No steering comments or earlier planning/worker attempts exist in history (`generation: 0, revision: 0`). The downstream `riseproject-dev/python-wheels` recipe builds `zlib-ng` 1.0.0 with `cibuildwheel` and carried a hardware-specific `--without-rvv` patch for 1.0.0's `./configure` path (marked `Upstream-Status: Inappropriate`). Since 1.0.0, upstream released `1.1.0` (`#88`, `#94`), updating bundled `zlib-ng` to 2.3.3 and switching Linux builds in `setup.py` to CMake.",
+        "queries": [
+          "github-authenticated: issue_read(get, riseproject-dev/porting-agent#58)",
+          "github-authenticated: issue_read(get_comments, riseproject-dev/porting-agent#58)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-zlib-ng.yml)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, patches/zlib-ng/1.0.0/0001-setup-disable-RVV-on-riscv64.patch)",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, docs/packages/zlib-ng.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting upstream riscv64 support for `pycompression/python-zlib-ng` (`zlib-ng`), classified as Level-0 candidate needing no `pypi.riseproject.dev` dependencies, with 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/58"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `manylinux` and `musllinux_1_2_riscv64` wheels with `CFLAGS=\"-O3 -DNDEBUG\"` and runs `pytest {project}/tests/test_zlib_compliance.py {project}/tests/test_gzip_compliance.py {project}/tests/test_gzip_ng.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zlib-ng.yml"
+          },
+          {
+            "finding": "Downstream patch for 1.0.0 passed `--without-rvv` to `./configure` due to CI-hardware-only SIGILL in `riscv_check_features()` `vsetvli` probe; marked `Upstream-Status: Inappropriate`. Upstream `develop` has since switched Linux builds from `./configure` to CMake (`#88`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/264815d2402c0d669ea66a0c256bec7012dce22d/patches/zlib-ng/1.0.0/0001-setup-disable-RVV-on-riscv64.patch"
+          },
+          {
+            "finding": "Records downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for versions `1.0.0` and `1.0.1.dev0` across CPython 3.12, 3.13, 3.14, and 3.14t.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/zlib-ng.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 37 issues in the repository (`hasNextPage: false`, open and closed) plus semantic search for RISC-V terms, and read full discussions on platform/build issues `#72`, `#78`, and `#19`."
+        },
+        "findings": "All 37 issues in `pycompression/python-zlib-ng` were inspected; none concern RISC-V or `riscv64`. Issue `#72` establishes `@rhpvorderman`'s clear policy on new architecture requests: he is supportive of enabling automated wheel building in GitHub Actions when builds and tests succeed in CI, provided contributors verify the CI configuration and do not expect him to debug proprietary/unowned hardware manually.",
+        "queries": [
+          "github-authenticated: list_issues(pycompression/python-zlib-ng, perPage=100)",
+          "github-authenticated: search_issues(pycompression/python-zlib-ng, query='riscv riscv64 rv64')",
+          "github-authenticated: issue_read(get_comments, pycompression/python-zlib-ng#72)",
+          "github-authenticated: issue_read(get_comments, pycompression/python-zlib-ng#78)",
+          "github-authenticated: issue_read(get_comments, pycompression/python-zlib-ng#19)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 37 issues (3 open, 34 closed) contains zero issues mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/pycompression/python-zlib-ng/issues"
+          },
+          {
+            "finding": "Windows arm64 support request; `@rhpvorderman` clarified he welcomes automated wheel building in CI when builds complete and pass tests, without committing personal hardware debugging time.",
+            "url": "https://github.com/pycompression/python-zlib-ng/issues/72"
+          },
+          {
+            "finding": "PyPy wheels missing in v1.0.0; resolved in v1.1.0 via `#79`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/issues/78"
+          },
+          {
+            "finding": "Historical CMake dependency issue where `@rhpvorderman` previously moved Linux builds to `./configure` in 0.3.0 before returning to CMake in `#88` for zlib-ng 2.3.3.",
+            "url": "https://github.com/pycompression/python-zlib-ng/issues/19"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 60 pull requests in the repository (every PR from `#2` through `#96`, open, merged, and closed unmerged) and inspected diffs, comments, and reviews on architecture and CI PRs."
+        },
+        "findings": "All 60 PRs in `pycompression/python-zlib-ng` were reviewed; zero concern RISC-V. Platform additions follow a consistent pattern:\n- `#16` was rejected specifically because it used `CIBW_TEST_SKIP` to publish untested wheels.\n- `#49` (macOS arm64) and `#73` (Windows arm64) were merged once wheel builds ran tests in CI and included a `CHANGELOG.rst` entry.\n- `#88` updated `zlib-ng` to 2.3.3 and unified Linux/Windows builds on CMake.\n- `#96` (open) proposes `abi3` wheels and is not yet merged.",
+        "queries": [
+          "github-authenticated: list_pull_requests(pycompression/python-zlib-ng, state=all, perPage=100)",
+          "github-authenticated: search_pull_requests(pycompression/python-zlib-ng, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: search_pull_requests(pycompression/python-zlib-ng, query='aarch64 OR arm64 OR s390x OR ppc64le OR loong64')",
+          "github-authenticated: pull_request_read(get/files/comments/reviews, #73, #79, #88, #89, #96, #49, #16)"
+        ],
+        "sources": [
+          {
+            "finding": "All 60 PRs in repository history were enumerated; 0 PRs address RISC-V or riscv64.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Merged external PR adding Windows arm64 tests and wheel builds by editing only `.github/workflows/ci.yml` and `CHANGELOG.rst`; approved and merged by `@rhpvorderman`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/73"
+          },
+          {
+            "finding": "Closed unmerged PR for macOS arm64 wheels because it added `CIBW_TEST_SKIP`; `@rhpvorderman` rejected publishing untested wheels.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/16"
+          },
+          {
+            "finding": "Merged PR enabling tested macOS arm64 wheel builds once native CI testing was available.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/49"
+          },
+          {
+            "finding": "Merged external PR re-enabling PyPy wheel builds via `CIBW_ENABLE: \"pypy\"` in `.github/workflows/ci.yml` and adding a bullet to `CHANGELOG.rst`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/79"
+          },
+          {
+            "finding": "Updated bundled `zlib-ng` submodule to 2.3.3 (`12731092979c`) and switched Linux builds in `setup.py` back to CMake (`--target zlib-ng-static`).",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/88"
+          },
+          {
+            "finding": "Open PR proposing Python 3.11 stable ABI (`cp311-abi3`) wheels; independent of riscv64 architecture support though it also touches `.github/workflows/ci.yml`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/pull/96"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml` project URLs and fetched the official ReadTheDocs documentation site (`https://python-zlib-ng.readthedocs.io/en/latest/`)."
+        },
+        "findings": "The project's only web presence outside GitHub and PyPI is its Sphinx documentation hosted on ReadTheDocs (`https://python-zlib-ng.readthedocs.io`), which renders directly from `docs/index.rst`, `README.rst`, and `CHANGELOG.rst` in the repository and contains no separate architecture policy or RISC-V discussion.",
+        "queries": [
+          "local checkout: inspect urls.homepage and urls.documentation in fork/pyproject.toml",
+          "pi-web-access: fetch_content(https://python-zlib-ng.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation website mirrors `docs/index.rst`, `README.rst`, and `CHANGELOG.rst`; contains no separate governance, roadmap, or RISC-V announcements.",
+            "url": "https://python-zlib-ng.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`urls.homepage` points to `https://github.com/pycompression/python-zlib-ng` and `urls.documentation` points to `https://python-zlib-ng.readthedocs.io`.",
+            "url": "https://github.com/pycompression/python-zlib-ng/blob/develop/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pycompression/python-zlib-ng` is a Python and C extension package (`zlib-ng` on PyPI) wrapping the bundled `zlib-ng` C library (version 2.3.3 on `develop`, submodule commit `12731092979c`). Its latest PyPI release (`1.1.0`, published 2026-11-04) ships 80 binary wheels for Linux (`x86_64`, `aarch64` on `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), plus an sdist, with no `riscv64` wheels. Upstream has zero prior RISC-V issues or PRs and no maintainer objections to adding automated wheel builds for new architectures when CI tests them (as demonstrated by `#72`/`#73` for Windows arm64 and `#49` for macOS arm64). All build and test dependencies (`setuptools>=77`, `setuptools-scm>=8`, `pytest`, `pytest-timeout`, `coverage`, `cibuildwheel`) are available on public PyPI as `py3-none-any` or `riscv64` wheels, so `pypi.riseproject.dev` is not required. Local verification in the `linux/riscv64` Docker reproduction image confirmed that unmodified `develop` builds `zlib-ng` 2.3.3 via CMake and passes compliance tests without RVV SIGILL under QEMU. The recommended action is `develop` under `configuration_integration`, updating `.github/workflows/ci.yml` (following the existing `ubuntu-latest` + QEMU `aarch64` precedent) and `CHANGELOG.rst`.",
+    "tracking_issue_description_digest": "8d44b23abf16e4b8dbc71a3ef9743ce0d9b515c8bdcf2bfcc0c73634b0fd5bf5"
+  },
+  "digests": {
+    "artifact": "sha256:5df0a342e6c5aaa9c62c5a7afd795ffd5bd2d85229eded19d642bccf012afb0e"
+  },
+  "evidence_id": "plan-pycompression--python-zlib-ng--58-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 support for pycompression/python-zlib-ng (zlib-ng). Latest PyPI release 1.1.0 ships 80 wheels across Linux x86_64/aarch64, macOS, and Windows, but zero riscv64 wheels. All build and test dependencies are on public PyPI, unmodified develop builds zlib-ng 2.3.3 cleanly on linux/riscv64 via CMake in Docker, and .github/workflows/ci.yml already uses ubuntu-latest + QEMU for aarch64 wheel builds. Recommending develop under configuration_integration scoped to .github/workflows/ci.yml and CHANGELOG.rst."
+}
