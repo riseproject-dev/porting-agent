@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-17T12:58:10.028659+00:00",
+  "cause": {
+    "id": "resume-provisioning-of-unread-new-branches",
+    "type": "migration"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "from_state": "queued.waiting_human",
+    "to_state": "queued.idle",
+    "why": "the development branch the pass had just created did not read back yet and was taken as a branch conflict"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 0
+  },
+  "kind": "record_provisioning_readback_resume",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50057795814
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "revision": 1
+  }
+}
