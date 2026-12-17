@@ -1,0 +1,157 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/python-bindings.yml",
+      ".github/workflows/release.yml",
+      ".github/workflows/release-stable.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "ci(release):",
+          "feat:",
+          "fix:",
+          "chore:",
+          "docs:",
+          "refactor:",
+          "test:",
+          "perf:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-4219f23a3a7e7966f73616462e0b89df",
+        "path": ".state/evidence/history-4219f23a3a7e7966f73616462e0b89df.json",
+        "sha256": "bdf0995aaa32b36d34a630e0a2b6195f3f91eed807eb308aa5a88f5575ad2ec5"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`alienplatform` is not indexed in the `project-graph` SPARQL database, while its build backend `maturin` is present (confirming the endpoint works). Checkout inspection of `crates/alien-bindings-python/pyproject.toml` and `Cargo.toml` supplies the complete dependency picture instead.\n\n- **Build dependency**: `maturin>=1.9,<2` (`maturin==1.16.0` publishes `manylinux_2_31_riscv64` wheels on public PyPI).\n- **Required runtime dependencies**: none (`requires_dist` has no unconditional dependencies).\n- **Optional `[worker]` runtime extra**: `grpcio>=1.84,<2` (no riscv64 wheel on public PyPI or RISE index for `>=1.84`) and `protobuf>=7.35.1,<8` (pure-Python `py3-none-any` on PyPI); not imported at module load and not required for building or validating the wheel.\n- **Test dependencies** (`[dependency-groups].test`): `pytest`, `pytest-asyncio`, `mypy`, `redis`, `types-grpcio`, `types-protobuf` are pure-Python on PyPI; `ruff` (`0.17.7`) has a `manylinux_2_31_riscv64` wheel on public PyPI; `grpcio-tools==1.84.0` has riscv64 wheels on the RISE index (`cp312`-`cp314`).\n- **Rust native crates**: `alien-bindings-python` depends on workspace crates (`alien-bindings`, `alien-ai-gateway`, `alien-core`, `alien-error`) plus `pyo3` (`0.29.2`, `abi3-py310`), `pyo3-async-runtimes`, `tokio`, `object_store`, `serde`, `serde_json`, and transitive `-sys` crates (`aws-lc-sys`, `zstd-sys`, `openssl-sys`), all of which already compiled cleanly for `linux/riscv64` in `riseproject-dev/python-wheels`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python-bindings.yml",
+                ".github/workflows/release.yml",
+                ".github/workflows/release-stable.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Both workflows invoke `PyO3/maturin-action@v1` to build `alienplatform` ABI3 wheels (`crates/alien-bindings-python/Cargo.toml`) and each needs a `riscv64` matrix row (`runner`/`os`: `ubuntu-24.04`/`ubuntu-latest`, `target: riscv64`, `manylinux: \"2_31\"`).",
+                  "paths": [
+                    ".github/workflows/python-bindings.yml",
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `wheels` job in `.github/workflows/python-bindings.yml` verifies the release wheel matrix nightly and on demand; adding the `riscv64` row exercises the wheel build in CI without altering the `test` job's local-provider pytest matrix.",
+                  "paths": [
+                    ".github/workflows/python-bindings.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`release.yml` (`build-python-wheels`) builds, validates, scans, and uploads `qualified-python-linux-riscv64` (`smoke: false`, matching `macos-x86_64`); `release-stable.yml` must add `qualified-python-linux-riscv64` to `resolve`'s required artifact list and bump `publish-python`'s expected wheel count from 4 to 5.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    ".github/workflows/release-stable.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`crates/alien-bindings-python/pyproject.toml` and `crates/alien-bindings-python/Cargo.toml` already configure `maturin>=1.9,<2` and `pyo3` `abi3-py310` with no architecture filters or constraints.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `crates/alien-bindings-python/README.md`, `README.md`, nor `.github/RELEASING.md` enumerates supported Python wheel architectures, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`crates/alien-bindings-python/src/*.rs` contains no `target_arch` conditionals, and `alienplatform` `3.3.49` already compiled and passed import/handle smoke tests natively on `linux/riscv64` in `riseproject-dev/python-wheels` with zero architecture patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-alienplatform--alien--67-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-alienplatform--alien--67-r0.json",
+            "sha256": "cdb66a9d56e8d5a54c0c7ad0fcf964482acc1eaaf75c214aa3146e6ff99c0287"
+          },
+          "summary": "Planned configuration_integration riscv64 Python wheel support for alienplatform/alien (`alienplatform` PyPI package). Latest PyPI release 3.3.80 ships four ABI3 wheels (x86_64/aarch64 Linux and macOS) with no riscv64 wheel and no sdist. Downstream riseproject-dev/python-wheels already built and smoke-tested alienplatform 3.3.49 on linux/riscv64 with zero architecture patches. Adding a `target: riscv64`, `manylinux: \"2_31\"` cross-build row on `ubuntu-24.04`/`ubuntu-latest` via `PyO3/maturin-action@v1` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) across `.github/workflows/python-bindings.yml`, `.github/workflows/release.yml`, and `.github/workflows/release-stable.yml` respects upstream's GitHub-hosted runner policy (#1623), avoids QEMU rustc segfaults (#1745), satisfies `scan-artifact` (#1771), and preserves fail-closed PyPI publication (#719)."
+        },
+        {
+          "evidence_id": "ci-1499828888-50113025181-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci-fork.yml run 50113025181 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T18:25:42.611141+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/alienplatform/alien\n\n### Packages\n\nalienplatform\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-alienplatform.yml (cibuildwheel)\n- version analysed: 3.3.49 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2,>=1.9`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "e13108560b065032d3e7d89895f711d11d09f1b9051fa9ab84da10006b6f06d4",
+        "id": 6703450360,
+        "number": 67,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/67"
+      }
+    },
+    "contribution_id": "alienplatform--alien/67",
+    "dedupe_key": "alienplatform--alien/67@g0.r6:submission_rewrite",
+    "distributions": [
+      "alienplatform"
+    ],
+    "expected_head": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/alien",
+    "fork_name": "alien",
+    "fork_repository_id": 1499828888,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-alienplatform--alien--67-r0",
+      "ci-1499828888-50113025181-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 6,
+    "task": "submission_rewrite",
+    "tracking_issue": 67,
+    "upstream": "alienplatform/alien",
+    "upstream_facing": false,
+    "upstream_repository_id": 1180080897
+  },
+  "digests": {
+    "task_id": "4219f23a3a7e7966f73616462e0b89df7bffc7257ea5790027cc8ec6282f3901"
+  },
+  "evidence_id": "task-4219f23a3a7e7966f73616462e0b89df",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task alienplatform--alien/67@g0.r6:submission_rewrite"
+}

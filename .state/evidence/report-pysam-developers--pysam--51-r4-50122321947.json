@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "artifact": {
+      "artifact_id": 17149382883,
+      "run_id": "50122321947"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "0b182549c62d7b7197dba9b553863371cc09eeda",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "0b182549c62d7b7197dba9b553863371cc09eeda"
+      },
+      "series": {
+        "bytes": 6103,
+        "sha256": "b9c85e4ea68986a447d5577de76c37a10c07aa85bb9bc3deab381fdf4f76595c",
+        "text": "From b6c0044af19a9c0d1ffe0b3b64582f4bd61c791a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 18:14:40 +0000\nSubject: [PATCH] Add Linux riscv64 CI testing and wheel builds\n\nAdd native Linux riscv64 coverage to CI and wheel release workflows using\nRISC-V GitHub Runners [1]:\n\n- Recognize riscv64 in devtools/check-platform.sh (arch=riscv).\n- In devtools/install-prerequisites.sh, install build prerequisites via\n  dnf unconditionally and fall back to emulate-tools.py when EPEL lacks\n  samtools, bcftools, or htslib-tools (as on manylinux_2_39_riscv64),\n  matching the existing yum and apk fallback.\n- Add a linux/riscv entry (ubuntu-24.04-riscv, Python 3.12) to the\n  direct job in .github/workflows/ci.yaml, configure the RISE\n  python-versions mirror for linux/riscv in actions/setup-python, and\n  pass -y (-qy) to apt-get install so non-interactive runs do not abort\n  on runners without APT::Get::Assume-Yes.\n- Add arch=riscv (ubuntu-24.04-riscv, excluding macOS) with\n  manylinux_2_39 and musllinux_1_2 images to\n  .github/workflows/release.yaml.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/ci.yaml         |  8 ++++++--\n .github/workflows/release.yaml    | 11 +++++++++--\n devtools/check-platform.sh        |  1 +\n devtools/install-prerequisites.sh |  9 +++++++--\n 4 files changed, 23 insertions(+), 6 deletions(-)\n\ndiff --git a/.github/workflows/ci.yaml b/.github/workflows/ci.yaml\nindex 784b6ed..0388014 100644\n--- a/.github/workflows/ci.yaml\n+++ b/.github/workflows/ci.yaml\n@@ -7,6 +7,7 @@ permissions: {}\n jobs:\n   direct:\n     runs-on: ${{ case(matrix.os == 'linux/arm', 'ubuntu-26.04-arm', matrix.os == 'linux/x86', 'ubuntu-latest',\n+                      matrix.os == 'linux/riscv', 'ubuntu-24.04-riscv',\n                       matrix.os == 'macos',     'macos-latest',     matrix.os == 'macos/x86', 'macos-15-intel',\n                       'unknown') }}\n     strategy:\n@@ -16,6 +17,8 @@ jobs:\n         include:\n           - os: linux/arm\n             python-version: \"3.13\"\n+          - os: linux/riscv\n+            python-version: \"3.12\"\n           - os: linux/x86\n             python-version: \"3.12\"\n           - os: macos/x86\n@@ -35,6 +38,7 @@ jobs:\n         uses: actions/setup-python@v7\n         with:\n           python-version: ${{ matrix.python-version }}\n+          mirror: ${{ case(matrix.os == 'linux/riscv', 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main', '') }}\n \n       - name: Install prerequisite Python libraries\n         run:  pip install Cython mypy pytest setuptools\n@@ -43,7 +47,7 @@ jobs:\n         if:   runner.os == 'Linux'\n         run: |\n           sudo apt-get update\n-          sudo apt-get install -q --no-install-recommends --no-install-suggests libbz2-dev libcurl4-openssl-dev liblzma-dev\n+          sudo apt-get install -qy --no-install-recommends --no-install-suggests libbz2-dev libcurl4-openssl-dev liblzma-dev\n \n       - name: Update macOS build prerequisites\n         if:   runner.os == 'macOS'\n@@ -60,7 +64,7 @@ jobs:\n         run: |\n           case $RUNNER_OS in\n           Linux)\n-              sudo apt-get install -q --no-install-recommends --no-install-suggests samtools bcftools tabix\n+              sudo apt-get install -qy --no-install-recommends --no-install-suggests samtools bcftools tabix\n               ;;\n           macOS)\n               brew install -q samtools bcftools\ndiff --git a/.github/workflows/release.yaml b/.github/workflows/release.yaml\nindex 72c6ac3..b455020 100644\n--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -13,12 +13,17 @@ jobs:\n   build_wheels:\n     runs-on: ${{ case(matrix.kind == 'macos',\n                       case(matrix.arch == 'arm', 'macos-latest', 'macos-15-intel'),\n-                      case(matrix.arch == 'arm', 'ubuntu-24.04-arm', 'ubuntu-latest')) }}\n+                      case(matrix.arch == 'arm', 'ubuntu-24.04-arm',\n+                           matrix.arch == 'riscv', 'ubuntu-24.04-riscv',\n+                           'ubuntu-latest')) }}\n     strategy:\n       matrix:\n         kind: [macos, many, musl]\n-        arch: [arm, intel]\n+        arch: [arm, intel, riscv]\n         build: [\"cp39-* cp310-* cp311-*\", \"cp312-* cp313-*\", \"cp314-* cp315-*\"]\n+        exclude:\n+          - kind: macos\n+            arch: riscv\n \n     steps:\n       - name: Checkout pysam\n@@ -46,8 +51,10 @@ jobs:\n \n           CIBW_MANYLINUX_X86_64_IMAGE:  manylinux_2_28\n           CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28\n+          CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39\n           CIBW_MUSLLINUX_X86_64_IMAGE:  musllinux_1_2\n           CIBW_MUSLLINUX_AARCH64_IMAGE: musllinux_1_2\n+          CIBW_MUSLLINUX_RISCV64_IMAGE: musllinux_1_2\n \n       - name: Check wheelhouse\n         run:  devtools/artifactname.py wheelhouse/*.whl >> $GITHUB_ENV\ndiff --git a/devtools/check-platform.sh b/devtools/check-platform.sh\nindex 4ec36ce..a7be01b 100755\n--- a/devtools/check-platform.sh\n+++ b/devtools/check-platform.sh\n@@ -5,6 +5,7 @@ expected=$EXPECTED_ARCH\n arch=$(uname -m)\n case $arch in\n     arm*|aarch*)  actual=arm ;;\n+    riscv64)      actual=riscv ;;\n     x86*)         actual=intel ;;\n     *)\n \techo Unrecognized uname result $arch >&2\ndiff --git a/devtools/install-prerequisites.sh b/devtools/install-prerequisites.sh\nindex 9713318..32d9243 100755\n--- a/devtools/install-prerequisites.sh\n+++ b/devtools/install-prerequisites.sh\n@@ -2,8 +2,13 @@\n \n if test -x /usr/bin/dnf; then\n     echo Installing prerequisites via dnf...\n-    dnf -y install epel-release\n-    dnf -y install zlib-devel bzip2-devel xz-devel curl-devel openssl-devel samtools bcftools htslib-tools\n+    dnf -y install zlib-devel bzip2-devel xz-devel curl-devel openssl-devel\n+    if dnf -y install epel-release && dnf -y install samtools bcftools htslib-tools; then\n+        :\n+    else\n+        echo Test prerequisites unavailable via dnf\\; will emulate\n+        emulate=yes\n+    fi\n \n elif test -x /usr/bin/yum; then\n     if yum -y install epel-release; then\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked the two non-debug commits (15a0fd6e and 29770de7) onto base_sha (b367cc1f) with --no-commit and committed them as one atomic commit, dropping the fork-only {debug} commit (0b182549) that disabled macOS runners.",
+          "evidence": "rewrite^{tree} == 29770de7^{tree} (2c5fb4a43307ff9993972a5cc0e126ad469a9f87); series.mbox sha256 b9c85e4ea68986a447d5577de76c37a10c07aa85bb9bc3deab381fdf4f76595c; 1 commit <= max_commits 3; subject 45 chars, max body line 73 chars.",
+          "lesson": "Squashing the r2 CI fixup into the r1 patch avoids submitting a broken intermediate commit while preserving exact tree equivalence.",
+          "outcome": "adopted",
+          "title": "Squash initial patch and CI fixup into one atomic commit on rewrite"
+        },
+        {
+          "description": "Confirmed no PR template exists in pysam-developers/pysam, drafted a concise summary and validation note in text.md, and refined the validation bullets after Round 1 review.",
+          "evidence": "Round 2 reviewers confirmed both Round 1 findings resolved and gave OK verdicts; text_digest f88e9844bdcfc26ed115ceaa60e80f783de870e61a01cf66aee175bb8a3798b7.",
+          "lesson": "Distinguish local QEMU container validation from native runner CI execution explicitly in PR descriptions.",
+          "outcome": "adopted",
+          "title": "Author concise PR description aligned with pysam style and history evidence"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits of base_sha..expected_head on branch rewrite and draft upstream PR title and description",
+          "why": "Prepare a clean, atomic upstream submission for pysam-developers/pysam without fork-only {debug} changes or broken intermediate commits."
+        },
+        {
+          "what": "Run 2 rounds of independent reviewer checks on series.mbox and text.md",
+          "why": "Verify commit conventions, diff/tree equivalence, scope, and factual accuracy of the PR description before delivery."
+        }
+      ],
+      "contribution_id": "pysam-developers--pysam/51",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "9aebb109d2d76e715dcf334d4b9e85f97829a51bd0e03563648e28a336fc2352",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 14 described the local 467-passed pytest run in ubuntu-24.04-riscv as 'natively' and 'including' four suites, whereas history.json records it as a local QEMU container run of four focused suites and Fork CI direct (linux/riscv, 3.12) as the native run.",
+            "resolution": "Updated text.md lines 14 and 16 to describe the local run as focused suites in an ubuntu-24.04-riscv container and Fork CI direct (linux/riscv, 3.12) as the native run; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR description misdescribed local container pytest run as native"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 wrote v* tags instead of the exact v[0-9]+.* pattern in .github/workflows/release.yaml.",
+            "resolution": "Replaced v* with v[0-9]+.* in text.md line 17; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PR description abbreviated release.yaml tag trigger pattern"
+          }
+        ],
+        "round_digests": [
+          "b9c85e4ea68986a447d5577de76c37a10c07aa85bb9bc3deab381fdf4f76595c",
+          "b9c85e4ea68986a447d5577de76c37a10c07aa85bb9bc3deab381fdf4f76595c"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of independent review (3 reviewers in Round 1, 2 fresh reviewers in Round 2). Round 1 found commit messages, scope, and tree equivalence clean and flagged 1 P1 and 1 P2 wording inaccuracy in text.md; both were fixed and confirmed resolved with OK verdicts in Round 2.",
+        "text_digest": "f88e9844bdcfc26ed115ceaa60e80f783de870e61a01cf66aee175bb8a3798b7"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the approved riscv64 series on base_sha by dropping the fork-only {debug} commit and squashing the two non-debug commits into one atomic commit matching pysam commit conventions, authored the upstream PR title and description, and passed a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite against approved non-debug head 29770de7",
+          "evidence": "git rev-parse rewrite^{tree} == 29770de7^{tree} (2c5fb4a43307ff9993972a5cc0e126ad469a9f87)",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and Rule 8 reference line check",
+          "evidence": "Subject 45 chars (<=75), uppercase, no trailing period; max body line 73 chars (<=76); ends with [1]: https://ci.riseproject.dev/",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 and 1 P2 in text.md; both fixed and confirmed closed by Round 2 (2 fresh reviewers, both OK)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pysam-developers--pysam/51@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50122321947"
+    }
+  },
+  "digests": {
+    "report": "3efc422320666e9b925b3f3b2a99c4685160b4f2817448d8260fd02beada8099"
+  },
+  "evidence_id": "report-pysam-developers--pysam--51-r4-50122321947",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the approved riscv64 series on base_sha by dropping the fork-only {debug} commit and squashing the two non-debug commits into one atomic commit matching pysam commit conventions, authored the upstream PR title and description, and passed a 2-round independent review loop."
+}

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "approved_head": "46817bf81ba070be84144af6478e32627730a05c",
+    "artifact": {
+      "artifact_id": 17147269155,
+      "expires_at": "2027-01-16T18:19:40Z",
+      "run_id": "50122327119"
+    },
+    "base_sha": "8a467481e508c933ccd64c08670bc3bb75db005d",
+    "body": "This PR adds `ubuntu-24.04-riscv` to `jobs.binary.strategy.matrix.os` in `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml` so `cibuildwheel` builds and tests native Linux `riscv64` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) alongside the existing `ubuntu-24.04` and `ubuntu-24.04-arm` builds.\n\n### Changes\n\n- Add `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/build-pypi.yml`.\n- Add `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/build-testpypi.yml` to keep both workflows in sync.\n\n### Notes\n\n- `ubuntu-24.04-riscv` is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/), allowing native `riscv64` builds without introducing QEMU emulation.\n- `pypa/cibuildwheel@v4.3` already supports native `ubuntu-24.04-riscv` runners out of the box, and the existing `pyproject.toml` (`archs = [\"auto64\", \"auto32\"]`) and action version pins require no changes.\n- No C source, `setup.py`, or dependency changes are needed.\n\n### Verification\n\n- Validated in fork CI via `.github/workflows/build-testpypi.yml` (https://github.com/riseproject-upstreaming/apsw/actions/runs/50018018682): all 7 `ubuntu-24.04-riscv` matrix jobs (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`) built and passed `python -m apsw.tests -v` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+    "candidate_tree": "f563230e918e57c9eab6859b79f7486642a33531",
+    "clean_tree": "1ae78be6ca9421405d17d0a5a44db14603a87272",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the native\nrunner matrix in build-pypi.yml and build-testpypi.yml so cibuildwheel\nbuilds and tests manylinux_2_39_riscv64 and musllinux_1_2_riscv64\nwheels alongside the existing Linux x86_64 and aarch64 builds.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "1ae78be6ca9421405d17d0a5a44db14603a87272"
+      }
+    ],
+    "head": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "bb831ae5af6fabcf9f917cedf3a861051910197e32519bad7c6fc12cd9e61afd",
+    "text_digest": "6f620ccb41bf7c47b4707db358d7245c0ee3a2c77f4f2dcbb6b6bf16bc0396b6",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "bb831ae5af6fabcf9f917cedf3a861051910197e32519bad7c6fc12cd9e61afd"
+  },
+  "evidence_id": "submission-rewrite-rogerbinns--apsw--72-r3-50122327119",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

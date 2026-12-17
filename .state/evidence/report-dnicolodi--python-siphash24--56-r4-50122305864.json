@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "artifact": {
+      "artifact_id": 17149483100,
+      "run_id": "50122305864"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "575b3330300b19bfa79435584a84f7e61fe357c8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "575b3330300b19bfa79435584a84f7e61fe357c8"
+      },
+      "series": {
+        "bytes": 1884,
+        "sha256": "e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8",
+        "text": "From 2fa2c24bc5347d134e54082108308dfe9614cb48 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 12:50:05 +0000\nSubject: [PATCH 1/2] ci: Update pypa/gh-action-pypi-publish to v1.14.3\n\nUpdate pypa/gh-action-pypi-publish from v1.14.2 to v1.14.3 to resolve\nGHSA-5xjx-3w67-w9x9 flagged by zizmor in lint.yml.\n---\n .github/workflows/wheels.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex a716e48..0702ce5 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -76,4 +76,4 @@ jobs:\n         with:\n           merge-multiple: true\n           path: dist\n-      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33  # v1.14.2\n+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3\n-- \n2.56.1\n\n\nFrom 15ed9786edcfea3e91fa7632451f7c97656a8d69 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 12:50:15 +0000\nSubject: [PATCH 2/2] ci: Build Linux riscv64 wheels\n\nAdd a native ubuntu-24.04-riscv matrix row to build and test\nmanylinux_2_39_riscv64 wheels using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/wheels.yml | 1 +\n 1 file changed, 1 insertion(+)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 0702ce5..4dffec5 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -19,6 +19,7 @@ jobs:\n         include:\n           - os: ubuntu-latest\n           - os: ubuntu-24.04-arm\n+          - os: ubuntu-24.04-riscv\n           - os: windows-latest\n             architecture: x86\n           - os: windows-latest\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 2f762573726b and cherry-picked 8cf74c86e9f2 (ci: Update pypa/gh-action-pypi-publish to v1.14.3) and 1e9e8f7662bf (ci: Build Linux riscv64 wheels), omitting the three {debug} commits.",
+          "evidence": "Tree SHAs match approved non-debug commits identically (1a5dc1fb1d66 and 71b9797afa39); patches.mbox sha256 e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8; all 3 reviewers in Round 1 and Round 2 rated commit messages and trees OK.",
+          "lesson": "Keeping the security/zizmor action bump separate from the riscv64 matrix addition matches Rule 9, steering Option 2, and upstream multi-commit PR precedent (dnicolodi/python-siphash24#16).",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick rewrite on base_sha without squashing"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the two non-debug commits of base_sha..expected_head on branch rewrite via git cherry-pick and verified intermediate and final tree identity.",
+          "why": "Drop the three fork-only {debug} commits while preserving exact approved commit trees and Rule 9 separation between the zizmor security bump and the riscv64 addition."
+        },
+        {
+          "what": "Drafted and refined the upstream PR title and description and ran two rounds of 3-reviewer independent review.",
+          "why": "Ensure compliance with plan contribution_guidelines, commit_rules, reviewer expectations, and accurate disclosure of the RISC-V GitHub Runners App setup requirement."
+        }
+      ],
+      "contribution_id": "dnicolodi--python-siphash24/56",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "49ac0765e3e2f93d8de14a6062960843e2fbba274c40b6b3947fbd9e24723efd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md linked ci.riseproject.dev but did not explain that ubuntu-24.04-riscv requires installing the free RISC-V GitHub Runners GitHub App before the next v[0-9]* release tag (since upload depends on wheels) or note the ubuntu-latest + SHA-pinned docker/setup-qemu-action fallback from plan.json.",
+            "resolution": "Added a Runner setup note section to text.md explaining the GitHub App prerequisite and the QEMU fallback; confirmed resolved by all 3 reviewers in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR description omitted RISC-V GitHub Runners App prerequisite and QEMU fallback"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "The linked fork CI run also carried temporary fork-only macOS and Ubuntu 26.04 Python 3.8/3.9 matrix exclusions in {debug} commits, not solely the pull_request trigger.",
+            "resolution": "Broadened the parenthetical in text.md to '(using temporary fork-only CI trigger/matrix adjustments not included in this PR)'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Validation parenthetical mentioned only the fork-only pull_request trigger"
+          }
+        ],
+        "round_digests": [
+          "e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8",
+          "e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers covering commit conventions/tree fidelity, PR text/factual accuracy, and scope/security. Round 1 approved series.mbox and raised 1 P1 and 1 P2 on text.md; both were fixed in text.md and confirmed resolved with 3 OK verdicts in Round 2.",
+        "text_digest": "a3fdc4aaecada3e82a6f4e5094c8aa3a0b0e82acf6fa1d1819aa37bc72be77ea"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the 2-commit upstream submission rewrite on branch rewrite from base_sha 2f762573726b by cherry-picking the two non-debug commits from expected_head 575b3330300b (pypa/gh-action-pypi-publish v1.14.3 bump and ubuntu-24.04-riscv wheel build row), wrote the upstream PR title and description matching repository conventions, and passed a 2-round, 3-reviewer review loop with all findings resolved.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Commit tree identity against approved non-debug commits",
+          "evidence": "Commit 1 tree 1a5dc1fb1d66602fc7fdfd8a54c1f6539c095f3d and commit 2 tree 71b9797afa39e612bebc80d2b6afb86daa6e81b4 match 8cf74c86e9f2 and 1e9e8f7662bf identically.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING, and recent PR/commit convention check",
+          "evidence": "Confirmed no PR template or CONTRIBUTING file in fork checkout; verified recent PRs (#16, #14) and commits (d8da04c, 784ff32) via github-authenticated and git log.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop (3 fresh reviewers per round)",
+          "evidence": "Round 1 raised 1 P1 and 1 P2 on text.md; both fixed and confirmed resolved by 3 fresh reviewers in Round 2 (all OK, 0 open findings).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "dnicolodi--python-siphash24/56@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50122305864"
+    }
+  },
+  "digests": {
+    "report": "30595a89f84231cf40b601378bbfa9a8978162ac0191b9d5865c2a9487183d3f"
+  },
+  "evidence_id": "report-dnicolodi--python-siphash24--56-r4-50122305864",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the 2-commit upstream submission rewrite on branch rewrite from base_sha 2f762573726b by cherry-picking the two non-debug commits from expected_head 575b3330300b (pypa/gh-action-pypi-publish v1.14.3 bump and ubuntu-24.04-riscv wheel build row), wrote the upstream PR title and description matching repository conventions, and passed a 2-round, 3-reviewer review loop with all findings resolved."
+}

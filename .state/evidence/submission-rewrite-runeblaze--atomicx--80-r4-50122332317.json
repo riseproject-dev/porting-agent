@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "approved_head": "f793d55400ca8e2b3137e0d91aef1104fdccea49",
+    "artifact": {
+      "artifact_id": 17150780552,
+      "expires_at": "2027-01-16T18:24:04Z",
+      "run_id": "50122332317"
+    },
+    "base_sha": "a3c350545a1507952585d7355fcbf51df3b88bdc",
+    "body": "## Summary\n\nAdd Linux `riscv64` `cp38-abi3` wheel building, native `pytest` verification, and PyPI release wiring to `.github/workflows/CI.yml`:\n\n- **`linux-gil-riscv64`**: cross-compiles Linux `riscv64` `cp38-abi3` wheels on `ubuntu-latest` via `PyO3/maturin-action@v1` (`target: riscv64gc-unknown-linux-gnu`, `manylinux: 2_31`) and uploads them as `wheels-linux-gil-riscv64`.\n- **`test-linux-riscv64`**: downloads `wheels-linux-gil-riscv64` and runs `pytest tests -q` natively on `ubuntu-24.04-riscv` ([RISC-V GitHub Runners](https://ci.riseproject.dev/)).\n- **`release`**: adds `linux-gil-riscv64` to `needs` so `riscv64` wheels are collected and published with the other platforms.\n\nNo Rust or Python source changes are needed (`src/` already uses portable atomics). Free-threaded `riscv64` wheels are left out of scope for this PR (`cp314t` support is tracked separately in #4).\n\n## Verification\n\n- Fork CI (`linux-gil-riscv64` and `test-linux-riscv64` jobs): built the `cp38-abi3` `manylinux_2_31_riscv64` wheel and passed `pytest tests -q` on `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/50055103118).\n- Local `linux/riscv64` container (`ubuntu-24.04-riscv`): built the release wheel with `maturin build --release` and ran `pytest tests -q` (34 passed).",
+    "candidate_tree": "ef64649e4068d07962c6e8bf08db2d07ed556310",
+    "clean_tree": "73306056022d10dbf97607cd605c39743cc023bd",
+    "commits": [
+      {
+        "message": "add linux riscv64 wheel build and test to CI\n\nBuild Linux riscv64 cp38-abi3 wheels via PyO3/maturin-action using\ntarget riscv64gc-unknown-linux-gnu and manylinux 2_31, verify the\nbuilt wheel with pytest on RISC-V GitHub Runners [1]\n(ubuntu-24.04-riscv), and include linux-gil-riscv64 in the release\njob.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "73306056022d10dbf97607cd605c39743cc023bd"
+      }
+    ],
+    "head": "4031cb16724af8b7ae69d88a23d7efc0b971c8d8",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1c8508bb0f280a8a228f10dd8c1ff50ef62580bb03acac8f94e9513dfcc7b1d0",
+    "text_digest": "731545095a6ac3bb2e0459545541cb5709b111bf553233e55dbef42290d7c3a1",
+    "title": "Add Linux riscv64 wheel build and test to CI",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1c8508bb0f280a8a228f10dd8c1ff50ef62580bb03acac8f94e9513dfcc7b1d0"
+  },
+  "evidence_id": "submission-rewrite-runeblaze--atomicx--80-r4-50122332317",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

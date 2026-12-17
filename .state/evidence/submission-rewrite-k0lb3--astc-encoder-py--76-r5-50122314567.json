@@ -1,0 +1,50 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "approved_head": "bcabcab9778d20527963448ce632a5c4adfec071",
+    "artifact": {
+      "artifact_id": 17149635969,
+      "expires_at": "2027-01-16T18:21:34Z",
+      "run_id": "50122314567"
+    },
+    "base_sha": "eb3822f18fda01aae5b7907571383d9cceb37211",
+    "body": "## Summary\n\nAdds Linux `riscv64` support for source builds and prebuilt `cp37-abi3` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) in `.github/workflows/release.yml`, using the existing QEMU wheel-building job (`build_wheels_qemu`) and the scalar `_encoder_none` backend.\n\n## Changes\n\n- `setup.py`: Skip appending `-march=native` on `riscv` platforms during non-`cibuildwheel` source builds, because GCC on Linux `riscv64` rejects `-march=native` and requires an explicit `rv32`/`rv64` ISA string. Existing x86_64, aarch64, macOS, and Windows compiler flags are unchanged.\n- `.github/workflows/release.yml`:\n  - Pin `build_wheels_ubuntu_manylinux` to `ubuntu-24.04` because `ubuntu-latest` (Ubuntu 26.04 with Docker 29.4.2) blocks 32-bit `socketcall(2)` in `manylinux2014_i686` via seccomp, breaking DNS resolution during `pp37`/`pp38` interpreter setup.\n  - Upgrade `build_wheels_qemu` from `joerick/cibuildwheel@v2.21.2` to `pypa/cibuildwheel@v4.4.0` (Linux `riscv64` support requires `cibuildwheel >= v3.1.2`), and set `CIBW_BUILD=\"cp312-* pp3*\"` and `CIBW_ENABLE=\"pypy\"` to preserve `cp37-abi3` CPython and PyPy wheel coverage.\n  - Add `riscv64` to `CIBW_ARCHS_LINUX` in `build_wheels_qemu` alongside `aarch64`, `ppc64le`, `s390x`, and `armv7l` so `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels are built and uploaded via the existing `wheels_qemu` artifact into `upload_pypi`.\n\n## Verification\n\n- Built and installed `astc_encoder_py-0.1.12-cp37-abi3-linux_riscv64.whl` in a `linux/riscv64` Ubuntu 24.04 container, verified `_encoder_none.abi3.so` is an ELF64 RISC-V shared library, and ran an ASTC 4x4 LDR encode/decode round-trip test.\n- Verified the updated `release.yml` workflow end-to-end in CI across the `build_sdist`, `build_wheels` (Windows), `build_wheels_ubuntu_manylinux`, `build_wheels_ubuntu_musllinux`, and `build_wheels_qemu` (including `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) jobs.",
+    "candidate_tree": "2607196057af510fa87f99ca602ba17afe414930",
+    "clean_tree": "982235487e751de1ab998bb8f4bf1e4ffb77fb9e",
+    "commits": [
+      {
+        "message": "fix(setup.py): avoid -march=native on riscv64\n\nGCC on Linux riscv64 rejects -march=native because -march requires an\nexplicit rv32/rv64 ISA string. Skip appending -march=native on riscv\nplatforms so source builds use the toolchain baseline.",
+        "tree": "1f7719684836e768496b64ce4ed78723a31391f3"
+      },
+      {
+        "message": "fix(release.yml): pin build_wheels_ubuntu_manylinux to ubuntu-24.04\n\nubuntu-latest (Ubuntu 26.04 with Docker 29.4.2) blocks 32-bit\nsocketcall(2) in manylinux2014_i686 via seccomp, breaking DNS resolution\n(downloads.python.org) for pp37/pp38 interpreter installation.",
+        "tree": "fd306186d223c82c49d951b577f645f8e3ca12b9"
+      },
+      {
+        "message": "chore(release.yml): upgrade cibuildwheel to v4.4.0 in build_wheels_qemu\n\nLinux riscv64 wheel support requires cibuildwheel >= v3.1.2, and\njoerick/cibuildwheel moved to pypa/cibuildwheel. Upgrade the\nbuild_wheels_qemu step to pypa/cibuildwheel@v4.4.0 and set\nCIBW_BUILD=\"cp312-* pp3*\" and CIBW_ENABLE=\"pypy\" so cp37-abi3 CPython\nand PyPy wheel coverage is preserved after cibuildwheel v3+/v4+ dropped\ncp37/cp38 and disabled PyPy by default.",
+        "tree": "d709188e553cb77f09b656f117de286c44d8df9d"
+      },
+      {
+        "message": "chore(release.yml): add riscv64 to build_wheels_qemu\n\nInclude riscv64 alongside aarch64, ppc64le, s390x, and armv7l in the\nbuild_wheels_qemu cibuildwheel step so manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 cp37-abi3 wheels are built in the same step.",
+        "tree": "982235487e751de1ab998bb8f4bf1e4ffb77fb9e"
+      }
+    ],
+    "head": "d8991c2c051f27fe1870d0f0e1fc71bc16106c03",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "15ef84576777a6fcfeda7e5bfe6156fdce25f1364fde0eeb853e7c3935679dda",
+    "text_digest": "6fdd15179ee3e33b79d4abfdbb7ee51e84c29aa5bdf9a50159017aa0c6497ac2",
+    "title": "Add Linux riscv64 wheel support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "15ef84576777a6fcfeda7e5bfe6156fdce25f1364fde0eeb853e7c3935679dda"
+  },
+  "evidence_id": "submission-rewrite-k0lb3--astc-encoder-py--76-r5-50122314567",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

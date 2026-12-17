@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "artifact": {
+      "artifact_id": 17149635969,
+      "run_id": "50122314567"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "bcabcab9778d20527963448ce632a5c4adfec071",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "bcabcab9778d20527963448ce632a5c4adfec071"
+      },
+      "series": {
+        "bytes": 4741,
+        "sha256": "15ef84576777a6fcfeda7e5bfe6156fdce25f1364fde0eeb853e7c3935679dda",
+        "text": "From 9f2c95d38d1612d4de71a4655172b987640551de Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:06:21 +0000\nSubject: [PATCH 1/4] fix(setup.py): avoid -march=native on riscv64\n\nGCC on Linux riscv64 rejects -march=native because -march requires an\nexplicit rv32/rv64 ISA string. Skip appending -march=native on riscv\nplatforms so source builds use the toolchain baseline.\n---\n setup.py | 7 +++----\n 1 file changed, 3 insertions(+), 4 deletions(-)\n\ndiff --git a/setup.py b/setup.py\nindex 55426d4..565c053 100644\n--- a/setup.py\n+++ b/setup.py\n@@ -191,10 +191,9 @@ class CustomBuildExt(build_ext):\n                 # do some native optimizations for the current machine\n                 # can't be used for generic builds\n                 if \"-arm\" in self.plat_name or \"-aarch64\" in self.plat_name:\n-                    native_arg = \"-mcpu=native\"\n-                else:\n-                    native_arg = \"-march=native\"\n-                extra_compile_args.append(native_arg)\n+                    extra_compile_args.append(\"-mcpu=native\")\n+                elif \"riscv\" not in self.plat_name:\n+                    extra_compile_args.append(\"-march=native\")\n \n         for ext in self.extensions:\n             ext: ASTCExtension\n-- \n2.56.1\n\n\nFrom d7643c518781b8f2fe1a9f81db540dcc69eb6edc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 06:25:21 +0000\nSubject: [PATCH 2/4] fix(release.yml): pin build_wheels_ubuntu_manylinux to\n ubuntu-24.04\n\nubuntu-latest (Ubuntu 26.04 with Docker 29.4.2) blocks 32-bit\nsocketcall(2) in manylinux2014_i686 via seccomp, breaking DNS resolution\n(downloads.python.org) for pp37/pp38 interpreter installation.\n---\n .github/workflows/release.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex ff3188e..5e5c656 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -57,7 +57,7 @@ jobs:\n   \n   build_wheels_ubuntu_manylinux:\n     name: Build x86 manylinux wheels on ubuntu-latest\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     environment: release\n \n     steps:\n-- \n2.56.1\n\n\nFrom 63dd7000b6f73d9dbbfb516c8e1d3801a25f2d80 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 14:36:19 +0000\nSubject: [PATCH 3/4] chore(release.yml): upgrade cibuildwheel to v4.4.0 in\n build_wheels_qemu\n\nLinux riscv64 wheel support requires cibuildwheel >= v3.1.2, and\njoerick/cibuildwheel moved to pypa/cibuildwheel. Upgrade the\nbuild_wheels_qemu step to pypa/cibuildwheel@v4.4.0 and set\nCIBW_BUILD=\"cp312-* pp3*\" and CIBW_ENABLE=\"pypy\" so cp37-abi3 CPython\nand PyPy wheel coverage is preserved after cibuildwheel v3+/v4+ dropped\ncp37/cp38 and disabled PyPy by default.\n---\n .github/workflows/release.yml | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 5e5c656..5e56c6b 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -116,8 +116,10 @@ jobs:\n           platforms: all\n \n       - name: Build wheels\n-        uses: joerick/cibuildwheel@v2.21.2\n+        uses: pypa/cibuildwheel@v4.4.0\n         env:\n+          CIBW_BUILD: \"cp312-* pp3*\"\n+          CIBW_ENABLE: \"pypy\"\n           CIBW_SKIP: \"*x86_64 *i686\"\n           CIBW_TEST_SKIP: \"*\"\n \n-- \n2.56.1\n\n\nFrom d3f62729839b2f683a02406886f99b8520c24989 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 14:36:29 +0000\nSubject: [PATCH 4/4] chore(release.yml): add riscv64 to build_wheels_qemu\n\nInclude riscv64 alongside aarch64, ppc64le, s390x, and armv7l in the\nbuild_wheels_qemu cibuildwheel step so manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 cp37-abi3 wheels are built in the same step.\n---\n .github/workflows/release.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 5e56c6b..60df57c 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -118,9 +118,9 @@ jobs:\n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.4.0\n         env:\n+          CIBW_ARCHS_LINUX: \"aarch64 ppc64le s390x armv7l riscv64\"\n           CIBW_BUILD: \"cp312-* pp3*\"\n           CIBW_ENABLE: \"pypy\"\n-          CIBW_SKIP: \"*x86_64 *i686\"\n           CIBW_TEST_SKIP: \"*\"\n \n       - uses: actions/upload-artifact@v4\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked e1ccb9d6, 39672891, 3bc11228, and 7ddef285 onto base_sha on branch rewrite, preserving Conventional Commits subjects (fix(setup.py), fix(release.yml), chore(release.yml)) and Rule-9 separation between cibuildwheel v4.4.0 upgrade and riscv64 addition.",
+          "evidence": "All 4 commit tree hashes matched approved non-debug trees verbatim (1f771968, fd306186, d709188e, 98223548); series.mbox sha256 15ef84576777a6fcfeda7e5bfe6156fdce25f1364fde0eeb853e7c3935679dda; 3/3 reviewers returned OK or OK with notes.",
+          "lesson": "The approved non-debug commits already satisfied upstream Conventional Commits conventions and Rule 9 separation, requiring no squashing or code edits.",
+          "outcome": "adopted",
+          "title": "Preserve the 4 logical non-debug commits in order without squashing"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the 4 non-debug commits on branch rewrite from base_sha eb3822f18fda01aae5b7907571383d9cceb37211 with git cherry-pick, dropping the 2 {debug} fork-CI commits",
+          "why": "Produces a clean upstreamable series whose every intermediate and final tree matches the approved non-debug commits while stripping fork-only CI adjustments."
+        },
+        {
+          "what": "Verified commit messages against plan contribution_guidelines.commit_conventions and task context.commit_rules, and confirmed no PR template or CONTRIBUTING doc exists upstream",
+          "why": "Ensures upstream commits and PR text conform to K0lb3/astc-encoder-py conventions and reviewer expectations."
+        },
+        {
+          "what": "Drafted upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 3-reviewer parallel review loop",
+          "why": "Independently validates commit conventions, attribution, tree integrity, PR text accuracy, scope, regressions, and workflow security before delivery."
+        }
+      ],
+      "contribution_id": "k0lb3--astc-encoder-py/76",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "f546e90da5ef01db0b110f0d1b79aef1dfb225410aeb2b4f02b0b2db135048dc",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewers 2 and 3 noted that upgrading build_wheels_qemu to pypa/cibuildwheel@v4.4.0 uses v4 defaults (manylinux_2_28 on aarch64/ppc64le/s390x and active PyPy versions instead of EOL pp37-pp310).",
+            "resolution": "Deferred as optional note; standard cibuildwheel v4.4.0 behavior following owner steering.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "PR description does not explicitly mention cibuildwheel v4.4.0 default manylinux_2_28 / PyPy shift"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 suggested saying 'Set CIBW_ARCHS_LINUX' (replacing CIBW_SKIP) and omitting 'end-to-end' in the CI bullet, while confirming the bullet accurately scopes the 5 executed jobs.",
+            "resolution": "Deferred as optional wording preference; existing text is accurate and does not overclaim macOS CI.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor literal wording precision in Changes and Verification bullets of PR text"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted jobs.build_wheels_ubuntu_manylinux.name still says ubuntu-latest while runs-on is pinned to ubuntu-24.04.",
+            "resolution": "Deferred; submission_rewrite forbids code changes and the minimal 1-line diff was intentionally preserved.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "build_wheels_ubuntu_manylinux display name still reads ubuntu-latest"
+          }
+        ],
+        "round_digests": [
+          "15ef84576777a6fcfeda7e5bfe6156fdce25f1364fde0eeb853e7c3935679dda"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers in parallel (commit conventions/attribution/integrity, PR text/reviewer expectations, scope/regressions/security). Verdicts: OK, OK with notes, OK with notes. Zero P0 and zero P1 findings; 3 optional P2 notes deferred.",
+        "text_digest": "6fdd15179ee3e33b79d4abfdbb7ee51e84c29aa5bdf9a50159017aa0c6497ac2"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for K0lb3/astc-encoder-py by cherry-picking the 4 non-debug commits onto base_sha eb3822f18fda01aae5b7907571383d9cceb37211, verifying exact intermediate and final tree parity with the approved series, drafting the upstream PR title and description, and completing a 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree parity between branch rewrite and approved non-debug commits",
+          "evidence": "git log --reverse --format='%H %T %s' confirmed all 4 trees match byte-for-byte: 1f771968, fd306186, d709188e, 98223548.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream repository check for CONTRIBUTING docs, PR templates, and recent PR/commit history",
+          "evidence": "Inspected ./fork and listed K0lb3/astc-encoder-py PRs #2-#5 via github-authenticated; confirmed no CONTRIBUTING or PR template exists and commits match recent Conventional Commits style.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 ran 3 fresh reviewers in parallel; verdicts: OK, OK with notes, OK with notes; 0 P0, 0 P1, 3 deferred P2 notes.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "k0lb3--astc-encoder-py/76@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "50122314567"
+    }
+  },
+  "digests": {
+    "report": "bdd9374a185600f4d0cc6193a0fc44e375f721e19e249cba1148c042d99ed774"
+  },
+  "evidence_id": "report-k0lb3--astc-encoder-py--76-r5-50122314567",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for K0lb3/astc-encoder-py by cherry-picking the 4 non-debug commits onto base_sha eb3822f18fda01aae5b7907571383d9cceb37211, verifying exact intermediate and final tree parity with the approved series, drafting the upstream PR title and description, and completing a 3-reviewer review loop with zero P0/P1 findings."
+}

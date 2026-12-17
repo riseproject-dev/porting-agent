@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "approved_head": "575b3330300b19bfa79435584a84f7e61fe357c8",
+    "artifact": {
+      "artifact_id": 17149483100,
+      "expires_at": "2027-01-16T18:23:35Z",
+      "run_id": "50122305864"
+    },
+    "base_sha": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "body": "Add native Linux `riscv64` wheel builds to `.github/workflows/wheels.yml` using `ubuntu-24.04-riscv` ([RISC-V GitHub Runners](https://ci.riseproject.dev/)), matching the existing native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`).\n\n### Changes\n\n- **`.github/workflows/wheels.yml`**: Update `pypa/gh-action-pypi-publish` from `v1.14.2` to `v1.14.3` (`7245906fb61fa33a13554f9d5fb856fe61758086`) to resolve `GHSA-5xjx-3w67-w9x9` flagged by `zizmor` in `.github/workflows/lint.yml`.\n- **`.github/workflows/wheels.yml`**: Add `- os: ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.include` so `cibuildwheel==4.2.1` builds and tests `manylinux_2_39_riscv64` wheels natively with `CIBW_TEST_COMMAND: python {project}/test.py`.\n\nAll build dependencies (`cython`, `meson`, `meson-python`) resolve from public PyPI on `linux/riscv64`, and no changes to `pyproject.toml`, `meson.build`, or native sources are required. The `upload` job already collects all `wheels-*` artifacts on `v[0-9]*` tag pushes.\n\n### Runner setup note\n\nUnlike `ubuntu-latest` and `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` is provided by the free [RISC-V GitHub Runners](https://ci.riseproject.dev/) GitHub App rather than GitHub's built-in runners. Because `.github/workflows/wheels.yml` runs only on `v[0-9]*` tags and `upload` depends on `wheels`, installing the RISC-V GitHub Runners app on this repository is needed before the next release tag. If installing a third-party runner app is not preferred, an `ubuntu-latest` matrix row with a SHA-pinned `docker/setup-qemu-action` (`platforms: riscv64`) can be used as a fallback instead.\n\n### Validation\n\n- Built and tested all `manylinux_2_39_riscv64` wheels on the `ubuntu-24.04-riscv` runner in fork CI (using temporary fork-only CI trigger/matrix adjustments not included in this PR): https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/50058852168/job/154324044855\n- Verified `.github/workflows/lint.yml` (`reuse lint` and `zizmor .`) passes: https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/50058852002",
+    "candidate_tree": "91bab2d4175c1935322c3d1e0a61078b10475530",
+    "clean_tree": "71b9797afa39e612bebc80d2b6afb86daa6e81b4",
+    "commits": [
+      {
+        "message": "ci: Update pypa/gh-action-pypi-publish to v1.14.3\n\nUpdate pypa/gh-action-pypi-publish from v1.14.2 to v1.14.3 to resolve\nGHSA-5xjx-3w67-w9x9 flagged by zizmor in lint.yml.",
+        "tree": "1a5dc1fb1d66602fc7fdfd8a54c1f6539c095f3d"
+      },
+      {
+        "message": "ci: Build Linux riscv64 wheels\n\nAdd a native ubuntu-24.04-riscv matrix row to build and test\nmanylinux_2_39_riscv64 wheels using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "71b9797afa39e612bebc80d2b6afb86daa6e81b4"
+      }
+    ],
+    "head": "5f957efb65856abd5209628335dc861ee05c5801",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8",
+    "text_digest": "a3fdc4aaecada3e82a6f4e5094c8aa3a0b0e82acf6fa1d1819aa37bc72be77ea",
+    "title": "ci: Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e406b57ab7a8a29c00fd0a6aa2d475a7276096661afd4320aad3282e987e7be8"
+  },
+  "evidence_id": "submission-rewrite-dnicolodi--python-siphash24--56-r4-50122305864",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

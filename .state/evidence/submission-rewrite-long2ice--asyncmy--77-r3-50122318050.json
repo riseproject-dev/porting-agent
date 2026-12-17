@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "approved_head": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+    "artifact": {
+      "artifact_id": 17150080355,
+      "expires_at": "2027-01-16T18:20:53Z",
+      "run_id": "50122318050"
+    },
+    "base_sha": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+    "body": "Add `ubuntu-24.04-riscv` (from [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to the `build_wheels` runner matrix in `.github/workflows/pypi.yml`, alongside the existing native `ubuntu-24.04-arm` runner.\n\n### Why\n\n`asyncmy` 0.3.0 publishes wheels for Linux `x86_64`/`aarch64`, macOS, and Windows, but not Linux `riscv64`. The workflow already pins `pypa/cibuildwheel@v4.3.3`, which natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for CPython 3.10 through 3.15 (including free-threaded `3.14t` and `3.15t`). All 7 Cython extension modules are portable with no architecture-specific code, and all PEP 517 build dependencies (`poetry-core`, `setuptools`, `cython>=3.3`) ship pure-Python wheels on PyPI, so no extra index or QEMU emulation is needed. The existing `upload` job collects all `cibw-*` artifacts automatically.\n\n### Verification\n\n- **Fork CI wheel build (`ubuntu-24.04-riscv`)**: Validated `.github/workflows/pypi.yml` with `pypa/cibuildwheel@v4.3.3` on a native `ubuntu-24.04-riscv` runner ([run 50040834603](https://github.com/riseproject-upstreaming/asyncmy/actions/runs/50040834603), [job 154262266743](https://github.com/riseproject-upstreaming/asyncmy/actions/runs/50040834603/job/154262266743)). The job succeeded and uploaded the `cibw-wheels-ubuntu-24.04-riscv-2` artifact (144 MB) for the 16 `cibuildwheel@v4.3.3` Linux `riscv64` targets (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`).\n- **`linux/riscv64` container wheel import and unit tests**: Built `asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl` in a `linux/riscv64` Ubuntu 24.04 container under QEMU user-mode emulation (Python 3.12.3, GCC 13.3.0), verified all 7 compiled Cython modules (`charset`, `connection`, `converters`, `cursors`, `errors`, `pool`, `protocol`) import from the installed wheel, and ran the non-database unit tests (`test_converters.py`, `test_dbapi.py`, `test_errors.py`, `test_free_threading.py`, `test_gtid.py`: 27 passed, 2 skipped, 5 database-dependent tests deselected).\n\n### Not included\n\n- `.github/workflows/ci.yml` is unchanged so routine CI stays lean on `ubuntu-latest`, matching `aarch64`, macOS, and Windows (and `mysql`/`mariadb` service containers do not publish `linux/riscv64` images).\n- `CHANGELOG.md` is unchanged because `dev` currently ends at `0.3.0` with no unreleased section.\n",
+    "candidate_tree": "13c35dc1e2624b2a1af4c70a8092e36315a7b0d7",
+    "clean_tree": "d41a5578f79b36719b97afce30cb7c9af5c8a161",
+    "commits": [
+      {
+        "message": "ci: build linux riscv64 wheels on ubuntu-24.04-riscv\n\nAdd the ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1]\nto the cibuildwheel release matrix in .github/workflows/pypi.yml,\nfollowing the existing ubuntu-24.04-arm native-runner pattern.\n\npypa/cibuildwheel@v4.3.3 natively supports manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 for CPython 3.10 through 3.15t, and all PEP 517\nbuild dependencies ship pure-Python wheels on PyPI.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "d41a5578f79b36719b97afce30cb7c9af5c8a161"
+      }
+    ],
+    "head": "560cea9a2f86277b2e0a8675f70a6b5e0aba0136",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a",
+    "text_digest": "6a409b17ed36508ecb5c39c5a9b1da90c5538f44c1231c97c09afbd3872ac21e",
+    "title": "ci: build linux riscv64 wheels on ubuntu-24.04-riscv",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a"
+  },
+  "evidence_id": "submission-rewrite-long2ice--asyncmy--77-r3-50122318050",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

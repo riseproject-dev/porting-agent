@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "data": {
+    "approved_head": "e32933ad73545a1c39c4e944ba1a3f8231ae2863",
+    "artifact": {
+      "artifact_id": 17147943657,
+      "expires_at": "2027-01-16T18:23:54Z",
+      "run_id": "50122310347"
+    },
+    "base_sha": "b337cfb266140f0c16296f7f606391e514f1583d",
+    "body": "This PR adds native Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) to `.github/workflows/buildwheels.yml`.\n\n### Changes\n\n- Add `ubuntu-24.04-riscv` jobs via `strategy.matrix.include`, split into separate `manylinux` (`*-manylinux_*`) and `musllinux` (`*-musllinux_*`) jobs using `CIBW_BUILD: ${{ matrix.cibw_build || '*' }}` and a job name suffix `${{ matrix.label && format(' ({0})', matrix.label) || '' }}`. Splitting manylinux and musllinux keeps each job comfortably under `timeout-minutes: 90` while keeping the matrix independent of specific Python versions.\n- Update `CIBW_ARCHS_LINUX` from `${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}` to `${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}` so only ARM64 runners build `armv7l` while `x86_64` and `riscv64` runners build only their native architecture (`auto`).\n- No source or packaging changes are required: vendored CRoaring v5.2.2 already supports `riscv64`, all build and test dependencies resolve from public PyPI (with the existing `PIP_ONLY_BINARY=hypothesis`), and `upload_pypi` automatically collects all `cibw-*` artifacts on release.\n\n### Runner prerequisite\n\nThe `ubuntu-24.04-riscv` runner is provided free for open-source projects by [RISC-V GitHub Runners](https://ci.riseproject.dev/). To enable these jobs, install the [RISE RISC-V Runners GitHub App](https://riscv-runners.riseproject.dev/docs/getting-started/configure) (available for personal accounts as well as organizations) on this repository. If installing a GitHub App is not preferred, sharded QEMU jobs on `ubuntu-latest` can be used as an alternative.\n\n### Verification\n\nVerified end-to-end on the fork in [`buildwheels.yml` run 50023240033](https://github.com/riseproject-upstreaming/PyRoaringBitMap/actions/runs/50023240033):\n\n- `Build wheels on ubuntu-24.04-riscv (manylinux)`: succeeded (~52 min), building and testing (`pytest test.py -v && python cydoctest.py -v`) all `manylinux_2_39_riscv64` wheels (`cp310`-`cp315t`).\n- `Build wheels on ubuntu-24.04-riscv (musllinux)`: succeeded (~63 min), building and testing (`pytest test.py -v && python cydoctest.py -v`) all `musllinux_1_2_riscv64` wheels (`cp310`-`cp315t`).\n- `Build source distribution`, `Build wheels on ubuntu-latest`, `Build wheels on ubuntu-24.04-arm`, `Build wheels on windows-latest`, and `upload_pypi` (artifact download): all succeeded. (Note: the fork validation run used temporary fork-only commits to trigger on `pull_request`, skip unavailable `macos-*` runners on the fork, and enable `Set up QEMU` on `ubuntu-24.04-arm` for `armv7l` due to `actions/runner-images#15508`; this PR leaves workflow triggers, macOS runners, and `Set up QEMU` unchanged.)",
+    "candidate_tree": "30e1983267d1410e079cb49cca7ef1b89b3de5bd",
+    "clean_tree": "b23168aa8254c95524cd100726cb87f12ba73131",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv (RISC-V GitHub Runners [1]) to the wheel build\nmatrix, split into separate manylinux and musllinux jobs so each builds\nwithin the 90-minute job timeout.\n\nUpdate CIBW_ARCHS_LINUX to match runner.arch == 'ARM64' for armv7l so\nnon-ARM64 Linux runners (x86_64 and riscv64) build only their native\narchitecture ('auto').\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "b23168aa8254c95524cd100726cb87f12ba73131"
+      }
+    ],
+    "head": "e265d6fcd73cf48ca04a4d740078938e7ff92226",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6",
+    "text_digest": "54d2a8c37b1b750f5b40cbe710de21279e227d1c9f5442104859d4cbbec00267",
+    "title": "Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6"
+  },
+  "evidence_id": "submission-rewrite-ezibenroc--pyroaringbitmap--50-r3-50122310347",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

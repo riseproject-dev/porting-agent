@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:25:42.611141+00:00",
+  "cause": {
+    "id": "upstream-branch-e682e66e0ef0baf6db145194c2812e9964075617",
+    "type": "tick"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/CI.yml",
+    "from_state": "handoff.preparing",
+    "head": "e682e66e0ef0baf6db145194c2812e9964075617",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50125600328
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

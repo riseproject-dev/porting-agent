@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T18:25:42.611141+00:00",
+  "cause": {
+    "id": "review-1499878597-1-4957494766",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-qhull/37",
+  "details": {
+    "evidence_id": "review-1499878597-1-4957494766",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 2
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50125600328
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 3
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17150080355,
+      "run_id": "50122318050"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "145f95906e4b5afead9d696559cbcacb7e0abed0"
+      },
+      "series": {
+        "bytes": 1327,
+        "sha256": "97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a",
+        "text": "From 0f753f7b4b05935ac57c4cb05d4911d7c6eb3127 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:16:32 +0000\nSubject: [PATCH] ci: build linux riscv64 wheels on ubuntu-24.04-riscv\n\nAdd the ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1]\nto the cibuildwheel release matrix in .github/workflows/pypi.yml,\nfollowing the existing ubuntu-24.04-arm native-runner pattern.\n\npypa/cibuildwheel@v4.3.3 natively supports manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 for CPython 3.10 through 3.15t, and all PEP 517\nbuild dependencies ship pure-Python wheels on PyPI.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/pypi.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/pypi.yml b/.github/workflows/pypi.yml\nindex 69805e5..41fcf7e 100644\n--- a/.github/workflows/pypi.yml\n+++ b/.github/workflows/pypi.yml\n@@ -9,7 +9,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-15-intel, macos-latest]\n     steps:\n       - uses: actions/checkout@v6\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked `f2a0158e05d6` onto `be94419ec44d` on branch `rewrite`, dropping `{debug}` commits `340e0e977af1` and `145f95906e4b`. Verified commit message already satisfied `commit_rules` and Rule 8. Drafted PR title and body covering motivation, fork CI run 50040834603 / job 154262266743 (`cibw-wheels-ubuntu-24.04-riscv-2`), `linux/riscv64` container tests, and why `ci.yml` and `CHANGELOG.md` are unchanged.",
+          "evidence": "Tree `d41a5578f79b36719b97afce30cb7c9af5c8a161` matches `f2a0158e05d6^{tree}`; series sha256 `97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a`; text sha256 `6a409b17ed36508ecb5c39c5a9b1da90c5538f44c1231c97c09afbd3872ac21e`; Round 2 review loop returned 2x OK.",
+          "lesson": "Distinguish native runner CI validation from QEMU user-mode container validation explicitly in PR verification notes.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and write concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshape the approved riscv64-dev series onto base_sha on branch `rewrite` without fork-only `{debug}` commits",
+          "why": "Prepare an upstream-ready series matching long2ice/asyncmy commit conventions and Rule 8 with exact non-debug tree equivalence."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify all cited CI runs, jobs, artifacts, and project conventions",
+          "why": "Meet all recorded reviewer expectations in plan.json and confirm factual accuracy against upstream PR history and fork CI run 50040834603."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "17440c985e517ea4d4dc3149bb5707dab45a18a5492046b407dbb56923032c39",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 12 labeled the local ubuntu-24.04-riscv container wheel/pytest verification as 'Native', whereas it ran under QEMU user-mode emulation.",
+            "resolution": "Updated text.md line 12 to specify '`linux/riscv64` container wheel import and unit tests' running 'in a `linux/riscv64` Ubuntu 24.04 container under QEMU user-mode emulation'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate 'Native' label for QEMU-emulated container test in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 11 said the artifact contained the 16 wheels without noting zip contents were not directly inspected.",
+            "resolution": "Confirmed job 154262266743 and artifact `cibw-wheels-ubuntu-24.04-riscv-2` (144 MB) via GitHub Actions API and tightened line 11 to state it was uploaded for the 16 `cibuildwheel@v4.3.3` Linux `riscv64` targets; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Clarify fork CI artifact wheel listing phrasing in PR description"
+          }
+        ],
+        "round_digests": [
+          "97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a",
+          "97dcc738de0b6fc813cea64307274ee70302b52b42125d33f4906819ad31966a"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds. Round 1 (3 reviewers) returned 2x OK and 1x BLOCK with one P1 (inaccurate 'Native' label on QEMU container test in text.md) and one P2 (artifact phrasing). Fixed both in text.md without changing series.mbox. Round 2 (2 fresh reviewers) confirmed both findings resolved and returned 2x OK.",
+        "text_digest": "6a409b17ed36508ecb5c39c5a9b1da90c5538f44c1231c97c09afbd3872ac21e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for long2ice/asyncmy against dev (be94419ec44d). Rebuilt the single non-debug commit (`ci: build linux riscv64 wheels on ubuntu-24.04-riscv`) on base_sha without the two fork-only `{debug}` commits, drafted the upstream PR title and description meeting all recorded reviewer expectations, and passed a 2-round review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Verify non-debug tree equivalence between branch `rewrite` and approved non-debug commit `f2a0158e05d6`",
+          "evidence": "Both resolve to tree `d41a5578f79b36719b97afce30cb7c9af5c8a161`; only `.github/workflows/pypi.yml` line 12 differs from `base_sha`.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify fork CI run 50040834603 jobs and artifacts via github-authenticated actions_list",
+          "evidence": "Job 154262266743 (`Build wheels on ubuntu-24.04-riscv`) succeeded and uploaded `cibw-wheels-ubuntu-24.04-riscv-2` (144,310,133 bytes).",
+          "result": "passed"
+        },
+        {
+          "check": "Verify upstream PR conventions, PR template absence, and CHANGELOG.md history (PRs #140, #167, #169, #171)",
+          "evidence": "No PR template or CONTRIBUTING file exists; `CHANGELOG.md` ends at `0.3.0` with no unreleased section; `series_requirements` is empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Validate `porting-out/proposal.json` and `porting-out/report.json` against JSON schemas",
+          "evidence": "Validated against `schemas/submission_rewrite.schema.json` and `schemas/worker_report.schema.json`.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50122318050"
+    }
+  },
+  "digests": {
+    "report": "7a99a57907fed6afa750c0d8ddb9b46793b9fab4a1ddc5323cb71784d6278b5b"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r3-50122318050",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for long2ice/asyncmy against dev (be94419ec44d). Rebuilt the single non-debug commit (`ci: build linux riscv64 wheels on ubuntu-24.04-riscv`) on base_sha without the two fork-only `{debug}` commits, drafted the upstream PR title and description meeting all recorded reviewer expectations, and passed a 2-round review loop cleanly."
+}

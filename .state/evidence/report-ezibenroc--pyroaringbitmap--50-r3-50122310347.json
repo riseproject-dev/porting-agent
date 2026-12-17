@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-17T18:25:42.611141+00:00",
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "data": {
+    "artifact": {
+      "artifact_id": 17147943657,
+      "run_id": "50122310347"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "e32933ad73545a1c39c4e944ba1a3f8231ae2863",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "e32933ad73545a1c39c4e944ba1a3f8231ae2863"
+      },
+      "series": {
+        "bytes": 2435,
+        "sha256": "8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6",
+        "text": "From e8dad45f7ec191fcd7e6a2094ad289a38cc034ef Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 09:35:01 +0000\nSubject: [PATCH] Build Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv (RISC-V GitHub Runners [1]) to the wheel build\nmatrix, split into separate manylinux and musllinux jobs so each builds\nwithin the 90-minute job timeout.\n\nUpdate CIBW_ARCHS_LINUX to match runner.arch == 'ARM64' for armv7l so\nnon-ARM64 Linux runners (x86_64 and riscv64) build only their native\narchitecture ('auto').\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/buildwheels.yml | 12 ++++++++++--\n 1 file changed, 10 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/buildwheels.yml b/.github/workflows/buildwheels.yml\nindex 91a766f..de390f3 100644\n--- a/.github/workflows/buildwheels.yml\n+++ b/.github/workflows/buildwheels.yml\n@@ -34,7 +34,7 @@ jobs:\n           name: cibw-sdist\n \n   build_wheels:\n-    name: Build wheels on ${{ matrix.os }}\n+    name: Build wheels on ${{ matrix.os }}${{ matrix.label && format(' ({0})', matrix.label) || '' }}\n     runs-on: ${{ matrix.os }}\n     timeout-minutes: 90\n     strategy:\n@@ -42,6 +42,13 @@ jobs:\n       matrix:\n         # macos-13 is an intel runner, macos-14 is apple silicon\n         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]\n+        include:\n+          - os: ubuntu-24.04-riscv\n+            label: manylinux\n+            cibw_build: \"*-manylinux_*\"\n+          - os: ubuntu-24.04-riscv\n+            label: musllinux\n+            cibw_build: \"*-musllinux_*\"\n \n     steps:\n       - uses: actions/checkout@v6\n@@ -56,8 +63,9 @@ jobs:\n           CIBW_TEST_REQUIRES: hypothesis pytest\n           CIBW_TEST_ENVIRONMENT: PIP_ONLY_BINARY=hypothesis  # no cp314t armv7l wheel, building the Rust sdist hangs\n           CIBW_TEST_COMMAND: \"pytest {project}/test.py -v && python {project}/cydoctest.py -v\"\n+          CIBW_BUILD: ${{ matrix.cibw_build || '*' }}\n           CIBW_SKIP: \"cp38-* cp39-*\"\n-          CIBW_ARCHS_LINUX: ${{ runner.arch == 'X64' && 'auto' || 'auto armv7l' }}\n+          CIBW_ARCHS_LINUX: ${{ runner.arch == 'ARM64' && 'auto armv7l' || 'auto' }}\n           CIBW_ARCHS_MACOS: ${{ runner.arch == 'X64' && 'auto' || 'auto universal2' }}\n           CIBW_ARCHS_WINDOWS: \"auto ARM64\"\n           CIBW_BUILD_FRONTEND: \"build\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 01529983 onto base_sha as e8dad45f (preserving its commit message which already meets all commit_rules and Rule 8), verified exact tree equality (b23168aa), and wrote a concise PR description covering workflow changes, the RISE RISC-V Runners GitHub App prerequisite (linking the configure docs and noting the sharded QEMU alternative), and fork buildwheels.yml run 50023240033 with full disclosure of fork-only debug adjustments.",
+          "evidence": "git diff 01529983 e8dad45f empty; series.mbox sha256 8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6; Round 2 reviewers (2/2) returned OK with 0 findings.",
+          "lesson": "Disclosing temporary fork-only workflow adjustments (PR trigger, macOS skip, ARM64 QEMU) alongside fork CI results prevents misleading upstream reviewers.",
+          "outcome": "adopted",
+          "title": "Single non-debug cherry-pick onto base_sha with transparent fork CI disclosure in PR body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json (schema v4), history.json, fork git history, recent upstream PRs, and fork CI run 50023240033",
+          "why": "Confirm commit conventions, absence of PR template/CONTRIBUTING files, reviewer expectations, and exact fork CI verification results before rewriting"
+        },
+        {
+          "what": "Created branch rewrite from base_sha b337cfb266140f0c16296f7f606391e514f1583d and cherry-picked non-debug commit 01529983c7a069b8721497f212d735c43cb0b21a",
+          "why": "Produce the upstream-clean single-commit series excluding the three {debug} commits while preserving exact tree equality"
+        },
+        {
+          "what": "Drafted upstream PR title and description in text.md and ran 2 rounds of the independent reviewer loop",
+          "why": "Validate commit conventions, tree integrity, scope, security, and PR description accuracy before writing porting-out/"
+        }
+      ],
+      "contribution_id": "ezibenroc--pyroaringbitmap/50",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "c6cb656a3ffab7c2d79d3f395912454014707e081b2609f3d5cc7e16b1ce7c53",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md listed ubuntu-24.04-arm as passing (and omitted macOS jobs) in fork run 50023240033 without noting the temporary fork-only commits (PR trigger, disabled macOS runners, ARM64 QEMU for actions/runner-images#15508).",
+            "resolution": "Added an explicit note in text.md Verification disclosing all three fork-only adjustments and clarifying that this PR leaves triggers, macOS runners, and Set up QEMU unchanged; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Disclose fork-only workflow adjustments in fork CI run 50023240033 verification note"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md linked only ci.riseproject.dev, repeated 'on this repository', and omitted the sharded QEMU alternative noted in plan.json.",
+            "resolution": "Linked https://riscv-runners.riseproject.dev/docs/getting-started/configure, removed the repeated phrase, and noted sharded QEMU jobs on ubuntu-latest as an alternative; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Link RISE GitHub App configuration docs and tighten Runner prerequisite wording"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Run 50023240033 was not stored in local history.json (which recorded test.yml run 50023240305), so the read-only reviewer could not independently query its logs.",
+            "resolution": "Confirmed directly via github-authenticated actions_list on riseproject-upstreaming/PyRoaringBitMap run 50023240033 (manylinux 09:44:46-10:36:39 ~52m, musllinux 09:43:26-10:46:12 ~63m, all 7 jobs succeeded).",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Confirm buildwheels.yml run 50023240033 job timings against live GitHub Actions data"
+          }
+        ],
+        "round_digests": [
+          "8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6",
+          "8190e21079dceebd52c23e126d51c5f80c42571fb6ab8fa941ed9c82865709d6"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers on series.mbox (sha256 8190e210...) and text.md; 2 returned OK with 0 findings and 1 returned BLOCK with 1 P1 (disclose fork-only CI adjustments in run 50023240033) and 2 P2 notes on text.md. Updated text.md to resolve the P1 and P2 findings without touching code or series.mbox. Round 2 ran 2 fresh parallel read-only reviewers; both confirmed all findings resolved and returned OK with 0 findings.",
+        "text_digest": "54d2a8c37b1b750f5b40cbe710de21279e227d1c9f5442104859d4cbbec00267"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission of ezibenroc--pyroaringbitmap/50 from base_sha b337cfb2 by cherry-picking the single non-debug commit (01529983 -> e8dad45f) onto branch rewrite, dropping all three fork-only {debug} commits, and drafting the upstream PR title and description. Completed 2 rounds of independent read-only review (3 reviewers in Round 1, 2 in Round 2); resolved the Round 1 P1 verification disclosure and P2 prerequisite link findings cleanly with zero open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD (e8dad45f) and approved non-debug commit (01529983)",
+          "evidence": "Both resolve to tree b23168aa8254c95524cd100726cb87f12ba73131; git diff --stat 01529983 HEAD is empty",
+          "result": "passed"
+        },
+        {
+          "check": "Fork buildwheels.yml run 50023240033 job statuses and timings via GitHub Actions API",
+          "evidence": "All 7 jobs succeeded: riscv64 manylinux (09:44:46-10:36:39, ~52 min), riscv64 musllinux (09:43:26-10:46:12, ~63 min), sdist, ubuntu-latest, ubuntu-24.04-arm, windows-latest, upload_pypi",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop Round 1 (3 parallel read-only reviewers)",
+          "evidence": "Reviewed series sha256 8190e210...; 2 OK, 1 BLOCK with 1 P1 (fork-only CI disclosure) and 2 P2 notes on text.md",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop Round 2 (2 parallel read-only reviewers)",
+          "evidence": "Reviewed series sha256 8190e210... and updated text.md (digest 54d2a8c37b1b...); 2/2 returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "ezibenroc--pyroaringbitmap/50@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:01:23.491090+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50122310347"
+    }
+  },
+  "digests": {
+    "report": "04e097a3dc9d07e44acacc6633366dc5b467fe0ac22381a83d9da274a1caa9fd"
+  },
+  "evidence_id": "report-ezibenroc--pyroaringbitmap--50-r3-50122310347",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission of ezibenroc--pyroaringbitmap/50 from base_sha b337cfb2 by cherry-picking the single non-debug commit (01529983 -> e8dad45f) onto branch rewrite, dropping all three fork-only {debug} commits, and drafting the upstream PR title and description. Completed 2 rounds of independent read-only review (3 reviewers in Round 1, 2 in Round 2); resolved the Round 1 P1 verification disclosure and P2 prerequisite link findings cleanly with zero open findings."
+}
