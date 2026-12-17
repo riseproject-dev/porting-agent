@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-17T08:11:51.781676+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Both riscv64 jobs passed in https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160 (`linux-gil-riscv64` at https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888036 and `test-linux-riscv64` at https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154043398971) on https://github.com/riseproject-upstreaming/atomicx/commit/de23e36b769074abf40432d1545220eb39b0cce0, but three unrelated pre-existing jobs prevented a green run: `Tests (3.8 / gil)` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888303) failed because `ubuntu-latest` is now Ubuntu 26.04 with no Python 3.8 build; `windows-free-threaded` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888471) failed because `--find-interpreter` picked up Python 3.15 while `pyo3 0.23.5` supports at most 3.13; and `macos-free-threaded` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888323) was cancelled with `no_runner`. How should we handle the two pre-existing upstream CI failures?\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling `Tests (3.8 / gil)`, `windows-free-threaded`, and `macos-free-threaded` on the fork so development CI passes without altering upstream's unrelated jobs (`{debug}` commits are dropped at submission).\n2. Fix the two pre-existing upstream failures in `.github/workflows/CI.yml` (pin `tests` to `ubuntu-24.04` for Python 3.8 and drop `--find-interpreter` from `windows-free-threaded` to match Linux/macOS), plus a `{debug}` commit disabling `macos-free-threaded`.\n3. Park riseproject-dev/porting-agent#80 until upstream RuneBlaze/atomicx repairs its CI.\n\nRecommendation: Option 1. It keeps the upstream PR strictly scoped to riscv64 while letting fork CI pass; Option 2 is a clean alternative if you want the upstream PR to carry those unrelated CI fixes.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "runeblaze--atomicx/80@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50005508100"
+    }
+  },
+  "evidence_id": "question-runeblaze--atomicx--80-r2-50005508100",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Both riscv64 jobs passed in https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160 (`linux-gil-riscv64` at https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888036 and `test-linux-riscv64` at https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154043398971) on https://github.com/riseproject-upstreaming/atomicx/commit/de23e36b769074abf40432d1545220eb39b0cce0, but three unrelated pre-existing jobs prevented a green run: `Tests (3.8 / gil)` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888303) failed because `ubuntu-latest` is now Ubuntu 26.04 with no Python 3.8 build; `windows-free-threaded` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888471) failed because `--find-interpreter` picked up Python 3.15 while `pyo3 0.23.5` supports at most 3.13; and `macos-free-threaded` (https://github.com/riseproject-upstreaming/atomicx/actions/runs/49975224160/job/154042888323) was cancelled with `no_runner`. How should we handle the two pre-existing upstream CI failures?\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling `Tests (3.8 / gil)`, `windows-free-threaded`, and `macos-free-threaded` on the fork so development CI passes without altering upstream's unrelated jobs (`{debug}` commits are dropped at submission).\n2. Fix the two pre-existing upstream failures in `.github/workflows/CI.yml` (pin `tests` to `ubuntu-24.04` for Python 3.8 and drop `--find-interpreter` from `windows-free-threaded` to match Linux/macOS), plus a `{debug}` commit disabling `macos-free-threaded`.\n3. Park riseproject-dev/porting-agent#80 until upstream RuneBlaze/atomicx repairs its CI.\n\nRecommendation: Option 1. It keeps the upstream PR strictly scoped to riscv64 while letting fork CI pass; Option 2 is a clean alternative if you want the upstream PR to carry those unrelated CI fixes."
+}
