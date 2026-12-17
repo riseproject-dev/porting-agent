@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-17T11:06:53.434406+00:00",
+  "contribution_id": "pysam-developers--pysam/51",
+  "data": {
+    "artifact": {
+      "artifact_id": 17107219859,
+      "run_id": "50028664998"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml"
+    ],
+    "head_after": "0b182549c62d7b7197dba9b553863371cc09eeda",
+    "head_before": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+    "patch": {
+      "base": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+      "head": "0b182549c62d7b7197dba9b553863371cc09eeda",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pysam"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos from direct.strategy.matrix.os, removed macos/x86 (3.11, macos-15-intel) and macos (3.9, macos-latest) from direct.strategy.matrix.include, and removed macos from sdist.strategy.matrix.os in .github/workflows/ci.yaml under a single {debug} commit (0b182549c62d7b7197dba9b553863371cc09eeda).",
+          "evidence": "CI run 50000079625 had 0 failing jobs and 3 no_runner cancellations on macos-latest; PyYAML matrix check + devtools scripts passed in ubuntu-24.04-riscv (exit 0, log sha256 8789b3ee351076cfb27b61ad64aa192b72cbd2934415074558dd865521bb6ff5); pysam build + pytest passed in ubuntu-24.04-riscv (225 passed, 3 skipped, exit 0, log sha256 a4c168569b92e73801d15b7ecbf07919fb83d1ac42927ab46ea1bc4e6b1e883c); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "When GitHub cancels hosted macos-* jobs on a fork with no_runner, Rule 3 requires removing every macos-* entry (including macos-15-intel) from the affected matrices in a single {debug} commit.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-* matrix entries in ci.yaml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a fork-only {debug} commit to .github/workflows/ci.yaml removing all macos-* matrix entries from the direct and sdist jobs.",
+          "why": "Repair ci-1499973156-50000079625-1 (run 50000079625) per Rule 3, where direct (macos, 3.9), direct (macos, 3.14), and sdist (macos, 3.14) were cancelled with cause no_runner on macos-latest while all Linux/BSD/conda jobs passed."
+        }
+      ],
+      "contribution_id": "pysam-developers--pysam/51",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "log sha256 74e8af68b8fbab30ad9520a298bd716d775ebbc705bb7c8dfead65e31c3216a3 (missing libbz2-dev due to sandbox egress blocking ports.ubuntu.com); resolved with HTSLIB_CONFIGURE_OPTIONS='--disable-bz2 --disable-lzma --disable-libcurl' MAKEFLAGS='-j4' CFLAGS='-O0' and sequential python3 setup.py build (exit 0, 225 passed, 3 skipped).",
+          "what": "Initial local container build without HTSLIB_CONFIGURE_OPTIONS failed on missing libbz2-dev; parallel setup.py build_ext -j4 raced on libcutils linking"
+        }
+      ],
+      "history_digest": "9723b977f7ddce98a1ee1818a66c1fbba120f09f227dfc3e48f82270195811c0",
+      "open_items": [
+        "End-to-end cibuildwheel validation of .github/workflows/release.yaml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) still requires a release/* branch run or separate trusted probe because release.yaml does not trigger on pull_request."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cc8b0271586c32468cd00396bbc423a1e3186efbd637eea47e753579f8a2beb3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series cc8b0271 (commit 0b182549) covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/conventions. All 3 reviewers returned OK with 0 findings; loop stopped as clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a fork-only {debug} commit removing all macos-* matrix entries from the direct and sdist jobs in .github/workflows/ci.yaml after CI run 50000079625 cancelled three macos-latest jobs with no_runner while all 12 other jobs (including direct (linux/riscv, 3.12)) passed; verified YAML, build, and 225 pytest tests on riscv64 with a clean 3-reviewer loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML matrix validation of ci.yaml and release.yaml, devtools/check-platform.sh, and sh -n on devtools/*.sh in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 8789b3ee351076cfb27b61ad64aa192b72cbd2934415074558dd865521bb6ff5",
+          "result": "passed"
+        },
+        {
+          "check": "pysam build + pytest (AlignedSegment_test.py, faidx_test.py, linking_test.py) in ubuntu-24.04-riscv",
+          "evidence": "exit 0, 225 passed, 3 skipped in 40.41s, log sha256 a4c168569b92e73801d15b7ecbf07919fb83d1ac42927ab46ea1bc4e6b1e883c",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of .github/workflows/ci.yaml after push",
+          "evidence": "Runs automatically on riseproject-upstreaming/pysam after trusted push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pysam-developers--pysam/51@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T10:07:02.135258+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50028664998"
+    }
+  },
+  "digests": {
+    "report": "ddde62f0652b23fd87c013188945e992cc57093b9996a7702ad574376885b498"
+  },
+  "evidence_id": "report-pysam-developers--pysam--51-r3-50028664998",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a fork-only {debug} commit removing all macos-* matrix entries from the direct and sdist jobs in .github/workflows/ci.yaml after CI run 50000079625 cancelled three macos-latest jobs with no_runner while all 12 other jobs (including direct (linux/riscv, 3.12)) passed; verified YAML, build, and 225 pytest tests on riscv64 with a clean 3-reviewer loop."
+}
