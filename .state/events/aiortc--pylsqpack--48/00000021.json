@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T22:43:14.522770+00:00",
+  "cause": {
+    "id": "ci-1499825794-50153773950-1",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "package / package-wheel (macos-15, arm64)"
+      }
+    ],
+    "evidence_id": "ci-1499825794-50153773950-1",
+    "from_state": "development.waiting_ci",
+    "head": "8c6027785150a4a6250da353601eb537f8bcad83",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50174771129
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
