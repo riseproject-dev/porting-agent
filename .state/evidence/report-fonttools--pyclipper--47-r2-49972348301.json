@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-17T04:37:45.518289+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "artifact": {
+      "artifact_id": 17081180185,
+      "run_id": "49972348301"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "817b3305de5fec3060e9b81a5577e5d08278de5a",
+    "head_before": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+    "patch": {
+      "base": "9ce9a8dbf7fbe147a5c0ac121e4a560d8f67b4b6",
+      "head": "817b3305de5fec3060e9b81a5577e5d08278de5a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyclipper"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the riscv64 conditional skip of actions/setup-python@v5 and the broken /opt/python-3.12/bin step from build_arch_wheels, keeping the two-row matrix (ubuntu-24.04-arm/arm64, ubuntu-24.04-riscv/riscv64) and per-arch artifact upload wheels-linux-${{ matrix.arch }}.",
+          "evidence": "Commit f17056307fb2b702b735c9c6efa0e6f1919bfa40; inspected ubuntu-24.04-riscv image (/opt/hostedtoolcache/Python/3.{10..15}.*/riscv64 with riscv64.complete, no EXTERNALLY-MANAGED); pip install cibuildwheel 4.4.0 + --print-build-identifiers exited 0 (log SHA-256 649326e3cce88e94f2ba96724ccc8d106a30346388a8dd0a2a7e9f1fb7b2cec0); wheel build + 40/40 pytest passed (log SHA-256 e84ab0c91742372e9e70681fa3ce3220801862bbd409420947d555197c92ed47).",
+          "lesson": "Current RISE ubuntu-24.04-riscv runners pre-populate /opt/hostedtoolcache/Python/*/riscv64 so actions/setup-python@v5 works directly without /opt/python-3.12/bin workarounds.",
+          "outcome": "adopted",
+          "title": "Use actions/setup-python@v5 unconditionally in build_arch_wheels"
+        },
+        {
+          "description": "Removed macos-15-intel from build_wheels.strategy.matrix.os and the macos-latest universal2 row from build_wheels.strategy.matrix.include in a dedicated {debug} commit.",
+          "evidence": "Commit 817b3305de5fec3060e9b81a5577e5d08278de5a; ci-1499908672-49947551902-1 recorded universal2 on macos-latest cancelled with cause no_runner; Rule 3 mandates disabling every macos-* entry of that matrix in one {debug} commit.",
+          "lesson": "Fork CI macOS runner unavailability (no_runner) is isolated in a {debug} commit that never goes upstream.",
+          "outcome": "adopted",
+          "title": "Add separate {debug} commit disabling macos-* runners on fork CI"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all three CI issues in run 49947551902 on 9ce9a8d and rewrote the series from base_sha f998920369565dca56d346bb30c5741e273f0b9b.",
+          "why": "Commit 9ce9a8d skipped actions/setup-python@v5 and pointed PATH at nonexistent /opt/python-3.12/bin, hitting Debian PEP 668 externally-managed-environment; universal2 on macos-latest was cancelled with no_runner (Rule 3)."
+        }
+      ],
+      "contribution_id": "fonttools--pyclipper/47",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Split into two focused commands (cibuildwheel install/identifier check on 3.15.2, wheel build + pytest on 3.12.16 with 600s timeout); both exited 0.",
+          "what": "Initial combined reproduction container run on Python 3.15.2 timed out at 300s while compiling Cython/pyclipper under QEMU."
+        }
+      ],
+      "history_digest": "5f76fc5306ad22be422b079932d463a6009eace18e65d10852fa7660b1f9835b",
+      "open_items": [
+        "Pre-existing upstream main failure: 'manylinux2014 auto64 on ubuntu-latest' fails because cibuildwheel >= 4.3 requests pp311-pypy311_pp80 absent from EOL manylinux2014 (https://github.com/fonttools/pyclipper/pull/68). Left untouched; may need human decision once riscv64 passes."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Only universal2 on macos-latest was cancelled with no_runner in run 49947551902, while auto64 on macos-15-intel succeeded.",
+            "resolution": "Declined per Rule 3, which explicitly requires disabling every macos-* entry of that matrix when a GitHub-hosted macos-* runner is cancelled with no_runner.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "{debug} commit disables macos-15-intel as well as macos-latest"
+          }
+        ],
+        "round_digests": [
+          "dbb2e482a160f4d04363a5bc4ca4147814082bae75821e043a79d7b7369812ee"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series dbb2e482a160f4d04363a5bc4ca4147814082bae75821e043a79d7b7369812ee covering correctness/regressions, tests/CI/security, and simplicity/scope/conventions. Verdicts: 2 OK, 1 OK with notes (0 P0, 0 P1, 1 P2 declined per Rule 3)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64-dev series to fix the PEP 668 externally-managed-environment failure on ubuntu-24.04-riscv by using actions/setup-python@v5 directly (pre-populated /opt/hostedtoolcache/Python/3.15.2/riscv64), and added a separate {debug} commit disabling macos-* matrix entries in build_wheels due to no_runner cancellation in run 49947551902. Left the unrelated pre-existing ubuntu-latest manylinux2014 PyPy failure (#68) untouched.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check of fork/.github/workflows/ci.yml",
+          "evidence": "python3 -c 'import yaml; yaml.safe_load(open(\"fork/.github/workflows/ci.yml\"))' exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Toolcache Python 3.15.2 pip install cibuildwheel and --print-build-identifiers on riscv64",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv (uname -m=riscv64); installed cibuildwheel 4.4.0, selected cp310..cp314-manylinux_riscv64 (log SHA-256 649326e3cce88e94f2ba96724ccc8d106a30346388a8dd0a2a7e9f1fb7b2cec0).",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 wheel build and 40-test pytest suite",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv on Python 3.12.16; built cp312-cp312-linux_riscv64.whl, 40 passed in 4.88s (log SHA-256 e84ab0c91742372e9e70681fa3ce3220801862bbd409420947d555197c92ed47).",
+          "result": "passed"
+        },
+        {
+          "check": "Hosted GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Deferred to fork PR CI after push (requires nested Docker on hosted RISE runner).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--pyclipper/47@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T03:55:33.134568+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49972348301"
+    }
+  },
+  "digests": {
+    "report": "08a6cff345be026b202304137cf66cdc337887028aa57245150cdcbf46d32918"
+  },
+  "evidence_id": "report-fonttools--pyclipper--47-r2-49972348301",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64-dev series to fix the PEP 668 externally-managed-environment failure on ubuntu-24.04-riscv by using actions/setup-python@v5 directly (pre-populated /opt/hostedtoolcache/Python/3.15.2/riscv64), and added a separate {debug} commit disabling macos-* matrix entries in build_wheels due to no_runner cancellation in run 49947551902. Left the unrelated pre-existing ubuntu-latest manylinux2014 PyPy failure (#68) untouched."
+}

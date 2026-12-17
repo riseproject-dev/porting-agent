@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T04:37:45.518289+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "artifact": {
+      "artifact_id": 17081131922,
+      "run_id": "49975052426"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Pre-existing upstream CI failures in out-of-scope files block green PR CI on riseproject-upstreaming/anchorpy-core#1. How should we handle the out-of-scope workflow and Rust lint failures?\n\nIn https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936505 (build.yml, in scope), all 9 Ubuntu jobs failed at actions/setup-python@v2 because Python 3.9 is absent from ubuntu-latest (available: 3.11-3.15), and windows (x64), macos_x86_64, and macos_universal2 failed because RUSTFLAGS=\"-D warnings\" with nightly rustc errors on mismatched_lifetime_syntaxes at src/idl.rs:1336 (outside allowed_paths). Independently, two out-of-scope workflows failed on ubuntu-latest at actions/setup-python@v1: https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936276 (lint.yml, job lint: Python 3.10 not found; also pins Poetry 1.1.10) and https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936465 (nox.yml, job nox (3.9): Python 3.9 not found, cancelling nox (3.10)).\n\nOptions:\n1. Extend scope to .github/workflows/lint.yml, .github/workflows/nox.yml, and src/idl.rs (1-line lifetime fix), while updating build.yml to Python 3.11 and actions/setup-python@v5, so all PR workflows pass on both fork and upstream.\n2. Keep scope to .github/workflows/build.yml and .github/workflows/release.yml: fix build.yml (Python 3.11, actions/setup-python@v5, -A unknown_lints -A mismatched_lifetime_syntaxes in RUSTFLAGS) and handle lint.yml/nox.yml only on the fork via a {debug} commit.\n3. Park riseproject-dev/porting-agent#69 since kevinheavey/anchorpy-core has been inactive since Oct 2024 and all three upstream workflows are broken.\n\nRecommendation: Option 1 for a clean upstream PR with passing CI; Option 2 to keep upstream scope strictly within build.yml and release.yml.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "f8648f1174c9582bf848e340b4dc74614659c92a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Out-of-scope .github/workflows/lint.yml (run 49963936276) fails on ubuntu-latest because actions/setup-python@v1 cannot find Python 3.10 (and pins Poetry 1.1.10).",
+          "Out-of-scope .github/workflows/nox.yml (run 49963936465) fails on ubuntu-latest because actions/setup-python@v1 cannot find Python 3.9 (and 3.10).",
+          "In-scope .github/workflows/build.yml (run 49963936505) fails on Ubuntu jobs due to Python 3.9 removal and on windows (x64)/macos jobs due to RUSTFLAGS=\"-D warnings\" hitting mismatched_lifetime_syntaxes in out-of-scope src/idl.rs:1336."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Pre-existing upstream CI failures in out-of-scope files block green PR CI on riseproject-upstreaming/anchorpy-core#1. How should we handle the out-of-scope workflow and Rust lint failures?\n\nIn https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936505 (build.yml, in scope), all 9 Ubuntu jobs failed at actions/setup-python@v2 because Python 3.9 is absent from ubuntu-latest (available: 3.11-3.15), and windows (x64), macos_x86_64, and macos_universal2 failed because RUSTFLAGS=\"-D warnings\" with nightly rustc errors on mismatched_lifetime_syntaxes at src/idl.rs:1336 (outside allowed_paths). Independently, two out-of-scope workflows failed on ubuntu-latest at actions/setup-python@v1: https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936276 (lint.yml, job lint: Python 3.10 not found; also pins Poetry 1.1.10) and https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936465 (nox.yml, job nox (3.9): Python 3.9 not found, cancelling nox (3.10)).\n\nOptions:\n1. Extend scope to .github/workflows/lint.yml, .github/workflows/nox.yml, and src/idl.rs (1-line lifetime fix), while updating build.yml to Python 3.11 and actions/setup-python@v5, so all PR workflows pass on both fork and upstream.\n2. Keep scope to .github/workflows/build.yml and .github/workflows/release.yml: fix build.yml (Python 3.11, actions/setup-python@v5, -A unknown_lints -A mismatched_lifetime_syntaxes in RUSTFLAGS) and handle lint.yml/nox.yml only on the fork via a {debug} commit.\n3. Park riseproject-dev/porting-agent#69 since kevinheavey/anchorpy-core has been inactive since Oct 2024 and all three upstream workflows are broken.\n\nRecommendation: Option 1 for a clean upstream PR with passing CI; Option 2 to keep upstream scope strictly within build.yml and release.yml.",
+        "expected_head": "f8648f1174c9582bf848e340b4dc74614659c92a",
+        "failure_cluster": "upstream-ci-python-eol-and-rustc-lint",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not edit files or run a new riscv64 container build because resolving the out-of-scope lint.yml, nox.yml, and src/idl.rs failures requires human scope direction first."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1499933591-49963936505-1, cilog-ci-1499933591-49963936505-1, and GitHub Actions job steps for runs 49963936505, 49963936276, and 49963936465 on riseproject-upstreaming/anchorpy-core.",
+          "Inspected .github/workflows/build.yml, .github/workflows/release.yml, .github/workflows/lint.yml, .github/workflows/nox.yml, Cargo.toml, pyproject.toml, and src/idl.rs:1336 in ./fork.",
+          "Cross-checked upstream kevinheavey/anchorpy-core PR history and kevinheavey/solders .github/workflows/build.yml."
+        ]
+      }
+    },
+    "question_evidence_id": "question-kevinheavey--anchorpy-core--69-r2-49975052426",
+    "report": {
+      "approaches": [
+        {
+          "description": "Classified failures into in-scope build.yml issues (Python 3.9 unavailable on ubuntu-latest; RUSTFLAGS -D warnings failing on mismatched_lifetime_syntaxes in src/idl.rs:1336) and out-of-scope pre-existing failures in lint.yml (Python 3.10 unavailable + Poetry 1.1.10) and nox.yml (Python 3.9/3.10 unavailable). Delivered needs_clarification with concrete options.",
+          "evidence": "Runs 49963936505 (12/13 build.yml jobs failed), 49963936276 (lint failed: Version 3.10 not found), 49963936465 (nox (3.9) failed: Version 3.9 not found); allowed_paths excludes lint.yml, nox.yml, and src/idl.rs.",
+          "lesson": "Fixing only build.yml would still leave PR CI red on out-of-scope lint.yml and nox.yml; human direction is needed on whether to extend scope, use a fork-only debug commit for out-of-scope workflows, or park.",
+          "outcome": "adopted",
+          "title": "Diagnose all PR workflow failures and request human scope clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited CI evidence and GitHub Actions job steps for build.yml (49963936505), lint.yml (49963936276), and nox.yml (49963936465)",
+          "why": "Identify every failing job and root cause on head f8648f1174c9582bf848e340b4dc74614659c92a before proposing a repair"
+        },
+        {
+          "what": "Reviewed workflow files, Cargo.toml, pyproject.toml, src/idl.rs:1336, and upstream kevinheavey/solders precedent",
+          "why": "Determine which failures are fixable within allowed_paths (.github/workflows/build.yml and .github/workflows/release.yml) and which require human scope direction"
+        }
+      ],
+      "contribution_id": "kevinheavey--anchorpy-core/69",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run 49963936505: linux (x86_64, i686), musllinux (x86_64, i686), and linux-cross (aarch64, armv7, s390x, ppc64, riscv64) all failed with 'Version 3.9 with arch x64 not found' on ubuntu-latest (available: 3.11-3.15).",
+          "what": "Ubuntu jobs in build.yml failed at actions/setup-python@v2 with Python 3.9 not found"
+        },
+        {
+          "evidence": "Run 49963936505 windows (x64) log: 'error: hiding a lifetime that's elided elsewhere is confusing' at src/idl.rs:1336 (-D mismatched-lifetime-syntaxes implied by -D warnings); macos_x86_64 and macos_universal2 also failed in Build wheels.",
+          "what": "windows (x64) and macOS jobs in build.yml failed on nightly rustc mismatched_lifetime_syntaxes under -D warnings"
+        },
+        {
+          "evidence": "Run 49963936276 (lint: Version 3.10 with arch x64 not found; workflow also pins snok/install-poetry@v1 version 1.1.10) and run 49963936465 (nox (3.9): Version 3.9 with arch x64 not found; nox (3.10) cancelled).",
+          "what": "Out-of-scope lint.yml and nox.yml failed at actions/setup-python@v1 due to EOL Python 3.9/3.10 removal"
+        }
+      ],
+      "history_digest": "19fe9d5fb0cab7a1a52942e44e6e361d682d277bce3c5504b46881bea09b28ae",
+      "open_items": [
+        "Await human decision on whether to extend allowed_paths to .github/workflows/lint.yml, .github/workflows/nox.yml, and src/idl.rs, keep upstream scope to build.yml/release.yml with fork-only {debug} handling, or park the contribution.",
+        "Once scope is decided, update build.yml to Python 3.11 + actions/setup-python@v5 + rustc lint handling and verify linux-cross (riscv64) on fork CI."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all failures across build.yml (run 49963936505), lint.yml (run 49963936276), and nox.yml (run 49963936465) on riseproject-upstreaming/anchorpy-core#1. Requested human clarification because lint.yml, nox.yml, and src/idl.rs are outside allowed_paths and prevent green PR CI without a scope or fork-debug decision.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "CI log and job-step inspection across all 3 PR workflows",
+          "evidence": "Verified exact failing steps for all 13 jobs in run 49963936505 plus lint (49963936276) and nox (49963936465).",
+          "result": "passed"
+        },
+        {
+          "check": "Working tree cleanliness in ./fork",
+          "evidence": "git -C fork status --short is empty; HEAD remains f8648f1174c9582bf848e340b4dc74614659c92a.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "kevinheavey--anchorpy-core/69@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T04:15:30.323349+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49975052426"
+    }
+  },
+  "digests": {
+    "report": "d1bb9f12763c96d43988026afdabd22c4ca89a45b61e3cdd34b3e53eae929182"
+  },
+  "evidence_id": "report-kevinheavey--anchorpy-core--69-r2-49975052426",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all failures across build.yml (run 49963936505), lint.yml (run 49963936276), and nox.yml (run 49963936465) on riseproject-upstreaming/anchorpy-core#1. Requested human clarification because lint.yml, nox.yml, and src/idl.rs are outside allowed_paths and prevent green PR CI without a scope or fork-debug decision."
+}

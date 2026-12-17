@@ -1,0 +1,118 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ed9550221eedeec84bc47dd1fb87027875414f88",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376454,
+        "name": "build",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376676,
+        "name": "Build on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376884,
+        "name": "Build on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376887,
+        "name": "Build on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376917,
+        "name": "Build on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376965,
+        "name": "Build on macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376993,
+        "name": "Build on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153996376995,
+        "name": "Build on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154049295868,
+        "name": "Merge Artifacts",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/glcontext",
+    "repository_id": 1499957264,
+    "run_attempt": 1,
+    "run_id": 49961122573,
+    "test_merge_sha": null,
+    "workflow_id": 457255027,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T04:37:45.518289+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "debug_present": false,
+  "evidence_id": "ci-1499957264-49961122573-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 49961122573 attempt 1: passed"
+}
