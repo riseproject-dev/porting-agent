@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T05:39:01.293447+00:00",
+  "cause": {
+    "id": "upstream-branch-4de03d4375f4d1a9c7940b4b63a547ca52dbf377",
+    "type": "tick"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/pythonpackage.yml",
+    "from_state": "handoff.preparing",
+    "head": "4de03d4375f4d1a9c7940b4b63a547ca52dbf377",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985203233
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

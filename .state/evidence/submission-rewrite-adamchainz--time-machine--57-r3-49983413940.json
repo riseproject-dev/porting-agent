@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:39:01.293447+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "approved_head": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "artifact": {
+      "artifact_id": 17085026073,
+      "expires_at": "2027-01-16T05:35:17Z",
+      "run_id": "49983413940"
+    },
+    "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "body": "Add a `linux-riscv64` entry to the `build` job matrix in `.github/workflows/main.yml` to build and publish `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.11 through 3.15t.\n\n### Motivation\n\n`time-machine` is a widely used test dependency with a C extension (`src/_time_machine.c`) and no `riscv64` wheels on PyPI. Without prebuilt wheels, installing `time-machine` on `linux/riscv64` requires a C compiler and Python development headers to compile from source, and slows down CI and downstream Python package builds on RISC-V.\n\nThe C extension already builds cleanly on `linux/riscv64` without source changes (following #692), and `cibuildwheel` (locked to 4.3.4 in `uv.lock`) supports `riscv64` with `archs = [\"auto64\"]` out of the box.\n\n### Changes\n\n- Add `{ os: linux, arch: riscv64 }` to `jobs.build.strategy.matrix.include` in `.github/workflows/main.yml`.\n- Map `linux-riscv64` to the native `ubuntu-24.04-riscv` runner in `jobs.build.runs-on`, matching the existing native per-architecture runner pattern for `linux-aarch64` (`ubuntu-24.04-arm`) and `windows-ARM64` (`windows-11-arm`).\n- The uploaded `dist-linux-riscv64` artifact is picked up automatically by the `release` job's `pattern: dist-*` download.\n\n### Runner prerequisite\n\n`ubuntu-24.04-riscv` is provided free for open-source projects by [RISC-V GitHub Runners](https://ci.riseproject.dev/). To run this job on this repository, install the RISC-V GitHub Runners App (see the setup instructions on [ci.riseproject.dev](https://ci.riseproject.dev/)). If you prefer not to add a third-party runner, `riscv64` wheels can alternatively be built under QEMU on `ubuntu-24.04` instead.\n\n### Verification\n\n- Verified `Build wheels for linux-riscv64` on `ubuntu-24.04-riscv` in fork CI, building all 14 `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp311`-`cp315t`) cleanly with `cibuildwheel`.\n- Built the C extension wheel and ran the unit test suite (`tests/test_time_machine.py` and `tests/test_cli.py`, 458 passed, 6 skipped) on `linux/riscv64`.",
+    "candidate_tree": "e3aeee8522adbeeef47bac74a1c204b212b8a14f",
+    "clean_tree": "1695b45b351e15776a1bce57e5aa582df38c1d1a",
+    "commits": [
+      {
+        "message": "Build wheels for Linux riscv64\n\nAdd a Linux riscv64 build matrix entry using the native\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1], following the\nexisting native per-architecture runner pattern for linux-aarch64 and\nwindows-ARM64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "1695b45b351e15776a1bce57e5aa582df38c1d1a"
+      }
+    ],
+    "head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e",
+    "text_digest": "5bffb1028e92dfc40ecfd913ad0ff22049f618a61935297dbe68ffb2890f41b2",
+    "title": "Build wheels for Linux riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e"
+  },
+  "evidence_id": "submission-rewrite-adamchainz--time-machine--57-r3-49983413940",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

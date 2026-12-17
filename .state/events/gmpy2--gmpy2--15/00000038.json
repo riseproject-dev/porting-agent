@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T05:39:01.293447+00:00",
+  "cause": {
+    "id": "upstream-branch-d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "type": "tick"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": false
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985203233
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {}
+}

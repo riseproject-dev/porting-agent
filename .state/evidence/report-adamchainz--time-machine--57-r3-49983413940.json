@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T05:39:01.293447+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "artifact": {
+      "artifact_id": 17085026073,
+      "run_id": "49983413940"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81"
+      },
+      "series": {
+        "bytes": 2044,
+        "sha256": "56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e",
+        "text": "From 9802d83a202fcbd95ab75645231b73c8c2851ffd Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 22:07:25 +0000\nSubject: [PATCH] Build wheels for Linux riscv64\n\nAdd a Linux riscv64 build matrix entry using the native\nubuntu-24.04-riscv runner from RISC-V GitHub Runners [1], following the\nexisting native per-architecture runner pattern for linux-aarch64 and\nwindows-ARM64.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/main.yml | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/main.yml b/.github/workflows/main.yml\nindex d5f378a..733c8d9 100644\n--- a/.github/workflows/main.yml\n+++ b/.github/workflows/main.yml\n@@ -110,6 +110,8 @@ jobs:\n         include:\n         - os: linux\n           arch: aarch64\n+        - os: linux\n+          arch: riscv64\n         - os: linux\n           arch: x86_64\n         - os: macos\n@@ -121,7 +123,7 @@ jobs:\n         - os: windows\n           arch: ARM64\n \n-    runs-on: ${{ (matrix.os == 'linux' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm') || (matrix.os == 'linux' && 'ubuntu-24.04') || (matrix.os == 'macos' && matrix.arch == 'arm64' && 'macos-15') || (matrix.os == 'macos' && matrix.arch == 'x86_64' && 'macos-15-intel') || (matrix.os == 'windows' && matrix.arch == 'ARM64' && 'windows-11-arm') || (matrix.os == 'windows' && 'windows-2022') || 'unknown' }}\n+    runs-on: ${{ (matrix.os == 'linux' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm') || (matrix.os == 'linux' && matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv') || (matrix.os == 'linux' && 'ubuntu-24.04') || (matrix.os == 'macos' && matrix.arch == 'arm64' && 'macos-15') || (matrix.os == 'macos' && matrix.arch == 'x86_64' && 'macos-15-intel') || (matrix.os == 'windows' && matrix.arch == 'ARM64' && 'windows-11-arm') || (matrix.os == 'windows' && 'windows-2022') || 'unknown' }}\n \n     steps:\n     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked the single non-debug commit (12c1895ec500266b31c0d8d7b8c77deb5a58f5c0 -> 9802d83a202fcbd95ab75645231b73c8c2851ffd) onto base_sha on branch rewrite, dropping both {debug} commits. Authored a concise PR description covering motivation, changes, the RISC-V GitHub Runners App prerequisite (with QEMU fallback note), and fork CI / riscv64 unit test verification.",
+          "evidence": "Tree hash 1695b45b351e15776a1bce57e5aa582df38c1d1a matches approved non-debug tree exactly; patches.mbox sha256 56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e; text_digest 5bffb1028e92dfc40ecfd913ad0ff22049f618a61935297dbe68ffb2890f41b2; 3-reviewer round 1 returned OK with 0 findings.",
+          "lesson": "Upstream adamchainz/time-machine has no PR template or CONTRIBUTING doc and expects a single tightly scoped commit with an uppercase imperative title and a concise, clearly motivated PR body.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick on branch rewrite + concise upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, ci-1499814318-49938860992-1.json, fork git history, and recent upstream PRs (#521, #596, #605, #606, #655, #704).",
+          "why": "Verify upstream commit conventions, absence of PR templates and CONTRIBUTING files, reviewer expectations, and exact approved non-debug commits."
+        },
+        {
+          "what": "Created branch rewrite at base_sha 3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102 and cherry-picked non-debug commit 12c1895ec500266b31c0d8d7b8c77deb5a58f5c0, leaving riscv64 at expected_head.",
+          "why": "Produce the upstream-ready single-commit series with identical tree to the approved series without its {debug} commits."
+        },
+        {
+          "what": "Drafted PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 3-reviewer parallel review loop against series.mbox and text.md.",
+          "why": "Validate commit conventions, PR text accuracy and expectations, tree identity, scope, and security before writing porting-out/."
+        }
+      ],
+      "contribution_id": "adamchainz--time-machine/57",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "849171104077b94f5edf65606cbe35ae383afcd2aefc0a2287791d2c82731d4e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (commit conventions and attribution; PR title, description, template compliance, and reviewer expectations; tree identity, code integrity, scope, and security) against series digest 56c7f326d8ca9eb8bfc72976cc96137e97afc3f5e5e25a533af6e16ef972f93e and text digest 5bffb1028e92dfc40ecfd913ad0ff22049f618a61935297dbe68ffb2890f41b2. All 3 reviewers returned Verdict: OK with zero findings.",
+        "text_digest": "5bffb1028e92dfc40ecfd913ad0ff22049f618a61935297dbe68ffb2890f41b2"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for adamchainz/time-machine on branch rewrite from base_sha 3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102: cherry-picked the single non-debug commit (Build wheels for Linux riscv64), dropped both {debug} commits, drafted the PR title and description matching upstream conventions and reviewer expectations, and passed a 3-reviewer independent review loop with 0 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 12c1895ec500266b31c0d8d7b8c77deb5a58f5c0",
+          "evidence": "Both resolve to tree 1695b45b351e15776a1bce57e5aa582df38c1d1a; riscv64 branch remains at ae8927fbce7d648a8ba2cef74a2cc01153e18b81.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json and digest consistency",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; series_digest and text_digest match porting-out/patches.mbox and proposal title+body.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 ran 3 parallel reviewers (commit conventions/attribution, PR text/template/expectations, tree identity/scope/security); all 3 returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "adamchainz--time-machine/57@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:18:07.444511+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49983413940"
+    }
+  },
+  "digests": {
+    "report": "8e69466fea8d70bb1cbf83540ac8d2efd86d8f3fe44502addaf8fae4a5824e2e"
+  },
+  "evidence_id": "report-adamchainz--time-machine--57-r3-49983413940",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for adamchainz/time-machine on branch rewrite from base_sha 3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102: cherry-picked the single non-debug commit (Build wheels for Linux riscv64), dropped both {debug} commits, drafted the PR title and description matching upstream conventions and reviewer expectations, and passed a 3-reviewer independent review loop with 0 findings."
+}

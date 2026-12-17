@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T05:39:01.293447+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "data": {
+    "artifact": {
+      "artifact_id": 17085255741,
+      "run_id": "49983416586"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98"
+      },
+      "series": {
+        "bytes": 8268,
+        "sha256": "6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904",
+        "text": "From 4ae072b200838c0dc6e78f6fcfdbe15b14187cbd Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 23:37:32 +0000\nSubject: [PATCH] Add support for Linux riscv64 build\n\n* Add `linux-dist-riscv64` job using `ubuntu-24.04-riscv` (RISC-V GitHub Runners [1]) and `quay.io/pypa/manylinux_2_39_riscv64`, wired into `uploading-wheels.needs`, with wheel auditing and `pytest tests` verification\n* Guard `cp37-cp37m` CMake installation in `Dockerfile` when system `cmake` is already present\n* Pin `-DCMAKE_INSTALL_LIBDIR=lib` and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` in `docker/build-snappy.sh`\n* Add GCC 14 and `riscv64` flags (`-include cstdint`, `DISABLE_WARNING_AS_ERROR=1`, `PPC_LIBC_IS_GNU=0`) in `docker/build-rocksdb.sh`\n* Ensure `build` module is available in `docker/build-wheels.sh` and fall back to system `auditwheel` on `riscv64` or when `cp38-cp38` is absent in `docker/audit-wheels.sh`\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/python-package.yml | 68 ++++++++++++++++++++++++++++\n Dockerfile                           |  6 ++-\n docker/audit-wheels.sh               | 12 +++--\n docker/build-rocksdb.sh              |  9 +++-\n docker/build-snappy.sh               |  2 +-\n docker/build-wheels.sh               |  4 ++\n 6 files changed, 94 insertions(+), 7 deletions(-)\n\ndiff --git a/.github/workflows/python-package.yml b/.github/workflows/python-package.yml\nindex 711c3b9..f467a0c 100644\n--- a/.github/workflows/python-package.yml\n+++ b/.github/workflows/python-package.yml\n@@ -6,6 +6,7 @@ jobs:\n   uploading-wheels:\n     needs:\n       - linux-dist-aarch64\n+      - linux-dist-riscv64\n       - linux-dist-x86_64\n       - macos-dist\n     runs-on: ubuntu-22.04\n@@ -86,6 +87,73 @@ jobs:\n           path: manylinux_dist/*.whl\n           name: artifact-${{ matrix.manylinux-version.image }}\n           if-no-files-found: error\n+\n+  linux-dist-riscv64:\n+    runs-on: ubuntu-24.04-riscv\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        manylinux-version:\n+          - {image: 'manylinux_2_39_riscv64', tag: 'latest'}\n+    name: ${{ matrix.manylinux-version.image }}\n+    steps:\n+      - name: Checkout sources\n+        uses: actions/checkout@v5\n+\n+      - name: Pull Docker Images\n+        run: |\n+         docker pull quay.io/pypa/${{ matrix.manylinux-version.image }}:${{ matrix.manylinux-version.tag }}\n+\n+      - name: Building dependencies for ${{ matrix.manylinux-version.image }}\n+        run: |\n+         docker build \\\n+         --build-arg FROM=quay.io/pypa/${{ matrix.manylinux-version.image }}:${{ matrix.manylinux-version.tag }} \\\n+         --target deps .\n+\n+      - name: Building rocksdb for ${{ matrix.manylinux-version.image }}\n+        run: |\n+         docker build \\\n+         --build-arg FROM=quay.io/pypa/${{ matrix.manylinux-version.image }}:${{ matrix.manylinux-version.tag }} \\\n+         --target rocksdb .\n+\n+      - name: Building wheels for ${{ matrix.manylinux-version.image }}\n+        run: |\n+         docker build \\\n+         --build-arg FROM=quay.io/pypa/${{ matrix.manylinux-version.image }}:${{ matrix.manylinux-version.tag }} \\\n+         --target wheels . \\\n+         -t aimhubio/aimrocks:${{ matrix.manylinux-version.image }}\n+\n+      - name: Auditing wheels for ${{ matrix.manylinux-version.image }}\n+        run: |\n+         mkdir -p manylinux_dist/ && \\\n+         docker run --rm \\\n+         --mount type=bind,source=$PWD/manylinux_dist,target=/opt/aimrocks/manylinux_dist \\\n+         aimhubio/aimrocks:${{ matrix.manylinux-version.image }} \\\n+         bash -e /opt/aimrocks/docker/audit-wheels.sh\n+\n+      - name: Testing wheels for ${{ matrix.manylinux-version.image }}\n+        run: |\n+         docker run --rm \\\n+         --mount type=bind,source=$PWD/manylinux_dist,target=/opt/aimrocks/manylinux_dist,readonly \\\n+         --mount type=bind,source=$PWD/tests,target=/opt/aimrocks/tests,readonly \\\n+         quay.io/pypa/${{ matrix.manylinux-version.image }}:${{ matrix.manylinux-version.tag }} \\\n+         bash -e -c '\n+           shopt -s failglob\n+           for whl in /opt/aimrocks/manylinux_dist/*.whl; do\n+             pyabi=$(basename \"$whl\" | cut -d- -f3,4)\n+             py=\"/opt/python/${pyabi}/bin/python\"\n+             \"$py\" -m venv /tmp/venv-\"$pyabi\"\n+             /tmp/venv-\"$pyabi\"/bin/pip install \"$whl\" pytest\n+             /tmp/venv-\"$pyabi\"/bin/pytest -o cache_dir=/tmp/pytest_cache /opt/aimrocks/tests\n+             rm -rf /tmp/venv-\"$pyabi\"\n+           done\n+         '\n+\n+      - uses: actions/upload-artifact@v4\n+        with:\n+          path: manylinux_dist/*.whl\n+          name: artifact-${{ matrix.manylinux-version.image }}\n+          if-no-files-found: error\n           \n   linux-dist-x86_64:\n     runs-on: ubuntu-22.04\ndiff --git a/Dockerfile b/Dockerfile\nindex fc3fa46..d180b44 100644\n--- a/Dockerfile\n+++ b/Dockerfile\n@@ -4,8 +4,10 @@ FROM ${FROM} AS deps\n \n RUN mkdir -p /opt/aimrocks_deps/lib /opt/aimrocks_deps/include\n ENV AIM_DEP_DIR=/opt/aimrocks_deps\n-RUN /opt/python/cp37-cp37m/bin/python -m pip install 'cmake<3.23' && \\\n-    ln -s /opt/python/cp37-cp37m/bin/cmake /usr/bin/cmake\n+RUN if ! command -v cmake >/dev/null 2>&1; then \\\n+      /opt/python/cp37-cp37m/bin/python -m pip install 'cmake<3.23' && \\\n+      ln -s /opt/python/cp37-cp37m/bin/cmake /usr/bin/cmake; \\\n+    fi\n WORKDIR /opt/aimrocks_deps/\n \n \ndiff --git a/docker/audit-wheels.sh b/docker/audit-wheels.sh\nindex e9b40ce..93a2da4 100755\n--- a/docker/audit-wheels.sh\n+++ b/docker/audit-wheels.sh\n@@ -17,12 +17,18 @@ cd /opt/aimrocks\n \n ls -lhatr dist\n \n-$INTERNAL_PYTHON -m pip install --upgrade pip\n-$INTERNAL_PYTHON -m pip install git+https://github.com/aimhubio/auditwheel.git@include-exclude-new\n+if [ -f \"$INTERNAL_PYTHON\" ] && [ \"$(uname -m)\" != \"riscv64\" ]\n+then\n+  $INTERNAL_PYTHON -m pip install --upgrade pip\n+  $INTERNAL_PYTHON -m pip install git+https://github.com/aimhubio/auditwheel.git@include-exclude-new\n+  AUDITWHEEL_CMD=(\"$INTERNAL_PYTHON\" -m auditwheel)\n+else\n+  AUDITWHEEL_CMD=(auditwheel)\n+fi\n \n for whl in dist/*.whl\n do\n-  $INTERNAL_PYTHON -m auditwheel repair ${whl} \\\n+  \"${AUDITWHEEL_CMD[@]}\" repair ${whl} \\\n   --exclude $LIBS_BUNDLED \\\n   --wheel-dir manylinux_dist\n done\ndiff --git a/docker/build-rocksdb.sh b/docker/build-rocksdb.sh\nindex 39d32b7..9b308fd 100755\n--- a/docker/build-rocksdb.sh\n+++ b/docker/build-rocksdb.sh\n@@ -19,7 +19,14 @@ then\n   cp /opt/aimrocks_deps/rocksdb_sched.patch .\n   patch port/port_posix.cc rocksdb_sched.patch\n fi\n-LIBRARY_PATH=$PWD/../lib  PORTABLE=1 make shared_lib PLATFORM_SHARED_VERSIONED=false EXTRA_CXXFLAGS=\"-fPIC -I../include\" EXTRA_CFLAGS=\"-fPIC\" USE_RTTI=0 DEBUG_LEVEL=0 -j4\n+EXTRA_CXXFLAGS=\"-fPIC -I../include\"\n+EXTRA_MAKE_FLAGS=\"\"\n+if [[ $(uname -m) == \"riscv64\" ]]\n+then\n+  EXTRA_CXXFLAGS=\"${EXTRA_CXXFLAGS} -include cstdint\"\n+  EXTRA_MAKE_FLAGS=\"DISABLE_WARNING_AS_ERROR=1 PPC_LIBC_IS_GNU=0\"\n+fi\n+LIBRARY_PATH=$PWD/../lib  PORTABLE=1 make shared_lib PLATFORM_SHARED_VERSIONED=false EXTRA_CXXFLAGS=\"${EXTRA_CXXFLAGS}\" EXTRA_CFLAGS=\"-fPIC\" USE_RTTI=0 DEBUG_LEVEL=0 ${EXTRA_MAKE_FLAGS} -j4\n strip --strip-debug librocksdb.so\n cp librocksdb.so ../lib/\n PORTABLE=1 make PREFIX=\"$PWD/..\" DEBUG_LEVEL=0 install-headers\ndiff --git a/docker/build-snappy.sh b/docker/build-snappy.sh\nindex 55282fd..4725396 100755\n--- a/docker/build-snappy.sh\n+++ b/docker/build-snappy.sh\n@@ -4,7 +4,7 @@ tar zxvf snappy-1.1.8.tar.gz\n cd snappy-1.1.8\n mkdir build\n cd build\n-cmake -DCMAKE_INSTALL_PREFIX=\"../..\" CFLAGS=\"-fPIC\" CXXFLAGS=\"fPIC\" -DCMAKE_POSITION_INDEPENDENT_CODE=ON ..\n+cmake -DCMAKE_INSTALL_PREFIX=\"../..\" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS=\"-fPIC\" CXXFLAGS=\"fPIC\" -DCMAKE_POSITION_INDEPENDENT_CODE=ON ..\n make\n make install\n cd ../..\ndiff --git a/docker/build-wheels.sh b/docker/build-wheels.sh\nindex 9d4f35b..15d0f8b 100755\n--- a/docker/build-wheels.sh\n+++ b/docker/build-wheels.sh\n@@ -25,6 +25,10 @@ do\n   if [ -f \"$python_exe\" ]\n   then\n     echo \"##[group]Building ${python_version}\\n\\n\" >&2\n+    if ! $python_exe -m build --version >/dev/null 2>&1\n+    then\n+      $python_exe -m pip install build\n+    fi\n     $python_exe -m build\n     rm -rf build\n     echo \"##[endgroup]\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked the single approved non-debug commit onto base_sha on branch rewrite (dropping the {debug} commit), verified byte-for-byte tree equality (fa79159a8efa82738d1ca1643fd66c8c5e6366a7), and wrote a concise upstream PR title and body matching aimhubio/aimrocks conventions.",
+          "evidence": "git cherry-pick exited 0; tree fa79159a8efa82738d1ca1643fd66c8c5e6366a7 matched e92873716eba74a7f5e9f26c39ba596ecb77438f^{tree} with empty git diff; series.mbox sha256 6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904; Round 1 review loop (3 reviewers) returned OK with 0 findings.",
+          "lesson": "The approved non-debug commit already conformed to aimhubio/aimrocks commit conventions and Rule 8, requiring only removal of the fork {debug} commit and drafting of the upstream PR description.",
+          "outcome": "adopted",
+          "title": "Single non-debug cherry-pick onto base_sha with upstream-aligned PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified repository files, upstream commit history, recent PRs (#27, #33, #38), and plan contribution_guidelines.",
+          "why": "Confirm absence of PR templates and CONTRIBUTING.md in aimhubio/aimrocks and align commit and PR text with upstream conventions and reviewer expectations."
+        },
+        {
+          "what": "Rebuilt the non-debug commit e92873716eba74a7f5e9f26c39ba596ecb77438f onto base_sha be0875e4222e7b9042741c5d5e24185210271b81 on branch rewrite, omitting {debug} commit 6b0b70c6e0bdc610b4500fd461776d3bb17ceb98.",
+          "why": "Produce a clean single-commit series with an identical tree to the approved non-debug series and conforming commit message."
+        },
+        {
+          "what": "Drafted the upstream PR title and description and ran a 3-reviewer independent review loop.",
+          "why": "Validate commit rules, attribution, tree integrity, PR text accuracy, and reviewer expectations before packaging porting-out/."
+        }
+      ],
+      "contribution_id": "aimhubio--aimrocks/65",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "256f21f1268439f2446133a4090d9f8652aef98c5f6077b3cdeea09814dfc191",
+      "open_items": [
+        "Upstream aimhubio/aimrocks runs CLAassistant on external pull requests; the submitter will need to sign the CLA when opening the PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent reviewers covering (1) commit messages, attribution, and tree integrity, (2) PR title/description and contributing/reviewer expectations, and (3) factual accuracy against ./fork and history.json. All 3 returned Verdict: OK with 0 findings.",
+        "text_digest": "25fc68c5f8325ffbcff6c9b054ba17c3d3d119b63b3d8910fdf31400bafc9a6b"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for aimhubio/aimrocks from the approved riscv64 series at 6b0b70c6e0bdc610b4500fd461776d3bb17ceb98 by cherry-picking the sole non-debug commit onto base_sha (be0875e4222e7b9042741c5d5e24185210271b81) on branch rewrite, dropping the fork {debug} commit, and drafting the upstream PR title and description. Completed a 1-round independent review loop (3 reviewers) with 0 findings and all OK verdicts.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD and approved non-debug commit e92873716eba74a7f5e9f26c39ba596ecb77438f",
+          "evidence": "Both resolve to tree fa79159a8efa82738d1ca1643fd66c8c5e6366a7 and git diff returned empty output (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution check on series.mbox",
+          "evidence": "1 commit (max_commits: 1), no trailing period, no Signed-off-by trailer, RISC-V GitHub Runners [1] reference present, matches fork git user identity.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer submission review loop (Round 1)",
+          "evidence": "All 3 reviewers (commit/attribution/tree, PR text/expectations, factual accuracy) returned OK with 0 findings on series_digest 6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904 and text_digest 25fc68c5f8325ffbcff6c9b054ba17c3d3d119b63b3d8910fdf31400bafc9a6b.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "aimhubio--aimrocks/65@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:18:07.444511+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49983416586"
+    }
+  },
+  "digests": {
+    "report": "3828ac2e56a8af3369d6067095fcaad80330715c1eded8a68cfb57f376927d42"
+  },
+  "evidence_id": "report-aimhubio--aimrocks--65-r2-49983416586",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for aimhubio/aimrocks from the approved riscv64 series at 6b0b70c6e0bdc610b4500fd461776d3bb17ceb98 by cherry-picking the sole non-debug commit onto base_sha (be0875e4222e7b9042741c5d5e24185210271b81) on branch rewrite, dropping the fork {debug} commit, and drafting the upstream PR title and description. Completed a 1-round independent review loop (3 reviewers) with 0 findings and all OK verdicts."
+}

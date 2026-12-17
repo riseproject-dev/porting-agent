@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:39:01.293447+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "data": {
+    "approved_head": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+    "artifact": {
+      "artifact_id": 17085255741,
+      "expires_at": "2027-01-16T05:37:30Z",
+      "run_id": "49983416586"
+    },
+    "base_sha": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "body": "Adds Linux `riscv64` wheel build, audit, and test support matching the existing per-architecture Linux wheel jobs (`linux-dist-x86_64`, `linux-dist-aarch64`).\n\n### Summary of changes\n\n* **`.github/workflows/python-package.yml`**: Add `linux-dist-riscv64` running on `ubuntu-24.04-riscv` (RISC-V GitHub Runners [1]) with `quay.io/pypa/manylinux_2_39_riscv64:latest`. The job runs the `deps`, `rocksdb`, and `wheels` Docker stages, audits wheels into `manylinux_dist/`, verifies each audited wheel in a fresh virtual environment with `pytest tests`, uploads `manylinux_dist/*.whl` with `actions/upload-artifact@v4` (`if-no-files-found: error`), and is wired into `uploading-wheels.needs`.\n* **`Dockerfile`**: Guard `/opt/python/cp37-cp37m/bin/python -m pip install 'cmake<3.23'` behind `if ! command -v cmake >/dev/null 2>&1` so images that already ship system `cmake` (such as `manylinux_2_39_riscv64`, which does not include `cp37-cp37m`) skip it while older `manylinux` images remain unaffected.\n* **`docker/build-snappy.sh`**: Pass `-DCMAKE_INSTALL_LIBDIR=lib` (so RHEL-family images install `libsnappy.a` into `lib/` instead of `lib64/`) and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for compatibility with newer CMake versions.\n* **`docker/build-rocksdb.sh`**: On `riscv64`, pass `-include cstdint`, `DISABLE_WARNING_AS_ERROR=1` (for GCC 14), and `PPC_LIBC_IS_GNU=0` (disables optional `RANGE_TREE_SOURCES` whose `toku_time.h` lacks a `riscv64` timer and which `aimrocks` does not bind). Other architectures are unchanged.\n* **`docker/build-wheels.sh`**: Install `build` into a `/opt/python/<ver>` environment only if `python -m build` is not already available.\n* **`docker/audit-wheels.sh`**: Fall back to system `auditwheel` on `riscv64` or when `/opt/python/cp38-cp38/bin/python` is absent, preserving the existing `aimhubio/auditwheel` path on older `x86_64`/`aarch64` images.\n\n### Verification\n\n* Ran `linux-dist-riscv64` end-to-end on `ubuntu-24.04-riscv` (`quay.io/pypa/manylinux_2_39_riscv64:latest`): built all dependencies, RocksDB `6.29.fb`, and wheels, audited them into `manylinux_dist/`, and verified each audited wheel installs cleanly and passes `pytest tests`.\n* `setup.py` version and all existing `x86_64`, `aarch64`, and `macos` jobs remain unchanged.\n\n[1]: https://ci.riseproject.dev/",
+    "candidate_tree": "71e6b492a4a45e32f712d99c0c4ad5785de5e0ba",
+    "clean_tree": "fa79159a8efa82738d1ca1643fd66c8c5e6366a7",
+    "commits": [
+      {
+        "message": "Add support for Linux riscv64 build\n\n* Add `linux-dist-riscv64` job using `ubuntu-24.04-riscv` (RISC-V GitHub Runners [1]) and `quay.io/pypa/manylinux_2_39_riscv64`, wired into `uploading-wheels.needs`, with wheel auditing and `pytest tests` verification\n* Guard `cp37-cp37m` CMake installation in `Dockerfile` when system `cmake` is already present\n* Pin `-DCMAKE_INSTALL_LIBDIR=lib` and `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` in `docker/build-snappy.sh`\n* Add GCC 14 and `riscv64` flags (`-include cstdint`, `DISABLE_WARNING_AS_ERROR=1`, `PPC_LIBC_IS_GNU=0`) in `docker/build-rocksdb.sh`\n* Ensure `build` module is available in `docker/build-wheels.sh` and fall back to system `auditwheel` on `riscv64` or when `cp38-cp38` is absent in `docker/audit-wheels.sh`\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "fa79159a8efa82738d1ca1643fd66c8c5e6366a7"
+      }
+    ],
+    "head": "f5e54102defa7350f9b9b9bca84988c32a6f8fba",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904",
+    "text_digest": "25fc68c5f8325ffbcff6c9b054ba17c3d3d119b63b3d8910fdf31400bafc9a6b",
+    "title": "Add support for Linux riscv64 build",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6769907fef934d5ba228941a9652faabe3fc7ab15418e75f43476c841d2e5904"
+  },
+  "evidence_id": "submission-rewrite-aimhubio--aimrocks--65-r2-49983416586",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
