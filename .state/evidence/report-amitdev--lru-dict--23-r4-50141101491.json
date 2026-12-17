@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T19:58:06.810371+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "artifact": {
+      "artifact_id": 17157336886,
+      "run_id": "50141101491"
+    },
+    "changed_files": [
+      ".github/workflows/build-and-deploy.yml"
+    ],
+    "head_after": "e64e012ac1c62afe4bbed83644148ffc9fa89088",
+    "head_before": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+    "patch": {
+      "base": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+      "head": "e64e012ac1c62afe4bbed83644148ffc9fa89088",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/lru-dict"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos (macos-latest) and ios (macos-14) from strategy.matrix.os and strategy.matrix.include in .github/workflows/build-and-deploy.yml as commit e64e012ac1c62afe4bbed83644148ffc9fa89088 appended on top of 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf.",
+          "evidence": "Fork CI run 50119775695 had Build wheels on ios cancelled (unsupported_runner on macos-14) and Build wheels on macos cancelled (no_runner on macos-latest), while Build wheels on linux (riscv64), windows, sdist, and tests.yml all succeeded. PyYAML safe_load passed; linux/riscv64 Docker build/test exit 0 (26 passed, log sha256 203fc5884f7cbf8deb080144a5a95ba48e60c1f52145f5953c9357aa6ebb70ee); 3/3 reviewers returned OK.",
+          "lesson": "Removing both the os list items and matching include rows for cancelled macOS runners in a standalone {debug} commit prevents dangling matrix jobs and keeps the upstream commit clean.",
+          "outcome": "adopted",
+          "title": "Disable macOS and iOS matrix entries in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, ci-1499380773-50119775728-1, fork Actions runs 50119775695 and 50119775728, and workflow git history.",
+          "why": "Verify the exact cause of the fork CI failure and confirm all Linux riscv64, Windows, sdist, and Tests jobs succeeded."
+        },
+        {
+          "what": "Ran mandatory direct linux/riscv64 wheel build and pytest suite in the Ubuntu 24.04 riscv64 Docker image before editing.",
+          "why": "Confirm the C extension builds cleanly and passes all 26 tests on linux/riscv64."
+        },
+        {
+          "what": "Appended a standalone {debug} commit removing macos and ios from strategy.matrix.os and strategy.matrix.include in .github/workflows/build-and-deploy.yml and ran a 3-reviewer review loop.",
+          "why": "Disable the macos-14 (unsupported_runner) and macos-latest (no_runner) jobs on the fork per Rule 3 while keeping the upstream-facing riscv64 commit untouched."
+        }
+      ],
+      "contribution_id": "amitdev--lru-dict/23",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "503aca2d4ca7ed10b372c549edc2279a956a100a25bfe6567145bda3740527f6",
+      "open_items": [
+        "Observe fork CI Build and deploy and Tests runs after push to confirm all remaining jobs complete cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5e87a869f4c838a6d142a10a2827a73cf66822486b8f7eb17c5614d64b1ae67c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 5e87a869f4c838a6d142a10a2827a73cf66822486b8f7eb17c5614d64b1ae67c) with 3 parallel fresh reviewers (correctness/regressions, tests/validation, simplicity/scope/security/steering). All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit e64e012ac1c62afe4bbed83644148ffc9fa89088 removing the cancelled macos (macos-latest, no_runner) and ios (macos-14, unsupported_runner) matrix entries from .github/workflows/build-and-deploy.yml per Rule 3. Build wheels on linux (with riscv64), Build wheels on windows, Build source distribution, and all Tests jobs already succeeded on 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf. Direct linux/riscv64 Docker build and 26 pytest tests passed, and 3/3 independent reviewers returned OK with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest suite in Ubuntu 24.04 riscv64 container",
+          "evidence": "Exit 0; uname -m riscv64; Python 3.12.3; built lru_dict-1.4.1-cp312-cp312-linux_riscv64.whl; 26 passed in 1.27s; log sha256 203fc5884f7cbf8deb080144a5a95ba48e60c1f52145f5953c9357aa6ebb70ee.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix/env verification",
+          "evidence": "PyYAML safe_load succeeded; matrix.os and matrix.include are ['linux', 'windows']; CIBW_ARCHS_LINUX='auto aarch64 ppc64le riscv64'.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest 5e87a869f4c838a6d142a10a2827a73cf66822486b8f7eb17c5614d64b1ae67c; 3 fresh reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions Build and deploy workflow run on fork",
+          "evidence": "Runs on the fork PR after push; gh act omitted because cibuildwheel requires DinD and QEMU.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "amitdev--lru-dict/23@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T19:35:13.476906+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50141101491"
+    }
+  },
+  "digests": {
+    "report": "79d1d69e7a9cb55aae7de50baf5bb78eec0d9c468750819b734e6822856bad76"
+  },
+  "evidence_id": "report-amitdev--lru-dict--23-r4-50141101491",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit e64e012ac1c62afe4bbed83644148ffc9fa89088 removing the cancelled macos (macos-latest, no_runner) and ios (macos-14, unsupported_runner) matrix entries from .github/workflows/build-and-deploy.yml per Rule 3. Build wheels on linux (with riscv64), Build wheels on windows, Build source distribution, and all Tests jobs already succeeded on 988bd0ee8c90ad5654c9010f4a312cedf1ac0acf. Direct linux/riscv64 Docker build and 26 pytest tests passed, and 3/3 independent reviewers returned OK with 0 findings."
+}
