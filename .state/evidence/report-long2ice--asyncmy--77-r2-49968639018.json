@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-17T05:10:17.191475+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17083445986,
+      "run_id": "49968639018"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "340e0e977af12649f47f48fb43351c5e5495c46d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [ci-1499937829-49965676885-1] Failure in https://github.com/riseproject-upstreaming/asyncmy/actions/runs/49965676885 (attempt 1), job 'Build wheels on ubuntu-24.04-riscv' (https://github.com/riseproject-upstreaming/asyncmy/actions/runs/49965676885/job/154011404728) on runner rise-riscv-runner-6ude8wgtx (machine riscv-runner-55, runner group 'rise risc-v runners'): failed during Step 1 ('Set up job' -> 'Prepare all required actions') while extracting actions/checkout@v6 (442087 bytes) with 'tar: Cannot mkdir: No space left on device'. No workflow step, checkout, or cibuildwheel command executed. Root cause is transient runner disk exhaustion on riscv-runner-55, not the patch.\n- [Cancelled sibling jobs] The 5 sibling build_wheels matrix jobs (ubuntu-24.04-arm, ubuntu-latest, windows-latest, macos-15-intel, macos-latest) were cancelled solely by GitHub Actions default fail-fast (cancel_cause: fail_fast), not no_runner or unsupported_runner. All other executed jobs succeeded: build_sdist (job 154011405082), check, ci_mariadb, ci_mysql (3.10, 3.14t, 3.15); upload (job 154013586124) skipped on pull_request as intended.\n- [plan-long2ice--asyncmy--77-r0] Inspected .github/workflows/pypi.yml at HEAD 340e0e977af12649f47f48fb43351c5e5495c46d (commits f2a0158e and 340e0e97): workflow syntax is valid, matches upstream native-per-architecture precedent (ubuntu-24.04-arm from commit 5d1738c4), and requires no code or workflow changes. Verified directly in the pinned ubuntu-24.04-riscv image that asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl builds cleanly, all 7 Cython extensions import, and 27/27 non-DB unit tests pass.\n- [Action] Delivering outcome=no_change, operation=none so trusted code reruns the failed jobs on a healthy ubuntu-24.04-riscv runner.",
+        "expected_head": "340e0e977af12649f47f48fb43351c5e5495c46d",
+        "failure_cluster": "ci_runner_disk_full",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full 16-wheel cibuildwheel@v4.3.3 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 matrix build (Docker-in-Docker is not supported in this sandbox; deferred to fork PR CI rerun on ubuntu-24.04-riscv)",
+          "MySQL and MariaDB integration tests (no database service containers in the reproduction image)"
+        ],
+        "validation_performed": [
+          "Inspected CI run 49965676885 job list and failing job 154011404728 log confirming Set up job failure with 'No space left on device' on riscv-runner-55 while extracting actions/checkout@v6",
+          "Verified fork HEAD 340e0e977af12649f47f48fb43351c5e5495c46d and .github/workflows/pypi.yml diff against base be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+          "Verified uname -m == riscv64, Python 3.12.3, and GCC 13.3.0 in pinned ubuntu-24.04-riscv container (exit 0)",
+          "Built asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl, imported all 7 compiled Cython extension modules from site-packages, and ran 27 passing non-DB pytest unit tests (2 skipped, 5 deselected) in pinned ubuntu-24.04-riscv container (exit 0)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected ci-1499937829-49965676885-1, cilog-ci-1499937829-49965676885-1, GitHub Actions job metadata, and fork HEAD 340e0e97. Confirmed job 154011404728 failed in Step 1 (Set up job) extracting actions/checkout@v6 with 'No space left on device' on riscv-runner-55 before any workflow step ran, and sibling matrix jobs were cancelled only via fail-fast. Re-verified riscv64 build and tests locally and delivered outcome=no_change.",
+          "evidence": "https://github.com/riseproject-upstreaming/asyncmy/actions/runs/49965676885/job/154011404728 (Set up job: tar Cannot mkdir: No space left on device); local ubuntu-24.04-riscv wheel build and 27 passed pytest tests exit 0 (log sha256 799043ecdfe864f6d25e4b3a6aed2bb82cef9481eee6f7a12dc9dcb8369ab2da).",
+          "lesson": "When a GitHub Actions job fails in Set up job due to runner disk exhaustion and no workflow code executed, delivering no_change lets trusted code rerun the failed jobs without modifying a valid patch.",
+          "outcome": "adopted",
+          "title": "Classify CI failure as transient runner disk exhaustion and deliver no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing fork CI run 49965676885 attempt 1 on HEAD 340e0e977af12649f47f48fb43351c5e5495c46d",
+          "why": "Determine whether 'Build wheels on ubuntu-24.04-riscv' failed due to the patch or external runner infrastructure."
+        },
+        {
+          "what": "Reproduce riscv64 wheel build, 7-module Cython import, and non-DB pytest suite in pinned ubuntu-24.04-riscv image",
+          "why": "Confirm the branch builds and passes tests cleanly on riscv64 and satisfy mandatory reproduction for a no_change Result."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run 49965676885 job 154011404728 on rise-riscv-runner-6ude8wgtx (riscv-runner-55): tar -xzf of actions/checkout@v6 failed with 'Cannot mkdir: No space left on device'; sibling matrix jobs cancelled via fail-fast.",
+          "what": "Fork CI job 'Build wheels on ubuntu-24.04-riscv' failed during Set up job"
+        }
+      ],
+      "history_digest": "b546efccaa7f56932b6e3dee236642c76c895250f64598bfc406b6b7fe0c5b2d",
+      "open_items": [
+        "Trusted code rerun of .github/workflows/pypi.yml run 49965676885 on a healthy ubuntu-24.04-riscv runner must pass to confirm all 16 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels build cleanly under cibuildwheel@v4.3.3."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49965676885 failure as transient runner disk exhaustion ('No space left on device' on riscv-runner-55 during Set up job while extracting actions/checkout@v6), unrelated to the patch at 340e0e977af12649f47f48fb43351c5e5495c46d. Verified riscv64 wheel build and 27 non-DB unit tests in the pinned ubuntu-24.04-riscv container and delivered no_change so trusted code reruns the failed CI jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect CI run 49965676885 jobs and failing job 154011404728 log",
+          "evidence": "Confirmed Set up job failed extracting actions/checkout@v6 with No space left on device on riscv-runner-55; build_sdist and all ci.yml jobs succeeded; sibling wheel jobs were fail-fast cancelled.",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv environment check (uname -m, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv wheel build, 7-module Cython import, and non-DB pytest suite",
+          "evidence": "exit 0, built asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl, 27 passed / 2 skipped / 5 deselected, log sha256 799043ecdfe864f6d25e4b3a6aed2bb82cef9481eee6f7a12dc9dcb8369ab2da",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel@v4.3.3 full 16-wheel manylinux/musllinux riscv64 matrix build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork PR CI rerun on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T03:26:53.235221+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49968639018"
+    }
+  },
+  "digests": {
+    "report": "2cb1f39831e49aaa3f4e36759bdcfb736b24668a2dcd65d874029b85dc8c0e3d"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r2-49968639018",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49965676885 failure as transient runner disk exhaustion ('No space left on device' on riscv-runner-55 during Set up job while extracting actions/checkout@v6), unrelated to the patch at 340e0e977af12649f47f48fb43351c5e5495c46d. Verified riscv64 wheel build and 27 non-DB unit tests in the pinned ubuntu-24.04-riscv container and delivered no_change so trusted code reruns the failed CI jobs."
+}

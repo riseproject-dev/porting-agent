@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-17T05:10:17.191475+00:00",
+  "contribution_id": "apache--arrow-adbc/61",
+  "data": {
+    "artifact": {
+      "artifact_id": 17082557360,
+      "run_id": "49977046572"
+    },
+    "changed_files": [
+      ".github/workflows/packaging.yml"
+    ],
+    "head_after": "4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+    "head_before": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+    "patch": {
+      "base": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+      "head": "4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arrow-adbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept commit 8c5d7d4 untouched and appended f1f6848 ({debug} disabling macos-* entries in java-jni, python-macos, and node-binaries in .github/workflows/packaging.yml) and 4c768e2 ({debug} setting if: false on check-pr in .github/workflows/dev.yml).",
+          "evidence": "linux/riscv64 container validation passed (exit 0, uname -m=riscv64, YAML OK, title_check.py valid, built adbc_driver_manager-1.14.0-cp312-cp312-linux_riscv64.whl, 10/10 pytest passed, log sha256 13faada501fb16084aa5febb55d3bbc6e8d18a242fe764edc0b62032c7582e5a); 3-reviewer loop returned OK / OK / OK with notes.",
+          "lesson": "Separating the Rule 3 macOS no_runner {debug} commit from the fork-only check-pr {debug} commit keeps both changes minimal, auditable, and cleanly stripped at submission_rewrite.",
+          "outcome": "adopted",
+          "title": "Two separate fork-only {debug} commits for macOS no_runner cancellations and fork check-pr title failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499840871-49928680440-1, run 49928680345, run 49928680396, riseproject-upstreaming/arrow-adbc#1, and git history of packaging.yml and dev.yml.",
+          "why": "Identify why fork CI failed after Python riscv64 manylinux, Analyze Actions, and pre-commit succeeded."
+        },
+        {
+          "what": "Added {debug} commit f1f6848 to disable macos-* entries in java-jni, python-macos, and node-binaries in .github/workflows/packaging.yml.",
+          "why": "Follow Rule 3 for the three macos-latest jobs cancelled with cause no_runner without touching non-cancelled matrices or non-debug commits."
+        },
+        {
+          "what": "Added {debug} commit 4c768e2 to set if: false on check-pr in .github/workflows/dev.yml.",
+          "why": "Avoid failing on the pipeline-managed fork PR title ('CI: develop riscv64 support') while keeping pre-commit active and leaving upstream commits untouched."
+        },
+        {
+          "what": "Validated workflows and adbc_driver_manager build/pytest in the linux/riscv64 reproduction image and ran a 1-round 3-reviewer review loop.",
+          "why": "Confirm YAML validity, riscv64 wheel build and tests, security, and Rule 3 compliance before delivery."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/61",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "aa324162d4d50947414ec100b5f7ff63346fdbf2b96ec0245eebc4037f123dd8",
+      "open_items": [
+        "Fork PR CI on riseproject-upstreaming/arrow-adbc#1 will re-run packaging.yml, dev.yml (pre-commit), and asf-allowlist-check.yml after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "python-macos is listed in release.needs and upload-gemfury.needs; on tag pushes or main workflow_dispatch, a skipped needed job skips those jobs.",
+            "resolution": "Deferred as optional: fork-only {debug} commit for PR CI (release/upload-gemfury are already skipped on PRs), Rule 3 requires disabling all macos-* entries, and {debug} commits are stripped upstream.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "if: false on python-macos would skip release/upload-gemfury on tag or main runs"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "node-dist runs npm pack across javascript/npm/* so darwin-{arm64,x64} tarballs contain only package.json and README.md while node-binaries omits macOS.",
+            "resolution": "Deferred as optional: node-dist exits 0 on fork PR CI, fork PRs never publish npm packages, and this {debug} commit is stripped before upstreaming.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "node-dist packs placeholder darwin npm tarballs without .node binaries while macOS entries are disabled"
+          }
+        ],
+        "round_digests": [
+          "7e5785ba9ae3fcf979234a126d1c079b49beb572ad225cb2ffbcbe22b73fc9b5"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 review round with 3 fresh reviewers (Correctness/Regressions: OK with notes; Scope/Rule 3: OK; Security/Validation: OK). Zero P0 and zero P1 findings; two optional P2 notes on fork-only {debug} behavior were deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to resolve the remaining fork CI failures on 8c5d7d4: disabled macos-* entries in the three packaging.yml matrices where macos-latest was cancelled with no_runner, and skipped dev.yml check-pr on the fork where the pipeline-managed PR title fails title_check.py.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML parsing, trailing whitespace, LF endings, and EOF newlines on packaging.yml and dev.yml",
+          "evidence": "yaml.safe_load OK (17 jobs in packaging.yml, 2 jobs in dev.yml); no trailing whitespace or missing EOF newlines",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container reproduction (YAML, title_check.py, wheel build, import, pytest)",
+          "evidence": "exit 0; uname -m=riscv64; built adbc_driver_manager-1.14.0-cp312-cp312-linux_riscv64.whl; 10 passed, 2 deselected; log sha256 13faada501fb16084aa5febb55d3bbc6e8d18a242fe764edc0b62032c7582e5a",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI re-run (packaging.yml, dev.yml, asf-allowlist-check.yml)",
+          "evidence": "Runs automatically on GitHub Actions after push to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/61@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T04:30:05.353470+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49977046572"
+    }
+  },
+  "digests": {
+    "report": "013c61802cf3dd3d87788c968b3ec8addb56197c1ea22defb5e2c3e7a855b53c"
+  },
+  "evidence_id": "report-apache--arrow-adbc--61-r2-49977046572",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to resolve the remaining fork CI failures on 8c5d7d4: disabled macos-* entries in the three packaging.yml matrices where macos-latest was cancelled with no_runner, and skipped dev.yml check-pr on the fork where the pipeline-managed PR title fails title_check.py."
+}

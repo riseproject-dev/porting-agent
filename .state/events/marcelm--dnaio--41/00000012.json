@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T05:10:17.191475+00:00",
+  "cause": {
+    "id": "branch:f1261701ad27",
+    "type": "observation"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f1261701ad2710aeee056b08a5cf5722cbfa9f0d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49981167416
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

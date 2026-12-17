@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-17T05:10:17.191475+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "artifact": {
+      "artifact_id": 17081394552,
+      "run_id": "49978667063"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "f1261701ad2710aeee056b08a5cf5722cbfa9f0d",
+    "head_before": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+    "patch": {
+      "base": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+      "head": "f1261701ad2710aeee056b08a5cf5722cbfa9f0d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dnaio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit f126170 on top of expected_head dd764f7 removing the 3-line macos-latest include block from jobs.test and the 2-line macos-latest/arm64 row from jobs.wheels in .github/workflows/ci.yml.",
+          "evidence": "YAML syntax validated with yaml.safe_load; 3-reviewer Round 1 returned OK/OK/OK with 0 findings on series sha256 99f0414341f1c75d125df0fc7b8ef043c12b75c8f2bde8c11d30d93944f22c47; linux/riscv64 reproduction passed 643/643 tests.",
+          "lesson": "Disabling macos-latest in both test and wheels in one {debug} commit avoids a second no_runner cancellation once test passes and wheels starts.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in test and wheels"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed CI run 49958235088 on riseproject-upstreaming/dnaio and re-verified dnaio build and pytest suite in the linux/riscv64 reproduction image.",
+          "why": "Identify why CI was not_executed and satisfy mandatory linux/riscv64 reproduction before editing."
+        },
+        {
+          "what": "Appended {debug} commit f126170 removing macos-latest entries from jobs.test and jobs.wheels in .github/workflows/ci.yml and ran the 3-reviewer review loop.",
+          "why": "Follow Rule 3 for no_runner cancellations on fork CI so test succeeds and wheels (ubuntu-latest, riscv64) executes without modifying the upstream-bound commit 8451d67."
+        }
+      ],
+      "contribution_id": "marcelm--dnaio/41",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "9c9e3ed2b3ea6cfe845e09f9cbb6c53d65e6d4652a2692bb11d62627083d10f1",
+      "open_items": [
+        "Await fork CI run of test and wheels (ubuntu-latest x86_64, ubuntu-latest riscv64, windows-latest amd64) on head f126170."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "99f0414341f1c75d125df0fc7b8ef043c12b75c8f2bde8c11d30d93944f22c47"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/Rule 3, simplicity/scope/security/conventions) against series sha256 99f0414341f1c75d125df0fc7b8ef043c12b75c8f2bde8c11d30d93944f22c47. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit removing macos-latest matrix rows from jobs.test and jobs.wheels in .github/workflows/ci.yml after run 49958235088 cancelled test (macos-latest, 3.15) with no_runner and skipped wheels.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 image architecture check (uname -m)",
+          "evidence": "Exit 0, reported riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with CFLAGS=-O3 -DNDEBUG and full pytest suite",
+          "evidence": "Exit 0, 643 passed in 15.03s using public PyPI wheels only, log sha256 ecffd3764fe1c050b8f2f570140af5fd57222c231d5b367eb3f9d32903f45aa3.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load succeeded after commit f126170; no macos-latest entries remain.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions fork CI run on head f126170",
+          "evidence": "Runs automatically after trusted push of series.bundle to riseproject-upstreaming/dnaio.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "marcelm--dnaio/41@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T04:43:51.479267+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49978667063"
+    }
+  },
+  "digests": {
+    "report": "506e13e6817bb0382aeac6b809af87653f609696e4d3aed59e0279864cff048a"
+  },
+  "evidence_id": "report-marcelm--dnaio--41-r2-49978667063",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit removing macos-latest matrix rows from jobs.test and jobs.wheels in .github/workflows/ci.yml after run 49958235088 cancelled test (macos-latest, 3.15) with no_runner and skipped wheels."
+}
