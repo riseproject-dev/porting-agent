@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T11:30:01.353537+00:00",
+  "cause": {
+    "id": "package-comment-7804501876",
+    "type": "tick"
+  },
+  "contribution_id": "cvxopt--cvxopt/40",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "ab69a2cc7d570ffe35921bde9b8e35469d27d1c9",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/40#issuecomment-7804501876",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50041957514
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

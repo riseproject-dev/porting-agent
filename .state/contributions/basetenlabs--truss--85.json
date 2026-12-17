@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 1,
+      "count": 0,
       "head_sha": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d"
     },
     "spent_estimate_usd_cents": 0
@@ -32,10 +32,16 @@
       }
     ]
   },
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "6a4333a2e803d40eb6f5a4abc102c9b4e08c709f",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/baseten-performance-client-nodejs.yml, .github/workflows/build-maturin.yml, .github/workflows/pr.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T11:30:01.353537+00:00",
+  "clean_head_sha": "6a4333a2e803d40eb6f5a4abc102c9b4e08c709f",
   "contribution_id": "basetenlabs--truss/85",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -122,7 +128,7 @@
     "number": 85,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/85"
   },
-  "updated_at": "2026-12-17T11:23:55.830385+00:00",
+  "updated_at": "2026-12-17T11:30:01.353537+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
