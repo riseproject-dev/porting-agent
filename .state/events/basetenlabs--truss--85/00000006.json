@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-17T01:36:06.598623+00:00",
+  "cause": {
+    "id": "development-pr-1-470228f4ab11d2c8faf47912a252516111a1f878",
+    "type": "tick"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/_build_truss_server_base_images_if_needed_shared.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "470228f4ab11d2c8faf47912a252516111a1f878",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49951817958
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

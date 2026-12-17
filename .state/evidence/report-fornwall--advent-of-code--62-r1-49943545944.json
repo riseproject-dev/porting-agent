@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-17T01:36:06.598623+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17068314105,
+      "run_id": "49943545944"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "3ea81461d8bf257456fe5d23dbab0b51771c6ae5",
+    "head_before": "b5d0e7174867376590824db91057aac21f11f8f4",
+    "patch": {
+      "base": "b5d0e7174867376590824db91057aac21f11f8f4",
+      "head": "3ea81461d8bf257456fe5d23dbab0b51771c6ae5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/advent-of-code"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip wheel on crates/python inside the linux/riscv64 reproduction image with default release profile (lto = true, codegen-units = 1).",
+          "evidence": "Timed out after 600s while compiling crates/core with LTO under QEMU; container removed cleanly.",
+          "lesson": "Release-profile LTO compilation under QEMU takes >10 minutes; use make test-python for bounded local reproduction and let fork CI run full cibuildwheel release builds.",
+          "outcome": "abandoned",
+          "title": "Local release-profile pip wheel build under QEMU (600s timeout)"
+        },
+        {
+          "description": "Added { os: ubuntu-latest, arch: riscv64 } to build-python-wheels in release.yml, replaced CIBW_SKIP version denylist with CIBW_BUILD=\"cp312-*\" and CIBW_SKIP=\"*i686 *win32\", set RUSTUP_TOOLCHAIN=stable, added CIBW_TEST_COMMAND, and added test-python-wheels-riscv64 in ci.yml.",
+          "evidence": "make test-python passed in linux/riscv64 image (exit 0, log sha256 1bb3788d0ce2df04ed8e2201256dffb166675c2ec687f4fae225ebde440f8706); YAML and shellcheck passed (exit 0); Round 2 review loop returned 3x OK.",
+          "lesson": "Aligning release.yml and ci.yml on CIBW_BUILD=\"cp312-*\" avoids future Python version drift (such as cp315/cp315t) in unpinned cibuildwheel.",
+          "outcome": "adopted",
+          "title": "Workflow-only riscv64 cibuildwheel integration with make test-python riscv64 reproduction"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified Python extension build and tests on linux/riscv64 in the reproduction image and audited public PyPI build/test dependency wheels.",
+          "why": "Confirm crates/python compiles and passes tests unmodified on riscv64 with RUSTUP_TOOLCHAIN=stable and no RISE PyPI index needed."
+        },
+        {
+          "what": "Added riscv64 to build-python-wheels in .github/workflows/release.yml and added test-python-wheels-riscv64 in .github/workflows/ci.yml.",
+          "why": "Enable upstream PyPI releases and fork branch CI to build and smoke-test cp312-abi3 manylinux and musllinux riscv64 wheels using the existing ubuntu-latest + QEMU + cibuildwheel topology."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Cargo.toml sets [profile.release] lto = true and codegen-units = 1; pip wheel timed out at 600s under QEMU emulation while compiling.",
+          "what": "Local release-profile pip wheel build under QEMU exceeded 600s timeout"
+        }
+      ],
+      "history_digest": "56076dc462ee42e9e970ea9f4e06c71b71b9560000c06e4b785b840c8c3be6c9",
+      "open_items": [
+        "Fork CI run on riscv64-dev must confirm actionlint passes and test-python-wheels-riscv64 builds and tests both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "release.yml skipped up to cp314t-* while ci.yml used CIBW_BUILD=\"cp312-*\", masking failure on newer Python versions in cibuildwheel 4.4.0.",
+            "resolution": "Replaced CIBW_SKIP denylist in release.yml with CIBW_BUILD=\"cp312-*\" and CIBW_SKIP=\"*i686 *win32\"; confirmed fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "release.yml used stale CIBW_SKIP denylist missing cp315-*/cp315t-*"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit body mentioned branch pushes and pull requests, while ci.yml only defines on: push: branches: ['**'].",
+            "resolution": "Amended commit body to reference branch pushes only; confirmed fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit body overstated ci.yml event triggers"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "CIBW_BEFORE_BUILD ran curl -o /tmp/rustup.sh without --proto =https --tlsv1.2 -sSf.",
+            "resolution": "Added --proto =https --tlsv1.2 -sSf to curl in both release.yml and ci.yml; confirmed fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "curl download of rustup.sh omitted fail and TLS flags"
+          }
+        ],
+        "round_digests": [
+          "640084f223a6ccb991b827c51d7bae793ed03f78a0740524b69b4052c79df31e",
+          "e37adc418ab9cb673624b8dd79182f79784f4d5952b616e032183e9061d5fe3b"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 identified 1 P0 (CIBW_SKIP vs CIBW_BUILD alignment in release.yml) and 2 P2 notes (commit body trigger wording and curl flags). All 3 were fixed in a worker fix pass and confirmed resolved with 3x OK verdicts in Round 2."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 Python wheel build support to .github/workflows/release.yml and CI verification job test-python-wheels-riscv64 to .github/workflows/ci.yml, validated in the linux/riscv64 reproduction image and cleared across a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment check (uname -m, Python, rustup, cargo, gcc)",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, log sha256 7ce638cd386df177e24b1a24e777dc0ce943fbe1d3f9fcec0947e24e6b0db157",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312 linux_riscv64 extension with rustc 1.100.1, passed test_solve.py and advent-of-code-py CLI check, log sha256 1bb3788d0ce2df04ed8e2201256dffb166675c2ec687f4fae225ebde440f8706",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and shellcheck on modified workflow jobs",
+          "evidence": "PyYAML safe_load exit 0 on release.yml and ci.yml; shellcheck -s bash - exit 0 on all 5 run steps",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI (actionlint and test-python-wheels-riscv64)",
+          "evidence": "Runs on GitHub Actions after push to riseproject-upstreaming/advent-of-code riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:35:50.219920+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49943545944"
+    }
+  },
+  "digests": {
+    "report": "87b9241a26b723c5de2185bcef288ff85d1c9f6cee1b94bce5d96be82a540601"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r1-49943545944",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 Python wheel build support to .github/workflows/release.yml and CI verification job test-python-wheels-riscv64 to .github/workflows/ci.yml, validated in the linux/riscv64 reproduction image and cleared across a 2-round review loop."
+}
