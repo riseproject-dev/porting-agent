@@ -1,0 +1,30 @@
+{
+  "collected_at": "2026-12-17T17:11:35.652208+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "base_sha": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+    "ci_evidence_id": "ci-1499968909-50085543147-1",
+    "head": "9d20f09fb1aed10a72967c7248de75e4089a2840",
+    "met": [],
+    "unmet": [
+      {
+        "description": "Add pull request details to CHANGELOG.rst as required by the pull request template checklist.",
+        "id": "changelog-entry",
+        "paths": [
+          "CHANGELOG.rst"
+        ]
+      }
+    ]
+  },
+  "digests": {
+    "head": "9d20f09fb1aed10a72967c7248de75e4089a2840"
+  },
+  "evidence_id": "series-requirements-1499968909-9d20f09fb1ae",
+  "kind": "series_requirements",
+  "limitations": [
+    "A path changed only by a {debug} commit, or reverted later in the series, does not count."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "CI passed on the exact head, but the non-debug commits of the series do not change a path the plan's contribution guidelines require. Change a matching path in a non-debug commit for each requirement below, or report blocked with the reason it does not apply:\n- `changelog-entry`: change `CHANGELOG.rst`: Add pull request details to CHANGELOG.rst as required by the pull request template checklist."
+}

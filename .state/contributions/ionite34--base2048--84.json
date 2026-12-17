@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 6
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499922616-50064383410-1",
-    "head": "31f0bc8cded67ac8e943691f0a0c44fcc6db6993",
+    "command_id": "package-comment-7814123585",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/84#issuecomment-7814123585",
+    "head": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
     "revision": 6
   },
   "last_ci_evidence_id": "ci-1499922616-50064383410-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T17:11:35.652208+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-ionite34--base2048--84-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 84,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/84"
   },
-  "updated_at": "2026-12-17T17:04:37.137335+00:00",
+  "updated_at": "2026-12-17T17:11:35.652208+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
