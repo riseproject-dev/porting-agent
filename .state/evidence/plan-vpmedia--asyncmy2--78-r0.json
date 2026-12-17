@@ -1,0 +1,723 @@
+{
+  "collected_at": "2026-12-17T03:00:04.126107+00:00",
+  "contribution_id": "vpmedia--asyncmy2/78",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "version": "9.0.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "4726cd35bb13f7bde50cf2761f2499ac7b3aa32c",
+              "version": "4.1.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+              "version": "1.14.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "version": "9.0.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+              "version": "9.0.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/check.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "docs: deprecate the fork in favour of upstream asyncmy",
+          "build: extended build wheel matrix to ubuntu and windows arm",
+          "ci: pin GitHub Actions to commit SHAs and upgrade to latest",
+          "fix: re-enable escape_dict() with escaped keys",
+          "chore(release): bump project version to v0.2.21"
+        ],
+        "observations": "Conventional Commits are enforced by `commitlint.config.mjs` (`@commitlint/config-conventional`, default header-max-length 100). Among the last 100 non-merge commits, 82% use a lowercase Conventional Commit prefix (`build(deps):`, `docs:`, `fix:`, `build:`, `chore:`, `ci:`), none end with a trailing period, 31 include a body, and only 4 (Dependabot commits) contain a `Signed-off-by:` trailer. No DCO or CLA is required. Recent `.github/workflows/` changes use `build:` or `ci:` prefixes (e.g. `build: extended build wheel matrix to ubuntu and windows arm`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 100,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "build(deps):",
+            "docs:",
+            "chore(deps):",
+            "fix:",
+            "build:",
+            "chore:",
+            "chore(release):",
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "9aa79313c271..caa5f141361a"
+        },
+        "sources": [
+          {
+            "finding": "Enforces Conventional Commits via `@commitlint/config-conventional` (invoked from `lefthook.yml`).",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/commitlint.config.mjs"
+          },
+          {
+            "finding": "Last 100 non-merge commits (`9aa79313c271..caa5f141361a`) follow Conventional Commits (`build(deps):`, `docs:`, `chore(deps):`, `fix:`, `build:`, `chore:`, `ci:`), median title length 37, p90 60, max 87, 0 trailing periods, and 82% lowercase subjects after prefix.",
+            "url": "https://github.com/vpmedia/asyncmy2/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 87,
+          "median": 37,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root, `.github/`, and `docs/` contain no `CONTRIBUTING*`, `docs/contributing*`, or `DEVELOPMENT.md` files; contributor tooling is configured in `lefthook.yml`, `commitlint.config.mjs`, `Makefile`, and `docs/agents/release.md`.",
+            "url": "https://github.com/vpmedia/asyncmy2/tree/main"
+          },
+          {
+            "finding": "Configures pre-commit `ruff` format/lint hooks on `*.py` and `commit-msg` hook running `pnpm exec commitlint`.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/lefthook.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `CODEOWNERS`, `dependabot.yml`, and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/vpmedia/asyncmy2/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All GitHub Actions in `.github/workflows/` are pinned to full 40-character commit SHAs with version comments.",
+          "Commits follow Conventional Commits (`commitlint.config.mjs`).",
+          "Repository is archived read-only; `@vpmedia` explicitly directs contributors and users to `long2ice/asyncmy`."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@vpmedia"
+            ],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects SHA-pinned GitHub Actions, Conventional Commit titles, and green `check.yml` runs; however, the repository is now archived read-only and no longer accepts contributions.",
+                "login": "vpmedia",
+                "review_urls": [
+                  "https://github.com/vpmedia/asyncmy2/pull/16#pullrequestreview-3949144386",
+                  "https://github.com/vpmedia/asyncmy2/pull/15#pullrequestreview-3909540778",
+                  "https://github.com/vpmedia/asyncmy2/pull/8#pullrequestreview-3332488309"
+                ],
+                "role": "Repository owner and sole maintainer (repository is now archived read-only)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "vpmedia/asyncmy2 merged pull requests (#8, #9, #15, #16, #25)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `* @vpmedia` as sole owner of all paths.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@vpmedia` reviewed and approved `#25` after `check.yml` passed.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/25#pullrequestreview-4838068940"
+          },
+          {
+            "finding": "`@vpmedia` reviewed and approved `.github/workflows/publish.yml` change `#16`.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/16#pullrequestreview-3949144386"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "vpmedia--asyncmy2/78",
+    "dependency_graph": {
+      "assessment": "`asyncmy2` (`0.2.21`) has zero runtime dependencies in the project graph and one recorded reverse dependency (`starrocks` `1.3.5`).\n\n- Graph vs checkout comparison: the project graph confirms `requiresPython >=3.10` and zero runtime dependencies, matching `pyproject.toml` (`dependencies = []`).\n- Build and test dependencies (not modeled as runtime edges in the PyPI graph): `[build-system].requires` lists `pdm-backend`, `setuptools`, `wheel`, and `cython`, all of which publish pure-Python `py3-none-any` wheels on public PyPI. Optional `test` dependency group lists `pytest`, `pytest-asyncio`, `pytest-mock`, `pytest-xdist`, `aiomysql`, `cryptography`, `mysqlclient`, `pymysql`, `rich`, and `uvloop`; downstream wheel verification only requires `pytest` (`py3-none-any`).\n- Reverse dependency note: `starrocks` `1.3.5` depends directly on `asyncmy2`, which is already served for `riscv64` `cp312`-`cp314`/`cp314t` by `pypi.riseproject.dev/simple/asyncmy2/`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2",
+      "query": {
+        "direct_deps": "SELECT ?p ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2/0.2.21> ?p ?dep . FILTER(CONTAINS(LCASE(STR(?p)), \"depend\") || CONTAINS(LCASE(STR(?p)), \"require\")) OPTIONAL { ?dep <https://purl.org/packagegraph/ontology/core#identityName> ?depName } } LIMIT 100",
+        "pkg_identity": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#hasPackage>) } LIMIT 100",
+        "pkg_latest": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2/0.2.21> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#producedBinary>) } LIMIT 100",
+        "rev_deps": "SELECT ?rev ?p WHERE { ?rev ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2> . FILTER(?p != <https://purl.org/packagegraph/ontology/core#isVersionOf>) } LIMIT 100"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy2",
+        "direct_runtime_dependencies": [],
+        "latest_version": "0.2.21",
+        "requires_python": ">=3.10",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/starrocks/1.3.5"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`asyncmy2` is a Cython-accelerated asyncio MySQL/MariaDB driver forked from `long2ice/asyncmy`.",
+      "PyPI `0.2.21` ships 54 wheels across x86_64, aarch64, macOS and Windows with no `riscv64` wheels; RISE hosts 4 downstream `riscv64` wheels.",
+      "Decision: park, because `vpmedia/asyncmy2` was deprecated in favour of `long2ice/asyncmy` and archived read-only on GitHub.",
+      "Next step: do not open PRs against `vpmedia/asyncmy2`; target active upstream `long2ice/asyncmy` (`v0.3.0`, also lacking `riscv64` PyPI wheels) instead."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Andras Csizmadia (`@vpmedia`)",
+        "role": "Sole owner, maintainer, code owner (`* @vpmedia`), and release publisher of `vpmedia/asyncmy2`; deprecated the fork on 2026-09-22 and archived the repository read-only on GitHub.",
+        "sources": [
+          "https://github.com/vpmedia/asyncmy2/blob/main/.github/CODEOWNERS",
+          "https://github.com/vpmedia/asyncmy2/commit/caa5f141361a42aaf81076679543f0412f33d269",
+          "https://github.com/vpmedia/asyncmy2/pull/25#pullrequestreview-4838068940"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Build backend: `pdm.backend` (`pyproject.toml` `[build-system]`), with `run-setuptools = true` and `custom-hook = \"build.py\"` calling `Cython.Build.cythonize([\"asyncmy/*.pyx\"], language_level=\"3\")`.\n- Local / CI commands (`Makefile`): `make deps` (`uv sync --frozen --all-groups --all-extras`), `make check` (`ruff format --check`, `ruff check`, `mypy`), `make test` (`PYTHONDEVMODE=1 MYSQL_PASS=123456 uv run pytest`), `make build` (`uv build`), and `make ci` (`deps _check _test`).\n- CI workflows: `.github/workflows/ci.yml` (push) and `.github/workflows/check.yml` (pull_request) run `make ci` on `ubuntu-24.04` across Python `3.10`-`3.14` with `mysql:latest` and `mariadb:latest` service containers. `.github/workflows/publish.yml` builds wheels via `pypa/cibuildwheel` on `release: created` and publishes via `pypa/gh-action-pypi-publish` with Trusted Publisher OIDC.",
+      "build_systems": [
+        "pdm-backend",
+        "setuptools",
+        "cython",
+        "uv",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.2.21 (2026-08-02) publishes 55 files on PyPI: 1 sdist (asyncmy2-0.2.21.tar.gz) and 54 wheels covering cp310-cp314 and cp314t on manylinux/musllinux x86_64 and aarch64, macOS x86_64/arm64, and Windows x86/x64/arm64. Zero riscv64 wheels exist on pypi.org. Downstream RISE index https://pypi.riseproject.dev/simple/asyncmy2/ hosts 4 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for 0.2.21 (cp312, cp313, cp314, cp314t).",
+          "kind": "pypi",
+          "name": "asyncmy2",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/asyncmy2/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v0.2.21, 2026-08-02) only attach source tag archives and trigger .github/workflows/publish.yml to upload wheels and sdist to PyPI; no binary release assets are uploaded to GitHub Releases.",
+          "kind": "github_release",
+          "name": "vpmedia/asyncmy2 GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/vpmedia/asyncmy2/releases"
+        }
+      ],
+      "riscv64_toolchain": "- Python and Cython: CPython `3.10`-`3.14` and `Cython` are supported on `linux/riscv64`. All build requirements in `pyproject.toml` (`pdm-backend` `2.5.0`, `setuptools` `84.2.1`, `wheel` `0.48.0`, `Cython` `3.3.2`) publish pure-Python `py3-none-any` wheels on public PyPI (and `pypi.riseproject.dev` also hosts compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `Cython` `3.2.9`/`3.3.0`).\n- Runtime and test dependencies: `asyncmy2` has zero runtime dependencies (`dependencies = []`). Downstream `pytest` (`9.2.0`) is pure Python (`py3-none-any`). The full upstream test suite (`make ci`) requires MySQL/MariaDB service containers and `mysqlclient`/`uvloop`/`cryptography`, whereas downstream `riseproject-dev/python-wheels` runs the non-database unit tests (`tests/test_auth.py`, `tests/test_converters.py`, `tests/test_optionfile.py`) directly inside `cibuildwheel` on `ubuntu-24.04-riscv`.\n- Native code: the 7 Cython extensions (`asyncmy/*.pyx`) use standard Python/Cython constructs with no architecture-specific assembly, intrinsics, or CPU-arch guards, and already build and pass unit tests on `linux/riscv64` in `riseproject-dev/python-wheels`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `vpmedia--asyncmy2/78` parked because `vpmedia/asyncmy2` is archived read-only and will cut no further releases.",
+        "Continue serving `asyncmy2` `0.2.21` `riscv64` wheels from `https://pypi.riseproject.dev/simple/asyncmy2/` for existing pins.",
+        "Open a separate upstreaming request for the active replacement repository `long2ice/asyncmy` (`v0.3.0` on PyPI currently lacks `riscv64` wheels)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes planned because `vpmedia/asyncmy2` is archived read-only. If the project were active, `.github/workflows/publish.yml` (`build_wheels` native runner matrix, following the `ubuntu-24.04-arm` precedent from `0448238`) would be the build entry point; `pyproject.toml` and `build.py` already build cleanly on `linux/riscv64` without modification.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No changes planned because `vpmedia/asyncmy2` is archived read-only. `.github/workflows/ci.yml` and `.github/workflows/check.yml` run `make ci` against `mysql:latest` and `mariadb:latest` service containers on `ubuntu-24.04`; downstream `riseproject-dev/python-wheels` verifies `riscv64` wheels with `pytest` on `tests/test_auth.py`, `tests/test_converters.py`, and `tests/test_optionfile.py`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes planned because `vpmedia/asyncmy2` is archived read-only and `0.2.21` is declared the final PyPI release. In `.github/workflows/publish.yml`, `upload` downloads `cibw-*` artifacts and publishes to PyPI via Trusted Publisher without architecture-specific filtering.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes needed. `pyproject.toml` uses `pdm.backend` with `setuptools`, `wheel`, and `cython` (all `py3-none-any` on PyPI) and `[tool.cibuildwheel] build-frontend = \"pip\"`, with no architecture exclusions.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes planned because `vpmedia/asyncmy2` is archived read-only and `README.md` already directs users to `long2ice/asyncmy`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes needed. All 7 Cython sources (`asyncmy/*.pyx`) and `build.py` contain no architecture-specific assembly, intrinsics, or CPU-arch conditionals, and compile cleanly on `linux/riscv64` as verified by `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "This contribution must be parked because the upstream repository `vpmedia/asyncmy2` is permanently deprecated and archived read-only on GitHub (`archived: true`, updated `2026-10-22`).\n\n- **Official deprecation and archival**: On `2026-09-22`, sole maintainer `@vpmedia` pushed `caa5f141361a42aaf81076679543f0412f33d269` (`docs: deprecate the fork in favour of upstream asyncmy`) adding a top-level deprecation notice to `README.md`. It explains that `asyncmy2` was forked in October 2025 when `long2ice/asyncmy` was quiet, that `long2ice/asyncmy` resumed active development in August 2026 (`long2ice/asyncmy#137`), and that `asyncmy2` `0.2.21` stays on PyPI for existing pins with no further releases or security fixes.\n- **Why not `close`**: PyPI `asyncmy2` `0.2.21` publishes 54 binary wheels across x86_64, aarch64, macOS, and Windows but zero `riscv64` wheels, so `close` is inapplicable under the pipeline contract.\n- **Why not `develop`**: GitHub forbids opening pull requests against an archived repository, and no future PyPI release of `asyncmy2` will ever be published. Technically, `asyncmy2` has no `riscv64` code blockers (all 7 Cython extensions build cleanly and all build/test dependencies have `py3-none-any` wheels on PyPI, and `publish.yml` uses a native-per-architecture runner matrix where `ubuntu-24.04-arm` and `windows-11-arm` were added in `0448238`), which is why `riseproject-dev/python-wheels` already built and published `riscv64` wheels for `0.2.21` on `pypi.riseproject.dev/simple/asyncmy2/`.\n- **Recommended follow-up**: Keep `asyncmy2` `0.2.21` served from `pypi.riseproject.dev` for existing pins (such as `starrocks` `1.3.5`), and file a separate upstreaming request targeting the active original upstream repository `long2ice/asyncmy` (latest `v0.3.0`, 2026-12-09, which also has no `riscv64` wheels on PyPI).",
+      "why": [
+        "`vpmedia/asyncmy2` is archived read-only on GitHub (`archived: true`), so no pull request can be opened or merged.",
+        "Sole maintainer `@vpmedia` deprecated `asyncmy2` on 2026-09-22 (`caa5f14`) in favour of `long2ice/asyncmy` and declared `0.2.21` the final PyPI release.",
+        "Existing `asyncmy2==0.2.21` pins on `riscv64` are already covered by `pypi.riseproject.dev/simple/asyncmy2/`; new upstreaming effort should target `long2ice/asyncmy`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for blog posts, release announcements, or articles mentioning asyncmy2 or its riscv64 support."
+        },
+        "findings": "Web searches returned only GitHub, PyPI, and package index pages (`pythie.dev`, `piwheels.org`) with no official blog, engineering posts, or external RISC-V discussions for `asyncmy2`.",
+        "justification": "Web searches across general queries and RISC-V-specific queries found no official blog, news channel, or release announcement articles for `vpmedia/asyncmy2`.",
+        "queries": [
+          "pi-web-access web_search '\"asyncmy2\" blog OR mailing list OR documentation'",
+          "pi-web-access web_search '\"asyncmy2\" riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Package aggregator mirrors the PyPI `0.2.21` README and explicitly notes the repository is archived and read-only with no further releases.",
+            "url": "https://pythie.dev/packages/asyncmy2"
+          },
+          {
+            "finding": "Third-party Raspberry Pi wheel index builds `armv7l` wheels for `asyncmy2` `0.2.21`; no blog posts or official announcements exist for `asyncmy2`.",
+            "url": "https://www.piwheels.org/project/asyncmy2/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 repository workflow files (.github/workflows/publish.yml, ci.yml, check.yml), recent workflow runs for each workflow, and the full git history of .github/workflows/ including the ARM runner addition commit 0448238."
+        },
+        "findings": "The repository has three hand-written GitHub Actions workflows: `ci.yml` (push), `check.yml` (pull_request), and `publish.yml` (release created), all with SHA-pinned actions and no fork guards. `publish.yml` establishes a clear native-per-architecture runner precedent (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-11-arm` added in commit `0448238`). However, because the repository is now archived and read-only, no new workflow changes or releases can land.",
+        "queries": [
+          "github-authenticated actions_list list_workflows vpmedia/asyncmy2",
+          "github-authenticated actions_list list_workflow_runs vpmedia/asyncmy2 publish.yml, ci.yml, check.yml",
+          "git -C fork log --no-merges -- .github/workflows",
+          "git -C fork show 0448238"
+        ],
+        "sources": [
+          {
+            "finding": "Triggered on `release: [created]`. Uses a native-per-architecture runner matrix (`macos-15-intel`, `macos-latest`, `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`) with SHA-pinned `actions/checkout`, `astral-sh/setup-uv`, `pypa/cibuildwheel` (`4.1.1`), and `pypa/gh-action-pypi-publish` (`1.14.2`). No fork guard.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "On 2025-12-18, `@vpmedia` added Linux ARM64 and Windows ARM64 wheels by appending `ubuntu-24.04-arm` and `windows-11-arm` directly to the `matrix.os` list in `.github/workflows/publish.yml` (native-per-architecture topology, not QEMU).",
+            "url": "https://github.com/vpmedia/asyncmy2/commit/0448238393f8edf16d57fe6e33423b9c9ff73ce5"
+          },
+          {
+            "finding": "Latest `publish.yml` run for `Release v0.2.21` (2026-08-02) succeeded across all 6 OS matrix entries plus `build_sdist` and `upload`, publishing 55 files to PyPI.",
+            "url": "https://github.com/vpmedia/asyncmy2/actions/runs/30758789734"
+          },
+          {
+            "finding": "Final `ci.yml` run on `caa5f14` (`docs: deprecate the fork in favour of upstream asyncmy`, 2026-09-22) was cancelled; the immediately preceding push `c2833a0` passed all 10 MySQL/MariaDB jobs (`3.10`-`3.14`).",
+            "url": "https://github.com/vpmedia/asyncmy2/actions/runs/35770639126"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and packaging file in the repository checkout at HEAD caa5f141361a42aaf81076679543f0412f33d269."
+        },
+        "findings": "The repository documentation (`README.md` at `HEAD` `caa5f14`) unambiguously deprecates `asyncmy2` and directs all users to migrate to `long2ice/asyncmy` (`asyncmy>=0.2.15`), stating that `0.2.21` is the final PyPI release and will receive no further updates. `docs/agents/release.md` and `pyproject.toml` fully specify the build and release process (`pdm-backend` + `Cython` + `cibuildwheel` across 6 OS runners). No `CONTRIBUTING.md`, `DEVELOPMENT.md`, or PR template exists.",
+        "highlights": [
+          "`README.md` deprecates `asyncmy2` as unmaintained and directs users to migrate to `long2ice/asyncmy` (`asyncmy>=0.2.15`).",
+          "Release `0.2.21` is explicitly declared the final PyPI release, with no further updates or security fixes.",
+          "Build and release tooling is documented in `pyproject.toml` and `docs/agents/release.md` (`pdm-backend`, `Cython`, `cibuildwheel`, Trusted Publisher)."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CHANGELOG.md, fork/SECURITY.md, fork/pyproject.toml, fork/Makefile, fork/docs/agents/release.md, fork/docs/agents/clean-code.md",
+          "git -C fork show --stat caa5f141361a42aaf81076679543f0412f33d269"
+        ],
+        "sources": [
+          {
+            "finding": "Top-level banner explicitly states: 'This fork is deprecated and no longer maintained. Use `asyncmy` (https://github.com/long2ice/asyncmy) instead.' Instructs users to migrate to `asyncmy>=0.2.15` and notes that `0.2.21` stays on PyPI with no further updates, including security fixes.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/README.md"
+          },
+          {
+            "finding": "Commit `caa5f14` by `@vpmedia` on 2026-09-22 formally deprecated the fork after `long2ice/asyncmy` resumed active development in August 2026.",
+            "url": "https://github.com/vpmedia/asyncmy2/commit/caa5f141361a42aaf81076679543f0412f33d269"
+          },
+          {
+            "finding": "Documents the release process (`asyncmy/version.py`, `CHANGELOG.md`, GitHub release triggering `publish.yml` to publish 55 files across 6 OS runners via Trusted Publisher).",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/docs/agents/release.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.10\"`, `dependencies = []`, `build-backend = \"pdm.backend\"`, `requires = [\"pdm-backend\", \"setuptools\", \"wheel\", \"cython\"]`, and `[tool.cibuildwheel] build-frontend = \"pip\"`.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for 'asyncmy' or 'asyncmy2'."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists in `riseproject-dev/sw-ecosystem` (at `87dbb7c2da5f`) for `asyncmy2`, `asyncmy`, or `vpmedia/asyncmy2`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory (584 entries) and the full `projects.yml` file in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; neither contains an entry for `asyncmy2` or `asyncmy`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries checked for 'asyncmy')",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (182,762 bytes searched for 'asyncmy')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports at `87dbb7c2da5f` contains 0 entries matching `asyncmy` or `asyncmy2`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` (182,762 bytes) at `87dbb7c2da5f` returned 0 matches for `asyncmy` or `asyncmy2`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, SECURITY.md, pyproject.toml, and web search results for any mailing list, Google Group, Discourse, or forum."
+        },
+        "findings": "No mailing list or external discussion forum exists for `vpmedia/asyncmy2`. Web search and repository documentation confirm no mailing list was ever established for this short-lived fork.",
+        "justification": "Repository documentation (`README.md`, `pyproject.toml`) lists no mailing list or forum, and web search confirmed `vpmedia/asyncmy2` has no mailing list.",
+        "queries": [
+          "read fork/README.md and fork/SECURITY.md",
+          "pi-web-access web_search '\"asyncmy2\" blog OR mailing list OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "No mailing list, forum, or external discussion channel is listed anywhere in the README or repository documentation.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/README.md"
+          },
+          {
+            "finding": "Repository metadata confirms `archived: true`; all project communication took place on GitHub issues/PRs and `long2ice/asyncmy#137`.",
+            "url": "https://github.com/vpmedia/asyncmy2"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CODEOWNERS, every review and comment on all merged pull requests (#8, #9, #15, #16, #25), and repository archival metadata."
+        },
+        "findings": "Andras Csizmadia (`@vpmedia`) is the sole owner and reviewer (`CODEOWNERS`: `* @vpmedia`). While active (Oct 2025 to Sep 2026), `@vpmedia` maintained clean Conventional Commits, SHA-pinned GitHub Actions, and fast approvals (`#8`, `#15`, `#16`, `#25`). Following `long2ice/asyncmy`'s return to active development (`long2ice/asyncmy#137`), `@vpmedia` deprecated `asyncmy2` on 2026-09-22 (`caa5f14`) and archived `vpmedia/asyncmy2` read-only on GitHub, ending all maintenance and PR reviews.",
+        "highlights": [
+          "Sole maintainer Andras Csizmadia (`@vpmedia`, `CODEOWNERS`: `* @vpmedia`) archived `vpmedia/asyncmy2` read-only on GitHub (`archived: true`).",
+          "No pull requests can be opened, reviewed, or merged against `vpmedia/asyncmy2`.",
+          "Future upstream `riscv64` work should be directed to `long2ice/asyncmy` (`@long2ice`), which resumed active releases (`v0.3.0`)."
+        ],
+        "queries": [
+          "read fork/.github/CODEOWNERS",
+          "github-authenticated pull_request_read get_reviews/get_review_comments/get_comments on vpmedia/asyncmy2#25, #16, #15, #9, #8",
+          "github-authenticated search_repositories 'asyncmy2 user:vpmedia fork:true'"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `* @vpmedia` as sole code owner of the entire repository.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@vpmedia` approved `@senfomat`'s Conventional-Commit PR `#25` with a single-word thank-you comment and merged it immediately after CI checks passed.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/25#pullrequestreview-4838068940"
+          },
+          {
+            "finding": "`@vpmedia` approved and merged Dependabot `cibuildwheel` workflow bump PR `#16`.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/16#pullrequestreview-3949144386"
+          },
+          {
+            "finding": "GitHub API reports `archived: true` (updated 2026-10-22), confirming `@vpmedia` has made the repository read-only and will no longer review or merge PRs.",
+            "url": "https://github.com/vpmedia/asyncmy2"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 55 files in asyncmy2 0.2.21 on pypi.org, all 4 wheels on pypi.riseproject.dev/simple/asyncmy2/, all build/test dependencies on both indexes, and active upstream asyncmy 0.3.0 on pypi.org."
+        },
+        "findings": "All releases of `asyncmy2` are published directly from `vpmedia/asyncmy2` via `.github/workflows/publish.yml` to PyPI (`https://pypi.org/project/asyncmy2/`); there is no separate release repository. PyPI `0.2.21` lacks `riscv64` wheels, while `pypi.riseproject.dev/simple/asyncmy2/` already hosts `cp312`-`cp314`/`cp314t` `riscv64` wheels built from `0.2.21`. All build/test dependencies (`Cython`, `pdm-backend`, `setuptools`, `wheel`, `pytest`) are available as pure-Python `py3-none-any` wheels on public PyPI (and RISE also hosts compiled `riscv64` Cython wheels). The active upstream replacement `long2ice/asyncmy` (`v0.3.0`) also lacks `riscv64` wheels on PyPI.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/asyncmy2/0.2.21/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/asyncmy2/",
+          "pi-web-access fetch_content https://pypi.org/pypi/asyncmy/0.3.0/json",
+          "pi-web-access fetch_content pypi.org JSON for Cython, pdm-backend, setuptools, wheel, pytest and pypi.riseproject.dev/simple/cython/",
+          "github-authenticated list_releases vpmedia/asyncmy2 and long2ice/asyncmy"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.2.21` (2026-08-02) has 55 files: `asyncmy2-0.2.21.tar.gz` plus 54 wheels (`cp310`-`cp314`, `cp314t`) for `manylinux`/`musllinux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win32`/`win_amd64`/`win_arm64`. Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/asyncmy2/0.2.21/json"
+          },
+          {
+            "finding": "Hosts 4 downstream RISE wheels for `asyncmy2` `0.2.21`: `cp312`, `cp313`, `cp314`, and `cp314t` tagged `manylinux_2_31_riscv64.manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/asyncmy2/"
+          },
+          {
+            "finding": "Public PyPI publishes `cython-3.3.2-py3-none-any.whl` and `cython-3.3.2.tar.gz`; `pdm-backend` (`2.5.0`), `setuptools` (`84.2.1`), `wheel` (`0.48.0`), and `pytest` (`9.2.0`) also publish `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/Cython/3.3.2/json"
+          },
+          {
+            "finding": "Active upstream replacement `long2ice/asyncmy` latest release `0.3.0` (2026-12-09) publishes 65 files (1 sdist + 64 wheels for `cp310`-`cp315`/`cp315t` on x86_64, aarch64, macOS, Windows) and also has zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/asyncmy/0.3.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all issue comments (0 comments), task history (0 prior plans/attempts/steering items), and the linked downstream python-wheels workflow."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#78` requests upstreaming `riscv64` wheel support for `vpmedia/asyncmy2` (`asyncmy2`, version `0.2.21`) based on the 2026-11-30 `python-wheels` dependency snapshot. There are zero comments on the tracking issue and zero prior planning/development attempts in the task history. The downstream workflow `build-asyncmy2.yml` confirms `asyncmy2` `0.2.21` compiles cleanly on `ubuntu-24.04-riscv` without source patches using `cibuildwheel`.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#78",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#78",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-asyncmy2.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` on 2026-11-30 identifying `vpmedia/asyncmy2` (`asyncmy2` `0.2.21`) as a Level-0 riscv64 upstreaming candidate with no runtime dependencies and build/test requirements available on pypi.org. No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/78"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `asyncmy2` `0.2.21` on `ubuntu-24.04-riscv` via `cibuildwheel` with no patches needed, runs `pytest` on `tests/test_auth.py`, `tests/test_converters.py`, and `tests/test_optionfile.py` (other tests require a live MySQL/MariaDB server), and verifies all 7 Cython `.so` extensions are packaged.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-asyncmy2.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 4 issues ever filed in vpmedia/asyncmy2 (hasNextPage=false), ran semantic search for riscv/architecture/wheel terms, read comments on #2 and #24, and read the linked maintenance discussion long2ice/asyncmy#137."
+        },
+        "findings": "The complete issue corpus of `vpmedia/asyncmy2` consists of 4 closed issues (`#2`, `#5`, `#7`, `#24`), none of which discuss RISC-V or `riscv64`. Cross-referencing `long2ice/asyncmy#137` explains the full lifecycle: `@vpmedia` created `asyncmy2` in October 2025 when `long2ice/asyncmy` appeared inactive, and retired `asyncmy2` after `@long2ice` confirmed active maintenance resumed in August 2026.",
+        "queries": [
+          "github-authenticated list_issues vpmedia/asyncmy2 (perPage=100, all states)",
+          "github-authenticated search_issues vpmedia/asyncmy2 query='riscv riscv64 rv64 architecture wheel platform'",
+          "github-authenticated issue_read get_comments vpmedia/asyncmy2#24 and #2",
+          "github-authenticated issue_read get and get_comments long2ice/asyncmy#137"
+        ],
+        "sources": [
+          {
+            "finding": "Total corpus is 4 closed issues (`#2`, `#5`, `#7`, `#24`) and 0 open issues. None mention RISC-V, `riscv64`, or `rv64`.",
+            "url": "https://github.com/vpmedia/asyncmy2/issues"
+          },
+          {
+            "finding": "Closed issue by `@vpmedia` tracking migration from `pypa/cibuildwheel@v2.23.3` to `v3.2.0`.",
+            "url": "https://github.com/vpmedia/asyncmy2/issues/5"
+          },
+          {
+            "finding": "Closed issue by `@vpmedia` tracking adoption of PyPI Trusted Publisher OIDC in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/vpmedia/asyncmy2/issues/7"
+          },
+          {
+            "finding": "Closed issue by `@senfomat` reporting `convert_date`/`convert_datetime` Cython return-type regression; fixed by `@vpmedia` in `v0.2.21`.",
+            "url": "https://github.com/vpmedia/asyncmy2/issues/24"
+          },
+          {
+            "finding": "Issue filed by `@vpmedia` on 2025-10-11 announcing the `asyncmy2` fork; `@long2ice` replied on 2026-08-12 confirming `long2ice/asyncmy` resumed active development (`0.2.13` shipped 2026-08-06), which led `@vpmedia` to deprecate and archive `vpmedia/asyncmy2`.",
+            "url": "https://github.com/long2ice/asyncmy/issues/137"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 20 pull requests ever opened in vpmedia/asyncmy2 (1 open Dependabot PR #27, 5 merged PRs #8/#9/#15/#16/#25, 14 closed unmerged Dependabot PRs) and read full reviews and comments on the merged PRs."
+        },
+        "findings": "No pull request in `vpmedia/asyncmy2` has ever proposed or discussed `riscv64` support. Of 20 total PRs, 19 are automated Dependabot updates (4 merged: `#8`, `#9`, `#15`, `#16`; 1 left open at archival: `#27`) and 1 is a community bugfix (`#25`). Most architecture and CI changes, including adding `ubuntu-24.04-arm` and `windows-11-arm` in commit `0448238`, were pushed directly to `main` by `@vpmedia`.",
+        "queries": [
+          "github-authenticated list_pull_requests vpmedia/asyncmy2 state=all perPage=100",
+          "github-authenticated search_pull_requests vpmedia/asyncmy2 query='riscv OR riscv64 OR arm64 OR aarch64 OR wheel'",
+          "github-authenticated pull_request_read get/get_reviews/get_review_comments/get_comments on #25, #16, #15, #9, #8, #27"
+        ],
+        "sources": [
+          {
+            "finding": "20 pull requests total: 19 from `dependabot[bot]` (dependency and GitHub Actions bumps) and 1 community PR (`#25` by `@senfomat`). Zero PRs mention RISC-V or `riscv64`.",
+            "url": "https://github.com/vpmedia/asyncmy2/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Only non-bot PR in the repository (`fix: re-enable escape_dict() with escaped keys` by `@senfomat`), approved and merged by `@vpmedia` within 2 minutes on 2026-08-02.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/25"
+          },
+          {
+            "finding": "Single remaining open PR (`dependabot[bot]` bumping `astral-sh/setup-uv` and `pypa/cibuildwheel`), left unmerged when the repository was archived.",
+            "url": "https://github.com/vpmedia/asyncmy2/pull/27"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml [project.urls], GitHub repository homepage metadata, and web search results for any standalone project website or documentation host."
+        },
+        "findings": "No standalone project website or hosted documentation site exists for `asyncmy2`; both `pyproject.toml` and PyPI metadata point exclusively to the GitHub repository.",
+        "justification": "Both `pyproject.toml` (`[project.urls]`) and the GitHub repository homepage field point solely to `https://github.com/vpmedia/asyncmy2`, and web search confirmed no separate website or documentation domain exists.",
+        "queries": [
+          "read fork/pyproject.toml [project.urls]",
+          "pi-web-access web_search '\"asyncmy2\" vpmedia'",
+          "github-authenticated search_repositories 'asyncmy2 user:vpmedia fork:true'"
+        ],
+        "sources": [
+          {
+            "finding": "All `[project.urls]` (`documentation`, `homepage`, `repository`) point directly to `https://github.com/vpmedia/asyncmy2`; no separate website exists.",
+            "url": "https://github.com/vpmedia/asyncmy2/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only `https://github.com/vpmedia/asyncmy2` as homepage and documentation URL.",
+            "url": "https://pypi.org/project/asyncmy2/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`vpmedia/asyncmy2` (`asyncmy2` on PyPI) is a Cython-accelerated asyncio MySQL/MariaDB driver that was forked from `long2ice/asyncmy` in October 2025. Its latest PyPI release (`0.2.21`, 2026-08-02) publishes 1 sdist and 54 binary wheels (`cp310`-`cp314` and `cp314t`) across `manylinux` and `musllinux` x86_64/aarch64, macOS, and Windows, with no `riscv64` wheels on public PyPI; `pypi.riseproject.dev` currently hosts 4 downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.2.21` (`cp312`, `cp313`, `cp314`, `cp314t`).\n\nOn 2026-09-22, sole maintainer Andras Csizmadia (`@vpmedia`) committed `caa5f141361a42aaf81076679543f0412f33d269` (`docs: deprecate the fork in favour of upstream asyncmy`) declaring `asyncmy2` deprecated and unmaintained because `long2ice/asyncmy` resumed active development in August 2026, and subsequently archived `vpmedia/asyncmy2` (`archived: true`, read-only on GitHub). Because no pull request can be opened or merged and no further PyPI releases will be cut for `asyncmy2`, this contribution must be parked. Any future upstream `riscv64` contribution should target `long2ice/asyncmy` (currently `v0.3.0`, active and lacking `riscv64` PyPI wheels).",
+    "tracking_issue_description_digest": "ef59a8c17d0af81d3c16d0db078edc43916c1c85abe664f42e144e5b1133189d"
+  },
+  "digests": {
+    "artifact": "sha256:4bc7fabb8c4347fcca197639bd537813a0032396269e0c4bb13472c37655bb42"
+  },
+  "evidence_id": "plan-vpmedia--asyncmy2--78-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Park vpmedia/asyncmy2: sole maintainer `@vpmedia` deprecated the fork in favour of active upstream long2ice/asyncmy on 2026-09-22 (caa5f14), declared 0.2.21 the final PyPI release, and archived vpmedia/asyncmy2 read-only on GitHub (archived: true). PyPI 0.2.21 lacks riscv64 wheels (so close is inapplicable), while pypi.riseproject.dev/simple/asyncmy2/ already serves riscv64 wheels for 0.2.21. Future upstream riscv64 work should target long2ice/asyncmy."
+}

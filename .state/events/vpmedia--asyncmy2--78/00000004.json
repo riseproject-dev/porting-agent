@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T03:00:04.126107+00:00",
+  "cause": {
+    "id": "49960956247",
+    "type": "result"
+  },
+  "contribution_id": "vpmedia--asyncmy2/78",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-vpmedia--asyncmy2--78-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49963746687
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "`vpmedia/asyncmy2` is archived read-only on GitHub (`archived: true`), so no pull request can be opened or merged.",
+    "phase": "parked"
+  }
+}
