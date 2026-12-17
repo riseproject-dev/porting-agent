@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T20:54:32.250604+00:00",
+  "cause": {
+    "id": "upstream-branch-c03328a810bfcd0dc255c943e1747c6223a42539",
+    "type": "tick"
+  },
+  "contribution_id": "fonttools--pyclipper/47",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "c03328a810bfcd0dc255c943e1747c6223a42539",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50153970043
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}

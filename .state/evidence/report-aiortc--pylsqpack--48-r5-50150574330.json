@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T20:54:32.250604+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17163155694,
+      "run_id": "50150574330"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "8c6027785150a4a6250da353601eb537f8bcad83",
+    "head_before": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b",
+    "patch": {
+      "base": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b",
+      "head": "8c6027785150a4a6250da353601eb537f8bcad83",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pylsqpack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev on base_sha 2b08e45005b05be23d9590701406c7a08e83af95 with one clean non-debug commit in .github/workflows/build.yml adding ubuntu-24.04-riscv/riscv64 and setting mirror conditionally to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv ('' otherwise), followed by cherry-picking the two existing {debug} commits in .github/workflows/tests.yml.",
+          "evidence": "actions/setup-python@v7 == v7.1.0 (6d4fd22b20465ccc0f7354476588e8df7c9ca0e0) supports mirror with empty-string fallback; riseproject-dev/python-versions provides 3.11.18 for linux-24.04-riscv64; Docker linux/riscv64 build/test passed (exit 0, 44/44 tests, log sha256 8611e879bbf88fdf4537e8e4b1afd5d5eb2b439db40712a2243e3b4602c9d7f5); 3/3 independent reviewers returned OK on series digest 41a889a67de5443c0a5eff1cee1c0dc2b2dd5939b1d65ec4d2506b43ad15f3e7.",
+          "lesson": "Using actions/setup-python@v7 with a conditional mirror input keeps the workflow minimal and eliminates host-Python special-casing on ubuntu-24.04-riscv.",
+          "outcome": "adopted",
+          "title": "Rewrite series to use actions/setup-python@v7 mirror on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified actions/setup-python@v7 mirror support and riseproject-dev/python-versions Python 3.11 riscv64 availability, then rewrote the branch from base_sha to use setup-python mirror on ubuntu-24.04-riscv while preserving the two {debug} commits.",
+          "why": "Owner review comment 4968433575 asked why the conditional virtualenv step was needed on riscv64 instead of using riseproject-dev/python-versions with actions/setup-python PR #1302."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "c2344709d099f2abe636bf9487cf0563796ac92b9e4eded982eabfc4ee1ac7a4",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "41a889a67de5443c0a5eff1cee1c0dc2b2dd5939b1d65ec4d2506b43ad15f3e7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series digest 41a889a67de5443c0a5eff1cee1c0dc2b2dd5939b1d65ec4d2506b43ad15f3e7 with 3 parallel read-only reviewers covering correctness/regressions/security, tests/CI coverage/YAML, and simplicity/scope/conventions/owner feedback. All 3 returned OK with zero findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-aiortc--pylsqpack--48-r1-49914358686",
+          "new_evidence": "Owner review comment 4968433575 requested using riseproject-dev/python-versions with actions/setup-python PR #1302; verified actions/setup-python@v7 (6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 == v7.1.0) supports the mirror input with empty-string fallback and riseproject-dev/python-versions publishes 3.11.18 for linux-24.04-riscv64."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Replaced the riscv64 virtualenv workaround in .github/workflows/build.yml with actions/setup-python@v7 mirror pointing to riseproject-dev/python-versions on ubuntu-24.04-riscv per owner review comment 4968433575, preserving both fork-only {debug} commits in .github/workflows/tests.yml. Verified linux/riscv64 wheel build and 44/44 tests in Docker and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and unittest suite",
+          "evidence": "exit 0, uname -m == riscv64, built pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl, 44/44 tests OK (log sha256 8611e879bbf88fdf4537e8e4b1afd5d5eb2b439db40712a2243e3b4602c9d7f5)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for .github/workflows/build.yml and .github/workflows/tests.yml",
+          "evidence": "PyYAML safe_load exited 0 on both workflow files",
+          "result": "passed"
+        },
+        {
+          "check": "actions/setup-python@v7 mirror input and riseproject-dev/python-versions manifest check",
+          "evidence": "v7 == v7.1.0 (6d4fd22b20465ccc0f7354476588e8df7c9ca0e0); src/install-python.ts falls back to DEFAULT_MIRROR on empty mirror; manifest lists 3.11.18 linux-24.04-riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3/3 OK verdicts, 0 findings on series digest 41a889a67de5443c0a5eff1cee1c0dc2b2dd5939b1d65ec4d2506b43ad15f3e7",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI on ubuntu-24.04-riscv",
+          "evidence": "Runs on fork PR after trusted push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T20:17:58.899611+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50150574330"
+    }
+  },
+  "digests": {
+    "report": "71405c5932676c2126e60fadf9ea49c3c44d16a802df6a001b4e6c4cd9906b81"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r5-50150574330",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Replaced the riscv64 virtualenv workaround in .github/workflows/build.yml with actions/setup-python@v7 mirror pointing to riseproject-dev/python-versions on ubuntu-24.04-riscv per owner review comment 4968433575, preserving both fork-only {debug} commits in .github/workflows/tests.yml. Verified linux/riscv64 wheel build and 44/44 tests in Docker and passed a 1-round 3-reviewer review loop cleanly."
+}
