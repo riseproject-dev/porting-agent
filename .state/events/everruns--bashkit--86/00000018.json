@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T14:56:19.098775+00:00",
+  "cause": {
+    "id": "50078439450",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: On head d3e62c738658173eaa5da6569f379431b135eac6, the native riscv64 wheel build and smoke test passed in https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958174 (along with Python Check, coverage.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204204, and windows-signing.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204193). However, /upstreaming resume kept base_sha frozen at https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a, so ci.yml Audit (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204176/job/154314957819) and Check still fail on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, fixed upstream in everruns/bashkit#3146 / https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/50062908795). In python.yml (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195), two Callback loops (macos-latest) jobs were cancelled (no_runner); pushing a {debug} commit for macos-latest alone would still fail Audit and spend the last failed_tasks retry. How should we unblock Audit?\n\nOptions:\n1. Advance base_sha onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, for example via /upstreaming refresh) so Audit passes cleanly, then let the worker disable macos-latest in .github/workflows/python.yml via a {debug} commit.\n2. Permit a fork-only {debug} commit disabling Audit in .github/workflows/ci.yml (and macos-latest in .github/workflows/python.yml) on the current frozen base, since Audit passes on upstream main and Build wheel (linux riscv64) already passed.\n\nRecommendation: Option 1, so fork CI runs green against current upstream main without bypassing Audit.",
+    "question_evidence_id": "question-everruns--bashkit--86-r4-50078439450",
+    "reason": "QUESTION FOR A HUMAN: On head d3e62c738658173eaa5da6569f379431b135eac6, the native riscv64 wheel build and smoke test passed in https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958174 (along with Python Check, coverage.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204204, and windows-signing.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204193). However, /upstreaming resume kept base_sha frozen at https://",
+    "report_evidence_id": "report-everruns--bashkit--86-r4-50078439450",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50080992093
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-17T14:56:19.098775+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "artifact": {
+      "artifact_id": 17129132462,
+      "run_id": "50078434860"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Transient macos-26-intel runner hang during Homebrew installation in upstream CI run https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154282654255; requires an upstream maintainer to rerun failed jobs on ansible/pylibssh#967."
+        ],
+        "diagnosis": "Checklist of CI and planning constraints:\n\n1. [ci-233623683-50045392907-1] Upstream PR https://github.com/ansible/pylibssh/pull/967 (head 67fd5ebc06dd6b7f4d97a83997d19f86b4795022) failed in .github/workflows/ci-cd.yml run https://github.com/ansible/pylibssh/actions/runs/50045392907 with two failing jobs: '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' (https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154282654255) and 'check' (https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154339789919).\n   - Causal analysis: The PR series (commits 9727d99c2fe9529a24a10cd606bbcfd74b7d601e and 67fd5ebc06dd6b7f4d97a83997d19f86b4795022 on base f54decc49e0939ea82933d0cd674cdc80d41c411) modifies only .github/workflows/build-manylinux-container-images.yml and docs/changelog-fragments/72569bd0.contrib.rst. It does not touch .github/workflows/ci-cd.yml, .github/workflows/reusable-tests.yml, Brewfile, or any Python/Cython source code.\n   - Job '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' started at 2026-12-17T11:54:19Z and completed at 2026-12-17T12:57:23Z (63 minutes) with step 'Install libssh and openssl headers on macOS' left in_progress (conclusion: null) and its job log returning HTTP 404, indicating a transient GitHub-hosted macos-26-intel runner hang/loss during Homebrew installation. All 27 other macOS test jobs (including '🐍 3.9@macos-26-intel | source dist' and '🐍 3.9@macos-26 | binary dist') as well as build-rpms, dist-meta, lint, pre-setup, and test-linux succeeded. Job 'check' failed solely because test-macos failed.\n   - Upstream baseline comparison: The newest completed upstream push run of ci-cd.yml on devel at the exact base_sha f54decc49e0939ea82933d0cd674cdc80d41c411 (https://github.com/ansible/pylibssh/actions/runs/49651397679) failed in the exact same way: '🧪 Test / 🐍 3.12@macos-26-intel | source dist' (https://github.com/ansible/pylibssh/actions/runs/49651397679/job/152935426313) hung for 54 minutes on 'Install libssh and openssl headers [truncated: 1230 more characters]",
+        "expected_head": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+        "failure_cluster": "upstream-ci-transient-macos-26-intel-runner-hang",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full Buildah container image build locally (already passed in upstream PR CI run https://github.com/ansible/pylibssh/actions/runs/50045391099)",
+          "macOS test matrix execution (unavailable on Linux runner and unrelated to the series)"
+        ],
+        "validation_performed": [
+          "Inspected all jobs of failing upstream CI run https://github.com/ansible/pylibssh/actions/runs/50045392907 via github-authenticated API",
+          "Inspected passing upstream container workflow run https://github.com/ansible/pylibssh/actions/runs/50045391099 on PR #967 head 67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+          "Inspected newest completed upstream devel CI run https://github.com/ansible/pylibssh/actions/runs/49651397679 at base_sha f54decc49e0939ea82933d0cd674cdc80d41c411 confirming identical transient macos-26-intel Homebrew hang",
+          "Inspected PR #967 reviews and comments confirming zero maintainer review feedback",
+          "Verified branch riscv64 diff and Stage 1 files directly inside mandatory linux/riscv64 image (exit 0, arch=riscv64, log sha256 ca97e392e6701ba73a21ed526d28c72d592d3656d994d14f229e90e8444233e4)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Compared failing job '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' in run 50045392907 against the PR diff, the 27 passing macOS jobs, the passing build-manylinux-container-images.yml run 50045391099, and upstream devel run 49651397679. Confirmed no code change is warranted.",
+          "evidence": "PR #967 only changes .github/workflows/build-manylinux-container-images.yml and docs/changelog-fragments/72569bd0.contrib.rst. Job 154282654255 hung 63m on 'Install libssh and openssl headers on macOS' (HTTP 404 log); upstream devel run 49651397679 job 152935426313 failed identically.",
+          "lesson": "Upstream macos-26-intel jobs can hang during Homebrew install independently of PR changes; on upstream_facing branches without maintainer feedback, report no_change so a human can coordinate a rerun.",
+          "outcome": "adopted",
+          "title": "Classify upstream macos-26-intel failure as unrelated transient runner hang and deliver no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Investigated failing CI run 50045392907, PR #967 reviews/comments, container build run 50045391099, and upstream devel CI run 49651397679",
+          "why": "Determine whether the upstream CI failure on ansible/pylibssh#967 was caused by the Stage 1 riscv64 series or by an unrelated upstream/runner issue"
+        },
+        {
+          "what": "Verified the committed Stage 1 series inside the mandatory linux/riscv64 reproduction image",
+          "why": "Confirm the branch state matches plan-ansible--pylibssh--70-r0 and satisfy the mandatory riscv64 reproduction gate for no_change"
+        }
+      ],
+      "contribution_id": "ansible--pylibssh/70",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154282654255 stuck in_progress on 'Install libssh and openssl headers on macOS' for 63m with HTTP 404 log; https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154339789919 failed only due to test-macos.",
+          "what": "Upstream CI job '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' and dependent 'check' job failed in ci-cd.yml run 50045392907"
+        }
+      ],
+      "history_digest": "2b43c998849b7039d7e881dd08e2b7ff479e62b9a288d730d3644c2b730b10ea",
+      "open_items": [
+        "Human action needed: ask an upstream maintainer (or wait for upstream rerun) to rerun the failed macos-26-intel job in https://github.com/ansible/pylibssh/actions/runs/50045392907 on https://github.com/ansible/pylibssh/pull/967, then resume."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed upstream CI failure on ansible/pylibssh#967 (ci-cd.yml run 50045392907) as an unrelated transient macos-26-intel runner hang during Homebrew installation that also occurs on upstream devel at base_sha f54decc49e0939ea82933d0cd674cdc80d41c411. Delivered no_change with operation=none.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub Actions job inspection of PR #967 ci-cd.yml run 50045392907 and build-manylinux-container-images.yml run 50045391099",
+          "evidence": "50045391099 succeeded; in 50045392907 only 1 of 28 macOS jobs hung on Homebrew install and all Linux/lint/RPM jobs passed",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream devel baseline comparison (ci-cd.yml run 49651397679 at f54decc49e0939ea82933d0cd674cdc80d41c411)",
+          "evidence": "Job 152935426313 (3.12@macos-26-intel | source dist) failed on the identical step ('Install libssh and openssl headers on macOS', in_progress, 54m)",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 reproduction image verification of branch riscv64",
+          "evidence": "exit 0, uname -m=riscv64, series-check=ok, log sha256 ca97e392e6701ba73a21ed526d28c72d592d3656d994d14f229e90e8444233e4",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "ansible--pylibssh/70@g0.r2:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-17T13:31:48.107388+00:00",
+      "revision": 2,
+      "task": "upstream_revision",
+      "worker_run_id": "50078434860"
+    }
+  },
+  "digests": {
+    "report": "01554213570b9efd3f004b6b827161960a75a1d1f79c40ee407c9018916e4cf2"
+  },
+  "evidence_id": "report-ansible--pylibssh--70-r2-50078434860",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed upstream CI failure on ansible/pylibssh#967 (ci-cd.yml run 50045392907) as an unrelated transient macos-26-intel runner hang during Homebrew installation that also occurs on upstream devel at base_sha f54decc49e0939ea82933d0cd674cdc80d41c411. Delivered no_change with operation=none."
+}

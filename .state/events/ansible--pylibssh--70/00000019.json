@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T14:56:19.098775+00:00",
+  "cause": {
+    "id": "50078434860",
+    "type": "result"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of CI and planning constraints:\n\n1. [ci-233623683-50045392907-1] Upstream PR https://github.com/ansible/pylibssh/pull/967 (head 67fd5ebc06dd6b7f4d97a83997d19f86b4795022) failed in .github/workflows/ci-cd.yml run https://github.com/ansible/pylibssh/actions/runs/50045392907 with two failing jobs: '🧪 Test / 🐍 3.9@macos-26-intel | binary dist' (https://github.com/ansible/pylibssh/actions/runs/50045392907/job/154282654255) and 'check' (https://github.com/ansible/pylibssh/actions/runs/500453",
+    "report_evidence_id": "report-ansible--pylibssh--70-r2-50078434860",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50080992093
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

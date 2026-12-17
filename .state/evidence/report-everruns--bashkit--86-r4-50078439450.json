@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-17T14:56:19.098775+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17130246136,
+      "run_id": "50078439450"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On head d3e62c738658173eaa5da6569f379431b135eac6, the native riscv64 wheel build and smoke test passed in https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958174 (along with Python Check, coverage.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204204, and windows-signing.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204193). However, /upstreaming resume kept base_sha frozen at https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a, so ci.yml Audit (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204176/job/154314957819) and Check still fail on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, fixed upstream in everruns/bashkit#3146 / https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/50062908795). In python.yml (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195), two Callback loops (macos-latest) jobs were cancelled (no_runner); pushing a {debug} commit for macos-latest alone would still fail Audit and spend the last failed_tasks retry. How should we unblock Audit?\n\nOptions:\n1. Advance base_sha onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, for example via /upstreaming refresh) so Audit passes cleanly, then let the worker disable macos-latest in .github/workflows/python.yml via a {debug} commit.\n2. Permit a fork-only {debug} commit disabling Audit in .github/workflows/ci.yml (and macos-latest in .github/workflows/python.yml) on the current frozen base, since Audit passes on upstream main and Build wheel (linux riscv64) already passed.\n\nRecommendation: Option 1, so fork CI runs green against current upstream main without bypassing Audit.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Frozen base_sha 8a7f29ac306c39c9e981ab259b8f9d243923a89a still fails ci.yml Audit on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, fixed upstream in everruns/bashkit#3146 / 9ea412d5da); /upstreaming resume did not advance base_sha, site/ is outside allowed_paths, Rule 3 does not permit disabling Audit because Audit passes on upstream main (run 50062908795), and Rule 5 forbids skipping tests."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On head d3e62c738658173eaa5da6569f379431b135eac6, the native riscv64 wheel build and smoke test passed in https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958174 (along with Python Check, coverage.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204204, and windows-signing.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204193). However, /upstreaming resume kept base_sha frozen at https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a, so ci.yml Audit (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204176/job/154314957819) and Check still fail on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, fixed upstream in everruns/bashkit#3146 / https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/50062908795). In python.yml (https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195), two Callback loops (macos-latest) jobs were cancelled (no_runner); pushing a {debug} commit for macos-latest alone would still fail Audit and spend the last failed_tasks retry. How should we unblock Audit?\n\nOptions:\n1. Advance base_sha onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, for example via /upstreaming refresh) so Audit passes cleanly, then let the worker disable macos-latest in .github/workflows/python.yml via a {debug} commit.\n2. Permit a fork-only {debug} commit disabling Audit in .github/workflows/ci.yml (and macos-latest in .github/workflows/python.yml) on the current frozen base, since Audit passes on upstream main and Build wheel (linux riscv64) already passed.\n\nRecommendation: Option 1, so fork CI runs green against current upstream main without bypassing Audit.",
+        "expected_head": "d3e62c738658173eaa5da6569f379431b135eac6",
+        "failure_cluster": "stale_base_sha_audit_advisory_and_python_macos_no_runner",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No {debug} commit pushed to disable macos-latest in .github/workflows/python.yml yet because ci.yml Audit deterministically fails on frozen base_sha 8a7f29ac306c39c9e981ab259b8f9d243923a89a and pushing would consume the last failed_tasks retry (2/3 used)."
+        ],
+        "validation_performed": [
+          "Inspected all 4 fork CI runs on riseproject-upstreaming/bashkit PR #1 (head d3e62c738658173eaa5da6569f379431b135eac6): coverage.yml (50056204204) and windows-signing.yml (50056204193) passed; python.yml (50056204195) passed Build wheel (linux riscv64) on ubuntu-24.04-riscv and Python Check, with only 2 Callback loops (macos-latest) jobs cancelled (cause=no_runner); ci.yml (50056204176) passed 39/41 jobs and failed only on Audit (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml) and Check.",
+          "Verified newest completed upstream everruns/bashkit ci.yml run on main (50062908795, head 79937cb40bfe27f6ada23a3b2f9f22c826148dc9) succeeded, confirming Rule 3's already-fails-upstream exception does not apply to Audit.",
+          "Ran uname -m and scripts/check_workflow_parity.py inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-everruns--bashkit--86-r4-50078439450",
+    "report": {
+      "approaches": [
+        {
+          "description": "Delivered outcome=needs_clarification with operation=none so failed_tasks (2/3) is not exhausted on a deterministic Audit failure on frozen base_sha 8a7f29ac30. Reported that Build wheel (linux riscv64) passed on ubuntu-24.04-riscv and asked how to unblock Audit (advance base_sha past 9ea412d5da or explicitly permit a {debug} Audit disable).",
+          "evidence": "Fork python.yml run 50056204195 job 154314958174 (Build wheel (linux riscv64)) passed; only Callback loops (macos-latest) x2 were cancelled (no_runner). Fork ci.yml run 50056204176 failed only on Audit (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml) and Check. Upstream ci.yml run 50062908795 on main succeeded.",
+          "lesson": "/upstreaming resume keeps the existing frozen base_sha; when Audit passes on upstream main (so Rule 3 does not apply) and base_sha precedes the upstream fix, pause with needs_clarification rather than spending the last retry.",
+          "outcome": "adopted",
+          "title": "Pause with needs_clarification instead of pushing a partial {debug} fix for python.yml macos-latest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect all fork CI runs and job statuses for head d3e62c738658173eaa5da6569f379431b135eac6 and check newest upstream everruns/bashkit ci.yml run on main",
+          "why": "Verify whether Build wheel (linux riscv64) succeeded, identify every failing or cancelled job, and check whether Rule 3's already-fails-upstream exception applies to Audit."
+        },
+        {
+          "what": "Run baseline uname -m and scripts/check_workflow_parity.py inside the pinned ubuntu-24.04-riscv image",
+          "why": "Confirm riscv64 reproduction environment health and workflow parity on expected_head."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204176/job/154314957819; fixed upstream in everruns/bashkit#3146 (9ea412d5da) and green in https://github.com/everruns/bashkit/actions/runs/50062908795.",
+          "what": "ci.yml Audit (and gate job Check) failed on site/pnpm-lock.yaml advisory GHSA-rfgr-cjwv-66j6 (semver >=7.0.0 <7.8.6) on frozen base_sha 8a7f29ac30"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958000 and https://github.com/riseproject-upstreaming/bashkit/actions/runs/50056204195/job/154314958170; fixable with a {debug} commit removing macos-latest from callback-platforms once Audit is unblocked.",
+          "what": "2 Callback loops (macos-latest) jobs in .github/workflows/python.yml were cancelled with cause=no_runner"
+        }
+      ],
+      "history_digest": "235cb9717777a2b59732183ffc22e67047ad3732975b6c0187aa1cd0204b0508",
+      "open_items": [
+        "Unblock ci.yml Audit by advancing base_sha onto everruns/bashkit main (>= 9ea412d5da) or explicitly authorizing a fork-only {debug} disable of Audit.",
+        "Add a {debug} commit removing macos-latest from callback-platforms in .github/workflows/python.yml per Rule 3 once Audit is unblocked."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI on d3e62c738658173eaa5da6569f379431b135eac6: Build wheel (linux riscv64) and Python Check passed on native ubuntu-24.04-riscv, and 39/41 ci.yml jobs passed. Only ci.yml Audit (pre-existing GHSA-rfgr-cjwv-66j6 on frozen base_sha 8a7f29ac30, fixed upstream in everruns/bashkit#3146) and 2 python.yml Callback loops (macos-latest) no_runner cancellations failed. Paused with needs_clarification because /upstreaming resume kept base_sha at 8a7f29ac30 and pushing a macos-latest {debug} fix alone would still fail Audit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI runs on d3e62c738658173eaa5da6569f379431b135eac6 via github-authenticated",
+          "evidence": "coverage.yml (50056204204), windows-signing.yml (50056204193), and python.yml Build wheel (linux riscv64) + Python Check (50056204195) passed; only ci.yml Audit/Check (50056204176) and 2 python.yml macos-latest no_runner jobs failed.",
+          "result": "passed"
+        },
+        {
+          "check": "Newest upstream everruns/bashkit ci.yml run on main",
+          "evidence": "https://github.com/everruns/bashkit/actions/runs/50062908795 (head 79937cb40bfe27f6ada23a3b2f9f22c826148dc9) concluded success.",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv uname -m and scripts/check_workflow_parity.py",
+          "evidence": "exit 0, log sha256 d4f51aa63c14c86c273a7daca2d5118e6ce218e09af7cb6eeaeba02b96584973",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:34:00.404882+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50078439450"
+    }
+  },
+  "digests": {
+    "report": "d9212b4c74dffc49ee0cce5ccfc274c0277732914240c129d77d51c76041789f"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r4-50078439450",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI on d3e62c738658173eaa5da6569f379431b135eac6: Build wheel (linux riscv64) and Python Check passed on native ubuntu-24.04-riscv, and 39/41 ci.yml jobs passed. Only ci.yml Audit (pre-existing GHSA-rfgr-cjwv-66j6 on frozen base_sha 8a7f29ac30, fixed upstream in everruns/bashkit#3146) and 2 python.yml Callback loops (macos-latest) no_runner cancellations failed. Paused with needs_clarification because /upstreaming resume kept base_sha at 8a7f29ac30 and pushing a macos-latest {debug} fix alone would still fail Audit."
+}
