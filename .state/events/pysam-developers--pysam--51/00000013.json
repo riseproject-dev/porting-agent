@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-17T10:07:02.135258+00:00",
+  "cause": {
+    "id": "ci-1499973156-50000079625-1",
+    "type": "observation"
+  },
+  "contribution_id": "pysam-developers--pysam/51",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "direct (macos, 3.9)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "sdist (macos, 3.14)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "direct (macos, 3.14)"
+      }
+    ],
+    "evidence_id": "ci-1499973156-50000079625-1",
+    "from_state": "development.waiting_ci",
+    "head": "29770de77fe28f8020d76c7f6feaca6a321c9eb6",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50027543983
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
