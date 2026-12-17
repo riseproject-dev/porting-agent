@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-17T15:11:11.011189+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17130392496,
+      "run_id": "50076867908"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "351a3c149dc93e3102b2a5b64873257ee6770b5b",
+    "head_before": "0e19112f01ef03b66e968a4caccb0f1832ffea94",
+    "patch": {
+      "base": "0e19112f01ef03b66e968a4caccb0f1832ffea94",
+      "head": "351a3c149dc93e3102b2a5b64873257ee6770b5b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/advent-of-code"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed jobs.deploy-site, replaced if: false on compare-benchmarks Post commit comment with github.repository == 'fornwall/advent-of-code' && github.event.pull_request.head.repo.full_name == github.repository, and updated Homebrew/actions/setup-homebrew@master to @main in .github/workflows/ci.yml.",
+          "evidence": "actionlint v1.7.12 exit 0; PyYAML safe_load exit 0; linux/riscv64 make test-python exit 0 (log sha256 0cdcd12e903d59facd0e36c12e099fe7a70b68d4dad6429ab15a35faaf1c022f); Round 1 review loop returned 2x OK and 1x OK with notes (0 P0, 0 P1).",
+          "lesson": "actionlint [if-cond] rejects constant if: false expressions; removing fork-incompatible deployment jobs and using non-constant repository guards satisfies both actionlint and the fork safety gate.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit fixing actionlint [if-cond] and Homebrew/actions@main"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected failing fork CI run 50062871334, upstream fornwall/advent-of-code CI history, Homebrew/actions branch state, and ran actionlint v1.7.12 locally.",
+          "why": "Identify root causes for all 7 failing jobs (actionlint and the 6 jobs failing in Set up job with Homebrew/actions@master not found) and verify test-python-wheels-riscv64 already passed."
+        },
+        {
+          "what": "Appended {debug} commit 351a3c149dc93e3102b2a5b64873257ee6770b5b to .github/workflows/ci.yml removing jobs.deploy-site, replacing if: false on compare-benchmarks Post commit comment with a repository check, and switching Homebrew/actions/setup-homebrew@master to @main.",
+          "why": "Resolve actionlint [if-cond] failures while keeping permissions: deployments: write absent on the fork, prevent read-only token comment errors, and allow all 6 Homebrew-dependent CI jobs to execute without weakening any tests."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "8b2a639f717133e64ee16b17cf18ea9c16413be6ada46de742b48e4a4c4ee1cf",
+      "open_items": [
+        "Observe fork PR CI on riseproject-upstreaming/advent-of-code#1 after push to confirm actionlint and the 6 previously blocked Homebrew-dependent jobs now execute and pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Appending 351a3c149dc93e3102b2a5b64873257ee6770b5b on top of 0e19112f01ef03b66e968a4caccb0f1832ffea94 brings total commits above base_sha to 3 (max_commits: 3).",
+            "resolution": "Deferred as optional: 3 commits satisfies max_commits: 3, append avoids a force-push, and submission_rewrite strips all {debug} commits.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Two consecutive {debug} commits reach max_commits=3"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "deploy-cloudflare-worker is gated by github.ref == 'refs/heads/main' and did not fail in run 50062871334.",
+            "resolution": "Deferred as optional: harmless consistency edit in a {debug} commit that enables neither publication nor secrets.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Updated Homebrew/actions ref in skipped deploy-cloudflare-worker job"
+          }
+        ],
+        "round_digests": [
+          "a1716e2ab8de2d99805ae099ae53ea3da2c1099c42ea0590124311e06dd26ac6"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 fresh reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions). Verdicts: 2x OK, 1x OK with notes. Zero P0 or P1 findings; 2 optional P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (351a3c149dc93e3102b2a5b64873257ee6770b5b) to .github/workflows/ci.yml fixing actionlint [if-cond] errors (removing jobs.deploy-site and replacing if: false on Post commit comment with a repository guard) and updating Homebrew/actions/setup-homebrew@master to @main after Homebrew/actions deleted master. Verified locally with actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (2x OK, 1x OK with notes).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment check (uname -m, python3, rustup, cargo, rustc)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, log sha256 7ff436a429b0a2b97faccf9dc72eeeed05bd216bc34608113a69cac73ae75df2",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312 linux_riscv64 editable wheel and passed tests, log sha256 0cdcd12e903d59facd0e36c12e099fe7a70b68d4dad6429ab15a35faaf1c022f",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint v1.7.12 on fork/.github/workflows/",
+          "evidence": "exit 0, zero lint errors or warnings",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax validation on ci.yml and release.yml",
+          "evidence": "exit 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on GitHub Actions",
+          "evidence": "Executes automatically after push to riseproject-upstreaming/advent-of-code riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:25:56.034135+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50076867908"
+    }
+  },
+  "digests": {
+    "report": "46ff3fbd3f8d6bef209908f22dc6aed195538c3adbac9b69ac07be946d196aeb"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r4-50076867908",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (351a3c149dc93e3102b2a5b64873257ee6770b5b) to .github/workflows/ci.yml fixing actionlint [if-cond] errors (removing jobs.deploy-site and replacing if: false on Post commit comment with a repository guard) and updating Homebrew/actions/setup-homebrew@master to @main after Homebrew/actions deleted master. Verified locally with actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (2x OK, 1x OK with notes)."
+}
