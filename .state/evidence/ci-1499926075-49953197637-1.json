@@ -1,0 +1,235 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153969919850,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920160,
+        "name": "Build cp310-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920168,
+        "name": "Build cp311-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920208,
+        "name": "Build cp39-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920219,
+        "name": "Build cp310-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920229,
+        "name": "Build cp312-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920252,
+        "name": "Build cp311-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153969920264,
+        "name": "Build cp39-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153969920266,
+        "name": "Build cp312-macosx_universal2",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153969920270,
+        "name": "Build cp38-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920291,
+        "name": "Build cp312-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920349,
+        "name": "Build cp312-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920358,
+        "name": "Build cp310-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920379,
+        "name": "Build cp38-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920405,
+        "name": "Build cp311-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153969920415,
+        "name": "Build cp38-macosx_universal2",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153969920447,
+        "name": "Build cp310-macosx_universal2",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153969920473,
+        "name": "Build cp39-macosx_universal2",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153969920538,
+        "name": "Build cp311-macosx_universal2",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/quicksectx",
+    "repository_id": 1499926075,
+    "run_attempt": 1,
+    "run_id": 49953197637,
+    "test_merge_sha": null,
+    "workflow_id": 457221837,
+    "workflow_path": ".github/workflows/build_test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T07:59:49.082725+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "debug_present": false,
+  "evidence_id": "ci-1499926075-49953197637-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build Source Distribution' failed (failure)",
+    "job 'Build cp39-manylinux_x86_64' failed (failure)",
+    "job 'Build cp38-manylinux_x86_64' failed (failure)",
+    "job 'Build cp312-macosx_universal2' did not execute (cancelled)",
+    "job 'Build cp38-macosx_universal2' did not execute (cancelled)",
+    "job 'Build cp39-macosx_universal2' did not execute (cancelled)",
+    "job 'Build cp311-macosx_universal2' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build_test.yml run 49953197637 attempt 1: failed"
+}

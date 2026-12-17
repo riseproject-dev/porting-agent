@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T07:59:49.082725+00:00",
+  "cause": {
+    "id": "ci-1499890265-49997532191-1",
+    "type": "observation"
+  },
+  "contribution_id": "cvxopt--cvxopt/40",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50005457434
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T07:59:49.082725+00:00",
+  "cause": {
+    "id": "branch:e73d240712b7",
+    "type": "observation"
+  },
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50005457434
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

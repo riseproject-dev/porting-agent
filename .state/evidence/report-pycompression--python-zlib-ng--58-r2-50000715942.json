@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-17T07:59:49.082725+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "artifact": {
+      "artifact_id": 17092887608,
+      "run_id": "50000715942"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+    "head_before": "31381fdda076af23267f7123990a606fe5ede1a7",
+    "patch": {
+      "base": "31381fdda076af23267f7123990a606fe5ede1a7",
+      "head": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zlib-ng"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit f1d1af8 removes macos-latest and macos-15-intel from test-static, test-dynamic, and build_wheels matrices (Rule 3). Commit e73d240 adds options: --security-opt seccomp=unconfined to test-sanitizers.container to resolve the ThreadSanitizer exit code 66 ASLR failure seen on GitHub ubuntu-latest runners (corroborated by nascheme/cpython_sanity@6d558a63b72b031ca01a1a2ea7ed4f814d5c0dfa).",
+          "evidence": "linux/riscv64 YAML check exit 0 (sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e); linux/riscv64 wheel build + pytest 199 passed, 2 skipped, exit 0 (sha256 d4caeca55a7b7cf953145bfe97dd77467f94972757d779a9149584f6636ccf66); 3 independent reviewers returned OK.",
+          "lesson": "Separating macOS no_runner disabling and TSan container seccomp adjustment into distinct {debug} commits keeps Rule 3 compliance exact and keeps upstream commits untouched.",
+          "outcome": "adopted",
+          "title": "Two isolated {debug} commits in .github/workflows/ci.yml for fork CI blockers"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose cancelled macOS jobs and failing test-sanitizers (thread) job in CI run 49971585041",
+          "why": "Both failures blocked build_wheels (including the new riscv64 wheel job) from running on fork PR CI."
+        },
+        {
+          "what": "Append isolated {debug} commit removing macos-latest and macos-15-intel from test-static, test-dynamic, and build_wheels",
+          "why": "Rule 3 requires one dedicated {debug} commit disabling every macos-* entry of affected matrices on no_runner cancellations."
+        },
+        {
+          "what": "Append separate {debug} commit adding options: --security-opt seccomp=unconfined to test-sanitizers.container",
+          "why": "Allow ThreadSanitizer in ghcr.io/nascheme/cpython-tsan:3.14t to call personality(ADDR_NO_RANDOMIZE) on newer ubuntu-latest kernels without weakening tests or altering upstream commits."
+        },
+        {
+          "what": "Validate workflow YAML and linux/riscv64 wheel build + pytest suite in reproduction image and run independent review loop",
+          "why": "Verify workflow validity, riscv64 wheel tests, and series quality before pushing."
+        }
+      ],
+      "contribution_id": "pycompression--python-zlib-ng/58",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "exit 1 (log sha256 4cd19359c486bc174d71acaffdf9f650ec3c06a3ffb099cb78aa96dbfa56c06c); resolved by running git -C fork submodule update --init --recursive, after which wheel build and pytest passed (exit 0).",
+          "what": "First local linux/riscv64 wheel build failed because git submodule src/zlib_ng/zlib-ng was not initialized in ./fork"
+        }
+      ],
+      "history_digest": "c2051fd85a49453d25d2863dc4f1daa347831a206a93c1a659dea04882d3bc36",
+      "open_items": [
+        "Observe next fork PR CI run to confirm test-sanitizers (thread) passes with seccomp=unconfined and build_wheels (ubuntu-latest, riscv64) builds and tests all riscv64 wheels within job timeout."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a5ca7f46228a52f4e936d4811a6acdf75d6a6c2ed0acfa43c35f4c847ee85758"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (sha256 a5ca7f46228a52f4e936d4811a6acdf75d6a6c2ed0acfa43c35f4c847ee85758); all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork PR CI run 49971585041 by appending two isolated {debug} commits to .github/workflows/ci.yml: one disabling all macOS runners (macos-latest, macos-15-intel) across test-static, test-dynamic, and build_wheels per Rule 3 for no_runner cancellations, and one adding seccomp=unconfined to test-sanitizers.container so ThreadSanitizer can disable ASLR instead of exiting with code 66. Validated YAML and linux/riscv64 wheel build + 199 compliance tests in the reproduction image and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction image uname -m and .github/workflows/ci.yml YAML parse",
+          "evidence": "exit 0; uname -m == riscv64, YAML OK; log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and CIBW_TEST_COMMAND_LINUX pytest suite in reproduction image",
+          "evidence": "exit 0; 199 passed, 2 skipped; log sha256 d4caeca55a7b7cf953145bfe97dd77467f94972757d779a9149584f6636ccf66",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run of test-sanitizers (thread) and build_wheels (ubuntu-latest, riscv64)",
+          "evidence": "Runs on the fork PR after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:21:06.812414+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50000715942"
+    }
+  },
+  "digests": {
+    "report": "b0a404cf879c3432a7d1023f412115b370ba2ef5dab1de88c761e32c1c679aad"
+  },
+  "evidence_id": "report-pycompression--python-zlib-ng--58-r2-50000715942",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork PR CI run 49971585041 by appending two isolated {debug} commits to .github/workflows/ci.yml: one disabling all macOS runners (macos-latest, macos-15-intel) across test-static, test-dynamic, and build_wheels per Rule 3 for no_runner cancellations, and one adding seccomp=unconfined to test-sanitizers.container so ThreadSanitizer can disable ASLR instead of exiting with code 66. Validated YAML and linux/riscv64 wheel build + 199 compliance tests in the reproduction image and passed a 3-reviewer independent review loop cleanly."
+}
