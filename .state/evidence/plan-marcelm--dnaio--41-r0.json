@@ -1,0 +1,761 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 16,
+          "matrix_excerpt": "  wheels:\n    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')\n    needs: [lint, test]\n    timeout-minutes: 15\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest, macos-latest]\n    runs-on: ${{ matrix.os }}\n    steps:\n    - uses: actions/checkout@v7\n      with:\n        fetch-depth: 0  # required for setuptools_scm\n    - name: Build wheels\n      uses: pypa/cibuildwheel@v4.4.0\n      env:\n        CIBW_BUILD: \"cp*-manylinux_x86_64 cp3*-win_amd64 cp3*-macosx_x86_64 cp3*-macosx_arm64\"\n    - uses: actions/upload-artifact@v7\n      with:\n        name: wheels-${{ matrix.os }}\n        path: wheelhouse/*.whl",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -66,18 +66,27 @@ jobs:\n   wheels:\n     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')\n     needs: [lint, test]\n-    timeout-minutes: 15\n+    timeout-minutes: 45\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, windows-latest, macos-latest]\n+        include:\n+        - os: ubuntu-latest\n+          arch: x86_64\n+        - os: ubuntu-latest\n+          arch: riscv64\n+        - os: windows-latest\n+          arch: amd64\n+        - os: macos-latest\n+          arch: arm64\n     runs-on: ${{ matrix.os }}\n     steps:\n     - uses: actions/checkout@v7\n       with:\n         fetch-depth: 0  # required for setuptools_scm\n+    - name: Set up QEMU\n+      if: matrix.arch == 'riscv64'\n+      uses: docker/setup-qemu-action@v3\n+      with:\n+        platforms: riscv64\n     - name: Build wheels\n       uses: pypa/cibuildwheel@v4.4.0\n       env:\n-        CIBW_BUILD: \"cp*-manylinux_x86_64 cp3*-win_amd64 cp3*-macosx_x86_64 cp3*-macosx_arm64\"\n+        CIBW_ARCHS_LINUX: ${{ matrix.arch }}\n+        CIBW_BUILD: \"cp*-manylinux_x86_64 cp*-manylinux_riscv64 cp3*-win_amd64 cp3*-macosx_x86_64 cp3*-macosx_arm64\"\n     - uses: actions/upload-artifact@v7\n       with:\n-        name: wheels-${{ matrix.os }}\n+        name: wheels-${{ matrix.os }}-${{ matrix.arch }}\n         path: wheelhouse/*.whl",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "pypa/cibuildwheel@v4.4.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Start testing on Python 3.15",
+          "Drop support for Python 3.10",
+          "Migrate from flake8 to Ruff",
+          "Build wheels for Python 3.14 (incl. free-threaded)",
+          "Fix unoptimized wheels"
+        ],
+        "observations": "98 of 100 commits start with an uppercase letter in imperative mood, 0 use conventional-commit prefixes, 98 omit a trailing period, 14 include a body, and only 4 (3 from Dependabot plus 1 external) include `Signed-off-by:`. Maintainers merge PRs with merge commits or clean single-commit branches without requiring `CHANGES.rst` edits in PRs.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "7420feef08d1..d693d3c120fb (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`7420feef08d1..d693d3c120fb`): concise imperative sentence-case titles without conventional prefixes or trailing periods; no DCO/Signed-off-by requirement.",
+            "url": "https://github.com/marcelm/dnaio/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 28,
+          "p90": 50
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "doc/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root, `.github/`, and `doc/` contain no `CONTRIBUTING.*` or `DEVELOPMENT.md` file.",
+            "url": "https://github.com/marcelm/dnaio/tree/main"
+          },
+          {
+            "finding": "Quality checks are enforced via CI `tox` environments: `ruff`, `black==26.10.1`, `mypy`, `docs`, and `pytest`.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/tox.toml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/ci.yml`; no pull request template exists anywhere in the repository root, `.github/`, `docs/`, or `doc/`.",
+            "url": "https://github.com/marcelm/dnaio/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Do not add extra push/PR CI jobs or duplicate linters for `riscv64`; keep `riscv64` wheel building in the tag-gated `wheels` job (per `@marcelm` in `#5`).",
+          "Verify a real `wheels` workflow run on the fork (via tag push or temporary trigger test) and link the passing run in the PR description (matching `@marcelm`'s practice in `#134`).",
+          "Ensure all existing `lint` (`ruff`, `black`, `mypy`, `docs`), `build`, and `test` CI jobs remain green and `-O3 -DNDEBUG` stays applied to Linux wheels (`#152`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI concise without duplicating linters or adding push/PR CI time for niche architectures; keep wheel builds in the tag-gated `wheels` job and verify a live `wheels` run before merging.",
+                "login": "marcelm",
+                "review_urls": [
+                  "https://github.com/marcelm/dnaio/pull/5#issuecomment-745240842",
+                  "https://github.com/marcelm/dnaio/pull/85#issuecomment-1201050269",
+                  "https://github.com/marcelm/dnaio/pull/134"
+                ],
+                "role": "Repository owner and primary CI/release maintainer"
+              },
+              {
+                "expectations": "Verify wheel builds and test execution pass cleanly under `cibuildwheel` with minimal workflow complexity.",
+                "login": "rhpvorderman",
+                "review_urls": [
+                  "https://github.com/marcelm/dnaio/pull/134#pullrequestreview-2019253138",
+                  "https://github.com/marcelm/dnaio/pull/157#pullrequestreview-5208566660"
+                ],
+                "role": "Core co-maintainer and CI/packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `cibuildwheel` configuration minimal and preserve `-O3 -DNDEBUG` optimization flags for Linux wheels.",
+                "login": "marcelm",
+                "review_urls": [
+                  "https://github.com/marcelm/dnaio/pull/152",
+                  "https://github.com/marcelm/dnaio/pull/157"
+                ],
+                "role": "Repository owner and packaging maintainer"
+              },
+              {
+                "expectations": "Verify wheel build flags and `cibuildwheel` test commands across target CPython versions.",
+                "login": "rhpvorderman",
+                "review_urls": [
+                  "https://github.com/marcelm/dnaio/pull/152#issuecomment-2911385297",
+                  "https://github.com/marcelm/dnaio/pull/157#pullrequestreview-5208566660"
+                ],
+                "role": "Core co-maintainer and packaging reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "marcelm/dnaio PRs touching .github/workflows/ci.yml and pyproject.toml (#85, #134, #152, #156, #157)"
+        ],
+        "sources": [
+          {
+            "finding": "`@rhpvorderman` approved `@marcelm`'s `.github/workflows/ci.yml` PR adding macOS `arm64` wheels after verifying a live `wheels` run.",
+            "url": "https://github.com/marcelm/dnaio/pull/134#pullrequestreview-2019253138"
+          },
+          {
+            "finding": "`@rhpvorderman` reviewed `@marcelm`'s `pyproject.toml` cibuildwheel `CFLAGS` change by checking compiler flags across CPython builds.",
+            "url": "https://github.com/marcelm/dnaio/pull/152#issuecomment-2911385297"
+          },
+          {
+            "finding": "`@rhpvorderman` approved `@marcelm`'s modernization PR touching `.github/workflows/ci.yml` and `pyproject.toml`.",
+            "url": "https://github.com/marcelm/dnaio/pull/157#pullrequestreview-5208566660"
+          },
+          {
+            "finding": "`@marcelm` rejected `ppc64le` CI duplication and extra runtime on routine push/PR runs.",
+            "url": "https://github.com/marcelm/dnaio/pull/5#issuecomment-745240842"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "marcelm--dnaio/41",
+    "dependency_graph": {
+      "assessment": "All direct and transitive runtime, build, and test dependencies of `dnaio` 1.2.5 are available on public PyPI for `riscv64` as pure-Python or `manylinux_riscv64` wheels.\n\n- Graph vs `pyproject.toml`: `project_graph_query` records `dnaio` 1.2.5 direct dependencies as `xopen` (runtime), `cython` (dev extra / build), and `pytest` (dev extra / test). As expected for PyPI wheel metadata, PEP 517 build-system requirements (`setuptools >= 78`, `setuptools_scm >= 6.2`) are in `pyproject.toml` rather than `Requires-Dist`.\n- Transitive `xopen` edges: `project_graph_query` lists `zlib-ng`, `isal`, and `backports-zstd` under `xopen`; PyPI metadata for `xopen` 2.1.0 confirms `isal` and `zlib-ng` are restricted by environment markers to `x86_64`, `AMD64`, and `aarch64` (skipped on `riscv64`), while `backports.zstd` (`python_version < \"3.14\"`) publishes `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on public PyPI.\n- Reverse dependencies: the graph query returned no reverse-dependency edges for `dnaio` (a graph coverage omission; `cutadapt` and 1 downstream port noted in `riseproject-dev/porting-agent#41` depend on `dnaio`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/dnaio/1.2.5",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?depTarget WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/dnaio/1.2.5> core:directlyDependsOn ?depTarget .\n}",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?revPkg ?revName WHERE {\n  ?revPkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/dnaio> .\n  OPTIONAL { ?revPkg core:packageName ?revName . }\n} LIMIT 100",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?mid ?dep WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/dnaio/1.2.5> core:directlyDependsOn ?mid .\n  ?midVer core:isVersionOf ?mid ; core:directlyDependsOn ?dep .\n} LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/dnaio/1.2.5",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/xopen",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cython"
+        ],
+        "reverse_dependencies_in_graph": [],
+        "transitive_dependencies_via_pytest": [
+          "iniconfig",
+          "packaging",
+          "pluggy",
+          "pygments",
+          "exceptiongroup",
+          "tomli",
+          "colorama"
+        ],
+        "transitive_dependencies_via_xopen": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/zlib-ng",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/isal",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/backports-zstd",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`dnaio` is a Python/Cython/C library for fast FASTQ, FASTA, and uBAM reading and writing.",
+      "PyPI release `1.2.5` ships `x86_64` manylinux, `win_amd64`, and `macosx_arm64` wheels, with no `riscv64` wheels.",
+      "Docker verification on `linux/riscv64` built `dnaio` from public PyPI and passed all 643 `pytest` tests with zero source changes.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_riscv64` wheels in `.github/workflows/ci.yml` via `pypa/cibuildwheel@v4.4.0`.",
+      "Next: implement and verify the `riscv64` wheel build on the fork without adding CI overhead to regular push/PR runs."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Marcel Martin (`@marcelm`)",
+        "role": "Repository owner, co-author, primary release and CI maintainer (300 commits, Bioconda recipe maintainer).",
+        "sources": [
+          "https://github.com/marcelm/dnaio/blob/main/pyproject.toml",
+          "https://github.com/marcelm/dnaio/pull/134",
+          "https://github.com/marcelm/dnaio/pull/5#issuecomment-745240842"
+        ]
+      },
+      {
+        "name": "Ruben Vorderman (`@rhpvorderman`)",
+        "role": "Co-author and core maintainer of C/Cython performance, BAM parsing, and CI/wheel reviews (407 commits).",
+        "sources": [
+          "https://github.com/marcelm/dnaio/blob/main/pyproject.toml",
+          "https://github.com/marcelm/dnaio/pull/131",
+          "https://github.com/marcelm/dnaio/pull/134#pullrequestreview-2019253138",
+          "https://github.com/marcelm/dnaio/pull/152#issuecomment-2911385297"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`dnaio` uses PEP 517 `setuptools.build_meta` (`pyproject.toml`) with `setup.py` compiling one Cython extension (`dnaio._core` from `src/dnaio/_core.pyx`, including `ascii_check.h`, `bam.h`, and `_conversions.h`).\n\n- Local and CI test suite: `tox.toml` defines `ruff`, `black`, `mypy`, `docs`, `asan`, and `py311`..`py315t` running `coverage run -m pytest` over `tests/`.\n- CI workflow (`.github/workflows/ci.yml`): runs `lint` (`ruff`, `black`, `mypy`, `docs` on `ubuntu-latest`), `build` (`pipx run build` for sdist), and `test` (`ubuntu-latest` and `windows-latest` on Python 3.11-3.15t, plus `macos-latest` on Python 3.15) on push and pull_request.\n- Release workflow (`.github/workflows/ci.yml`): on tag pushes (`refs/tags/*`), `wheels` runs `pypa/cibuildwheel@v4.4.0` (`test-requires = \"pytest\"`, `test-command = [\"cd {project}\", \"pytest tests\"]` in `pyproject.toml`) and `publish` uploads `sdist` and `wheels-*` to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.2.5 (2026-11-05) publishes 24 wheels (cp310, cp311, cp312, cp313, cp314, cp314t, cp315, cp315t) for manylinux2014_x86_64/manylinux_2_17_x86_64/manylinux_2_28_x86_64, macosx_11_0_arm64, and win_amd64, plus dnaio-1.2.5.tar.gz; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "dnaio",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/dnaio/"
+        },
+        {
+          "evidence": "Bioconda recipe for dnaio 1.2.5 lists only linux-aarch64 and osx-arm64 under extra.additional-platforms (plus default linux-64 and osx-64).",
+          "kind": "distribution_package",
+          "name": "bioconda/dnaio",
+          "riscv64": "absent",
+          "url": "https://github.com/bioconda/bioconda-recipes/blob/master/recipes/dnaio/meta.yaml"
+        },
+        {
+          "evidence": "Debian sid packages python3-dnaio 1.2.5-1 with riscv64 binary support (depends on libc6 >= 2.27 [riscv64]); Ubuntu 26.04 also ships python3-dnaio on riscv64.",
+          "kind": "distribution_package",
+          "name": "Debian python3-dnaio",
+          "riscv64": "published",
+          "url": "https://packages.debian.org/sid/python3-dnaio"
+        },
+        {
+          "evidence": "Downstream RISE index hosts dnaio 1.2.4 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for cp310 through cp314t built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/dnaio/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.10 through 3.15 (including free-threaded 3.14t and 3.15t) and GCC are supported on `linux/riscv64` via `pypa/cibuildwheel@v4.4.0` (`manylinux_2_39_riscv64`). All build, runtime, and test dependencies resolve from public PyPI on `riscv64`: `Cython` 3.3.2 (`py3-none-any`), `setuptools` 84.2.1 (`py3-none-any`), `setuptools-scm` 10.3.4 (`py3-none-any`), `xopen` 2.1.0 (`py3-none-any`, with `isal` and `zlib-ng` gated by x86_64/AMD64/aarch64 markers), `backports.zstd` 1.9.0 (`manylinux_2_34_riscv64.manylinux_2_39_riscv64` on PyPI for Python `<3.14`), and `pytest` 9.2.0 (`py3-none-any`).\n\nEmpirical check on `linux/riscv64` using `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `dnaio` cleanly from source with `pip install -v . pytest` and passed all 643 tests (`643 passed, 5 warnings in 18.06s`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/ci.yml` `wheels` matrix update on the fork branch `riscv64-dev`.",
+        "Verify `manylinux_riscv64` wheel building and `pytest tests` across all supported CPython versions (including free-threaded `3.14t`/`3.15t`) via a fork CI run.",
+        "Confirm all `lint`, `build`, and `test` jobs remain green and prepare a clean single-commit PR following `marcelm/dnaio` commit conventions."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yml` (`wheels` job) configures `pypa/cibuildwheel@v4.4.0`, `CIBW_BUILD`, `CIBW_ARCHS_LINUX`, `docker/setup-qemu-action@v3`, and `timeout-minutes` for `manylinux_riscv64`. `pyproject.toml` holds `[tool.cibuildwheel]` settings (`CFLAGS = \"-O3 -DNDEBUG\"`, `test-requires`, `test-command`) in case any `riscv64`-specific cibuildwheel override is needed.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` automatically runs `pytest tests` inside every built `manylinux_riscv64` wheel via `[tool.cibuildwheel]` in `pyproject.toml`. All 643 tests in `tests/` already pass on `linux/riscv64` with no test-file changes; routine push/PR `test` jobs should not be expanded per `#5`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/ci.yml` already downloads `pattern: wheels-*` with `merge-multiple: true` and uploads everything in `dist/` to PyPI, so uploading `wheels-ubuntu-latest-riscv64` from the `wheels` job integrates directly into the PyPI release path.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines PEP 517 build metadata and `[tool.cibuildwheel]` options. No dependency or classifier changes are required for `riscv64`, but `pyproject.toml` is included in case a `[[tool.cibuildwheel.overrides]]` entry is needed during wheel verification.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `doc/` contain no architecture support matrix, and `@marcelm` updates `CHANGES.rst` only in dedicated release commits at tag time. No documentation file needs changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`setup.py`, `src/dnaio/_core.pyx`, `src/dnaio/ascii_check.h`, and `src/dnaio/bam.h` already use portable C fallbacks on non-x86_64 architectures (`BUILD_IS_X86_64` is 0 on `riscv64`). Empirical Docker testing on `linux/riscv64` built and passed all 643 tests with zero source changes.",
+          "paths": []
+        }
+      ],
+      "rationale": "`marcelm/dnaio` is an ideal bounded `configuration_integration` contribution:\n\n- **Release coverage**: PyPI `1.2.5` ships 24 wheels (`cp310`-`cp315t`) for `manylinux` `x86_64`, `win_amd64`, and `macosx_11_0_arm64`, with zero `riscv64` wheels. Upstream does not publish to any other binary wheel index (Bioconda builds from sdist for `x86_64`/`aarch64`/`osx-arm64`, and Debian packages `python3-dnaio` `1.2.5-1` on `riscv64`).\n- **Build system and dependency availability**: `dnaio` builds one Cython/C extension (`dnaio._core`) via `setuptools.build_meta`. All build deps (`setuptools>=78`, `setuptools_scm>=6.2`, `Cython>=3.1`), runtime deps (`xopen>=1.4.0`, which gates `isal`/`zlib-ng` away from `riscv64` and pulls `backports.zstd` 1.9.0 with public PyPI `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on Python `<3.14`), and test deps (`pytest`) resolve from public PyPI on `riscv64`. No `PIP_EXTRA_INDEX_URL` or RISE index is needed.\n- **Empirical riscv64 verification**: Running `pip install -v . pytest && pytest -v tests` inside the `linux/riscv64` Docker reproduction image passed all 643 tests in 18.06s with zero source changes, confirming `src/dnaio/bam.h` and `src/dnaio/ascii_check.h` fall back cleanly on `riscv64`.\n- **Release graph and architecture precedent**: `.github/workflows/ci.yml` runs `wheels` (with `pypa/cibuildwheel@v4.4.0`) and `publish` (`pattern: wheels-*`, `merge-multiple: true`) only on tag pushes (`refs/tags/*`), with no `github.repository` fork guard. There is no existing Linux multi-arch runner topology or QEMU step (`ubuntu-latest` currently builds `x86_64` only, while `#134` added `macos-14` for `macosx_arm64`). Using standard GitHub-hosted `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: riscv64`) in a parallel `wheels` matrix entry (and raising `timeout-minutes` from 15 to 45) works out of the box on `marcelm/dnaio` without requiring a custom/partner `ubuntu-24.04-riscv` runner, and adds zero CI overhead to push/PR runs, directly respecting `@marcelm`'s `#5` boundary.\n- **Scope and risks**: Scope `.github/workflows/ci.yml` (required) and `pyproject.toml` (optional, in case a `[[tool.cibuildwheel.overrides]]` adjustment is needed for any interpreter such as `cp310` or `cp315t` under `manylinux_2_39_riscv64`). Main risks are QEMU wall-clock time across 8 CPython interpreters (mitigated by a dedicated parallel matrix entry and 45-minute timeout) and verifying `cp314t`/`cp315t` wheel availability in `cibuildwheel@v4.4.0` on `riscv64` during fork testing.",
+      "required_changes": [
+        "Add a `riscv64` entry to the `wheels` job matrix in `.github/workflows/ci.yml` running on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: riscv64`).",
+        "Add `cp*-manylinux_riscv64` to `CIBW_BUILD` and scope `CIBW_ARCHS_LINUX` per Linux matrix entry so `x86_64` and `riscv64` wheels build in parallel.",
+        "Use unique artifact names (`wheels-${{ matrix.os }}-${{ matrix.arch }}`) matching `publish`'s `wheels-*` pattern and increase `wheels` `timeout-minutes` to 45."
+      ],
+      "why": [
+        "PyPI `dnaio` `1.2.5` has no `riscv64` wheels, while all build, runtime, and test dependencies are already on public PyPI.",
+        "Native C/Cython code builds cleanly and passes all 643 `pytest` tests on `linux/riscv64` with zero source changes.",
+        "A bounded `.github/workflows/ci.yml` change adds `manylinux_riscv64` wheels via `pypa/cibuildwheel@v4.4.0` in the tag-gated `wheels` job without slowing push/PR CI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.rst`, `pyproject.toml`, `CITATION.cff`, and web search for any project blog or release announcement blog."
+        },
+        "findings": "There is no project blog for `dnaio`; release announcements and changes are recorded solely in `CHANGES.rst` (rendered on Read the Docs).",
+        "justification": "`marcelm/dnaio` does not maintain a project blog; all release notes are tracked in `CHANGES.rst` and GitHub.",
+        "queries": [
+          "web_search 'dnaio marcelm mailing list OR blog OR discourse OR forum'",
+          "read fork/README.rst fork/pyproject.toml fork/CITATION.cff"
+        ],
+        "sources": [
+          {
+            "finding": "No project blog or news feed is linked; release notes are published in `CHANGES.rst` and on Read the Docs.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/README.rst"
+          },
+          {
+            "finding": "Serves as the sole release announcement channel for `dnaio`.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/CHANGES.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 repository workflows (1 checked-in `.github/workflows/ci.yml` plus 2 dynamic Dependabot workflows), recent workflow runs including the `v1.2.5` release run (`42014196575`), and git history of `.github/workflows/ci.yml`."
+        },
+        "findings": "`.github/workflows/ci.yml` is the sole workflow in `marcelm/dnaio`. The `wheels` and `publish` jobs are gated on `github.event_name == 'push' && startsWith(github.ref, 'refs/tags')` with no `github.repository` fork guard, so tag pushes on a fork run `wheels` (while `publish` requires PyPI credentials). `wheels` already uses `pypa/cibuildwheel@v4.4.0` (which supports `manylinux_riscv64`) and `publish` automatically merges all `wheels-*` artifacts. Because `wheels` has `timeout-minutes: 15`, building `riscv64` under QEMU should either run in its own parallel matrix entry on `ubuntu-latest` or raise the timeout.",
+        "queries": [
+          "github-authenticated actions_list list_workflows marcelm/dnaio",
+          "github-authenticated actions_list list_workflow_runs marcelm/dnaio ci.yml",
+          "github-authenticated actions_list list_workflow_jobs marcelm/dnaio run_id=42014196575",
+          "git -C ./fork log -n 15 --oneline -- .github/workflows/ci.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow defines `lint`, `build`, `test`, `wheels` (tag-gated, `pypa/cibuildwheel@v4.4.0`, `timeout-minutes: 15`, `os: [ubuntu-latest, windows-latest, macos-latest]`), and `publish` (downloads `sdist` and `wheels-*` with `merge-multiple: true`).",
+            "url": "https://github.com/marcelm/dnaio/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Tag push run for `v1.2.5` succeeded: `wheels (ubuntu-latest)` completed in 2m36s, `wheels (macos-latest)` in 3m53s, `wheels (windows-latest)` in 6m06s, and `publish` uploaded all artifacts to PyPI in 44s.",
+            "url": "https://github.com/marcelm/dnaio/actions/runs/42014196575"
+          },
+          {
+            "finding": "Latest push run on `main` (`730f26c9`) after `#161` bumped `pypa/cibuildwheel` to `4.4.0` passed all `lint`, `build`, and `test` jobs.",
+            "url": "https://github.com/marcelm/dnaio/actions/runs/49493875845"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in the repository checkout (`README.rst`, `CHANGES.rst`, `CITATION.cff`, `doc/*`) and verified the published Read the Docs site."
+        },
+        "findings": "Repository and Read the Docs documentation cover installation, tutorial, API reference, and release changelog, with no architecture support matrix or contributing guide. Release notes in `CHANGES.rst` are added by `@marcelm` in dedicated release commits rather than individual PRs.",
+        "highlights": [
+          "Documentation (`README.rst` and `dnaio.readthedocs.io`) lists no architecture restrictions and requires no update for `riscv64` wheels.",
+          "`CHANGES.rst` is updated by `@marcelm` in release commits at tag time, not inside contributor PRs."
+        ],
+        "queries": [
+          "read fork/README.rst fork/CHANGES.rst fork/CITATION.cff fork/doc/index.rst fork/doc/tutorial.rst fork/doc/api.rst",
+          "fetch_content https://dnaio.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Describes `dnaio` features, `pip install dnaio zstandard`, and links to Read the Docs, GitHub, and PyPI; lists no platform or architecture restrictions.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/README.rst"
+          },
+          {
+            "finding": "Release changelog updated by `@marcelm` at tag time (e.g. `v1.2.5` on 2026-11-05, `v1.2.1` noting macOS ARM64 wheels); PRs do not routinely edit `CHANGES.rst`.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/CHANGES.rst"
+          },
+          {
+            "finding": "Official Read the Docs documentation renders `README.rst`, tutorial, API reference, and changelog; contains no architecture support matrix or contributing guide.",
+            "url": "https://dnaio.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in `riseproject-dev/sw-ecosystem/project-reports` and searched the full `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `dnaio` and `marcelm`."
+        },
+        "findings": "No matching project report or `projects.yml` entry exists for `marcelm/dnaio` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing and searching the entire `projects.yml` in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no entry exists for `dnaio`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports/` at `87dbb7c2` contains no `dnaio.md` or matching report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` (182,762 bytes) at `87dbb7c2` contains zero matches for `dnaio` or `marcelm`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.rst`, `pyproject.toml`, `doc/`, Read the Docs, and web search results for any project mailing list, Discourse, or forum."
+        },
+        "findings": "Authoritative project sources (`README.rst`, `pyproject.toml`, and `dnaio.readthedocs.io`) direct all user and developer communication exclusively to GitHub Issues on `marcelm/dnaio`. No mailing list exists.",
+        "justification": "`marcelm/dnaio` has no mailing list or external forum; `README.rst` and `pyproject.toml` direct all discussions and issue reports to GitHub Issues.",
+        "queries": [
+          "web_search 'dnaio marcelm mailing list OR blog OR discourse OR forum'",
+          "read fork/README.rst fork/pyproject.toml fork/doc/index.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Links section lists only Documentation, Source code, GitHub Issues (`Report an issue`), and PyPI; no mailing list or forum exists.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/README.rst"
+          },
+          {
+            "finding": "`[project.urls]` lists only Homepage, Changelog, and Repository; no mailing list or discussion channel is linked.",
+            "url": "https://github.com/marcelm/dnaio/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and discussion threads across 12 representative PRs covering CI, wheel builds, architecture support, and C/Cython changes, and checked commit authorship across full git history."
+        },
+        "findings": "`marcelm/dnaio` is actively maintained by two co-maintainers: Marcel Martin (`@marcelm`, repo owner, 300 commits) and Ruben Vorderman (`@rhpvorderman`, 407 commits). Reviews are concise and pragmatic. In `#5`, `@marcelm` clearly articulated his CI boundary: avoid duplicating linters or slowing down routine push/PR CI for niche architectures, and keep maintenance burden low. In `#134`, `@marcelm` demonstrated the preferred verification pattern for wheel-build PRs: verifying a real `wheels` workflow run before merging, then keeping `wheels` gated to tag pushes.",
+        "highlights": [
+          "Two co-maintainers (`@marcelm` and `@rhpvorderman`) handle all reviews and releases; reviews are direct and minimal.",
+          "`@marcelm` rejected `#5` (`ppc64le` CI) to avoid duplicating linters and slowing routine push/PR CI, so `riscv64` should stay in the tag-gated `wheels` job.",
+          "In `#134`, `@marcelm` validated wheel changes with a real CI `wheels` run before merging."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments marcelm/dnaio PRs 5, 85, 130, 131, 134, 141, 144, 149, 152, 155, 156, 157",
+          "git -C ./fork shortlog -sn HEAD"
+        ],
+        "sources": [
+          {
+            "finding": "`@marcelm` declined `ppc64le` Travis CI because it duplicated linters, added CI runtime to every build, and shifted maintenance burden for an unfamiliar architecture onto volunteers, while stating readiness to accept platform-specific fixes.",
+            "url": "https://github.com/marcelm/dnaio/pull/5#issuecomment-745240842"
+          },
+          {
+            "finding": "`@rhpvorderman` approved `@marcelm`'s macOS `arm64` wheel PR after `@marcelm` verified a real `wheels` run on a test branch (`actions/runs/8800496451`).",
+            "url": "https://github.com/marcelm/dnaio/pull/134#pullrequestreview-2019253138"
+          },
+          {
+            "finding": "`@rhpvorderman` verified compiler flags across all CPython builds in `cibuildwheel` and `@marcelm` kept `-O3 -DNDEBUG` in `pyproject.toml`.",
+            "url": "https://github.com/marcelm/dnaio/pull/152#issuecomment-2911385297"
+          },
+          {
+            "finding": "`@rhpvorderman` approved `@marcelm`'s CI/tooling modernization PR (`ruff`, `tox.toml`), demonstrating lightweight, direct two-maintainer review.",
+            "url": "https://github.com/marcelm/dnaio/pull/157#pullrequestreview-5208566660"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected PyPI release metadata and wheel filenames for `dnaio` 1.2.5 and all build/runtime/test dependencies, RISE Python wheels index, Bioconda recipe, and Debian sid package."
+        },
+        "findings": "Upstream publishes `dnaio` directly to PyPI from `.github/workflows/ci.yml` (`publish` job). PyPI `1.2.5` lacks `riscv64` wheels, while every build, runtime, and test dependency (`Cython`, `setuptools`, `setuptools-scm`, `xopen`, `backports.zstd` for `<3.14`, `pytest`) is already available on public PyPI as `py3-none-any` or `manylinux` `riscv64` wheels. No RISE extra index (`PIP_EXTRA_INDEX_URL`) is needed.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/dnaio/1.2.5/json",
+          "fetch_content https://pypi.org/pypi/xopen/2.1.0/json",
+          "fetch_content https://pypi.org/pypi/Cython/3.3.2/json",
+          "fetch_content https://pypi.org/pypi/setuptools/84.2.1/json",
+          "fetch_content https://pypi.org/pypi/setuptools-scm/10.3.4/json",
+          "fetch_content https://pypi.org/pypi/pytest/9.2.0/json",
+          "fetch_content https://pypi.org/pypi/backports.zstd/1.9.0/json",
+          "fetch_content https://pypi.riseproject.dev/simple/dnaio/",
+          "github-authenticated get_file_contents bioconda/bioconda-recipes recipes/dnaio/meta.yaml",
+          "fetch_content https://packages.debian.org/sid/python3-dnaio"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.2.5` has 24 wheels (`cp310`-`cp315t` for `manylinux` `x86_64`, `macosx_11_0_arm64`, `win_amd64`) and 1 sdist; zero `riscv64` wheels. Project URL links `https://github.com/marcelm/dnaio/`.",
+            "url": "https://pypi.org/pypi/dnaio/1.2.5/json"
+          },
+          {
+            "finding": "`xopen` 2.1.0 ships `xopen-2.1.0-py3-none-any.whl`; its `isal` and `zlib-ng` deps are gated to `x86_64`/`AMD64`/`aarch64`, and `backports.zstd` is required only for Python `<3.14`.",
+            "url": "https://pypi.org/pypi/xopen/2.1.0/json"
+          },
+          {
+            "finding": "`backports.zstd` 1.9.0 publishes `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on public PyPI for Python `<3.14`.",
+            "url": "https://pypi.org/pypi/backports.zstd/1.9.0/json"
+          },
+          {
+            "finding": "`Cython` 3.3.2 publishes `cython-3.3.2-py3-none-any.whl` on public PyPI; `setuptools` 84.2.1, `setuptools-scm` 10.3.4, and `pytest` 9.2.0 also publish `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/Cython/3.3.2/json"
+          },
+          {
+            "finding": "RISE index currently hosts `dnaio` 1.2.4 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels (`cp310`-`cp314t`) built downstream.",
+            "url": "https://pypi.riseproject.dev/simple/dnaio/"
+          },
+          {
+            "finding": "Bioconda builds `dnaio` 1.2.5 from PyPI sdist with `additional-platforms: [linux-aarch64, osx-arm64]`; no `linux-riscv64`.",
+            "url": "https://github.com/bioconda/bioconda-recipes/blob/master/recipes/dnaio/meta.yaml"
+          },
+          {
+            "finding": "Debian sid packages `python3-dnaio` `1.2.5-1` on `riscv64`.",
+            "url": "https://packages.debian.org/sid/python3-dnaio"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), task history file (0 steering items, 0 prior plans, 0 timeline entries), and linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#41` requests upstream `riscv64` support for `marcelm/dnaio` (`dnaio`). There are no comments on the tracking issue and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json` (generation 0, revision 0). The linked downstream recipe in `riseproject-dev/python-wheels` builds `dnaio` via `cibuildwheel` with no source patches, confirming clean `riscv64` compatibility.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#41",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#41",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-dnaio.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/dnaio.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` for `marcelm/dnaio` (`dnaio`), identifying it as a Level-0 riscv64 upstreaming candidate whose dependencies are all on public PyPI and that unblocks 1 downstream python-wheels port; zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/41"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `dnaio` for `manylinux_riscv64` with zero patches, only setting `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_DNAIO` for shallow checkouts.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dnaio.yml"
+          },
+          {
+            "finding": "Records 6 published `dnaio` 1.2.4 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels (`cp310` through `cp314t`) built from upstream tag `v1.2.4`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dnaio.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus (all open and closed issues across the repository's ~161 total issues and PRs) with 7 architecture/packaging queries and inspected relevant issues `#137` and `#138`."
+        },
+        "findings": "No upstream issue in `marcelm/dnaio` requests, discusses, or objects to `riscv64` support or `manylinux` multi-architecture wheels. Issue `#137` shows `@marcelm` keeps Bioconda recipe changes on the Bioconda tracker rather than the `dnaio` repo, and issue `#138` confirms Cython build-time code generation is standard and expected.",
+        "queries": [
+          "github-authenticated list_issues marcelm/dnaio perPage=100",
+          "github-authenticated search_issues marcelm/dnaio query='riscv'",
+          "github-authenticated search_issues marcelm/dnaio query='riscv64'",
+          "github-authenticated search_issues marcelm/dnaio query='wheel'",
+          "github-authenticated search_issues marcelm/dnaio query='aarch64'",
+          "github-authenticated search_issues marcelm/dnaio query='arm64'",
+          "github-authenticated search_issues marcelm/dnaio query='cibuildwheel'",
+          "github-authenticated search_issues marcelm/dnaio query='architecture platform'"
+        ],
+        "sources": [
+          {
+            "finding": "Full issue listing and 7 targeted searches returned zero issues mentioning `riscv`, `riscv64`, `aarch64`, `arm64`, `wheel`, or `cibuildwheel`.",
+            "url": "https://github.com/marcelm/dnaio/issues"
+          },
+          {
+            "finding": "Issue asking to update the bioconda recipe for `osx-arm64`; `@marcelm` directed bioconda packaging discussion to the Bioconda tracker and closed the issue.",
+            "url": "https://github.com/marcelm/dnaio/issues/137"
+          },
+          {
+            "finding": "Source installation report where `--no-build-isolation` failed without `Cython`; `@marcelm` confirmed Cython generates `.c` files at build time and is a PEP 517 build dependency in `pyproject.toml`.",
+            "url": "https://github.com/marcelm/dnaio/issues/138"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 109 pull requests in `marcelm/dnaio` (pages 1-2, all states) plus 7 targeted searches, and read full discussions, reviews, and diffs of `#5`, `#85`, `#130`, `#131`, `#134`, `#141`, `#144`, `#149`, `#152`, `#155`, `#156`, `#157`, `#158`, and `#160`."
+        },
+        "findings": "All 109 pull requests in `marcelm/dnaio` were reviewed. No prior PR has proposed `riscv64` support. Key precedents are `#131` (portable C fallback in `bam.h` for non-x86_64 architectures), `#134` (adding `macosx_arm64` wheels in `.github/workflows/ci.yml`), `#152` (keeping `cibuildwheel` Linux `CFLAGS` in `pyproject.toml`), and `#5` (closed unmerged `ppc64le` CI PR showing `@marcelm` avoids adding CI runtime or duplication to regular push/PR test jobs, making a tag-only `wheels` job addition the right fit).",
+        "queries": [
+          "github-authenticated list_pull_requests marcelm/dnaio state=all perPage=100 page=1..2",
+          "github-authenticated search_pull_requests marcelm/dnaio query='riscv'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='riscv64'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='wheel'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='aarch64'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='arm64'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='cibuildwheel'",
+          "github-authenticated search_pull_requests marcelm/dnaio query='architecture platform'"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged PR proposing `ppc64le` Travis CI testing; `@marcelm` rejected it citing linter duplication, extra CI runtime on every commit, lack of ppc64le maintenance familiarity, and pending migration to GitHub Actions, while welcoming platform-specific fixes.",
+            "url": "https://github.com/marcelm/dnaio/pull/5"
+          },
+          {
+            "finding": "Merged PR by `@rhpvorderman` replacing compile-time `-mssse3` flags with runtime x86_64 SSSE3 dispatch and a portable C fallback in `src/dnaio/bam.h`, explicitly fixing ARM64 and non-x86_64 builds.",
+            "url": "https://github.com/marcelm/dnaio/pull/131"
+          },
+          {
+            "finding": "Merged PR by `@marcelm` (approved by `@rhpvorderman`) adding macOS `arm64` wheels by expanding `CIBW_BUILD` and `wheels` matrix in `.github/workflows/ci.yml`.",
+            "url": "https://github.com/marcelm/dnaio/pull/134"
+          },
+          {
+            "finding": "Open exploratory PR by `@marcelm` investigating Python stable ABI wheels; both `@marcelm` and `@rhpvorderman` note dnaio is essentially feature-complete and prefer low-maintenance wheel builds (considering PEP 803 before Python 3.16).",
+            "url": "https://github.com/marcelm/dnaio/pull/149"
+          },
+          {
+            "finding": "Merged PR by `@marcelm` (reviewed by `@rhpvorderman`) adding `-O3 -DNDEBUG` to `[tool.cibuildwheel.*.environment]` in `pyproject.toml` so wheels remain optimized under `setuptools>=75.7`.",
+            "url": "https://github.com/marcelm/dnaio/pull/152"
+          },
+          {
+            "finding": "Dependabot PR bumping `pypa/cibuildwheel` from `4.1.1` to `4.3.5` (matched `riscv64` search only via cibuildwheel release notes); later `#161` bumped `pypa/cibuildwheel` to `4.4.0`.",
+            "url": "https://github.com/marcelm/dnaio/pull/158"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified the official homepage declared in `pyproject.toml` and `CITATION.cff` (`https://dnaio.readthedocs.io/`)."
+        },
+        "findings": "The project's official website is `https://dnaio.readthedocs.io/` (declared in `pyproject.toml` and `CITATION.cff`). It serves Sphinx documentation built from `doc/` and `README.rst` and contains no separate governance or platform-support policy.",
+        "queries": [
+          "fetch_content https://dnaio.readthedocs.io/en/latest/",
+          "web_search 'marcelm dnaio documentation readthedocs'"
+        ],
+        "sources": [
+          {
+            "finding": "Official project homepage hosted on Read the Docs; mirrors `README.rst`, tutorial, API docs, and changelog with no separate project website or architecture policy.",
+            "url": "https://dnaio.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`marcelm/dnaio` is a Python library with a Cython/C extension (`src/dnaio/_core.pyx`, `src/dnaio/ascii_check.h`, `src/dnaio/bam.h`) for high-throughput FASTA, FASTQ, and uBAM parsing and writing. Its latest PyPI release (`1.2.5`, tagged `v1.2.5` on 2026-11-05) publishes 24 binary wheels (`cp310` through `cp315t`) for `manylinux` `x86_64`, `win_amd64`, and `macosx_11_0_arm64`, plus a source distribution, but no `riscv64` wheels.\n\nAll build, runtime, and test dependencies (`setuptools`, `setuptools_scm`, `Cython`, `xopen`, `backports.zstd` for Python `<3.14`, and `pytest`) are available on public PyPI as pure-Python or `manylinux` `riscv64` wheels, so upstream does not need `pypi.riseproject.dev`. The native C code already falls back cleanly to portable C on non-x86_64 targets: building and testing `./fork` in the `linux/riscv64` Docker reproduction image passed all 643 tests with no source modifications.\n\nWe recommend `develop` under `configuration_integration` scoped to `.github/workflows/ci.yml` and `pyproject.toml` to add `manylinux_riscv64` wheel builds to the existing tag-triggered `wheels` job using `pypa/cibuildwheel@v4.4.0` and QEMU on `ubuntu-latest`, preserving zero extra CI time on push and PR runs in line with maintainer `@marcelm`'s stated CI preferences.",
+    "tracking_issue_description_digest": "2428841d7f243c2f9a713a679f20bd14b876d3c2bb05ecfc3912ff84d45a051c"
+  },
+  "digests": {
+    "artifact": "sha256:0160d4e83f0df612d11cb103e69495aeff39debc3682c26514990f13d581a2b5"
+  },
+  "evidence_id": "plan-marcelm--dnaio--41-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full research and linux/riscv64 Docker verification for marcelm/dnaio. PyPI 1.2.5 lacks riscv64 wheels, all build/runtime/test dependencies are available on public PyPI without pypi.riseproject.dev, and all 643 pytest tests pass on linux/riscv64 with zero source changes. Recommended develop under configuration_integration scoped to .github/workflows/ci.yml and pyproject.toml to add manylinux_riscv64 wheel builds to the tag-gated wheels job."
+}

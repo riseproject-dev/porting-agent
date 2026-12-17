@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17069247558,
+      "run_id": "49945392120"
+    },
+    "changed_files": [
+      ".github/workflows/main.yml"
+    ],
+    "head_after": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "head_before": "bccba473511f22f3deabfc7b7eaa142a44f53409",
+    "patch": {
+      "base": "bccba473511f22f3deabfc7b7eaa142a44f53409",
+      "head": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ahocorasick_rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added \"ubuntu-24.04-riscv\" to jobs.tests.strategy.matrix.os (1-line change) without modifying action SHA pins, rust-toolchain, or publish. Verified full Rust/maturin build, flake8, mypy --strict, black --check, and pytest in the pinned linux/riscv64 image.",
+          "evidence": "Commit 0692164f37c72e5511e06e2cdd267f6e56f1c429; linux/riscv64 build+lint+test exit 0 (log sha256 b1502d9a9fd50c7049124c8b8767f96be3e4e8c1431cecd74cfc71e54d0fe635); 3/3 reviewers approved (0 P0, 0 P1, 2 deferred P2 notes).",
+          "lesson": "Pure Rust/PyO3 extension builds cleanly with rustc 1.100.0 and lto = \"fat\" on riscv64; all requirements-dev.txt dependencies resolved as public PyPI wheels on Python 3.12.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row in .github/workflows/main.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.tests.strategy.matrix.os in .github/workflows/main.yml",
+          "why": "Follow the verified plan (plan-g-research--ahocorasick_rs--64-r0) and upstream native-runner precedent (PR #121 ubuntu-24.04-arm) to build, test, and publish manylinux_2_39_riscv64 wheels."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "e63edad780103ba54f0e94984436c50909e7b4ac239be89bd9af69a25c8a29dc",
+      "open_items": [
+        "Verify all 7 Python matrix legs (3.11-3.15t) on ubuntu-24.04-riscv in fork CI, specifically hypothesis installation on 3.14t (no cp314t riscv64 wheel on public PyPI) and pip version on 3.11."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "hypothesis==6.177.0 on public PyPI provides cp311-abi3 and cp315-abi3.abi3t riscv64 wheels but no cp314-cp314t riscv64 wheel; 3.14t leg will fall back to sdist unless RISE index is used.",
+            "resolution": "Deferred to fork CI verification per plan; do not add preemptive excludes or extra-index-url before observing 3.14t CI behavior.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "hypothesis lacks a cp314-cp314t riscv64 wheel on public PyPI"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "pip 24.0 lacks manylinux_*_riscv64 wheel tags; if actions/setup-python@v7.1.0 ships pip 24.0 for 3.11 on ubuntu-24.04-riscv, pip could fall back to source builds.",
+            "resolution": "Deferred to fork CI verification; add pip upgrade only if 3.11 fork CI shows sdist fallback.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Verify pip version on Python 3.11 leg for manylinux_*_riscv64 tag support"
+          }
+        ],
+        "round_digests": [
+          "409be513659490a3a6e0ba4f9cd0cf61971d9df710cab488c20f7297ae51e91c"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers (correctness/regressions: OK; tests/validation/security: OK with notes; simplicity/scope/conventions: OK) on series digest 409be513659490a3a6e0ba4f9cd0cf61971d9df710cab488c20f7297ae51e91c. No P0 or P1 findings; 2 P2 notes deferred to fork CI verification."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to jobs.tests.strategy.matrix.os in .github/workflows/main.yml, validated full build, lint, and 69/69 pytest tests in the linux/riscv64 reproduction image, and passed 1 round of independent 3-reviewer review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container build (pip install --no-build-isolation . with rustc 1.100.0)",
+          "evidence": "exit 0, built ahocorasick_rs-1.0.4-cp312-cp312-linux_riscv64.whl, log sha256 b1502d9a9fd50c7049124c8b8767f96be3e4e8c1431cecd74cfc71e54d0fe635",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container lint and test (flake8, mypy --strict, black --check, pytest tests)",
+          "evidence": "exit 0, 5 source files clean in flake8/mypy/black, 69/69 pytest tests passed in 46.52s",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/main.yml",
+          "evidence": "python3 yaml.safe_load parsed jobs.tests.strategy.matrix with 5 OS entries including ubuntu-24.04-riscv",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI across all 7 Python matrix versions (3.11-3.15t) and maturin-action manylinux_2_39_riscv64 wheel build",
+          "evidence": "Deferred to fork PR CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:47:18.296959+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49945392120"
+    }
+  },
+  "digests": {
+    "report": "6063c44c286eb08ad46760a6adf815c47f3744e32560cb25d18229bf5b52d639"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r1-49945392120",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to jobs.tests.strategy.matrix.os in .github/workflows/main.yml, validated full build, lint, and 69/69 pytest tests in the linux/riscv64 reproduction image, and passed 1 round of independent 3-reviewer review."
+}

@@ -1,0 +1,88 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153911012058,
+        "name": "manylinux_2_39_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153911014132,
+        "name": "Preparing dependencies for ${{ matrix.arch }} Mac build",
+        "runner_labels": [
+          "m1"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153911014258,
+        "name": "${{ matrix.manylinux-version.image }} using Docker on M1 Mac",
+        "runner_labels": [
+          "m1"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153911016377,
+        "name": "Python ${{ matrix.python-version }} for ${{ matrix.arch }} build",
+        "runner_labels": [
+          "m1"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153911080293,
+        "name": "matrix.manylinux-version.image",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153968403666,
+        "name": "Uploading wheels",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/aimrocks",
+    "repository_id": 1499821930,
+    "run_attempt": 1,
+    "run_id": 49935852456,
+    "test_merge_sha": null,
+    "workflow_id": 457104497,
+    "workflow_path": ".github/workflows/python-package.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "debug_present": false,
+  "evidence_id": "ci-1499821930-49935852456-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-package.yml run 49935852456 attempt 1: passed"
+}

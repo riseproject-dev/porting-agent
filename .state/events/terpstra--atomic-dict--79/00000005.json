@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T01:43:48.778500+00:00",
+  "cause": {
+    "id": "provision-r0-4",
+    "type": "tick"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "attempts": 3,
+    "failure": "read",
+    "from_state": "queued.provisioning",
+    "pending_human_action": "provisioning_exhausted",
+    "to_state": "queued.waiting_human",
+    "verb": "exhaust_github_failures"
+  },
+  "from": {
+    "activity": "provisioning"
+  },
+  "kind": "exhaust_github_failures",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49952953342
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "artifact": {
+      "artifact_id": 17069003400,
+      "run_id": "49947283135"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/publish.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "9470b76d5a2fbe1071861fad5da1a9f2d0c6303d",
+    "head_before": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "patch": {
+      "base": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+      "head": "9470b76d5a2fbe1071861fad5da1a9f2d0c6303d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/base2048"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Converted build.yml's matrix to explicit include rows adding ubuntu-riscv64 (ubuntu-latest, target: riscv64, manylinux: auto), upgraded artifact upload/download to v4 with per-job names (wheels-${{ matrix.os }}) and merge-multiple in publish.yml, added test-riscv64 on ubuntu-24.04-riscv (venv + pip upgrade + pytest), and relaxed pyproject.toml to maturin>=0.13,<2.0.",
+          "evidence": "Verified in linux/riscv64 reproduction container: maturin 1.16.0 built base2048-0.1.3-cp37-abi3-manylinux_2_34_riscv64.whl, pytest 7/7 passed, cargo test 6/6 passed (exit 0, log sha256 bbb43630c3074b6807d605a17034ee9c81379586a319f8305bd7bf372b230bcd); dry-run confirmed maturin>=0.13,<2.0 resolves riscv64 wheel (exit 0, log sha256 50cc9b8d1bc2b8c5226cdb9c0d8b7fcd57482f44f80cea9c3570d6b5800bb021).",
+          "lesson": "Upgrading pip inside the venv on ubuntu-24.04-riscv is necessary because Ubuntu 24.04's stock pip 24.0 does not select manylinux_2_31_riscv64 wheels whereas pip 26.3.1 does.",
+          "outcome": "adopted",
+          "title": "Shared-runner cross-build + native riscv64 wheel test in build.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add linux/riscv64 wheel build and native test job to .github/workflows/build.yml and align .github/workflows/publish.yml on artifact v4",
+          "why": "Follow plan-ionite34--base2048--84-r0 to cross-compile riscv64 wheels on ubuntu-latest via messense/maturin-action@v1, verify the wheel on ubuntu-24.04-riscv, and unblock deprecated v2 artifact actions."
+        },
+        {
+          "what": "Relax pyproject.toml build-system.requires from maturin>=0.13,<0.14 to maturin>=0.13,<2.0",
+          "why": "Enable isolated PEP 517 builds on riscv64 and Python 3.12+ to resolve maturin's public PyPI manylinux_2_31_riscv64 wheel without falling back to an unbuildable 0.13.7 sdist."
+        }
+      ],
+      "contribution_id": "ionite34--base2048/84",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "b9cb077c342c6009244858d57fba6ffc2273d3752df41cb25436974ad4d6e304",
+      "open_items": [
+        "Fork PR CI execution of build.yml (including ubuntu-latest cross-compilation, windows-latest, macos-latest, and ubuntu-24.04-riscv test-riscv64) will be verified after trusted push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "30e3030ff8206619537dbe995eaaa4205334641ad232e127dbb9c19f4ecfd8b6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness and regressions; tests, validation, and CI coverage; simplicity, scope, security, and project conventions) on series digest 30e3030ff8206619537dbe995eaaa4205334641ad232e127dbb9c19f4ecfd8b6. All three returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel build and native pytest verification in .github/workflows/build.yml, upgraded deprecated upload-artifact@v2 and download-artifact@v2 to v4 in build.yml and publish.yml, and relaxed pyproject.toml's maturin build requirement to maturin>=0.13,<2.0. Verified wheel build, 7/7 pytest tests, and 6/6 Rust tests in linux/riscv64 reproduction container; all 3 reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build (maturin build --release) + pytest tests + cargo test",
+          "evidence": "exit 0; base2048-0.1.3-cp37-abi3-manylinux_2_34_riscv64.whl built, 7/7 pytest passed, 6/6 cargo test passed (log sha256 bbb43630c3074b6807d605a17034ee9c81379586a319f8305bd7bf372b230bcd)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 pyproject.toml build-system.requires binary wheel resolution",
+          "evidence": "exit 0; pip install --dry-run --only-binary=:all: resolved maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl (log sha256 50cc9b8d1bc2b8c5226cdb9c0d8b7fcd57482f44f80cea9c3570d6b5800bb021)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML and TOML syntax validation",
+          "evidence": "yaml.safe_load passed on build.yml and publish.yml; tomllib.load passed on pyproject.toml",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI, simplicity/scope/security/conventions) returned OK with 0 findings on series digest 30e3030ff8206619537dbe995eaaa4205334641ad232e127dbb9c19f4ecfd8b6",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ionite34--base2048/84@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T00:59:14.051369+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49947283135"
+    }
+  },
+  "digests": {
+    "report": "59b6361e5f7f0ca9c7cebbc6c5f669132938e71930281490e08f15fe6ead8254"
+  },
+  "evidence_id": "report-ionite34--base2048--84-r1-49947283135",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel build and native pytest verification in .github/workflows/build.yml, upgraded deprecated upload-artifact@v2 and download-artifact@v2 to v4 in build.yml and publish.yml, and relaxed pyproject.toml's maturin build requirement to maturin>=0.13,<2.0. Verified wheel build, 7/7 pytest tests, and 6/6 Rust tests in linux/riscv64 reproduction container; all 3 reviewers returned OK."
+}

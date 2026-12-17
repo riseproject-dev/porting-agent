@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "artifact": {
+      "artifact_id": 17068688921,
+      "run_id": "49926428264"
+    },
+    "changed_files": [
+      ".github/workflows/build-maturin.yml"
+    ],
+    "head_after": "470228f4ab11d2c8faf47912a252516111a1f878",
+    "head_before": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "patch": {
+      "base": "8b128b925e6d0b073521f05190ceaaab0610f071",
+      "head": "470228f4ab11d2c8faf47912a252516111a1f878",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/truss"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added runner: ubuntu-22.04, target: riscv64, manylinux: auto, ft: false to jobs.linux.strategy.matrix.platform in .github/workflows/build-maturin.yml, leaving both caller workflows untouched because they already trigger on pull_request for .github/workflows/** and download pattern: wheels-*.",
+          "evidence": "PyO3/maturin-action v1.51.0 src/index.ts maps riscv64+auto to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64; rust-cross/manylinux-cross manylinux_2_31/riscv64/Dockerfile confirms ubuntu:22.04 base with cp39-cp314 only (no free-threaded interpreters); workflow YAML/pinning check (exit 0, log sha256 772e666d...) and riscv64 cargo metadata check (exit 0, log sha256 0fca2279...) passed; 3/3 reviewers returned OK.",
+          "lesson": "Inspecting the rust-cross/manylinux-cross Dockerfile upfront avoided a guaranteed CI failure from ft: true on ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "outcome": "adopted",
+          "title": "Add riscv64 matrix row with ft: false to build-maturin.yml"
+        },
+        {
+          "description": "Attempted maturin build and cargo test --lib for truss-transfer directly inside ubuntu-24.04-riscv under QEMU user-mode emulation (both release and debug with -C debuginfo=0).",
+          "evidence": "Both release (1500s) and debug/-C debuginfo=0 (2400s) timed out while compiling the 200+ crate graph (tokio, reqwest, ring, pyo3, icu_*) under QEMU emulation; switched to bounded riscv64 validation of maturin wheel install, cargo metadata --locked --filter-platform riscv64gc-unknown-linux-gnu, and workflow YAML/pinning checks.",
+          "lesson": "Large Rust dependency graphs (200+ crates) exceed practical single-command timeouts under QEMU user-mode emulation; actual CI cross-compiles natively on x86_64.",
+          "outcome": "inconclusive",
+          "title": "Full native rustc wheel build inside QEMU user-mode emulation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched build-maturin.yml history, PyO3/maturin-action v1.51.0 container mapping, and rust-cross/manylinux-cross manylinux_2_31/riscv64/Dockerfile.",
+          "why": "Confirm target/container mapping, before-script-linux package manager compatibility, and whether free-threaded Python interpreters exist in the riscv64 cross image before editing."
+        },
+        {
+          "what": "Added the 4-line riscv64 platform entry with ft: false to jobs.linux.strategy.matrix.platform in .github/workflows/build-maturin.yml (commit 470228f4ab11).",
+          "why": "Enable manylinux_2_31_riscv64 wheel builds for both baseten-performance-client and truss-transfer following the existing ubuntu-22.04 cross-compilation topology."
+        },
+        {
+          "what": "Ran riscv64 reproduction checks in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv and a 3-reviewer independent review loop.",
+          "why": "Verify riscv64 dependency resolution, maturin wheel availability, workflow YAML/pinning correctness, and zero regressions before delivery."
+        }
+      ],
+      "contribution_id": "basetenlabs--truss/85",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "e90840fa20540e48ba8ce36e0296c8c89f92d2a288f307f8c01ead2ea5a19741",
+      "open_items": [
+        "Fork PR CI runs for baseten-performance-client-release.yml and truss-transfer-build-maturin.yml must confirm end-to-end wheel builds (including vendored openssl-src for baseten-performance-client) and wheels-linux-riscv64 artifact uploads.",
+        "Upstream CONTRIBUTING.md (#2850) restricts PRs to Truss users based on their own usage and requires CLA Assistant sign-off; human review is needed before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "db0db8f4e698509d0678cbddb31856743a11b6cb73a38f15f701c9cd9cf03d09"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series digest db0db8f4e698509d0678cbddb31856743a11b6cb73a38f15f701c9cd9cf03d09. All 3 returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a Linux riscv64 cross-compilation matrix row (runner: ubuntu-22.04, target: riscv64, manylinux: auto, ft: false) to .github/workflows/build-maturin.yml so both baseten-performance-client and truss-transfer build manylinux_2_31_riscv64 wheels. Validated workflow structure and locked riscv64 Cargo metadata in ubuntu-24.04-riscv and completed a clean 1-round 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Workflow YAML, riscv64 matrix row, and SHA-pinned actions in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 772e666d370e61d6ec3d658a157e2a0334e1cac96d68e177d1c92b98d758bf37",
+          "result": "passed"
+        },
+        {
+          "check": "maturin 1.16.0 riscv64 wheel install and cargo metadata --locked --filter-platform riscv64gc-unknown-linux-gnu in ubuntu-24.04-riscv",
+          "evidence": "exit 0, resolved 317 packages for baseten-performance-client/python_bindings and 203 for truss-transfer, log sha256 0fca2279e2f6ae1151311b50aa15bd98f443648b9cd876a90ff1c1203774150c",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint on .github/workflows/build-maturin.yml",
+          "evidence": "actionlint binary not installed in host or reproduction image",
+          "result": "not_run"
+        },
+        {
+          "check": "Full native rustc build and cargo test under QEMU user-mode emulation",
+          "evidence": "Timed out at 2400s compiling 200+ crates under QEMU emulation; CI uses native x86_64 cross-compilation",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "basetenlabs--truss/85@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:54:14.576053+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49926428264"
+    }
+  },
+  "digests": {
+    "report": "1f936e6c395a7ea1fb9de1c7cfe567e565f2aa0b585c5963a8cc51948285d396"
+  },
+  "evidence_id": "report-basetenlabs--truss--85-r1-49926428264",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a Linux riscv64 cross-compilation matrix row (runner: ubuntu-22.04, target: riscv64, manylinux: auto, ft: false) to .github/workflows/build-maturin.yml so both baseten-performance-client and truss-transfer build manylinux_2_31_riscv64 wheels. Validated workflow structure and locked riscv64 Cargo metadata in ubuntu-24.04-riscv and completed a clean 1-round 3-reviewer review loop."
+}

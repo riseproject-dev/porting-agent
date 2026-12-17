@@ -1,0 +1,844 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi.yml",
+          "proposed_change": "--- a/.github/workflows/pypi.yml\n+++ b/.github/workflows/pypi.yml\n@@ -9,7 +9,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-15-intel, macos-latest]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build Python 3.15 wheels with cibuildwheel v4.3.3",
+          "ci: use patched cibuildwheel 4.3.3",
+          "ci: trim routine Python test matrix",
+          "ci: drop obsolete CIBW_SKIP selectors and bump artifact actions to v5",
+          "fix: drop the traceback of the exception kept by connection_lost"
+        ],
+        "observations": "Recent commits on `dev` overwhelmingly use Conventional Commit prefixes (`ci:`, `fix:`, `feat:`, `chore:`, `docs:`, `perf:`) followed by a lowercase imperative summary without a trailing period (92/120 lowercase after prefix, 4/120 trailing period, 0/120 `Signed-off-by:`). CI workflow changes consistently use the `ci:` prefix (for example `ci: build Python 3.15 wheels with cibuildwheel v4.3.3` and `ci: trim routine Python test matrix`). Multi-line commit bodies are optional (37/120 commits have them) and are used to explain rationale and validation.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 2,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "feat:",
+            "chore:",
+            "docs:",
+            "perf:",
+            "build:",
+            "test:",
+            "refactor:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "7d12455451..be94419ec4 (120 most recent non-merge commits on dev)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 120 non-merge commits on `dev` (`7d12455451..be94419ec4`): Conventional Commit prefixes (`fix:`, `chore:`, `ci:`, `feat:`, `docs:`, `perf:`, `build:`, `test:`) are used on most recent commits, with lowercase subjects, no trailing period, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/long2ice/asyncmy/commits/be94419ec44d6890c3641c004e6d4bb3f7eceb1e"
+          }
+        ],
+        "title_lengths": {
+          "max": 150,
+          "median": 33,
+          "p90": 67
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory; only `README.md` mentions `make stubs` and `make check` for `.pyx` changes.",
+            "url": "https://github.com/long2ice/asyncmy/tree/be94419ec44d6890c3641c004e6d4bb3f7eceb1e"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/` (`ci.yml` and `pypi.yml`); no pull request template exists in the root, `.github/`, or `docs/` (which does not exist).",
+            "url": "https://github.com/long2ice/asyncmy/tree/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the change minimal and cleanly rebased onto `dev`, using a `ci:` Conventional Commit title.",
+          "Follow the existing native-per-architecture runner matrix in `.github/workflows/pypi.yml` (`ubuntu-24.04-arm`) without adding QEMU emulation or extra routine CI jobs in `.github/workflows/ci.yml`.",
+          "State clearly in the PR description how the `ubuntu-24.04-riscv` wheel build was verified (including which `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels were produced)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pypi.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep wheel workflow changes minimal, follow the native GitHub Actions runner matrix pattern (`ubuntu-24.04-arm`), avoid unnecessary CI overhead, and document what was tested in the PR description.",
+                "login": "long2ice",
+                "review_urls": [
+                  "https://github.com/long2ice/asyncmy/pull/167",
+                  "https://github.com/long2ice/asyncmy/pull/97#issuecomment-2139050181",
+                  "https://github.com/long2ice/asyncmy/pull/43#issuecomment-1212832611"
+                ],
+                "role": "Repository owner and release maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.md",
+            "reviewers": [
+              {
+                "expectations": "Record user-visible feature or wheel-coverage changes concisely in `CHANGELOG.md` when appropriate for the next release.",
+                "login": "long2ice",
+                "review_urls": [
+                  "https://github.com/long2ice/asyncmy/pull/140#issuecomment-5261580236",
+                  "https://github.com/long2ice/asyncmy/pull/167"
+                ],
+                "role": "Repository owner and release maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent PRs and commits touching .github/workflows/pypi.yml and CHANGELOG.md"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#167` modified `.github/workflows/pypi.yml` and `CHANGELOG.md` and was reviewed/merged by `@long2ice`.",
+            "url": "https://github.com/long2ice/asyncmy/pull/167"
+          },
+          {
+            "finding": "`@long2ice` reviewed PR `#140`, requesting clean rebase onto `dev`, lean CI impact, and a `CHANGELOG.md` entry.",
+            "url": "https://github.com/long2ice/asyncmy/pull/140#issuecomment-5261580236"
+          },
+          {
+            "finding": "`@long2ice` authored the commit adding `ubuntu-24.04-arm` to `.github/workflows/pypi.yml` alongside a `CHANGELOG.md` entry.",
+            "url": "https://github.com/long2ice/asyncmy/commit/5d1738c465fcbeb833696b3b513675fbe2007a9b"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "long2ice--asyncmy/77",
+    "dependency_graph": {
+      "assessment": "`asyncmy` `0.3.0` is a leaf package with zero runtime dependencies and 8 reverse dependencies (`sqlalchemy`, `tortoise-orm`, `databases`, `aerich`, `ormar`, `agno`, `asyncdb`, `apache-airflow-providers-mysql`). This matches `pyproject.toml` (`dependencies = []`). The graph models runtime `directlyDependsOn` edges and omits PEP 517 build requirements (`poetry-core`, `setuptools`, `cython>=3.3`) and `dependency-groups` (`dev`, `test`), all of which were audited separately: every build dependency ships a `py3-none-any` wheel on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?kind ?pkg ?target WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy/0.3.0> AS ?pkg)\n    ?pkg core:directlyDependsOn ?target .\n  } UNION {\n    BIND(\"transitive_dependency\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy/0.3.0> AS ?pkg)\n    ?pkg core:directlyDependsOn+ ?target .\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?kind)\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy> .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy> AS ?target)\n  }\n} ORDER BY ?kind ?pkg"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "kind",
+            "pkg",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aerich/0.10.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/agno/3.3.3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/apache-airflow-providers-mysql/6.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.5"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/databases/0.9.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ormar/0.31.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/sqlalchemy/2.1.10"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tortoise-orm/1.1.9"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncmy"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`asyncmy` is a Cython asyncio MySQL/MariaDB driver for Python with zero runtime dependencies and portable Cython extensions.",
+      "PyPI `0.3.0` ships 64 wheels for x86_64, aarch64, macOS, and Windows, but zero `riscv64` wheels; RISE builds downstream `0.2.14` to `0.2.16` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/pypi.yml`.",
+      "Upstream already pins `pypa/cibuildwheel@v4.3.3` with native `ubuntu-24.04-arm`, so adding `ubuntu-24.04-riscv` builds all 16 Linux riscv64 wheels.",
+      "All build dependencies (`poetry-core`, `setuptools`, `cython>=3.3`) ship `py3-none-any` wheels on public PyPI, requiring no custom index."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "long2ice (`@long2ice`)",
+        "role": "Repository owner, primary author, release manager, and sole active PR reviewer/merger.",
+        "sources": [
+          "https://github.com/long2ice/asyncmy/pull/140#issuecomment-5261580236",
+          "https://github.com/long2ice/asyncmy/pull/167",
+          "https://github.com/long2ice/asyncmy/pull/169",
+          "https://github.com/long2ice/asyncmy/commit/5d1738c465fcbeb833696b3b513675fbe2007a9b"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Building wheels uses PEP 517 (`poetry.core.masonry.api`) invoking `build_cython.py`, which compiles `asyncmy/*.pyx` (7 extension modules: `charset`, `connection`, `converters`, `cursors`, `errors`, `pool`, `protocol`) with `Cython.Build.cythonize` and `-O3` on POSIX (`/O2` on Windows). Release wheels are built in `.github/workflows/pypi.yml` via `pypa/cibuildwheel@v4.3.3` on `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]`, and the sdist is built with `uv build`.\n\nRoutine CI in `.github/workflows/ci.yml` runs on `ubuntu-latest` only: `check` runs `uv run make check` (`ruff format --check`, `ruff check`, `mypy`, and `stubtest`); `ci_mysql` runs `uv run make test` (`PYTHONDEVMODE=1 pytest`) against a `mysql:latest` service container on CPython `3.10`, `3.15`, and `3.14t`; and `ci_mariadb` runs `uv run make test` against a `mariadb:latest` service container on CPython `3.15`.",
+      "build_systems": [
+        "poetry-core",
+        "setuptools",
+        "cython",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `0.3.0` (2026-12-09) publishes 65 files: 1 sdist (`asyncmy-0.3.0.tar.gz`) and 64 wheels for `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` on `manylinux2014/2_17/2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_{x86_64,arm64}`, `win32`, and `win_amd64`. Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "asyncmy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/asyncmy/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.3.0` and earlier) serve only as release notes and the `release: types: [created]` trigger for `.github/workflows/pypi.yml`; no wheel binaries are attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "long2ice/asyncmy GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/long2ice/asyncmy/releases/tag/v0.3.0"
+        },
+        {
+          "evidence": "Ubuntu Resolute (26.04) publishes `python3-asyncmy` (`0.2.10-1build2`) for `riscv64`, confirming downstream distribution builds work on Linux `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (Resolute) python3-asyncmy",
+          "riscv64": "published",
+          "url": "https://launchpad.net/ubuntu/resolute/riscv64/python3-asyncmy"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.2.14`, `0.2.15`, and `0.2.16` (`cp312`, `cp313`, `cp314`, `cp314t`), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pypi.riseproject.dev)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/asyncmy/"
+        }
+      ],
+      "riscv64_toolchain": "CPython `3.10` through `3.15` (including free-threaded `3.14t` and `3.15t`) and GCC on Linux `riscv64` are natively supported in `pypa/cibuildwheel@v4.3.3` via `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` (`cibuildwheel/resources/pinned_docker_images.cfg` and `build-platforms.toml`). All PEP 517 build requirements (`poetry-core==2.5.0`, `setuptools==84.2.1`, `cython==3.3.2`) ship `py3-none-any` wheels on public PyPI, and `asyncmy` has no runtime dependencies and no architecture-specific C/Cython code."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/pypi.yml",
+        "CHANGELOG.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Validate `pypa/cibuildwheel@v4.3.3` on `ubuntu-24.04-riscv` in the fork to confirm all 16 `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp310`-`cp315t`) build cleanly and pass non-database unit tests (`test_converters.py`, `test_dbapi.py`, `test_errors.py`, `test_free_threading.py`, `test_gtid.py`).",
+        "Confirm no `CHANGELOG.md` conflict or unnecessary diff remains before proposing the minimal `ci:` commit upstream against `dev`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/pypi.yml` runs `pypa/cibuildwheel@v4.3.3` on `matrix.os`. Adding `ubuntu-24.04-riscv` next to `ubuntu-24.04-arm` builds all 16 Linux `riscv64` wheels (`cp310`-`cp315t` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). No other build workflow exists.",
+          "paths": [
+            ".github/workflows/pypi.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` intentionally runs routine tests on `ubuntu-latest` only (matching `aarch64`, macOS, and Windows, per `#169`) and depends on `mysql:latest` and `mariadb:latest` service containers, which do not publish `linux/riscv64` images. `pypi.yml` does not configure `CIBW_TEST_COMMAND` for any architecture. Therefore no test workflow files need changes.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pypi.yml` is the sole release workflow (`release: types: [created]`). Its `upload` job downloads all `cibw-*` artifacts with `merge-multiple: true` and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`, so adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes all `riscv64` wheels in the release.",
+          "paths": [
+            ".github/workflows/pypi.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`poetry-core`, `setuptools`, `cython>=3.3`, `requires-python = \">=3.10\"`, zero runtime dependencies, no `[tool.cibuildwheel]` overrides) and `build_cython.py` (`-O3` on POSIX) are already architecture-neutral and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` has no per-architecture wheel matrix, while `CHANGELOG.md` records release-level wheel additions (as in `#167` and commit `5d1738c4`). `CHANGELOG.md` is included in scope if an unreleased changelog note is appropriate.",
+          "paths": [
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Audited all 7 `.pyx` modules (`charset`, `connection`, `converters`, `cursors`, `errors`, `pool`, `protocol`) and `.pxd` headers in `asyncmy/`: all use portable Cython and CPython C-API code with zero assembly, SIMD intrinsics, or CPU-architecture conditionals (only `sys.platform == \"win32\"` checks).",
+          "paths": []
+        }
+      ],
+      "rationale": "`long2ice/asyncmy` is an ideal, minimal `configuration_integration` candidate for official `riscv64` PyPI wheel publishing:\n\n- **Release coverage gap:** PyPI `0.3.0` (2026-12-09) publishes 64 wheels for CPython `3.10` through `3.15` (including `3.14t` and `3.15t`) across Linux `x86_64` and `aarch64` (`manylinux` and `musllinux`), macOS, and Windows, plus one sdist, but zero `riscv64` wheels. Downstream RISE builds (`0.2.14` to `0.2.16`) and Ubuntu 26.04 / Fedora 43 packages confirm `asyncmy` works on Linux `riscv64`.\n- **Native-per-architecture precedent:** In commit `5d1738c4` (resolving `#150` and `#152`), `@long2ice` adopted a native-per-architecture runner topology in `.github/workflows/pypi.yml` (`os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]`) after previously dropping QEMU emulation (`ceec4fe6`). Adding `ubuntu-24.04-riscv` directly follows this precedent.\n- **Toolchain and dependency readiness:** Upstream already upgraded to `pypa/cibuildwheel@v4.3.3` and dropped the obsolete `[tool.cibuildwheel]` table in `#167`. `cibuildwheel@v4.3.3` natively defines `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for `cp310` through `cp315t`. All PEP 517 build requirements (`poetry-core==2.5.0`, `setuptools==84.2.1`, `cython==3.3.2`) ship `py3-none-any` wheels on public PyPI, and `asyncmy` has zero runtime dependencies, so no `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` fallback is needed.\n- **Release graph and fork guards:** `.github/workflows/pypi.yml` builds wheels and sdist and uploads all `cibw-*` artifacts via `merge-multiple: true`, so adding `ubuntu-24.04-riscv` automatically publishes all 16 Linux `riscv64` wheels on the next GitHub Release. Routine CI (`.github/workflows/ci.yml`) intentionally runs only on `ubuntu-latest` (`#169`) using `mysql:latest` and `mariadb:latest` containers (unavailable for `riscv64`), so `ci.yml` should not be modified.\n- **Risks:** `pypi.yml` triggers only on `release: types: [created]`, so fork-side validation requires exercising the `ubuntu-24.04-riscv` `cibuildwheel@v4.3.3` job on the fork (and verifying both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels build and import cleanly; if `musllinux_1_2_riscv64` encounters any unexpected issue, that would be caught during fork validation). Additionally, `ubuntu-24.04-riscv` is a GitHub partner/custom runner label whose availability on `long2ice/asyncmy` depends on GitHub Actions public-repo runner availability at release time.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/pypi.yml` alongside `ubuntu-24.04-arm`."
+      ],
+      "why": [
+        "`asyncmy` `0.3.0` publishes 64 wheels on PyPI across x86_64, aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+        "`.github/workflows/pypi.yml` already uses `pypa/cibuildwheel@v4.3.3` and native `ubuntu-24.04-arm`, so adding `ubuntu-24.04-riscv` is a one-line matrix change.",
+        "All 7 Cython extensions are architecture-independent and all build dependencies (`poetry-core`, `setuptools`, `cython>=3.3`) ship `py3-none-any` wheels on public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, PyPI metadata, and GitHub releases for any official project blog or external announcement channel."
+        },
+        "findings": "No official project blog exists; release notes and benchmarks are maintained directly in `CHANGELOG.md`, `README.md`, and GitHub Releases.",
+        "justification": "No official blog exists for `asyncmy`: `README.md`, `pyproject.toml`, and GitHub Releases link no blog, and all release announcements live on GitHub.",
+        "queries": [
+          "read(fork/README.md)",
+          "read(fork/pyproject.toml)",
+          "web_search('asyncmy mailing list OR blog OR release announcement')"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published directly on GitHub Releases and in `CHANGELOG.md`, with no external blog.",
+            "url": "https://github.com/long2ice/asyncmy/releases"
+          },
+          {
+            "finding": "Contains no link to an official project blog.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows (`ci.yml`, `pypi.yml`), git history of `pypi.yml`, recent GitHub Actions runs and job lists for `v0.3.0`, `pypa/cibuildwheel@v4.3.3` riscv64 platform definitions, and ran a `linux/riscv64` Docker dependency/build check."
+        },
+        "findings": "The release graph consists of two workflows: `.github/workflows/ci.yml` (push/PR checks on `ubuntu-latest` only) and `.github/workflows/pypi.yml` (release-triggered wheel/sdist build and PyPI publish). Neither workflow has a `github.repository` fork guard, though `pypi.yml` only triggers on `release: types: [created]` and `upload` requires `secrets.pypi_password`.\n\nHistorically, `asyncmy` tried QEMU emulation for `aarch64`, dropped it in `ceec4fe6`, and then re-added `aarch64` in commit `5d1738c4` using a native per-architecture runner row (`ubuntu-24.04-arm`). `pypa/cibuildwheel@v4.3.3` natively supports `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for CPython `3.10` through `3.15t`), so adding `ubuntu-24.04-riscv` to `matrix.os` matches the established native-per-architecture topology.\n\nDocker `linux/riscv64` hypothesis check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` installing `pytest==9.2.0`, `poetry-core==2.5.0`, `setuptools==84.2.1`, and `cython==3.3.2` in a Python 3.12.3 venv. All four installed cleanly as `py3-none-any` wheels from public PyPI; compiling all 7 `.pyx` modules with `-O3` under QEMU user-mode emulation timed out after 300s (so full build/test completion under local QEMU is not claimed as evidence; native `ubuntu-24.04-riscv` builds are evidenced by `riseproject-dev/python-wheels`).",
+        "queries": [
+          "actions_list(owner='long2ice', repo='asyncmy', method='list_workflows')",
+          "actions_list(owner='long2ice', repo='asyncmy', method='list_workflow_runs', resource_id='pypi.yml')",
+          "actions_list(owner='long2ice', repo='asyncmy', method='list_workflow_jobs', resource_id='48236536799')",
+          "actions_list(owner='long2ice', repo='asyncmy', method='list_workflow_runs', resource_id='ci.yml')",
+          "git -C fork log -p -- .github/workflows/pypi.yml",
+          "get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/pinned_docker_images.cfg', ref='refs/tags/v4.3.3')",
+          "get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/build-platforms.toml', ref='refs/tags/v4.3.3')"
+        ],
+        "sources": [
+          {
+            "finding": "Release workflow triggers on `release: types: [created]` with no fork guard. `build_wheels` runs `pypa/cibuildwheel@v4.3.3` across `matrix.os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]` and uploads `cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`; `upload` downloads `cibw-*` with `merge-multiple: true` and publishes to PyPI.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/.github/workflows/pypi.yml"
+          },
+          {
+            "finding": "Routine CI triggers on push to `dev` and pull requests with no fork guard. Runs `check`, `ci_mysql` (`3.10`, `3.15`, `3.14t` with `mysql:latest`), and `ci_mariadb` (`3.15` with `mariadb:latest`) exclusively on `ubuntu-latest`.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Commit by `@long2ice` added `ubuntu-24.04-arm` to `matrix.os` in `.github/workflows/pypi.yml` as a native per-architecture runner row, establishing the exact topology for additional Linux architectures.",
+            "url": "https://github.com/long2ice/asyncmy/commit/5d1738c465fcbeb833696b3b513675fbe2007a9b"
+          },
+          {
+            "finding": "Latest `pypi.yml` release run (`v0.3.0`, 2026-12-09) succeeded across all 7 jobs, including `Build wheels on ubuntu-24.04-arm`, `build_sdist`, and `upload`.",
+            "url": "https://github.com/long2ice/asyncmy/actions/runs/48236536799"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v4.3.3` pins `[riscv64]` images `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.3/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `pypa/cibuildwheel@v4.3.3` defines `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.3/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level project documentation (`README.md`, `CHANGELOG.md`, `pyproject.toml`, `Makefile`, `build_cython.py`) and verified the complete repository tree for absent docs/contributing/template files."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `DEVELOPMENT.md`, no `CODEOWNERS`, and no pull request template. `README.md` covers installation (`pip install asyncmy`, Python >= 3.10), usage, benchmarks, and notes `make stubs` and `make check` for contributors modifying `.pyx` signatures. `CHANGELOG.md` is the place where release-level changes (including wheel coverage updates) are documented. `pyproject.toml` and `build_cython.py` contain no architecture restrictions.",
+        "highlights": [
+          "No `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` has no per-architecture wheel list.",
+          "`pyproject.toml` requires Python `>=3.10` with `poetry-core`, `setuptools`, `cython>=3.3` and zero runtime dependencies.",
+          "`CHANGELOG.md` records user-visible release wheel changes (such as `aarch64` in `5d1738c4` and Python `3.15` in `#167`)."
+        ],
+        "queries": [
+          "read(fork/README.md)",
+          "read(fork/pyproject.toml)",
+          "read(fork/Makefile)",
+          "read(fork/build_cython.py)",
+          "read(fork/CHANGELOG.md)",
+          "find fork/ -maxdepth 3 (checked for docs/, CONTRIBUTING*, DEVELOPMENT.md, CODEOWNERS, PULL_REQUEST_TEMPLATE*)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python >= 3.10 requirement, API usage, `make stubs`/`make check` for contributors changing `.pyx` signatures, and benchmarks. Contains no per-architecture wheel table.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/README.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.10\"`, empty `dependencies = []`, build backend `poetry.core.masonry.api` with `requires = [\"poetry-core\", \"setuptools\", \"cython>=3.3\"]`, and `build_cython.py` build script. No `[tool.cibuildwheel]` overrides.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/pyproject.toml"
+          },
+          {
+            "finding": "Records user-visible changes per release, including wheel-matrix changes such as Python 3.15 wheel support and Linux `aarch64` wheel additions.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/CHANGELOG.md"
+          },
+          {
+            "finding": "Compiles `asyncmy/*.pyx` via `Cython.Build.cythonize` with `-O3` on all non-Windows platforms and `/O2` on Windows; contains no CPU-architecture-specific flags.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/build_cython.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searched the full 182,762-byte `projects.yml` for `asyncmy` and `long2ice`."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `asyncmy` (`long2ice/asyncmy`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning the entire `projects.yml` file: no report or entry exists for `asyncmy` or `long2ice/asyncmy`.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name'])",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 report files contains no report for `asyncmy` (closest matches are `async-profiler.md`, `go-sql-driver-mysql.md`, and `mysql.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` returned 0 matches for `asyncmy` or `long2ice`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml`, `README.md`, PyPI metadata, and GitHub repository for any mailing list, forum, or external discussion channel."
+        },
+        "findings": "All project discussions and release coordination occur on GitHub Issues and Pull Requests in `long2ice/asyncmy`; no mailing list exists.",
+        "justification": "No mailing list exists for `asyncmy`: `README.md`, `pyproject.toml`, and PyPI metadata reference no mailing list or external forum, and all issue/PR history is hosted on GitHub.",
+        "queries": [
+          "read(fork/pyproject.toml)",
+          "read(fork/README.md)",
+          "web_search('asyncmy mailing list OR blog OR release announcement')"
+        ],
+        "sources": [
+          {
+            "finding": "README links only to GitHub issues, workflows, and PyPI, with no mailing list or external forum.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/README.md"
+          },
+          {
+            "finding": "Lists only author email (`long2ice@gmail.com`) and GitHub repository URLs; no mailing list exists.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review threads and PR comments across recent and historical CI/release/feature PRs (`#43`, `#97`, `#136`, `#140`, `#159`, `#163`, `#167`, `#169`, `#171`) to identify active maintainers and stated review expectations."
+        },
+        "findings": "`@long2ice` is the sole repository owner, release manager, and active reviewer/merger across all inspected PRs (`#97`, `#136`, `#140`, `#159`, `#163`, `#167`, `#169`, `#171`). In reviews, `@long2ice` values minimal, well-scoped PRs rebased onto `dev`, avoids unnecessary routine CI runtime expansion (`#140`, `#169`), welcomes native GitHub Actions runner additions for wheel publishing (`#41`, commit `5d1738c4`), and appreciates `CHANGELOG.md` notes for user-visible wheel/feature changes (`#140`, `#167`).",
+        "highlights": [
+          "`@long2ice` is the sole owner and active reviewer/merger for `long2ice/asyncmy`.",
+          "`@long2ice` welcomes native GitHub Actions wheel-runner PRs (`#41`, `5d1738c4`) and keeps routine `ci.yml` lean on `ubuntu-latest` (`#169`).",
+          "Reviews (`#140`, `#167`) emphasize clean rebases onto `dev`, concise verification notes, and `CHANGELOG.md` entries for user-visible changes."
+        ],
+        "queries": [
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=140, method='get_comments')",
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=167, method='get')",
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=169, method='get')",
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=43, method='get_comments')",
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=97, method='get_comments')",
+          "pull_request_read(owner='long2ice', repo='asyncmy', pullNumber=136, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Detailed review by `@long2ice` asking for clean rebase onto `dev`, targeted tests that do not unnecessarily double CI time, and `README.md` / `CHANGELOG.md` updates for user-visible features.",
+            "url": "https://github.com/long2ice/asyncmy/pull/140#issuecomment-5261580236"
+          },
+          {
+            "finding": "Merged by `@long2ice`: concise PR bumping `pypa/cibuildwheel` in `.github/workflows/pypi.yml` with clear explanation, local verification notes, and a `CHANGELOG.md` entry.",
+            "url": "https://github.com/long2ice/asyncmy/pull/167"
+          },
+          {
+            "finding": "Authored and merged by `@long2ice`: explicitly kept routine `ci.yml` lean (5 jobs on `ubuntu-latest`) while relying on `pypi.yml` for full multi-platform wheel coverage.",
+            "url": "https://github.com/long2ice/asyncmy/pull/169"
+          },
+          {
+            "finding": "`@long2ice` welcomed wheel-platform PRs (`Great! A PR is well welcome!`) and asked whether GitHub Actions provides the target runner.",
+            "url": "https://github.com/long2ice/asyncmy/issues/41#issuecomment-1211660315"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited `asyncmy` `0.3.0` on public PyPI, downstream `asyncmy` on `pypi.riseproject.dev`, GitHub Releases, Ubuntu/Fedora riscv64 packages, and every direct build and test dependency on both public PyPI and `pypi.riseproject.dev`."
+        },
+        "findings": "Public PyPI (`0.3.0`) publishes 64 wheels across 5 platforms but zero `riscv64` wheels. All build dependencies (`poetry-core==2.5.0`, `setuptools==84.2.1`, `cython==3.3.2`) ship `py3-none-any` wheels on public PyPI, and `asyncmy` has zero runtime dependencies, so `cibuildwheel` on `ubuntu-24.04-riscv` does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true`.\n\nFor the optional `test` dependency group (not installed by `pypi.yml`): `pytest==9.2.0`, `pymysql==1.2.4`, `aiomysql==0.3.2`, `pytest-asyncio==1.5.0`, `pytest-mock==3.17.0`, and `pytest-xdist==3.9.0` are pure-Python (`py3-none-any`) on public PyPI; `cryptography==51.0.1` and `uvloop==0.24.0` have no `riscv64` wheels on public PyPI (RISE index hosts `cryptography` up to `50.0.2` and `uvloop==0.24.0` for `riscv64`); and `mysqlclient==2.3.2` is sdist-only on both indices. Because `pypi.yml` builds wheels without running `test` dependencies and `ci.yml` runs on `ubuntu-latest`, none of those test-group native packages block upstream `riscv64` wheel publishing.",
+        "queries": [
+          "GET https://pypi.org/pypi/asyncmy/json",
+          "GET https://pypi.org/pypi/{cython,poetry-core,setuptools,pytest,mysqlclient,pymysql,aiomysql,pytest-asyncio,pytest-mock,pytest-xdist,cryptography,uvloop}/json",
+          "GET https://pypi.riseproject.dev/simple/{asyncmy,cython,cryptography,uvloop,mysqlclient}/",
+          "list_releases(owner='long2ice', repo='asyncmy', perPage=15)",
+          "web_search('asyncmy ubuntu package python3-asyncmy riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.3.0` (2026-12-09) ships 64 wheels (`cp310`-`cp315t` for `manylinux` and `musllinux` on `x86_64` and `aarch64`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`) and 1 sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/asyncmy/json"
+          },
+          {
+            "finding": "RISE index publishes 12 downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels across `0.2.14`, `0.2.15`, and `0.2.16` (`cp312`, `cp313`, `cp314`, `cp314t`).",
+            "url": "https://pypi.riseproject.dev/simple/asyncmy/"
+          },
+          {
+            "finding": "`cython==3.3.2` publishes a pure-Python wheel (`cython-3.3.2-py3-none-any.whl`) on public PyPI. `poetry-core==2.5.0` and `setuptools==84.2.1` also publish `py3-none-any` wheels on public PyPI, so wheel building requires no `pypi.riseproject.dev` index.",
+            "url": "https://pypi.org/pypi/cython/json"
+          },
+          {
+            "finding": "Ubuntu 26.04 (Resolute) ships `python3-asyncmy` (`0.2.10-1build2`) for `riscv64`, and Fedora 43 ships `python3-asyncmy-0.2.10-5.fc43.riscv64`.",
+            "url": "https://launchpad.net/ubuntu/resolute/riscv64/python3-asyncmy"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description in `task.json`, verified `/tmp/gh-aw/agent/history.json` (0 steering items, 0 earlier plans, 0 timeline entries), retrieved all tracking issue comments (0 comments), and inspected the linked downstream recipe, package manifest, and patches in `riseproject-dev/python-wheels`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#77` has no comments and `/tmp/gh-aw/agent/history.json` contains no prior steering, plans, or attempts. The issue description analyzed `asyncmy` `0.2.16`; upstream has since released `0.3.0` (which bumped `requires-python` to `>=3.10`, `cython>=3.3`, and `pypa/cibuildwheel@v4.3.3`, and removed the `[tool.cibuildwheel]` table that `riseproject-dev/python-wheels` previously had to patch out). As a result, `asyncmy` `0.3.0` builds cleanly on `cibuildwheel@v4.3.3` with zero downstream patches.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=77, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-asyncmy.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/asyncmy.yaml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='patches/asyncmy/0.2.16/0001-pyproject-drop-the-cpython-freethreading-enable-group.patch')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `long2ice/asyncmy` (`asyncmy`) as a Level-0 riscv64 upstreaming candidate whose build, runtime, and downstream test dependencies are available on public PyPI without `pypi.riseproject.dev`. Zero comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/77"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `asyncmy` on `ubuntu-24.04-riscv` using `cibuildwheel` and tests the non-database unit tests (`test_converters.py`, `test_dbapi.py`, `test_errors.py`, `test_free_threading.py`, `test_gtid.py`, deselecting `test_timedelta_binding_round_trip`) with `pytest`, noting that MySQL/MariaDB server container images are unavailable for riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-asyncmy.yml"
+          },
+          {
+            "finding": "The only downstream patch for `0.2.14` to `0.2.16` removed `[tool.cibuildwheel] enable = [\"cpython-freethreading\"]` for `cibuildwheel` v4 compatibility. Upstream already applied that exact change in `#167` when upgrading to `cibuildwheel@v4.3.3`, so zero patches are needed on `0.3.0`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/asyncmy/0.2.16/0001-pyproject-drop-the-cpython-freethreading-enable-group.patch"
+          },
+          {
+            "finding": "Confirms downstream RISE wheels were built and published for `0.2.14`, `0.2.15`, and `0.2.16` (`cp312`, `cp313`, `cp314`, `cp314t` `manylinux_2_31_riscv64.manylinux_2_39_riscv64`), with `0.2.17` unbuilt and `0.3.0` not yet tracked.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/asyncmy.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all 120 issues (0 open, 120 closed) in `long2ice/asyncmy` across RISC-V, alternative Linux architectures, wheels, and `cibuildwheel` queries, and read every matching issue (`#41`, `#150`, `#152`) and its comments."
+        },
+        "findings": "No RISC-V (`riscv`, `riscv64`, `rv64`, `RVV`) or other alternative Linux architecture (`ppc64le`, `s390x`, `loong64`) issues exist in `long2ice/asyncmy` (0 open issues overall). Prior architecture issues (`#41`, `#150`, `#152`) all concerned Linux `aarch64` wheels and show that `@long2ice` welcomes wheel-platform additions when GitHub Actions provides a native runner and prefers native runners (`ubuntu-24.04-arm`) over slow QEMU emulation.",
+        "queries": [
+          "search_issues(owner='long2ice', repo='asyncmy', query='riscv riscv64 rv64')",
+          "search_issues(owner='long2ice', repo='asyncmy', query='RISC-V RVV ppc64le s390x loong64')",
+          "search_issues(owner='long2ice', repo='asyncmy', query='wheel aarch64 arm64 linux architecture cibuildwheel')",
+          "list_issues(owner='long2ice', repo='asyncmy', state='OPEN')",
+          "list_issues(owner='long2ice', repo='asyncmy', orderBy='UPDATED_AT', direction='DESC', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Original `aarch64` wheel request. Maintainer `@long2ice` asked whether GitHub Actions had that runner and welcomed a PR (`Great! A PR is well welcome!`), later adding `aarch64` wheel builds and closing the issue.",
+            "url": "https://github.com/long2ice/asyncmy/issues/41"
+          },
+          {
+            "finding": "User requested Python 3.12+ Linux `aarch64` wheels after QEMU cross-builds were removed in `0.2.10`. Closed as completed by `@long2ice` on 2026-08-12 after adding `ubuntu-24.04-arm` to `pypi.yml`.",
+            "url": "https://github.com/long2ice/asyncmy/issues/150"
+          },
+          {
+            "finding": "Detailed report noting that `0.2.10`/`0.2.11` lacked Linux `aarch64` wheels after commit `ceec4fe6` removed QEMU + `CIBW_ARCHS_LINUX`. Closed as completed by `@long2ice` on 2026-08-12 once `ubuntu-24.04-arm` native builds shipped.",
+            "url": "https://github.com/long2ice/asyncmy/issues/152"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in `long2ice/asyncmy` (0 open PRs) for RISC-V, alternative architectures, wheels, and CI/PyPI changes, and read PR descriptions, reviews, and comments for `#43`, `#51`, `#97`, `#136`, `#140`, `#159`, `#163`, `#167`, `#169`, and `#171`."
+        },
+        "findings": "No pull requests for RISC-V or other non-x86/non-arm64 Linux architectures exist in `long2ice/asyncmy`. Recent CI/release PRs (`#167`, `#169`) establish two clear facts: `.github/workflows/pypi.yml` already runs `pypa/cibuildwheel@v4.3.3` with zero `[tool.cibuildwheel]` overrides, and routine `.github/workflows/ci.yml` intentionally runs only on `ubuntu-latest` while `.github/workflows/pypi.yml` handles multi-architecture wheel builds.",
+        "queries": [
+          "search_pull_requests(owner='long2ice', repo='asyncmy', query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner='long2ice', repo='asyncmy', query='RISC-V OR RVV OR ppc64le OR s390x OR loong64')",
+          "search_pull_requests(owner='long2ice', repo='asyncmy', query='wheel OR cibuildwheel OR arm64 OR aarch64 OR ubuntu OR pypi')",
+          "list_pull_requests(owner='long2ice', repo='asyncmy', state='open')",
+          "list_pull_requests(owner='long2ice', repo='asyncmy', state='all', sort='updated', direction='desc', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@rodrigobnogueira` upgrading `.github/workflows/pypi.yml` to `pypa/cibuildwheel@v4.3.3` (originally `v4.3.1`, bumped to `v4.3.3` by `@long2ice`), dropping `[tool.cibuildwheel]` from `pyproject.toml`, and updating `CHANGELOG.md`.",
+            "url": "https://github.com/long2ice/asyncmy/pull/167"
+          },
+          {
+            "finding": "Merged PR by `@long2ice` trimming routine CI in `.github/workflows/ci.yml` from 11 jobs to 5 on `ubuntu-latest` only, stating that the release wheel matrix in `pypi.yml` continues to cover every supported Python version and platform.",
+            "url": "https://github.com/long2ice/asyncmy/pull/169"
+          },
+          {
+            "finding": "Closed unmerged PR by `@Tenzer` proposing `cibuildwheel` with QEMU for `aarch64`; `@long2ice` implemented `cibuildwheel` directly and later switched from QEMU to native `ubuntu-24.04-arm` in commit `5d1738c4`.",
+            "url": "https://github.com/long2ice/asyncmy/pull/43"
+          },
+          {
+            "finding": "Merged PR adding the `build_sdist` job to `.github/workflows/pypi.yml` so source distributions upload alongside wheels.",
+            "url": "https://github.com/long2ice/asyncmy/pull/51"
+          },
+          {
+            "finding": "Merged PR by `@waketzheng` updating `pypi.yml` for Python 3.12 wheel builds; reviewed and merged by `@long2ice`.",
+            "url": "https://github.com/long2ice/asyncmy/pull/97"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml` `[project.urls]`, PyPI package metadata, and `README.md` for any standalone project website."
+        },
+        "findings": "Authoritative project metadata in `pyproject.toml` and PyPI lists `https://github.com/long2ice/asyncmy` as both homepage and documentation; no separate official website exists.",
+        "justification": "No standalone project website exists: both `pyproject.toml` (`[project.urls]`) and PyPI metadata designate `https://github.com/long2ice/asyncmy` as the sole homepage and documentation site.",
+        "queries": [
+          "read(fork/pyproject.toml) [project.urls]",
+          "fetch_content(https://pypi.org/pypi/asyncmy/json) project_urls",
+          "web_search('asyncmy long2ice documentation website')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` points `homepage`, `documentation`, and `repository` exclusively to `https://github.com/long2ice/asyncmy`.",
+            "url": "https://github.com/long2ice/asyncmy/blob/be94419ec44d6890c3641c004e6d4bb3f7eceb1e/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project metadata lists only the GitHub repository URL (`https://github.com/long2ice/asyncmy`) with no separate website.",
+            "url": "https://pypi.org/project/asyncmy/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`long2ice/asyncmy` is an asyncio MySQL/MariaDB driver written in Python and Cython (`pyproject.toml` uses `poetry-core`, `setuptools`, and `cython>=3.3`, with zero runtime dependencies and `requires-python = \">=3.10\"`). Its latest PyPI release (`0.3.0`, tagged `v0.3.0` on 2026-12-09) publishes 64 wheels covering CPython `3.10` through `3.15` (including `3.14t` and `3.15t`) across Linux `x86_64`/`aarch64` (`manylinux` and `musllinux`), macOS, and Windows, plus one sdist, but zero `riscv64` wheels.\n\nUpstream has no prior `riscv64` issues or pull requests. Its release workflow `.github/workflows/pypi.yml` uses a native-per-architecture runner matrix (`[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]`) with `pypa/cibuildwheel@v4.3.3`, which natively includes `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython `3.10` through `3.15t`. All seven `.pyx` extension modules are portable Cython with no CPU-architecture-specific code, and every build dependency is available as a pure-Python wheel on public PyPI. Adding `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/pypi.yml` is a one-line change that matches the `ubuntu-24.04-arm` precedent and produces the full set of 16 Linux `riscv64` wheels on release.",
+    "tracking_issue_description_digest": "dcd5ff055610e15fd22b35c6d50d686ac8cab31844bb9b35a1ed6424a2ab8130"
+  },
+  "digests": {
+    "artifact": "sha256:b12c89b3aa1c2d7d6c65457ee20e063b5c0a650b5aad01ece4e6bde03912f1de"
+  },
+  "evidence_id": "plan-long2ice--asyncmy--77-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream, CI, dependency, and release research for long2ice/asyncmy (v0.3.0). Recommending develop (configuration_integration) with allowed_paths ['.github/workflows/pypi.yml', 'CHANGELOG.md'] to add ubuntu-24.04-riscv to the native-per-architecture cibuildwheel@v4.3.3 matrix in .github/workflows/pypi.yml, matching the existing ubuntu-24.04-arm precedent. All build dependencies ship py3-none-any wheels on public PyPI, runtime dependencies are empty, and all 7 Cython extensions are architecture-independent."
+}

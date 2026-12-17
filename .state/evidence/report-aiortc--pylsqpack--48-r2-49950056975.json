@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-17T01:43:48.778500+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17068114793,
+      "run_id": "49950056975"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723 (head https://github.com/riseproject-upstreaming/pylsqpack/commit/d10d7eb651040a026a52e5ce77bcc729311fca93), package / package-wheel (ubuntu-24.04-riscv, riscv64) (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857319789), all other 8 wheel targets, package-source, docs, and all Ubuntu/Windows tests passed, but lint (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857318315) failed on an unrelated upstream mypy 2.5.0 error in tests/test_decoder.py:474 (Unused \"type: ignore\" comment [unused-ignore], from unpinned mypy in requirements/lint.txt on https://github.com/aiortc/pylsqpack/commit/2b08e45005b05be23d9590701406c7a08e83af95), and five test (macos-latest, 3.10-3.12/3.14-3.15) jobs were cancelled with no_runner. Because tests/test_decoder.py and requirements/lint.txt are outside allowed_paths and Rule 5 forbids weakening lint on our own, how should we proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit in .github/workflows/tests.yml that disables macos-latest (no_runner) and pins mypy<2.5 in lint so fork CI turns green, while keeping the upstream PR strictly scoped to .github/workflows/build.yml.\n2. Pause until upstream aiortc/pylsqpack fixes the mypy 2.5.0 error on main, then rebase riscv64-dev onto the updated main.\n3. Extend allowed_paths to include tests/test_decoder.py and fix line 474 alongside .github/workflows/build.yml (note @jlaine prefers single-purpose PRs).\n\nRecommendation: Option 1, because the riscv64 wheel job already succeeded natively on ubuntu-24.04-riscv and Option 1 keeps the upstream PR strictly single-purpose for .github/workflows/build.yml. Choose Option 2 if you prefer waiting for upstream main to be green before submitting.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Unrelated upstream lint failure: mypy 2.5.0 (unpinned in requirements/lint.txt) fails with unused-ignore at tests/test_decoder.py:474 on base_sha 2b08e45005b05be23d9590701406c7a08e83af95; both files are outside allowed_paths ([.github/workflows/build.yml]) and Rule 5 prohibits weakening checks without authorization.",
+          "Five test (macos-latest, 3.10/3.11/3.12/3.14/3.15) jobs were cancelled with cause no_runner; a {debug} commit removing macos-latest from .github/workflows/tests.yml alone would still fail CI on lint."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723 (head https://github.com/riseproject-upstreaming/pylsqpack/commit/d10d7eb651040a026a52e5ce77bcc729311fca93), package / package-wheel (ubuntu-24.04-riscv, riscv64) (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857319789), all other 8 wheel targets, package-source, docs, and all Ubuntu/Windows tests passed, but lint (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857318315) failed on an unrelated upstream mypy 2.5.0 error in tests/test_decoder.py:474 (Unused \"type: ignore\" comment [unused-ignore], from unpinned mypy in requirements/lint.txt on https://github.com/aiortc/pylsqpack/commit/2b08e45005b05be23d9590701406c7a08e83af95), and five test (macos-latest, 3.10-3.12/3.14-3.15) jobs were cancelled with no_runner. Because tests/test_decoder.py and requirements/lint.txt are outside allowed_paths and Rule 5 forbids weakening lint on our own, how should we proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit in .github/workflows/tests.yml that disables macos-latest (no_runner) and pins mypy<2.5 in lint so fork CI turns green, while keeping the upstream PR strictly scoped to .github/workflows/build.yml.\n2. Pause until upstream aiortc/pylsqpack fixes the mypy 2.5.0 error on main, then rebase riscv64-dev onto the updated main.\n3. Extend allowed_paths to include tests/test_decoder.py and fix line 474 alongside .github/workflows/build.yml (note @jlaine prefers single-purpose PRs).\n\nRecommendation: Option 1, because the riscv64 wheel job already succeeded natively on ubuntu-24.04-riscv and Option 1 keeps the upstream PR strictly single-purpose for .github/workflows/build.yml. Choose Option 2 if you prefer waiting for upstream main to be green before submitting.",
+        "expected_head": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+        "failure_cluster": "upstream-mypy-2.5.0-unused-ignore",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced or pushed because resolving the unrelated upstream lint failure requires human direction on scope or fork-only {debug} workflow handling."
+        ],
+        "validation_performed": [
+          "Verified CI run 49920443723 job results and lint log: package / package-wheel (ubuntu-24.04-riscv, riscv64) and all other 8 wheel targets passed; lint failed on mypy 2.5.0 unused-ignore at tests/test_decoder.py:474; 5 macos-latest test jobs cancelled with no_runner.",
+          "Verified upstream aiortc/pylsqpack commits, issues, PRs, and Actions history: main is still at base_sha 2b08e45005b05be23d9590701406c7a08e83af95 (last CI run 2026-11-24 before mypy 2.5.0).",
+          "Reproduced build and unittest suite (44/44 passed) on linux/riscv64 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702."
+        ]
+      }
+    },
+    "question_evidence_id": "question-aiortc--pylsqpack--48-r2-49950056975",
+    "report": {
+      "approaches": [
+        {
+          "description": "Remove macos-latest from .github/workflows/tests.yml in a {debug} commit per Rule 3 without modifying lint.",
+          "evidence": "lint job 153857318315 failed deterministically on mypy 2.5.0 reporting tests/test_decoder.py:474 unused-ignore, so CI would still fail on the next run.",
+          "lesson": "Do not push a partial {debug} fix when another deterministic out-of-scope failure remains unresolved.",
+          "outcome": "abandoned",
+          "title": "Push a {debug} commit disabling macos-latest only"
+        },
+        {
+          "description": "Return outcome needs_clarification with operation none and present three options (fork-only {debug} commit disabling macos-latest and pinning mypy<2.5, waiting for upstream main fix, or extending scope to tests/test_decoder.py).",
+          "evidence": "package / package-wheel (ubuntu-24.04-riscv, riscv64) job 153857319789 succeeded; lint failure is on base_sha 2b08e45005b05be23d9590701406c7a08e83af95 outside allowed_paths; Rule 5 forbids weakening checks without human authorization.",
+          "lesson": "When a series succeeds on riscv64 but an unrelated upstream linter break blocks CI outside allowed_paths, ask a human rather than weakening CI or wasting tries.",
+          "outcome": "adopted",
+          "title": "Escalate via needs_clarification with concrete options"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, plan.json, CI run 49920443723 job statuses and lint failure log, and upstream aiortc/pylsqpack commit/PR/issue/Actions history.",
+          "why": "Determine whether each failure in .github/workflows/tests.yml run 49920443723 was caused by commit d10d7eb651040a026a52e5ce77bcc729311fca93 and whether it can be repaired within allowed_paths."
+        },
+        {
+          "what": "Reproduced the pylsqpack build and 44-test unittest suite directly in the linux/riscv64 reproduction Docker image.",
+          "why": "Verify baseline riscv64 build and test health on the current checkout."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857318315 installed unpinned mypy-2.5.0 from requirements/lint.txt and failed on pre-existing tests/test_decoder.py:474.",
+          "what": "lint job in fork CI run 49920443723 failed with mypy 2.5.0 unused-ignore at tests/test_decoder.py:474"
+        },
+        {
+          "evidence": "Recorded in ci-1499825794-49920443723-1 cancelled_jobs with cause no_runner and runner_labels [macos-latest].",
+          "what": "Five test (macos-latest, 3.10/3.11/3.12/3.14/3.15) jobs in fork CI run 49920443723 cancelled with no_runner"
+        }
+      ],
+      "history_digest": "9c2aa5588db8c3c97ebf79d89bb15ee0d0270f2c8f897f89fb813d5664208229",
+      "open_items": [
+        "Await human decision on how to handle the unrelated upstream mypy 2.5.0 lint failure (tests/test_decoder.py:474) alongside the fork-only {debug} removal of macos-latest in .github/workflows/tests.yml."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49920443723 on head d10d7eb651040a026a52e5ce77bcc729311fca93: the riscv64 wheel job and all other wheel/docs/Ubuntu/Windows jobs passed, while lint failed on an unrelated upstream mypy 2.5.0 unused-ignore in tests/test_decoder.py:474 (outside allowed_paths) and 5 macos-latest test jobs were cancelled with no_runner. Escalated via needs_clarification for human direction.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 49920443723 riscv64 wheel job",
+          "evidence": "package / package-wheel (ubuntu-24.04-riscv, riscv64) job 153857319789 succeeded on rise-riscv-runner-1ev6rjje8.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker build and unittest suite",
+          "evidence": "exit 0, 44/44 tests passed in 0.141s (log sha256 74187ac77491ebbd439e63f8a8d1a1639c54c40094bfdd69fb8a5718d76f7d5a).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:18:01.082903+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49950056975"
+    }
+  },
+  "digests": {
+    "report": "cb8d3d877ebdd3808887a096def031e2d6b5ff70194c9ee51f5b052a2fb4d37c"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r2-49950056975",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49920443723 on head d10d7eb651040a026a52e5ce77bcc729311fca93: the riscv64 wheel job and all other wheel/docs/Ubuntu/Windows jobs passed, while lint failed on an unrelated upstream mypy 2.5.0 unused-ignore in tests/test_decoder.py:474 (outside allowed_paths) and 5 macos-latest test jobs were cancelled with no_runner. Escalated via needs_clarification for human direction."
+}

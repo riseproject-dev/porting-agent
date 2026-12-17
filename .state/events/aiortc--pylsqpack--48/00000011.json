@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T01:43:48.778500+00:00",
+  "cause": {
+    "id": "49950056975",
+    "type": "result"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723 (head https://github.com/riseproject-upstreaming/pylsqpack/commit/d10d7eb651040a026a52e5ce77bcc729311fca93), package / package-wheel (ubuntu-24.04-riscv, riscv64) (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857319789), all other 8 wheel targets, package-source, docs, and all Ubuntu/Windows tests passed, but lint (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857318315) failed on an unrelated upstream mypy 2.5.0 error in tests/test_decoder.py:474 (Unused \"type: ignore\" comment [unused-ignore], from unpinned mypy in requirements/lint.txt on https://github.com/aiortc/pylsqpack/commit/2b08e45005b05be23d9590701406c7a08e83af95), and five test (macos-latest, 3.10-3.12/3.14-3.15) jobs were cancelled with no_runner. Because tests/test_decoder.py and requirements/lint.txt are outside allowed_paths and Rule 5 forbids weakening lint on our own, how should we proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit in .github/workflows/tests.yml that disables macos-latest (no_runner) and pins mypy<2.5 in lint so fork CI turns green, while keeping the upstream PR strictly scoped to .github/workflows/build.yml.\n2. Pause until upstream aiortc/pylsqpack fixes the mypy 2.5.0 error on main, then rebase riscv64-dev onto the updated main.\n3. Extend allowed_paths to include tests/test_decoder.py and fix line 474 alongside .github/workflows/build.yml (note @jlaine prefers single-purpose PRs).\n\nRecommendation: Option 1, because the riscv64 wheel job already succeeded natively on ubuntu-24.04-riscv and Option 1 keeps the upstream PR strictly single-purpose for .github/workflows/build.yml. Choose Option 2 if you prefer waiting for upstream main to be green before submitting.",
+    "question_evidence_id": "question-aiortc--pylsqpack--48-r2-49950056975",
+    "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723 (head https://github.com/riseproject-upstreaming/pylsqpack/commit/d10d7eb651040a026a52e5ce77bcc729311fca93), package / package-wheel (ubuntu-24.04-riscv, riscv64) (https://github.com/riseproject-upstreaming/pylsqpack/actions/runs/49920443723/job/153857319789), all other 8 wheel targets, package-source, docs, and all Ubuntu/Windows tests passed, but lint (https://github.com/riseproject-upstreami",
+    "report_evidence_id": "report-aiortc--pylsqpack--48-r2-49950056975",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49952953342
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
