@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T00:08:59.199884+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "mitsuba-renderer--drjit/43",
+  "details": {
+    "fork": "riseproject-upstreaming/drjit",
+    "from_state": "queued.provisioning",
+    "head": "f8dcb6238f7f823a4129a49d365ef55d4a43d2e7",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49938133564
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
