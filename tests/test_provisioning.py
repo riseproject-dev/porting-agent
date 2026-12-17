@@ -146,7 +146,10 @@ class TestProvisioning(unittest.TestCase):
                              "publish": {"permissions": {"id-token": "write"},
                                          "steps": [{"uses": "pypa/gh-action-pypi-publish@v1"},
                                                    {"run": "twine upload dist/*"}]}}}
-        # OIDC is a write: on a pull request it may publish.
+        # An OIDC token of the fork is trusted by no relying party: an OIDC
+        # publisher fails out of the box and leaves the workflow enabled.
+        self.assertFalse(provisioning._workflow_unsafe(workflow, "jobs: {}"))
+        workflow["jobs"]["publish"]["permissions"] = {"contents": "write", "id-token": "write"}
         self.assertTrue(provisioning._workflow_unsafe(workflow, "jobs: {}"))
         workflow["jobs"]["publish"]["if"] = "startsWith(github.ref, 'refs/tags/')"
         self.assertFalse(provisioning._workflow_unsafe(workflow, "jobs: {}"))

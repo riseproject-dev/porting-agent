@@ -1172,14 +1172,16 @@ _RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts ag
                  "other. The event records the actor, the named counter, and its count at that point.")
 
 
-_RESUME_CI = _E(revision="bump", clears=("pending_human_action",),
+_RESUME_CI = _E(revision="bump", clears=("pending_human_action", "ci_bootstrap_head"),
                 restarts=("test_reruns",))
 _RESUME_CI_NOTE = ("CI on the published head is awaited again; no fresh task is requested. After "
                    "`ci_interrupted` it starts `test_reruns` (`budget.reruns`) "
                    "again for the head, and the first observation after it reruns the "
                    "interrupted jobs on the exact head through `rerun_interrupted_ci`, charging "
-                   "the restarted counter. After `head_ci_missing` nothing starts again: CI on the "
-                   "head is observed again, and takes `require_head_ci` again while it still "
+                   "the restarted counter. After `head_ci_missing` no counter starts again: CI on the "
+                   "head is observed again, the resume clears `ci_bootstrap_head`, so the controller "
+                   "configures the inherited workflows and starts CI on the head once more while it "
+                   "has no run, and `require_head_ci` is taken again while CI still "
                    "establishes no verdict. " + _RESTART_NOTE)
 
 

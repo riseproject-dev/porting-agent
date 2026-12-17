@@ -22,6 +22,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import collect
+import commands
 import effects
 import engine
 import lifecycle
@@ -139,6 +140,25 @@ class TestTheSilentWait(unittest.TestCase):
         late = dict(waiting(base_ref="main"), ci_bootstrap_head=HEAD)
         self.assertEqual(kinds(tick(late, head=HEAD, ci=no_runs(), api=api)),
                          ["require_head_ci"])
+
+    def test_a_resume_starts_ci_on_the_head_once_more(self):
+        """`g-research--ahocorasick_rs/64`: the one bootstrap of the head ran
+        while the fork's `main.yml` was disabled, so CI never started. The
+        resume a person posts once the cause is fixed clears
+        `ci_bootstrap_head`: the next pass configures the inherited
+        workflows again and reopens the PR."""
+        api = ForkApi({"ci.yaml": D2VM_CI}, {"ci.yaml": "active"})
+        rec = dict(waiting(base_ref="main"), ci_bootstrap_head=HEAD)
+        after = final(tick(rec, head=HEAD, ci=no_runs(), api=api), rec)
+        self.assertEqual(after["pending_human_action"]["kind"], lifecycle.HEAD_CI_MISSING_ACTION)
+        resumed = helpers.apply_command(after, commands.parse(
+            f"/upstreaming resume revision={after['revision']} reason=enabled"), policy_=OPEN)
+        self.assertEqual(resumed.event["kind"], "resume_ci")
+        self.assertIsNone(resumed.record.get("ci_bootstrap_head"))
+        self.assertEqual(engine.state_key(resumed.record), "development.waiting_ci")
+        later = T + timedelta(minutes=effects.CI_BOOTSTRAP_MINUTES)
+        self.assertTrue(effects.bootstrap_due(dict(resumed.record, updated_at=T.isoformat()),
+                                              later))
 
     def test_unreadable_workflows_still_ask_a_human(self):
         out = tick(waiting(), head=HEAD, ci=no_runs())

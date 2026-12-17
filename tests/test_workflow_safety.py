@@ -23,6 +23,8 @@ import handoff
 import provisioning
 
 FIXTURE = Path(__file__).parent / "fixtures" / "workflows" / "resvg-py-CI.yaml"
+TESTPYPI = "    environment: testpypi\n    permissions:\n      id-token: write\n"
+TESTPYPI_WRITES = "    environment: testpypi\n    permissions:\n      id-token: write\n      contents: write\n"
 
 
 def problem(text: str) -> str | None:
@@ -50,10 +52,6 @@ class TestTheLiveWorkflow(unittest.TestCase):
                                 "    needs:\n      - wheel-coverage-linux\n      - wheel-coverage-windows\n"
                                 "      - wheel-coverage-windows-arm64\n      - wheel-coverage-macos\n"
                                 "      - musllinux\n      - android\n      - sdist\n    environment: pypi"),
-            "testpypi on pull requests": (
-                "if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}",
-                "if: ${{ github.event_name == 'workflow_dispatch' || "
-                "github.event_name == 'pull_request' }}"),
             "a tag test that can be negated": (
                 "if: ${{ startsWith(github.ref, 'refs/tags/') }}\n    needs",
                 "if: ${{ !startsWith(github.ref, 'refs/tags/') }}\n    needs"),
@@ -65,10 +63,20 @@ class TestTheLiveWorkflow(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNotNone(problem(resvg(old, new)))
 
+    def test_an_oidc_publisher_on_pull_requests_is_enabled(self):
+        # `id-token: write` writes nothing the fork organization holds: no
+        # relying party trusts an OIDC token of the fork.
+        self.assertIsNone(problem(resvg(
+            "if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}",
+            "if: ${{ github.event_name == 'workflow_dispatch' || "
+            "github.event_name == 'pull_request' }}")))
+
     def test_an_environment_alone_is_no_gate(self):
         text = resvg("    if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}\n", "")
         self.assertIn("environment: testpypi", text)
-        self.assertIn("job testpypi writes id-token", problem(text))
+        self.assertIsNone(problem(text))
+        text = text.replace(TESTPYPI, TESTPYPI_WRITES)
+        self.assertIn("job testpypi writes contents", problem(text))
 
 
 class TestTheRule(unittest.TestCase):
@@ -92,6 +100,20 @@ class TestTheRule(unittest.TestCase):
                 text = (f"on:\n  {on}\npermissions: {{contents: write}}\n"
                         "jobs:\n  publish: {runs-on: x, steps: []}\n")
                 self.assertIsNotNone(problem(text))
+
+    def test_an_ungated_oidc_publisher_leaves_the_tests_running(self):
+        """The `main.yml` of `G-Research/ahocorasick_rs`: its `publish` job
+        has `id-token: write` and runs on every event, and only its PyPI
+        step is gated to tags. It was the fork's only CI."""
+        text = ("on:\n  push:\n    branches: [main]\n    tags: ['*']\n"
+                "  pull_request:\n    branches: [main]\n"
+                "jobs:\n  tests: {runs-on: x, steps: []}\n"
+                "  publish:\n    needs: [tests]\n    environment: release\n    runs-on: x\n"
+                "    permissions: {id-token: write}\n"
+                "    steps:\n      - uses: actions/download-artifact@v8\n"
+                "      - uses: pypa/gh-action-pypi-publish@v1\n"
+                "        if: startsWith(github.ref, 'refs/tags/')\n")
+        self.assertIsNone(problem(text))
 
     def test_a_job_permission_replaces_the_workflow_one(self):
         text = ("on: [pull_request]\npermissions: {contents: write}\n"
@@ -138,10 +160,14 @@ class TestThePipelinesOwnDispatch(unittest.TestCase):
         # `testpypi` runs on `workflow_dispatch && inputs.testpypi`; the
         # dispatch passes no input and the boolean defaults to false.
         self.assertIsNone(handoff.dispatch_refusal(resvg()))
-        self.assertIn("job testpypi writes id-token", handoff.dispatch_refusal(
-            resvg("        default: false\n", "        default: true\n")))
-        self.assertIn("job testpypi writes id-token", handoff.dispatch_refusal(
-            resvg("inputs.testpypi }}", "inputs.testpypi == true }}")))
+        writes = resvg(TESTPYPI, TESTPYPI_WRITES)
+        self.assertIsNone(handoff.dispatch_refusal(writes))
+        for old, new in (("        default: false\n", "        default: true\n"),
+                         ("inputs.testpypi }}", "inputs.testpypi == true }}")):
+            with self.subTest(old=old):
+                self.assertIsNone(handoff.dispatch_refusal(resvg(old, new)))
+                self.assertIn("job testpypi writes contents", handoff.dispatch_refusal(
+                    writes.replace(old, new)))
 
     def test_the_build_reports_why_and_dispatches_nothing(self):
         class Read:

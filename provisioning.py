@@ -528,16 +528,24 @@ def job_gated(condition, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
     return _gated(text, gates, inputs)
 
 
+# Scopes whose `write` writes nothing the fork organization holds: an OIDC
+# token of a `riseproject-upstreaming` fork is trusted by no relying party
+# (the organization has no secrets and no configured external OIDC trust),
+# so a publisher it reaches fails out of the box, as the worker prompt states.
+UNTRUSTED_SCOPES = frozenset({"id-token"})
+
+
 def _writes(permissions) -> list[str]:
-    """The scopes a `permissions` value grants write to; ``["all"]`` for
-    `write-all` or a shape that is not read."""
+    """The scopes a `permissions` value grants write to, ``UNTRUSTED_SCOPES``
+    left out; ``["all"]`` for `write-all` or a shape that is not read."""
     if permissions is None:
         return []
     if isinstance(permissions, str):
         return [] if permissions in ("read-all", "{}") else ["all"]
     if not isinstance(permissions, dict):
         return ["all"]
-    return sorted(str(k) for k, v in permissions.items() if v not in ("read", "none"))
+    return sorted(str(k) for k, v in permissions.items()
+                  if v not in ("read", "none") and str(k) not in UNTRUSTED_SCOPES)
 
 
 def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None:
@@ -546,8 +554,8 @@ def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None
     The pipeline causes `pull_request` events and pushes of its own branches
     on the fork, so a workflow it enables runs on them. A workflow triggered
     by `pull_request_target` or `workflow_run` is never enabled. Every job
-    that writes (any scope at `write`, `id-token` included, from its own
-    `permissions` or else the workflow's) must be unable to run on those
+    that writes (any scope at `write` but those of ``UNTRUSTED_SCOPES``, from
+    its own `permissions` or else the workflow's) must be unable to run on those
     events: its `if:` gates it to tags, a release or a manual dispatch
     (``job_gated``), or the whole workflow cannot be triggered by them
     (``may_fire_on_pipeline_events``). A bare test of a boolean
