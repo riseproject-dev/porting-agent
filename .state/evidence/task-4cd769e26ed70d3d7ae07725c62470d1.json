@@ -1,0 +1,165 @@
+{
+  "collected_at": "2026-12-17T17:42:43.100506+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/publish-python.yml",
+      ".github/workflows/python.yml",
+      "knowledge/runtimes/python-package.md",
+      "crates/bashkit-python/README.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "chore",
+          "fix",
+          "feat",
+          "test",
+          "ci",
+          "docs"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-4cd769e26ed70d3d7ae07725c62470d1",
+        "path": ".state/evidence/history-4cd769e26ed70d3d7ae07725c62470d1.json",
+        "sha256": "57fca89d0a395d989e7d5c26f67dc02fff9173f7996e53291e9ef4ed309e6b63"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499901076-50056204204-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Audit' failed (failure)",
+            "job 'Check' failed (failure)",
+            "job 'Callback loops (macos-latest) (interpreter)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/coverage.yml run 50056204204 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`bashkit` has zero required runtime dependencies, 7 optional/dev PyPI dependencies (`pytest`, `pytest-asyncio`, `pytest-timeout`, `langchain-core`, `langchain-anthropic`, `deepagents`, `pydantic-ai`), and 1 reverse dependent (`arize-phoenix/23.0.0`).\n\nComparing the project-graph output against `crates/bashkit-python/pyproject.toml` confirms exact agreement on all 7 optional/dev dependencies (`[project.optional-dependencies]` defines `langchain`, `deepagents`, `pydantic-ai`, and `dev`) and zero base `dependencies`. The project graph omits the PEP 517 build-system requirement `maturin>=1.4,<2.0` (which we verified directly on PyPI: `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` is published) and the Rust crate graph (`Cargo.lock`, which builds cleanly for `riscv64gc-unknown-linux-gnu` as proved by `riseproject-dev/python-wheels`). All 7 optional/dev Python dependencies ship pure-Python `py3-none-any` wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish-python.yml",
+                ".github/workflows/python.yml",
+                "knowledge/runtimes/python-package.md",
+                "crates/bashkit-python/README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add a native Linux `riscv64` glibc row (`os: linux`, `target: riscv64`, `runs-on: ubuntu-24.04-riscv`) to the `build` job matrix in `.github/workflows/publish-python.yml`, mirroring the existing `aarch64` native row (`ubuntu-24.04-arm` from `#1495`). Omit `musllinux_1_1` for `riscv64` because `rustup.rs` ships no riscv64 musl host toolchain and `PyO3/maturin-action` v1.51.0 only maps `riscv64gc-unknown-linux-gnu` (`quay.io/pypa/manylinux_2_39_riscv64:latest`) on `riscv64` hosts. Verify whether `actions/setup-python` on `ubuntu-24.04-riscv` works or should be skipped for Linux container builds…",
+                  "paths": [
+                    ".github/workflows/publish-python.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`publish-python.yml`'s `test-builds` job currently smoke-tests only `ubuntu-24.04` (`x86_64`), `macos-latest`, and `windows-latest` (it does not run on `aarch64`), while `python.yml` runs per-PR wheel builds and pytest on `ubuntu-24.04`. Both files are in scope if a `riscv64` smoke test or PR wheel-build validation job is added; any edit must preserve `scripts/check_workflow_parity.py` (`python-version` parity between `python.yml:test` and `publish-python.yml:test-builds`) and `scripts/tests/test_ci_supply_chain.py` (`persist-credentials: false`, 40-char action SHAs). Note that `uvloop` has n…",
+                  "paths": [
+                    ".github/workflows/publish-python.yml",
+                    ".github/workflows/python.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Built wheels upload as `pypi_files-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'manylinux' }}`, so the new `riscv64` wheel (`pypi_files-linux-riscv64-manylinux`) is automatically gathered by `inspect` (`twine check dist/*`) and `publish` (`uv publish --trusted-publishing always dist/*`) via `pattern: pypi_files-*`. `.github/workflows/release.yml` dispatches `publish-python.yml --ref \"$TAG\"` with no architecture list.",
+                  "paths": [
+                    ".github/workflows/publish-python.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`crates/bashkit-python/pyproject.toml` (`maturin>=1.4,<2.0`, `dynamic = [\"version\"]`) and `crates/bashkit-python/Cargo.toml` (`pyo3` with `abi3-py39`) are architecture-independent and require no modifications for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`knowledge/runtimes/python-package.md` currently lists '7 platforms: Linux x86_64/aarch64 (manylinux glibc + musllinux_1_1)...' and '**7 native wheels per release**', and `crates/bashkit-python/README.md` (`## Platform Support`) lists Linux `x86_64`, `aarch64`. Both should be updated to include Linux `riscv64` (manylinux glibc) and 8 native wheels per release, and validated with `just check-okf` and `just check-doc-links`.",
+                  "paths": [
+                    "knowledge/runtimes/python-package.md",
+                    "crates/bashkit-python/README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No Rust or C source changes are needed. `crates/bashkit` defaults to `ring` (not `aws-lc-rs`) for TLS, has no `riscv64`-incompatible `cfg(target_arch)` gates (the only non-wasm `target_arch` gate in `crates/bashkit` is an `x86_64`-only `size_of::<Val>()` assertion in `crates/bashkit/src/builtins/jq/jaq_json/mod.rs`), and builds and passes all Python tests on `linux/riscv64` as proved by `riseproject-dev/python-wheels` releases `0.17.1`-`0.19.0`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-everruns--bashkit--86-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-everruns--bashkit--86-r0.json",
+            "sha256": "131d0bb615e05c919e71b4b5a5f437c29fe4fee66aff19a2ca5d1a49d71612c8"
+          },
+          "summary": "Planned riscv64 Linux wheel upstreaming for everruns/bashkit (v0.24.0). Latest PyPI release ships 8 wheels (x86_64/aarch64 manylinux and musllinux, macOS x86_64/arm64, Windows x86_64, Pyodide wasm32) plus sdist, with no riscv64 wheel. Upstream publish-python.yml already uses native per-architecture runners (ubuntu-24.04-arm for aarch64, added in #1495 to avoid cross-compile crypto toolchain gaps) and pins PyO3/maturin-action v1.51.0, which natively supports riscv64 via quay.io/pypa/manylinux_2_39_riscv64:latest. Downstream riseproject-dev/python-wheels already builds and tests cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64 wheels cleanly with zero source patches, and all build/core-test dependencies have riscv64 or pure-Python wheels on public PyPI. Recommended decision: develop (configuration_integration) adding a native ubuntu-24.04-riscv glibc build row to .github/workflows/publish-python.yml, optional riscv64 validation in .github/workflows/python.yml, and platform documentation updates in knowledge/runtimes/python-package.md and crates/bashkit-python/README.md."
+        }
+      ],
+      "requested_at": "2026-12-17T17:42:43.100506+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/everruns/bashkit\n\n### Packages\n\nbashkit\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bashkit.yml (cibuildwheel)\n- version analysed: 0.19.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.4`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c37a3ed420c0cef7a3a2274bdcd1866d1150defe48a3aac0e32d7ef9b28403d5",
+        "id": 6703559795,
+        "number": 86,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/86"
+      }
+    },
+    "contribution_id": "everruns--bashkit/86",
+    "dedupe_key": "everruns--bashkit/86@g0.r5:development_repair",
+    "distributions": [
+      "bashkit"
+    ],
+    "expected_head": "d3e62c738658173eaa5da6569f379431b135eac6",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/bashkit",
+    "fork_name": "bashkit",
+    "fork_repository_id": 1499901076,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499901076-50056204204-1",
+      "plan-everruns--bashkit--86-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 86,
+    "upstream": "everruns/bashkit",
+    "upstream_facing": false,
+    "upstream_repository_id": 1146339724
+  },
+  "digests": {
+    "task_id": "4cd769e26ed70d3d7ae07725c62470d1f03c13c831ec4d744fcf36efb5ec7c0f"
+  },
+  "evidence_id": "task-4cd769e26ed70d3d7ae07725c62470d1",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task everruns--bashkit/86@g0.r5:development_repair"
+}

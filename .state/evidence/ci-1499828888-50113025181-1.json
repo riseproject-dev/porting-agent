@@ -1,0 +1,232 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d577ecf2c87685e96d4f772a5218517f0e98691c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154514748792,
+        "name": "Main changed since the last green run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154514749960,
+        "name": "Main changed since the last green run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154514753954,
+        "name": "All tests passed",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516177425,
+        "name": "PR conventions",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516178738,
+        "name": "Detect test areas",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516179297,
+        "name": "TypeScript packages and CLIs",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516179540,
+        "name": "Python bindings",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516179692,
+        "name": "Node addon (${{ matrix.triple }}, older glibc)",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516179744,
+        "name": "TPM device key",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516179787,
+        "name": "Worker integration",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516180103,
+        "name": "Workspace-hack up to date",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516180152,
+        "name": "Rust check",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516180160,
+        "name": "Rust crates",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516180477,
+        "name": "WebAssembly crates",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516180650,
+        "name": "CLI extensions (${{ matrix.part }})",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154516182005,
+        "name": "All tests passed",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154516710751,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154516710773,
+        "name": "test (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154516710779,
+        "name": "wheels (ubuntu-latest, x86_64, 2014)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154516710786,
+        "name": "wheels (ubuntu-24.04-arm, aarch64, 2_28)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154516710860,
+        "name": "wheels (ubuntu-latest, riscv64, 2_31)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/alien",
+    "repository_id": 1499828888,
+    "run_attempt": 1,
+    "run_id": 50113025181,
+    "test_merge_sha": null,
+    "workflow_id": 457112378,
+    "workflow_path": ".github/workflows/ci-fork.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T17:42:43.100506+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "debug_present": false,
+  "evidence_id": "ci-1499828888-50113025181-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci-fork.yml run 50113025181 attempt 1: passed"
+}

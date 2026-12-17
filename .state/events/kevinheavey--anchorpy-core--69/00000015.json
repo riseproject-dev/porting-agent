@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T17:42:43.100506+00:00",
+  "cause": {
+    "id": "comment-7814954252",
+    "type": "command"
+  },
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "queued.idle",
+    "verb": "refresh_planning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "development",
+    "revision": 3
+  },
+  "kind": "refresh_planning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50116709363
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "idle",
+    "phase": "queued",
+    "revision": 4
+  }
+}

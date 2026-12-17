@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T17:42:43.100506+00:00",
+  "cause": {
+    "id": "clean-head-ci-65cc033ad24a",
+    "type": "observation"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "ci_state": "missing",
+    "from_state": "handoff.preparing",
+    "head": "65cc033ad24a66a995d6d338023b310fe7f3ee10",
+    "to_state": "handoff.waiting_human",
+    "verb": "require_clean_head_ci",
+    "why": "the required workflow cannot be dispatched"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "require_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50116709363
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

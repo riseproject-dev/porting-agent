@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "provisioning",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -43,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": "ci-1499933591-49963936505-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,15 +57,9 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_question",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T12:37:10.613331+00:00"
-  },
-  "phase": "development",
-  "plan_evidence_id": "plan-kevinheavey--anchorpy-core--69-r0",
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
@@ -78,16 +72,19 @@
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "kevinheavey--anchorpy-core",
-  "refresh": null,
+  "refresh": {
+    "command_id": "comment-7814954252",
+    "from_phase": "development",
+    "head_sha": "f8648f1174c9582bf848e340b4dc74614659c92a",
+    "pr_number": 1,
+    "reason": ""
+  },
   "release_acceptance": null,
   "retirement": null,
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
-  "scope_coverage_complete": true,
-  "scope_paths": [
-    ".github/workflows/build.yml",
-    ".github/workflows/release.yml"
-  ],
+  "scope_coverage_complete": false,
+  "scope_paths": null,
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -99,7 +96,7 @@
     "number": 69,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/69"
   },
-  "updated_at": "2026-12-17T12:37:10.613331+00:00",
+  "updated_at": "2026-12-17T17:42:43.100506+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",

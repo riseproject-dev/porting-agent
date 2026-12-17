@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T17:42:43.100506+00:00",
+  "cause": {
+    "id": "ci-1499828888-50113025181-1",
+    "type": "observation"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "47815f3e4cce896496fb5c89c46a6346604e1e4e",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50116709363
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
