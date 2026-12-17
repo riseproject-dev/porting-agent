@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 3,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499380773-50143824317-1",
+    "head": "e64e012ac1c62afe4bbed83644148ffc9fa89088",
+    "revision": 5
+  },
+  "last_ci_evidence_id": "ci-1499380773-50143824317-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T22:19:25.256909+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-amitdev--lru-dict--23-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -93,7 +103,7 @@
     "number": 23,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/23"
   },
-  "updated_at": "2026-12-17T19:58:06.810371+00:00",
+  "updated_at": "2026-12-17T22:19:25.256909+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0",

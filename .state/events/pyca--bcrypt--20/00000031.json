@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T22:19:25.256909+00:00",
+  "cause": {
+    "id": "pyca--bcrypt/20@g0.r10:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "tests on ubuntu-rolling:armv7l",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "pyca--bcrypt/20@g0.r10:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50171166866
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "agent_running"
+  }
+}

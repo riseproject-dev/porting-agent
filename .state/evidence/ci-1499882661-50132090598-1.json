@@ -1,0 +1,132 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "706664c562d85062ea933b92e7142c02682b9347",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154581865463,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154581865916,
+        "name": "Build cp314 macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154581866105,
+        "name": "Build cp314 macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154581866197,
+        "name": "Build cp314 ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154581866393,
+        "name": "Build cp314 ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154581866397,
+        "name": "Build cp314 ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154591504961,
+        "name": "Test sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154715182507,
+        "name": "check-macos-linux",
+        "runner_labels": [
+          "Ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154715184424,
+        "name": "Test ${{ matrix.python }} ${{ matrix.os }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154715186157,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cmeel-tinyxml2",
+    "repository_id": 1499882661,
+    "run_attempt": 1,
+    "run_id": 50132090598,
+    "test_merge_sha": null,
+    "workflow_id": 457171214,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T22:19:25.256909+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "debug_present": false,
+  "evidence_id": "ci-1499882661-50132090598-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'check-macos-linux' failed (failure)",
+    "job 'Build cp314 macos-15' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 50132090598 attempt 1: failed"
+}
