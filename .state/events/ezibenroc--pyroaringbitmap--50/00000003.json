@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:58:10.126560+00:00",
+  "cause": {
+    "id": "ezibenroc--pyroaringbitmap/50@g0.r0:planning",
+    "type": "tick"
+  },
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "planning.idle",
+    "task": "planning",
+    "to_state": "planning.agent_running",
+    "verb": "dispatch_planning",
+    "work": "ezibenroc--pyroaringbitmap/50@g0.r0:planning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "dispatch_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49936437044
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "agent_running"
+  }
+}

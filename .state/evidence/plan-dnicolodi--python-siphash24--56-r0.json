@@ -1,0 +1,702 @@
+{
+  "collected_at": "2026-12-16T23:58:10.126560+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "bus1/cabuild/action/msdevshell",
+              "sha": "06ea2833eef61e9b0d0ce0d728416e617e4fb1fe",
+              "version": "v1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+              "version": "v1.14.2"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        include:\n          - os: ubuntu-latest\n          - os: ubuntu-24.04-arm\n          - os: windows-latest\n            architecture: x86\n          - os: windows-latest\n            architecture: x64\n          - os: windows-11-arm\n            architecture: arm64\n          - os: macos-15-intel\n          - os: macos-14",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "       matrix:\n         include:\n           - os: ubuntu-latest\n           - os: ubuntu-24.04-arm\n+          - os: ubuntu-24.04-riscv\n           - os: windows-latest",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/lint.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "bus1/cabuild/action/msdevshell",
+              "sha": "06ea2833eef61e9b0d0ce0d728416e617e4fb1fe",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: Modernize wheel building job and add wheels for arm64 Windows",
+          "ci: Run zizmor",
+          "ci: Update actions and tighten workflow definitions",
+          "ci: Test on Python 3.15 too",
+          "ci: Use trusted publishing to push releases to PyPI"
+        ],
+        "observations": "All 66 commits use concise imperative titles (max 65 chars, median 32 chars). Since 2024, every workflow commit uses the `ci:` prefix followed by a capitalized verb (14 `ci:` commits, 1 `docs:` commit). Only 1 historical commit ended with a period; no commits use `Signed-off-by:` trailers. Commit bodies are optional (present in 21/66 commits) and explain motivation when needed.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "docs:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 66,
+          "range": "5dce6eeda5d4..2f762573726b"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 66 non-merge commits from initial import (`5dce6eeda5d4`) through `v1.9` (`2f762573726b`); recent CI commits consistently use the `ci:` prefix followed by a capitalized imperative summary.",
+            "url": "https://github.com/dnicolodi/python-siphash24/commits/2f762573726bd0775d85a7ac853958c4e76680a1"
+          }
+        ],
+        "title_lengths": {
+          "max": 65,
+          "median": 32,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "All files must carry valid SPDX license headers passing `python -m reuse lint` (enforced by `.github/workflows/lint.yml`).",
+          "All GitHub Actions workflows must pass `zizmor .` with `zizmor.yml` (`actions/*: ref-pin`, third-party actions pinned by full commit SHA, `permissions: {}`, `persist-credentials: false`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory and `docs/` contain no `CONTRIBUTING*` or `DEVELOPMENT.md` file; repository standards are enforced via `.github/workflows/lint.yml` (`reuse` and `zizmor`).",
+            "url": "https://github.com/dnicolodi/python-siphash24/tree/2f762573726bd0775d85a7ac853958c4e76680a1"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "The `.github/` directory contains only `workflows/` (`docs.yml`, `lint.yml`, `tests.yml`, `wheels.yml`) and no pull request template.",
+            "url": "https://github.com/dnicolodi/python-siphash24/tree/2f762573726bd0775d85a7ac853958c4e76680a1/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/wheels.yml` minimal and aligned with the native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv`).",
+          "Ensure `.github/workflows/lint.yml` (`reuse lint` and `zizmor .`) passes cleanly without introducing unpinned third-party actions.",
+          "Use a concise `ci:` prefixed imperative commit title and do not edit `CHANGELOG.rst` (updated only in release commits)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal, preserve SPDX headers for `reuse lint`, pass `zizmor .` (no unpinned third-party actions), use `ci:` commit prefix, and follow the native runner matrix style introduced in commit `d8da04c50fcb65ec1018d3fcb7c2845ad599997b`.",
+                "login": "dnicolodi",
+                "review_urls": [
+                  "https://github.com/dnicolodi/python-siphash24/pull/16",
+                  "https://github.com/dnicolodi/python-siphash24/commit/d8da04c50fcb65ec1018d3fcb7c2845ad599997b"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/wheels.yml",
+          "Merged PRs touching .github/workflows/wheels.yml (#16, #7, #5)"
+        ],
+        "sources": [
+          {
+            "finding": "`@dnicolodi` is the sole reviewer and maintainer for `.github/workflows/wheels.yml`, enforcing `zizmor`, `reuse`, and native runner matrix entries.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/16"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dnicolodi--python-siphash24/56",
+    "dependency_graph": {
+      "assessment": "`siphash24` 1.9 has zero runtime dependencies in both the project graph and `pyproject.toml`, and is a direct dependency of `pytools` 2026.1.1.\n\nComparison with the checkout:\n- Runtime dependencies: both the project graph and `pyproject.toml` confirm zero runtime dependencies (`requires-python = \">=3.7\"`).\n- Build-system dependencies (omitted from the PyPI runtime graph): `pyproject.toml` specifies `cython >= 3.1.0`, `meson >= 1.0.0`, and `meson-python >= 0.18.0` (which transitively pulls `packaging` and `pyproject-metadata`, plus `ninja` when not on PATH). All of these are available on public PyPI for `linux/riscv64` as pure-Python `py3-none-any` wheels (and `ninja` has `manylinux_2_31_riscv64` wheels).\n- Native C subprojects (omitted from the PyPI graph): `subprojects/libcsiphash-1.wrap` (`c-util/c-siphash` v1.1.0) and `subprojects/libcstdaux-1.wrap` (`c-util/c-stdaux` v1.5.0) are statically linked by Meson and compile cleanly on `linux/riscv64`.\n- Reverse dependencies: the project graph confirms `pytools` 2026.1.1 directly depends on `siphash24`, matching the tracking issue note that upstreaming `siphash24` unblocks 1 downstream `python-wheels` port.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24",
+      "query": {
+        "dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?p ?target WHERE {\n  VALUES ?pkg {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24/1.9>\n  }\n  ?pkg ?p ?target .\n  FILTER(?p IN (core:directlyDependsOn, core:dependsOn, core:buildDependsOn, core:isDirectDependencyOf, core:hasDependency))\n} LIMIT 100",
+        "reverse_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?depender ?dependerName ?p WHERE {\n  ?depender ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24> .\n  FILTER(?p IN (core:directlyDependsOn, core:dependsOn, core:buildDependsOn, core:requires))\n  OPTIONAL { ?depender core:isVersionOf ?id . ?id core:identityName ?dependerName }\n} LIMIT 100",
+        "source_package_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24/1.9> ?p ?o .\n}"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "latest_source_package": "https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24/1.9",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/siphash24",
+        "produced_binaries_count": 63,
+        "requires_python": ">=3.7",
+        "reverse_dependencies": [
+          {
+            "depender": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytools/2026.1.1",
+            "dependerName": "pytools",
+            "predicate": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+          }
+        ],
+        "riscv64_binaries_count": 0
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`python-siphash24` is a Cython and Meson wrapper around `c-siphash` providing streaming SipHash-1-3 and SipHash-2-4.",
+      "PyPI release `1.9` ships 63 wheels across x86_64, aarch64, macOS, and Windows (including arm64), but no `riscv64` wheels.",
+      "The package builds and passes all 13 tests and `check.py` natively on `linux/riscv64` using public PyPI dependencies only.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` row to `.github/workflows/wheels.yml`.",
+      "Next: implement the one-line matrix addition on the fork and verify `cibuildwheel==4.2.1`, `reuse`, and `zizmor` checks."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Daniele Nicolodi (`@dnicolodi`)",
+        "role": "Creator and sole maintainer of `dnicolodi/python-siphash24` (author of 65 of 66 commits, all releases, and all PyPI publications).",
+        "sources": [
+          "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/pyproject.toml",
+          "https://github.com/dnicolodi/python-siphash24/pull/16"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds use `python -m build` (PEP 517 backend `mesonpy`, invoking Meson >= 1.0.0, Cython >= 3.1.0, and C11 compilation of the `libcsiphash-1` v1.1.0 and `libcstdaux-1` v1.5.0 static subprojects).\n\nTests run via `python -m unittest test.py` (13 unit tests covering SipHash-2-4 digests, keys, streaming updates, types, and buffer protocol) and `PYTHONHASHSEED=0 python check.py` (comparing against CPython's internal SipHash).\n\nCI runs four workflows:\n- `.github/workflows/tests.yml`: builds and runs `test.py` and `check.py` on `ubuntu-latest`, `macos-latest`, and `windows-latest` across CPython 3.8 through 3.15t.\n- `.github/workflows/wheels.yml`: triggered on `v[0-9]*` tags; builds and tests wheels via `pipx run --python 3.14 cibuildwheel==4.2.1` (`CIBW_TEST_COMMAND: python {project}/test.py`), builds the sdist, and publishes to PyPI via Trusted Publishing.\n- `.github/workflows/lint.yml`: runs `reuse lint` (SPDX license headers) and `zizmor .` (GitHub Actions security linting).\n- `.github/workflows/docs.yml`: builds Sphinx documentation and deploys to GitHub Pages on `master`.",
+      "build_systems": [
+        "meson",
+        "meson-python",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.9 (`https://pypi.org/pypi/siphash24/1.9/json`) publishes 64 files: 1 sdist (`siphash24-1.9.tar.gz`) and 63 wheels across `manylinux2014_x86_64`/`manylinux_2_28_x86_64`, `manylinux2014_aarch64`/`manylinux_2_28_aarch64`, `macosx_10_9_x86_64`/`macosx_10_13_x86_64`/`macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win32`, `win_amd64`, and `win_arm64` for CPython 3.9 through 3.15t. Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "siphash24",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/siphash24/"
+        },
+        {
+          "evidence": "Downstream RISE wheel index publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `siphash24` 1.8 and 1.9 (cp312, cp313, cp314, cp314t) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (siphash24)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/siphash24/"
+        },
+        {
+          "evidence": "Community-maintained conda-forge feedstock builds `siphash24` 1.9 from the PyPI sdist; it is maintained separately from upstream PyPI releases and does not target `linux-riscv64`.",
+          "kind": "distribution_package",
+          "name": "conda-forge siphash24-feedstock",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/conda-forge/siphash24-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "All required toolchain components are mature on `linux/riscv64`:\n- Compiler and C subprojects: GCC 13.3.0 (C11) compiles `c-siphash` v1.1.0 and `c-stdaux` v1.5.0 cleanly with no architecture-specific assembly or unaligned-access bugs on `riscv64`.\n- Python build dependencies on public PyPI: `cython==3.3.2` (`py3-none-any`), `meson==1.12.1` (`py3-none-any`), `meson-python==0.22.1` (`py3-none-any`), `packaging==26.4` (`py3-none-any`), `pyproject-metadata==0.12.1` (`py3-none-any`), and `ninja==1.13.0` (`py3-none-manylinux_2_31_riscv64.whl`). No `pypi.riseproject.dev` index is required.\n- Wheel builder: `cibuildwheel==4.2.1` (already pinned in `.github/workflows/wheels.yml`) supports `riscv64` natively via `quay.io/pypa/manylinux_2_39_riscv64` across `cp39` through `cp315t`.\n- Docker verification: In `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3, GCC 13.3.0), `python -m build --wheel` produced `siphash24-1.9-cp312-cp312-linux_riscv64.whl`, `python -m unittest -v test.py` passed 13/13 tests in 0.026s, and `PYTHONHASHSEED=0 python check.py` exited 0."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `- os: ubuntu-24.04-riscv` to `.github/workflows/wheels.yml` on the fork branch `riscv64-dev` with a concise `ci:` commit message.",
+        "Verify that `.github/workflows/lint.yml` (`reuse lint` and `zizmor .`) and `.github/workflows/tests.yml` pass on the fork PR.",
+        "Validate `cibuildwheel==4.2.1` `manylinux_2_39_riscv64` wheel building and `test.py` execution on `ubuntu-24.04-riscv` (noting `wheels.yml` is tag-triggered upstream) and explain the RISE RISC-V Runners App setup (and QEMU fallback option) in the upstream PR description."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheel builds are configured in `.github/workflows/wheels.yml` using `cibuildwheel==4.2.1`. Adding `- os: ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.include` enables native `manylinux_2_39_riscv64` wheel builds across CPython 3.9 through 3.15t without changing `pyproject.toml` or `meson.build`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/wheels.yml` runs `CIBW_TEST_COMMAND: python {project}/test.py` inside each built wheel environment on every runner row. `.github/workflows/tests.yml` does not test `ubuntu-24.04-arm` or `windows-11-arm` and needs no changes.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload` job in `.github/workflows/wheels.yml` downloads all `wheels-*` artifacts with `merge-multiple: true` and publishes them to PyPI via `pypa/gh-action-pypi-publish`. No changes outside `wheels.yml` are needed for riscv64 wheels to be published on the next `v[0-9]*` tag.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`mesonpy` backend, `requires-python = \">=3.7\"`) and `meson.build` require no architecture-specific changes for `riscv64`; all build requirements resolve from public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/index.rst` state generically that wheels are built for common platforms and more can be added as needed, without listing specific CPU architectures. `CHANGELOG.rst` is updated only by `@dnicolodi` in release commits.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`siphash24.pyx.in` and the Meson subprojects (`c-util/c-siphash` v1.1.0 and `c-util/c-stdaux` v1.5.0) are portable C11/Cython with no architecture-specific assembly or endian/alignment issues on `riscv64`, as verified by the `linux/riscv64` Docker build and test run.",
+          "paths": []
+        }
+      ],
+      "rationale": "`dnicolodi/python-siphash24` is a clean, bounded `configuration_integration` candidate:\n\n- **Release coverage**: PyPI release `1.9` ships 63 binary wheels across Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`, `win_arm64`) for CPython 3.9 through 3.15t, plus the sdist, but zero `riscv64` wheels.\n- **Dependencies and build verification**: Runtime dependencies are empty. Build dependencies (`cython>=3.1.0`, `meson>=1.0.0`, `meson-python>=0.18.0`, plus transitive `packaging`, `pyproject-metadata`, and `ninja`) are all available on public PyPI for `linux/riscv64` as pure-Python or `manylinux_2_31_riscv64` wheels, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not needed. A local `linux/riscv64` Docker reproduction build in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `siphash24-1.9-cp312-cp312-linux_riscv64.whl` and passed all 13 unit tests in `test.py` plus `check.py` with zero code changes.\n- **Architecture precedent and runner topology**: In commit `d8da04c50fcb65ec1018d3fcb7c2845ad599997b`, `@dnicolodi` explicitly removed `docker/setup-qemu-action` and migrated `.github/workflows/wheels.yml` to a **dedicated native-per-architecture runner topology** (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-11-arm`, `macos-15-intel`, `macos-14`) running `cibuildwheel==4.2.1`. Because `cibuildwheel==4.2.1` already supports `manylinux_2_39_riscv64` (`cp39` through `cp315t`) natively, adding `- os: ubuntu-24.04-riscv` directly follows the established native-per-architecture precedent with a single-line matrix change, and `CIBW_TEST_COMMAND: python {project}/test.py` automatically tests every built wheel.\n- **Risks and maintainer options**: `ubuntu-24.04-riscv` is provided by the free RISE RISC-V Runners GitHub App (`https://github.com/apps/rise-risc-v-runners` / personal-account app) rather than GitHub's built-in runners, so `@dnicolodi` will need to install that app on `dnicolodi/python-siphash24` for tagged release runs. If `@dnicolodi` prefers not to install a third-party runner app, the straightforward fallback is an `ubuntu-latest` row with `architecture: riscv64` and a SHA-pinned `docker/setup-qemu-action` (`platforms: riscv64`), matching the pattern he previously used for `aarch64` before `d8da04c50fcb65ec1018d3fcb7c2845ad599997b`. Additionally, because `.github/workflows/wheels.yml` currently triggers only on `v[0-9]*` tags (no `pull_request` or `workflow_dispatch`), validating the wheel build in fork CI will require temporarily triggering or verifying via a fork test run or local `cibuildwheel` / Docker check before submitting the clean one-line commit upstream.",
+      "required_changes": [
+        "Add `- os: ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.include` in `.github/workflows/wheels.yml`."
+      ],
+      "why": [
+        "PyPI release `1.9` publishes wheels for x86_64 and aarch64 Linux, macOS, and Windows (including arm64), but omits `riscv64`.",
+        "Docker verification on `linux/riscv64` confirms `python-siphash24` builds and passes `test.py` and `check.py` with public PyPI dependencies only.",
+        "`wheels.yml` already uses `cibuildwheel==4.2.1` (which supports `manylinux_2_39_riscv64`) and a native-per-architecture runner topology.",
+        "Adding `- os: ubuntu-24.04-riscv` to `.github/workflows/wheels.yml` is a one-line `configuration_integration` change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the maintainer's domain (`grinta.net`) and the broader web for any project blog or release announcement posts."
+        },
+        "findings": "No project blog or maintainer blog posts about `python-siphash24` were found; releases are documented in `CHANGELOG.rst`.",
+        "justification": "Verified via web search across `grinta.net` and general search that `dnicolodi/python-siphash24` has no official blog or external release announcement feed.",
+        "queries": [
+          "pi-web-access web_search '\"python-siphash24\" OR \"siphash24\" site:grinta.net'",
+          "pi-web-access web_search '\"python-siphash24\" blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements and platform additions (such as Windows arm64 in 1.9 and free-threading in 1.8) are recorded only in `CHANGELOG.rst` and GitHub Issues.",
+            "url": "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/CHANGELOG.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 repository workflow files, their git commit history back to initial import, and recent GitHub Actions workflow runs including the `v1.9` release build."
+        },
+        "findings": "CI consists of `tests.yml`, `wheels.yml`, `lint.yml`, and `docs.yml`. Key findings:\n- Architecture precedent: In `d8da04c50fcb65ec1018d3fcb7c2845ad599997b`, `@dnicolodi` explicitly migrated `wheels.yml` from QEMU emulation to a native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-11-arm`, `macos-15-intel`, `macos-14`) using `cibuildwheel==4.2.1`.\n- Trigger and fork guards: `wheels.yml` currently triggers only on `push: tags: ['v[0-9]*']` (no `pull_request` or `workflow_dispatch` trigger, and no `github.repository ==` guard). The `upload` job is guarded by `if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')` and `environment: upload`.\n- Linting gates: `lint.yml` runs `reuse lint` and `zizmor .` on every push to `master` and every PR. Any modified workflow must keep its SPDX header and satisfy `zizmor` (`permissions: {}`, `persist-credentials: false`, `actions/*` ref-pinned, non-`actions/*` SHA-pinned).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) dnicolodi/python-siphash24",
+          "git log -p .github/workflows/wheels.yml and commits d8da04c50fcb65ec1018d3fcb7c2845ad599997b, 784ff32af92c6479d55ddec6b622a1654ae44850, 3ca29652c010d70ff550d3ac5f6472376fb3341d"
+        ],
+        "sources": [
+          {
+            "finding": "Removed `docker/setup-qemu-action` and `workflow_dispatch`, switched Linux `aarch64` to native `ubuntu-24.04-arm`, added native `windows-11-arm`, and bumped `cibuildwheel==4.2.1`.",
+            "url": "https://github.com/dnicolodi/python-siphash24/commit/d8da04c50fcb65ec1018d3fcb7c2845ad599997b"
+          },
+          {
+            "finding": "Added `zizmor==1.29.0` to `.github/workflows/lint.yml` with `zizmor.yml` enforcing `actions/*: ref-pin` (third-party actions must be full-SHA pinned).",
+            "url": "https://github.com/dnicolodi/python-siphash24/commit/3ca29652c010d70ff550d3ac5f6472376fb3341d"
+          },
+          {
+            "finding": "Release `v1.9` `wheels.yml` run completed with conclusion `success`, building and uploading all 63 wheels and the sdist to PyPI via Trusted Publishing.",
+            "url": "https://github.com/dnicolodi/python-siphash24/actions/runs/34278643129"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and configuration file in the upstream repository at HEAD (`2f762573726bd0775d85a7ac853958c4e76680a1`)."
+        },
+        "findings": "Both `README.rst` and `docs/index.rst` state that 'More platforms can be added to the build job as needed' and do not list individual architectures, so no documentation edits are required when adding `riscv64` wheels. There are no `CONTRIBUTING.md`, `CODEOWNERS`, or PR template files. All files require SPDX license headers verified by `reuse lint`, and workflows must pass `zizmor .`.",
+        "highlights": [
+          "`README.rst` and `docs/index.rst` explicitly state that more platforms can be added to the wheel build job as needed.",
+          "Neither `README.rst` nor `docs/index.rst` enumerates individual CPU architectures, so no documentation update is needed.",
+          "All repository files require SPDX headers (`reuse lint`) and workflows must pass `zizmor .` (`zizmor.yml`)."
+        ],
+        "queries": [
+          "Read README.rst, CHANGELOG.rst, docs/index.rst, docs/conf.py, pyproject.toml, meson.build, zizmor.yml in checkout",
+          "Checked for CONTRIBUTING*, DEVELOPMENT.md, CODEOWNERS, PULL_REQUEST_TEMPLATE* across root, .github/, and docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly states that binary wheels are provided for all supported Python releases on the most common platforms and that 'More platforms can be added to the build job as needed.'",
+            "url": "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/README.rst"
+          },
+          {
+            "finding": "Repeats the same platform-wheel statement without enumerating specific CPU architectures, and includes `CHANGELOG.rst` for release notes.",
+            "url": "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/docs/index.rst"
+          },
+          {
+            "finding": "Configures `zizmor` with `unpinned-uses` policy `actions/*: ref-pin`; third-party actions must be pinned to a full commit SHA.",
+            "url": "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/zizmor.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched the full `projects.yml` file at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `siphash` or `dnicolodi`."
+        },
+        "findings": "No matching project report or `projects.yml` entry exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing (584 entries) and searching the entire `projects.yml` file in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries checked for siphash/dnicolodi)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (182762 bytes checked for siphash/dnicolodi)",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 files and no report matching `siphash24`, `python-siphash24`, or `dnicolodi`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` manifest contains zero lines matching `siphash` or `dnicolodi`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all upstream metadata and documentation for linked mailing lists and searched the web for any project mailing list or forum."
+        },
+        "findings": "The project has no dedicated mailing list or discussion forum; all upstream communication takes place on GitHub Issues and PRs.",
+        "justification": "Verified from `pyproject.toml`, `README.rst`, `docs/index.rst`, and web search that `dnicolodi/python-siphash24` does not maintain a mailing list or forum; GitHub Issues is the sole official tracker.",
+        "queries": [
+          "pi-web-access web_search '\"python-siphash24\" mailing list OR google groups OR discourse OR discuss.python.org'",
+          "Inspected pyproject.toml [project.urls], README.rst, and docs/index.rst for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Documentation, Source, and GitHub Issue Tracker; no mailing list or forum exists.",
+            "url": "https://github.com/dnicolodi/python-siphash24/blob/2f762573726bd0775d85a7ac853958c4e76680a1/pyproject.toml"
+          },
+          {
+            "finding": "Only mailing-list mention found is a Debian ITP (`Bug#1131845`) by Stuart Prescott for packaging `python-siphash24` 1.8 in Debian, confirming upstream uses GitHub Issues rather than a mailing list.",
+            "url": "https://www.mail-archive.com/debian-devel@lists.debian.org/msg390509.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all 8 PRs, all 8 issues, and all 66 commits in `dnicolodi/python-siphash24` to identify maintainers and their stated standards."
+        },
+        "findings": "Daniele Nicolodi (`@dnicolodi`) is the sole maintainer and author of 65 of 66 commits. He favors minimal, clean workflow definitions, enforces `reuse` SPDX headers and `zizmor` workflow security checks, recently migrated `wheels.yml` to native per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`), and welcomes small targeted platform additions.",
+        "highlights": [
+          "Sole maintainer Daniele Nicolodi (`@dnicolodi`) welcomes platform wheel additions and merges small focused PRs promptly.",
+          "In `#16`, `@dnicolodi` migrated `wheels.yml` from QEMU to native runners (`ubuntu-24.04-arm`, `windows-11-arm`) with `cibuildwheel==4.2.1`.",
+          "PRs must pass `reuse lint` and `zizmor .` in `.github/workflows/lint.yml` and use concise commit titles (e.g. `ci: ...`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) for PRs #1, #5, #7, #9, #10, #14, #15, #16",
+          "github-authenticated issue_read(get_comments) for issues #2, #3, #4, #6, #8, #11, #12, #13",
+          "git log --no-merges across entire repository history (66 commits)"
+        ],
+        "sources": [
+          {
+            "finding": "`@dnicolodi` authored and merged the recent CI modernization PR switching to native runners (`ubuntu-24.04-arm`, `windows-11-arm`), pinning `cibuildwheel==4.2.1`, and adding `zizmor` linting.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/16"
+          },
+          {
+            "finding": "`@dnicolodi` merged an external contributor's minimal PR the same day with a brief 'Thanks'.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/14#issuecomment-3699392422"
+          },
+          {
+            "finding": "`@dnicolodi` explained that wheels are built via `.github/workflows/wheels.yml` with `cibuildwheel` and expressed willingness to add requested platform targets.",
+            "url": "https://github.com/dnicolodi/python-siphash24/issues/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 1.9 files, all direct and transitive build dependencies on both public PyPI and `pypi.riseproject.dev`, the RISE downstream wheel index, and the conda-forge feedstock."
+        },
+        "findings": "Upstream publishes directly to PyPI from `.github/workflows/wheels.yml` using `pypa/gh-action-pypi-publish` with Trusted Publishing; there is no separate upstream release repository. PyPI 1.9 lacks `riscv64` wheels, while all build dependencies (`cython`, `meson`, `meson-python`, `packaging`, `pyproject-metadata`, `ninja`) are available on public PyPI for `linux/riscv64` (verified by both PyPI metadata and a clean `linux/riscv64` Docker build), so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/siphash24/1.9/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/cython/3.3.2/json, https://pypi.org/pypi/meson/1.10.0/json, https://pypi.org/pypi/ninja/1.13.0/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/siphash24/, https://pypi.riseproject.dev/simple/cython/, https://pypi.riseproject.dev/simple/ninja/",
+          "github-authenticated get_file_contents conda-forge/siphash24-feedstock recipe/meta.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 1.9 ships 64 artifacts (sdist plus 63 wheels across Linux x86_64/aarch64, macOS x86_64/arm64, and Windows win32/win_amd64/win_arm64); no `riscv64` wheels exist.",
+            "url": "https://pypi.org/pypi/siphash24/1.9/json"
+          },
+          {
+            "finding": "RISE index hosts downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `siphash24` 1.8 and 1.9 (cp312, cp313, cp314, cp314t).",
+            "url": "https://pypi.riseproject.dev/simple/siphash24/"
+          },
+          {
+            "finding": "Public PyPI ships `ninja-1.13.0-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.0-py3-none-musllinux_1_2_riscv64.whl` alongside pure-Python `meson`, `meson-python`, `cython`, `packaging`, and `pyproject-metadata` wheels.",
+            "url": "https://pypi.org/pypi/ninja/1.13.0/json"
+          },
+          {
+            "finding": "Separate community-maintained conda-forge feedstock builds from the PyPI sdist; upstream releases are published directly from `dnicolodi/python-siphash24` via `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/conda-forge/siphash24-feedstock/blob/main/recipe/meta.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description, verified zero comments on issue #56, read the empty task history file, and inspected the linked downstream recipe, patches, and package metadata in `riseproject-dev/python-wheels`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#56` identifies `dnicolodi/python-siphash24` as a Level-0 riscv64 upstreaming candidate that unblocks 1 downstream `python-wheels` port (`pytools`). There are no comments or prior task history entries. The downstream recipe in `riseproject-dev/python-wheels` builds `siphash24` 1.9 riscv64 wheels with `cibuildwheel` and runs `python {project}/test.py` without `pypi.riseproject.dev` and without any architecture-specific patches.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#56",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#56",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-siphash24.yml, patches/siphash24/1.9, docs/packages/siphash24.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming for `dnicolodi/python-siphash24` (package `siphash24`) as a Level-0 candidate whose build and test dependencies are on public PyPI; zero comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/56"
+          },
+          {
+            "finding": "Downstream recipe builds `siphash24` 1.8 and 1.9 riscv64 manylinux wheels via `cibuildwheel` with `cibw-test-command: python {project}/test.py` and no extra PyPI index.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-siphash24.yml"
+          },
+          {
+            "finding": "The only downstream patch adds `license-files = [\"LICENSES/*.txt\"]` to `pyproject.toml` for license packaging compliance; no riscv64-specific code or build patches are needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/42e5f3b260c3b99fa0f0c6729ca237e478def34e/patches/siphash24/1.9/0001-Ship-the-LICENSES-texts-in-wheel-metadata.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed and read all 8 issues ever filed in `dnicolodi/python-siphash24` (all closed, single page) and every comment on all 8 issues."
+        },
+        "findings": "No upstream issue has ever been filed regarding RISC-V or `riscv64`. Across all 8 issues (`#2`, `#3`, `#4`, `#6`, `#8`, `#11`, `#12`, `#13`), `@dnicolodi` is responsive and receptive to expanding platform wheel coverage (for example offering to add `manylinux2010` in `#3` and promptly shipping Python 3.13/3.14/free-threaded wheels in `#13`).",
+        "queries": [
+          "github-authenticated list_issues dnicolodi/python-siphash24 (all states, perPage=100)",
+          "github-authenticated issue_read(get_comments) for all 8 issues (#2, #3, #4, #6, #8, #11, #12, #13)"
+        ],
+        "sources": [
+          {
+            "finding": "User requested CPython 3.13 wheels; `@dnicolodi` investigated, updated `cibuildwheel`, and published release 1.8 with wheels for CPython 3.8 to 3.14 including free-threading.",
+            "url": "https://github.com/dnicolodi/python-siphash24/issues/13"
+          },
+          {
+            "finding": "`@dnicolodi` offered to add `manylinux2010` to the wheel build matrix if helpful, confirming openness to adding wheel build targets when users need them.",
+            "url": "https://github.com/dnicolodi/python-siphash24/issues/3"
+          },
+          {
+            "finding": "`check.py` failed on conda-forge cross-compiled platforms where `sys.hash_info.algorithm == 'fnv'`; `@dnicolodi` clarified `check.py` is a smoke test and `test.py` is the package test suite.",
+            "url": "https://github.com/dnicolodi/python-siphash24/issues/8"
+          },
+          {
+            "finding": "`@dnicolodi` discussed free-threading compatibility with `@rgommers` and `@ifduyue` and documented thread-safety semantics in `docs/index.rst`.",
+            "url": "https://github.com/dnicolodi/python-siphash24/issues/12"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed and inspected all 8 pull requests ever opened in `dnicolodi/python-siphash24` (6 merged, 2 closed unmerged), including their review records and comments."
+        },
+        "findings": "No pull request has ever proposed RISC-V or `riscv64` support. Six of eight PRs were authored by `@dnicolodi` himself (`#5`, `#7`, `#9`, `#10`, `#15`, `#16`), with `#16` establishing the current native-runner `wheels.yml` layout and `zizmor` linting. External PR `#14` was merged cleanly with no ceremony.",
+        "queries": [
+          "github-authenticated list_pull_requests dnicolodi/python-siphash24 (state=all, perPage=100)",
+          "github-authenticated pull_request_read(get_reviews, get_comments) for all 8 PRs (#1, #5, #7, #9, #10, #14, #15, #16)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@dnicolodi` updating GitHub Actions, adding `zizmor`, modernizing `.github/workflows/wheels.yml` to native runners (`ubuntu-24.04-arm`, `windows-11-arm`), and bumping `cibuildwheel==4.2.1`.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/16"
+          },
+          {
+            "finding": "External contributor PR (`@jpmens`) fixing a typo; `@dnicolodi` commented 'Thanks' and merged it the same day.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/14"
+          },
+          {
+            "finding": "Early WIP PR by `@henryiii` testing `cibuildwheel` directly; closed unmerged after `@dnicolodi` integrated `cibuildwheel` in `wheels.yml`.",
+            "url": "https://github.com/dnicolodi/python-siphash24/pull/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official project documentation site linked in `pyproject.toml` (`[project.urls].Documentation`)."
+        },
+        "findings": "The project's official website is `https://dnicolodi.github.io/python-siphash24/`, automatically built from `docs/index.rst` by `.github/workflows/docs.yml`. It contains no separate platform policy or RISC-V discussion beyond the text in `docs/index.rst`.",
+        "queries": [
+          "pi-web-access fetch_content https://dnicolodi.github.io/python-siphash24/"
+        ],
+        "sources": [
+          {
+            "finding": "Renders `docs/index.rst` via Sphinx (`furo` theme), stating that more platforms can be added to the wheel build job as needed and documenting the API, thread safety, and release notes.",
+            "url": "https://dnicolodi.github.io/python-siphash24/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`dnicolodi/python-siphash24` is a small Cython/C extension module built with Meson and `meson-python` that wraps the upstream `c-siphash` (v1.1.0) and `c-stdaux` (v1.5.0) C libraries via Meson git wrap subprojects. It has zero runtime dependencies and its PyPI build dependencies (`cython>=3.1.0`, `meson>=1.0.0`, `meson-python>=0.18.0`, plus transitive `packaging` and `pyproject-metadata`) are all available on public PyPI as pure-Python `py3-none-any` wheels (and `ninja` has `manylinux_2_31_riscv64` wheels on PyPI and is pre-installed in manylinux containers). PyPI release `1.9` publishes manylinux wheels for `x86_64` and `aarch64`, macOS wheels for `x86_64` and `arm64`, and Windows wheels for `win32`, `win_amd64`, and `win_arm64`, but no `riscv64` wheels.\n\nIn commit `d8da04c50fcb65ec1018d3fcb7c2845ad599997b`, sole maintainer Daniele Nicolodi (`@dnicolodi`) modernized `.github/workflows/wheels.yml` to a native-per-architecture runner topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-11-arm`, `macos-15-intel`, `macos-14`) using `cibuildwheel==4.2.1`, which already supports `manylinux_2_39_riscv64` across CPython 3.9 through 3.15t. A Docker verification run on `linux/riscv64` confirmed that `python-siphash24` builds and passes `test.py` and `check.py` with zero source modifications. The recommended scope is a single-file `configuration_integration` change to `.github/workflows/wheels.yml` adding `- os: ubuntu-24.04-riscv`.",
+    "tracking_issue_description_digest": "953785e162d42e8ab2d77ccee489d093516576af75997e4fb78e62b4570595f7"
+  },
+  "digests": {
+    "artifact": "sha256:1c970461d7098b40f5cc884ed087e08bd161922beb9e0aaeeffa774e212f42f3"
+  },
+  "evidence_id": "plan-dnicolodi--python-siphash24--56-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream, dependency, PyPI, and linux/riscv64 Docker research for dnicolodi/python-siphash24. PyPI release 1.9 lacks riscv64 wheels while all build dependencies resolve from public PyPI and the package builds and passes all tests natively on linux/riscv64. Recommending develop (configuration_integration) on .github/workflows/wheels.yml to add a native ubuntu-24.04-riscv matrix row matching the existing native-per-architecture runner topology."
+}

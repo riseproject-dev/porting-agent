@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-16T23:58:10.126560+00:00",
+  "contribution_id": "aimhubio--aimrocks/65",
+  "data": {
+    "artifact": {
+      "artifact_id": 17062303071,
+      "run_id": "49915360625"
+    },
+    "changed_files": [
+      ".github/workflows/python-package.yml",
+      "Dockerfile",
+      "docker/audit-wheels.sh",
+      "docker/build-rocksdb.sh",
+      "docker/build-snappy.sh",
+      "docker/build-wheels.sh"
+    ],
+    "head_after": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+    "head_before": "be0875e4222e7b9042741c5d5e24185210271b81",
+    "patch": {
+      "base": "be0875e4222e7b9042741c5d5e24185210271b81",
+      "head": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aimrocks"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added linux-dist-riscv64 on ubuntu-24.04-riscv building quay.io/pypa/manylinux_2_39_riscv64:latest, guarded cp37 cmake install in Dockerfile, added Snappy libdir/policy flags, gated RocksDB 6.29.fb GCC 14 + PPC_LIBC_IS_GNU=0 flags on riscv64, checked build module availability, and fell back to system auditwheel on riscv64.",
+          "evidence": "ubuntu-24.04-riscv full build + 50/50 pytest passed (exit 0, log sha256 e0eb255c9dc71ca520bf94ab7c65ff2a6941ff502d281219c28c9feb4dab138a); manylinux_2_39_riscv64 deps stage passed (exit 0, log sha256 48db3212de03a7fc71a24973b0eef73b63306d59b38bd636eea8083000bbff61); Round 2 review loop OK.",
+          "lesson": "Gating RocksDB riscv64 flags on uname -m and falling back to system cmake/auditwheel keeps older manylinux images unaffected while cleanly supporting manylinux_2_39_riscv64.",
+          "outcome": "adopted",
+          "title": "Per-architecture native ubuntu-24.04-riscv job with backwards-compatible Docker script adaptations"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, PRs (#27, #33, #38), downstream riseproject-dev/python-wheels recipe, and quay.io/pypa/manylinux_2_39_riscv64 environment.",
+          "why": "Confirm upstream per-architecture native-runner topology, commit conventions, and exact CMake/GCC 14/auditwheel behavior on manylinux_2_39_riscv64."
+        },
+        {
+          "what": "Updated Dockerfile, docker/{build-snappy,build-rocksdb,build-wheels,audit-wheels}.sh, and .github/workflows/python-package.yml, then verified build and 50 pytest tests on riscv64.",
+          "why": "Satisfy all six required changes from plan-aimhubio--aimrocks--65-r0 while preserving backwards compatibility with existing x86_64/aarch64 manylinux images."
+        },
+        {
+          "what": "Added a separate {debug} commit enabling pull_request CI on the fork and disabling unavailable m1 jobs and linux-dist-x86_64.",
+          "why": "Upstream python-package.yml has only workflow_dispatch, requires self-hosted m1 runners, and invokes apt update without sudo in linux-dist-x86_64."
+        }
+      ],
+      "contribution_id": "aimhubio--aimrocks/65",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "8c10b070560a3aaa92ce3d08bdec72b69a58f8ac20ccfe5f53f6a699a7f3e85b",
+      "open_items": [
+        "Fork PR CI will exercise the full native manylinux_2_39_riscv64 multi-Python (cp39-cp313) wheel build, auditwheel repair, and clean-container pytest verification on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Upstream linux-dist-x86_64 runs apt update without sudo on ubuntu-22.04, which exits 100 on GitHub-hosted runners and would fail fork PR CI.",
+            "resolution": "Added if: false to linux-dist-x86_64 in the {debug} commit (6b0b70c6) only, leaving Commit 1 untouched; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Fork {debug} commit left linux-dist-x86_64 enabled on pull_request"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "cut -d- -f3 assumed identical Python and ABI tags and an empty manylinux_dist/ glob would fail indirectly.",
+            "resolution": "Added shopt -s failglob and derived pyabi via cut -d- -f3,4 in Commit 1 (e9287371); confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Wheel test loop assumed pytag == abitag and lacked failglob"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Mounting tests read-only caused pytest to warn when creating .pytest_cache.",
+            "resolution": "Passed -o cache_dir=/tmp/pytest_cache to pytest in Commit 1 (e9287371); confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "pytest emitted PytestCacheWarning on read-only /opt/aimrocks/tests mount"
+          }
+        ],
+        "round_digests": [
+          "6119020b528e0a36cc68737db0a79ce2918891f5c9e5d96fd10bc177b033d689",
+          "cd0d7915590d342143092265466a1dedae64634b9ed3467b67f217884574d83d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) found 1 P0 in the {debug} commit (linux-dist-x86_64 unprivileged apt update on fork PR CI) and 2 P2 improvements in the wheel test loop. A worker fix pass resolved all 3 items, and Round 2 (3 fresh reviewers) confirmed all fixes with OK verdicts and 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented Linux riscv64 wheel build, audit, and test support for aimhubio/aimrocks across Dockerfile, docker/{build-snappy,build-rocksdb,build-wheels,audit-wheels}.sh, and .github/workflows/python-package.yml (linux-dist-riscv64 on ubuntu-24.04-riscv), plus a fork {debug} commit enabling pull_request CI. Verified full native dependency + RocksDB 6.29.fb + wheel build and 50/50 pytest pass in ubuntu-24.04-riscv and manylinux_2_39_riscv64 deps stage, and completed a 2-round review loop with 0 open findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Architecture check in ubuntu-24.04-riscv reproduction image",
+          "evidence": "uname -m printed riscv64 (exit 0, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059).",
+          "result": "passed"
+        },
+        {
+          "check": "Full C/C++ deps + RocksDB 6.29.fb + wheel build + pytest tests in ubuntu-24.04-riscv",
+          "evidence": "All 6 docker/build-*.sh scripts built librocksdb.so, python -m build produced aimrocks-0.6.0 linux_riscv64 wheel, and pytest -v tests reported 50 passed in 6.65s (exit 0, log sha256 e0eb255c9dc71ca520bf94ab7c65ff2a6941ff502d281219c28c9feb4dab138a).",
+          "result": "passed"
+        },
+        {
+          "check": "Dockerfile --target deps on quay.io/pypa/manylinux_2_39_riscv64:latest",
+          "evidence": "cmake guard skipped cp37-cp37m, all 5 codec libs built, and libsnappy.a installed into /opt/aimrocks_deps/lib (exit 0, log sha256 48db3212de03a7fc71a24973b0eef73b63306d59b38bd636eea8083000bbff61).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load on .github/workflows/python-package.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Direct riscv64 build/test and manylinux_2_39_riscv64 deps build were run directly in Docker instead; full native workflow run will execute in fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aimhubio--aimrocks/65@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:55:19.738505+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49915360625"
+    }
+  },
+  "digests": {
+    "report": "0f90267a9176eb2f2ddcbe6646457c037d30a1437cb658e544dfdbe2a9a97a9a"
+  },
+  "evidence_id": "report-aimhubio--aimrocks--65-r1-49915360625",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented Linux riscv64 wheel build, audit, and test support for aimhubio/aimrocks across Dockerfile, docker/{build-snappy,build-rocksdb,build-wheels,audit-wheels}.sh, and .github/workflows/python-package.yml (linux-dist-riscv64 on ubuntu-24.04-riscv), plus a fork {debug} commit enabling pull_request CI. Verified full native dependency + RocksDB 6.29.fb + wheel build and 50/50 pytest pass in ubuntu-24.04-riscv and manylinux_2_39_riscv64 deps stage, and completed a 2-round review loop with 0 open findings."
+}

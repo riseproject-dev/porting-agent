@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-16T23:58:10.126560+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "docs:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-26c328113461d48e2646660d4a87ce04",
+        "path": ".state/evidence/history-26c328113461d48e2646660d4a87ce04.json",
+        "sha256": "0b3e34dffdd240646e5e92ffb3bd1de44e5c7b00160d971fda7f3563e4423ccf"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`siphash24` 1.9 has zero runtime dependencies in both the project graph and `pyproject.toml`, and is a direct dependency of `pytools` 2026.1.1.\n\nComparison with the checkout:\n- Runtime dependencies: both the project graph and `pyproject.toml` confirm zero runtime dependencies (`requires-python = \">=3.7\"`).\n- Build-system dependencies (omitted from the PyPI runtime graph): `pyproject.toml` specifies `cython >= 3.1.0`, `meson >= 1.0.0`, and `meson-python >= 0.18.0` (which transitively pulls `packaging` and `pyproject-metadata`, plus `ninja` when not on PATH). All of these are available on public PyPI for `linux/riscv64` as pure-Python `py3-none-any` wheels (and `ninja` has `manylinux_2_31_riscv64` wheels).\n- Native C subprojects (omitted from the PyPI graph): `subprojects/libcsiphash-1.wrap` (`c-util/c-siphash` v1.1.0) and `subprojects/libcstdaux-1.wrap` (`c-util/c-stdaux` v1.5.0) are statically linked by Meson and compile cleanly on `linux/riscv64`.\n- Reverse dependencies: the project graph confirms `pytools` 2026.1.1 directly depends on `siphash24`, matching the tracking issue note that upstreaming `siphash24` unblocks 1 downstream `python-wheels` port."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheel builds are configured in `.github/workflows/wheels.yml` using `cibuildwheel==4.2.1`. Adding `- os: ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.include` enables native `manylinux_2_39_riscv64` wheel builds across CPython 3.9 through 3.15t without changing `pyproject.toml` or `meson.build`.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/wheels.yml` runs `CIBW_TEST_COMMAND: python {project}/test.py` inside each built wheel environment on every runner row. `.github/workflows/tests.yml` does not test `ubuntu-24.04-arm` or `windows-11-arm` and needs no changes.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload` job in `.github/workflows/wheels.yml` downloads all `wheels-*` artifacts with `merge-multiple: true` and publishes them to PyPI via `pypa/gh-action-pypi-publish`. No changes outside `wheels.yml` are needed for riscv64 wheels to be published on the next `v[0-9]*` tag.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`mesonpy` backend, `requires-python = \">=3.7\"`) and `meson.build` require no architecture-specific changes for `riscv64`; all build requirements resolve from public PyPI.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/index.rst` state generically that wheels are built for common platforms and more can be added as needed, without listing specific CPU architectures. `CHANGELOG.rst` is updated only by `@dnicolodi` in release commits.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`siphash24.pyx.in` and the Meson subprojects (`c-util/c-siphash` v1.1.0 and `c-util/c-stdaux` v1.5.0) are portable C11/Cython with no architecture-specific assembly or endian/alignment issues on `riscv64`, as verified by the `linux/riscv64` Docker build and test run.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-dnicolodi--python-siphash24--56-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-dnicolodi--python-siphash24--56-r0.json",
+            "sha256": "0cfcb6d910ca350ba4d572737ea2106d7aaeede77cd818d76e9146f2902fb76b"
+          },
+          "summary": "Completed full upstream, dependency, PyPI, and linux/riscv64 Docker research for dnicolodi/python-siphash24. PyPI release 1.9 lacks riscv64 wheels while all build dependencies resolve from public PyPI and the package builds and passes all tests natively on linux/riscv64. Recommending develop (configuration_integration) on .github/workflows/wheels.yml to add a native ubuntu-24.04-riscv matrix row matching the existing native-per-architecture runner topology."
+        }
+      ],
+      "requested_at": "2026-12-16T23:58:10.126560+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/dnicolodi/python-siphash24\n\n### Packages\n\nsiphash24\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-siphash24.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/siphash24\n- version analysed: 1.9 (no riscv64 wheel on pypi.org)\n- build requirements: `cython>=3.1.0`, `meson-python>=0.18.0`, `meson>=1.0.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "953785e162d42e8ab2d77ccee489d093516576af75997e4fb78e62b4570595f7",
+        "id": 6703418685,
+        "number": 56,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/56"
+      }
+    },
+    "contribution_id": "dnicolodi--python-siphash24/56",
+    "dedupe_key": "dnicolodi--python-siphash24/56@g0.r1:development_patch",
+    "distributions": [
+      "siphash24"
+    ],
+    "expected_head": "2f762573726bd0775d85a7ac853958c4e76680a1",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/python-siphash24",
+    "fork_name": "python-siphash24",
+    "fork_repository_id": 1499897638,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-dnicolodi--python-siphash24--56-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 56,
+    "upstream": "dnicolodi/python-siphash24",
+    "upstream_facing": false,
+    "upstream_repository_id": 532355242
+  },
+  "digests": {
+    "task_id": "26c328113461d48e2646660d4a87ce04905156f5173298e4f29dde0c34f620d9"
+  },
+  "evidence_id": "task-26c328113461d48e2646660d4a87ce04",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task dnicolodi--python-siphash24/56@g0.r1:development_patch"
+}

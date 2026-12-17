@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-16T23:58:10.126560+00:00",
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "data": {
+    "artifact": {
+      "artifact_id": 17062392254,
+      "run_id": "49925566563"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+    "head_before": "df2820b67f21289c34461d7bfb85cd195f280bc9",
+    "patch": {
+      "base": "df2820b67f21289c34461d7bfb85cd195f280bc9",
+      "head": "7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aws-crt-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a standalone linux-riscv64 job on ubuntu-24.04-riscv in .github/workflows/ci.yml modeled on tests-ok-without-creds, creating .venv to avoid Ubuntu 24.04 PEP 668 EXTERNALLY-MANAGED errors, installing .[dev], and running unittest discover --failfast --verbose with AWS_TEST_LOCALHOST=1.",
+          "evidence": "Built all 13 CRT submodules and _awscrt and passed 467 offline/localhost unit tests in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0, log sha256 ac125e5bc623f033adc640fcedd457f4d6e678d43867c7f7d77210a3ce820422). All 3 reviewers returned OK.",
+          "lesson": "Ubuntu 24.04 riscv64 ships /usr/lib/python3.12/EXTERNALLY-MANAGED, so creating a venv (matching .builder/actions/aws_crt_python.py) is necessary for pip install to succeed reliably.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv CI job with venv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream CI topology, commit history (#767, #779, #626, #535/#536), PEP 668 venv handling (.builder/actions/aws_crt_python.py), and PyPI/RISE dependency wheels on linux/riscv64.",
+          "why": "Confirm the minimal upstream-aligned CI job design and verify whether any RISE extra index or test fixes are required."
+        },
+        {
+          "what": "Added the linux-riscv64 job on ubuntu-24.04-riscv to .github/workflows/ci.yml and validated full native build and 467 offline/localhost unit tests in the riscv64 reproduction container.",
+          "why": "Satisfy the plan's build and test path coverage while ensuring the job works cleanly on Ubuntu 24.04 riscv64 runners without AWS credentials."
+        }
+      ],
+      "contribution_id": "awslabs--aws-crt-python/81",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "In the first container run (exit 1, log sha256 64b3f87f814f96f0673c6e8bc9a55c02bcfac63e524d081fa9f53b10e6921a13), awscrt built cleanly and 8 localhost tests passed before test_cross_thread_http2_client failed with AWS_IO_DNS_QUERY_FAILED connecting to d1cz66xoahf9cl.cloudfront.net due to sandbox egress allowlist.",
+          "what": "External-internet unittest test_cross_thread_http2_client failed DNS lookup inside sandbox"
+        }
+      ],
+      "history_digest": "979183dc08888410bc550fcadbf6a5e612195ee48c6d86eed0afd279b776088c",
+      "open_items": [
+        "Full unittest discover including external-internet tests (d1cz66xoahf9cl.cloudfront.net, s3.amazonaws.com) will be exercised on GitHub Actions ubuntu-24.04-riscv after push.",
+        "Pre-existing credentialed jobs in .github/workflows/ci.yml require CRT_CI_ROLE_ARN and are expected to fail on the credentialless fork."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "15def8985ec854ce97d9b59d2d9e6447027cbc61462e9302137809607889071c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/security) against series digest 15def8985ec854ce97d9b59d2d9e6447027cbc61462e9302137809607889071c. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a credential-free native linux-riscv64 CI job on ubuntu-24.04-riscv in .github/workflows/ci.yml using a Python venv for Ubuntu 24.04 PEP 668 compatibility; verified native riscv64 compilation of all 13 CRT submodules and _awscrt plus 467 offline/localhost unit tests in the reproduction container, and passed 1 round of 3-reviewer review with zero findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Native riscv64 build of all 13 CRT submodules + _awscrt and 467 offline/localhost unit tests",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; Ran 467 tests in 85.594s, OK (skipped=251); log sha256 ac125e5bc623f033adc640fcedd457f4d6e678d43867c7f7d77210a3ce820422.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load parsed .github/workflows/ci.yml cleanly with linux-riscv64 job present.",
+          "result": "passed"
+        },
+        {
+          "check": "Full unittest discover including external-internet tests",
+          "evidence": "Sandbox egress allowlist blocks DNS for d1cz66xoahf9cl.cloudfront.net and s3.amazonaws.com; deferred to fork CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "awslabs--aws-crt-python/81@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:49:50.627958+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49925566563"
+    }
+  },
+  "digests": {
+    "report": "9ef686b38fcf553e9e19287c90b57524c468d2331af2958106b207f509cdf5e6"
+  },
+  "evidence_id": "report-awslabs--aws-crt-python--81-r1-49925566563",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a credential-free native linux-riscv64 CI job on ubuntu-24.04-riscv in .github/workflows/ci.yml using a Python venv for Ubuntu 24.04 PEP 668 compatibility; verified native riscv64 compilation of all 13 CRT submodules and _awscrt plus 467 offline/localhost unit tests in the reproduction container, and passed 1 round of 3-reviewer review with zero findings."
+}

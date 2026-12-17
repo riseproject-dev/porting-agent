@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T23:58:10.126560+00:00",
+  "cause": {
+    "id": "branch:7f3b9a00a0d6",
+    "type": "observation"
+  },
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49936437044
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
