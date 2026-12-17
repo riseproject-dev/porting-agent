@@ -2509,17 +2509,27 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.fix_needed", "record_actionable_review")),
     ),
     Item(
-        "An explanation-only comment at the submission gate",
-        "What an explanation-only comment on the development PR does while the contribution "
-        "waits for `submit-upstream`.",
-        "`record_explanation` is a row of `handoff.awaiting_submission` that keeps the state: "
-        "the comment is recorded and linked from the event log of the website. No task is requested and "
-        "nothing is answered automatically; the revision, the candidate head, and the CI "
-        "evidence are kept, so the pending `submit-upstream` request stays valid.",
-        ("handoff.awaiting_submission", "handoff.preparing"),
-        edges=(("handoff.awaiting_submission", "record_explanation"),
-               ("handoff.awaiting_submission", "submit_upstream")),
-        highlighted=(("handoff.awaiting_submission", "record_explanation"),),
+        "A question on the development PR is answered by the worker",
+        "What a comment on the development PR that asks a question does, in development and "
+        "while the contribution waits for `submit-upstream`.",
+        "Trusted code no longer sorts the comments of the development PR by their words: every "
+        "authorized comment is review feedback (`record_actionable_review`), and the worker of "
+        "the task that carries it judges whether it asks a question or a change. A change is "
+        "made in a patch, which also answers the questions of the same task "
+        "(`record_pushed_patch`). When every item asks a question, the worker answers each one "
+        "and changes nothing; its run posts the answers under the comments, "
+        "and `answer_feedback` returns to `development.waiting_ci` with the head, the revision "
+        "and the CI evidence kept and nothing charged, so a head whose tests passed is "
+        "nominated again. `record_explanation` is left to the upstream PR, where a human "
+        "answers the reviewers.",
+        ("handoff.awaiting_submission", "development.fix_needed", "development.agent_running",
+         "development.waiting_ci"),
+        edges=(("handoff.awaiting_submission", "record_actionable_review"),
+               ("development.fix_needed", "request_patch"),
+               ("development.agent_running", "answer_feedback"),
+               ("development.agent_running", "record_pushed_patch"),
+               ("development.waiting_ci", "nominate_for_handoff")),
+        highlighted=(("development.agent_running", "answer_feedback"),),
     ),
     Item(
         "Where the rerun counts of a head are kept",

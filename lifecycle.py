@@ -726,7 +726,8 @@ CALLER_REASONS = ("pause_on_processing_error",)
 # ends the generation.
 STOP_KINDS = ("generation_end", "terminal")
 # Clears that take only a part of a field, as (field, the part cleared).
-# An accepted pushed Result clears exactly the feedback its task carried.
+# An accepted pushed Result, or one that answered every question its task
+# carried, clears exactly the feedback its task carried.
 CARRIED_FEEDBACK = "carried pending_feedback_evidence_ids"
 QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
     CARRIED_FEEDBACK: (
@@ -761,6 +762,10 @@ FAILED_TASKS_RESTART_ROWS = (("development.waiting_ci", "record_actionable_revie
 # the effect of a call starts it again.
 GITHUB_FAILURES = "budget.github_failures"
 PUSHED_VERBS = ("record_pushed_patch", "record_pushed_revision")
+# The rows that fold a Result that answered the feedback its task carried:
+# an accepted pushed patch or revision, or the answers to questions on the
+# development PR.
+FEEDBACK_ANSWERING_VERBS = (*PUSHED_VERBS, "answer_feedback")
 # The rows that fold a Result whose patch is on the branch but failed a check
 # made after the push: the head is recorded, and the contribution returns to
 # `fix_needed`.
@@ -1052,9 +1057,6 @@ _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
 # The replay fences of the review and comment ids a review row recorded, so
 # the same comments are not read again.
 _PROCESSED_IDS = ("processed_review_ids", "processed_review_comment_ids", "processed_pr_conversation_comment_ids")
-_RECORD_EXPLANATION = Transition(
-    _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
-    description="Answered on the development PR or recorded without requesting a change; revision and CI evidence are kept.")
 _INTERRUPTED = "a required CI job on the exact head was cancelled or lost its runner"
 # The effects the controller makes itself, in its own pass, with a token it
 # mints for the one fork (``effects``): each reads first, writes only what is
@@ -1234,6 +1236,11 @@ REVISION_BRANCH_MOVED = "the Result is stale, and the upstream branch head the c
 PATCH_PUSHED = "the branch head the controller reads is the head the Result names, and the checks made after the push passed"
 PATCH_PUSHED_REJECTED = "the branch head the controller reads is the head the Result names, and a check made after the push failed or did not run"
 CLARIFICATION_NEEDED = "the worker asks a question that only a human can answer (`needs_clarification`)"
+# Every comment on the development PR is feedback; the worker of the task that
+# carries it judges whether it asks a question or a change, and answers a
+# question on the development PR without changing the branch.
+FEEDBACK_ANSWERED = "the worker answers every feedback item the task carried and changes nothing (`answered`)"
+TASK_WITH_FEEDBACK = "the task carries feedback"
 _ADMISSION = "verified plan decision develop, or verified plan decision park and a recorded admission_override"
 NO_REFRESH = "no refresh recorded"
 PATCH_SCOPE_COMPLETE = (f"the admitted scope names an admission class and 1 to {SCOPE_PATHS_MAX} safe `scope_paths`, and a plan's own scope matches "
@@ -1437,6 +1444,17 @@ LIFECYCLE: dict[str, State] = {
                 exhausts=("test_reruns",)),
             ("require_clarification", "development.waiting_human"): Transition(
                 _R, None, (CLARIFICATION_NEEDED,), _E(task="clear", sets=("pending_human_action=answer_question",)), description=_CLARIFICATION_NOTE),
+            ("answer_feedback", "development.waiting_ci"): Transition(
+                _R, None, (FEEDBACK_ANSWERED, TASK_WITH_FEEDBACK, DEVELOPMENT_PR_RECORDED),
+                _E(task="clear", clears=(CARRIED_FEEDBACK,)),
+                description="Every comment on the development PR is feedback, a question included, and the worker of the task that carries it "
+                            "judges what each one asks. When every item asks a question, the worker answers each one and changes nothing; its "
+                            "run posts each answer as a reply under the comment, as it posts the responses of a pushed patch, and leaves the "
+                            "thread open. The feedback the task carried is answered, so it is no longer "
+                            "pending; the head, the revision and its CI evidence are kept, and CI on the head is observed again, so a head "
+                            "whose tests passed returns to the submission gate (`nominate_for_handoff`). Nothing is charged: the task did not "
+                            "fail. An item that asks for a change is made in a patch, and the patch answers the questions of the same task "
+                            "(`record_pushed_patch`). The report of the task is stored as `worker_report` evidence."),
             ("discard_stale_patch", "development.fix_needed"): Transition(
                 _R, None, ("the proposal no longer applies to the fork head",), _E(revision="bump", task="clear"),
                 description="The branch moved away from the head the task started from before the worker run pushed, or after it: the branch head "
@@ -1505,7 +1523,6 @@ LIFECYCLE: dict[str, State] = {
                             "review, not a failed test. When CI also failed on the exact head, `record_ci_failure` applies instead, "
                             "and the review is recorded in the same observation by `record_actionable_review` in `development.fix_needed`, so the "
                             "repair task carries the failing job and the review."),
-            ("record_explanation", SELF): _RECORD_EXPLANATION,
             ("record_head_change", SELF): Transition(
                 _O, None, ("the observed fork head differs from the recorded head",),
                 _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id",))),
@@ -1652,10 +1669,6 @@ LIFECYCLE: dict[str, State] = {
                 description="The review is recorded as pending feedback, and the CI evidence of the candidate head is kept. When CI also failed on "
                             "the candidate head, `return_for_repair` applies instead, and the review is recorded in the same observation by "
                             "`record_actionable_review` in `development.fix_needed`."),
-            ("record_explanation", SELF): Transition(
-                _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
-                description="The comment is recorded and linked from the event log of the website. No task is requested and nothing is answered "
-                            "automatically; the revision, the candidate head, and the CI evidence are kept."),
             ("record_head_change", "development.waiting_ci"): Transition(
                 _O, None, ("the observed fork head differs from the candidate head",),
                 _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id", "handoff_request", "pending_human_action"))),
@@ -2725,7 +2738,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("development.waiting_ci", "record_ci_failure"),
                         ("development.waiting_ci", "record_actionable_review"),
                         ("development.fix_needed", "record_actionable_review"),
-                        ("development.waiting_ci", "record_explanation"),
+                        ("development.agent_running", "answer_feedback"),
                         ("development.waiting_human", "resume_development"),
                         ("development.waiting_ci", "nominate_for_handoff"),
                         ("development.waiting_ci", "return_for_feedback"),
@@ -2737,7 +2750,6 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("handoff.preparing", "confirm_submission_package"),
                         ("handoff.waiting_upstream_pr", "verify_upstream_pr"),
                         ("handoff.awaiting_submission", "record_actionable_review"),
-                        ("handoff.awaiting_submission", "record_explanation"),
                         ("handoff.preparing", "reject_submission_rewrite"),
                         ("handoff.preparing", "return_for_repair"),
                         ("handoff.waiting_upstream_pr", "retract_submission"),
@@ -2760,9 +2772,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                     start=INITIAL_STATE, start_verb=INITIAL_VERB, ends=("released.idle", "closed.idle"),
                     text="On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is "
                          "prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development "
-                         "patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the "
-                         "submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is "
-                         "answered automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, "
+                         "patch in its own run before its run pushes it. Every comment on the development PR, at the submission gate too, is "
+                         "carried by the next task, whose worker answers a question under the comment (`answer_feedback`) and makes a change "
+                         "in a patch; an explanation-only comment on the upstream PR is recorded and linked from the event log of the website, "
+                         "and nothing is answered there automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, "
                          "`record_late_effect`) are drawn once, under the rules below."),
         ),
     ),
@@ -2936,8 +2949,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_ci", "record_ci_cancelled"),
                  ("development.waiting_ci", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
-                 ("development.waiting_ci", "record_explanation"),
                  ("development.fix_needed", "request_repair"),
+                 ("development.agent_running", "answer_feedback"),
                  ("development.agent_running", "record_pushed_patch"),
                  ("development.agent_running", "request_ci_rerun"),
                  ("development.waiting_ci", "nominate_for_handoff"),
@@ -2962,7 +2975,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "(`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again "
                      "whenever the recorded head changes. The task request carries the pending feedback present at allocation, and "
                      "`record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. "
-                     "Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while "
+                     "A comment that only asks a question is feedback too: the task that carries it answers it under the comment, and "
+                     "`answer_feedback` keeps the head, the revision and the CI evidence and charges nothing. A push to the development branch while "
                      "CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to "
                      "`development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing "
                      "CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns "
@@ -3161,7 +3175,6 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.awaiting_submission", "return_for_repair"),
                  ("handoff.awaiting_submission", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
-                 ("handoff.awaiting_submission", "record_explanation"),
                  ("handoff.awaiting_submission", "record_head_change"),
                  ("handoff.preparing", "reject_submission_rewrite"),
                  ("handoff.preparing", "return_for_repair"),
@@ -3178,8 +3191,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing "
                      "is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; an "
                      "actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies "
-                     "first; a review observed with the failure is then recorded in `development.fix_needed`. An explanation-only comment takes "
-                     "`record_explanation` and keeps the gate. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, "
+                     "first; a review observed with the failure is then recorded in `development.fix_needed`. A comment that asks a question "
+                     "is review feedback too: the worker answers it, and `answer_feedback` returns to the gate once CI on the unchanged head "
+                     "is observed again. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, "
                      "`retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch."),
             Diagram(
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
@@ -3638,7 +3652,8 @@ def _is_patch_task(edge: Edge) -> bool:
 
 def _check_feedback(problems: list[str]) -> None:
     """Pending feedback: a task request carries the ids present at
-    allocation, an accepted pushed Result clears exactly those, and nothing else
+    allocation, an accepted pushed Result or one that answered every question
+    clears exactly those, and nothing else
     clears pending feedback but the resume after a human answered it. A task
     that carries feedback is never answered by a CI rerun."""
     field = QUALIFIED_CLEARS[CARRIED_FEEDBACK][0]
@@ -3649,10 +3664,10 @@ def _check_feedback(problems: list[str]) -> None:
         if carries != _is_patch_task(e):
             problems.append(f"{where}: exactly the rows that allocate patch or revision task "
                             f"set {TASK_FEEDBACK}")
-        published = t.trigger == Trigger.RESULT and e.verb in PUSHED_VERBS
+        published = t.trigger == Trigger.RESULT and e.verb in FEEDBACK_ANSWERING_VERBS
         if published != (CARRIED_FEEDBACK in effects.clears):
-            problems.append(f"{where}: exactly the rows that accept a pushed Result clear "
-                            f"the {CARRIED_FEEDBACK}")
+            problems.append(f"{where}: exactly the rows that accept a pushed Result or answers "
+                            f"to the feedback clear the {CARRIED_FEEDBACK}")
         if field in effects.clears and e.verb not in FEEDBACK_ANSWERED_BY:
             problems.append(f"{where}: clears {field}; only an accepted pushed Result "
                             f"clears the feedback its task carried, and {_one_of(FEEDBACK_ANSWERED_BY)} "
@@ -3735,8 +3750,9 @@ def _check_settled_rows(problems: list[str]) -> None:
     for state in (gate, "development.waiting_ci", "development.fix_needed",
                   "development.waiting_human", "upstream_review.waiting_ci_or_review"):
         for verb in ("record_actionable_review", "record_explanation"):
-            if verb == "record_explanation" and state in ("development.fix_needed",
-                                                          "development.waiting_human"):
+            # Every comment on the development PR is feedback: only the
+            # upstream PR records an explanation.
+            if verb == "record_explanation" and state != "upstream_review.waiting_ci_or_review":
                 continue
             t = row(state, verb)
             if t is not None and not set(_PROCESSED_IDS) <= {
@@ -3775,10 +3791,15 @@ def _check_settled_rows(problems: list[str]) -> None:
             problems.append(f"{where}: leaving the handoff clears {', '.join(_LEAVE_HANDOFF)}")
         if t.effects.revision != "bump":
             problems.append(f"{where}: a return to development bumps the revision")
-    t = row(gate, "record_explanation")
-    if t is not None and "last_ci_evidence_id" in touched(t):
-        problems.append(f"{gate} --record_explanation-->: an explanation keeps "
-                        "last_ci_evidence_id")
+    t = row("development.agent_running", "answer_feedback")
+    if t is not None:
+        where = "development.agent_running --answer_feedback-->"
+        if CARRIED_FEEDBACK not in t.effects.clears:
+            problems.append(f"{where}: an answered task clears the feedback it carried")
+        if t.charges or {"last_ci_evidence_id", "fork.head_sha"} & touched(t) \
+                or t.effects.revision != "keep":
+            problems.append(f"{where}: an answer charges nothing and keeps the head, the "
+                            "revision and the CI evidence")
     t = row("upstream_review.fix_needed", "request_review_revision")
     if t is not None:
         where = "upstream_review.fix_needed --request_review_revision-->"

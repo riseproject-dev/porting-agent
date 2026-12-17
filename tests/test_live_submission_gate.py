@@ -340,56 +340,6 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         self.assertEqual(engine.state_key(after), "development.agent_running")
         self.assertIn("review-1467208233-2-77", after["active_task"]["feedback_evidence_ids"])
 
-    def test_an_explanation_a_review_and_a_ci_failure_in_one_observation(self):
-        record = gate_record()
-        feedback = dict(self.REVIEW, inquiry_conversation_comment_ids=[88],
-                        inquiry_conversation_comments=[{"id": 88, "body": "Why riscv64 only?"}])
-        output = self.tick(record, feedback=feedback,
-                           snapshot=self.passed(conclusion="failure"), slots=False)
-        after = self.final(output, record)
-        self.assertEqual(self.events(output),
-                         ["record_explanation", "return_for_repair", "record_actionable_review"])
-        self.assertEqual((engine.state_key(after), after["revision"]), ("development.fix_needed", 8))
-        self.assertEqual((after["processed_review_ids"],
-                          after["processed_pr_conversation_comment_ids"]), ([77], [88]))
-        self.assertEqual(after["last_ci_evidence_id"], CI_EVIDENCE)
-
-    def test_an_explanation_only_comment_keeps_the_gate(self):
-        record = gate_record()
-        feedback = {"review_ids": [], "comment_ids": [], "conversation_comment_ids": [],
-                    "reviews": [], "comments": [], "conversation_comments": [],
-                    "inquiry_comment_ids": [], "inquiry_conversation_comment_ids": [88],
-                    "inquiry_comments": [],
-                    "inquiry_conversation_comments": [{"id": 88, "body": "Why riscv64 only?"}]}
-        output = self.tick(record, feedback=feedback)
-        after = self.final(output, record)
-        self.assertEqual(self.events(output), ["record_explanation"])
-        self.assertEqual(engine.state_key(after), "handoff.awaiting_submission")
-        self.assertEqual((after["revision"], after["handoff_request"], after["pending_human_action"]),
-                         (6, record["handoff_request"], record["pending_human_action"]))
-        self.assertEqual((after["fork"], after["last_ci_evidence_id"]), (FORK, CI_EVIDENCE))
-        self.assertEqual(after["processed_pr_conversation_comment_ids"], [88])
-        self.assertEqual(output.report["requested_effects"], [])
-        self.assertEqual(output.report["controller"]["selected"], [])
-        event = next(e for kind, e in output.staged if kind == "events")
-        self.assertEqual((event["revision_bumped"], event["cause"]["type"]), (False, "observation"))
-        self.assertIn("inquiry-1467208233-2-88",
-                      [e["evidence_id"] for kind, e in output.staged if kind == "evidence"])
-        # The same comment is not recorded twice.
-        again = self.tick(after)
-        self.assertEqual(self.events(again), [])
-
-    def test_an_explanation_and_a_review_in_one_observation_take_both_rows(self):
-        record = gate_record()
-        feedback = dict(self.REVIEW, inquiry_conversation_comment_ids=[88],
-                        inquiry_conversation_comments=[{"id": 88, "body": "Why riscv64 only?"}])
-        output = self.tick(record, feedback=feedback, slots=False)
-        after = self.final(output, record)
-        self.assertEqual(self.events(output), ["record_explanation", "record_actionable_review"])
-        self.assertEqual((engine.state_key(after), after["revision"]), ("development.fix_needed", 7))
-        self.assertEqual((after["processed_review_ids"],
-                          after["processed_pr_conversation_comment_ids"]), ([77], [88]))
-
     def test_a_late_worker_result_is_recorded_and_never_folded(self):
         record = gate_record()
         task = {"contribution_id": CID, "revision": 6}

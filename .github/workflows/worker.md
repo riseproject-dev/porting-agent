@@ -466,6 +466,15 @@ jobs:
                 --proposal ../in/proposal.json --out ../in/rerun.json
               jq -r '"rerun=" + (.rerun|tostring), "rerun_fork=" + .fork_name' \
                 ../in/rerun.json >> "$GITHUB_OUTPUT"
+            elif [ "$gate_rc" = 0 ] && [ "$gate_status" = answered ]; then
+              # The worker answers every question its task carried and
+              # changes nothing: the answers are posted on the development
+              # PR with the feedback response token.
+              jq -n --arg reason "$reason" --argjson answered "$(jq -c .answered ../in/worker-gate.json)" \
+                '{status:"answered", failure_class:null, reason:$reason, stage:"worker_gate", answered:$answered}' \
+                > ../in/outcome.json
+              jq -r '"answer=true", "fork_name=" + (.fork.name | split("/")[1])' \
+                ../in/record.json >> "$GITHUB_OUTPUT"
             elif [ "$gate_rc" = 0 ] && [ "$gate_status" = infrastructure_blocked ]; then
               jq -n --arg reason "$reason" \
                 '{status:"worker_blocked", failure_class:"infrastructure", reason:$reason, stage:"worker_gate"}' \
@@ -545,7 +554,7 @@ jobs:
           fi
       - name: Mint a feedback response token for exactly this fork
         id: response-token
-        if: steps.check.outputs.respond == 'true'
+        if: steps.check.outputs.respond == 'true' || steps.result.outputs.answer == 'true'
         # Best effort: a token that cannot be minted never fails the push.
         continue-on-error: true
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
@@ -556,7 +565,7 @@ jobs:
           repositories: ${{ steps.result.outputs.fork_name }}
           permission-pull-requests: write
       - name: Answer the addressed feedback and resolve its inline threads
-        if: steps.check.outputs.respond == 'true' && steps.response-token.outcome == 'success'
+        if: (steps.check.outputs.respond == 'true' || steps.result.outputs.answer == 'true') && steps.response-token.outcome == 'success'
         continue-on-error: true
         working-directory: control
         env:
@@ -566,7 +575,8 @@ jobs:
           # Best effort and idempotent (each reply carries a marker of the
           # feedback item and the head): an error is a warning, never a
           # failed push, and the actions taken are kept in the result
-          # artifact.
+          # artifact. A Result that only answers questions is answered the
+          # same way, on the unchanged head.
           rc=0
           uv run --locked python -m review_response --record ../in/record.json \
             --task ../in/task.json --proposal ../in/proposal.json \
@@ -844,6 +854,44 @@ contribution carries the answer: it is a `steering` entry of
 of its `timeline`. Do not ask again what the steering already answers, and do
 not deliver a question when the history holds the answer to it: act on the
 answer, within the task's scope and rules.
+
+## Questions in the review feedback
+
+Every comment on the development PR reaches you as review feedback, a
+`human_relay` entry of `context.reason_evidence`, whatever it asks: trusted
+code does not sort out the questions, you do. Judge each item of its
+`reviews`, `comments` and `conversation_comments` from its text, in the order
+the comments were written:
+
+- A request for a change (fix, add, remove, use something else) is made in
+  the series, and its `feedback_responses` entry describes the change.
+- A question (why the series does something, what a step does, whether an
+  alternative was considered) is answered, and its `feedback_responses` entry
+  holds the answer in `summary`. A question that suggests an alternative
+  ("why not X?") asks for the reason: give it, and when you find the
+  alternative is better within the task's scope, make the change instead and
+  describe it.
+
+Research an answer before you write it: read the series, the history, the
+plan, the CI logs and the project's own sources and documentation, and do not
+guess. Answer what was asked, in a short paragraph of inline Markdown of at
+most 1000 characters, with no heading, every GitHub handle in a code span
+(`` `@user` ``), and every run, commit, issue or pull request you cite by its
+full GitHub URL. An answer is a statement of fact, never a promise of later
+work.
+
+When every item of the task is a question and nothing else is to be done
+(the task carries no failing CI job, no unmet series requirement, nothing to
+repair), change nothing: deliver `outcome: "no_change"` with
+`operation: "none"`, no `patches.mbox` and no `series.bundle`, an empty
+`changed_files`, `patch_digest`, `head` and `reconstruction_base` null, one
+`feedback_responses` entry with the answer for every item, and `report.json`. No reproduction and no
+review loop are needed for an answer. Trusted code posts each answer as a
+reply under its comment and leaves the thread open, and CI on the unchanged
+head is observed again. When an item asks for a change, or the task has
+something else to repair, deliver the patch as usual: the answers to its
+questions are posted with it, once the push is accepted. In an upstream
+revision nothing is posted: a human answers the reviewers on the upstream PR.
 
 ## The review loop
 
@@ -1141,19 +1189,23 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   only when you used `gh act`, the selected workflows/jobs/runner mappings.
   In `diagnosis`, include a checklist with one item per review or CI constraint,
   the exact change that addresses it, and how you verified that change. Never
-  claim `no_change` while required review feedback remains unresolved. For a
+  claim `no_change` while required review feedback remains unresolved: a
+  `no_change` that carries feedback answers every item, or it is rejected. For a
   repair task whose CI failure is not caused by the patch, deliver `outcome:
   "no_change"` with `operation: "none"` and the evidence in `diagnosis`;
   trusted code reruns the failed jobs, and you never rerun CI. A job
   cancelled because it got no runner, or asked for a runner GitHub does not
   offer, is the exception: Rule 3 says how it is handled. For
   every item in human-relay `reviews`, `comments`, and `conversation_comments`,
-  add one `feedback_responses` entry with its numeric ID and a short factual
-  description of the implemented change: one or two short, simple sentences
-  of at most 200 characters, with no paragraph. It is posted whole, as you
+  add one `feedback_responses` entry with its numeric ID and its `summary`.
+  For a change, the summary is a short factual description of the
+  implemented change: one or two short, simple sentences of at most 200
+  characters, with no paragraph. For a question, it is the answer, as
+  "Questions in the review feedback" above says. It is posted whole, as you
   write it, as a reply under the reviewer's comment: inline Markdown only,
-  and every GitHub handle in a code span (`` `@user` ``). Trusted code posts these responses
-  only after an accepted push and resolves inline review threads. Do not claim a
+  and every GitHub handle in a code span (`` `@user` ``). Trusted code posts
+  these responses after an accepted push, or for a Result that only answers
+  questions, and resolves the inline review threads of a pushed patch. Do not claim a
   change was made unless it is present in the delivered series.
   `patch_digest` is the sha256 of `patches.mbox`, or null. `head` is the
   full SHA of the last commit of your series (`git -C fork rev-parse HEAD`

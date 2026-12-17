@@ -109,7 +109,7 @@ flowchart TB
     development_waiting_ci -->|record_ci_failure| development_fix_needed
     development_waiting_ci -->|record_actionable_review| development_fix_needed
     development_fix_needed -->|record_actionable_review| development_fix_needed
-    development_waiting_ci -->|record_explanation| development_waiting_ci
+    development_agent_running -->|answer_feedback| development_waiting_ci
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
     development_waiting_ci -->|return_for_feedback| development_fix_needed
@@ -121,7 +121,6 @@ flowchart TB
     handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
     handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
-    handoff_awaiting_submission -->|record_explanation| handoff_awaiting_submission
     handoff_preparing -->|reject_submission_rewrite| development_fix_needed
     handoff_preparing -->|return_for_repair| development_fix_needed
     handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
@@ -144,7 +143,7 @@ flowchart TB
     closed_idle --> end_3(( ))
 ```
 
-On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
+On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. Every comment on the development PR, at the submission gate too, is carried by the next task, whose worker answers a question under the comment (`answer_feedback`) and makes a change in a patch; an explanation-only comment on the upstream PR is recorded and linked from the event log of the website, and nothing is answered there automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
 
 ## Provisioning and planning failure cases
 
@@ -396,8 +395,8 @@ flowchart TB
     development_waiting_ci -->|record_ci_cancelled| development_fix_needed
     development_waiting_ci -->|record_actionable_review| development_fix_needed
     development_fix_needed -->|record_actionable_review| development_fix_needed
-    development_waiting_ci -->|record_explanation| development_waiting_ci
     development_fix_needed -->|request_repair| development_agent_running
+    development_agent_running -->|answer_feedback| development_waiting_ci
     development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_agent_running -->|request_ci_rerun| development_waiting_ci
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
@@ -412,7 +411,7 @@ flowchart TB
     development_waiting_ci -->|record_pr_mismatch| development_waiting_human
 ```
 
-Build and test failures, cancelled jobs and actionable comments request repair automatically. A job cancelled because no runner took it, because GitHub does not offer its runner, or for a cause not known is a failure for the repair worker (`record_ci_cancelled`): it disables the jobs that got no runner on the fork in a `{debug}` commit, fixes a cancel the series causes, or reports a failure not caused by the patch. A job the fail-fast strategy of its matrix or a concurrency group cancelled is no outcome. The repair worker classifies a failure: one not caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which the collector reruns the jobs again, or reviews the development PR, which ends the wait by itself (`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again whenever the recorded head changes. The task request carries the pending feedback present at allocation, and `record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to `development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task.
+Build and test failures, cancelled jobs and actionable comments request repair automatically. A job cancelled because no runner took it, because GitHub does not offer its runner, or for a cause not known is a failure for the repair worker (`record_ci_cancelled`): it disables the jobs that got no runner on the fork in a `{debug}` commit, fixes a cancel the series causes, or reports a failure not caused by the patch. A job the fail-fast strategy of its matrix or a concurrency group cancelled is no outcome. The repair worker classifies a failure: one not caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which the collector reruns the jobs again, or reviews the development PR, which ends the wait by itself (`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again whenever the recorded head changes. The task request carries the pending feedback present at allocation, and `record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. A comment that only asks a question is feedback too: the task that carries it answers it under the comment, and `answer_feedback` keeps the head, the revision and the CI evidence and charges nothing. A push to the development branch while CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to `development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task.
 
 ### Failure case 5: tasks keep failing
 
@@ -728,7 +727,6 @@ flowchart TB
     handoff_awaiting_submission -->|return_for_repair| development_fix_needed
     handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
     development_fix_needed -->|record_actionable_review| development_fix_needed
-    handoff_awaiting_submission -->|record_explanation| handoff_awaiting_submission
     handoff_awaiting_submission -->|record_head_change| development_waiting_ci
     handoff_preparing -->|reject_submission_rewrite| development_fix_needed
     handoff_preparing -->|return_for_repair| development_fix_needed
@@ -739,7 +737,7 @@ flowchart TB
     handoff_waiting_upstream_pr -->|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
 
-Before the package is posted, a changed candidate head, a rewrite that fails the trusted check or leaves a P0 finding of its review open, a rewritten series that does not rebuild, a lease conflict on the upstream branch, blocking CI on the clean head, or an upstream branch that no longer resolves to the clean head when the package is about to be posted returns to development; blocking CI on the clean head records its failing evidence, which names the candidate head it was built from, so the repair names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; an actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies first; a review observed with the failure is then recorded in `development.fix_needed`. An explanation-only comment takes `record_explanation` and keeps the gate. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, `retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch.
+Before the package is posted, a changed candidate head, a rewrite that fails the trusted check or leaves a P0 finding of its review open, a rewritten series that does not rebuild, a lease conflict on the upstream branch, blocking CI on the clean head, or an upstream branch that no longer resolves to the clean head when the package is about to be posted returns to development; blocking CI on the clean head records its failing evidence, which names the candidate head it was built from, so the repair names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; an actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies first; a review observed with the failure is then recorded in `development.fix_needed`. A comment that asks a question is review feedback too: the worker answers it, and `answer_feedback` returns to the gate once CI on the unchanged head is observed again. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, `retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch.
 
 ### Failure case 2: a handoff step fails repeatedly or needs a human
 

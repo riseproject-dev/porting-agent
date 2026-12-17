@@ -80,30 +80,33 @@ class TestStatusLedger(unittest.TestCase):
                 self.assertEqual(any(line.startswith("/upstreaming resume") for line in lines),
                                  paused)
 
-    def test_gate_review_rows_render_what_they_did(self):
-        from tests.helpers import awaiting_submission, policy
-        gate = awaiting_submission()
+    def test_an_explanation_on_the_upstream_pr_quotes_the_comment(self):
+        from tests import test_upstream_review_table as review
+        from tests.helpers import policy
+        rec = review.record("waiting_ci_or_review")
         explained = take(
-            gate, "record_explanation", policy=policy(), now=NOW, cause_id="inquiry-1",
+            rec, "record_explanation", policy=policy(), now=NOW, cause_id="inquiry-1",
             facts={"explanation_inquiry"},
             values={"processed_review_ids": [], "processed_review_comment_ids": [],
                     "processed_pr_conversation_comment_ids": [88]},
             details={"comments": [{"url": "https://github.com/o/r/pull/1#issuecomment-88",
                                    "body": "Why `riscv64` only? <!-- x --> @someone [l](u)"}]})
+        self.assertTrue(explained.accepted, explained.reason)
         body = status_ledger.render(dict(explained.event, sequence=24), explained.record,
                                     "https://github.com/run")
         self.assertTrue(body.startswith("A comment on the pull request was recorded as a question."))
         self.assertIn("**Your action:** Nothing to do.", body)
-        self.assertIn("**Upstreaming r0 \u00b7 handoff/awaiting_submission**", body)
         self.assertIn("`record_explanation` by observation: authorized explanation-only inquiry.",
                       body)
-        self.assertIn("The contribution stays in `handoff.awaiting_submission`", body)
         # The comment is quoted as readable Markdown: its code span renders,
         # the mention notifies no one, and the link to another site is text.
         self.assertIn("> Why `riscv64` only? x [`@someone`](https://github.com/someone) l", body)
         self.assertIn("([comment](https://github.com/o/r/pull/1#issuecomment-88))", body)
         self.assertEqual(body.count("<!--"), 1)   # only the ledger marker
-        self.assertIn("/upstreaming submit-upstream revision=0", body)
+
+    def test_gate_review_rows_render_what_they_did(self):
+        from tests.helpers import awaiting_submission, policy
+        gate = awaiting_submission()
         reviewed = take(
             gate, "record_actionable_review", policy=policy(), now=NOW, cause_id="review-1",
             facts={"actionable_review", "candidate_head_not_failed"},
@@ -320,7 +323,8 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
     def test_routine_events_stay_off_the_issue(self):
         for verb, source, target in (
                 ("record_late_effect", "handoff.awaiting_submission", "handoff.awaiting_submission"),
-                ("record_explanation", "handoff.awaiting_submission", "handoff.awaiting_submission"),
+                ("record_explanation", "upstream_review.waiting_ci_or_review",
+                 "upstream_review.waiting_ci_or_review"),
                 ("request_patch", "development.fix_needed", "development.agent_running"),
                 ("record_pushed_patch", "development.agent_running", "development.waiting_ci"),
                 ("request_ci_rerun", "development.agent_running", "development.waiting_ci"),

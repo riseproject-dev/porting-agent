@@ -591,7 +591,8 @@ _NO_CHANGE = re.compile(
 
 
 def review_comment_intent(body: str) -> str:
-    """Conservatively distinguish an explanation request from repair feedback.
+    """Conservatively distinguish an explanation request from repair feedback
+    on the upstream PR, where a human answers the reviewers.
 
     An explicit no-change instruction is authoritative. Otherwise only a clear
     explanatory question with no repair verb is treated as inquiry-only.
@@ -606,7 +607,8 @@ def review_comment_intent(body: str) -> str:
 
 def development_review_feedback(api: Api, record: dict, authority: Iterable[int], *,
                                 check_pull: bool = False) -> dict | None:
-    """Return new authorized review feedback or inquiries bound to the current fork head.
+    """Return new authorized review feedback bound to the current fork head:
+    every comment is feedback, a question included, and none is an inquiry.
 
     With ``check_pull`` the development PR is read first: when it does not
     match the fork, the ref, and the PR the record names
@@ -620,7 +622,8 @@ def development_review_feedback(api: Api, record: dict, authority: Iterable[int]
     mismatch = development_pull_problem(api, record) if check_pull else None
     if mismatch:
         return {"pr_mismatch": mismatch}
-    return _review_feedback(api, record, fork["name"], int(number), head, authority)
+    return _review_feedback(api, record, fork["name"], int(number), head, authority,
+                            classify=False)
 
 
 def upstream_review_feedback(api: Api, record: dict, authority: Iterable[int]) -> dict | None:
@@ -708,11 +711,17 @@ def _feedback_trust(raw: dict, allowed: set[int], upstream: bool) -> str | None:
 
 
 def _review_feedback(api: Api, record: dict, repository: str, number: int, head: str,
-                     authority: Iterable[int], *, maintainers: bool = False) -> dict | None:
+                     authority: Iterable[int], *, maintainers: bool = False,
+                     classify: bool = True) -> dict | None:
     """The new authorized review feedback and inquiries on the pull request
     ``number`` of ``repository`` bound to ``head``, or ``None``. With
     ``maintainers`` the upstream maintainers are authorized too, each of
-    their items marked untrusted (``trust_level``)."""
+    their items marked untrusted (``trust_level``). With ``classify`` false
+    (the development PR) no comment is sorted out as an inquiry: every one is
+    feedback, and the worker of the task that carries it decides whether it
+    asks a question, which it answers, or a change, which it makes."""
+    def intent(body: str) -> str:
+        return review_comment_intent(body) if classify else "repair"
     allowed = {int(value) for value in authority}
     seen_reviews = set(record.get("processed_review_ids") or [])
     seen_comments = set(record.get("processed_review_comment_ids") or [])
@@ -746,7 +755,7 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
                               "review_id": comment.get("pull_request_review_id"),
                               "reviewer": (comment.get("user") or {}).get("login"),
                               "path": comment.get("path"), "line": comment.get("line") or comment.get("original_line"),
-                              "commit_id": head, "intent": review_comment_intent(body),
+                              "commit_id": head, "intent": intent(body),
                               **_trust_fields(trust, comment)})
     conversation_items = []
     for comment in conversation:
@@ -761,7 +770,7 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
                                    "url": comment.get("html_url"),
                                    "reviewer": (comment.get("user") or {}).get("login"),
                                    "created_at": created, "commit_id": head,
-                                   "intent": review_comment_intent(body),
+                                   "intent": intent(body),
                                    **_trust_fields(trust, comment)})
     if not review_items and not comment_items and not conversation_items:
         return None
