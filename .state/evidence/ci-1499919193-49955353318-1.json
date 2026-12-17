@@ -1,0 +1,196 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8d282488551ac3f0adbce763813fc4cdc13d0809",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977079647,
+        "name": "Build wheels on Linux (aarch64/musllinux)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977079909,
+        "name": "Build wheels on Windows (Win32)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977079927,
+        "name": "Build wheels for WebAssembly (cp314)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977079937,
+        "name": "Build wheels on Linux (x86_64/musllinux)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080018,
+        "name": "Build wheels on Linux (riscv64/musllinux)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080071,
+        "name": "Build wheels on Linux (riscv64/manylinux)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080125,
+        "name": "Build sdist and test extra dependencies",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153977080156,
+        "name": "Build wheels on macOS (x86_64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080166,
+        "name": "Build wheels on Linux (aarch64/manylinux)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080180,
+        "name": "Build wheels on Windows (x64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080185,
+        "name": "Build with sanitizers for debugging purposes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153977080201,
+        "name": "Build wheels on macOS (arm64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080256,
+        "name": "Build wheels for WebAssembly (cp315)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080292,
+        "name": "Build wheels on Windows (ARM64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977080325,
+        "name": "Build wheels for WebAssembly (cp313)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153977081048,
+        "name": "Build wheels on Linux (x86_64/manylinux)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/python-igraph",
+    "repository_id": 1499919193,
+    "run_attempt": 1,
+    "run_id": 49955353318,
+    "test_merge_sha": null,
+    "workflow_id": 457214016,
+    "workflow_path": ".github/workflows/build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T06:26:39.706536+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "debug_present": false,
+  "evidence_id": "ci-1499919193-49955353318-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheels on macOS (x86_64)' did not execute (cancelled)",
+    "job 'Build wheels on macOS (arm64)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build.yml run 49955353318 attempt 1: not_executed"
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T06:26:39.706536+00:00",
+  "cause": {
+    "id": "49988019440",
+    "type": "result"
+  },
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "details": {
+    "branch_head": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+    "previous_head": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+    "report_evidence_id": "report-dedupeio--doublemetaphone--42-r3-49988019440",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49991803714
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-17T06:26:39.706536+00:00",
+  "cause": {
+    "id": "ci-1499919193-49955353318-1",
+    "type": "observation"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build wheels on macOS (x86_64)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Build wheels on macOS (arm64)"
+      }
+    ],
+    "evidence_id": "ci-1499919193-49955353318-1",
+    "from_state": "development.waiting_ci",
+    "head": "fb01b0e16e53affba717d11b3dc8a0814df6dfd7",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49991803714
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

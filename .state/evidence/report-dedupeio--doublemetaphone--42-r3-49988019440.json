@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-17T06:26:39.706536+00:00",
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "data": {
+    "artifact": {
+      "artifact_id": 17086759880,
+      "run_id": "49988019440"
+    },
+    "changed_files": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "head_after": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+    "head_before": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+    "patch": {
+      "base": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+      "head": "cae1b049b9bee7f81e77b997df89263bf2e2d575",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/doublemetaphone"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit cae1b049b9bee7f81e77b997df89263bf2e2d575 ({debug} disable macos-latest runner in fork CI) on top of expected_head baa5dc2d, removing macos-latest from both jobs.test.strategy.matrix.os and jobs.wheels.strategy.matrix.os in .github/workflows/pythonpackage.yml.",
+          "evidence": "CI run 49946339221 (https://github.com/riseproject-upstreaming/doublemetaphone/actions/runs/49946339221) cancelled 4/5 macos-latest test jobs with no_runner while all 10 Linux/Windows test jobs passed. YAML check verified 10 test + 2 wheels jobs; riscv64 wheel build + 20/20 pytest passed (exit 0, log sha256 4b8455e477fcce1a71a82cfd0e89b77128ee81211e62c02fc4168a6bb582b1ff); 3/3 reviewers returned OK.",
+          "lesson": "Disabling macos-latest in both test and wheels matrices in one {debug} commit prevents both test-stage and wheels-stage no_runner cancellations on the fork while keeping upstream macOS coverage intact.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in test and wheels matrices"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 49946339221 (ci-1499894204-49946339221-1), task history, plan, and .github/workflows/pythonpackage.yml.",
+          "why": "Confirm that all 4 cancelled jobs were macos-latest no_runner cancellations with zero failing jobs, and identify every matrix in the workflow requesting macos-latest."
+        },
+        {
+          "what": "Appended {debug} commit cae1b049 removing macos-latest from jobs.test.strategy.matrix.os and jobs.wheels.strategy.matrix.os in .github/workflows/pythonpackage.yml.",
+          "why": "Follow Rule 3 for no_runner cancelled macOS jobs on the fork so jobs.test completes and unblocks jobs.wheels (including Linux riscv64 cibuildwheel build and tests) without modifying the upstream commit."
+        },
+        {
+          "what": "Validated YAML/matrix expansion, ran linux/riscv64 wheel build and pytest in the pinned reproduction image, and ran a 1-round 3-reviewer review loop.",
+          "why": "Confirm workflow syntax, native riscv64 build/test passage, and independent review sign-off before delivering the patch series."
+        }
+      ],
+      "contribution_id": "dedupeio--doublemetaphone/42",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "5dd5ec47a4f6cbfbed8bcb136848084649f63660ba6f430034cd5953e0b00eef",
+      "open_items": [
+        "Await fork GitHub Actions CI run on cae1b049b9bee7f81e77b997df89263bf2e2d575 to confirm all 10 Linux/Windows test jobs pass and jobs.wheels builds and tests manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0f97456abfece67d0f0ecc591e6425de03e1bf2321b2d44695ca481077238ea6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round of 3 parallel independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) reviewing series.mbox (0f97456abfece67d0f0ecc591e6425de03e1bf2321b2d44695ca481077238ea6). All 3 reviewers confirmed the macos-latest removal in both matrices, valid YAML/matrix semantics, preserved Linux/Windows and riscv64 coverage, {debug} isolation, commit rule compliance, and security, returning 3/3 OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork PR CI run 49946339221 (four macos-latest test jobs cancelled with no_runner, skipping wheels) by appending a single {debug} commit removing macos-latest from the test and wheels matrices in .github/workflows/pythonpackage.yml so Linux and Windows tests and riscv64 wheel builds can execute.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix expansion check of .github/workflows/pythonpackage.yml",
+          "evidence": "python3 yaml.safe_load exited 0; confirmed 10 test jobs (5 windows-latest, 1 ubuntu-24.04 3.9, 4 ubuntu-latest 3.10-3.13) and 2 wheels jobs (windows-latest, ubuntu-latest), zero macos-latest entries.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (pip wheel --no-deps), venv install, and pytest -v in reproduction image",
+          "evidence": "exit 0; uname -m=riscv64, Python 3.12.3, g++ 13.3.0; built doublemetaphone-1.2-cp312-cp312-linux_riscv64.whl, 20/20 passed in 0.55s; log sha256 4b8455e477fcce1a71a82cfd0e89b77128ee81211e62c02fc4168a6bb582b1ff.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on cae1b049b9bee7f81e77b997df89263bf2e2d575",
+          "evidence": "Deferred to fork PR CI after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dedupeio--doublemetaphone/42@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:52:26.770879+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49988019440"
+    }
+  },
+  "digests": {
+    "report": "9d74f2637cf467be32cad32a2fe67a6a246d475b213826f8da062a4a23042671"
+  },
+  "evidence_id": "report-dedupeio--doublemetaphone--42-r3-49988019440",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork PR CI run 49946339221 (four macos-latest test jobs cancelled with no_runner, skipping wheels) by appending a single {debug} commit removing macos-latest from the test and wheels matrices in .github/workflows/pythonpackage.yml so Linux and Windows tests and riscv64 wheel builds can execute."
+}

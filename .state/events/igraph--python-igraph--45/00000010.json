@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T06:26:39.706536+00:00",
+  "cause": {
+    "id": "igraph--python-igraph/45@g0.r2:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "Build wheels on macOS (x86_64)",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "igraph--python-igraph/45@g0.r2:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49991803714
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "agent_running"
+  }
+}

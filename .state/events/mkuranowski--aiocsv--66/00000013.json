@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T06:26:39.706536+00:00",
+  "cause": {
+    "id": "ci-1499952905-49988877849-1",
+    "type": "observation"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49991803714
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

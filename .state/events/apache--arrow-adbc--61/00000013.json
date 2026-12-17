@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T06:26:39.706536+00:00",
+  "cause": {
+    "id": "ci-1499840871-49981059947-1",
+    "type": "observation"
+  },
+  "contribution_id": "apache--arrow-adbc/61",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "4c768e2cfe60dae0bc5bd5c25002fdc3faaf9669",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49991803714
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

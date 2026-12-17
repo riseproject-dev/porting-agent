@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 3,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499952905-49988877849-1",
+    "head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "revision": 3
+  },
+  "last_ci_evidence_id": "ci-1499952905-49988877849-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T06:26:39.706536+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-mkuranowski--aiocsv--66-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -91,7 +101,7 @@
     "number": 66,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/66"
   },
-  "updated_at": "2026-12-17T06:06:51.446070+00:00",
+  "updated_at": "2026-12-17T06:26:39.706536+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "200487f70a33e6b346c93431ed9254d1f72b13b0",
