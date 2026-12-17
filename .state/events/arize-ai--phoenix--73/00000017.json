@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T05:52:26.770879+00:00",
+  "cause": {
+    "id": "upstream-branch-a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "type": "tick"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "ci_dispatch": "dispatched: the required workflow was dispatched on the upstream branch",
+    "from_state": "handoff.preparing",
+    "head": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49986738794
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

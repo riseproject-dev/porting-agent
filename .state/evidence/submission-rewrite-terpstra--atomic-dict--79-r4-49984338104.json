@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:52:26.770879+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "data": {
+    "approved_head": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "artifact": {
+      "artifact_id": 17085595889,
+      "expires_at": "2027-01-16T05:48:03Z",
+      "run_id": "49984338104"
+    },
+    "base_sha": "2480deb60eec9e85d49c65ce05812d659bf6e441",
+    "body": "## Summary\n\nAdd `.github/workflows/wheels.yml` to build and test Linux `x86_64` and `riscv64` wheels using `pypa/cibuildwheel@v4.4.0` on standard GitHub-hosted `ubuntu-latest` runners, targeting CPython 3.10 through 3.14 across the Python versions available in `cibuildwheel`'s Linux images for each architecture.\n\n`atomic_dict`'s C11 `<stdatomic.h>` extension builds and passes `tests/test_atomic_dict.py` on `linux/riscv64` without source or packaging changes, and all build dependencies (`poetry-core`, `setuptools`) are pure-Python wheels on PyPI.\n\n## What this workflow does\n\n- Runs on `push`, `pull_request`, and `workflow_dispatch` with `contents: read` permissions.\n- Uses a `matrix.arch` of `[x86_64, riscv64]` on `ubuntu-latest` with `fail-fast: false`, setting up `docker/setup-qemu-action@v3` (`platforms: riscv64`) only for the `riscv64` job so no custom runners are required.\n- Targets CPython 3.10 through 3.14 (`CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*`, building the versions available per architecture in `cibuildwheel`'s manylinux and musllinux images) and clears in-tree build outputs (`rm -rf build atomic_dict/*.so`) via `CIBW_BEFORE_BUILD` between builds.\n- Stages `tests` via `CIBW_TEST_SOURCES: tests`, verifies that `atomic_dict.capi` imports a compiled `.so` from the installed wheel, and runs `python tests/test_atomic_dict.py`.\n- Uploads the resulting wheelhouses as `wheels-linux-x86_64` and `wheels-linux-riscv64` artifacts via `actions/upload-artifact@v4`.\n\n## Verification\n\n- Both `build_wheels (x86_64)` and `build_wheels (riscv64)` passed in GitHub Actions, building wheels, verifying the compiled `atomic_dict.capi` `.so` import, and running `tests/test_atomic_dict.py`.",
+    "candidate_tree": "e52eb1b767af4fadc482a84b3e56a0580b9578ce",
+    "clean_tree": "e52eb1b767af4fadc482a84b3e56a0580b9578ce",
+    "commits": [
+      {
+        "message": "ci: add cibuildwheel workflow for linux wheels",
+        "tree": "e52eb1b767af4fadc482a84b3e56a0580b9578ce"
+      }
+    ],
+    "head": "8f700b18d9fbdb7e9060cae851b2fc7389740aba",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc",
+    "text_digest": "2792fbb8780a749b7291778125eb3f11ce92b8982621224bd48c03625be0237c",
+    "title": "ci: add cibuildwheel workflow for linux wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc"
+  },
+  "evidence_id": "submission-rewrite-terpstra--atomic-dict--79-r4-49984338104",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

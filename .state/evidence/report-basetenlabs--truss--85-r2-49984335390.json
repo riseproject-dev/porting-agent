@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-17T05:52:26.770879+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "data": {
+    "artifact": {
+      "artifact_id": 17084857553,
+      "run_id": "49984335390"
+    },
+    "changed_files": [
+      ".github/workflows/build-maturin.yml"
+    ],
+    "head_after": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "head_before": "470228f4ab11d2c8faf47912a252516111a1f878",
+    "patch": {
+      "base": "470228f4ab11d2c8faf47912a252516111a1f878",
+      "head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/truss"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created one {debug} commit disabling all active macos-* runners across pr.yml, baseten-performance-client-nodejs.yml, and build-maturin.yml, and a second {debug} commit removing job-level write permissions from jobs.release in build-maturin.yml.",
+          "evidence": "All 5 workflow files parsed cleanly and passed structural assertions in ubuntu-24.04-riscv (exit 0, log sha256 67af2e7c10e991b29eaf4a9080c192b077aafa35fe8cb870a19fc397f90db8b5); 3/3 independent reviewers returned Verdict: OK with 0 findings.",
+          "lesson": "Keeping no_runner macOS disabling in its own dedicated {debug} commit and separating the workflow_call read-only permission fix keeps each fork-only workaround clean and strictly adheres to Rule 3.",
+          "outcome": "adopted",
+          "title": "Separate {debug} commits for macOS runner disabling and workflow_call permission fix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499863217-49952074226-1 and all 6 fork workflow runs for commit 470228f4ab11 on riseproject-upstreaming/truss.",
+          "why": "Identify both the reported no_runner macOS cancellations and the startup_failure on both maturin caller workflows."
+        },
+        {
+          "what": "Added commit d05bcc93e73c ({debug} disable macOS runners on fork) updating pr.yml, baseten-performance-client-nodejs.yml, and build-maturin.yml.",
+          "why": "Disable GitHub-hosted macos-* runners on the fork per Rule 3 without affecting non-macOS jobs or upstream submission."
+        },
+        {
+          "what": "Added commit 56ee61a6d43e ({debug} drop write permissions from build-maturin release job on fork) updating build-maturin.yml.",
+          "why": "Allow workflow_call callers to start under the fork's read-only default GITHUB_TOKEN so Linux riscv64 wheel builds actually execute on fork CI."
+        },
+        {
+          "what": "Validated all 5 workflows inside ubuntu-24.04-riscv and ran a 3-reviewer independent review loop.",
+          "why": "Confirm YAML validity, matrix/needs/permission correctness, scope compliance, and zero regressions before delivery."
+        }
+      ],
+      "contribution_id": "basetenlabs--truss/85",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "a0f936ce74ba8a65e2a38db456c692cc3dfc1c2496907cdd5bc6c3b4f0aeb69d",
+      "open_items": [
+        "Fork PR CI must verify that baseten-performance-client-release.yml and truss-transfer-build-maturin.yml start cleanly and produce wheels-linux-riscv64 artifacts, and that pr.yml and baseten-performance-client-nodejs.yml pass without macOS no_runner cancellations.",
+        "Upstream CONTRIBUTING.md (#2850) restricts PRs to Truss users based on their own usage and requires CLA Assistant sign-off; human review is needed before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "23005cb23dd4abdc2952e570edf2ca50de317f54662d1faafc5f0f31591aa5f1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage/cancelled-job handling, simplicity/scope/security/conventions) against series digest 23005cb23dd4abdc2952e570edf2ca50de317f54662d1faafc5f0f31591aa5f1. All 3 returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits on top of 470228f4ab11: (1) disabled macOS runners in pr.yml, baseten-performance-client-nodejs.yml, and build-maturin.yml to resolve no_runner cancellations on the fork, and (2) removed job-level write permissions from jobs.release in build-maturin.yml to resolve workflow_call startup_failure on baseten-performance-client-release.yml and truss-transfer-build-maturin.yml.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML parsing and matrix/if/permissions assertions in ubuntu-24.04-riscv",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 67af2e7c10e991b29eaf4a9080c192b077aafa35fe8cb870a19fc397f90db8b5",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1, series sha256 23005cb23dd4abdc2952e570edf2ca50de317f54662d1faafc5f0f31591aa5f1, 3/3 Verdict: OK, 0 findings",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint on modified workflow files",
+          "evidence": "actionlint binary not installed in sandbox or reproduction image",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "basetenlabs--truss/85@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:25:49.009584+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49984335390"
+    }
+  },
+  "digests": {
+    "report": "e2056c49462bfa8dd87f3fcb02020c48a51dd6298242ee28b8c86663f4fdca8e"
+  },
+  "evidence_id": "report-basetenlabs--truss--85-r2-49984335390",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits on top of 470228f4ab11: (1) disabled macOS runners in pr.yml, baseten-performance-client-nodejs.yml, and build-maturin.yml to resolve no_runner cancellations on the fork, and (2) removed job-level write permissions from jobs.release in build-maturin.yml to resolve workflow_call startup_failure on baseten-performance-client-release.yml and truss-transfer-build-maturin.yml."
+}

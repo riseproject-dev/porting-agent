@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-17T05:52:26.770879+00:00",
+  "cause": {
+    "id": "ci-1499894204-49946339221-1",
+    "type": "observation"
+  },
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "test (macos-latest, 3.11)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test (macos-latest, 3.12)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test (macos-latest, 3.9)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test (macos-latest, 3.10)"
+      }
+    ],
+    "evidence_id": "ci-1499894204-49946339221-1",
+    "from_state": "development.waiting_ci",
+    "head": "baa5dc2d810d3aa1b753be43dcb9997ec2d76663",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49986738794
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

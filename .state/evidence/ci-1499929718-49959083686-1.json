@@ -1,0 +1,104 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "eb3822f18fda01aae5b7907571383d9cceb37211",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "019ada485e712d62d635f4d48d10f870b6449c9d",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153989586419,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153989586753,
+        "name": "Build x86 manylinux wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153989586859,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153989586875,
+        "name": "Build wheels on macos-latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153989586954,
+        "name": "Build x86 musllinux wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153989587209,
+        "name": "Build wheels qemu on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082837985,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/astc-encoder-py",
+    "repository_id": 1499929718,
+    "run_attempt": 1,
+    "run_id": 49959083686,
+    "test_merge_sha": null,
+    "workflow_id": 457225882,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T05:52:26.770879+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "debug_present": false,
+  "evidence_id": "ci-1499929718-49959083686-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build x86 manylinux wheels on ubuntu-latest' failed (failure)",
+    "job 'Build wheels on macos-latest' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 49959083686 attempt 1: failed"
+}

@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-17T05:52:26.770879+00:00",
+  "contribution_id": "terpstra--atomic-dict/79",
+  "data": {
+    "artifact": {
+      "artifact_id": 17085595889,
+      "run_id": "49984338104"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "4fa9e46af522836052b938b1006a0e4e9864230e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "4fa9e46af522836052b938b1006a0e4e9864230e"
+      },
+      "series": {
+        "bytes": 1631,
+        "sha256": "8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc",
+        "text": "From cf6d1b3725b196790a6ffcf9f7978e02709c70b3 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 05:37:37 +0000\nSubject: [PATCH] ci: add cibuildwheel workflow for linux wheels\n\n---\n .github/workflows/wheels.yml | 33 +++++++++++++++++++++++++++++++++\n 1 file changed, 33 insertions(+)\n create mode 100644 .github/workflows/wheels.yml\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nnew file mode 100644\nindex 0000000..cbfce32\n--- /dev/null\n+++ b/.github/workflows/wheels.yml\n@@ -0,0 +1,33 @@\n+name: Build wheels\n+\n+on: [push, pull_request, workflow_dispatch]\n+\n+permissions:\n+  contents: read\n+\n+jobs:\n+  build_wheels:\n+    runs-on: ubuntu-latest\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        arch: [x86_64, riscv64]\n+    steps:\n+      - uses: actions/checkout@v4\n+      - if: matrix.arch == 'riscv64'\n+        uses: docker/setup-qemu-action@v3\n+        with:\n+          platforms: riscv64\n+      - uses: pypa/cibuildwheel@v4.4.0\n+        env:\n+          CIBW_ARCHS_LINUX: ${{ matrix.arch }}\n+          CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*\n+          CIBW_BEFORE_BUILD: rm -rf build atomic_dict/*.so\n+          CIBW_TEST_SOURCES: tests\n+          CIBW_TEST_COMMAND: >-\n+            python -c \"import atomic_dict.capi as m; assert m.__file__.endswith('.so'), m.__file__\" &&\n+            python tests/test_atomic_dict.py\n+      - uses: actions/upload-artifact@v4\n+        with:\n+          name: wheels-linux-${{ matrix.arch }}\n+          path: ./wheelhouse/*.whl\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 2480deb60eec9e85d49c65ce05812d659bf6e441, cherry-picked and squashed adc5f2d627e3e054d20cad80e52a92b24ee67d44 and 4fa9e46af522836052b938b1006a0e4e9864230e into commit cf6d1b3725b196790a6ffcf9f7978e02709c70b3 with subject 'ci: add cibuildwheel workflow for linux wheels', and drafted a concise PR description refined across 2 review rounds.",
+          "evidence": "git rev-parse rewrite^{tree} == riscv64^{tree} == e52eb1b767af4fadc482a84b3e56a0580b9578ce; git diff riscv64..rewrite empty; patches.mbox sha256 8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc; Round 2 review loop 3/3 OK with 0 open findings.",
+          "lesson": "Squashing removes the broken pypa/cibuildwheel@v3 intermediate state while keeping the tree identical to expected_head; qualifying CPython coverage per arch and grounding verification strictly in CI evidence resolved both Round 1 P1 findings.",
+          "outcome": "adopted",
+          "title": "Squash approved two-commit series into a single commit on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream commit conventions, repository files, and GitHub state; rebuilt the approved series onto branch rewrite from base_sha 2480deb60eec9e85d49c65ce05812d659bf6e441; drafted PR title and description; ran a 2-round 3-reviewer review loop.",
+          "why": "Prepare an upstream-ready single-commit submission matching terpstra/atomic-dict commit conventions and verified CI evidence without any code changes."
+        }
+      ],
+      "contribution_id": "terpstra--atomic-dict/79",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "3b6f53484fe545201834081ba3c3671a136e42e98367c9170017313663dd5bba",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md lines 5 and 13 stated building CPython 3.10 through 3.14 wheels for both x86_64 and riscv64 without noting that cibuildwheel builds only the Python versions available in its Linux images per architecture.",
+            "resolution": "Updated text.md lines 5 and 13 to state that CIBW_BUILD targets CPython 3.10 through 3.14 across the Python versions available per architecture in cibuildwheel's manylinux and musllinux images; confirmed resolved by all Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overbroad CPython 3.10 through 3.14 phrasing for riscv64 in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 19 claimed CI run 49973386012 produced the expected wheel artifacts, going beyond the recorded CI evidence in history.json.",
+            "resolution": "Updated text.md line 19 to state only what CI run 49973386012 directly verifies (both build_wheels jobs passed, building wheels, checking the .so import, and running tests/test_atomic_dict.py); confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Verification section overclaimed inspection of uploaded wheel artifacts"
+          }
+        ],
+        "round_digests": [
+          "8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc",
+          "8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewers on series sha256 8cdcedaf27b6cf69aa873a70e3bd8bc5a146f98b2f6d1a25689bb9da3e573ccc and text.md; two reviewers raised 2 P1 findings on PR description phrasing (CPython version scope on riscv64 and verification wording) and 0 findings on series.mbox. Both P1 findings were fixed in text.md, and Round 2 ran 3 fresh parallel reviewers who all returned OK with 0 findings.",
+        "text_digest": "2792fbb8780a749b7291778125eb3f11ce92b8982621224bd48c03625be0237c"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for terpstra/atomic-dict by squashing the two approved non-debug commits on base_sha 2480deb60eec9e85d49c65ce05812d659bf6e441 into a single clean commit (cf6d1b3725b196790a6ffcf9f7978e02709c70b3) with an identical tree to expected_head 4fa9e46af522836052b938b1006a0e4e9864230e, drafting the PR title and body, and completing a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite and expected_head (4fa9e46af522836052b938b1006a0e4e9864230e)",
+          "evidence": "git rev-parse rewrite^{tree} == riscv64^{tree} == e52eb1b767af4fadc482a84b3e56a0580b9578ce; git diff --exit-code 4fa9e46af522836052b938b1006a0e4e9864230e rewrite exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream repository check via github-authenticated (list_pull_requests, list_commits) and local tree inspection",
+          "evidence": "terpstra/atomic-dict main remains at 2480deb60eec9e85d49c65ce05812d659bf6e441 with 0 PRs, no PR template, no CONTRIBUTING, and no CODEOWNERS",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution check",
+          "evidence": "Single commit 'ci: add cibuildwheel workflow for linux wheels' (46 chars <= 72, lowercase, no trailing period, no body, no trailers, checkout bot identity, no AI mentions, no U+2014)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Rounds 1 and 2)",
+          "evidence": "Round 1 raised 2 P1 findings on text.md (CPython version phrasing for riscv64 and verification wording); both fixed and confirmed resolved in Round 2 (3/3 reviewers OK, 0 findings)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "terpstra--atomic-dict/79@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:25:49.009584+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "49984338104"
+    }
+  },
+  "digests": {
+    "report": "8804ffb0321f7f2c43990cca49585932d6ca0507cb8a3b9da535d4dc9401d3a7"
+  },
+  "evidence_id": "report-terpstra--atomic-dict--79-r4-49984338104",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for terpstra/atomic-dict by squashing the two approved non-debug commits on base_sha 2480deb60eec9e85d49c65ce05812d659bf6e441 into a single clean commit (cf6d1b3725b196790a6ffcf9f7978e02709c70b3) with an identical tree to expected_head 4fa9e46af522836052b938b1006a0e4e9864230e, drafting the PR title and body, and completing a 2-round independent review loop."
+}

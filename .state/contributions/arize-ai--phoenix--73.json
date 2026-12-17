@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": true,
+    "head_sha": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "reason": "dispatched: the required workflow was dispatched on the upstream branch",
+    "run_id": 49987217785,
+    "workflow": ".github/workflows/python-CI.yml"
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T05:52:26.770879+00:00",
+  "clean_head_sha": "a686e244679663ce66f39c5f1a9963ead3eb7427",
   "contribution_id": "arize-ai--phoenix/73",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -111,7 +117,7 @@
     "number": 73,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/73"
   },
-  "updated_at": "2026-12-17T05:45:48.576168+00:00",
+  "updated_at": "2026-12-17T05:52:26.770879+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",

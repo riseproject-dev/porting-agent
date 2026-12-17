@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T05:52:26.770879+00:00",
+  "cause": {
+    "id": "branch:56ee61a6d43e",
+    "type": "observation"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49986738794
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

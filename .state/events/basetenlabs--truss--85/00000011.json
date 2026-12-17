@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T05:52:26.770879+00:00",
+  "cause": {
+    "id": "49984335390",
+    "type": "result"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "branch_head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "56ee61a6d43e28ae27f749d50f7c31ada9491b0d",
+    "previous_head": "470228f4ab11d2c8faf47912a252516111a1f878",
+    "report_evidence_id": "report-basetenlabs--truss--85-r2-49984335390",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49986738794
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
