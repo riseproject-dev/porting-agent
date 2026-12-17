@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 3,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -52,8 +52,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499937829-50040834603-1",
+    "head": "145f95906e4b5afead9d696559cbcacb7e0abed0",
+    "revision": 3
+  },
+  "last_ci_evidence_id": "ci-1499937829-50040834603-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -67,8 +71,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T16:23:27.199942+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-long2ice--asyncmy--77-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -103,7 +113,7 @@
     "number": 77,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/77"
   },
-  "updated_at": "2026-12-17T11:23:55.830385+00:00",
+  "updated_at": "2026-12-17T16:23:27.199942+00:00",
   "upstream": {
     "base_ref": "dev",
     "base_sha": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
