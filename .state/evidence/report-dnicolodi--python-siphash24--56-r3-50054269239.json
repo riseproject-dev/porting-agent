@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-17T13:06:53.125969+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "artifact": {
+      "artifact_id": 17118398638,
+      "run_id": "50054269239"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "575b3330300b19bfa79435584a84f7e61fe357c8",
+    "head_before": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+    "patch": {
+      "base": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+      "head": "575b3330300b19bfa79435584a84f7e61fe357c8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-siphash24"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to base_sha 2f762573726b and create: (1) ci: Update pypa/gh-action-pypi-publish to v1.14.3, (2) ci: Build Linux riscv64 wheels, (3) {debug} pull_request trigger, (4) {debug} disable macos-* runners in wheels.yml and tests.yml, (5) {debug} exclude Python 3.8/3.9 on ubuntu-latest in tests.yml.",
+          "evidence": "linux/riscv64 Docker build+test exit 0 (sha256 c4afd7610a7782353539614d9310b2a84f109c8c3dc22bada27b40da29b78415), reuse lint exit 0 (sha256 fe8bc7525b98abb9c05e9623013c59664016b44292e7c2c88beef3a41de03bdc), zizmor --offline exit 0 (sha256 263c640c93b7727a71abfac6a609b5a2a4947e51fdc4d1e50e7cc31453baf42a), 3/3 reviewers OK.",
+          "lesson": "Rewriting on base_sha keeps non-debug commits cleanly ordered before {debug} commits and satisfies Rule 9.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha with v1.14.3 bump and fork {debug} commits (Option 2)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, steering from @luhenry, plan.json, and CI evidence ci-1499897638-49944679991-1.",
+          "why": "Confirm the human decision (Option 2) and verify all failing and cancelled jobs on head dbb8c1240de0."
+        },
+        {
+          "what": "Queried pypa/gh-action-pypi-publish tags/commits and GHSA-5xjx-3w67-w9x9 advisory, and upstream dnicolodi/python-siphash24 commits and runs.",
+          "why": "Identify the exact patched release SHA (v1.14.3, 7245906fb61fa33a13554f9d5fb856fe61758086) and confirm upstream HEAD is unchanged."
+        },
+        {
+          "what": "Rebuilt the series on base_sha 2f762573726b as 2 non-debug commits followed by 3 {debug} commits.",
+          "why": "Follow Rule 9 (upgrade before riscv64 commit), Rule 3 ({debug} isolation for macos-* and Ubuntu 26.04 Python 3.8/3.9), and clean cherry-picking for submission_rewrite."
+        },
+        {
+          "what": "Validated wheel build/tests and reuse lint in linux/riscv64 Docker, ran zizmor==1.29.0 --offline, and ran a 3-reviewer review loop.",
+          "why": "Satisfy mandatory riscv64 reproduction, workflow lint checks, and independent review before delivery."
+        }
+      ],
+      "contribution_id": "dnicolodi--python-siphash24/56",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "265653001166ec6ae84645095703cf0ebac640c7244dab76ae5fa2066db2410c",
+      "open_items": [
+        "Fork CI will verify online zizmor advisory check against pypa/gh-action-pypi-publish v1.14.3 and confirm green runs across lint.yml, tests.yml, wheels.yml, and docs.yml."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cfe9bb2a1f784b84dba4a138ab270d51ffe5aa33a649cee2796c7184ada3be00"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions/steering on series digest cfe9bb2a1f784b84dba4a138ab270d51ffe5aa33a649cee2796c7184ada3be00. All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-dnicolodi--python-siphash24--56-r2-50004511644",
+          "new_evidence": "Human steering from @luhenry selected Option 2: bump pypa/gh-action-pypi-publish in .github/workflows/wheels.yml (separate commit) and add {debug} commits disabling macos-* runners and Ubuntu 26.04 Python 3.8/3.9 on the fork for green fork CI."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Implemented human steering Option 2 via a 5-commit rewrite on base_sha 2f762573726b: bumped pypa/gh-action-pypi-publish to v1.14.3 (fixing GHSA-5xjx-3w67-w9x9 for zizmor) in a standalone commit before the ubuntu-24.04-riscv wheel build commit, preserved the {debug} pull_request trigger commit, and added {debug} commits disabling macos-* runners and Ubuntu 26.04 Python 3.8/3.9 on the fork. Verified in linux/riscv64 Docker, zizmor --offline, reuse lint, and a 3-reviewer review loop (all OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build, unittest test.py (13 tests), and PYTHONHASHSEED=0 check.py",
+          "evidence": "Exit 0; uname -m=riscv64; built siphash24-1.9-cp312-cp312-linux_riscv64.whl; 13/13 tests OK; log sha256 c4afd7610a7782353539614d9310b2a84f109c8c3dc22bada27b40da29b78415.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker YAML syntax check and python -m reuse lint",
+          "evidence": "Exit 0; YAML OK; 18/18 files REUSE 3.3 compliant; log sha256 fe8bc7525b98abb9c05e9623013c59664016b44292e7c2c88beef3a41de03bdc.",
+          "result": "passed"
+        },
+        {
+          "check": "zizmor==1.29.0 --offline fork",
+          "evidence": "Exit 0; 0 findings across all 4 workflows; log sha256 263c640c93b7727a71abfac6a609b5a2a4947e51fdc4d1e50e7cc31453baf42a.",
+          "result": "passed"
+        },
+        {
+          "check": "Online zizmor known-vulnerable-actions check",
+          "evidence": "Requires GH_TOKEN; deferred to fork CI lint.yml. Advisory GHSA-5xjx-3w67-w9x9 confirmed patched in v1.14.3.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dnicolodi--python-siphash24/56@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:29:52.328248+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50054269239"
+    }
+  },
+  "digests": {
+    "report": "b2b6aac2a3086b2fe057430d2a6aca622d575df79433caae0ebece4f73cc040b"
+  },
+  "evidence_id": "report-dnicolodi--python-siphash24--56-r3-50054269239",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented human steering Option 2 via a 5-commit rewrite on base_sha 2f762573726b: bumped pypa/gh-action-pypi-publish to v1.14.3 (fixing GHSA-5xjx-3w67-w9x9 for zizmor) in a standalone commit before the ubuntu-24.04-riscv wheel build commit, preserved the {debug} pull_request trigger commit, and added {debug} commits disabling macos-* runners and Ubuntu 26.04 Python 3.8/3.9 on the fork. Verified in linux/riscv64 Docker, zizmor --offline, reuse lint, and a 3-reviewer review loop (all OK)."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T13:06:53.125969+00:00",
+  "cause": {
+    "id": "provision-r1-1",
+    "type": "tick"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "fork": "riseproject-upstreaming/abseil-cpp",
+    "from_state": "queued.provisioning",
+    "head": "c1a7cf5ee684dcfadc50084053579325d513c6d8",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50059353495
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

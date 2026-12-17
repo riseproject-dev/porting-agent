@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-17T13:06:53.125969+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "artifact": {
+      "artifact_id": 17117374745,
+      "run_id": "50056812196"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yaml"
+    ],
+    "head_after": "80a433653561749f664fef0a4e7dc8739424ed50",
+    "head_before": "da68220b1c567dfdd8757062aaa90781c4476eab",
+    "patch": {
+      "base": "da68220b1c567dfdd8757062aaa90781c4476eab",
+      "head": "80a433653561749f664fef0a4e7dc8739424ed50",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/beancount"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Remove both macos-15-intel (x86_64) and macos-15 (arm64) from jobs.wheels.strategy.matrix.include in .github/workflows/wheels.yaml in a single fork-only {debug} commit, changing nothing else.",
+          "evidence": "Validated in ubuntu-24.04-riscv (uname -m == riscv64, exit 0, log sha256 3e0379aaefb46279c18535e7cc22cdba60590b14bd1f68c920ee15e3e0446615); all 3 parallel independent reviewers returned Verdict: OK with 0 findings on series.mbox (sha256 02bd459f692569f98622dcf842c01f8227807c7dbc6e6466429e2acfd7b35d05).",
+          "lesson": "Disabling every macos-* entry of the affected matrix in a dedicated {debug} commit follows Rule 3 and keeps submission rewrite clean.",
+          "outcome": "adopted",
+          "title": "Append one {debug} commit disabling all macos-* rows in wheels.yaml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json, ci-1499866780-50052502643-1.json, and fork workflow runs via github-authenticated.",
+          "why": "Verify that all other jobs passed on da68220b1c567dfdd8757062aaa90781c4476eab and confirm the exact cause of the cancelled job in wheels.yaml."
+        },
+        {
+          "what": "Appended {debug} commit 80a433653561749f664fef0a4e7dc8739424ed50 removing both macos-15-intel and macos-15 from jobs.wheels.strategy.matrix.include in .github/workflows/wheels.yaml.",
+          "why": "Satisfy Rule 3 for GitHub-hosted macos-* no_runner cancellations so fork PR CI completes green before submission rewrite strips {debug} commits."
+        },
+        {
+          "what": "Validated workflow YAML and pyproject.toml in the pinned ubuntu-24.04-riscv container and ran a 3-reviewer parallel review loop on series.mbox.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review loop requirements before publishing the bundle."
+        }
+      ],
+      "contribution_id": "beancount--beancount/87",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "04e736b384e6d13db6414ff79cf1be01b1d528da8200f16c2241b31ce55c4c00",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "02bd459f692569f98622dcf842c01f8227807c7dbc6e6466429e2acfd7b35d05"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel on series.mbox (sha256 02bd459f692569f98622dcf842c01f8227807c7dbc6e6466429e2acfd7b35d05) covering (1) correctness, regressions, and macos-* no_runner compliance, (2) tests and fork CI coverage, and (3) simplicity, scope, commit conventions, and workflow security. All three reviewers returned Verdict: OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit removing macos-15-intel and macos-15 from .github/workflows/wheels.yaml to resolve the no_runner cancellation of Build wheels (macos-15, arm64) in fork CI run 50052502083 (ci-1499866780-50052502643-1). Validated on linux/riscv64 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML and TOML validation in ubuntu-24.04-riscv container (uname -m == riscv64)",
+          "evidence": "Exit 0; confirmed no macos-* rows remain in wheels.yaml, ubuntu-24.04-riscv row intact, tests.yaml/linting.yaml/pyproject.toml intact; log sha256 3e0379aaefb46279c18535e7cc22cdba60590b14bd1f68c920ee15e3e0446615.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer parallel review loop on series.mbox",
+          "evidence": "Round 1 (digest 02bd459f692569f98622dcf842c01f8227807c7dbc6e6466429e2acfd7b35d05): all 3 reviewers returned Verdict: OK with zero P0/P1/P2 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle verification and net diff check against expected_head",
+          "evidence": "git bundle verify passed for da68220b1c567dfdd8757062aaa90781c4476eab..80a433653561749f664fef0a4e7dc8739424ed50; changed_files is [.github/workflows/wheels.yaml].",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "beancount--beancount/87@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T12:44:23.501812+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50056812196"
+    }
+  },
+  "digests": {
+    "report": "95267dba4e8651dfbeb1bc6dc23ba2d4f9b83e0c23deb86664cc56565737d2ff"
+  },
+  "evidence_id": "report-beancount--beancount--87-r4-50056812196",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit removing macos-15-intel and macos-15 from .github/workflows/wheels.yaml to resolve the no_runner cancellation of Build wheels (macos-15, arm64) in fork CI run 50052502083 (ci-1499866780-50052502643-1). Validated on linux/riscv64 and passed a 3-reviewer review loop cleanly."
+}
