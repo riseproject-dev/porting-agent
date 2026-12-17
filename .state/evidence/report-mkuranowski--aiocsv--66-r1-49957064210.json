@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-17T02:39:18.962827+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073860422,
+      "run_id": "49957064210"
+    },
+    "changed_files": [
+      ".github/workflows/deploy.yml"
+    ],
+    "head_after": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+    "head_before": "200487f70a33e6b346c93431ed9254d1f72b13b0",
+    "patch": {
+      "base": "200487f70a33e6b346c93431ed9254d1f72b13b0",
+      "head": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aiocsv"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv alongside ubuntu-24.04-arm in jobs.build_wheels.strategy.matrix.os of .github/workflows/deploy.yml (commit 9a30841), and isolated fork-only pull_request triggering with `if: github.event_name != 'pull_request'` on upload_pypi in a {debug} commit (d8def14).",
+          "evidence": "Docker linux/riscv64 build+test exit 0 (log sha256 b42783f42a4a0365012efc3091c5e7feef30d1ca12b7813f6f3f615ea951b96a, 59 passed, 2 skipped); YAML parse OK; 3/3 reviewers OK in review loop round 1.",
+          "lesson": "deploy.yml had no pull_request trigger since ea93a38, so a separate {debug} commit with pull_request + upload_pypi event guard is needed for fork PR CI validation.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix entry + {debug} pull_request trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream deploy.yml history, PRs #34/#38/#40, and dependencies, then reproduced riscv64 wheel build and pytest in the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Confirm native-runner topology precedent, check whether any RISE extra index is needed, and validate C11 extension compilation and tests on linux/riscv64."
+        },
+        {
+          "what": "Committed a 1-line upstreamable addition of ubuntu-24.04-riscv to matrix.os in .github/workflows/deploy.yml plus a separate {debug} commit adding a pull_request trigger and non-pull_request guard on upload_pypi.",
+          "why": "Match upstream native-runner topology and ensure fork PR CI actually executes build_wheels on ubuntu-24.04-riscv without attempting PyPI publication."
+        }
+      ],
+      "contribution_id": "mkuranowski--aiocsv/66",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "0f58fdd254dd79961780e96e9998614b658529bf446579b974dc0cd84381128c",
+      "open_items": [
+        "Await fork PR CI run of deploy.yml on ubuntu-24.04-riscv to verify all 14 cp311-cp315t manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels build and upload as artifacts."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6f663541549651012f915ab9568ae2733180c13160e4bc4edda4e704de7b667d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series digest 6f663541549651012f915ab9568ae2733180c13160e4bc4edda4e704de7b667d; all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to build_wheels in .github/workflows/deploy.yml (matching #34 and #40) and added a separate {debug} commit to trigger deploy.yml build_wheels on fork pull_request events while skipping upload_pypi. Verified riscv64 wheel build and 59/61 pytest tests in Docker and passed 1-round 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702",
+          "evidence": "exit 0, uname -m=riscv64, built aiocsv-1.4.2-cp312-cp312-linux_riscv64.whl, pytest -v: 59 passed, 2 skipped in 1.82s, log sha256 b42783f42a4a0365012efc3091c5e7feef30d1ca12b7813f6f3f615ea951b96a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/deploy.yml",
+          "evidence": "python3 yaml.safe_load succeeded; ubuntu-24.04-riscv in matrix.os and pull_request in triggers",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "1 round, digest 6f663541549651012f915ab9568ae2733180c13160e4bc4edda4e704de7b667d, 3/3 reviewers OK, 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mkuranowski--aiocsv/66@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:06:08.584268+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49957064210"
+    }
+  },
+  "digests": {
+    "report": "bb0dc5a1c87c2f5b03c82caff8fa67c3a4ea1ba8a5362bce8ccd3b48b773ce9e"
+  },
+  "evidence_id": "report-mkuranowski--aiocsv--66-r1-49957064210",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to build_wheels in .github/workflows/deploy.yml (matching #34 and #40) and added a separate {debug} commit to trigger deploy.yml build_wheels on fork pull_request events while skipping upload_pypi. Verified riscv64 wheel build and 59/61 pytest tests in Docker and passed 1-round 3-reviewer review loop cleanly."
+}
