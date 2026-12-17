@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T14:48:24.499344+00:00",
+  "cause": {
+    "id": "50075191542",
+    "type": "result"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "branch_head": "59325d20912cc857e121ebf889871f4a7b50fb83",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "59325d20912cc857e121ebf889871f4a7b50fb83",
+    "previous_head": "ed9550221eedeec84bc47dd1fb87027875414f88",
+    "report_evidence_id": "report-moderngl--glcontext--44-r3-50075191542",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50079788070
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T14:48:24.499344+00:00",
+  "contribution_id": "moderngl--glcontext/44",
+  "data": {
+    "artifact": {
+      "artifact_id": 17129335629,
+      "run_id": "50075191542"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "59325d20912cc857e121ebf889871f4a7b50fb83",
+    "head_before": "ed9550221eedeec84bc47dd1fb87027875414f88",
+    "patch": {
+      "base": "ed9550221eedeec84bc47dd1fb87027875414f88",
+      "head": "59325d20912cc857e121ebf889871f4a7b50fb83",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/glcontext"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded actions/setup-python from @v6 to @v7 (resolving to v7.1.0 commit 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0), set mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main when matrix.os == 'ubuntu-24.04-riscv' and '' otherwise, removed the if guard and system-Python venv step, and preserved the separate {debug} pull_request trigger commit.",
+          "evidence": "riseproject-dev/python-versions versions-manifest.json publishes CPython 3.14.0-3.14.10 for linux 24.04 riscv64; YAML parsed cleanly; linux/riscv64 Docker reproduction exited 0 (log sha256 520fb33ff40ccfec67ff2b0a6b5df686b30b260562ec0bb3f787d569a490a9f8); all 3 Round 1 reviewers returned OK with 0 findings on series digest 5eef2e5132a7f5e001e6421098d4b3142bc1533075a230b9088105db924e411f.",
+          "lesson": "actions/setup-python@v7 (v7.1.0+) with the conditional mirror input replaces the venv workaround with a 3-line diff and keeps all runners on a single setup-python step.",
+          "outcome": "adopted",
+          "title": "Use actions/setup-python@v7 with conditional riseproject-dev/python-versions mirror in a single rewritten non-debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify actions/setup-python@v7 (v7.1.0+) mirror input and riseproject-dev/python-versions manifest for CPython 3.14 on linux/riscv64",
+          "why": "Address authority review comment 4957584180 ('Why can't you use actions/setup-python?') and follow Rule 10."
+        },
+        {
+          "what": "Rewrite the riscv64-dev series from base_sha to use actions/setup-python@v7 with conditional mirror on ubuntu-24.04-riscv and retain the {debug} pull_request trigger",
+          "why": "Eliminate the venv workaround cleanly while staying within commit_rules.max_commits=1 for non-debug commits."
+        }
+      ],
+      "contribution_id": "moderngl--glcontext/44",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "d87f08a83408134962dbed2c9a1b2fb2443c2668636bcba2c8c9e737de96efa0",
+      "open_items": [
+        "Confirm in fork PR CI that actions/setup-python@v7 resolves CPython 3.14 from riseproject-dev/python-versions on ubuntu-24.04-riscv and from the default source on the other 6 runners, and that all wheels merge into glcontext-3.2.0."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5eef2e5132a7f5e001e6421098d4b3142bc1533075a230b9088105db924e411f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 completed with 3 independent read-only reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions/steering) reviewing series digest 5eef2e5132a7f5e001e6421098d4b3142bc1533075a230b9088105db924e411f. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Replaced the system-Python venv workaround in .github/workflows/release.yml with actions/setup-python@v7 using the conditional mirror input pointing to riseproject-dev/python-versions on ubuntu-24.04-riscv, addressing @luhenry's review question while keeping a single non-debug commit plus the {debug} pull_request trigger.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GitHub API check of actions/setup-python@v7, @v7.1.0, and riseproject-dev/python-versions/versions-manifest.json",
+          "evidence": "v7 and v7.1.0 resolve to 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 with mirror input; manifest includes CPython 3.14.0-3.14.10 for linux 24.04 riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml on both rewritten commits",
+          "evidence": "PyYAML safe_load succeeded; 7 matrix.os rows, setup-python@v7 with conditional mirror, triggers=['workflow_dispatch', 'pull_request'].",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker reproduction (venv + PyPI deps + sdist + cibuildwheel identifiers + egl.cpp compile/import)",
+          "evidence": "exit 0, uname -m=riscv64, 18 riscv64 build identifiers, egl.so ELF RISC-V imported; log sha256 520fb33ff40ccfec67ff2b0a6b5df686b30b260562ec0bb3f787d569a490a9f8.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions/steering) returned OK with 0 findings on digest 5eef2e5132a7f5e001e6421098d4b3142bc1533075a230b9088105db924e411f.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions run of actions/setup-python@v7 with mirror on ubuntu-24.04-riscv",
+          "evidence": "Requires fork PR CI execution after push (enabled by the {debug} pull_request commit).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "moderngl--glcontext/44@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50075191542"
+    }
+  },
+  "digests": {
+    "report": "00aa57f33d6f895ef0073d2940a3e89076293818641aebfcf4a9747335e8b031"
+  },
+  "evidence_id": "report-moderngl--glcontext--44-r3-50075191542",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Replaced the system-Python venv workaround in .github/workflows/release.yml with actions/setup-python@v7 using the conditional mirror input pointing to riseproject-dev/python-versions on ubuntu-24.04-riscv, addressing @luhenry's review question while keeping a single non-debug commit plus the {debug} pull_request trigger."
+}
