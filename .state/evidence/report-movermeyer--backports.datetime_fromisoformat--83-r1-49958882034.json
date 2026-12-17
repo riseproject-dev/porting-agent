@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-17T03:26:53.235221+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "artifact": {
+      "artifact_id": 17076930310,
+      "run_id": "49958882034"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "CHANGELOG.md",
+      "pyproject.toml"
+    ],
+    "head_after": "ce35fb92a54e9c954813f39fa091144258cb8b27",
+    "head_before": "13305acee0f82578679c12a1e4bf50999b148619",
+    "patch": {
+      "base": "13305acee0f82578679c12a1e4bf50999b148619",
+      "head": "ce35fb92a54e9c954813f39fa091144258cb8b27",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/backports.datetime_fromisoformat"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Single commit 5806fc0996d796d592939bb6af9364823884f355 updating pyproject.toml, .github/workflows/publish.yml, and CHANGELOG.md with no fork CI trigger changes.",
+          "evidence": "Round 1 reviewer (task-2) raised P0 BLOCK because publish.yml only triggers on release/workflow_dispatch, leaving riscv64 wheel builds unexecuted on fork PR CI.",
+          "lesson": "When a release-only workflow is the sole riscv64 build workflow, add a separate {debug} commit to trigger wheel builds/tests on pull_request while keeping the upstream commit clean.",
+          "outcome": "abandoned",
+          "title": "Minimal upstream commit without {debug} trigger"
+        },
+        {
+          "description": "Kept commit 5806fc0996d796d592939bb6af9364823884f355 untouched for upstream and appended {debug} commit ce35fb92a54e9c954813f39fa091144258cb8b27 enabling publish.yml on pull_request with CIBW_TEST_REQUIRES/CIBW_TEST_COMMAND (skipping pp*) and guarding publish_to_test_pypi on pull_request.",
+          "evidence": "Round 2 reviewers (3/3) confirmed P0 and P1 resolved with OK / OK with notes; riscv64 -Werror build, 21/21 pytest (635 subtests), direct C extension tests (log sha256 d75fd94a...), and 56 cibuildwheel v3.4.1 targets (log sha256 bcec4f0c...) all passed.",
+          "lesson": "Isolating fork PR validation in a {debug} commit using github.ref and event_name != 'pull_request' enables live fork CI wheel testing while keeping the upstream commit minimal.",
+          "outcome": "adopted",
+          "title": "Upstream commit plus separate fork-only {debug} PR validation commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Implemented upstreamable riscv64 wheel build configuration in pyproject.toml, .github/workflows/publish.yml, and CHANGELOG.md (commit 5806fc0996d796d592939bb6af9364823884f355).",
+          "why": "Follow plan-movermeyer--backports.datetime_fromisoformat--83-r0 and #48 shared ubuntu-latest + QEMU + cibuildwheel topology while preserving CPython 3.8-3.12 and PyPy 3.8-3.10 wheels."
+        },
+        {
+          "what": "Added separate fork-only {debug} commit ce35fb92a54e9c954813f39fa091144258cb8b27 to run publish.yml wheel builds and pytest wheel tests on pull_request without publishing to TestPyPI.",
+          "why": "Address Round 1 review P0 finding that publish.yml had no pull_request trigger and test.yml only runs x86_64 tox, so fork PR CI would otherwise never build or test riscv64 wheels."
+        },
+        {
+          "what": "Validated STRICT_WARNINGS=1 (-Werror) wheel build, pytest suite, direct C extension calls, YAML/TOML syntax, and cibuildwheel==3.4.1 --print-build-identifiers in the linux/riscv64 reproduction container.",
+          "why": "Satisfy mandatory riscv64 reproduction and Round 1 review P1 finding that Python 3.12.3 skips MonkeyPatch.patch_fromisoformat()."
+        }
+      ],
+      "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "468a3f83c1d65eb94dae79a7bd54fce35bd0b1017342db1d587d21e74e50a2e6",
+      "open_items": [
+        "Pre-existing .github/workflows/test.yml job build-old uses retired ubuntu-20.04; if fork PR CI cancels it with unsupported_runner, add a {debug} commit disabling it per Rule 3.",
+        "Upgrading pypa/cibuildwheel from v2.22.0 to v3.4.1 bumps default x86_64/aarch64 manylinux baseline from manylinux2014 (glibc 2.17) to manylinux_2_28 (glibc 2.28); note this in the upstream PR description."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "publish.yml only triggered on release/workflow_dispatch and publish_to_test_pypi was unguarded, so fork PR CI would never run cibuildwheel for riscv64.",
+            "resolution": "Added separate {debug} commit ce35fb92a54e9c954813f39fa091144258cb8b27 triggering publish.yml on pull_request with wheel pytest checks and guarding publish_to_test_pypi; confirmed fixed by all Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Fork CI never builds or tests riscv64 wheels"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Python 3.12.3 makes MonkeyPatch.patch_fromisoformat() a no-op, so pytest only exercised stdlib fromisoformat, and pip wheel omitted compiler flags.",
+            "resolution": "Re-ran STRICT_WARNINGS=1 pip wheel -v (capturing riscv64-linux-gnu-gcc -Werror) and directly tested backports._datetime_fromisoformat functions on linux/riscv64; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Local riscv64 validation on Python 3.12 skipped MonkeyPatch and hid -Werror output"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upgrading cibuildwheel from v2.22.0 to v3.4.1 moves default x86_64/aarch64 manylinux images from manylinux2014 (glibc 2.17) to manylinux_2_28 (glibc 2.28).",
+            "resolution": "Deferred as report-only note for the upstream PR description; standard cibuildwheel v3 default.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel v3.4.1 default manylinux baseline bump"
+          },
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/test.yml build-old specifies runs-on: ubuntu-20.04, which is retired on GitHub Actions.",
+            "resolution": "Deferred; pre-existing upstream issue outside patch scope, will be handled via {debug} commit only if fork CI cancels it with unsupported_runner.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing test.yml build-old job uses retired ubuntu-20.04"
+          }
+        ],
+        "round_digests": [
+          "d998cc906f6be7bb97b160c24b5ad15a7279bc93d3f87cbf78dbbf3cf6055863",
+          "9b65278d2426987c859fb19a2f86f5615cd2e31dd9c8a28c1e3bec8106f4da92"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds with 3 fresh read-only reviewers per round (correctness/security, tests/CI, simplicity/conventions). Round 1 raised 1 P0 (publish.yml fork PR CI trigger), 1 P1 (direct C extension and verbose -Werror validation), and 2 P2 notes. Fix pass added {debug} commit ce35fb92a54e9c954813f39fa091144258cb8b27 and re-ran verbose riscv64 validation. Round 2 confirmed P0 and P1 closed with zero new defects (verdicts: OK with notes, OK with notes, OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel support in pyproject.toml, .github/workflows/publish.yml, and CHANGELOG.md following #48, plus a fork-only {debug} commit to build and test wheels on fork pull_request CI. Validated -Werror build, pytest, direct C extension checks, and cibuildwheel v3.4.1 targets on linux/riscv64, and passed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 STRICT_WARNINGS=1 (-Werror) wheel build, pytest suite, and direct C extension checks",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container; riscv64-linux-gnu-gcc -Werror compiled 3 C files with 0 warnings; 21 passed (635 subtests); direct backports._datetime_fromisoformat checks passed; log sha256 d75fd94a98855b8527c1b95f924966d3b92abc263a50a625e00609436131ff95",
+          "result": "passed"
+        },
+        {
+          "check": "TOML/YAML syntax and cibuildwheel==3.4.1 --print-build-identifiers across linux, macos, windows",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container; 56 wheel targets (36 linux incl. 10 new riscv64, 15 macos, 5 windows) with CIBW_ENABLE='pypy pypy-eol'; log sha256 bcec4f0cde7e89ad9719c140551d0bd1265d23fa8e2e6b4124e071819eeaa6f0",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end GitHub Actions publish.yml multi-arch wheel build on fork PR",
+          "evidence": "Will execute automatically on GitHub Actions after trusted push to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "movermeyer--backports.datetime_fromisoformat/83@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:18:14.149010+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49958882034"
+    }
+  },
+  "digests": {
+    "report": "e231e8da2ebc40fd545fdb2c988119be74ec17477a9428be80202fc121de2e04"
+  },
+  "evidence_id": "report-movermeyer--backports.datetime_fromisoformat--83-r1-49958882034",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel support in pyproject.toml, .github/workflows/publish.yml, and CHANGELOG.md following #48, plus a fork-only {debug} commit to build and test wheels on fork pull_request CI. Validated -Werror build, pytest, direct C extension checks, and cibuildwheel v3.4.1 targets on linux/riscv64, and passed a 2-round review loop."
+}
