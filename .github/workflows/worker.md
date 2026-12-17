@@ -1195,8 +1195,9 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   "no_change"` with `operation: "none"` and the evidence in `diagnosis`;
   trusted code reruns the failed jobs, and you never rerun CI. A job
   cancelled because it got no runner, or asked for a runner GitHub does not
-  offer, and a job that already fails upstream, are the exceptions: Rule 3
-  says how they are handled. For
+  offer, a job that already fails upstream, and a job upstream never runs
+  against its base branch, are the exceptions: Rule 3 says how they are
+  handled. For
   every item in human-relay `reviews`, `comments`, and `conversation_comments`,
   add one `feedback_responses` entry with its numeric ID and its `summary`.
   For a change, the summary is a short factual description of the
@@ -1444,10 +1445,27 @@ the same.
    nothing else in that commit, and nothing for those jobs in the other
    commits. Its message names each job and the upstream run (its URL) in
    which it fails. In `diagnosis`, name each such job, the upstream run and
-   the step that fails in both. A job that passes in that upstream run, or
-   that has no such run, is not one of them: repair it or report it as
-   Rule 5 says. Never disable a job the series adds or changes, and never
-   a riscv64 job.
+   the step that fails in both.
+
+   A job upstream never runs against its base branch is handled the same
+   way. It is a failing job of the history whose `if:` (of the job or of
+   its workflow) holds on a fork and never in the upstream repository, such
+   as `github.event.pull_request.head.repo.fork == true` or
+   `github.repository != '<upstream>'`: the development PR meets it only
+   because the fork is a GitHub fork. Read
+   the newest completed runs of its workflow in the upstream repository
+   against `base_ref` with the GitHub tools: in each of them the job is
+   `skipped`, or the run waits for approval (`action_required`), and in
+   none did it execute. Its `{debug}` commit gives the job `if: false`, and
+   its message names each job, the condition and one of those upstream
+   runs (its URL). In `diagnosis`, name each such job, its condition and
+   the upstream runs read. A job that executed in one of those runs is not
+   one of them.
+
+   A job that passes in that upstream run, or that has no such run, and
+   that upstream does run against its base branch, is not one of them:
+   repair it or report it as Rule 5 says. Never disable a job the series
+   adds or changes, and never a riscv64 job.
 4. Baseline code is `rv64gc`. Optional RVV only behind Linux `riscv_hwprobe`
    (`RISCV_HWPROBE_KEY_IMA_EXT_0` / `RISCV_HWPROBE_IMA_V`) with an `rv64gc`
    fallback. No global `-march=...v...` or `-march=native`.
@@ -1455,8 +1473,8 @@ the same.
    infrastructure, permissions/approval, a missing prerequisite or unrelated,
    say so in `diagnosis` and `blockers`, use `operation: "none"`, and stop.
    Jobs cancelled because they got no runner, or asked for a runner GitHub
-   does not offer, and jobs that already fail upstream, are the only
-   exceptions (Rule 3).
+   does not offer, jobs that already fail upstream, and jobs upstream never
+   runs against its base branch, are the only exceptions (Rule 3).
 6. You may build and run tests locally in `./fork` to validate. Record what
    you ran in `validation_performed` and what you could not run in
    `validation_not_performed`. Your own assessment is not CI evidence.
