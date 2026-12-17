@@ -11,9 +11,11 @@ import re
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 REPOSITORY_ROOT = Path(__file__).resolve().parent
 SCHEMA_DIR = REPOSITORY_ROOT / "schemas"
-POLICY_PATH = REPOSITORY_ROOT / "policy.json"
+POLICY_PATH = REPOSITORY_ROOT / "policy.yaml"
 
 CONTROL_REPO = "riseproject-dev/porting-agent"
 FORK_ORG = "riseproject-upstreaming"
@@ -61,7 +63,7 @@ def repository_root() -> Path:
 
 def load_policy(path: Path | None = None) -> dict[str, Any]:
     with open(path or POLICY_PATH, encoding="utf-8") as f:
-        policy = json.load(f)
+        policy = yaml.safe_load(f)
     import schemas  # local import to avoid a cycle
 
     schemas.validate("policy", policy)

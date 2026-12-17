@@ -396,7 +396,7 @@ DECISIONS: tuple[Item, ...] = (
     ),
     Item(
         "Budget keys",
-        "Whether budgets get their own `policy.json` keys.",
+        "Whether budgets get their own `policy.yaml` keys.",
         "Keys are split by what is spent. `task_total` reads "
         "`retries.max_tasks_per_contribution`, `failed_tasks` reads `retries.failed_tasks`, "
         "`test_reruns` reads `retries.test_reruns`, and `github_failures` reads "
@@ -2267,7 +2267,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Limits and names chosen without a decision",
         "Values and names the decisions left open.",
-        "The limits are the values of `retries` in `policy.json`, and "
+        "The limits are the values of `retries` in `policy.yaml`, and "
         "the verb names stay. The human waits of handoff are one "
         "`handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for "
         "`handoff.preparing`, whatever the pending action. The step to do again (the submission "

@@ -14,6 +14,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -69,7 +71,7 @@ _CALL_VERBS = {
 
 
 def _policy() -> dict:
-    return json.loads((ROOT / "policy.json").read_text())
+    return yaml.safe_load((ROOT / "policy.yaml").read_text())
 
 
 def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:

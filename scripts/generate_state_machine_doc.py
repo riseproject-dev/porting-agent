@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 import engine
 import issue_status
 import lifecycle as lc
@@ -207,7 +209,7 @@ def render_index() -> str:
         "(`always` when unconditional), every command transition its command and the revision "
         "it accepts. It also checks the rules of the lifecycle:", "",
         "- every transition that allocates a task charges `task_total`, and every charged budget "
-        "has a `policy.json` key and an exhaustion transition;",
+        "has a `policy.yaml` key and an exhaustion transition;",
         "- every transition that allocates a task, or a fresh graph for it, is guarded by "
         f"`{lc.UPSTREAM_BOUND}`: the task names the verified upstream repository and base;",
         "- exhaustion of an infrastructure budget leads to a human wait of the same phase, and "
@@ -396,7 +398,7 @@ def render_table(policy: dict) -> str:
                      f"{issue_status.BOARD_STATE_STATUS[key] or 'keep'} |")
     lines.append("")
     lines += ["## Budgets", "",
-              "Each budget counts charges by the verbs that name it. Its limit is a `policy.json` "
+              "Each budget counts charges by the verbs that name it. Its limit is a `policy.yaml` "
               "value, plus one when the first try is free. When the count reaches the limit, an "
               "exhaustion verb is taken instead. Exhaustion of an infrastructure budget always "
               "leads to a human wait of the same phase. Every exhaustion that leads to a human "
@@ -415,7 +417,7 @@ def render_table(policy: dict) -> str:
         lines.append(f"| `{name}` | {cell(b.unit)} | {cell(b.counter)} | {limit} | "
                      f"{'yes' if b.infrastructure else 'no'} | {'; '.join(charged)} | "
                      f"{'; '.join(exhaustion)} |")
-    lines += ["", "One more limit is read from `policy.json`: "
+    lines += ["", "One more limit is read from `policy.yaml`: "
               f"`{lc.REMINDER_KEY}` ({lc.policy_value(policy, lc.REMINDER_KEY)}) is the interval of "
               "`record_reminder`.", ""]
     return "\n".join(lines)
@@ -495,7 +497,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when committed pages differ")
     args = parser.parse_args()
-    policy = json.loads((ROOT / "policy.json").read_text())
+    policy = yaml.safe_load((ROOT / "policy.yaml").read_text())
     stale = []
     for path, text in render(policy).items():
         target = ROOT / path

@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import yaml
+
 import lifecycle as lc
 import reconcile
 from scripts import generate_state_machine_doc as gen
@@ -21,7 +23,7 @@ from scripts.state_machine_decisions import (
 from tests import helpers
 
 ROOT = Path(__file__).parents[1]
-POLICY = json.loads((ROOT / "policy.json").read_text())
+POLICY = yaml.safe_load((ROOT / "policy.yaml").read_text())
 
 
 def policy_value(key: str):
@@ -1185,10 +1187,10 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         del policy["retries"]["source_unavailable_minutes"]
         del policy["human_sla_business_days"]["reminder"]
         problems = lc.check_table(policy)
-        self.assertIn("budget failed_tasks: policy.json has no integer retries.failed_tasks", problems)
-        self.assertIn("budget github_failures: policy.json has no integer "
+        self.assertIn("budget failed_tasks: policy.yaml has no integer retries.failed_tasks", problems)
+        self.assertIn("budget github_failures: policy.yaml has no integer "
                       "retries.source_unavailable_minutes", problems)
-        self.assertIn("policy.json has no integer human_sla_business_days.reminder", problems)
+        self.assertIn("policy.yaml has no integer human_sla_business_days.reminder", problems)
         policy = json.loads(json.dumps(POLICY))
         policy["retries"]["test_reruns"] = 0
         policy["retries"]["source_unavailable_minutes"] = 0

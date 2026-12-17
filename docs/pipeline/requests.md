@@ -30,7 +30,7 @@ The form is language agnostic. Intake parses four stable headings:
 
 Package names are read from PyPI in two places. A plan's decision to close the request is confirmed only by a PyPI project that names the upstream repository; see [Planning]({{ '/pipeline/planning/' | relative_url }}#the-plans-decision). After the upstream pull request is merged, release tracking reads each listed package on PyPI and waits for the first official release after the merge whose tag contains the merge commit and that has a linux `riscv64` wheel. A listed package that PyPI does not have is referred to an operator. A request that lists no package waits instead for the first GitHub release of the upstream repository that contains the merge and has a linux `riscv64` asset.
 
-Two limits in `policy.json` apply:
+Two limits in `policy.yaml` apply:
 
 - A request body larger than `intake.max_request_bytes` (16384) is refused.
 - A request that lists more than `intake.max_distributions` (32) packages is refused.
@@ -39,7 +39,7 @@ Two limits in `policy.json` apply:
 
 Intake creates a `queued` contribution from a parsed request only when all of these hold:
 
-- Its author is an authorized command actor (`command_authority.actor_ids` in `policy.json`), or an authorized actor added the `upstreaming-request` label to it. Until then the request waits for acceptance (`await_acceptance`), and an actor who files more than `intake.max_requests_per_actor_per_day` requests in a day is rate limited. Anyone else adding the label accepts nothing.
+- Its author is an authorized command actor (`command_authority.actor_ids` in `policy.yaml`), or an authorized actor added the `upstreaming-request` label to it. Until then the request waits for acceptance (`await_acceptance`), and an actor who files more than `intake.max_requests_per_actor_per_day` requests in a day is rate limited. Anyone else adding the label accepts nothing.
 - The project is not parked. A new request cannot resume a parked project (decision `parked`). A parked project is restarted with `/upstreaming refresh` on its own tracking issue.
 - No live contribution (one that is not closed or released) exists for the same upstream repository. Otherwise the request is a duplicate of that contribution (decision `duplicate`, naming it). An issue that was already processed is also a duplicate.
 

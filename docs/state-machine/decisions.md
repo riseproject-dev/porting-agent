@@ -476,7 +476,7 @@ flowchart TB
 
 ### 20. Budget keys
 
-Whether budgets get their own `policy.json` keys.
+Whether budgets get their own `policy.yaml` keys.
 
 **Decision.** Keys are split by what is spent. `task_total` reads `retries.max_tasks_per_contribution`, `failed_tasks` reads `retries.failed_tasks`, `test_reruns` reads `retries.test_reruns`, and `github_failures` reads `retries.github_failures`. The reminder interval reads `human_sla_business_days.reminder`. Each Result records its token usage in the events.
 
@@ -746,7 +746,7 @@ flowchart TB
 
 Values and names the decisions left open.
 
-**Decision.** The limits are the values of `retries` in `policy.json`, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for `handoff.preparing`, whatever the pending action. The step to do again (the submission rewrite, the branch write, CI on the clean head, or the package) follows from the fields the record holds, and the resume starts again the counter the pending action names.
+**Decision.** The limits are the values of `retries` in `policy.yaml`, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for `handoff.preparing`, whatever the pending action. The step to do again (the submission rewrite, the branch write, CI on the clean head, or the package) follows from the fields the record holds, and the resume starts again the counter the pending action names.
 
 ```mermaid
 flowchart TB
