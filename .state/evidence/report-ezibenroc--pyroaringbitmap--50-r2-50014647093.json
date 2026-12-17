@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T09:47:44.875717+00:00",
+  "contribution_id": "ezibenroc--pyroaringbitmap/50",
+  "data": {
+    "artifact": {
+      "artifact_id": 17101013268,
+      "run_id": "50014647093"
+    },
+    "changed_files": [
+      ".github/workflows/buildwheels.yml"
+    ],
+    "head_after": "e32933ad73545a1c39c4e944ba1a3f8231ae2863",
+    "head_before": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+    "patch": {
+      "base": "9a8ce5f5b0375f5ce893b48bf250c50044fcf3c2",
+      "head": "e32933ad73545a1c39c4e944ba1a3f8231ae2863",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/PyRoaringBitMap"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote from base_sha b337cfb2: (1) non-debug commit 01529983 splits ubuntu-24.04-riscv into manylinux ('*-manylinux_*') and musllinux ('*-musllinux_*') matrix.include rows with CIBW_BUILD and ARM64-scoped CIBW_ARCHS_LINUX; (2) {debug} 8594820a adds pull_request trigger; (3) {debug} 235c6c9f disables all macos-* runners in buildwheels.yml and test.yml per Rule 3; (4) {debug} e32933ad enables Set up QEMU on ARM64 for Neoverse V3 armv7l.",
+          "evidence": "Linux/riscv64 Docker build+test passed (exit 0, log sha256 7fd3cc084b3350fb82000e3a0993523a34f71dbe5abf134c9d75d4118f27e168: 123 pytest + 226 doctests); YAML validation passed; 3/3 parallel reviewers returned OK with 0 findings on series sha256 808cc3155d0a5a0eca9258c81e286f59a887d296aef6053ffdfbdc5a0035d8ae.",
+          "lesson": "Building all 16 riscv64 wheels sequentially in one ubuntu-24.04-riscv job exceeds timeout-minutes: 90 (~10 min/wheel); splitting into manylinux and musllinux jobs halves runtime without hardcoding Python versions.",
+          "outcome": "adopted",
+          "title": "Split ubuntu-24.04-riscv into manylinux and musllinux matrix.include jobs plus focused {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all failed and cancelled jobs in fork CI run 49949397361 and cross-checked upstream runs and riseproject-dev/python-wheels build timings",
+          "why": "Identify root causes of ubuntu-24.04-riscv cancellation, ubuntu-24.04-arm exec format error, and macos-latest no_runner cancellations"
+        },
+        {
+          "what": "Built pyroaring-1.2.0 wheel and ran pytest test.py -v and python cydoctest.py -v inside the pinned linux/riscv64 reproduction image",
+          "why": "Verify rv64gc build and test suite pass with public PyPI wheels under PIP_ONLY_BINARY=hypothesis"
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha with 1 non-debug commit (split riscv64 manylinux/musllinux) and 3 focused {debug} commits (PR trigger, disable macos-*, ARM64 QEMU), then ran 3-reviewer review loop",
+          "why": "Fix the 90-minute timeout and fork CI blockers while satisfying max_commits=1, Rule 3, and Rule 8"
+        }
+      ],
+      "contribution_id": "ezibenroc--pyroaringbitmap/50",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Wheel build took ~12m under QEMU emulation and pytest was still running at 900s; reran with 1800s timeout and completed cleanly in ~14m16s (exit 0).",
+          "what": "Initial 900s timeout on local QEMU linux/riscv64 Docker build+test run"
+        }
+      ],
+      "history_digest": "eea02d69f60c853ef4ee4a050ac4f68365b81c50909c9ac0d909b03c83a853c0",
+      "open_items": [
+        "Verify in the next live fork CI run that both split ubuntu-24.04-riscv jobs (manylinux and musllinux) finish within timeout-minutes: 90 and that ubuntu-24.04-arm with QEMU completes armv7l wheels within 90 minutes.",
+        "Upstream buildwheels.yml on ubuntu-24.04-arm may hit actions/runner-images#15508 (Neoverse V3 lacking AArch32 EL0) independently of this riscv64 change; the ARM64 QEMU workaround is kept in a fork-only {debug} commit."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "808cc3155d0a5a0eca9258c81e286f59a887d296aef6053ffdfbdc5a0035d8ae"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (sha256 808cc3155d0a5a0eca9258c81e286f59a887d296aef6053ffdfbdc5a0035d8ae) covering correctness/regressions, tests/CI/security, and simplicity/scope/commit conventions. All 3 returned OK with zero findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49949397361 by rewriting from base_sha: split ubuntu-24.04-riscv into separate manylinux and musllinux matrix jobs in the single non-debug commit to fit within timeout-minutes: 90, disabled unavailable macos-* fork runners in a dedicated {debug} commit per Rule 3, and enabled QEMU on ARM64 in a separate {debug} commit for Neoverse V3 armv7l exec format error. Passed linux/riscv64 Docker build+test (123 pytest + 226 doctests) and 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, python3, gcc, g++)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, gcc/g++ 13.3.0, log sha256 1bedaed10eecbd03054bec6b84628094885ebfe1fb351e5d35ffa72b7325a96c",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and test suite (python -m build --wheel, pytest test.py -v, python cydoctest.py -v)",
+          "evidence": "exit 0, built pyroaring-1.2.0-cp312-cp312-linux_riscv64.whl, 123 pytest passed, 226 doctests passed, log sha256 7fd3cc084b3350fb82000e3a0993523a34f71dbe5abf134c9d75d4118f27e168",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/buildwheels.yml and .github/workflows/test.yml",
+          "evidence": "python3 yaml.safe_load succeeded after all 4 commits",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 reviewed sha256 808cc3155d0a5a0eca9258c81e286f59a887d296aef6053ffdfbdc5a0035d8ae; 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork GitHub Actions CI run on split ubuntu-24.04-riscv and ubuntu-24.04-arm",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/PyRoaringBitMap riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ezibenroc--pyroaringbitmap/50@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:48:19.291306+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50014647093"
+    }
+  },
+  "digests": {
+    "report": "96bb313560230fa30a9b58bfe5442e71addbc17836f91bc06fc4194ce1d63192"
+  },
+  "evidence_id": "report-ezibenroc--pyroaringbitmap--50-r2-50014647093",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49949397361 by rewriting from base_sha: split ubuntu-24.04-riscv into separate manylinux and musllinux matrix jobs in the single non-debug commit to fit within timeout-minutes: 90, disabled unavailable macos-* fork runners in a dedicated {debug} commit per Rule 3, and enabled QEMU on ARM64 in a separate {debug} commit for Neoverse V3 armv7l exec format error. Passed linux/riscv64 Docker build+test (123 pytest + 226 doctests) and 3-reviewer review loop cleanly."
+}
