@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T05:45:48.576168+00:00",
+  "cause": {
+    "id": "ci-1499952905-49960205853-1",
+    "type": "observation"
+  },
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build wheels on macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1499952905-49960205853-1",
+    "from_state": "development.waiting_ci",
+    "head": "d8def1421e2cf6ea3c7bcb72837f20d47eaf1586",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985779493
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

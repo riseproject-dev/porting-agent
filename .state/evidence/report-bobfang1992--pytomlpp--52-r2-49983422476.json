@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T05:45:48.576168+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "data": {
+    "artifact": {
+      "artifact_id": 17085235680,
+      "run_id": "49983422476"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19"
+      },
+      "series": {
+        "bytes": 1489,
+        "sha256": "c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a",
+        "text": "From 9735e01cfd237c3c26fb6aa65c612471d202062a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 23:41:29 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nUpgrade cibuildwheel from 3.0.0 to 3.4.1, set up QEMU on Linux via\ndocker/setup-qemu-action@v3, and set CIBW_ARCHS_LINUX to \"x86_64 riscv64\"\nso Linux manylinux and musllinux wheels are built and tested for riscv64\nalongside x86_64.\n---\n .github/workflows/dists.yml | 7 ++++++-\n 1 file changed, 6 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/dists.yml b/.github/workflows/dists.yml\nindex 79a1a11..ebe465c 100644\n--- a/.github/workflows/dists.yml\n+++ b/.github/workflows/dists.yml\n@@ -51,7 +51,11 @@ jobs:\n \n       - name: Install cibuildwheel\n         run: |\n-          python -m pip install cibuildwheel==3.0.0\n+          python -m pip install cibuildwheel==3.4.1\n+\n+      - name: Set up QEMU\n+        if: runner.os == 'Linux'\n+        uses: docker/setup-qemu-action@v3\n \n       - name: Build wheels\n         env:\n@@ -61,6 +65,7 @@ jobs:\n           CIBW_SKIP: \"cp36-* cp37-* pp37-* *-win32\"\n           CIBW_BEFORE_TEST: pip install -r tests/requirements.txt\n           CIBW_TEST_COMMAND: pytest {project}/tests\n+          CIBW_ARCHS_LINUX: \"x86_64 riscv64\"\n           CIBW_ARCHS_MACOS: \"x86_64 universal2 arm64\" # build on M1 chip\n         run: |\n           python -m cibuildwheel --output-dir dist\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 3f4b84d03a718e63944aea32e1dd294d2ac21f19 onto base_sha a4dd9e9998c2ca76c95c018d8f87e8be2c37439a on branch rewrite, wrapped the commit body cleanly while preserving the capitalized imperative title and tree hash 8dbfe72bba46561f11acb9e20b2e589611786787, and authored a concise Summary/Changes/Verification PR description.",
+          "evidence": "git rev-parse HEAD^{tree} == 3f4b84d03a718e63944aea32e1dd294d2ac21f19^{tree} (8dbfe72bba46561f11acb9e20b2e589611786787); series_digest c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a; Round 2 reviewers returned 2/2 OK.",
+          "lesson": "Explicitly state Docker/QEMU vs native verification environment and Linux-only container execution in PR verification notes.",
+          "outcome": "adopted",
+          "title": "Single-commit rewrite on branch rewrite with structured PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited plan contribution guidelines, repository docs (README.md, PACKAGING.md), recent upstream PRs/reviews, and fork CI run 49936774002.",
+          "why": "Verify commit conventions, PR template absence, contributing instructions, and reviewer expectations before reshaping the submission."
+        },
+        {
+          "what": "Rebuilt the single non-debug commit on branch rewrite from base_sha with a wrapped commit body and drafted the upstream PR title and description.",
+          "why": "Produce a clean, idiomatic upstream series and PR text matching bobfang1992/pytomlpp conventions without changing code."
+        }
+      ],
+      "contribution_id": "bobfang1992--pytomlpp/52",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "85ccdb3c4033db405c696032716748ef59ae0b731d2feece14525150d8cc0892",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 18 stated 'directly on linux/riscv64' even though local verification ran inside a linux/riscv64 Docker container under QEMU user-mode emulation.",
+            "resolution": "Updated text.md line 18 to 'in a `linux/riscv64` Docker container'; verified resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated local riscv64 verification environment in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 stated pytest executed 'inside every built wheel container' after listing Linux, macOS, and Windows jobs, though macOS and Windows do not run in containers.",
+            "resolution": "Updated text.md line 17 to 'running against the built wheels, including inside the `riscv64` Linux containers'; verified resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Imprecise container phrasing for non-Linux cibuildwheel jobs"
+          }
+        ],
+        "round_digests": [
+          "c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a",
+          "c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (commit/tree integrity, PR text/factual accuracy, guidelines/expectations/scope) on series digest c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a: 0 P0, 1 P1, 1 P2 on PR description wording. After fixing both wording items in text.md, Round 2 ran 2 fresh reviewers on the final series and text (text_digest b7e5de664b14808709195f91c0eb82f64a2ff29cbdc02f4fccd98fbf271a7249): 2/2 OK with 0 open findings.",
+        "text_digest": "b7e5de664b14808709195f91c0eb82f64a2ff29cbdc02f4fccd98fbf271a7249"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for bobfang1992/pytomlpp on branch rewrite from base_sha a4dd9e9998c2ca76c95c018d8f87e8be2c37439a with identical tree to approved head 3f4b84d03a718e63944aea32e1dd294d2ac21f19; drafted PR title and description and passed 2 review-loop rounds with 0 open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Final tree equality between branch rewrite and approved expected_head",
+          "evidence": "git -C fork rev-parse HEAD^{tree} and 3f4b84d03a718e63944aea32e1dd294d2ac21f19^{tree} both equal 8dbfe72bba46561f11acb9e20b2e589611786787; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message and attribution compliance against plan commit_conventions and task commit_rules",
+          "evidence": "Title is 30 chars, capitalized, imperative, no trailing period, no AI mentions, author matches configured checkout identity.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json under 32 KiB.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "bobfang1992--pytomlpp/52@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:18:07.444511+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49983422476"
+    }
+  },
+  "digests": {
+    "report": "4552c580061af61af945dd78d34f406844445849e02ce3f88591662fa86bcfca"
+  },
+  "evidence_id": "report-bobfang1992--pytomlpp--52-r2-49983422476",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for bobfang1992/pytomlpp on branch rewrite from base_sha a4dd9e9998c2ca76c95c018d8f87e8be2c37439a with identical tree to approved head 3f4b84d03a718e63944aea32e1dd294d2ac21f19; drafted PR title and description and passed 2 review-loop rounds with 0 open findings."
+}

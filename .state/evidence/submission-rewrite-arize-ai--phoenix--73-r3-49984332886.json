@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:45:48.576168+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "approved_head": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05",
+    "artifact": {
+      "artifact_id": 17085491584,
+      "expires_at": "2027-01-16T05:45:26Z",
+      "run_id": "49984332886"
+    },
+    "base_sha": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
+    "body": "## What\n\nAdds native Linux `riscv64` wheel builds for `arize-phoenix-sqlean` using the `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the native Linux runner setup introduced for `aarch64` in #15137.\n\n- PR CI and release publishing now build and test `manylinux_2_39_riscv64` wheels for CPython 3.11 through 3.15 using the existing `archs = [\"native\"]` cibuildwheel configuration.\n- The wheel build job timeout increases from 45 to 120 minutes so all five CPython wheels finish building and testing on `ubuntu-24.04-riscv`.\n- Wheelhouse completeness validation now requires the five `linux-riscv64` wheels alongside the existing platforms, so release publishing automatically builds and uploads missing `riscv64` wheels.\n- The package installation documentation now lists `riscv64` among the supported Linux wheel architectures.",
+    "candidate_tree": "a10a9a9af19fefba205b01d788019b2fe0c870f3",
+    "clean_tree": "b135d644d557e5c0033ec758e065b963ee023d5e",
+    "commits": [
+      {
+        "message": "ci(phoenix-sqlean): build riscv64 wheels on a riscv64 runner\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the\nphoenix-sqlean wheel build matrix, matching the native-per-architecture\nLinux runner setup introduced for ubuntu-24.04-arm in #15137, and raise\nthe build job timeout from 45 to 120 minutes so all five CPython wheels\nfinish on ubuntu-24.04-riscv.\n\nPinned cibuildwheel v4.3.1 natively supports manylinux_2_39_riscv64 for\nCPython 3.11 through 3.15 with [tool.cibuildwheel.linux] archs = [\"native\"].\nUpdate PLATFORMS in scripts/check-wheelhouse.py and the platform list in\npackages/phoenix-sqlean/README.md to include linux-riscv64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "b135d644d557e5c0033ec758e065b963ee023d5e"
+      }
+    ],
+    "head": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3",
+    "text_digest": "ba9a756a99ef6434fcf9eaed0de82766e28a3236e9a79dc6ed858e8f5667b314",
+    "title": "ci(phoenix-sqlean): build riscv64 wheels on a riscv64 runner",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3"
+  },
+  "evidence_id": "submission-rewrite-arize-ai--phoenix--73-r3-49984332886",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

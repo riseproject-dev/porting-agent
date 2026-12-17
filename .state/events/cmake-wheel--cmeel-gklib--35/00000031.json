@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T05:45:48.576168+00:00",
+  "cause": {
+    "id": "package-comment-7796538700",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "1aa4e0e961e457b114dda2fa2bec2f15b5555c44",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/35#issuecomment-7796538700",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985779493
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

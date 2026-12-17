@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T05:45:48.576168+00:00",
+  "cause": {
+    "id": "package-comment-7796539292",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f12369542405f5b4a6d614fa88cb3af118981807",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/36#issuecomment-7796539292",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985779493
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

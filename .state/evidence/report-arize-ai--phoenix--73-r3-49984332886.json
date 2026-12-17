@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-17T05:45:48.576168+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "artifact": {
+      "artifact_id": 17085491584,
+      "run_id": "49984332886"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05"
+      },
+      "series": {
+        "bytes": 2986,
+        "sha256": "c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3",
+        "text": "From e296ec9881926180374b6cc5149b254856d11366 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:58:27 +0000\nSubject: [PATCH] ci(phoenix-sqlean): build riscv64 wheels on a riscv64 runner\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the\nphoenix-sqlean wheel build matrix, matching the native-per-architecture\nLinux runner setup introduced for ubuntu-24.04-arm in #15137, and raise\nthe build job timeout from 45 to 120 minutes so all five CPython wheels\nfinish on ubuntu-24.04-riscv.\n\nPinned cibuildwheel v4.3.1 natively supports manylinux_2_39_riscv64 for\nCPython 3.11 through 3.15 with [tool.cibuildwheel.linux] archs = [\"native\"].\nUpdate PLATFORMS in scripts/check-wheelhouse.py and the platform list in\npackages/phoenix-sqlean/README.md to include linux-riscv64.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/phoenix-sqlean-build.yml          | 3 ++-\n packages/phoenix-sqlean/README.md                   | 2 +-\n packages/phoenix-sqlean/scripts/check-wheelhouse.py | 1 +\n 3 files changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/phoenix-sqlean-build.yml b/.github/workflows/phoenix-sqlean-build.yml\nindex ae562de2..bd5aa874 100644\n--- a/.github/workflows/phoenix-sqlean-build.yml\n+++ b/.github/workflows/phoenix-sqlean-build.yml\n@@ -44,7 +44,7 @@ jobs:\n     name: ${{ matrix.os }}\n     needs: sources\n     runs-on: ${{ matrix.os }}\n-    timeout-minutes: 45\n+    timeout-minutes: 120\n     permissions:\n       contents: read\n     strategy:\n@@ -55,6 +55,7 @@ jobs:\n         os:\n           - ubuntu-latest\n           - ubuntu-24.04-arm\n+          - ubuntu-24.04-riscv\n           - macos-latest\n           - windows-latest\n           - windows-11-arm\ndiff --git a/packages/phoenix-sqlean/README.md b/packages/phoenix-sqlean/README.md\nindex e9d9919b..473f2ad1 100644\n--- a/packages/phoenix-sqlean/README.md\n+++ b/packages/phoenix-sqlean/README.md\n@@ -66,7 +66,7 @@ Note that the package name is `arize-phoenix-sqlean`, while the code imports are\n \n A binary package (wheel) is available for the following operating systems:\n \n--   Linux (x86_64/aarch64)\n+-   Linux (x86_64/aarch64/riscv64)\n -   macOS (x86_64/arm64)\n -   Windows (x86_64)\n \ndiff --git a/packages/phoenix-sqlean/scripts/check-wheelhouse.py b/packages/phoenix-sqlean/scripts/check-wheelhouse.py\nindex 43517d32..7177d4d5 100644\n--- a/packages/phoenix-sqlean/scripts/check-wheelhouse.py\n+++ b/packages/phoenix-sqlean/scripts/check-wheelhouse.py\n@@ -25,6 +25,7 @@ MISSING = 3\n PLATFORMS = {\n     \"linux-x86_64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_x86_64\"),\n     \"linux-aarch64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_aarch64\"),\n+    \"linux-riscv64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_riscv64\"),\n     \"macos-x86_64\": re.compile(r\"macosx_\\d+_\\d+_x86_64\"),\n     \"macos-arm64\": re.compile(r\"macosx_\\d+_\\d+_arm64\"),\n     \"windows-amd64\": re.compile(r\"win_amd64\"),\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha (54be5585d0d6b5fed667c25e56da3ea8a930a2e9) and cherry-picked the single non-debug commit (75566f4f38705bdab5ed272cff266bc5f9856987), omitting the fork-only {debug} commit (a4a5c667acc08cfd3e6b39aa1317fd0b5de52a05). Authored the PR title matching #15137 and a concise ## What PR body with 1 summary sentence and 4 one-sentence behavior bullets.",
+          "evidence": "rewrite tree b135d644d557e5c0033ec758e065b963ee023d5e equals 75566f4f^{tree} (empty git diff); series.mbox sha256 c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3; text_digest ba9a756a99ef6434fcf9eaed0de82766e28a3236e9a79dc6ed858e8f5667b314; all 3 Round 1 reviewers returned OK with 0 findings.",
+          "lesson": "The approved non-debug commit already satisfied all Conventional Commit rules and native-runner reference requirements, so clean cherry-picking without code changes produced an exact tree match.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-picked on base_sha with minimal ## What PR body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect plan, history, contributing docs, PR template, and precedent PRs (#15137, #15116, #16936, #18747, and recent merged PRs)",
+          "why": "Verify all upstream commit conventions, PR template rules, reviewer expectations, and series requirements before reshaping the series."
+        },
+        {
+          "what": "Rebuild the non-debug approved commit on base_sha on branch rewrite and draft the upstream PR title and description",
+          "why": "Drop the fork-only {debug} commit while keeping the final tree identical to the approved non-debug commit and conforming to all project conventions."
+        },
+        {
+          "what": "Run independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Verify commit conventions, attribution, tree integrity, PR template compliance, scope, and completeness before delivering the rewrite artifact."
+        }
+      ],
+      "contribution_id": "arize-ai--phoenix/73",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "c1bb6f7a5721911cb257dc4101d227ce1b9140291163df1e4251e90c60fb0cde",
+      "open_items": [
+        "If the submitting GitHub account has not previously signed the Arize-ai/phoenix CLA, reply on the opened upstream PR with 'I have read the CLA Document and I hereby sign the CLA' as required by .github/workflows/cla.yml."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (commit conventions/attribution/tree integrity, PR template/contributing instructions/reviewer expectations, and scope/series requirements/completeness) against series.mbox (c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3) and text.md (ba9a756a99ef6434fcf9eaed0de82766e28a3236e9a79dc6ed858e8f5667b314); all 3 returned OK with zero findings.",
+        "text_digest": "ba9a756a99ef6434fcf9eaed0de82766e28a3236e9a79dc6ed858e8f5667b314"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for arize-phoenix-sqlean on Arize-ai/phoenix: cherry-picked the single approved non-debug commit (75566f4f) onto base_sha (54be5585) on branch rewrite, dropping the fork-only {debug} commit (a4a5c667), authored the upstream PR title and ## What description per .github/pull_request_template.md and CONTRIBUTING.md, and passed Round 1 review cleanly with 3 independent reviewers.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equality between branch rewrite and approved non-debug commit 75566f4f",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 75566f4f^{tree} == b135d644d557e5c0033ec758e065b963ee023d5e; git -C fork diff 75566f4f rewrite empty",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution check on series.mbox",
+          "evidence": "1 commit (max_commits=1), prefix 'ci(phoenix-sqlean):', lowercase, no trailing period, honest bot identity, RISC-V GitHub Runners [1] reference line present, no AI mentions",
+          "result": "passed"
+        },
+        {
+          "check": "PR title and body digest match against reviewed text.md and schema validation",
+          "evidence": "proposal.json title+body sha256 == text.md sha256 == ba9a756a99ef6434fcf9eaed0de82766e28a3236e9a79dc6ed858e8f5667b314; patches.mbox sha256 == c0b89c0b3124a90115cca50eac4e07cc5e0c98fdca78c009175285029636d2e3",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 fresh read-only reviewers (commit conventions/attribution/tree, PR template/contributing/expectations, scope/series_requirements/completeness) all returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "arize-ai--phoenix/73@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:25:49.009584+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49984332886"
+    }
+  },
+  "digests": {
+    "report": "9f78e332d8eafc905cb45d672c2b1b6766f534af7827f5ae805b7bb853768ecf"
+  },
+  "evidence_id": "report-arize-ai--phoenix--73-r3-49984332886",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for arize-phoenix-sqlean on Arize-ai/phoenix: cherry-picked the single approved non-debug commit (75566f4f) onto base_sha (54be5585) on branch rewrite, dropping the fork-only {debug} commit (a4a5c667), authored the upstream PR title and ## What description per .github/pull_request_template.md and CONTRIBUTING.md, and passed Round 1 review cleanly with 3 independent reviewers."
+}

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T05:45:48.576168+00:00",
+  "cause": {
+    "id": "comment-7796463898",
+    "type": "command"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "resume_upstream_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 36
+  },
+  "kind": "resume_upstream_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49985779493
+  },
+  "schema_version": 1,
+  "sequence": 102,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 37
+  }
+}

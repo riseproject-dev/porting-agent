@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:45:48.576168+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "data": {
+    "approved_head": "3f4b84d03a718e63944aea32e1dd294d2ac21f19",
+    "artifact": {
+      "artifact_id": 17085235680,
+      "expires_at": "2027-01-16T05:41:08Z",
+      "run_id": "49983422476"
+    },
+    "base_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
+    "body": "## Summary\n\nAdd Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) to the `Dists` workflow so `pytomlpp` publishes pre-built `riscv64` Linux wheels alongside `x86_64`.\n\n## Changes\n\n- Upgrade `cibuildwheel` from `3.0.0` to `3.4.1` in `.github/workflows/dists.yml` to gain `riscv64` Linux wheel support while preserving Python 3.8-3.14 compatibility.\n- Add `docker/setup-qemu-action@v3` on Linux runners to enable cross-architecture container execution for `riscv64`.\n- Set `CIBW_ARCHS_LINUX: \"x86_64 riscv64\"` alongside the existing `CIBW_ARCHS_MACOS` configuration.\n\nNo C++ sources, packaging metadata, or git submodules are modified. All build and test dependencies are pure-Python wheels available on PyPI, and `publish` automatically includes the `riscv64` wheels uploaded under `dist-ubuntu-latest`.\n\n## Verification\n\n- Ran the full `Dists` workflow on the fork PR (`Build wheels on Linux`, `Build wheels on MacOS`, `Build wheels on Windows`, `Build source distribution`, and `lint` all passed, with `pytest {project}/tests` running against the built wheels, including inside the `riscv64` Linux containers).\n- Built and ran `pytest tests/` in a `linux/riscv64` Docker container (254 passed, 7 skipped).",
+    "candidate_tree": "8dbfe72bba46561f11acb9e20b2e589611786787",
+    "clean_tree": "8dbfe72bba46561f11acb9e20b2e589611786787",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nUpgrade cibuildwheel from 3.0.0 to 3.4.1, set up QEMU on Linux via\ndocker/setup-qemu-action@v3, and set CIBW_ARCHS_LINUX to \"x86_64 riscv64\"\nso Linux manylinux and musllinux wheels are built and tested for riscv64\nalongside x86_64.",
+        "tree": "8dbfe72bba46561f11acb9e20b2e589611786787"
+      }
+    ],
+    "head": "f1318f79e94e2d4db18d45f86b17a5a40e952462",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a",
+    "text_digest": "b7e5de664b14808709195f91c0eb82f64a2ff29cbdc02f4fccd98fbf271a7249",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c14543d3bffd12be90f2b6ebac2c19519eee8af01ecb9130aab6753e80b68e3a"
+  },
+  "evidence_id": "submission-rewrite-bobfang1992--pytomlpp--52-r2-49983422476",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

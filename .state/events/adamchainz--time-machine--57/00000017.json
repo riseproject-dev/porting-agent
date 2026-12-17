@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T05:45:48.576168+00:00",
+  "cause": {
+    "id": "upstream-branch-8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "type": "tick"
+  },
+  "contribution_id": "adamchainz--time-machine/57",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/main.yml",
+    "from_state": "handoff.preparing",
+    "head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49985779493
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}
