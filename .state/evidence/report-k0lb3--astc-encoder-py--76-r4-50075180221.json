@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-17T15:03:25.953797+00:00",
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "data": {
+    "artifact": {
+      "artifact_id": 17129116966,
+      "run_id": "50075180221"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "bcabcab9778d20527963448ce632a5c4adfec071",
+    "head_before": "c96be81f86baddea54c2b2de99423e4b1a9278f5",
+    "patch": {
+      "base": "c96be81f86baddea54c2b2de99423e4b1a9278f5",
+      "head": "bcabcab9778d20527963448ce632a5c4adfec071",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/astc-encoder-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote riscv64-dev from base_sha with commit 3bc1122 upgrading build_wheels_qemu to pypa/cibuildwheel@v4.4.0 (CIBW_BUILD='cp312-* pp3*', CIBW_ENABLE='pypy', CIBW_SKIP='*x86_64 *i686') and commit 7ddef28 replacing CIBW_SKIP with CIBW_ARCHS_LINUX='aarch64 ppc64le s390x armv7l riscv64', leaving pyproject.toml and the other v2.21.2 jobs untouched.",
+          "evidence": "cibuildwheel==4.4.0 --print-build-identifiers confirmed 10 targets on commit 3bc1122 and 12 targets (including cp312-manylinux_riscv64 and cp312-musllinux_riscv64) on commit 7ddef28; linux/riscv64 wheel build and ASTC round-trip exited 0 (log sha256 d46d7e367a1811ebbe621eff4ebcfc3e7a4341457cda0a6861c281d0682e8164); 3/3 reviewers returned OK with notes.",
+          "lesson": "Scoping the cibuildwheel v4.4.0 upgrade to build_wheels_qemu satisfies the reviewer request and Rule 9 without risking untestable macOS or x86 v2.21.2 regressions.",
+          "outcome": "adopted",
+          "title": "Upgrade only build_wheels_qemu to pypa/cibuildwheel@v4.4.0 and integrate riscv64 in one step"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Upgrade build_wheels_qemu from joerick/cibuildwheel@v2.21.2 to pypa/cibuildwheel@v4.4.0 in its own commit (Rule 9)",
+          "why": "Review comment 4961052193 from @luhenry requested updating line 119 to pypa/cibuildwheel@v4.4.0 and integrating riscv64 instead of adding a second step; cibuildwheel v4.4.0 requires CIBW_BUILD='cp312-* pp3*' and CIBW_ENABLE='pypy' because v3+/v4+ dropped cp37/cp38 and disabled PyPy by default."
+        },
+        {
+          "what": "Integrate riscv64 into the single build_wheels_qemu step via CIBW_ARCHS_LINUX='aarch64 ppc64le s390x armv7l riscv64'",
+          "why": "Adds manylinux_2_39_riscv64 and musllinux_1_2_riscv64 cp37-abi3 wheels in the same step without editing pyproject.toml, which would break the remaining joerick/cibuildwheel@v2.21.2 x86/Windows/macOS jobs."
+        },
+        {
+          "what": "Rewrite the branch cleanly from base_sha preserving the setup.py guard, ubuntu-24.04 pin, and trailing {debug} commits",
+          "why": "Keeps the upstreamable commit history clean, Rule-9-compliant, and free of the superseded separate-step commit."
+        }
+      ],
+      "contribution_id": "k0lb3--astc-encoder-py/76",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Exit 1 (log sha256 1d86fd37426098d5e1d72f630eb100d6b93b3a905b12840cfe3af5b3b523864d); resolved by running git -C fork submodule update --init --recursive src/astc-encoder.",
+          "what": "Initial Docker build failed because src/astc-encoder submodule was not initialized in ./fork"
+        },
+        {
+          "evidence": "Exit 1 (log sha256 46561e1771bb6dde9a8beb959ebd3e8d645dfa1fe5f27c78cb965a9a044e032b); resolved by cd /tmp before running python -c.",
+          "what": "Second Docker smoke test imported /workspace/astc_encoder instead of installed wheel"
+        }
+      ],
+      "history_digest": "b3bc91987a806c3c6c6c754531b3c79fe4c2ad928719197f12c79f3f2cdeffcb",
+      "open_items": [
+        "Fork PR CI will verify the unified pypa/cibuildwheel@v4.4.0 build_wheels_qemu job end-to-end across aarch64 (including pp311/pp312), ppc64le, s390x, armv7l, and riscv64."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Upgrading build_wheels_qemu to pypa/cibuildwheel@v4.4.0 uses v4 defaults (manylinux_2_28 for aarch64/ppc64le/s390x instead of manylinux2014, and active pp311/pp312 instead of EOL pp37-pp310).",
+            "resolution": "Deferred as standard pypa/cibuildwheel@v4.4.0 behavior matching reviewer request.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel v4.4.0 defaults shift aarch64/ppc64le/s390x to manylinux_2_28 and pp311/pp312"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "jobs.build_wheels_ubuntu_manylinux.name still says 'Build x86 manylinux wheels on ubuntu-latest' while runs-on is pinned to ubuntu-24.04.",
+            "resolution": "Deferred as cosmetic to preserve minimal 1-line diff and historical check-name continuity.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "build_wheels_ubuntu_manylinux job display name still reads ubuntu-latest"
+          }
+        ],
+        "round_digests": [
+          "ee75a871a7774eea5016ed210b1fe970326f5521171bcd8ccb3f52efdc03ca2b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers in parallel (correctness/regressions, CI/validation/security, simplicity/scope/conventions/steering). All 3 returned verdict OK with notes, raising 0 P0 findings, 0 P1 findings, and 2 optional P2 notes that were deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 4961052193 by rewriting the series on base_sha to upgrade build_wheels_qemu in .github/workflows/release.yml from joerick/cibuildwheel@v2.21.2 to pypa/cibuildwheel@v4.4.0 in a dedicated Rule 9 commit and integrate riscv64 into that single step in the next commit, removing the separate riscv64 step while preserving the setup.py guard, ubuntu-24.04 pin, and {debug} commits. Verified on linux/riscv64 and passed a 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, install, ELF64 RISC-V check, and ASTC 4x4 LDR round-trip",
+          "evidence": "Exit 0 in reproduction image; built astc_encoder_py-0.1.12-cp37-abi3-linux_riscv64.whl, verified ELF64 RISC-V _encoder_none.abi3.so, passed round-trip (log sha256 d46d7e367a1811ebbe621eff4ebcfc3e7a4341457cda0a6861c281d0682e8164).",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel==4.4.0 build identifier selection against ./fork",
+          "evidence": "Exit 0; commit 3 selects 10 existing QEMU identifiers, commit 4 selects 12 identifiers adding cp312-manylinux_riscv64 and cp312-musllinux_riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0; confirmed single pypa/cibuildwheel@v4.4.0 step in build_wheels_qemu.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and changed_files check",
+          "evidence": "series.bundle verified okay; HEAD is bcabcab9778d20527963448ce632a5c4adfec071; changed_files vs expected_head is ['.github/workflows/release.yml'].",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest ./tests suite inside linux/riscv64 container",
+          "evidence": "Optional test dependencies lack public PyPI riscv64 wheels and sandbox egress cannot reach pypi.riseproject.dev; release.yml sets CIBW_TEST_SKIP='*'.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "k0lb3--astc-encoder-py/76@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50075180221"
+    }
+  },
+  "digests": {
+    "report": "910050cd63b124fa177d2e759ef7979a83286beec340af0a7b05b34e98cbf311"
+  },
+  "evidence_id": "report-k0lb3--astc-encoder-py--76-r4-50075180221",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 4961052193 by rewriting the series on base_sha to upgrade build_wheels_qemu in .github/workflows/release.yml from joerick/cibuildwheel@v2.21.2 to pypa/cibuildwheel@v4.4.0 in a dedicated Rule 9 commit and integrate riscv64 into that single step in the next commit, removing the separate riscv64 step while preserving the setup.py guard, ubuntu-24.04 pin, and {debug} commits. Verified on linux/riscv64 and passed a 3-reviewer review loop with zero P0/P1 findings."
+}

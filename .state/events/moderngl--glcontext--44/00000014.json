@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T15:03:25.953797+00:00",
+  "cause": {
+    "id": "ci-1499957264-50079431862-1",
+    "type": "observation"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build on macos-15"
+      }
+    ],
+    "evidence_id": "ci-1499957264-50079431862-1",
+    "from_state": "development.waiting_ci",
+    "head": "59325d20912cc857e121ebf889871f4a7b50fb83",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50082947596
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
