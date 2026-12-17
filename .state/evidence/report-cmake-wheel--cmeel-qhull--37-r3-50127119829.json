@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T19:13:08.145496+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qhull/37",
+  "data": {
+    "artifact": {
+      "artifact_id": 17151529100,
+      "run_id": "50127119829"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "a619daeee10e07534ec7fc84065981d2ba28c554",
+    "head_before": "09e1d30d61dcc213f7b8814d282c47819fbafdad",
+    "patch": {
+      "base": "09e1d30d61dcc213f7b8814d282c47819fbafdad",
+      "head": "a619daeee10e07534ec7fc84065981d2ba28c554",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-qhull"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that `riseproject-dev/riscv-runner` commit `81b6a15a2e05a6c7d95d9a4808da963d8d51dbe9` (PR #159, deployed by run 49875294797 on 2026-12-16) fixed `/usr/local/bin/pipx` on the live `ubuntu-24.04-riscv` runner, whereas the Dec 14 reproduction container image lacked it. Rewrote the series on `17b7e3014a66be89902e3110d92ec65610357057` as a single commit (`a619daeee10e07534ec7fc84065981d2ba28c554`) adding only `ubuntu-24.04-riscv` to `wheel` and `test-wheel` and `CIBW_MANYLINUX_RISCV64_IMAGE`.",
+          "evidence": "Direct linux/riscv64 Docker reproduction exited 0 (log sha256 b9b3d5c90ee7f10d66ba65b1f0efc11c4e48c0835439f2f49724895ea865c833 and b7289ea654afda03eddd6e9c1b7c5278c7527829a60505bc046d1d0679fc9ee0), building cmeel_qhull-8.0.2.1-1-py3-none-manylinux_2_39_riscv64.whl with 11/11 CTest tests passing, verifying cibuildwheel 4.4.0 identifiers, installing via simple503, and passing `rbox 10 D3 | qconvex s`. All 3 reviewers approved.",
+          "lesson": "The live `ubuntu-24.04-riscv` runner includes `/usr/local/bin/pipx` after `riseproject-dev/riscv-runner#159`, so upstream `pipx install cibuildwheel` steps should not be replaced.",
+          "outcome": "adopted",
+          "title": "Restore upstream pipx install cibuildwheel steps on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Investigated why pipx was absent in the reproduction image and checked riseproject-dev/riscv-runner history for ubuntu-24.04-riscv.",
+          "why": "Determine whether `pipx install cibuildwheel` works on the live `ubuntu-24.04-riscv` runner in response to `@luhenry`'s review comment 4957494766."
+        },
+        {
+          "what": "Rewrote the patch series on base_sha to restore `pipx install cibuildwheel` and `cibuildwheel`, keeping only the 3-line riscv64 workflow additions.",
+          "why": "Keep `.github/workflows/release.yml` minimal and aligned with upstream now that `riseproject-dev/riscv-runner#159` provides `/usr/local/bin/pipx` on `ubuntu-24.04-riscv`."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qhull/37",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "f2511b352e8154052b137913bff1284e2283e8496f4b91779812538c6044ad47",
+      "open_items": [
+        "Fork PR CI on the pushed head a619daeee10e07534ec7fc84065981d2ba28c554 will verify `pipx install cibuildwheel` and `cibuildwheel` live on `ubuntu-24.04-riscv`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The pinned reproduction image predates riseproject-dev/riscv-runner#159, so `pipx install cibuildwheel` and `cibuildwheel` on ubuntu-24.04-riscv were not exercised locally or in run 49938546864.",
+            "resolution": "Deferred: fork PR CI on the pushed head will verify `pipx install cibuildwheel` on the live ubuntu-24.04-riscv runner deployed by riseproject-dev/riscv-runner run 49875294797.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "pipx install cibuildwheel path on ubuntu-24.04-riscv awaits live fork CI verification"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "test-wheel runs on glibc ubuntu-24.04-riscv and installs manylinux_2_39_riscv64 from the local simple503 index, leaving musllinux_1_2_riscv64 without a native install test.",
+            "resolution": "Deferred: matches existing upstream design for ubuntu-24.04 and ubuntu-24.04-arm to keep the diff minimal.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "musllinux_1_2_riscv64 wheel is not install-tested in test-wheel"
+          }
+        ],
+        "round_digests": [
+          "358964dfb1a219c236631e5931b8890594751ad48ba8bac361ea7657eb0aaae3"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewers (correctness/regressions: OK; tests/validation/CI coverage: OK with notes [2 P2 notes]; simplicity/scope/security/conventions: OK) on series 358964dfb1a219c236631e5931b8890594751ad48ba8bac361ea7657eb0aaae3. Zero P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 4957494766 by rewriting the series on base 17b7e3014a66be89902e3110d92ec65610357057 to restore upstream `pipx install cibuildwheel` and `cibuildwheel` steps in `.github/workflows/release.yml` while retaining the minimal 3-line `ubuntu-24.04-riscv` matrix and `CIBW_MANYLINUX_RISCV64_IMAGE` additions; verified build, 11/11 CTest tests, `simple503` install, and `qconvex` smoke test in the `linux/riscv64` reproduction image and passed a 1-round 3-reviewer loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build, 11/11 CTest tests, cibuildwheel identifier check, simple503 install, and qconvex smoke test",
+          "evidence": "exit 0, log sha256 b9b3d5c90ee7f10d66ba65b1f0efc11c4e48c0835439f2f49724895ea865c833; built cmeel_qhull-8.0.2.1-1-py3-none-manylinux_2_39_riscv64.whl and passed rbox 10 D3 | qconvex s",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker workflow verification and uname -m check",
+          "evidence": "exit 0, log sha256 b7289ea654afda03eddd6e9c1b7c5278c7527829a60505bc046d1d0679fc9ee0",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml hygiene checks on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load passed; LF line endings, single EOF newline, zero trailing whitespace",
+          "result": "passed"
+        },
+        {
+          "check": "Live `pipx install cibuildwheel` and full `cibuildwheel` run on fork PR CI",
+          "evidence": "Runs on live ubuntu-24.04-riscv after trusted push to riseproject-upstreaming/cmeel-qhull riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qhull/37@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:25:42.611141+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50127119829"
+    }
+  },
+  "digests": {
+    "report": "2bf040cd6ee3913c67ce401d84e0d456d7c584a2518b843f89b8182efed6e5b2"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qhull--37-r3-50127119829",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 4957494766 by rewriting the series on base 17b7e3014a66be89902e3110d92ec65610357057 to restore upstream `pipx install cibuildwheel` and `cibuildwheel` steps in `.github/workflows/release.yml` while retaining the minimal 3-line `ubuntu-24.04-riscv` matrix and `CIBW_MANYLINUX_RISCV64_IMAGE` additions; verified build, 11/11 CTest tests, `simple503` install, and `qconvex` smoke test in the `linux/riscv64` reproduction image and passed a 1-round 3-reviewer loop."
+}

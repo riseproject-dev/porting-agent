@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -52,8 +52,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499424435-49959269155-3",
+    "head": "139372647685b6f46ea993f7a9ac399ac4993263",
+    "revision": 8
+  },
+  "last_ci_evidence_id": "ci-1499424435-49959269155-3",
   "merge": null,
   "owners": {
     "backup": null,
@@ -67,8 +71,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T19:13:08.145496+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-pyca--bcrypt--20-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -104,7 +114,7 @@
     "number": 20,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/20"
   },
-  "updated_at": "2026-12-17T18:25:42.611141+00:00",
+  "updated_at": "2026-12-17T19:13:08.145496+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d69b5026582f014cccbfe1cb3ba9e513fe540973",

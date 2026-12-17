@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T19:13:08.145496+00:00",
+  "cause": {
+    "id": "package-comment-7817659867",
+    "type": "tick"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "7bd019c846643583df65edd71128eb59aea38e9c",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/67#issuecomment-7817659867",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50134711771
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
