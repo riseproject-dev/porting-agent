@@ -1,0 +1,268 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "e534afe66bf3bcbb3d694d6ed9fe3d608f12ca8b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544926524,
+        "name": "docs",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544926821,
+        "name": "test (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927200,
+        "name": "package / package-source",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927276,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927383,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927447,
+        "name": "test (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927491,
+        "name": "test (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927556,
+        "name": "test (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927616,
+        "name": "test (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927670,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927676,
+        "name": "test (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927691,
+        "name": "package / package-wheel (windows-latest, AMD64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927708,
+        "name": "test (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927729,
+        "name": "test (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927772,
+        "name": "package / package-wheel (windows-latest, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927816,
+        "name": "test (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927818,
+        "name": "package / package-wheel (ubuntu-24.04-riscv, riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927851,
+        "name": "package / package-wheel (ubuntu-24.04, i686)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927860,
+        "name": "package / package-wheel (ubuntu-24.04-arm, aarch64)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927903,
+        "name": "package / package-wheel (ubuntu-latest, x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927985,
+        "name": "test (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544927989,
+        "name": "package / package-wheel (macos-15, arm64)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544928140,
+        "name": "package / package-wheel (windows-11-arm, ARM64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154544928332,
+        "name": "package / package-wheel (macos-15-intel, x86_64)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pylsqpack",
+    "repository_id": 1499825794,
+    "run_attempt": 1,
+    "run_id": 50121600601,
+    "test_merge_sha": null,
+    "workflow_id": 457108746,
+    "workflow_path": ".github/workflows/tests.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T19:35:13.476906+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "debug_present": false,
+  "evidence_id": "ci-1499825794-50121600601-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yml run 50121600601 attempt 1: passed"
+}

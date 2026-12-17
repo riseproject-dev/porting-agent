@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-17T19:35:13.476906+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-and-deploy.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-42951dcdc2300578a3d8deb1dbc4786d",
+        "path": ".state/evidence/history-42951dcdc2300578a3d8deb1dbc4786d.json",
+        "sha256": "503aca2d4ca7ed10b372c549edc2279a956a100a25bfe6567145bda3740527f6"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499380773-50119775728-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels on ios' did not execute (cancelled)",
+            "job 'Build wheels on macos' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/tests.yml run 50119775728 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`lru-dict` `1.4.1` has zero runtime dependencies, one optional test dependency (`pytest`), one pure-Python build dependency (`setuptools==80.9.0`), and 6 direct reverse dependencies in `project-graph`.\n\n- Graph vs. checkout comparison: `project-graph` records `pytest` as a direct dependency of `lru-dict` `1.4.1` without distinguishing optional extras, whereas `pyproject.toml` confirms `dependencies = []` (no runtime dependencies), `optional-dependencies.test = [\"pytest\"]`, and `build-system.requires = [\"setuptools==80.9.0\"]` (which `project-graph` does not record as a runtime edge).\n- Transitive test dependencies: installing `lru-dict[test]` on `linux/riscv64` (Python 3.12.3) resolved `pytest==9.2.0` and its runtime dependencies (`iniconfig==2.3.1`, `packaging==26.4`, `pluggy==1.7.0`, `pygments==2.21.0`), all as pure-Python `py3-none-any` wheels from public PyPI.\n- Reverse dependencies in `project-graph`: `bleak-esphome` (`4.1.0`), `earthkit-data` (`1.4.0`), `homeassistant` (`2026.12.2`), `nvidia-modelopt` (`0.49.0`), `py-evm` (`0.12.1b1`), and `yalexs-ble` (`10.0.0`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-and-deploy.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build-and-deploy.yml` enables `cibuildwheel@v3.1.4` to build `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels under the existing `docker/setup-qemu-action@v3` setup. If `ubuntu-22.04` is retired on GitHub Actions, updating `runs-on` for the `linux` matrix entry in the same file is also covered.",
+                  "paths": [
+                    ".github/workflows/build-and-deploy.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` automatically executes `test-command = \"python -m pytest -v\"` (configured in `pyproject.toml`) inside each built `riscv64` container during the `build_wheels` job in `.github/workflows/build-and-deploy.yml`. `.github/workflows/tests.yml` only tests x86_64 Linux via `actions/setup-python` and needs no changes.",
+                  "paths": [
+                    ".github/workflows/build-and-deploy.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `build_wheels` job uploads `./wheelhouse/*.whl` to `artifacts-linux`, and `pypi_upload` downloads `pattern: artifacts-*` and publishes all wheels to PyPI on tag push. No separate release repository or publish-job change is needed beyond `.github/workflows/build-and-deploy.yml`.",
+                  "paths": [
+                    ".github/workflows/build-and-deploy.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture-specific constraints, compilers, or exclusions (`requires-python = \">=3.9\"`, `setuptools==80.9.0`, and `[tool.cibuildwheel]` test settings work unmodified on `riscv64`).",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` does not maintain a list of supported CPU architectures or wheel platforms, and there is no `docs/` directory or changelog file to update.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lru/_lru.c` is ~570 lines of portable C using only `<Python.h>` with no architecture-specific code, assembly, or intrinsics. Verified to compile cleanly and pass all 26 `pytest` tests natively on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-amitdev--lru-dict--23-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-amitdev--lru-dict--23-r0.json",
+            "sha256": "37d04c7865014fefd4f5ba4d5264e23f448ce35cb68040e5f308619d23c322b8"
+          },
+          "summary": "Planned riscv64 wheel support for amitdev/lru-dict (decision: develop, admission_class: configuration_integration, allowed_paths: ['.github/workflows/build-and-deploy.yml']). PyPI 1.4.1 lacks riscv64 wheels while the C extension builds cleanly and passes all 26 pytest tests on linux/riscv64 using public PyPI pure-Python build and test dependencies. Adding riscv64 to CIBW_ARCHS_LINUX in .github/workflows/build-and-deploy.yml matches the existing shared Linux QEMU + cibuildwheel@v3.1.4 precedent."
+        }
+      ],
+      "requested_at": "2026-12-17T19:35:13.476906+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/amitdev/lru-dict\n\n### Packages\n\nlru-dict\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-lru-dict.yml (cibuildwheel)\n- version analysed: 1.4.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools==80.9.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 2 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-lru-dict`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "e53a29368bf0d63c238f9e808f7fa8740f8aa28bacbfbfc710fd87bf9e38ecd2",
+        "id": 6703328655,
+        "number": 23,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/23"
+      }
+    },
+    "contribution_id": "amitdev--lru-dict/23",
+    "dedupe_key": "amitdev--lru-dict/23@g0.r4:development_repair",
+    "distributions": [
+      "lru-dict"
+    ],
+    "expected_head": "988bd0ee8c90ad5654c9010f4a312cedf1ac0acf",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/lru-dict",
+    "fork_name": "lru-dict",
+    "fork_repository_id": 1499380773,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499380773-50119775728-1",
+      "plan-amitdev--lru-dict--23-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 23,
+    "upstream": "amitdev/lru-dict",
+    "upstream_facing": false,
+    "upstream_repository_id": 10314393
+  },
+  "digests": {
+    "task_id": "42951dcdc2300578a3d8deb1dbc4786d58e1aff02da2b1b2fd4ce4720e606091"
+  },
+  "evidence_id": "task-42951dcdc2300578a3d8deb1dbc4786d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task amitdev--lru-dict/23@g0.r4:development_repair"
+}
