@@ -1,0 +1,151 @@
+{
+  "collected_at": "2026-12-17T18:17:30.681704+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-wheels.yml",
+      ".github/actionlint.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "e0c88c6027a3e1f5ebcedc515dc1f49bc77a8f5e",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-e61888980cd851a341a9d457f12ebff4",
+        "path": ".state/evidence/history-e61888980cd851a341a9d457f12ebff4.json",
+        "sha256": "b312923ba39ba92c68b432638fcbabb1f92c5a37dd21a4858a3fbf5701b2e2ce"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499392622-49869064789-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Check commit signing' failed (failure)",
+            "job 'Generator performance (3.14)' did not execute (cancelled)",
+            "job 'rust benchmarks' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/dependency-review.yml run 49869064789 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Clean Level-0 PyPI package with one pure-Python runtime dependency (`typing-extensions`) and two reverse dependents (`clvm` `0.9.15`, `chia-base` `0.1.7`).\n\nThe project graph matches `wheel/pyproject.toml` (`dependencies = [\"typing_extensions\"]`) with zero transitive runtime dependencies. Build-system (`maturin~=1.7`, which ships `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheels on public PyPI) and CI test dependencies (`pytest`, `pytest-xdist`, `colorama`, `clvm`, all pure-Python `py3-none-any` wheels on public PyPI) are not modeled as runtime edges in the graph, and none require `pypi.riseproject.dev`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-wheels.yml",
+                ".github/actionlint.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add a native `build-wheels-riscv64` job on `ubuntu-24.04-riscv` for Python 3.11-3.14 in `.github/workflows/build-wheels.yml` using `quay.io/pypa/manylinux_2_39_riscv64` with `libssl-dev`, `rustup` (`1.92.0`), and `maturin build --release --manylinux 2_39 -m wheel/Cargo.toml --features=openssl,pyo3/extension-module`. Update `.github/actionlint.yml` only if `actionlint` rejects `ubuntu-24.04-riscv`. `.github/workflows/build-riscv64.yml` is manually disabled and targets `pypi.chia.net`, so it does not need changes for PyPI publishing.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml",
+                    ".github/actionlint.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Install the built `chia_rs` `manylinux_2_39_riscv64` wheel inside the container (or native venv) and run `pytest tests` with `colorama pytest pytest-xdist clvm` as part of `build-wheels-riscv64` in `.github/workflows/build-wheels.yml`.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Upload wheels under `packages-Ubuntu-${{ matrix.python }}-riscv64` and add `build-wheels-riscv64` to the `upload` job's `needs:` list in `.github/workflows/build-wheels.yml` so `download-artifact` (`pattern: packages-*`) and `pypa/gh-action-pypi-publish@release/v1` publish `riscv64` wheels to PyPI and TestPyPI automatically on release.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`wheel/pyproject.toml` (`maturin~=1.7`, `pyo3/extension-module`, `typing_extensions`) and `wheel/Cargo.toml` have no architecture-specific constraints and already build valid `manylinux_2_39_riscv64` wheels downstream.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` and `docs/condition-costs.md` do not enumerate supported wheel architectures or CI runners, so no documentation edits are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No `target_arch`, `riscv`, or `asm!` code exists in `crates/`, `wheel/`, or `src/`. `Cargo.toml` already configures `blst = { version = \"0.3.16\", features = [\"portable\"] }`, and `openssl`, `zstd`, and `rusqlite` build natively on `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--chia_rs--32-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--chia_rs--32-r0.json",
+            "sha256": "c90540be1b733be9facbb5619828fc9ad713b03435c10331524759d3dd0374dc"
+          },
+          "summary": "Completed upstream research for Chia-Network/chia_rs (chia-rs 0.56.1). Public PyPI ships Python 3.11-3.14 wheels for x86_64 and aarch64 (manylinux_2_28) but no riscv64 wheels; the legacy QEMU workflow (.github/workflows/build-riscv64.yml) targeted pypi.chia.net with non-manylinux wheels and was manually disabled on 2024-10-08. All Rust crates are architecture-independent (blst uses portable) and all Python build, runtime, and test dependencies are on public PyPI. Recommending develop (configuration_integration) to add a native ubuntu-24.04-riscv manylinux_2_39_riscv64 wheel build and test job to .github/workflows/build-wheels.yml (with .github/actionlint.yml in scope if needed by actionlint)."
+        }
+      ],
+      "requested_at": "2026-12-17T18:17:30.681704+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/chia_rs\n\n### Packages\n\nchia-rs\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chia-rs.yml (cibuildwheel)\n- version analysed: 0.50.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin~=1.7`\n- runtime dependencies: `typing-extensions`\n- test requirements used downstream: `clvm`, `colorama`, `pytest`, `pytest-xdist`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "9161173f32e9947174a43eaf75b4c39916310e6bb8f08197a89d642aecbc3f6e",
+        "id": 6703352388,
+        "number": 32,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/32"
+      }
+    },
+    "contribution_id": "chia-network--chia_rs/32",
+    "dedupe_key": "chia-network--chia_rs/32@g0.r2:development_repair",
+    "distributions": [
+      "chia-rs"
+    ],
+    "expected_head": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/chia_rs",
+    "fork_name": "chia_rs",
+    "fork_repository_id": 1499392622,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499392622-49869064789-1",
+      "plan-chia-network--chia_rs--32-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 32,
+    "upstream": "Chia-Network/chia_rs",
+    "upstream_facing": false,
+    "upstream_repository_id": 454562755
+  },
+  "digests": {
+    "task_id": "e61888980cd851a341a9d457f12ebff4946e2e9ec3d1d4685cd88a9b5b35d3f2"
+  },
+  "evidence_id": "task-e61888980cd851a341a9d457f12ebff4",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task chia-network--chia_rs/32@g0.r2:development_repair"
+}

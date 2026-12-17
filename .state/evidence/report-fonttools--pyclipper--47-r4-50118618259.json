@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T18:17:30.681704+00:00",
+  "contribution_id": "fonttools--pyclipper/47",
+  "data": {
+    "artifact": {
+      "artifact_id": 17146639776,
+      "run_id": "50118618259"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "head_before": "817b3305de5fec3060e9b81a5577e5d08278de5a",
+    "patch": {
+      "base": "817b3305de5fec3060e9b81a5577e5d08278de5a",
+      "head": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyclipper"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added commit 6f41154 ahead of the riscv64 commit (db7125b) and {debug} commit (492ba19) to remove pp311-manylinux* from the manylinux2014 row (keeping CPython 3.10-3.14 on manylinux2014) and build pp311-manylinux* in a new type: pypy row with unset CIBW_MANYLINUX_*_IMAGE.",
+          "evidence": "Matches minimal fix in fonttools/pyclipper#68 without out-of-scope Python 3.15/setup.py edits; cibuildwheel 4.4.0 --print-build-identifiers verified cp310..cp314-manylinux_x86_64 and pp311-manylinux_x86_64 (exit 0, SHA-256 e5bd04458ceddec1726aa0c82486367544e29eb27fe93df725c62bd4e8d269b9); 40/40 pytest passed on riscv64 (exit 0, SHA-256 87d439f9ad5955b0ea769c8ffdb812c4a38c79a501b3c61bbe2bd524e7ca680c); 3/3 reviewers OK.",
+          "lesson": "Keeping the PyPy 3.11 fix in its own non-debug commit ahead of the riscv64 commit preserves clean separation while satisfying owner steering and unblocking fork CI.",
+          "outcome": "adopted",
+          "title": "Split pp311-manylinux* into its own ubuntu-latest matrix row on default manylinux"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream fonttools/pyclipper PRs #68 and #64 and commit history of .github/workflows/ci.yml, then rewrote the riscv64-dev series on top of base_sha f998920369565dca56d346bb30c5741e273f0b9b.",
+          "why": "Owner @luhenry answered the r3 worker question by choosing Option 3: include a fix for the failing ubuntu-latest manylinux2014 PyPy 3.11 build (ci-1499908672-49976177154-1) in the upstream series."
+        },
+        {
+          "what": "Validated workflow YAML, cibuildwheel 4.4.0 build identifiers, and direct riscv64 wheel build + 40-test pytest suite in the ubuntu-24.04-riscv reproduction image, then ran a 3-reviewer independent review loop.",
+          "why": "Confirm the PyPy split, riscv64 wheel build, and series conventions are sound before pushing for fork CI validation."
+        }
+      ],
+      "contribution_id": "fonttools--pyclipper/47",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Replaced --version with importlib.metadata.version('cibuildwheel'); re-run exited 0 (log SHA-256 e5bd04458ceddec1726aa0c82486367544e29eb27fe93df725c62bd4e8d269b9).",
+          "what": "First cibuildwheel identifier check failed with exit 2 because cibuildwheel does not accept --version."
+        }
+      ],
+      "history_digest": "8beae08c4416508288307e1b79b6d8e5be75ed65af58f7d441f2d95a1602bc00",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "2422a7373db6dfaa0e47491decf9e6c878741d5f3c5ae4cbbd7fd404f9de3115"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series 2422a7373db6dfaa0e47491decf9e6c878741d5f3c5ae4cbbd7fd404f9de3115 covering correctness/regressions, tests/CI/security, and simplicity/scope/conventions/steering. All 3 returned verdict OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha f998920 per owner steering (Option 3) to add a dedicated non-debug commit fixing the pre-existing ubuntu-latest manylinux2014 PyPy 3.11 failure by moving pp311-manylinux* to its own matrix row using cibuildwheel's default manylinux image, followed by the existing riscv64 native runner commit and the fork-only {debug} macOS disable commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix structure of fork/.github/workflows/ci.yml",
+          "evidence": "PyYAML safe_load exited 0; confirmed build_wheels include has manylinux2014, pypy, and windows auto32 rows, and build_arch_wheels has arm64 and riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 4.4.0 --print-build-identifiers on ubuntu-24.04-riscv",
+          "evidence": "Exit 0 (uname -m=riscv64); selected cp310..cp314-manylinux_riscv64, cp310..cp314-manylinux_x86_64, and pp311-manylinux_x86_64 (log SHA-256 e5bd04458ceddec1726aa0c82486367544e29eb27fe93df725c62bd4e8d269b9).",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 wheel build and 40-test pytest suite on Python 3.12.16",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv; built pyclipper-0.1.dev229+g492ba197d-cp312-cp312-linux_riscv64.whl and 40 passed in 4.86s (log SHA-256 87d439f9ad5955b0ea769c8ffdb812c4a38c79a501b3c61bbe2bd524e7ca680c).",
+          "result": "passed"
+        },
+        {
+          "check": "Hosted GitHub Actions cibuildwheel run on ubuntu-latest (manylinux2014 + pypy) and ubuntu-24.04-riscv",
+          "evidence": "Deferred to fork PR CI after push (requires nested Docker on hosted runners).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--pyclipper/47@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:42:43.100506+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50118618259"
+    }
+  },
+  "digests": {
+    "report": "b194ef60615e715a66b78ed80d40eb4c6ef8f10f8f99303b0d205a8b4e9decea"
+  },
+  "evidence_id": "report-fonttools--pyclipper--47-r4-50118618259",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha f998920 per owner steering (Option 3) to add a dedicated non-debug commit fixing the pre-existing ubuntu-latest manylinux2014 PyPy 3.11 failure by moving pp311-manylinux* to its own matrix row using cibuildwheel's default manylinux image, followed by the existing riscv64 native runner commit and the fork-only {debug} macOS disable commit."
+}

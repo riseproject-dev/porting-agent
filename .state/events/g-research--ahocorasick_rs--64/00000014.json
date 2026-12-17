@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-17T18:17:30.681704+00:00",
+  "cause": {
+    "id": "ci-1499915738-50080183385-2",
+    "type": "observation"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.12"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.15t"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.11"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.14t"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.14"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-latest: Python 3.15"
+      }
+    ],
+    "evidence_id": "ci-1499915738-50080183385-2",
+    "from_state": "development.waiting_ci",
+    "head": "0692164f37c72e5511e06e2cdd267f6e56f1c429",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50123959784
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

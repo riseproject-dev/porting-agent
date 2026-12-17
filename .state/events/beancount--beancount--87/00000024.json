@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:17:30.681704+00:00",
+  "cause": {
+    "id": "upstream-branch-fb911fc5ff394e3e6af908e27ee49f467afc40ff",
+    "type": "tick"
+  },
+  "contribution_id": "beancount--beancount/87",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/linting.yaml, .github/workflows/tests.yaml, .github/workflows/wheels.yaml",
+    "from_state": "handoff.preparing",
+    "head": "fb911fc5ff394e3e6af908e27ee49f467afc40ff",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50123959784
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}

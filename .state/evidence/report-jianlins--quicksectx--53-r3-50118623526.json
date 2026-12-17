@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T18:17:30.681704+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "artifact": {
+      "artifact_id": 17148456179,
+      "run_id": "50118623526"
+    },
+    "changed_files": [
+      ".github/workflows/build_publish.yml",
+      ".github/workflows/build_test.yml"
+    ],
+    "head_after": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "head_before": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+    "patch": {
+      "base": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+      "head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/quicksectx"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 9b1ec454fb7424099ad32523e6bef1bf6b4f618d pinning ubuntu-latest to ubuntu-24.04 in build_wheels and build_sdist (build_test.yml) and build_wheels, build_sdist, and publish_to_pypi_N_release (build_publish.yml), leaving cleanup_artifacts on ubuntu-latest (no Python setup). Appended {debug} commit 8648770459c722c6beeb1ba151f9cfbe9b67b6b1 removing macos-latest from build_test.yml only.",
+          "evidence": "YAML parsed cleanly; riscv64 container build and 44/44 pytest tests passed (exit 0, log sha256 07582f36417fe2a895ecc506c4d205621c761a5c4800ab1cd0c20b4df9400423); 3 parallel reviewers all returned OK on series digest dbf780cdf84bfbf5f66927ab6306747abbd30b9fbf9a02789e813b90b856238b.",
+          "lesson": "Keeping the upstream ubuntu-24.04 runner fix separate from the fork-only {debug} macos-latest removal keeps upstream submission clean while unblocking fork CI.",
+          "outcome": "adopted",
+          "title": "Pin ubuntu-24.04 for Python 3.8/3.9 jobs plus fork-only {debug} macos-latest removal"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json (steering and CI run 49953197637), plan.json, both workflow files, and upstream git/PR history.",
+          "why": "Confirm the owner's chosen option (Option 2) and identify every Linux job using Python 3.8/3.9 and every cancelled macos-latest job."
+        },
+        {
+          "what": "Appended two commits on riscv64-dev: 9b1ec454 (upstream ubuntu-24.04 pin) and 86487704 ({debug} disable macos-latest in build_test.yml).",
+          "why": "Fix the three Ubuntu 26.04 Python 3.8/3.9 failures in both workflows and disable no_runner macos-latest jobs on the fork per Rule 3."
+        },
+        {
+          "what": "Ran mandatory linux/riscv64 wheel/sdist build and pytest suite in the pinned Ubuntu 24.04 riscv64 container and ran 1 round of 3 parallel independent reviewers.",
+          "why": "Verify riscv64 build/tests remain green and validate correctness, CI/debug handling, scope, conventions, and security."
+        }
+      ],
+      "contribution_id": "jianlins--quicksectx/53",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "0304a9712cfb0be713387e3377a4308ab2497fe3767631a0188bc68091310f49",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "dbf780cdf84bfbf5f66927ab6306747abbd30b9fbf9a02789e813b90b856238b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/CI/debug-commit rules, and simplicity/scope/conventions/security) against series digest dbf780cdf84bfbf5f66927ab6306747abbd30b9fbf9a02789e813b90b856238b. All 3 returned OK with zero findings, confirming compliance with owner steering Option 2, Rule 3 {debug} handling, allowed_paths, commit_rules, and security."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Applied owner steering Option 2 on top of 6bc70d67: added an upstream commit pinning ubuntu-latest to ubuntu-24.04 for Python 3.8/3.9 jobs in build_test.yml and build_publish.yml, plus a fork-only {debug} commit disabling macos-latest in build_test.yml (no_runner in run 49953197637). Verified riscv64 wheel/sdist build and 44/44 pytest tests in the pinned container and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, sdist build, and pytest in pinned container",
+          "evidence": "exit 0, uname -m=riscv64, built quicksectx-0.4.1-cp312-cp312-linux_riscv64.whl and quicksectx-0.4.1.tar.gz, 44 passed in 264.17s, log sha256 07582f36417fe2a895ecc506c4d205621c761a5c4800ab1cd0c20b4df9400423",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML validation",
+          "evidence": "python3 yaml.safe_load succeeded on fork/.github/workflows/build_test.yml and fork/.github/workflows/build_publish.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (round 1, 3 reviewers)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI/debug, simplicity/scope/conventions/security) returned OK with 0 findings on dbf780cdf84bfbf5f66927ab6306747abbd30b9fbf9a02789e813b90b856238b",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle verification",
+          "evidence": "git -C fork bundle verify ../porting-out/series.bundle succeeded for 6bc70d67..86487704",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T17:42:43.100506+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50118623526"
+    }
+  },
+  "digests": {
+    "report": "dbaf102abcbea2f0e026902dd281752594ac19efe18c934548d3caef8896f7e7"
+  },
+  "evidence_id": "report-jianlins--quicksectx--53-r3-50118623526",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Applied owner steering Option 2 on top of 6bc70d67: added an upstream commit pinning ubuntu-latest to ubuntu-24.04 for Python 3.8/3.9 jobs in build_test.yml and build_publish.yml, plus a fork-only {debug} commit disabling macos-latest in build_test.yml (no_runner in run 49953197637). Verified riscv64 wheel/sdist build and 44/44 pytest tests in the pinned container and passed a 3-reviewer review loop cleanly."
+}

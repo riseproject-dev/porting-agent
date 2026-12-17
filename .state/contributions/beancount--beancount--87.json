@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "fb911fc5ff394e3e6af908e27ee49f467afc40ff",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/linting.yaml, .github/workflows/tests.yaml, .github/workflows/wheels.yaml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T18:17:30.681704+00:00",
+  "clean_head_sha": "fb911fc5ff394e3e6af908e27ee49f467afc40ff",
   "contribution_id": "beancount--beancount/87",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -112,7 +118,7 @@
     "number": 87,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/87"
   },
-  "updated_at": "2026-12-17T18:09:40.911027+00:00",
+  "updated_at": "2026-12-17T18:17:30.681704+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a8dfa67d85d93412a5873844789f7b619f9132e1",

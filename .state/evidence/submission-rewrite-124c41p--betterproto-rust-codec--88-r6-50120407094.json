@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-17T18:17:30.681704+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "approved_head": "e32fd5f947c0df4168126bfd892e2963c5b72217",
+    "artifact": {
+      "artifact_id": 17148083307,
+      "expires_at": "2027-01-16T18:09:25Z",
+      "run_id": "50120407094"
+    },
+    "base_sha": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
+    "body": "Add `riscv64` to the Linux wheel build matrix in `.github/workflows/CI.yml` so `betterproto-rust-codec` builds and publishes `cp37-abi3` `manylinux_2_31_riscv64` wheels alongside the existing Linux architectures.\n\n### Summary of changes\n\n1. **Upgrade artifact actions from `v3` to `v4`**: GitHub Actions disabled `actions/upload-artifact@v3` and `actions/download-artifact@v3` in January 2025. Each build job now uploads under a unique per-target name (`wheels-linux-${{ matrix.target }}`, `wheels-windows-${{ matrix.target }}`, `wheels-macos-${{ matrix.target }}`, `wheels-sdist`), and the `release` job downloads them with `pattern: wheels-*` and `merge-multiple: true`.\n2. **Pin `jobs.linux` to `ubuntu-24.04`**: `ubuntu-latest` now resolves to `ubuntu-26.04` with Docker 29.4.2, whose seccomp profile blocks `socketcall(2)` and breaks DNS resolution inside 32-bit `manylinux2014_i686` containers (`linux (x86)` fails during `yum install` of `libatomic`, triggering fail-fast cancellation across the Linux matrix; see `actions/runner-images#14790` and `PyO3/maturin-action#484`). Pinning `jobs.linux` to `ubuntu-24.04` preserves the shared-runner matrix topology and keeps all Linux targets building.\n3. **Add `riscv64` to `jobs.linux.strategy.matrix.target`**: Uses the existing `PyO3/maturin-action@v1` step with `manylinux: auto`, which maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n\nNo Rust source, `Cargo.toml`, or `pyproject.toml` changes are needed: all code under `src/` is pure safe Rust with no architecture-specific branches.\n\n### Verification\n\n- Fork CI (`.github/workflows/CI.yml`) built and uploaded artifacts cleanly for all 7 Linux targets (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`, `riscv64`), both Windows targets (`x64`, `x86`), and `sdist`. (Hosted macOS runners were unavailable on the fork during development, so the `macos` job was not exercised there; its only change is the `actions/upload-artifact@v4` upgrade.)\n- Built a `cp37-abi3` `riscv64` release wheel in an `ubuntu-24.04` `linux/riscv64` container and verified `betterproto_rust_codec.serialize` and `deserialize` round-trip with `betterproto==2.0.0b7`.",
+    "candidate_tree": "24c46e9ba562dca5c65515ea1df1d7e48e823ee6",
+    "clean_tree": "31c651888e90c05ba8bdbca1d6aad9b076f4b3a4",
+    "commits": [
+      {
+        "message": "Upgrade artifact actions from v3 to v4\n\nGitHub Actions disabled actions/upload-artifact@v3 and\nactions/download-artifact@v3 in January 2025. Upgrade them to v4 with\nunique per-target artifact names and pattern-based merged download in\nthe release job so CI and wheel builds can run and upload artifacts.",
+        "tree": "1cbd7e4130a4d38b00cf1002b560db6cfa7a90c3"
+      },
+      {
+        "message": "Pin Linux wheel build job to ubuntu-24.04\n\nubuntu-latest now resolves to ubuntu-26.04 with Docker 29.4.2, whose\nseccomp profile blocks socketcall(2) and breaks DNS resolution inside\n32-bit i386 glibc containers (manylinux2014_i686). This causes\nlinux (x86) to fail during yum install of libatomic and fail-fast\ncancel sibling Linux matrix jobs (actions/runner-images#14790,\nPyO3/maturin-action#484). Pinning jobs.linux to ubuntu-24.04 preserves\nthe shared-runner matrix topology and restores all Linux wheel builds.",
+        "tree": "b4cfea4cb811b1804bb627a44740a499f00a13c0"
+      },
+      {
+        "message": "Add riscv64 Linux wheel builds to CI\n\nAdd riscv64 to the Linux wheel build matrix in .github/workflows/CI.yml\nusing the existing PyO3/maturin-action@v1 workflow with manylinux: auto,\nwhich maps target: riscv64 to riscv64gc-unknown-linux-gnu via\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+        "tree": "31c651888e90c05ba8bdbca1d6aad9b076f4b3a4"
+      }
+    ],
+    "head": "e682e66e0ef0baf6db145194c2812e9964075617",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "06d3f991cf5e7a5432113c28e26e7a027db82e5d249c39da84e4aaf9af2e6c9a",
+    "text_digest": "64869bb470b1425190c5d2d0fcfa769ad27d57b3bacde4d328be0e1d883bab1e",
+    "title": "Add riscv64 Linux wheel builds to CI",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "06d3f991cf5e7a5432113c28e26e7a027db82e5d249c39da84e4aaf9af2e6c9a"
+  },
+  "evidence_id": "submission-rewrite-124c41p--betterproto-rust-codec--88-r6-50120407094",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

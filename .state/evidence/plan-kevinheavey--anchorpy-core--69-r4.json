@@ -1,0 +1,887 @@
+{
+  "collected_at": "2026-12-17T18:17:30.681704+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v2"
+            },
+            {
+              "name": "actions-rs/toolchain",
+              "version": "v1"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "addnab/docker-run-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "generator": "maturin generate-ci (customized)",
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  linux-cross:\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        target: [aarch64, armv7, s390x, ppc64]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -9,8 +9,9 @@\n env:\n   name: anchorpy_core\n-  python_version: \"3.9\"\n+  python_version: \"3.11\"\n   CARGO_INCREMENTAL: 0\n   RUSTFLAGS: \"-D warnings\"\n+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1\n@@ -181,7 +182,7 @@\n     strategy:\n       fail-fast: false\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64, riscv64]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v2 (update to v5 with Python 3.11)",
+            "actions-rs/toolchain@v1",
+            "messense/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "dawidd6/action-download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "messense/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "actions-rs/toolchain",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions-rs/toolchain@v1",
+            "messense/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "hecrj/setup-rust-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v1"
+            },
+            {
+              "name": "snok/install-poetry",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/lint.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v1 (update to v5 with Python 3.11)",
+            "hecrj/setup-rust-action@v1",
+            "snok/install-poetry@v1 (replace or unpin Poetry 1.1.10 for Python 3.11)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        python-version: [\"3.9\", \"3.10\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/nox.yml",
+          "proposed_change": "--- a/.github/workflows/nox.yml\n+++ b/.github/workflows/nox.yml\n@@ -10,12 +10,14 @@\n     strategy:\n       matrix:\n-        python-version: [\"3.9\", \"3.10\"]\n+        python-version: [\"3.11\", \"3.12\"]\n     steps:\n       - uses: actions/checkout@v2\n \n       - name: Set up Python\n-        uses: actions/setup-python@v1\n+        uses: actions/setup-python@v5\n         with:\n           python-version: ${{ matrix.python-version }}\n+      - name: Install nox\n+        run: pip install nox\n+      - run: nox\n+        env:\n+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v1 (update to v5 with Python 3.11+)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "use macos-13 and go back to python 3.9",
+          "use python 3.10 in build workflow",
+          "update upload-artifact action",
+          "don't ignore Cargo.lock",
+          "fix Alias and add test"
+        ],
+        "observations": "48 of 54 non-merge commits start with a lowercase letter and use short plain imperative descriptions without conventional-commit prefixes (only 1 external PR commit used `feat:`). None have commit bodies, `Signed-off-by:` trailers, or trailing periods. PRs are merged with standard merge commits rather than squashed, so keeping the series to 1-2 clean logical commits fits maintainer habits well.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "feat:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 54,
+          "range": "All 54 non-merge commits on main up to 353a8e2dbdaf9dd16bad40cc451daeb16894365f"
+        },
+        "sources": [
+          {
+            "finding": "Audited all 54 non-merge commits on `main` up to `353a8e2dbdaf9dd16bad40cc451daeb16894365f`: short lowercase imperative titles (median 17 chars, p90 29 chars, max 51 chars), 0 bodies, 0 `Signed-off-by` trailers, 0 trailing periods.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/commits/353a8e2dbdaf9dd16bad40cc451daeb16894365f"
+          }
+        ],
+        "title_lengths": {
+          "max": 51,
+          "median": 17,
+          "p90": 29
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Format modified Python files with `black .` (requested by `@kevinheavey` on `#1`).",
+          "Ensure `flake8 && mypy .` (`make lint`) and `pytest` (`make test`) pass.",
+          "Do not manually bump version numbers or edit `CHANGELOG.md`; `@kevinheavey` manages releases via `bump2version`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "Makefile"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/tree/353a8e2dbdaf9dd16bad40cc451daeb16894365f"
+          },
+          {
+            "finding": "`Makefile` defines developer checks: `make test` (`pytest`), `make lint` (`flake8 && mypy .`), and `make fmt` (`black .`).",
+            "url": "https://github.com/kevinheavey/anchorpy-core/blob/353a8e2dbdaf9dd16bad40cc451daeb16894365f/Makefile"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` shows only `.github/workflows/`; no PR template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/tree/353a8e2dbdaf9dd16bad40cc451daeb16894365f/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Run `black` on any modified Python files and ensure `make lint` (`flake8 && mypy .`) and `make test` (`pytest`) pass.",
+          "Keep Rust code warning-free under `RUSTFLAGS=\"-D warnings\"`.",
+          "Keep `.github/workflows/release.yml` artifact download patterns synchronized with `.github/workflows/build.yml` artifact upload names."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and consistent with existing `messense/maturin-action@v1` and `kevinheavey/solders` patterns (`actions/upload-artifact@v4` per-job `wheels-*` names), with all CI jobs green.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/anchorpy-core/pull/4"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Ensure artifact download patterns in `release.yml` exactly match the artifact names uploaded by `build.yml` so PyPI publishing continues to work.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/anchorpy-core/pull/4"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/lint.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `make lint` (`flake8 && mypy .`) passing cleanly on a supported Python version.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/anchorpy-core/pull/1#issuecomment-1640180160"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/nox.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `nox` running `make test` cleanly on supported Python versions.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/anchorpy-core/pull/2"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "src/idl.rs",
+            "reviewers": [
+              {
+                "expectations": "Keep Rust source changes minimal, warning-free under `RUSTFLAGS=\"-D warnings\"`, and verified by `pytest`.",
+                "login": "kevinheavey",
+                "review_urls": [
+                  "https://github.com/kevinheavey/anchorpy-core/pull/1#issuecomment-1640180160",
+                  "https://github.com/kevinheavey/anchorpy-core/pull/2"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR #1, #2, #4 and commit history of allowed_paths"
+        ],
+        "sources": [
+          {
+            "finding": "`@kevinheavey` reviewed external PR `#1` and asked for `black tests` formatting.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/1#issuecomment-1640180160"
+          },
+          {
+            "finding": "`@kevinheavey` authored and merged the latest changes to `.github/workflows/build.yml`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/4"
+          },
+          {
+            "finding": "`@kevinheavey` authored every commit touching `.github/workflows/build.yml`, `.github/workflows/release.yml`, `.github/workflows/lint.yml`, and `.github/workflows/nox.yml`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/commits/353a8e2dbdaf9dd16bad40cc451daeb16894365f/.github/workflows"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "kevinheavey--anchorpy-core/69",
+    "dependency_graph": {
+      "assessment": "`anchorpy-core` has one pure-Python runtime dependency (`jsonalias`), no transitive PyPI dependencies, and one reverse dependent (`anchorpy 0.21.0`).\n\n- Graph vs checkout comparison: `project_graph_query` matches `pyproject.toml`'s sole runtime dependency (`jsonalias ==0.1.1`) and confirms `jsonalias` has zero transitive PyPI dependencies.\n- Omissions in graph: Build backend (`maturin>=0.13.6,<0.14`), dev/test dependencies (`pytest`, `black`, `mypy`, `flake8`, `bump2version`, `nox`), and Rust crate dependencies (`pyo3 0.17.2`, `anchor-syn 0.29.0`, `solders-macros 0.6.0`, `solders-traits 0.9.3`, `derive_more`, `serde`, `serde_json`, `pythonize`) are not represented as edges in the PyPI graph and were audited directly from `pyproject.toml`, `Cargo.toml`, and `Cargo.lock`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy-core",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rel ?pkg ?ver WHERE {\n  {\n    BIND(\"direct_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy-core/0.2.0> core:directlyDependsOn ?pkg .\n    OPTIONAL { ?pkg core:identityName ?ver }\n  }\n  UNION\n  {\n    BIND(\"transitive_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy-core/0.2.0> core:directlyDependsOn/core:hasVersion*/core:directlyDependsOn+ ?pkg .\n    OPTIONAL { ?pkg core:identityName ?ver }\n  }\n  UNION\n  {\n    BIND(\"reverse_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy-core> core:isDirectDependencyOf ?pkg .\n    OPTIONAL { ?pkg core:packageName ?ver }\n  }\n  UNION\n  {\n    BIND(\"dep_detail\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy-core/0.2.0> core:hasDependency ?bn .\n    ?bn ?pkg ?ver .\n  }\n  UNION\n  {\n    BIND(\"jsonalias_dep\" AS ?rel)\n    ?jp core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/jsonalias> ;\n        core:directlyDependsOn ?pkg .\n    OPTIONAL { ?pkg core:identityName ?ver }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "rel",
+            "pkg",
+            "ver"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/jsonalias"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "jsonalias"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/anchorpy/0.21.0"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "ver": {
+                "type": "literal",
+                "value": "anchorpy"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dep_detail"
+              },
+              "ver": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#Dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#dependencyType"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dep_detail"
+              },
+              "ver": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#dependsOn"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dep_detail"
+              },
+              "ver": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/jsonalias"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 4,
+    "highlights": [
+      "`anchorpy-core` provides Rust/PyO3 Python bindings for Anchor IDL parsing, published on PyPI (`0.2.0`) and crates.io.",
+      "PyPI `0.2.0` ships 10 `cp37-abi3` wheels including `aarch64`, `armv7l`, `s390x`, and `ppc64`, but no `riscv64` wheel.",
+      "Fork PR `riseproject-upstreaming/anchorpy-core#1` verified `riscv64` builds locally, but PR CI failed on EOL Python 3.9/3.10 and `src/idl.rs:1336`.",
+      "Owner steering on `riseproject-dev/porting-agent#69` chose Option 1: extend scope to `lint.yml`, `nox.yml`, and `src/idl.rs`.",
+      "Decision: `develop` (`architecture_correctness`) across all 5 files so `riscv64` wheel builds and every PR workflow pass cleanly on fork and upstream."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Kevin Heavey (`@kevinheavey`)",
+        "role": "Sole repository owner, maintainer, reviewer, and PyPI/crates.io release publisher for `kevinheavey/anchorpy-core`.",
+        "sources": [
+          "https://github.com/kevinheavey/anchorpy-core/pull/1#issuecomment-1640180160",
+          "https://github.com/kevinheavey/anchorpy-core/pull/4",
+          "https://github.com/kevinheavey/anchorpy-core/releases/tag/0.2.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built with `maturin` (`messense/maturin-action@v1` with `--release --out dist`) and `Cargo.toml` enables `pyo3` `extension-module` and `abi3-py37`, producing a single `cp37-abi3` wheel per platform.\n\n- CI build workflow: `.github/workflows/build.yml` runs `macos_x86_64`, `macos_universal2`, `windows`, `linux` (`x86_64`, `i686`), `musllinux` (`x86_64`, `i686`), `linux-cross` (`aarch64`, `armv7`, `s390x`, `ppc64`, plus `riscv64` on `riscv64-dev`), and `sdist`.\n- CI tests: `linux` (`x86_64`), `macos_*`, `windows`, and `musllinux` (`x86_64`) install `jsonalias` and `pytest`, install the built wheel with `--no-index --no-dependencies --find-links dist`, and run `pytest` (`tests/test_idl.py`). `.github/workflows/nox.yml` runs `nox` (`noxfile.py`: installs `pytest`, `maturin`, `jsonalias`, builds `.` with `--no-build-isolation`, and runs `make test`). `.github/workflows/lint.yml` runs `make lint` (`flake8 && mypy .`).\n- Release workflow: `.github/workflows/release.yml` runs on `release: [published]`, downloads built wheel artifacts from `build.yml`, uploads them to PyPI with `messense/maturin-action@v1` (`command: upload`, `args: --skip-existing *`), and runs `cargo publish` for crates.io.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "poetry",
+        "nox"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `anchorpy-core 0.2.0` (published 2023-12-29) provides 10 `cp37-abi3` wheels (`macosx_10_9_universal2`, `win_amd64`, `manylinux` for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64`, and `musllinux_1_2` for `x86_64`, `i686`) plus sdist `anchorpy_core-0.2.0.tar.gz`, with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "anchorpy-core",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/anchorpy-core/"
+        },
+        {
+          "evidence": "crates.io publishes architecture-independent Rust source crate `anchorpy_core 0.2.0` (2023-12-29) with no prebuilt platform binaries.",
+          "kind": "crates_io",
+          "name": "anchorpy_core",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/anchorpy_core"
+        },
+        {
+          "evidence": "GitHub releases (`0.1.0` through `0.2.0`) contain only source archives and a link to `CHANGELOG.md`; no binary assets are attached.",
+          "kind": "github_release",
+          "name": "kevinheavey/anchorpy-core releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/kevinheavey/anchorpy-core/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust target `riscv64gc-unknown-linux-gnu` is a Tier 2 host/target with official rustup standard-library builds (`riscv64gc-unknown-linux-musl` is Tier 2 without host rustup builds). `PyO3/maturin-action` (`messense/maturin-action@v1`) natively supports `target: riscv64` on `ubuntu-latest` x86_64 hosts, mapping `riscv64` to `riscv64gc-unknown-linux-gnu` and `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n\nIn the checkout, `src/lib.rs` and `src/idl.rs` contain no `target_arch`, `cfg(...)`, or inline assembly, and `Cargo.lock` contains no Linux C `-sys` crates (only `js-sys`, `web-sys`, and `windows-sys` which are inactive on Linux). However, `src/idl.rs:1336` (`pub(crate) fn create_idl_mod(py: Python) -> PyResult<&PyModule>`) triggers the `mismatched_lifetime_syntaxes` warning on current nightly rustc, which fails under `RUSTFLAGS=\"-D warnings\"` in `build.yml`. Additionally, `pyo3 0.17.2` requires `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` when building on Python 3.11+. Runtime dependency `jsonalias==0.1.1` (`jsonalias-0.1.1-py3-none-any.whl`) and test dependency `pytest` are pure-Python wheels on public PyPI; no RISE index is needed."
+    },
+    "proposal": {
+      "admission_class": "architecture_correctness",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/nox.yml",
+        "src/idl.rs"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `build.yml`, `lint.yml`, `nox.yml`, and `src/idl.rs` fixes on `riscv64-dev` in `riseproject-upstreaming/anchorpy-core#1`.",
+        "Verify all jobs in `build.yml` (including `linux-cross (riscv64)` producing a `cp37-abi3-manylinux_*_riscv64.whl` wheel), `lint.yml`, and `nox.yml` pass on fork PR CI.",
+        "Nominate the clean commit series for upstream submission to `kevinheavey/anchorpy-core` targeting `main`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Contains the `linux-cross` matrix (`riscv64` already added in `f8648f1`), `actions/upload-artifact@v4`, `macos-15-intel`, and must be updated from EOL `python_version: \"3.9\"` / `actions/setup-python@v2` to Python 3.11 / `actions/setup-python@v5` with `PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1`.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`build.yml` tests native x86_64/macOS/Windows/musllinux wheels with `pytest`; `lint.yml` runs `flake8 && mypy .` and failed on EOL Python 3.10 + Poetry 1.1.10; `nox.yml` runs `nox` (`make test`) and failed on EOL Python 3.9/3.10. All three workflows must pass on PR CI per owner steering Option 1.",
+          "paths": [
+            ".github/workflows/build.yml",
+            ".github/workflows/lint.yml",
+            ".github/workflows/nox.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Downloads all `wheels-*` artifacts from `build.yml` via `dawidd6/action-download-artifact@v8` (updated in `f8648f1` to match `actions/upload-artifact@v4` per-job artifact names) and flattens them before uploading to PyPI with `messense/maturin-action@v1`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`requires-python = \">=3.9\"`, `python = \"^3.9\"`) and `Cargo.toml` contain no architecture filters or Python 3.11 upper bounds; `messense/maturin-action@v1` builds `cp37-abi3` `manylinux_2_31_riscv64` wheels directly without modifying `pyproject.toml` or `Cargo.toml`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is two lines with no platform list, `https://kevinheavey.github.io/anchorpy-core/` returns HTTP 404, and `CHANGELOG.md` is updated by `@kevinheavey` at release time.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/idl.rs` has no `target_arch` or `cfg(...)` code, but line 1336 (`pub(crate) fn create_idl_mod(py: Python) -> PyResult<&PyModule>`) triggers the nightly rustc `mismatched_lifetime_syntaxes` warning and fails under `RUSTFLAGS=\"-D warnings\"` in `build.yml`. Owner steering Option 1 explicitly authorized this 1-line lifetime fix.",
+          "paths": [
+            "src/idl.rs"
+          ]
+        }
+      ],
+      "rationale": "Adding official `riscv64` wheel builds to `kevinheavey/anchorpy-core` and fixing the pre-existing CI bitrot that blocks all PR workflows is a bounded `architecture_correctness` contribution explicitly endorsed by owner steering (Option 1 on `riseproject-dev/porting-agent#69`).\n\n- Release coverage: PyPI `0.2.0` ships 10 `cp37-abi3` wheels (`macosx_10_9_universal2`, `win_amd64`, `manylinux` for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64`, and `musllinux_1_2` for `x86_64`, `i686`) plus sdist, with no `riscv64` wheel. crates.io ships architecture-independent source.\n- Dependencies: Sole runtime dependency `jsonalias==0.1.1` (`jsonalias-0.1.1-py3-none-any.whl`) and test/CI dependencies (`pytest`, `nox`) are pure-Python wheels on public PyPI; no RISE index (`PIP_EXTRA_INDEX_URL`) is needed. `Cargo.lock` has no Linux C `-sys` crates.\n- Existing architecture precedent: `.github/workflows/build.yml` uses a shared `ubuntu-latest` `linux-cross` job with `messense/maturin-action@v1`, `manylinux: auto`, and `target: [aarch64, armv7, s390x, ppc64]`. `PyO3/maturin-action` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. Adding `riscv64` to `linux-cross` matches this shared-host precedent (`ubuntu-24.04-riscv` is not required).\n- Prior attempts and fork CI evidence: Commit `f8648f1174c9582bf848e340b4dc74614659c92a` on `riseproject-upstreaming/anchorpy-core#1` already added `riscv64` to `linux-cross`, modernized `actions/upload-artifact@v4` with unique `wheels-*` names and `macos-15-intel` (`target: universal2-apple-darwin`), and updated `.github/workflows/release.yml` to `dawidd6/action-download-artifact@v8` with flattening. Fork PR CI then revealed pre-existing failures across all 3 PR workflows: `build.yml` (run 49963936505) failed on all 9 Ubuntu jobs (Python 3.9 absent on `ubuntu-latest`) and on Windows/macOS jobs (`mismatched_lifetime_syntaxes` at `src/idl.rs:1336` under `RUSTFLAGS=\"-D warnings\"` with nightly rustc); `lint.yml` (run 49963936276) failed on Python 3.10 absent (and pins Poetry 1.1.10); `nox.yml` (run 49963936465) failed on Python 3.9 absent.\n- Scope extension and technical details: Following `@luhenry`'s Option 1 decision, `allowed_paths` now covers `.github/workflows/build.yml`, `.github/workflows/release.yml`, `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs`. Updating `build.yml` and `nox.yml` to Python 3.11+ with `actions/setup-python@v5` also requires `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` because `pyo3 0.17.2` predates Python 3.11. Fixing `src/idl.rs:1336` (`pub(crate) fn create_idl_mod(py: Python<'_>) -> PyResult<&PyModule>`) resolves `mismatched_lifetime_syntaxes` cleanly without weakening `-D warnings`. Updating `lint.yml` to Python 3.11 + `actions/setup-python@v5` and replacing the obsolete Poetry 1.1.10 pin with a working Python 3.11 tool install (`flake8`, `mypy`, `pytest`, `jsonalias`, or newer Poetry/uv) will turn all 3 PR workflows green.\n- Fork guards and risks: None of the PR workflows have fork guards. Moderate risk is upstream review latency because `kevinheavey/anchorpy-core` has had no commits since Oct 2024.",
+      "required_changes": [
+        "Keep the existing `riscv64` `linux-cross` target, `actions/upload-artifact@v4` per-job `wheels-*` names, `macos-15-intel` updates in `.github/workflows/build.yml`, and matching `dawidd6/action-download-artifact@v8` flattening in `.github/workflows/release.yml`.",
+        "Update `.github/workflows/build.yml` to use `python_version: \"3.11\"`, `actions/setup-python@v5`, and `PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1` so all Ubuntu, Windows, and macOS wheel jobs run on current GitHub-hosted runners.",
+        "Fix the nightly rustc `mismatched_lifetime_syntaxes` warning at `src/idl.rs:1336` (`pub(crate) fn create_idl_mod(py: Python<'_>) -> PyResult<&PyModule>`).",
+        "Update `.github/workflows/lint.yml` to Python 3.11 with `actions/setup-python@v5` and replace the obsolete Poetry 1.1.10 installation so `make lint` (`flake8 && mypy .`) passes.",
+        "Update `.github/workflows/nox.yml` to Python 3.11+ with `actions/setup-python@v5` and `PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1` so `nox` builds and runs `make test`."
+      ],
+      "why": [
+        "PyPI `anchorpy-core 0.2.0` lacks `riscv64` wheels, while `messense/maturin-action@v1` natively supports `target: riscv64` in the existing shared `ubuntu-latest` `linux-cross` job.",
+        "Worker r1 already confirmed `anchorpy_core` builds a `manylinux_2_34_riscv64` wheel and passes 4/4 `pytest` tests on `linux/riscv64` with zero riscv64-specific code fixes.",
+        "Fork PR CI (`riseproject-upstreaming/anchorpy-core#1`) failed across `build.yml`, `lint.yml`, and `nox.yml` due to EOL Python 3.9/3.10 removal on `ubuntu-latest` and a nightly rustc lint at `src/idl.rs:1336`.",
+        "Owner steering (`@luhenry` on `riseproject-dev/porting-agent#69`) selected Option 1 to extend scope to `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs` so all PR workflows pass cleanly."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for official blog posts, release announcements, or architecture notes mentioning anchorpy-core."
+        },
+        "findings": "No official project blog or external release announcement channel exists for `anchorpy-core`.",
+        "justification": "All releases are announced solely via GitHub Releases pointing to `CHANGELOG.md`, and web search found no official blog for `anchorpy-core`.",
+        "queries": [
+          "pi-web-access web_search 'anchorpy-core mailing list blog riscv'",
+          "pi-web-access web_search 'anchorpy-core riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes link directly to `CHANGELOG.md` with no external blog or announcement channel.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 upstream workflow files, git history of every workflow file, upstream workflow run list (0 retained runs), all 3 fork PR #1 workflow runs and logs, PyO3/maturin-action riscv64 container mappings, and sibling repo kevinheavey/solders workflow precedent."
+        },
+        "findings": "Upstream CI consists of 4 workflows (`build.yml`, `release.yml`, `lint.yml`, `nox.yml`), with 0 retained upstream runs (last upstream commit was Oct 2024) and no fork guards (`if: github.repository == ...`).\n\n- Architecture precedent: `linux-cross` builds all non-x86 Linux wheels (`aarch64`, `armv7`, `s390x`, `ppc64`) on a shared `ubuntu-latest` host via `messense/maturin-action@v1` (`manylinux: auto`). `PyO3/maturin-action` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, so `ubuntu-24.04-riscv` is not needed.\n- Fork PR #1 CI evidence (head `f8648f1174c9582bf848e340b4dc74614659c92a`): All 3 PR workflows ran and failed due to pre-existing upstream bitrot: `build.yml` (run 49963936505) failed on all 9 Ubuntu jobs (Python 3.9 unavailable for `actions/setup-python@v2`) and on Windows/macOS jobs (`mismatched_lifetime_syntaxes` at `src/idl.rs:1336` under `-D warnings`); `lint.yml` (run 49963936276) failed on Python 3.10 unavailable for `actions/setup-python@v1` (and pins Poetry 1.1.10); `nox.yml` (run 49963936465) failed on Python 3.9 unavailable for `actions/setup-python@v1`.\n- Local `linux/riscv64` reproduction evidence: Worker r1 (`report-kevinheavey--anchorpy-core--69-r1-49950059768`) upgraded `pip` to 26.3.1, installed prebuilt `maturin 1.16.0` riscv64 wheel + `jsonalias` + `pytest`, built `anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl` with `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1`, and passed 4/4 `pytest` tests (exit 0, log sha256 `d143e5b50be867a0ccf34eb741fc5c1dad9ab77a04a196fa6c0729b01091971f`).",
+        "queries": [
+          "github-authenticated actions_list list_workflows & list_workflow_runs on kevinheavey/anchorpy-core",
+          "github-authenticated actions_list list_workflow_runs on riseproject-upstreaming/anchorpy-core",
+          "github-authenticated get_file_contents PyO3/maturin-action src/containers.ts",
+          "github-authenticated get_file_contents kevinheavey/solders .github/workflows/lint.yml",
+          "read .state/evidence/ci-1499933591-49963936505-1.json and cilog-ci-1499933591-49963936505-1.json",
+          "read fork/.github/workflows/{build,release,lint,nox}.yml and git log on upstream main 353a8e2"
+        ],
+        "sources": [
+          {
+            "finding": "Upstream `build.yml` uses a shared `ubuntu-latest` `linux-cross` job with `messense/maturin-action@v1`, `manylinux: auto`, and `target: [aarch64, armv7, s390x, ppc64]`, with no fork guards, pinning `python_version: \"3.9\"`, `actions/setup-python@v2`, `actions/upload-artifact@v3`, `macos-13`, and `RUSTFLAGS: \"-D warnings\"` on nightly rustc.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/blob/353a8e2dbdaf9dd16bad40cc451daeb16894365f/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Fork PR #1 `build.yml` run failed on 12/13 jobs (`sdist` passed): all 9 Ubuntu jobs failed at `actions/setup-python@v2` (Python 3.9 not found on `ubuntu-latest`), and `windows (x64)`, `macos_x86_64`, and `macos_universal2` failed on `mismatched_lifetime_syntaxes` at `src/idl.rs:1336` under `RUSTFLAGS=\"-D warnings\"`.",
+            "url": "https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936505"
+          },
+          {
+            "finding": "Fork PR #1 `lint.yml` run failed at `actions/setup-python@v1` because Python 3.10 is absent on `ubuntu-latest`; `lint.yml` also pins `snok/install-poetry@v1` version `1.1.10`.",
+            "url": "https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936276"
+          },
+          {
+            "finding": "Fork PR #1 `nox.yml` run failed at `actions/setup-python@v1` on `nox (3.9)` (Python 3.9 not found on `ubuntu-latest`), cancelling `nox (3.10)`.",
+            "url": "https://github.com/riseproject-upstreaming/anchorpy-core/actions/runs/49963936465"
+          },
+          {
+            "finding": "`PyO3/maturin-action` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          },
+          {
+            "finding": "In sibling repo `kevinheavey/solders`, `@kevinheavey` migrated `lint.yml` away from Poetry 1.1.10 (to `uv`) and updated `build.yml` + `release.yml` to per-job `wheels-*` artifacts with `actions/upload-artifact@v4`.",
+            "url": "https://github.com/kevinheavey/solders/blob/main/.github/workflows/lint.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and configuration files in the repository checkout and checked the declared documentation URL in pyproject.toml."
+        },
+        "findings": "Repository documentation is minimal: `README.md` is two lines with no platform list, `CHANGELOG.md` records releases `0.1.0` through `0.2.0`, and there is no `docs/` directory, `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template. `Makefile` defines `test` (`pytest`), `lint` (`flake8 && mypy .`), and `fmt` (`black .`). The documentation URL in `pyproject.toml` (`https://kevinheavey.github.io/anchorpy-core/`) returns HTTP 404.",
+        "highlights": [
+          "`README.md` is two lines with no platform support table, and `https://kevinheavey.github.io/anchorpy-core/` returns HTTP 404.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template exists; formatting (`black .`) and linting (`flake8 && mypy .`) are defined in `Makefile`."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CHANGELOG.md, fork/Makefile, fork/pyproject.toml, fork/noxfile.py",
+          "github-authenticated get_file_contents kevinheavey/anchorpy-core / and .github",
+          "pi-web-access fetch_content https://kevinheavey.github.io/anchorpy-core/"
+        ],
+        "sources": [
+          {
+            "finding": "`README.md` is two lines (`# anchorpy-core` / `Python bindings for Anchor Rust code`) with no platform support table or contributing guide.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/blob/353a8e2dbdaf9dd16bad40cc451daeb16894365f/README.md"
+          },
+          {
+            "finding": "`CHANGELOG.md` follows Keep a Changelog format for releases `0.1.0` through `0.2.0` and is updated by `@kevinheavey` at release time.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/blob/353a8e2dbdaf9dd16bad40cc451daeb16894365f/CHANGELOG.md"
+          },
+          {
+            "finding": "The documentation URL declared in `pyproject.toml` returns GitHub Pages HTTP 404 ('Site not found').",
+            "url": "https://kevinheavey.github.io/anchorpy-core/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml for anchorpy-core or anchorpy."
+        },
+        "findings": "No report or `projects.yml` entry exists for `kevinheavey/anchorpy-core` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml`; neither contains `anchorpy-core` or `anchorpy`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Listing all 584 entries in `project-reports` returned zero files matching `anchorpy-core` or `anchorpy`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` matched only `anchore/syft`, confirming no entry exists for `kevinheavey/anchorpy-core`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, and web search results for any project mailing list or forum."
+        },
+        "findings": "No mailing list exists for `anchorpy-core`; all project communication happens on GitHub issues and pull requests.",
+        "justification": "Neither the repository (`README.md`, `pyproject.toml`) nor PyPI metadata nor web search references any mailing list for `anchorpy-core`.",
+        "queries": [
+          "pi-web-access web_search 'anchorpy-core mailing list blog riscv'",
+          "read fork/README.md and fork/pyproject.toml for community links"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI metadata lists only GitHub URLs and no mailing list, forum, or discussion group.",
+            "url": "https://pypi.org/project/anchorpy-core/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all 3 pull requests (#1, #2, #4), all comments on issue #3, and all 57 commits on main in kevinheavey/anchorpy-core."
+        },
+        "findings": "Kevin Heavey (`@kevinheavey`) is the sole maintainer, release owner, and reviewer across GitHub, PyPI, and crates.io.\n\n- On the only external PR (`#1`), `@kevinheavey` requested `black` formatting on changed Python files and merged promptly once formatted.\n- No commit or PR history shows any objection to additional Linux wheel targets (`aarch64`, `armv7`, `s390x`, `ppc64` were enabled from initial CI).\n- Repository activity paused after Oct 2024 (`#4`), so upstream review latency is a moderate risk.",
+        "highlights": [
+          "Kevin Heavey (`@kevinheavey`) is the sole maintainer across GitHub, PyPI, and crates.io.",
+          "On external PR `#1`, `@kevinheavey` requested `black` formatting and kept commits concise and lowercase.",
+          "Repository activity paused after Oct 2024 (`#4`), so upstream review latency is a moderate risk."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on kevinheavey/anchorpy-core #1, #2, #4",
+          "github-authenticated issue_read get_comments on kevinheavey/anchorpy-core #3",
+          "github-authenticated list_commits owner=kevinheavey repo=anchorpy-core perPage=100"
+        ],
+        "sources": [
+          {
+            "finding": "On the sole external PR (`#1`), `@kevinheavey` asked the contributor to run `black tests` before merging.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/1#issuecomment-1640180160"
+          },
+          {
+            "finding": "`@kevinheavey` responded constructively to packaging/build reproducibility feedback on `#3` and followed up with `#4`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/issues/3#issuecomment-2091511329"
+          },
+          {
+            "finding": "`@kevinheavey` authored and merged the latest commit on `main` (2024-10-18), updating `build.yml` and committing `Cargo.lock`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited actual wheel filenames on public PyPI for anchorpy-core 0.2.0 and its runtime/test/CI dependencies (jsonalias, pytest, nox), verified the RISE PyPI index, and inspected crates.io and GitHub Releases."
+        },
+        "findings": "PyPI `anchorpy-core 0.2.0` ships 10 `cp37-abi3` wheels across macOS, Windows, manylinux, and musllinux, plus sdist, with no `riscv64` wheel. All runtime and test dependencies (`jsonalias==0.1.1`, `pytest`, `nox`) are pure-Python (`py3-none-any`) wheels on public PyPI, so upstream CI does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`. crates.io ships architecture-independent source (`anchorpy_core 0.2.0`), and GitHub Releases contain only source archives.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/simple/anchorpy-core/",
+          "pi-web-access fetch_content https://pypi.org/simple/jsonalias/",
+          "pi-web-access fetch_content https://pypi.org/simple/pytest/",
+          "pi-web-access fetch_content https://pypi.org/simple/nox/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/anchorpy-core/",
+          "pi-web-access fetch_content https://crates.io/api/v1/crates/anchorpy_core"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `0.2.0` has 10 `cp37-abi3` wheels (`macosx_10_9_universal2`, `win_amd64`, `manylinux` `x86_64`/`i686`/`aarch64`/`armv7l`/`s390x`/`ppc64`, `musllinux_1_2` `x86_64`/`i686`) plus `anchorpy_core-0.2.0.tar.gz`, and no `riscv64` wheel.",
+            "url": "https://pypi.org/simple/anchorpy-core/"
+          },
+          {
+            "finding": "Sole runtime dependency `jsonalias 0.1.1` ships pure-Python wheel `jsonalias-0.1.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/jsonalias/"
+          },
+          {
+            "finding": "RISE index hosts downstream wheel `anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/anchorpy-core/"
+          },
+          {
+            "finding": "crates.io hosts `anchorpy_core 0.2.0` (source-only Rust crate, published 2023-12-29).",
+            "url": "https://crates.io/api/v1/crates/anchorpy_core"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description, all comments on riseproject-dev/porting-agent#69, the complete task history (3 steering entries, 1 prior plan, 9 timeline entries), all 3 worker reports, fork PR #1, and the linked riseproject-dev/python-wheels recipe."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#69` requests upstreaming `riscv64` wheel support for `kevinheavey/anchorpy-core` (`anchorpy-core`).\n\n- Prior plan (`plan-kevinheavey--anchorpy-core--69-r0`): Scoped `develop` (`configuration_integration`) to `.github/workflows/build.yml` and `.github/workflows/release.yml`.\n- Worker r1 (`report-kevinheavey--anchorpy-core--69-r1-49950059768`): Pushed commit `f8648f1174c9582bf848e340b4dc74614659c92a` to `riseproject-upstreaming/anchorpy-core#1` and verified `anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl` builds and passes 4/4 `pytest` tests in the `linux/riscv64` reproduction image.\n- Fork PR CI failures: Run 49963936505 (`build.yml`), run 49963936276 (`lint.yml`), and run 49963936465 (`nox.yml`) all failed because `ubuntu-latest` no longer provides Python 3.9/3.10 for `actions/setup-python@v1`/`@v2` and because `RUSTFLAGS=\"-D warnings\"` with nightly rustc fails on `mismatched_lifetime_syntaxes` at `src/idl.rs:1336`.\n- Worker r2 and r3 (`report-kevinheavey--anchorpy-core--69-r2-49975052426`, `report-kevinheavey--anchorpy-core--69-r3-50051497058`): Worker r2 requested scope clarification; `@luhenry` selected Option 1 (extend scope to `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs`, and update `build.yml` to Python 3.11 + `actions/setup-python@v5`). After an initial `/upstreaming resume revision=2` kept the old `allowed_paths`, `@luhenry` posted `/upstreaming refresh revision=3`.\n- How this plan differs from r0: Expands `allowed_paths` from 2 files to 5 files (adding `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs`) under `architecture_correctness`, and specifies `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` for Python 3.11+ builds with `pyo3 0.17.2`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json (context.tracking_issue, context.existing_fork, context.refresh)",
+          "read /tmp/gh-aw/agent/history.json and .state/evidence/{plan,report,ci,cilog}-kevinheavey--anchorpy-core--69*",
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#69",
+          "github-authenticated pull_request_read get, get_comments, get_reviews on riseproject-upstreaming/anchorpy-core#1",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-anchorpy-core.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue requests riscv64 upstreaming for `kevinheavey/anchorpy-core` (`anchorpy-core` 0.2.0); owner `@luhenry` answered worker r2's question by selecting Option 1 (extend scope to `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs`, while updating `build.yml` to Python 3.11 and `actions/setup-python@v5`) and then posted `/upstreaming refresh revision=3`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/69"
+          },
+          {
+            "finding": "Existing development PR on `riscv64-dev` (head `f8648f1174c9582bf848e340b4dc74614659c92a`) has 0 comments and 0 reviews; commit `f8648f1` added `riscv64` to `linux-cross`, modernized `upload-artifact@v4` and `macos-15-intel`, and updated `release.yml` to `dawidd6/action-download-artifact@v8`.",
+            "url": "https://github.com/riseproject-upstreaming/anchorpy-core/pull/1"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel workflow builds `anchorpy-core 0.2.0` on `linux/riscv64` with `pip install maturin` and `--no-build-isolation` and runs `python -m pytest -v tests`, confirming zero riscv64-specific source fixes are needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-anchorpy-core.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the complete issue corpus of kevinheavey/anchorpy-core (1 total issue, no pagination remaining), read all comments on #3, and searched sibling repos kevinheavey/solders and kevinheavey/anchorpy for RISC-V discussions."
+        },
+        "findings": "The entire upstream issue tracker of `kevinheavey/anchorpy-core` contains only one issue (`#3`, requesting a committed `Cargo.lock` for reproducible Nix builds). No RISC-V, `riscv64`, or architecture-support issues have ever been opened in `kevinheavey/anchorpy-core`, nor in sibling repositories `kevinheavey/solders` or `kevinheavey/anchorpy`.",
+        "queries": [
+          "github-authenticated list_issues owner=kevinheavey repo=anchorpy-core perPage=100",
+          "github-authenticated search_issues owner=kevinheavey repo=anchorpy-core query='riscv riscv64 rv64 architecture platform wheel'",
+          "github-authenticated search_issues owner=kevinheavey repo=solders query='riscv riscv64 rv64'",
+          "github-authenticated search_issues owner=kevinheavey repo=anchorpy query='riscv riscv64 rv64'",
+          "github-authenticated issue_read get_comments owner=kevinheavey repo=anchorpy-core issue_number=3"
+        ],
+        "sources": [
+          {
+            "finding": "The entire issue tracker of `kevinheavey/anchorpy-core` has only 1 issue (`#3`); zero RISC-V, riscv64, or architecture-support issues exist.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/issues"
+          },
+          {
+            "finding": "Issue `#3` requested committing `Cargo.lock` for reproducible Nix builds; `@kevinheavey` responded and fixed it in `#4` (2024-10-18).",
+            "url": "https://github.com/kevinheavey/anchorpy-core/issues/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all pull requests across all states in kevinheavey/anchorpy-core (3 total PRs, no pagination remaining), inspected all comments and review threads on #1, #2, and #4, and searched kevinheavey/solders for RISC-V PRs."
+        },
+        "findings": "Only 3 pull requests exist in `kevinheavey/anchorpy-core` (`#1`, `#2`, `#4`), all merged. None relate to RISC-V or adding new Linux architectures. All existing Linux cross-compilation targets (`aarch64`, `armv7`, `s390x`, `ppc64`) were introduced in the initial CI commit (`176db8e`).",
+        "queries": [
+          "github-authenticated list_pull_requests owner=kevinheavey repo=anchorpy-core state=all perPage=100",
+          "github-authenticated search_pull_requests owner=kevinheavey repo=anchorpy-core query='riscv OR riscv64 OR rv64 OR wheel'",
+          "github-authenticated search_pull_requests owner=kevinheavey repo=solders query='riscv OR riscv64 OR rv64'",
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on kevinheavey/anchorpy-core #1, #2, #4"
+        ],
+        "sources": [
+          {
+            "finding": "External PR `#1` (`@Arrowana`) updated Anchor to v0.26; `@kevinheavey` asked to run `black tests` and merged it.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/1"
+          },
+          {
+            "finding": "Maintainer PR `#2` (`@kevinheavey`) updated Anchor to v0.29 for release `0.2.0` with no review comments.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/2"
+          },
+          {
+            "finding": "Maintainer PR `#4` (`@kevinheavey`, 2024-10-18) committed `Cargo.lock` and updated `build.yml` (`upload-artifact@v3`, `macos-13`, Python 3.9); no RISC-V changes.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/pull/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked homepage and documentation URLs in pyproject.toml and PyPI metadata and searched the web for any official project website."
+        },
+        "findings": "No standalone website exists for `anchorpy-core`: `pyproject.toml` points `homepage` to GitHub and `documentation` to a non-existent GitHub Pages URL (`404`).",
+        "justification": "Authoritative project metadata (`pyproject.toml` and PyPI) lists only the GitHub repository as homepage and a dead GitHub Pages URL (HTTP 404) as documentation; web search confirmed no separate official website exists.",
+        "queries": [
+          "pi-web-access fetch_content https://kevinheavey.github.io/anchorpy-core/",
+          "pi-web-access web_search 'anchorpy-core kevinheavey website documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` sets `homepage` and `repository` to the GitHub repository and `documentation` to `https://kevinheavey.github.io/anchorpy-core/`.",
+            "url": "https://github.com/kevinheavey/anchorpy-core/blob/353a8e2dbdaf9dd16bad40cc451daeb16894365f/pyproject.toml"
+          },
+          {
+            "finding": "Returns GitHub Pages 404 ('Site not found'); no standalone project website exists.",
+            "url": "https://kevinheavey.github.io/anchorpy-core/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`kevinheavey/anchorpy-core` is a small Rust/PyO3 extension (built with `maturin`) that exposes Anchor IDL types to Python (`anchorpy`). Its latest release (`0.2.0`, published 2023-12-29) ships `cp37-abi3` wheels on PyPI for macOS universal2, Windows x64, manylinux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64`), and musllinux (`x86_64`, `i686`), but lacks `riscv64` wheels.\n\nNo upstream RISC-V issues or pull requests exist, and the Rust sources (`src/lib.rs`, `src/idl.rs`) contain no architecture-specific code or Linux C `-sys` dependencies. Both the RISE downstream recipe in `riseproject-dev/python-wheels` and the earlier worker attempt on `riseproject-upstreaming/anchorpy-core#1` (commit `f8648f1`) confirmed that `anchorpy-core 0.2.0` builds a `manylinux_2_34_riscv64` wheel and passes all 4 `pytest` tests on `linux/riscv64`. All Python runtime and test dependencies (`jsonalias==0.1.1`, `pytest`) are pure-Python wheels on public PyPI.\n\nOn fork PR `riseproject-upstreaming/anchorpy-core#1` (head `f8648f1174c9582bf848e340b4dc74614659c92a`), commit `f8648f1` already added `riscv64` to `linux-cross` in `.github/workflows/build.yml`, upgraded retired `actions/upload-artifact@v3` to `@v4` with per-job artifact names and `macos-13` to `macos-15-intel`, and synchronized `.github/workflows/release.yml` with `dawidd6/action-download-artifact@v8`. However, fork PR CI failed across all three PR workflows (`build.yml` run 49963936505, `lint.yml` run 49963936276, `nox.yml` run 49963936465) due to pre-existing upstream bitrot: EOL Python 3.9/3.10 are no longer installed on `ubuntu-latest` for `actions/setup-python@v1`/`@v2`, and `RUSTFLAGS=\"-D warnings\"` with `toolchain: nightly` fails on `mismatched_lifetime_syntaxes` at `src/idl.rs:1336`. Following owner steering (`@luhenry` selecting Option 1 on `riseproject-dev/porting-agent#69` and requesting `/upstreaming refresh revision=3`), this refreshed plan extends scope to `.github/workflows/build.yml`, `.github/workflows/release.yml`, `.github/workflows/lint.yml`, `.github/workflows/nox.yml`, and `src/idl.rs` under `architecture_correctness`.",
+    "tracking_issue_description_digest": "448328918a406746982d25bdf941b771d24a03958a32d82891df8df6f8b7c96e"
+  },
+  "digests": {
+    "artifact": "sha256:f1a782a24ad9d620b8099fc46b46b1e3a41d15b24e883088476afa57919ea961"
+  },
+  "evidence_id": "plan-kevinheavey--anchorpy-core--69-r4",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Refreshed plan for kevinheavey/anchorpy-core (0.2.0) following fork PR #1 CI failures and owner steering (Option 1 on riseproject-dev/porting-agent#69). Recommending develop (architecture_correctness) across .github/workflows/build.yml, .github/workflows/release.yml, .github/workflows/lint.yml, .github/workflows/nox.yml, and src/idl.rs so riscv64 wheel builds and all three PR workflows pass cleanly."
+}
