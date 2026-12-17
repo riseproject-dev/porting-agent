@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-17T03:12:25.141111+00:00",
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073459963,
+      "run_id": "49958879911"
+    },
+    "changed_files": [
+      ".github/workflows/dist.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "head_before": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "patch": {
+      "base": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+      "head": "549c83cac370876a187e0e571122f64f3ab4057b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mongo-python-driver"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `[ubuntu-latest, \"manylinux_riscv64\", \"cp3*-manylinux_riscv64\"]` to `.github/workflows/dist.yml` and appended `riscv64` to `[tool.cibuildwheel.linux] archs` in `pyproject.toml`, matching the existing aarch64/ppc64le/s390x QEMU precedent from PR #2133.",
+          "evidence": "linux/riscv64 Docker build & test exit 0 (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237): wheel built with PYMONGO_C_EXT_MUST_BUILD=1, fail_if_no_c.py passed, test_bson.py 113 passed / 5222 subtests passed, validate-pyproject valid, cibuildwheel 4.4.0 selected all 7 cp311-cp315t riscv64 targets. Round 1 review (3 reviewers): all Verdict OK.",
+          "lesson": "Both dist.yml buildplat and pyproject.toml [tool.cibuildwheel.linux] archs must include riscv64 so cibuildwheel selects cp3*-manylinux_riscv64 targets; all build/runtime/test dependencies are pure-Python on public PyPI.",
+          "outcome": "adopted",
+          "title": "Add manylinux_riscv64 via shared ubuntu-latest + QEMU topology"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, PRs (#2133, #2511, #3196, #3197), and issues for riscv64 and wheel-matrix precedents.",
+          "why": "Verify that no prior riscv64 attempt was rejected and confirm the exact runner topology, changelog policy, and workflow triggers."
+        },
+        {
+          "what": "Added manylinux_riscv64 to .github/workflows/dist.yml buildplat matrix and riscv64 to [tool.cibuildwheel.linux] archs in pyproject.toml.",
+          "why": "Enable cp311-cp315t manylinux_2_39_riscv64 wheel builds, wheelhouse checks, and release-python.yml PyPI publication."
+        },
+        {
+          "what": "Validated native riscv64 wheel build, C extension loading, bson unit tests, validate-pyproject, and cibuildwheel build-identifier selection in ubuntu-24.04-riscv, then ran a 3-reviewer independent review loop.",
+          "why": "Confirm the C extensions build and pass tests on linux/riscv64, verify cibuildwheel selects all 7 expected targets, and ensure zero defects before delivery."
+        }
+      ],
+      "contribution_id": "mongodb--mongo-python-driver/49",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "b6ece1bfeeda4bfb51f724f308fe24e6b4b0566c3bc1bba2b0871fb4b138b980",
+      "open_items": [
+        "Verify fork PR CI run of .github/workflows/dist.yml (especially tonistiigi/binfmt:qemu-v8.1.5 emulating quay.io/pypa/manylinux_2_39_riscv64 across cp311-cp315t) and .github/workflows/test-python.yml static job."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5be8d7392e376765fc8babde6371c624405b24027cdf0bc10d4f6b4dba8d5222"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions/security, tests/CI/dependencies, and simplicity/scope/conventions against series.mbox (sha256 5be8d7392e376765fc8babde6371c624405b24027cdf0bc10d4f6b4dba8d5222). All 3 returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux wheel support in .github/workflows/dist.yml (ubuntu-latest + QEMU + cibuildwheel>=4.2.0,<5) and pyproject.toml ([tool.cibuildwheel.linux] archs), validated on linux/riscv64, and passed Round 1 independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build with PYMONGO_C_EXT_MUST_BUILD=1",
+          "evidence": "exit 0 in ubuntu-24.04-riscv (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237), built pymongo-4.20.2.dev0-cp312-cp312-linux_riscv64.whl with zero gcc warnings",
+          "result": "passed"
+        },
+        {
+          "check": "tools/fail_if_no_c.py on installed riscv64 wheel",
+          "evidence": "exit 0 (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237)",
+          "result": "passed"
+        },
+        {
+          "check": "pytest test/test_bson.py on installed riscv64 wheel",
+          "evidence": "113 passed, 1 skipped (optional numpy), 5222 subtests passed in 38.77s (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237)",
+          "result": "passed"
+        },
+        {
+          "check": "validate-pyproject pyproject.toml",
+          "evidence": "Valid file: pyproject.toml (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237)",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel --platform linux --print-build-identifiers with CIBW_BUILD=cp3*-manylinux_riscv64",
+          "evidence": "cibuildwheel 4.4.0 emitted cp311, cp312, cp313, cp314, cp314t, cp315, cp315t manylinux_riscv64 (log sha256 7e97d6c06faa64972eb3488990c7a6b1d8dd36516095d559f757689d91ed7237)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax of .github/workflows/dist.yml",
+          "evidence": "PyYAML safe_load succeeded with 10 buildplat entries",
+          "result": "passed"
+        },
+        {
+          "check": "Full dist.yml QEMU cibuildwheel run across cp311-cp315t and test-python.yml static job",
+          "evidence": "Will run on fork PR CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mongodb--mongo-python-driver/49@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:18:14.149010+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49958879911"
+    }
+  },
+  "digests": {
+    "report": "32a6ff6f0eb9492b3516a0db1d507d1ec31a3fa0fc9af8ad4a2196f97f3a21aa"
+  },
+  "evidence_id": "report-mongodb--mongo-python-driver--49-r1-49958879911",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux wheel support in .github/workflows/dist.yml (ubuntu-latest + QEMU + cibuildwheel>=4.2.0,<5) and pyproject.toml ([tool.cibuildwheel.linux] archs), validated on linux/riscv64, and passed Round 1 independent review cleanly."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T03:12:25.141111+00:00",
+  "cause": {
+    "id": "49958879911",
+    "type": "result"
+  },
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "details": {
+    "branch_head": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "previous_head": "fc7533bea342a8d0e3dc9132261d7e9243b7476d",
+    "report_evidence_id": "report-mongodb--mongo-python-driver--49-r1-49958879911",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49965499582
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

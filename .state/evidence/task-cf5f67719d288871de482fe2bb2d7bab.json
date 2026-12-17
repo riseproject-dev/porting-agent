@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-17T03:12:25.141111+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "Makefile"
+    ],
+    "base_ref": "master",
+    "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-cf5f67719d288871de482fe2bb2d7bab",
+        "path": ".state/evidence/history-cf5f67719d288871de482fe2bb2d7bab.json",
+        "sha256": "e9c1ee589e2e37fd94646e859f8a9ba5b310c1f1677700b98adb22bbb67356b3"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Acora has zero Python runtime dependencies and depends only on `libc6` and `python3` in the Ubuntu/Debian riscv64 package graph, with zero reverse dependencies recorded.\n\n- **Graph coverage**: `project_graph_query` indexes `python3-acora` `2.5-0.1build3` in Debian/Ubuntu `resolute` across `amd64`, `arm64`, and `riscv64` (linked to `upstreamEcosystem: pypi` and `upstreamPackageName: \"acora\"`), built from source package `python-acora`. The PyPI node `pkg/pypi/index/any/acora` is not present in the graph database.\n- **Comparison with checkout**: `setup.py` declares no `install_requires` (zero runtime dependencies) and `extras_require={'source': 'Cython>=3.0.11'}`. `requirements.txt` lists `tox`, `setuptools`, `Cython>=3.0.11`, and `wheel` for CI/build use. All of these install as pure-Python wheels from public PyPI on `riscv64`, confirming `acora` is a Level-0 dependency leaf with no riscv64 blockers."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "Makefile"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`Makefile` controls `MANYLINUX_IMAGES`, `qemu-user-static` (needs riscv64 binfmt via `tonistiigi/binfmt` instead of `hypriot/qemu-register`), and `wheel_%` `CFLAGS` (must omit `-mtune=generic` on `riscv64`). `.github/workflows/ci.yml` drives `make sdist wheel_${{ matrix.image }}`.",
+                  "paths": [
+                    "Makefile",
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` runs `make local` and `make test` (`python test.py -v`) in `Tests` and can also verify built `riscv64` wheels inside the `Linux` job if desired; `test.py` itself already passes all 83 tests on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `Linux` job in `.github/workflows/ci.yml` copies `wheelhouse*/*-m*linux*.whl` into `dist/`, uploads them as workflow artifacts (requires updating deprecated `actions/upload-artifact@v3` to `v4`), and attaches them to GitHub Releases on `refs/tags/*`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `MANIFEST.in`, and `requirements.txt` are architecture-independent and require no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` does not list CPU architectures or wheel platforms and no `docs/` directory exists, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`acora/_cacora.pyx`, `acora/_acora.pxd`, and `acora/_acora.py` contain portable Cython/C code with no architecture-specific branches, assembly, or SIMD; verified by compiling and passing all 83 tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-scoder--acora--59-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-scoder--acora--59-r0.json",
+            "sha256": "361d0f4c5ca19b0eff68feec385cf035bf5bad255e7a8f23001149b75ad1a272"
+          },
+          "summary": "Completed upstream research and linux/riscv64 Docker verification for scoder/acora. PyPI acora 2.5 publishes x86_64, i686, and aarch64 Linux wheels but zero riscv64 wheels. The Cython/C extensions compile cleanly and pass all 83 tests on linux/riscv64 using public PyPI pure-Python build dependencies (setuptools, wheel, Cython>=3.0.11), with no source changes required. Two Makefile issues block riscv64 wheel builds: -mtune=generic is rejected by riscv64 GCC, and hypriot/qemu-register lacks riscv64 binfmt support. Recommended decision: develop (configuration_integration) scoped to .github/workflows/ci.yml and Makefile to add manylinux_2_39_riscv64 wheel builds following the existing aarch64 shared ubuntu-latest + QEMU precedent."
+        }
+      ],
+      "requested_at": "2026-12-17T03:12:25.141111+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/scoder/acora\n\n### Packages\n\nacora\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-acora.yml (cibuildwheel)\n- version analysed: 2.5 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- Ubuntu 26.04 riscv64 package: `python3-acora`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "b0b28139765b57a4faaec1cc81d611695e200415a077955d70f492796adc73b3",
+        "id": 6703427349,
+        "number": 59,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/59"
+      }
+    },
+    "contribution_id": "scoder--acora/59",
+    "dedupe_key": "scoder--acora/59@g0.r1:development_patch",
+    "distributions": [
+      "acora"
+    ],
+    "expected_head": "6260e123527bb82b39ac9738986bd311fe55e377",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/acora",
+    "fork_name": "acora",
+    "fork_repository_id": 1499995749,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-scoder--acora--59-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 59,
+    "upstream": "scoder/acora",
+    "upstream_facing": false,
+    "upstream_repository_id": 2095839
+  },
+  "digests": {
+    "task_id": "cf5f67719d288871de482fe2bb2d7babab85f5699e2cf97263526abb6b3785fd"
+  },
+  "evidence_id": "task-cf5f67719d288871de482fe2bb2d7bab",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task scoder--acora/59@g0.r1:development_patch"
+}

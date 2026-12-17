@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T03:12:25.141111+00:00",
+  "cause": {
+    "id": "branch:549c83cac370",
+    "type": "observation"
+  },
+  "contribution_id": "mongodb--mongo-python-driver/49",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "549c83cac370876a187e0e571122f64f3ab4057b",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49965499582
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

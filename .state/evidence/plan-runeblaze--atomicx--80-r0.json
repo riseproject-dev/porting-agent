@@ -1,0 +1,653 @@
+{
+  "collected_at": "2026-12-17T03:12:25.141111+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 28,
+          "matrix_excerpt": "  linux-gil:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: PyO3/maturin-action@v1\n        with:\n          manylinux: auto\n          command: build\n          args: --release --sdist -o dist --find-interpreter\n      - name: Upload wheels\n        uses: actions/upload-artifact@v4\n        with:\n          name: wheels-linux-gil\n          path: dist",
+          "origin": "hand_written",
+          "path": ".github/workflows/CI.yml",
+          "proposed_change": "@@ -65,6 +65,24 @@ jobs:\n           name: wheels-linux-gil\n           path: dist\n \n+  linux-gil-riscv64:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - uses: actions/checkout@v4\n+      - uses: PyO3/maturin-action@v1\n+        with:\n+          target: riscv64-unknown-linux-gnu\n+          manylinux: 2_31\n+          command: build\n+          args: --release -o dist --find-interpreter\n+      - name: Upload wheels\n+        uses: actions/upload-artifact@v4\n+        with:\n+          name: wheels-linux-gil-riscv64\n+          path: dist\n+\n+  test-linux-riscv64:\n+    needs: [linux-gil-riscv64]\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+      - uses: actions/checkout@v4\n+      - uses: actions/download-artifact@v4\n+        with:\n+          name: wheels-linux-gil-riscv64\n+          path: dist\n+      - name: Install wheel and run pytest\n+        run: |\n+          python3 -m venv .venv\n+          . .venv/bin/activate\n+          pip install pytest dist/*.whl\n+          pytest tests -q\n+\n   release:\n     needs:\n       - linux-gil\n+      - linux-gil-riscv64\n       - macos-gil",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "PyO3/maturin-action@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci bump",
+          "bump CI.yml",
+          "free-threaded",
+          "add more things",
+          "bump version to 0.0.12"
+        ],
+        "observations": "All 22 commits on `main` use short, lowercase, unprefixed titles without trailing periods (such as `add more things`, `ci bump`, `bump CI.yml`, `free-threaded`, `added tests`). None have multi-line bodies or `Signed-off-by:` / DCO / CLA trailers. `AGENTS.md` advises small, present-tense commit messages and a concise PR summary with verification notes.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 22,
+          "range": "a5819da..a3c3505 (all 22 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 22 non-merge commits on `main` (`a5819da`..`a3c3505`): short lowercase titles (median 14 chars, p90 35 chars, max 39 chars), no required prefix, no trailing periods, no commit bodies, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/RuneBlaze/atomicx/commits/main"
+          },
+          {
+            "finding": "Recommends small, present-tense commits (`add float div guard`, `bump version`) and referencing related issues in the commit body if context is non-obvious.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/AGENTS.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 39,
+          "median": 14,
+          "p90": 35
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "AGENTS.md",
+            "summary": "Provides repository structure, `maturin` build and `pytest` test commands, Rust edition 2021 formatting/lint rules (`cargo fmt`, `cargo clippy --all-targets -- -D warnings`), and commit/PR guidelines (small present-tense commits, concise PR summary with verification notes, clean rebase on `main`).",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/AGENTS.md"
+          }
+        ],
+        "instructions": [
+          "Keep commits small and present-tense, matching existing history.",
+          "Reference related issues in the commit body when context is non-obvious.",
+          "Include a concise summary of the change surface and verification notes (`pytest`, `maturin develop`) in the pull request description.",
+          "Rebase cleanly on `main` and ensure CI passes before requesting review.",
+          "Run `pytest tests -q` to verify the Python test suite."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "AGENTS.md"
+        ],
+        "sources": [
+          {
+            "finding": "`AGENTS.md` documents the repository's build/test commands, coding style, testing guidelines, and commit/PR guidelines.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/AGENTS.md"
+          },
+          {
+            "finding": "No `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists in the repository.",
+            "url": "https://github.com/RuneBlaze/atomicx/tree/a3c350545a1507952585d7355fcbf51df3b88bdc"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/RuneBlaze/atomicx/tree/a3c350545a1507952585d7355fcbf51df3b88bdc"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/CI.yml` and no pull request template file or directory.",
+            "url": "https://github.com/RuneBlaze/atomicx/tree/a3c350545a1507952585d7355fcbf51df3b88bdc/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/CI.yml",
+            "reviewers": []
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "https://github.com/RuneBlaze/atomicx/pulls?q=is%3Apr"
+        ],
+        "sources": [
+          {
+            "finding": "Zero pull requests exist in the repository, so no PR reviewers exist for `.github/workflows/CI.yml`.",
+            "url": "https://github.com/RuneBlaze/atomicx/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "No `CODEOWNERS` file exists in `.github/`, the repository root, or `docs/`.",
+            "url": "https://github.com/RuneBlaze/atomicx/tree/a3c350545a1507952585d7355fcbf51df3b88bdc/.github"
+          },
+          {
+            "finding": "All 5 commits modifying `.github/workflows/CI.yml` were authored and pushed directly to `main` by sole maintainer `@RuneBlaze`.",
+            "url": "https://github.com/RuneBlaze/atomicx/commits/main/.github/workflows/CI.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "runeblaze--atomicx/80",
+    "dependency_graph": {
+      "assessment": "`atomicx` is absent from the project-graph database (0 triples matched), so its dependency audit relies on the upstream checkout and PyPI verification. A control query against `core:packageName \"maturin\"` returned PyPI package nodes (`https://packagegraph.github.io/d/pkg/pypi/index/any/maturin/...`), confirming the graph is populated for PyPI packages and `atomicx` is simply not indexed (no direct dependencies or reverse dependencies recorded in the graph).\n\nFrom `pyproject.toml`, `Cargo.toml`, and `Cargo.lock` in the upstream checkout:\n- Runtime Python dependencies: none.\n- Build Python dependency: `maturin>=1.4,<2.0` (public PyPI publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`).\n- Test Python dependency: `pytest` (public PyPI publishes `py3-none-any` wheels for `pytest` and all transitive dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`).\n- Direct Rust crate dependencies: `num = \"0.4.3\"`, `portable-atomic = { version = \"1.9.0\", features = [\"std\", \"float\"] }`, and `pyo3 = { version = \"0.23\", default-features = false, features = [\"extension-module\", \"macros\"] }` (27 total crates in `Cargo.lock`, all pure Rust / standard `libc` with `riscv64` support).",
+      "canonical_project": "atomicx",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?s ?p ?o WHERE {\n  { ?s core:packageName \"atomicx\" . ?s ?p ?o }\n  UNION { ?s core:identityName \"atomicx\" . ?s ?p ?o }\n  UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/atomicx> ?p ?o . BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/atomicx> AS ?s) }\n} LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "s",
+            "p",
+            "o"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`RuneBlaze/atomicx` is a small Rust/PyO3 Python extension providing lock-free atomic integers, booleans, and floats, built with `maturin`.",
+      "PyPI release `0.0.15` ships Linux `x86_64`, macOS `universal2`, and Windows `amd64` wheels plus an sdist, with no `riscv64` wheel.",
+      "All Rust sources use standard 64-bit atomics and `portable-atomic` with no architecture-specific code, and all Python build/test tools have public PyPI wheels.",
+      "Decision: `develop` (`configuration_integration`) scoped to `.github/workflows/CI.yml` to build, test, and publish Linux `riscv64` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Baqiao Liu (`@RuneBlaze`)",
+        "role": "Repository owner, sole code author (all 22 commits on `main`), and PyPI package maintainer (`runeblaze`).",
+        "sources": [
+          "https://github.com/RuneBlaze/atomicx/commits/main",
+          "https://pypi.org/user/runeblaze/",
+          "https://github.com/RuneBlaze/atomicx/issues/3#issuecomment-3342228269"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The extension is built with `maturin` (`pyproject.toml` specifies `maturin>=1.4,<2.0`) over a Rust edition 2021 `cdylib` crate (`Cargo.toml`). Local and CI testing runs `maturin develop --release` followed by `pytest tests -q` for the default `gil-abi3` feature (`pyo3/abi3`, `pyo3/abi3-py38`) and `PYTHON_GIL=0 maturin develop --release --no-default-features` followed by `python -X gil=0 -m pytest tests -q` for free-threaded CPython 3.13t. Release wheels are built in `.github/workflows/CI.yml` by `linux-gil`, `windows-gil`, `macos-gil` (using `PyO3/maturin-action@v1`) and `linux-free-threaded`, `macos-free-threaded`, `windows-free-threaded` (using `actions/setup-python@v6` with `3.13t` and `maturin build`), then collected by the `release` job and uploaded to PyPI via `PyO3/maturin-action@v1` (`command: upload`, `args: --skip-existing dist/*`).",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for latest release `0.0.15` (uploaded 2025-09-28) lists 10 wheels (`cp38-abi3` and `cp313t` for `manylinux_2_17_x86_64`/`manylinux_2_34_x86_64`, `macosx_10_12_universal2`, and `win_amd64`, plus `cp39`-`cp312` `win_amd64`) and `atomicx-0.0.15.tar.gz`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "atomicx",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/atomicx/"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as a Tier 2 target with host tools (including `std` and full 64-bit RV64A hardware atomics for `AtomicI64`, `AtomicBool`, and `portable_atomic::AtomicF64`). `PyO3/maturin-action@v1` natively supports `target: riscv64-unknown-linux-gnu` with `manylinux: 2_31` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (no QEMU needed on `ubuntu-latest`) and `manylinux: 2_39` via `quay.io/pypa/manylinux_2_39_riscv64:latest` (native on `ubuntu-24.04-riscv`, no QEMU needed). Public PyPI publishes native `riscv64` wheels for `maturin` (verified `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`) and `py3-none-any` wheels for `pytest` and all its transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`). Note that `Cargo.toml` pins `pyo3 = \"0.23\"`, whose maximum supported CPython version is 3.13; `cp38-abi3` builds work across Python 3.8+ including 3.12/3.13, while free-threaded `cp314t` is blocked upstream across all architectures by `#4`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/CI.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/CI.yml` update on the fork branch `riscv64-dev` and verify that both the `riscv64` wheel build and native `ubuntu-24.04-riscv` `pytest` job pass in GitHub Actions.",
+        "Inspect the produced wheel filename and auditwheel/manylinux tags to confirm `cp38-abi3-manylinux_2_31_riscv64` (or `manylinux_2_39_riscv64` if built natively) without breaking existing `x86_64`, macOS, or Windows jobs.",
+        "Keep the commit history small, lowercase, and present-tense per `AGENTS.md` before upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/CI.yml` defines all wheel build jobs (`linux-gil`, `linux-free-threaded`, etc.) and must be updated to build Linux `riscv64` `cp38-abi3` wheels via `PyO3/maturin-action@v1`.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/CI.yml` defines the `tests` job (currently `ubuntu-latest` `x86_64` only) and must be updated to verify the built `riscv64` wheel with `pytest tests -q` on `ubuntu-24.04-riscv`.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/CI.yml` explicitly lists build jobs in `needs:` and collects `wheels-*` artifacts for PyPI upload, so the new `riscv64` build job must be wired into `release.needs`.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.4,<2.0`, `requires-python = \">=3.8\"`) and `Cargo.toml` (`num`, `portable-atomic`, `pyo3` 0.23 with `gil-abi3`) have no architecture restrictions and require no changes for `cp38-abi3` `riscv64` wheels.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `DOCS.md` describe Linux, macOS, and Windows wheel support without listing specific CPU architectures, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` and `src/exposure.rs` use only portable Rust atomics (`std::sync::atomic` and `portable-atomic`) with zero `#[cfg(target_arch)]` branches or inline assembly, so no source changes are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream `RuneBlaze/atomicx` is a clean Level-0 candidate for `develop` (`configuration_integration`) scoped strictly to `.github/workflows/CI.yml`.\n\n- **Release coverage**: PyPI `0.0.15` ships `x86_64` manylinux, macOS `universal2`, and Windows `amd64` wheels plus an sdist, with no `riscv64` wheels.\n- **Dependencies and native code**: `src/lib.rs` and `src/exposure.rs` use only portable Rust 64-bit atomics (`std::sync::atomic` and `portable-atomic`). Runtime Python dependencies are empty, and both `maturin` (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`) and `pytest` (pure-Python `py3-none-any`, plus all transitive dependencies) resolve directly from public PyPI on `linux/riscv64` without needing `pypi.riseproject.dev`.\n- **Architecture precedent and CI topology**: `.github/workflows/CI.yml` currently builds `linux-gil` on `ubuntu-latest` via `PyO3/maturin-action@v1` (with no `aarch64`/`s390x`/`ppc64le` precedent yet). Following the existing `ubuntu-latest` + `PyO3/maturin-action@v1` topology, adding `target: riscv64-unknown-linux-gnu` with `manylinux: 2_31` uses `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU and yields a `cp38-abi3-manylinux_2_31_riscv64` wheel compatible with glibc 2.31+ across CPython 3.8+. To verify the wheel natively on `riscv64`, add a `test-linux-riscv64` job on `ubuntu-24.04-riscv` (which installs the built wheel and `pytest` in a virtualenv and runs `pytest tests -q`), avoiding slow QEMU Rust compilation. (Alternatively, if `PyO3/maturin-action@v1` on `ubuntu-24.04-riscv` with `manylinux: 2_39` is preferred, it also avoids QEMU and runs natively on `ubuntu-24.04-riscv`, though with a higher glibc 2.39 baseline.)\n- **Free-threaded scope**: Do not include a `cp314t` `Cargo.toml` patch bumping `pyo3` from `0.23` to `0.27+`/`0.30`; that is an architecture-independent Python 3.14 issue tracked in `#4` and would also drop `abi3-py38`. If `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` includes `cp313t`, a `linux-free-threaded-riscv64` build may be evaluated during development, but the primary deliverable is the `cp38-abi3` `riscv64` wheel and native test coverage.\n- **Release graph and fork guards**: Adding the new `riscv64` wheel job to `release.needs` and uploading under `wheels-*` integrates it automatically into the existing PyPI upload step. There are no fork guards blocking CI on a fork PR; `release` only runs on `push` to `main`/`master` or `workflow_dispatch`.",
+      "required_changes": [
+        "Add a `linux-gil-riscv64` wheel build job in `.github/workflows/CI.yml` using `PyO3/maturin-action@v1` (`target: riscv64-unknown-linux-gnu`, `manylinux: 2_31`, uploading `wheels-linux-gil-riscv64`).",
+        "Add a `riscv64` test job in `.github/workflows/CI.yml` on `ubuntu-24.04-riscv` that installs the built `riscv64` wheel and `pytest` and runs `pytest tests -q`.",
+        "Add `linux-gil-riscv64` to `release.needs` in `.github/workflows/CI.yml` so future releases automatically publish the `riscv64` wheel to PyPI."
+      ],
+      "risks": [
+        "GitHub Actions availability of `ubuntu-24.04-riscv` on upstream `RuneBlaze/atomicx`: if `ubuntu-24.04-riscv` is not enabled for public repos or upstream prefers standard runners only, testing can be checked on the fork or fall back to building via `PyO3/maturin-action@v1` on `ubuntu-latest`.",
+        "Upstream maintenance cadence is intermittent (issue `#4` has no maintainer reply since January 2026), so PR review may take time.",
+        "Free-threaded `cp314t` wheels remain blocked across all architectures by `pyo3 = \"0.23\"` (`#4`), and `manylinux_2_39_riscv64` does not ship `cp313t`."
+      ],
+      "why": [
+        "`atomicx` `0.0.15` has no `riscv64` wheel on PyPI, while all Rust sources and Python build/test dependencies already support `linux/riscv64`.",
+        "`PyO3/maturin-action@v1` natively supports `riscv64-unknown-linux-gnu` (`manylinux: 2_31` cross-compilation without QEMU) and `ubuntu-24.04-riscv` can run `pytest` natively.",
+        "A small, self-contained `configuration_integration` edit to `.github/workflows/CI.yml` adds `riscv64` wheel building, native testing, and PyPI release publication."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for official maintainer blogs, release announcements, and the third-party blog mentioned in issue `#4`."
+        },
+        "findings": "No official project blog or announcement channel exists for `RuneBlaze/atomicx`, and web searches found no RISC-V related blog posts about `atomicx`.",
+        "justification": "Web searches and repository metadata confirm `RuneBlaze/atomicx` has no official blog or release-announcement channel.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['\"RuneBlaze\" atomicx blog OR mailing list OR announcement', '\"der-it-pruefer.de\" atomicx'])"
+        ],
+        "sources": [
+          {
+            "finding": "External user `@clauspruefer` mentioned planning a personal post on `der-it-pruefer.de` about Python 3.14 free-threading; no official project blog or riscv64 announcement exists.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/4"
+          },
+          {
+            "finding": "Repository metadata and README link to no official blog or release-notes site, and GitHub Releases is empty.",
+            "url": "https://github.com/RuneBlaze/atomicx"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 1 GitHub Actions workflows, verified 0 retained workflow runs via GitHub API, read all 5 commits touching `.github/workflows/CI.yml` from initial commit `a5819da` through `397f782`, read `PyO3/maturin-action` documentation for `riscv64` support, and ran a `linux/riscv64` Docker dependency/build check."
+        },
+        "findings": "`.github/workflows/CI.yml` is the sole workflow in the repository and currently only builds `x86_64` on Linux (`linux-gil` on `ubuntu-latest` with `PyO3/maturin-action@v1` and `manylinux: auto`, plus `linux-free-threaded` on `ubuntu-latest` with `actions/setup-python@v6` `3.13t`). There is no existing `aarch64`, `s390x`, `ppc64le`, or `loong64` Linux precedent in `CI.yml`; macOS uses `--target universal2-apple-darwin`.\n\nThe `release` job collects artifacts matching `pattern: wheels-*` with `merge-multiple: true` and depends explicitly on `needs: [linux-gil, macos-gil, windows-gil, linux-free-threaded, macos-free-threaded, windows-free-threaded]`. There is no fork guard on `release`, so PR checks run all build and test jobs while skipping `release`.\n\nDocker hypothesis check on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, `rustc` 1.100.1): `pip install maturin pytest` succeeded completely from public PyPI wheels (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`, `pytest-9.2.0-py3-none-any.whl`, `iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`, `pygments-2.21.0`) with zero sdist builds. `maturin develop` downloaded all 27 crates and compiled through `pyo3` and `num-rational` before timing out at 300s (release) and 420s (debug) under QEMU emulation; therefore this Docker check confirms pure-wheel dependency resolution but did not reach `pytest` execution, and confirms that avoiding QEMU for Rust compilation (via `PyO3/maturin-action@v1` cross-compilation on `ubuntu-latest` with `manylinux: 2_31`, or native `ubuntu-24.04-riscv` runners) is important for CI speed.",
+        "queries": [
+          "mcp__github_authenticated__actions_list(owner='RuneBlaze', repo='atomicx', method='list_workflows')",
+          "mcp__github_authenticated__actions_list(owner='RuneBlaze', repo='atomicx', method='list_workflow_runs', perPage=30)",
+          "git -C ./fork log -p .github/workflows/CI.yml",
+          "mcp__github_authenticated__get_file_contents(owner='PyO3', repo='maturin-action', path='README.md')",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 ..."
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `CI.yml` runs `tests` (`3.8` GIL and `3.13t` free-threaded on `ubuntu-latest`), builds wheels in 6 separate per-OS/variant jobs (`linux-gil`, `windows-gil`, `macos-gil` via `PyO3/maturin-action@v1`; `linux-free-threaded`, `macos-free-threaded`, `windows-free-threaded` via `actions/setup-python@v6` + `maturin build`), and publishes `wheels-*` artifacts in `release` on `push` to `main`/`master` or `workflow_dispatch`.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/.github/workflows/CI.yml"
+          },
+          {
+            "finding": "Five commits (`a5819da`, `2e57066`, `2324ddd`, `4b8c2b5`, `397f782`) show `CI.yml` evolved from 3 `maturin-action` jobs to 6 build jobs plus `tests` when free-threaded support was added; there is no fork guard (`github.repository == ...`) on `release`, though `release` does not run on `pull_request` events.",
+            "url": "https://github.com/RuneBlaze/atomicx/commits/main/.github/workflows/CI.yml"
+          },
+          {
+            "finding": "`PyO3/maturin-action@v1` supports `target: riscv64-unknown-linux-gnu` with `manylinux: 2_31` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest` (`x86_64`) without QEMU, and `manylinux: 2_39` using `quay.io/pypa/manylinux_2_39_riscv64:latest` natively on `riscv64` runners without QEMU.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation, configuration, source, and test files in the upstream checkout (`README.md`, `DOCS.md`, `AGENTS.md`, `pyproject.toml`, `Cargo.toml`, `src/lib.rs`, `src/exposure.rs`, `tests/test_atomics.py`)."
+        },
+        "findings": "The project documentation (`README.md`, `DOCS.md`) describes Linux, macOS, and Windows wheel support generically without listing CPU architectures, so adding `riscv64` wheels requires no documentation updates. `AGENTS.md` serves as the repository's developer and contribution guide, documenting `maturin develop --release`, `maturin build --release`, `pytest tests -q`, `cargo fmt`, `cargo clippy`, and PR verification expectations. Source inspection of `src/lib.rs` and `src/exposure.rs` confirms the Rust crate is pure safe Rust with no `#[cfg(target_arch)]` branches or inline assembly.",
+        "highlights": [
+          "`README.md` and `DOCS.md` state Linux/macOS/Windows wheel support without an architecture table, so no doc updates are required.",
+          "`AGENTS.md` documents build/test commands and PR guidelines (small present-tense commits, verification notes, clean rebase on `main`).",
+          "`src/lib.rs` and `src/exposure.rs` use only portable Rust atomics (`std::sync::atomic`, `portable-atomic`) with zero architecture-specific code."
+        ],
+        "queries": [
+          "read(path='fork/README.md')",
+          "read(path='fork/DOCS.md')",
+          "read(path='fork/AGENTS.md')",
+          "read(path='fork/pyproject.toml')",
+          "read(path='fork/Cargo.toml')",
+          "read(path='fork/src/lib.rs')",
+          "read(path='fork/src/exposure.rs')",
+          "read(path='fork/tests/test_atomics.py')"
+        ],
+        "sources": [
+          {
+            "finding": "States binary wheels are provided for Python 3.8+ on Linux, macOS, and Windows without enumerating CPU architectures; no doc edit is required for `riscv64`.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/README.md"
+          },
+          {
+            "finding": "Documents API usage for `AtomicInt`, `AtomicBool`, and `AtomicFloat` with no architecture-specific caveats or support matrix.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/DOCS.md"
+          },
+          {
+            "finding": "Contains repository build, test, coding style, and commit/PR guidelines: small present-tense commits, concise PR summary with verification notes (`pytest`, `maturin develop`), and clean rebase on `main`.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/AGENTS.md"
+          },
+          {
+            "finding": "Uses only `std::sync::atomic::{AtomicI64, AtomicBool}` and `portable_atomic::AtomicF64` with `Ordering::SeqCst` and modern `Bound<'_, PyAny>` PyO3 APIs; zero platform-specific code.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/src/exposure.rs"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and scanned all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `atomicx` or `RuneBlaze`; zero matches found."
+        },
+        "findings": "No ecosystem report exists in `riseproject-dev/sw-ecosystem` for `RuneBlaze/atomicx`.",
+        "justification": "Verified by inspecting the full `project-reports` directory listing (584 entries) and scanning all 6,572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem`; no entry exists for `atomicx` or `RuneBlaze/atomicx`.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name', 'type', 'path'])",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 entries; none match `atomicx` or `atomic`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full file inspection (6,572 lines, SHA `696588c47826914210935fdab5ef646dcdc0fce7`) found zero occurrences of `atomicx` or `RuneBlaze`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml`, `README.md`, `DOCS.md`, `AGENTS.md`, GitHub repository metadata, and web search for any mailing list, forum, or chat channel."
+        },
+        "findings": "No mailing list or external discussion forum exists for `atomicx`; all project communication occurs on GitHub Issues.",
+        "justification": "Inspection of `pyproject.toml`, `README.md`, and web search confirms `RuneBlaze/atomicx` is a single-maintainer repository that uses GitHub Issues exclusively and has no mailing list.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['\"RuneBlaze\" atomicx blog OR mailing list OR announcement'])"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `https://github.com/RuneBlaze/atomicx/issues` as the sole `Bug Tracker` and references no mailing list.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/pyproject.toml"
+          },
+          {
+            "finding": "Contains no links to mailing lists, forums, Discord, or Matrix channels.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all PRs (0 exist), all 4 issues and all 11 issue comments, and all 22 commits on `main` to identify maintainers and their stated technical constraints."
+        },
+        "findings": "Baqiao Liu (`@RuneBlaze`) is the sole owner, author, and release maintainer of `RuneBlaze/atomicx` (all 22 commits on `main`, PyPI user `runeblaze`). Because no pull requests have been submitted to the repository, there are no PR review threads; however, `@RuneBlaze`'s issue comments on `#1`, `#2`, and `#3` show a clear preference for minimal, self-contained changes with clear test verification on the target platform. Note also that `#4` (opened January 2026) has not yet received a maintainer reply, indicating maintenance cadence is intermittent.",
+        "highlights": [
+          "Baqiao Liu (`@RuneBlaze`) is the sole maintainer (all 22 commits on `main` and PyPI owner); no prior PR reviews exist.",
+          "Issue comments (`#1`, `#2`, `#3`) show `@RuneBlaze` favors minimal, clean changes backed by concrete verification on the target platform.",
+          "Maintenance cadence is intermittent (issue `#4` has no maintainer reply since January 2026), so keeping the PR minimal and self-contained is essential."
+        ],
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner='RuneBlaze', repo='atomicx', state='all', perPage=100)",
+          "mcp__github_authenticated__issue_read(owner='RuneBlaze', repo='atomicx', issue_number=1..4, method='get_comments')",
+          "git -C ./fork log --stat --format='%H %ai %an <%ae> %s%n%b---' -n 30"
+        ],
+        "sources": [
+          {
+            "finding": "Sole maintainer `@RuneBlaze` is responsive to well-scoped feature requests (`AtomicFloat` implemented and released in 3 days).",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/1#issuecomment-2452839574"
+          },
+          {
+            "finding": "`@RuneBlaze` prioritizes simplicity and explicit, type-stable APIs over complex magic behavior.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/2#issuecomment-3342229689"
+          },
+          {
+            "finding": "`@RuneBlaze` values real-world testing on target environments when adding new runtime/platform builds.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/3#issuecomment-3360011396"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI for `atomicx` (`0.0.15`), build dependency `maturin`, test dependency `pytest` and all transitive dependencies, RISE PyPI (`pypi.riseproject.dev/simple/atomicx/`), crates.io, GitHub Releases, and distribution package registries."
+        },
+        "findings": "PyPI is the sole release channel for `atomicx` (it is not published on crates.io, GitHub Releases, conda-forge, or Linux distro repositories). Release `0.0.15` has no `riscv64` wheels on public PyPI. Every build and test dependency (`maturin`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) is available on public PyPI as either a native `riscv64` wheel or a pure-Python `py3-none-any` wheel, so upstream CI does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true`.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/atomicx/0.0.15/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/maturin/1.16.0/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/pytest/9.0.3/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/iniconfig/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/packaging/26.4/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/pluggy/1.7.0/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/pygments/2.21.0/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/atomicx/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://crates.io/api/v1/crates/atomicx', mode='raw')",
+          "mcp__pi_web_access__web_search(queries=['\"atomicx\" site:anaconda.org OR site:repology.org OR site:packages.debian.org OR site:archlinux.org'])"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.0.15` (2025-09-28) publishes 10 wheels (`x86_64` manylinux, `universal2` macOS, `win_amd64`) and `atomicx-0.0.15.tar.gz`; no `riscv64` wheel exists.",
+            "url": "https://pypi.org/pypi/atomicx/0.0.15/json"
+          },
+          {
+            "finding": "`maturin` `1.16.0` (and earlier `1.9.4`) publishes native `riscv64` wheels on public PyPI (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`).",
+            "url": "https://pypi.org/pypi/maturin/1.16.0/json"
+          },
+          {
+            "finding": "`pytest` (`9.0.3` and `9.2.0`) and all its Linux transitive dependencies (`iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`, `pygments-2.21.0`) publish pure-Python `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/9.0.3/json"
+          },
+          {
+            "finding": "RISE PyPI hosts downstream `0.0.15` `cp38-abi3` wheels for `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/atomicx/"
+          },
+          {
+            "finding": "Returns 404 (`crate atomicx does not exist`); `atomicx` is published only to PyPI, not crates.io, and has no GitHub Releases or distro packages.",
+            "url": "https://crates.io/api/v1/crates/atomicx"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full frozen tracking issue description, verified 0 comments on `riseproject-dev/porting-agent#80`, verified empty task history (`0 steering items, 0 plans, 0 timeline entries`), and read all linked downstream `riseproject-dev/python-wheels` files (`build-atomicx.yml`, `0001-bump-pyo3-to-0.30-for-cp314t.patch`, and `docs/packages/atomicx.yaml`)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#80` has no comments and no prior planning/worker history. Downstream `riseproject-dev/python-wheels` already proves that unmodified upstream `atomicx` `0.0.15` compiles and passes `pytest` on `linux/riscv64` for the `abi3` GIL wheel without needing `pypi.riseproject.dev`. The downstream `Cargo.toml` patch exists only to build a `cp314t` free-threaded wheel because `manylinux_2_39_riscv64` does not ship `cp313t` and upstream's pinned `pyo3 = \"0.23\"` rejects Python 3.14 on all architectures.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=80, method='get_comments')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-atomicx.yml')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='patches/atomicx/0.0.15/0001-bump-pyo3-to-0.30-for-cp314t.patch')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/atomicx.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue `riseproject-dev/porting-agent#80` identifies `RuneBlaze/atomicx` (package `atomicx`, version `0.0.15`) as a Level-0 `riscv64` upstreaming candidate whose build (`maturin<2.0,>=1.4`), runtime (none), and test (`pytest`) dependencies are all on public PyPI; 0 comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/80"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `atomicx` `0.0.15` `cp38-abi3` (`manylinux_2_39_riscv64`) cleanly from unmodified commit `a3c350545a1507952585d7355fcbf51df3b88bdc` using `cibuildwheel` on `ubuntu-24.04-riscv` and tests with `pytest -q {package}/tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-atomicx.yml"
+          },
+          {
+            "finding": "Downstream patch bumps `pyo3` from `0.23` to `0.30` and `abi3-py38` to `abi3-py39` solely because `quay.io/pypa/manylinux_2_39_riscv64` lacks `cp313t` and only ships `cp314t`, which `pyo3` 0.23 rejects on all architectures; patch explicitly marks `Upstream-Status: Inappropriate` for upstreaming as a riscv64 patch.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/atomicx/0.0.15/0001-bump-pyo3-to-0.30-for-cp314t.patch"
+          },
+          {
+            "finding": "Records published downstream `0.0.15` wheels for `3.8-abi3:manylinux` (`manylinux_2_34_riscv64.manylinux_2_39_riscv64`) and `3.8-abi3:musllinux` (`musllinux_1_2_riscv64`), while `3.13t:manylinux` has no built wheel file listed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/atomicx.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the complete upstream issue corpus (4 total issues, `hasNextPage: false`: `#1` closed, `#2` closed, `#3` open, `#4` open) and read every issue body and every comment."
+        },
+        "findings": "There are only 4 issues in the entire `RuneBlaze/atomicx` repository (`#1` through `#4`), and none mention RISC-V, `riscv64`, `aarch64`, or Linux wheel architectures. Issue `#4` confirms that Python 3.14 free-threaded support is currently blocked upstream on all architectures by `pyo3 = \"0.23\"`, so a `riscv64` contribution should not bundle an unrequested `pyo3` major bump or drop Python 3.8 `abi3-py38` compatibility.",
+        "queries": [
+          "mcp__github_authenticated__list_issues(owner='RuneBlaze', repo='atomicx', perPage=100)",
+          "mcp__github_authenticated__search_issues(owner='RuneBlaze', repo='atomicx', query='riscv riscv64 rv64 architecture wheel')",
+          "mcp__github_authenticated__issue_read(owner='RuneBlaze', repo='atomicx', issue_number=1..4, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed feature request for atomic doubles; `@RuneBlaze` implemented `AtomicFloat` via `portable-atomic` and released `0.0.13`.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/1"
+          },
+          {
+            "finding": "Closed feature request for Python arithmetic dunder operators; `@RuneBlaze` declined to preserve API type stability.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/2"
+          },
+          {
+            "finding": "Open issue requesting free-threaded CPython support; `@RuneBlaze` added `gil_used = false` and `3.13t` CI/release jobs in `0.0.15` and asked `@fanninpm` to test.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/3"
+          },
+          {
+            "finding": "Open issue requesting `Python3.14-nogil` support by bumping `pyo3` in `Cargo.toml` from `0.23` to `0.27+`; no maintainer response yet.",
+            "url": "https://github.com/RuneBlaze/atomicx/issues/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all pull requests in all states (open, closed, merged) via both `list_pull_requests(state='all')` and `search_pull_requests(query='is:pr')`; confirmed 0 pull requests exist."
+        },
+        "findings": "No pull requests have ever been opened, merged, or rejected in `RuneBlaze/atomicx`. There is no prior RISC-V or multi-architecture PR history and no rejected CI approach to work around.",
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner='RuneBlaze', repo='atomicx', state='all', perPage=100)",
+          "mcp__github_authenticated__search_pull_requests(owner='RuneBlaze', repo='atomicx', query='is:pr')"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has 0 pull requests across all states; all 22 commits on `main` were pushed directly by `@RuneBlaze`.",
+            "url": "https://github.com/RuneBlaze/atomicx/pulls?q=is%3Apr"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml` `[project.urls]`, `README.md`, PyPI project metadata, and web search results for any separate official project website."
+        },
+        "findings": "No standalone project website exists; both `pyproject.toml` and PyPI point directly to the GitHub repository and `DOCS.md`.",
+        "justification": "Authoritative project metadata in `pyproject.toml` and PyPI confirms `RuneBlaze/atomicx` has no separate project website; GitHub is its sole homepage and documentation host.",
+        "queries": [
+          "read(path='fork/pyproject.toml')",
+          "mcp__pi_web_access__web_search(queries=['\"RuneBlaze\" \"atomicx\"', '\"atomicx\" python rust pypi'])"
+        ],
+        "sources": [
+          {
+            "finding": "Sets `Homepage` to `https://github.com/RuneBlaze/atomicx` and `Documentation` to `https://github.com/RuneBlaze/atomicx/blob/main/DOCS.md`.",
+            "url": "https://github.com/RuneBlaze/atomicx/blob/a3c350545a1507952585d7355fcbf51df3b88bdc/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only GitHub URLs (Homepage, Documentation, Bug Tracker) and no standalone website.",
+            "url": "https://pypi.org/project/atomicx/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`RuneBlaze/atomicx` (v0.0.15) is a compact Rust/PyO3 Python extension built with `maturin` that exposes `AtomicInt`, `AtomicBool`, and `AtomicFloat` backed by `std::sync::atomic` and `portable-atomic`. PyPI currently publishes `x86_64` manylinux, macOS `universal2`, and Windows `amd64` wheels (both `cp38-abi3` GIL and `cp313t` free-threaded) plus an sdist, with no `riscv64` wheels. Upstream has no prior RISC-V issues or pull requests, no fork guard blocking CI, and zero architecture-specific native code. All Python build and test dependencies (`maturin`, `pytest`, and its pure-Python transitive dependencies) are available on public PyPI for `linux/riscv64`, so no `pypi.riseproject.dev` index configuration is required. A bounded `configuration_integration` change to `.github/workflows/CI.yml` can add Linux `riscv64` `cp38-abi3` wheel building (via `PyO3/maturin-action@v1` cross-compilation with `target: riscv64-unknown-linux-gnu` and `manylinux: 2_31`, or natively on `ubuntu-24.04-riscv` with `manylinux: 2_39`), native `riscv64` `pytest` verification on `ubuntu-24.04-riscv`, and inclusion in the existing `release` job.",
+    "tracking_issue_description_digest": "5289064b7b755c29ec435379ee98ca4c6638800db1b429d86bfc61b0a39d1576"
+  },
+  "digests": {
+    "artifact": "sha256:f2abd58627af8951e606b5065c48cc5e37135c1dbb72a6276ce8c1adc469bdd4"
+  },
+  "evidence_id": "plan-runeblaze--atomicx--80-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `RuneBlaze/atomicx` scoped to `.github/workflows/CI.yml`. PyPI `0.0.15` lacks `riscv64` wheels, all Rust sources are architecture-independent, all build/test dependencies (`maturin`, `pytest`, and transitive deps) resolve from public PyPI wheels on `linux/riscv64`, and `PyO3/maturin-action@v1` supports `riscv64-unknown-linux-gnu` (`manylinux: 2_31` cross-compilation without QEMU) paired with native `pytest` verification on `ubuntu-24.04-riscv`."
+}

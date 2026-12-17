@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-17T03:12:25.141111+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17075267780,
+      "run_id": "49962846551"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "139372647685b6f46ea993f7a9ac399ac4993263",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "RISE riscv64 runners rise-riscv-runner-5jgh4e7hm and rise-riscv-runner-vexjf1fwe (riscv-runner-55) exhausted disk space (Free space left: 0 MB / No space left on device) during toolchain setup and container image pull.",
+          "GitHub-hosted ubuntu-24.04-arm runners failed container startup for manylinux_2_31_armv7l (Error response from daemon: container ... is not running) before any user step ran."
+        ],
+        "diagnosis": "All failures in CI run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/49959269155 (.github/workflows/ci.yml) and Wheel Builder run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/49959269143 (.github/workflows/wheel-builder.yml) on head 139372647685b6f46ea993f7a9ac399ac4993263 are transient runner infrastructure failures not caused by the patch series.\n\nConstraint checklist:\n1. Job '3.14t on linux-riscv64' (run 49959269155, runner rise-riscv-runner-5jgh4e7hm, ubuntu-24.04-riscv): Failed during dtolnay/rust-toolchain ('rustup toolchain install stable --profile minimal') with 'Free space left: 0 MB' and 'No space left on device (os error 28)' before uv/nox/cargo ran. Sibling jobs '3.15 on linux-riscv64' (rise-riscv-runner-asl9ompf4) and '3.15t on linux-riscv64' (rise-riscv-runner-njlbag2rf) passed in the same run, and '3.14t on linux-riscv64' passed on the identical linux-riscv64 job in run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/49922296478 (rise-riscv-runner-92sp1az0k). No patch change needed; rerun failed jobs.\n2. Job 'cp39-cp39 for manylinux_2_39_riscv64' (run 49959269143, runner rise-riscv-runner-vexjf1fwe / machine riscv-runner-55, ubuntu-24.04-riscv): Failed during 'Starting job container' ('docker pull quay.io/pypa/manylinux_2_39_riscv64') before any workflow step ran, with 'Free space left: 0 MB' and 'No space left on device : /home/runner/work/_temp/_github_home'. Sibling jobs 'cp314-cp314t' and 'cp315-cp315t' pulled the exact same image and passed in run 49959269143, and 'cp39-cp39' passed in run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/49922296476 (rise-riscv-runner-eteiwglms). No patch change needed; rerun failed jobs.\n3. Jobs 'cp314-cp314t for manylinux_2_31_armv7l' and 'cp315-cp315t for manylinux_2_31_armv7l' (run 49959269143, ubuntu-24.04-arm): Failed during container initialization ('Run cp -R /staticnode/* /staticnodecontainer/') with 'Error response from daemon: container .. [truncated: 775 more characters]",
+        "expected_head": "139372647685b6f46ea993f7a9ac399ac4993263",
+        "failure_cluster": "transient_runner_infrastructure",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not rerun GitHub Actions workflows directly (no credentials; trusted code reruns failed jobs on no_change).",
+          "Did not run gh act (optional; workflow files were not modified)."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1499424435-49959269155-1 and cilog-ci-1499424435-49959269155-1 plus all four workflow runs (49959269155, 49959269143, 49922296478, 49922296476) via github-authenticated.",
+          "Validated .github/workflows/ci.yml and .github/workflows/wheel-builder.yml YAML syntax in the riscv64 reproduction image (exit 0, uname -m=riscv64, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e).",
+          "Built bcrypt and ran NOXSESSION=tests nox -v in the riscv64 reproduction image (exit 0, uname -m=riscv64, 147/147 tests passed, 100% coverage, log sha256 a3de40eb9c5cca8934c497a6c49000456a38c218a98e758a62184af5a46cecea)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Classified 3.14t on linux-riscv64 (ENOSPC during rustup toolchain install on rise-riscv-runner-5jgh4e7hm), cp39-cp39 for manylinux_2_39_riscv64 (ENOSPC during docker pull on rise-riscv-runner-vexjf1fwe / riscv-runner-55), and manylinux_2_31_armv7l (container exited before step 1 on ubuntu-24.04-arm) as non-patch infrastructure failures, with all-green failing solely as a consequence.",
+          "evidence": "All identical riscv64 jobs passed in runs 49922296478 and 49922296476, sibling riscv64 jobs passed in runs 49959269155 and 49959269143, and local riscv64 reproduction passed 147/147 tests (100% coverage, log sha256 a3de40eb9c5cca8934c497a6c49000456a38c218a98e758a62184af5a46cecea).",
+          "lesson": "When specific runner instances hit 0 MB free disk space during toolchain/image setup while identical sibling jobs and prior runs pass, no_change triggers a clean rerun without unnecessary workflow churn.",
+          "outcome": "adopted",
+          "title": "Return no_change for transient runner disk-space exhaustion and armv7l container startup failures"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited failing job logs in cilog-ci-1499424435-49959269155-1 and compared job outcomes and runner assignments across all four fork workflow runs (49959269155, 49959269143, 49922296478, 49922296476).",
+          "why": "Determine whether any failure on head 139372647685b6f46ea993f7a9ac399ac4993263 was caused by the patch series or by transient runner infrastructure issues."
+        },
+        {
+          "what": "Validated workflow YAML syntax and executed full NOXSESSION=tests nox -v natively inside the riscv64 reproduction image.",
+          "why": "Confirm the current branch builds cleanly and passes all 147 tests with 100% coverage on riscv64 and satisfy the mandatory reproduction gate."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499424435-49959269155-1: 'Free space left: 0 MB' and 'No space left on device (os error 28)' during dtolnay/rust-toolchain rustup install.",
+          "what": "3.14t on linux-riscv64 failed with ENOSPC on rise-riscv-runner-5jgh4e7hm (run 49959269155)"
+        },
+        {
+          "evidence": "cilog-ci-1499424435-49959269155-1: 'Free space left: 0 MB' and 'No space left on device : /home/runner/work/_temp/_github_home' during Starting job container.",
+          "what": "cp39-cp39 for manylinux_2_39_riscv64 failed with ENOSPC on rise-riscv-runner-vexjf1fwe / riscv-runner-55 (run 49959269143)"
+        },
+        {
+          "evidence": "cilog-ci-1499424435-49959269155-1: 'Error response from daemon: container ... is not running' during 'Run cp -R /staticnode/* /staticnodecontainer/'.",
+          "what": "cp314-cp314t and cp315-cp315t for manylinux_2_31_armv7l failed during container startup on ubuntu-24.04-arm (run 49959269143)"
+        },
+        {
+          "evidence": "Consequential failure: linux-riscv64 reported failure while windows, linux, alpine, and linux-distros all succeeded.",
+          "what": "all-green failed in run 49959269155"
+        }
+      ],
+      "history_digest": "0e5ac4c79b938bb810ebf2f35feaa95071554d1a47bae813e7713493c1ddb52e",
+      "open_items": [
+        "Trusted code should rerun the failed CI jobs on head 139372647685b6f46ea993f7a9ac399ac4993263; if RISE riscv64 runners repeatedly hit 0 MB free disk space on subsequent reruns, escalate to a human."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all failures in fork CI runs 49959269155 (CI) and 49959269143 (Wheel Builder) on head 139372647685b6f46ea993f7a9ac399ac4993263 as transient runner infrastructure failures (ENOSPC on two RISE riscv64 runners and container startup crash on ubuntu-24.04-arm), verified bcrypt builds and passes 147/147 tests on riscv64, and returned outcome=no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML syntax check in ubuntu-24.04-riscv reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 NOXSESSION=tests nox -v in ubuntu-24.04-riscv reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, 147/147 passed, 100% coverage, log sha256 a3de40eb9c5cca8934c497a6c49000456a38c218a98e758a62184af5a46cecea",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI rerun on riseproject-upstreaming/bcrypt",
+          "evidence": "Trusted code reruns failed jobs upon accepting outcome=no_change.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T02:45:58.998338+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "49962846551"
+    }
+  },
+  "digests": {
+    "report": "9d1a192ebd15eb02570486522bfee1f988e4b6f9a9939985188b02684fdca097"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r7-49962846551",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all failures in fork CI runs 49959269155 (CI) and 49959269143 (Wheel Builder) on head 139372647685b6f46ea993f7a9ac399ac4993263 as transient runner infrastructure failures (ENOSPC on two RISE riscv64 runners and container startup crash on ubuntu-24.04-arm), verified bcrypt builds and passes 147/147 tests on riscv64, and returned outcome=no_change so trusted code reruns the failed jobs."
+}
