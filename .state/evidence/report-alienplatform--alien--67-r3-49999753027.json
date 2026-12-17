@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-17T07:53:00.677553+00:00",
+  "contribution_id": "alienplatform--alien/67",
+  "data": {
+    "artifact": {
+      "artifact_id": 17093110382,
+      "run_id": "49999753027"
+    },
+    "changed_files": [],
+    "head_after": "55b0e6df855f649e3f493aab2f73747e7c6c8e68",
+    "head_before": "6584025edd9acfb0ae82239c5bf026c751372695",
+    "patch": {
+      "base": "6584025edd9acfb0ae82239c5bf026c751372695",
+      "head": "55b0e6df855f649e3f493aab2f73747e7c6c8e68",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/alien"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Set CARGO_BUILD_JOBS=\"4\", NEXTEST_TEST_THREADS=\"4\", CARGO_PROFILE_DEV_DEBUG=\"0\" and install pinned rui314/setup-mold@10ca16bf91dc22e05ebdc935cad9c75ea248f621 (mold-version: 2.42.1) in .github/workflows/ci-fork.yml, keeping all test steps and upstream workflow files unchanged.",
+          "evidence": "Commit 70fb1512 (#1623) and warm-cache.yml:61-65 document that 4 jobs, debug=0, and mold are required to avoid exit-143 OOM on the 16 GB ubuntu-24.04-arm runner. Verified in linux/riscv64 container (exit 0, log_sha256 d68b37efeb7dc60306c666f97a2d60cc6a02e9292a4ceaeb16506ec4bfaddcdc); Round 2 reviewers both returned OK.",
+          "lesson": "When matching ci-fast.yml memory limits for ubuntu-24.04-arm, include rui314/setup-mold as well as CARGO_BUILD_JOBS=4 and CARGO_PROFILE_DEV_DEBUG=0 because GNU ld alone OOMs (exit 143) linking workspace test binaries.",
+          "outcome": "adopted",
+          "title": "Align ci-fork.yml Rust memory bounds and mold linker with ci-fast.yml and warm-cache.yml via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect ci-fork.yml run 49983136002, python-bindings.yml run 49983135900, ci-fast.yml run 49983136117, and commit 70fb1512 (#1623).",
+          "why": "Determine why All tests passed exited 143 with a runner shutdown signal while the riscv64 wheel build passed."
+        },
+        {
+          "what": "Append one {debug} commit to .github/workflows/ci-fork.yml setting CARGO_BUILD_JOBS=4, NEXTEST_TEST_THREADS=4, CARGO_PROFILE_DEV_DEBUG=0, and pinned rui314/setup-mold 2.42.1.",
+          "why": "ci-fork.yml still carried pre-#1623 16-vCPU concurrency (12 jobs, 10 threads) and GNU ld, which OOM-kills the 4-vCPU / 16 GB ubuntu-24.04-arm runner during Rust test compilation and linking."
+        }
+      ],
+      "contribution_id": "alienplatform--alien/67",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "subagent tool returned error: Forked subagent context requires a persisted parent session. Applied the accepted P1 fix directly per review-loop instructions and validated in Round 2.",
+          "what": "Fix-pass worker subagent launch with context: \"fork\" failed."
+        }
+      ],
+      "history_digest": "d800d2f9c7ccbd7f51692852f2f133c71c911c91a7e02043941baba82a3b386f",
+      "open_items": [
+        "Verify fork PR CI run of .github/workflows/ci-fork.yml (All tests passed) on ubuntu-24.04-arm after trusted push of 55b0e6df855f649e3f493aab2f73747e7c6c8e68."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "warm-cache.yml:61-65 documents that GNU ld OOM-kills the 16 GB ubuntu-24.04-arm runner (exit 143) when linking workspace test binaries even with CARGO_BUILD_JOBS=4 and CARGO_PROFILE_DEV_DEBUG=0.",
+            "resolution": "Added pinned rui314/setup-mold@10ca16bf91dc22e05ebdc935cad9c75ea248f621 (mold-version: 2.42.1) after nextest in ci-fork.yml (commit 55b0e6df); both Round 2 reviewers confirmed resolved.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "ci-fork.yml still linked workspace test binaries with GNU ld instead of mold"
+          }
+        ],
+        "round_digests": [
+          "b1a3be39776d74689656bb8a91c15410555fd0dad900e2dbc0baa7b92ef466fa",
+          "96609136c583a0694e1cc44c6fe4e85d964473ed1a047b7b78e7984bc9b1fa2d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel reviewers against b1a3be39776d: tests/validation/security OK, simplicity/scope/conventions OK, correctness/regressions flagged 1 P1 (missing pinned rui314/setup-mold step in ci-fork.yml). Amended the {debug} commit (55b0e6df), re-validated in the linux/riscv64 container, and ran Round 2 with 2 fresh reviewers against 96609136c583; both returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed ci-fork.yml run 49983136002 exit-143 runner shutdown on ubuntu-24.04-arm during Rust workspace compilation/linking while python-bindings.yml (including riscv64 wheels) passed all 9 jobs. Appended a {debug} commit aligning ci-fork.yml with ci-fast.yml and warm-cache.yml (CARGO_BUILD_JOBS=4, NEXTEST_TEST_THREADS=4, CARGO_PROFILE_DEV_DEBUG=0, pinned rui314/setup-mold 2.42.1) for the 16 GB runner, verified in the linux/riscv64 container and via a 2-round review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI python-bindings.yml run 49983135900 on 6584025edd9a",
+          "evidence": "All 9 jobs succeeded, including wheels (ubuntu-latest, riscv64, 2_31) (job 154069578451).",
+          "result": "passed"
+        },
+        {
+          "check": "scripts/check-artifact-paths.test.py, scripts/check-artifact-paths.py, and PyYAML/env/mold assertions in linux/riscv64 container",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (20 unit tests OK, 24 files OK, log_sha256 d68b37efeb7dc60306c666f97a2d60cc6a02e9292a4ceaeb16506ec4bfaddcdc).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI ci-fork.yml run on repaired head 55b0e6df855f",
+          "evidence": "Awaits trusted push of series.bundle to riseproject-upstreaming/alien riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "alienplatform--alien/67@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:15:06.595079+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49999753027"
+    }
+  },
+  "digests": {
+    "report": "03cf5f1e461fbdcaaea6e011c0d4735fbd6122329e68a093878551f5114ca425"
+  },
+  "evidence_id": "report-alienplatform--alien--67-r3-49999753027",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed ci-fork.yml run 49983136002 exit-143 runner shutdown on ubuntu-24.04-arm during Rust workspace compilation/linking while python-bindings.yml (including riscv64 wheels) passed all 9 jobs. Appended a {debug} commit aligning ci-fork.yml with ci-fast.yml and warm-cache.yml (CARGO_BUILD_JOBS=4, NEXTEST_TEST_THREADS=4, CARGO_PROFILE_DEV_DEBUG=0, pinned rui314/setup-mold 2.42.1) for the 16 GB runner, verified in the linux/riscv64 container and via a 2-round review loop."
+}

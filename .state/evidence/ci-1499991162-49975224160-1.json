@@ -1,0 +1,145 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "a3c350545a1507952585d7355fcbf51df3b88bdc",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "de23e36b769074abf40432d1545220eb39b0cce0",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888036,
+        "name": "linux-gil-riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888254,
+        "name": "macos-gil",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888259,
+        "name": "linux-free-threaded",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888279,
+        "name": "windows-gil",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888287,
+        "name": "Tests (3.13t / free-threaded)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154042888303,
+        "name": "Tests (3.8 / gil)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154042888323,
+        "name": "macos-free-threaded",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154042888334,
+        "name": "linux-gil",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154042888471,
+        "name": "windows-free-threaded",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154043398971,
+        "name": "test-linux-riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154139705454,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/atomicx",
+    "repository_id": 1499991162,
+    "run_attempt": 1,
+    "run_id": 49975224160,
+    "test_merge_sha": null,
+    "workflow_id": 457291529,
+    "workflow_path": ".github/workflows/CI.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T07:53:00.677553+00:00",
+  "contribution_id": "runeblaze--atomicx/80",
+  "debug_present": false,
+  "evidence_id": "ci-1499991162-49975224160-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Tests (3.8 / gil)' failed (failure)",
+    "job 'windows-free-threaded' failed (failure)",
+    "job 'macos-free-threaded' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/CI.yml run 49975224160 attempt 1: failed"
+}
