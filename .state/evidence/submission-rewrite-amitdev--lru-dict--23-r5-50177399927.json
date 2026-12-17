@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T23:06:57.472626+00:00",
+  "contribution_id": "amitdev--lru-dict/23",
+  "data": {
+    "approved_head": "e64e012ac1c62afe4bbed83644148ffc9fa89088",
+    "artifact": {
+      "artifact_id": 17174951342,
+      "expires_at": "2027-01-16T23:05:02Z",
+      "run_id": "50177399927"
+    },
+    "base_sha": "6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0",
+    "body": "Add `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build-and-deploy.yml` so `Build and deploy` builds and tests Linux `riscv64` wheels alongside `aarch64` and `ppc64le`.\n\n### What this does\n\n- `pypa/cibuildwheel@v3.1.4` already supports `riscv64` using the existing `docker/setup-qemu-action@v3` (`platforms: all`) step on the `linux` runner.\n- Adding `riscv64` to `CIBW_ARCHS_LINUX` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels and runs `python -m pytest -v` inside each container (per `[tool.cibuildwheel]` in `pyproject.toml`).\n- The built wheels are written to `./wheelhouse/*.whl` and uploaded under `artifacts-linux` alongside the existing Linux architectures, so `pypi_upload` will include them on tag releases without any changes to the upload job.\n- No changes are made to source code, packaging metadata, or other platforms.",
+    "candidate_tree": "c63fea865af5289c3603d45f392a7710b8170f5a",
+    "clean_tree": "fdddc74b4b56641024fee2d39cff001227dc1018",
+    "commits": [
+      {
+        "message": "Add riscv64 to Linux cibuildwheel architectures\n\nAdd riscv64 to CIBW_ARCHS_LINUX in .github/workflows/build-and-deploy.yml\nso cibuildwheel builds and tests manylinux and musllinux riscv64 wheels\nalongside aarch64 and ppc64le.",
+        "tree": "fdddc74b4b56641024fee2d39cff001227dc1018"
+      }
+    ],
+    "head": "c73ef5f56fab527754424285bf4a9160d491d7f3",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ba45bf2f4025ce9cd7e4a8c43dda28b5e6dafe4873fe37e928e174bb8ef9d31a",
+    "text_digest": "5de6bb842fa84e130589a816b1a192ee470f7287c08c126e95b8071632faa204",
+    "title": "Add riscv64 Linux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ba45bf2f4025ce9cd7e4a8c43dda28b5e6dafe4873fe37e928e174bb8ef9d31a"
+  },
+  "evidence_id": "submission-rewrite-amitdev--lru-dict--23-r5-50177399927",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

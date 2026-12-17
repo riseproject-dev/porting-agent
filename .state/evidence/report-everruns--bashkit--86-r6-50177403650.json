@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-17T23:06:57.472626+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17174826013,
+      "run_id": "50177403650"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d1e324f7ce48ad694619a211db420f1aebe653c0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d1e324f7ce48ad694619a211db420f1aebe653c0"
+      },
+      "series": {
+        "bytes": 3343,
+        "sha256": "06320b9a8aa582bd6d8a9178d36b301fe17a05c4991b90e94038e2f4c5dbf94b",
+        "text": "From 27621527780c9412b89889af84d739556fa323c6 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 12:24:11 +0000\nSubject: [PATCH] ci(python): build riscv64 manylinux wheels on native\n ubuntu-24.04-riscv\n\nAdd a native Linux riscv64 glibc wheel build row to publish-python.yml\nusing ubuntu-24.04-riscv from RISC-V GitHub Runners [1], following the\nnative per-architecture pattern established for aarch64. Point\nactions/setup-python at the riseproject-dev/python-versions mirror for\nubuntu-24.04-riscv rows while keeping the default source for all other\nrunners.\n\nUpdate knowledge/runtimes/python-package.md and\ncrates/bashkit-python/README.md to reflect the 8 native wheel platforms.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish-python.yml | 4 ++++\n crates/bashkit-python/README.md      | 2 +-\n knowledge/runtimes/python-package.md | 8 ++++----\n 3 files changed, 9 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/publish-python.yml b/.github/workflows/publish-python.yml\nindex a9d3bf4..bd62d86 100644\n--- a/.github/workflows/publish-python.yml\n+++ b/.github/workflows/publish-python.yml\n@@ -71,6 +71,9 @@ jobs:\n           - os: linux\n             target: aarch64\n             runs-on: ubuntu-24.04-arm\n+          - os: linux\n+            target: riscv64\n+            runs-on: ubuntu-24.04-riscv\n \n           # Linux musl\n           - os: linux\n@@ -104,6 +107,7 @@ jobs:\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n         with:\n           python-version: \"3.12\"\n+          mirror: ${{ matrix.runs-on == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}\n \n       - name: Build wheels\n         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1\ndiff --git a/crates/bashkit-python/README.md b/crates/bashkit-python/README.md\nindex 7b10145..09cd081 100644\n--- a/crates/bashkit-python/README.md\n+++ b/crates/bashkit-python/README.md\n@@ -833,7 +833,7 @@ Returned by `analyze(script)`.\n \n ## Platform Support\n \n-- Linux: `x86_64`, `aarch64` (glibc and musl wheels)\n+- Linux: `x86_64`, `aarch64` (glibc and musl wheels), `riscv64` (glibc wheel)\n - macOS: `x86_64`, `aarch64`\n - Windows: `x86_64`\n - Python: `3.9` through `3.14`\ndiff --git a/knowledge/runtimes/python-package.md b/knowledge/runtimes/python-package.md\nindex 86e71b8..11ad7af 100644\n--- a/knowledge/runtimes/python-package.md\n+++ b/knowledge/runtimes/python-package.md\n@@ -46,11 +46,11 @@ checks all three against an installed wheel.\n \n ## Supported Platforms\n \n-7 platforms: Linux x86_64/aarch64 (manylinux glibc + musllinux_1_1), macOS\n-x86_64/aarch64, Windows x86_64 MSVC. Exact matrix and runners:\n-`.github/workflows/publish-python.yml`.\n+8 platforms: Linux x86_64/aarch64 (manylinux glibc + musllinux_1_1), Linux\n+riscv64 (manylinux glibc), macOS x86_64/aarch64, Windows x86_64 MSVC. Exact\n+matrix and runners: `.github/workflows/publish-python.yml`.\n \n-Thanks to abi3 (below) this is **7 native wheels per release** (one\n+Thanks to abi3 (below) this is **8 native wheels per release** (one\n `cp39-abi3` wheel per platform, each running on Python 3.9+), not one wheel per\n `{Python minor × platform}` combination.\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite on base_sha 8a7f29ac306c39c9e981ab259b8f9d243923a89a, cherry-picked 0390b958384b8c28f7aebc34643802d8364d10f6 (producing 27621527780c9412b89889af84d739556fa323c6 with identical tree 30f57ccbc9a4441e307e20d4e1dcb6945f9ba285), kept its Conventional Commits subject/body and RISC-V GitHub Runners [1] reference, and wrote the PR title/body covering all 5 required template sections and both checklist items.",
+          "evidence": "Tree SHA matches 0390b958 identically; patches.mbox sha256=06320b9a8aa582bd6d8a9178d36b301fe17a05c4991b90e94038e2f4c5dbf94b; text_digest=08cbfa4d9617fcb0465318ce401ec2044740be4534ab12b0a91276b377a24615; Round 1 review loop returned 2 OK and 1 OK with notes (0 P0, 0 P1).",
+          "lesson": "Keeping the non-debug commit clean during development makes submission_rewrite a straightforward cherry-pick with zero tree drift.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and draft template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect history.json, plan.json, CONTRIBUTING.md, .github/pull_request_template.md, recent upstream PRs (#1495, #2190, #2799, #2863), and fork CI runs on d1e324f7",
+          "why": "Verify all commit conventions, PR template requirements, reviewer expectations, and factual validation evidence before reshaping the series."
+        },
+        {
+          "what": "Create branch rewrite at base_sha 8a7f29ac30 and cherry-pick the single non-debug commit 0390b958 (omitting {debug} commits ba915557, d3e62c73, d1e324f7)",
+          "why": "Rebuild the approved series without fork-only debug commits while preserving exact tree equality and Conventional Commits formatting."
+        },
+        {
+          "what": "Draft PR title and body matching .github/pull_request_template.md and run Round 1 review loop with 3 fresh read-only reviewers",
+          "why": "Independently verify commit conventions, tree fidelity, template compliance, factual accuracy, and reviewer expectations before delivery."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "cbcdd33075847096c42c3fccfbac64a6d2df54019af53264e76f38ae2b8947d3",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted run 50121345325 is not listed in local history.json (which only carries windows-signing run 50121345415 for d1e324f7) and suggested confirming it resolves to the passing python.yml run.",
+            "resolution": "Already verified via github-authenticated actions_list: run 50121345325 is the Python workflow on d1e324f7ce48ad694619a211db420f1aebe653c0 with conclusion=success. No text edit needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Confirm fork Python workflow run ID 50121345325 cited in PR body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that while fail-fast: false keeps other platform legs running, inspect and publish depend on build so a failing riscv64 leg would block publishing until resolved or reverted.",
+            "resolution": "Optional wording note; current Risk section already notes the riscv64 leg could fail and reverting the 3-line matrix entry restores the prior 7-wheel matrix.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional Risk clarification that inspect/publish depend on build"
+          }
+        ],
+        "round_digests": [
+          "06320b9a8aa582bd6d8a9178d36b301fe17a05c4991b90e94038e2f4c5dbf94b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers on series 06320b9a and PR text 08cbfa4d covering commit conventions/tree fidelity, PR template/factual accuracy, and reviewer expectations/scope. Verdicts: OK, OK with notes (2 P2), OK. Zero P0 or P1 findings; stopped with optional_only.",
+        "text_digest": "08cbfa4d9617fcb0465318ce401ec2044740be4534ab12b0a91276b377a24615"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for everruns/bashkit on branch rewrite from base_sha 8a7f29ac30 by cherry-picking the single non-debug commit (0390b958 -> 27621527), dropping all three {debug} commits, and writing the PR title and description following .github/pull_request_template.md and CONTRIBUTING.md. Passed Round 1 review loop (3 fresh reviewers: 2 OK, 1 OK with notes; 0 P0, 0 P1, 2 optional P2 notes).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree SHA equality between rewrite HEAD (27621527) and approved non-debug commit (0390b958)",
+          "evidence": "Both resolve to tree 30f57ccbc9a4441e307e20d4e1dcb6945f9ba285; all three {debug} commits omitted.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs on expected_head d1e324f7ce48ad694619a211db420f1aebe653c0 via github-authenticated",
+          "evidence": "Python run 50121345325, CI run 50121345339, Coverage run 50121345319, Windows signing run 50121345415 all completed with conclusion=success.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent review loop (3 fresh read-only reviewers)",
+          "evidence": "Reviewer 1 (commit conventions/tree/attribution): OK; Reviewer 2 (PR text/template/accuracy): OK with notes (2 P2); Reviewer 3 (expectations/scope/owner items): OK.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T22:43:14.522770+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "50177403650"
+    }
+  },
+  "digests": {
+    "report": "fe5e3f126104b32cf412fdf5d1d16e5a935786870e5f1584dff2994802ab5224"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r6-50177403650",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for everruns/bashkit on branch rewrite from base_sha 8a7f29ac30 by cherry-picking the single non-debug commit (0390b958 -> 27621527), dropping all three {debug} commits, and writing the PR title and description following .github/pull_request_template.md and CONTRIBUTING.md. Passed Round 1 review loop (3 fresh reviewers: 2 OK, 1 OK with notes; 0 P0, 0 P1, 2 optional P2 notes)."
+}

@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-17T23:06:57.472626+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17172853018,
+      "run_id": "50173300777"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "c41b173718440d157b915d630f2a36400353dc48",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of CI constraints on head c41b173718440d157b915d630f2a36400353dc48:\n\n1. CI run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50164101861 (attempt 1) job 'tests on ubuntu-rolling:armv7l' (https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50164101861/job/154694584001) failed:\n   - Cause: Transient GitHub-hosted ubuntu-24.04-arm runner container startup crash, unrelated to the patch. After docker pulled and started ghcr.io/pyca/cryptography-runner-ubuntu-rolling:armv7l (sha256:f4064ca476398a022bbc9c48e2382ad876bb7f055e509122583e6d35d5c9d8fb), the container immediately exited before step 1 (actions/checkout), failing docker exec with 'Error response from daemon: container 61cbe3edf12cc08e0846355b9fd9c149b497bc1bc077e9bb69ef865224db0db7 is not running'.\n   - Not caused by the series: git diff d69b5026582f014cccbfe1cb3ba9e513fe540973..c41b173718440d157b915d630f2a36400353dc48 does not touch jobs.linux-distros in .github/workflows/ci.yml at all.\n   - Not an upstream-failing job under Rule 3: in the newest completed upstream CI run on main (https://github.com/pyca/bcrypt/actions/runs/49212228371, head d69b5026582f014cccbfe1cb3ba9e513fe540973), 'tests on ubuntu-rolling:armv7l' (https://github.com/pyca/bcrypt/actions/runs/49212228371/job/151396116552) passed, and it also passed in previous fork CI runs 49922296478 and 49959269155. Disabling it in a {debug} commit is forbidden by Rule 3 and Rule 5.\n   - Action: No code change; return outcome=no_change with operation=none so trusted code reruns the failed jobs.\n\n2. CI run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50164101861 job 'all-green' (https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50164101861/job/154717054992) failed:\n   - Cause: Consequential failure because linux-distros failed solely due to 'tests on ubuntu-rolling:armv7l'. All other 30 executed jobs in CI passed, including 'tests on linux-riscv64' (https://github.com/riseproject-upstreaming/b [truncated: 918 more characters]",
+        "expected_head": "c41b173718440d157b915d630f2a36400353dc48",
+        "failure_cluster": "transient_armv7l_container_startup_crash",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "gh act was not run because no workflow files were modified and live fork CI already verified both workflows on head c41b173718440d157b915d630f2a36400353dc48"
+        ],
+        "validation_performed": [
+          "Verified git diff d69b5026582f014cccbfe1cb3ba9e513fe540973..c41b173718440d157b915d630f2a36400353dc48 does not modify jobs.linux-distros in .github/workflows/ci.yml",
+          "Verified fork Wheel Builder run 50164101819 passed (44/44 executed jobs including all 3 manylinux_2_39_riscv64 jobs) and fork CI run 50164101861 passed 30/32 executed jobs including tests on linux-riscv64",
+          "Verified upstream pyca/bcrypt CI run 49212228371 on main passed tests on ubuntu-rolling:armv7l (job 151396116552)",
+          "Ran nox -v (NOXSESSION=tests) in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 on linux/riscv64: 147/147 tests passed with 100% coverage (exit 0, log sha256 a3a916e248ac8f93f4dfd577c0cd07102664f62fc5f23c8a0c09aae812c4dca9)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that tests on ubuntu-rolling:armv7l failed during container startup before actions/checkout, that the series does not touch jobs.linux-distros, that all riscv64 CI and Wheel Builder jobs passed on c41b173718440d157b915d630f2a36400353dc48, and that upstream CI run 49212228371 passed tests on ubuntu-rolling:armv7l.",
+          "evidence": "Fork CI 50164101861: 30/32 passed including tests on linux-riscv64; only ubuntu-rolling:armv7l failed with 'container ... is not running' before checkout, causing all-green to fail. Fork Wheel Builder 50164101819: 44/44 passed. Upstream CI 49212228371: ubuntu-rolling:armv7l passed. Local riscv64 nox: 147/147 passed, 100% coverage (log sha256 a3a916e248ac8f93f4dfd577c0cd07102664f62fc5f23c8a0c09aae812c4dca9).",
+          "lesson": "When a non-riscv64 job fails due to a transient runner container startup crash and passes in the latest upstream run on main, returning outcome=no_change lets trusted code rerun the failed jobs without violating Rule 3 or Rule 5.",
+          "outcome": "adopted",
+          "title": "Return no_change to trigger trusted rerun of transient armv7l container startup crash"
+        },
+        {
+          "description": "Evaluated whether tests on ubuntu-rolling:armv7l qualifies as a job that already fails upstream under Rule 3.",
+          "evidence": "Upstream pyca/bcrypt CI run https://github.com/pyca/bcrypt/actions/runs/49212228371 on main passed tests on ubuntu-rolling:armv7l (job 151396116552), and previous fork CI runs 49922296478 and 49959269155 also passed it.",
+          "lesson": "Do not disable a non-riscv64 job in {debug} when it passes in the newest completed upstream run against base_ref.",
+          "outcome": "abandoned",
+          "title": "Disable tests on ubuntu-rolling:armv7l in a {debug} commit under Rule 3"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 50164101861, fork Wheel Builder run 50164101819, and upstream pyca/bcrypt CI run 49212228371, plus the fork git diff against base_sha.",
+          "why": "Determine whether the tests on ubuntu-rolling:armv7l failure was caused by the series, qualifies for Rule 3 {debug} disablement, or is a transient runner failure requiring no_change rerun."
+        },
+        {
+          "what": "Ran mandatory riscv64 reproduction (nox -v with NOXSESSION=tests) in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702.",
+          "why": "Verify bcrypt builds and passes all tests on linux/riscv64 and satisfy the mandatory reproduction gate for a no_change Result."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 10,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499424435-50164101861-1: 'Error response from daemon: container 61cbe3edf12cc08e0846355b9fd9c149b497bc1bc077e9bb69ef865224db0db7 is not running' during actions/checkout on GitHub Actions 1000007996 (job 154694584001).",
+          "what": "tests on ubuntu-rolling:armv7l failed during container startup on ubuntu-24.04-arm in fork CI run 50164101861"
+        },
+        {
+          "evidence": "Consequential failure: linux-distros reported failure due to tests on ubuntu-rolling:armv7l while windows, linux, linux-riscv64, and alpine all succeeded (job 154717054992).",
+          "what": "all-green failed in fork CI run 50164101861"
+        }
+      ],
+      "history_digest": "68e9e7a814725333b0c62df42784893e8e7d2ba7f02a67f20d5f47528abf39bf",
+      "open_items": [
+        "Trusted code rerun of failed jobs in fork CI run 50164101861 on head c41b173718440d157b915d630f2a36400353dc48."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the only failure on head c41b173718440d157b915d630f2a36400353dc48 (tests on ubuntu-rolling:armv7l and consequential all-green in fork CI run 50164101861) as a transient ubuntu-24.04-arm container startup crash unrelated to the series. Fork Wheel Builder run 50164101819 passed completely (44/44 executed jobs, including all 3 manylinux_2_39_riscv64 jobs), tests on linux-riscv64 passed in CI run 50164101861, upstream CI run 49212228371 passed armv7l, and local riscv64 nox tests passed 147/147 (100% coverage). Returned outcome=no_change so trusted code reruns the failed CI jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 reproduction build and test suite (nox -v, NOXSESSION=tests)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 147/147 passed, 100% coverage; log sha256 a3a916e248ac8f93f4dfd577c0cd07102664f62fc5f23c8a0c09aae812c4dca9",
+          "result": "passed"
+        },
+        {
+          "check": "Fork Wheel Builder run 50164101819 on head c41b173718440d157b915d630f2a36400353dc48",
+          "evidence": "44/44 executed jobs succeeded including cp39-cp39, cp314-cp314t, and cp315-cp315t for manylinux_2_39_riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream pyca/bcrypt CI run 49212228371 on main",
+          "evidence": "tests on ubuntu-rolling:armv7l (job 151396116552) succeeded on d69b5026582f014cccbfe1cb3ba9e513fe540973",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r10:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T22:19:25.256909+00:00",
+      "revision": 10,
+      "task": "development_repair",
+      "worker_run_id": "50173300777"
+    }
+  },
+  "digests": {
+    "report": "4f88e6812ab0caae5d3ef03fec3840e59c0210fed493f8863d9236e723f7b7a6"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r10-50173300777",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the only failure on head c41b173718440d157b915d630f2a36400353dc48 (tests on ubuntu-rolling:armv7l and consequential all-green in fork CI run 50164101861) as a transient ubuntu-24.04-arm container startup crash unrelated to the series. Fork Wheel Builder run 50164101819 passed completely (44/44 executed jobs, including all 3 manylinux_2_39_riscv64 jobs), tests on linux-riscv64 passed in CI run 50164101861, upstream CI run 49212228371 passed armv7l, and local riscv64 nox tests passed 147/147 (100% coverage). Returned outcome=no_change so trusted code reruns the failed CI jobs."
+}
