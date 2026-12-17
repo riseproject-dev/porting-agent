@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T13:39:02.410241+00:00",
+  "cause": {
+    "id": "50061140281",
+    "type": "result"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-abseil--abseil-cpp--625-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50065754714
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 2
+  }
+}
