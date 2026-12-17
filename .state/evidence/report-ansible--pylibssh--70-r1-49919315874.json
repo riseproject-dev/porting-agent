@@ -1,0 +1,162 @@
+{
+  "collected_at": "2026-12-17T00:35:50.219920+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "artifact": {
+      "artifact_id": 17065430309,
+      "run_id": "49919315874"
+    },
+    "changed_files": [
+      ".github/workflows/build-manylinux-container-images.yml",
+      "docs/changelog-fragments/72569bd0.contrib.rst"
+    ],
+    "head_after": "207155071756f81378cd52b90e376b5b117639df",
+    "head_before": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "patch": {
+      "base": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+      "head": "207155071756f81378cd52b90e376b5b117639df",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pylibssh"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially combined the workflow edit and an orphan Towncrier fragment (+riscv64-manylinux-image.contrib.rst) in a single commit (0d82d5db).",
+          "evidence": "Round 1 reviewers identified that .pre-commit-config.yaml's changelogs-rst hook strictly requires filenames matching (\\d+|[0-9a-f]{7}|[0-9a-f]{8}|[0-9a-f]{40}).<category>.rst and rejects '+' prefixes.",
+          "lesson": "Always check .pre-commit-config.yaml custom local hooks in addition to towncrier itself; before a PR number exists, use a 2-commit split where commit 2 names the fragment after commit 1's 8-char SHA.",
+          "outcome": "abandoned",
+          "title": "Single commit with orphan +riscv64-manylinux-image.contrib.rst fragment"
+        },
+        {
+          "description": "Commit 1 (72569bd0) adds the manylinux_2_39_riscv64 include entry and 60m timeout in .github/workflows/build-manylinux-container-images.yml; Commit 2 (20715507) adds docs/changelog-fragments/72569bd0.contrib.rst.",
+          "evidence": "Passed yamllint --strict, check-jsonschema (github-workflows and github-workflows-require-timeout), codespell, towncrier --draft, changelogs-rst regex, riscv64 libssh+wheel+pytest-smoke (exit 0, sha256 54741693d7984cd719a67acbcbb76de86b70e020e02c044b515e75aebb88e690), and Round 2 review (3/3 reviewers OK/OK with notes, P0 closed).",
+          "lesson": "Splitting the code change and its SHA-named changelog fragment keeps commits atomic and satisfies both changelogs-rst and template.j2 :commit: rendering.",
+          "outcome": "adopted",
+          "title": "Two-commit Stage 1 series with SHA-named Towncrier fragment"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream ansible/pylibssh commit and PR history (#740, #810, #847, #881, #910, #920, commit 42385d5) and inspected quay.io/pypa/manylinux_2_39_riscv64:latest on linux/riscv64.",
+          "why": "Confirm two-stage manylinux container-image precedent, QEMU runner topology, and base image compatibility with build-scripts/manylinux-container-image/*."
+        },
+        {
+          "what": "Added manylinux_2_39_riscv64 matrix include entry and 60-minute timeout to .github/workflows/build-manylinux-container-images.yml and a Towncrier changelog fragment under docs/changelog-fragments/.",
+          "why": "Implement Stage 1 of plan-ansible--pylibssh--70-r0 so the project builds and publishes the pre-built libssh container image required before Stage 2 enables riscv64 wheels."
+        },
+        {
+          "what": "Built libssh 0.12.2 and ansible-pylibssh wheel and ran pytest -m smoke directly inside the mandatory ubuntu-24.04-riscv reproduction image, plus ran YAML/schema/Towncrier/codespell checks and a 2-round review loop.",
+          "why": "Verify riscv64 build and smoke-test compatibility and ensure all workflow, lint, and commit-convention checks pass before delivery."
+        }
+      ],
+      "contribution_id": "ansible--pylibssh/70",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "mirrors.rockylinux.org returned Curl error (60) self-signed cert from egress proxy; ports.ubuntu.com returned 403 Forbidden; gitlab.com returned cert error. Worked around for local riscv64 reproduction by building libssh-0.12.2 from GitHub mirror archive.",
+          "what": "Local docker build of build-scripts/manylinux-container-image/Dockerfile and apt-get install libssh-dev inside ubuntu-24.04-riscv failed due to sandbox egress allowlist"
+        },
+        {
+          "evidence": "Compiling libssh 0.12.2 + 7 Cython extensions serially at -O3 exceeded 1800s under QEMU; setting CFLAGS='-O1' for the local reproduction completed the full libssh + wheel build + smoke tests cleanly with exit 0.",
+          "what": "Initial riscv64 wheel build at default -O3 timed out at 1800s under QEMU after building libssh 0.12.2"
+        }
+      ],
+      "history_digest": "7cb0ec6519de9e2fc6eb62b9f85bd5594c8fac3df9fdbe2cec4fca5023fed3ef",
+      "open_items": [
+        "Measure actual wall-clock duration of the manylinux_2_39_riscv64 Buildah job on the fork PR run of build-manylinux-container-images.yml and tune the 60-minute timeout if needed.",
+        "After Stage 1 merges upstream to devel and publishes ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2, follow up with Stage 2 (.cibuildwheel.toml and .github/workflows/ci-cd.yml)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "docs/changelog-fragments/+riscv64-manylinux-image.contrib.rst did not match .pre-commit-config.yaml's changelogs-rst exclude regex requiring a PR number or 7/8/40-char lowercase hex commit SHA.",
+            "resolution": "Split into 2 commits and renamed the fragment to docs/changelog-fragments/72569bd0.contrib.rst matching commit 1's 8-char SHA; all 3 Round 2 reviewers confirmed P0 closed.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Orphan changelog fragment filename rejected by changelogs-rst pre-commit hook"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit 0d82d5db opened its body with imperative phrasing rather than descriptive prose explaining why the change is needed.",
+            "resolution": "Rewrote both commit bodies in descriptive prose explaining motivation; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit body used imperative phrasing instead of descriptive prose"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "on.push.branches is restricted to [devel], so plain pushes to riscv64-dev only trigger ci-cd.yml while PRs targeting devel or workflow_dispatch trigger build-manylinux-container-images.yml.",
+            "resolution": "No workflow change needed; development CI runs on the same-fork PR from riscv64-dev to devel.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "build-manylinux-container-images.yml does not trigger on plain push to riscv64-dev"
+          }
+        ],
+        "round_digests": [
+          "a478fbb1cbed7f439a84f801d8dd613a0e5218203cc0ff5a957217cc6202e244",
+          "814b4ad93dac6db8347751906eb235db5de2827cb86d9a90a760f0fa3f2bce31"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds of 3 fresh independent reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions). Round 1 caught a P0 pre-commit changelogs-rst filename violation (+riscv64-manylinux-image.contrib.rst) and a P2 commit-body prose note. Fixed via worker child into a 2-commit series with SHA-named fragment docs/changelog-fragments/72569bd0.contrib.rst; Round 2 confirmed the P0 closed with zero remaining P0/P1 findings (verdicts: OK with notes, OK, OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented Stage 1 riscv64 support by adding a manylinux_2_39_riscv64 container build and 60-minute timeout to .github/workflows/build-manylinux-container-images.yml (commit 72569bd0) and a matching Towncrier changelog fragment docs/changelog-fragments/72569bd0.contrib.rst (commit 20715507). Verified libssh 0.12.2 + ansible-pylibssh wheel build and smoke tests on linux/riscv64 and closed a Round 1 P0 pre-commit hook finding in Round 2.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 build of libssh 0.12.2 + ansible-pylibssh wheel + pytest -m smoke in mandatory reproduction image",
+          "evidence": "exit 0, 4 passed in 29.50s, log sha256 54741693d7984cd719a67acbcbb76de86b70e020e02c044b515e75aebb88e690",
+          "result": "passed"
+        },
+        {
+          "check": "yamllint --strict -c .yamllint .github/workflows/build-manylinux-container-images.yml",
+          "evidence": "exit 0, no warnings or errors",
+          "result": "passed"
+        },
+        {
+          "check": "check-jsonschema (vendor.github-workflows and github-workflows-require-timeout)",
+          "evidence": "exit 0, ok -- validation done for both schemas",
+          "result": "passed"
+        },
+        {
+          "check": "codespell and changelogs-rst regex + towncrier build --draft",
+          "evidence": "exit 0; 72569bd0.contrib.rst matches changelogs-rst exclude regex and renders cleanly in draft changelog",
+          "result": "passed"
+        },
+        {
+          "check": "Full Buildah build of build-scripts/manylinux-container-image/Dockerfile",
+          "evidence": "Blocked locally by sandbox egress allowlist (mirrors.rockylinux.org and gitlab.com); will run in fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ansible--pylibssh/70@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:15:44.364179+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49919315874"
+    }
+  },
+  "digests": {
+    "report": "09358754b670c612c86e6d90795b614bbac9a3197bfab50be893b08730cbf2b1"
+  },
+  "evidence_id": "report-ansible--pylibssh--70-r1-49919315874",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented Stage 1 riscv64 support by adding a manylinux_2_39_riscv64 container build and 60-minute timeout to .github/workflows/build-manylinux-container-images.yml (commit 72569bd0) and a matching Towncrier changelog fragment docs/changelog-fragments/72569bd0.contrib.rst (commit 20715507). Verified libssh 0.12.2 + ansible-pylibssh wheel build and smoke tests on linux/riscv64 and closed a Round 1 P0 pre-commit hook finding in Round 2."
+}

@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-17T00:35:50.219920+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "artifact": {
+      "artifact_id": 17065550565,
+      "run_id": "49929269682"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32",
+    "head_before": "706664c562d85062ea933b92e7142c02682b9347",
+    "patch": {
+      "base": "706664c562d85062ea933b92e7142c02682b9347",
+      "head": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-tinyxml2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated switching the wheel job from `pipx install cibuildwheel` to `uses: pypa/cibuildwheel@v3` as suggested as one option in the plan.",
+          "evidence": "GitHub API lookup of pypa/cibuildwheel ref `v3` returned 404 (no floating v3 tag), and pypa/cibuildwheel@main action.yml requires pip 26.1+ when using system python3 on non-X64/ARM64 runners, whereas ubuntu-24.04-riscv ships pip 24.0.",
+          "lesson": "Keep `pipx install cibuildwheel` for existing runners and install cibuildwheel via a guarded venv with `pip install -U pip` on ubuntu-24.04-riscv.",
+          "outcome": "abandoned",
+          "title": "Replacing pipx with pypa/cibuildwheel@v3 action"
+        },
+        {
+          "description": "Added ubuntu-24.04-riscv to wheel and test-wheel matrices, set CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64, guarded pipx and setup-python with `matrix.os != 'ubuntu-24.04-riscv'`, and created venvs under `${{ runner.temp }}` on ubuntu-24.04-riscv.",
+          "evidence": "Direct riscv64 container reproduction exited 0 (log sha256 71f6057929cb230e5a64eb91a12e80d75f06c8ec41114963ab452af041e347f4): cibuildwheel 4.4.0 selected cp314-manylinux_riscv64, cmeel built cmeel_tinyxml2-11.0.0-0-py3-none-manylinux_2_39_riscv64.whl with xmltest 1/1 passing, simple503 + pip installed it on Python 3.12, and ctypes.CDLL loaded libtinyxml2.so. All 3 reviewers returned OK.",
+          "lesson": "Upgrading pip in its own step before installing packages on ubuntu-24.04-riscv is critical so pip 26.x selects manylinux_2_31_riscv64 wheels (such as cmake-4.5.1) instead of sdists.",
+          "outcome": "adopted",
+          "title": "Guarded venv setup for cibuildwheel and test-wheel on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited repository history, PRs, pypa/cibuildwheel action.yml, and riscv64 wheel build/test behavior in ubuntu-24.04-riscv.",
+          "why": "Confirm the smallest workflow change matching cmake-wheel's native per-architecture topology and verify all dependencies resolve as public PyPI wheels."
+        },
+        {
+          "what": "Updated .github/workflows/release.yml to add ubuntu-24.04-riscv to wheel and test-wheel matrices with guarded venv steps and CIBW_MANYLINUX_RISCV64_IMAGE.",
+          "why": "Enable native manylinux_2_39_riscv64 wheel build, test, and release without altering existing x86_64, aarch64, or macOS jobs."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "pip 24.0 downloaded cmake-4.5.1.tar.gz and attempted to compile cmake from source instead of selecting cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl. Splitting `pip install -U pip` into a prior step resolved the wheel immediately.",
+          "what": "Initial container reproduction timed out at 600s when `pip install -U pip build cmeel[build]` ran in one command under pip 24.0."
+        }
+      ],
+      "history_digest": "97bba692a332b108b3e36d5e4c3006ea7a61007952c545cc3fa6b7bb37873e9e",
+      "open_items": [
+        "Fork CI verification on native ubuntu-24.04-riscv and existing matrix runners will run after trusted push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1deb364bc775abcf1f0c07b54c6c3903e899d55dc41438ef7aa4e4913ab08b47"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series digest 1deb364bc775abcf1f0c07b54c6c3903e899d55dc41438ef7aa4e4913ab08b47 (commit 84a7158f155b56e78f4978a5d35ea75b6cbf9a32). All three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build and test matrix entries to .github/workflows/release.yml with guarded venv setup for cibuildwheel and test-wheel; verified full riscv64 wheel build, xmltest, simple503 install, and libtinyxml2.so CDLL load in the ubuntu-24.04-riscv reproduction image, and passed a 3-reviewer round cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct riscv64 wheel build, CTest xmltest, cibuildwheel identifier selection, simple503 install, and ctypes.CDLL load",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0; log sha256 71f6057929cb230e5a64eb91a12e80d75f06c8ec41114963ab452af041e347f4",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit.ci hygiene on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + CRLF/whitespace/EOF checks passed on fork/.github/workflows/release.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and Rule 8 reference line",
+          "evidence": "Commit 84a7158f155b56e78f4978a5d35ea75b6cbf9a32 has 39-char title without period, mentions RISC-V GitHub Runners [1], ends with `[1]: https://ci.riseproject.dev/`, and has no AI mentions",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow execution",
+          "evidence": "Runs on fork PR after trusted push; gh act skipped because cibuildwheel requires Docker-in-Docker",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-tinyxml2/38@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:10:01.989637+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49929269682"
+    }
+  },
+  "digests": {
+    "report": "fab314453da4fd5c2c68a083445320b8bc3ab9de5abc2363e8693465243f8476"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-tinyxml2--38-r1-49929269682",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build and test matrix entries to .github/workflows/release.yml with guarded venv setup for cibuildwheel and test-wheel; verified full riscv64 wheel build, xmltest, simple503 install, and libtinyxml2.so CDLL load in the ubuntu-24.04-riscv reproduction image, and passed a 3-reviewer round cleanly."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T00:35:50.219920+00:00",
+  "cause": {
+    "id": "49919315874",
+    "type": "result"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "branch_head": "207155071756f81378cd52b90e376b5b117639df",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "207155071756f81378cd52b90e376b5b117639df",
+    "previous_head": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "report_evidence_id": "report-ansible--pylibssh--70-r1-49919315874",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49942625493
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

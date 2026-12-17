@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T00:35:50.219920+00:00",
+  "cause": {
+    "id": "49938336089",
+    "type": "result"
+  },
+  "contribution_id": "fornwall--advent-of-code/62",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-fornwall--advent-of-code--62-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49942625493
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}
