@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-17T12:07:45.800328+00:00",
+  "cause": {
+    "id": "tick-r0",
+    "type": "tick"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50048951016
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "activity": "provisioning"
+  }
+}

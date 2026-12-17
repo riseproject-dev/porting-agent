@@ -1,0 +1,163 @@
+{
+  "collected_at": "2026-12-17T12:07:45.800328+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yaml",
+      ".github/workflows/tests.yaml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "a8dfa67d85d93412a5873844789f7b619f9132e1",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "build:",
+          "fix:",
+          "refactor:",
+          "feat:",
+          "pyproject:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-ab9d91357636af9408a879a92cbc783a",
+        "path": ".state/evidence/history-ab9d91357636af9408a879a92cbc783a.json",
+        "sha256": "7bd1348914fa7ddda986d8639c3b46472c5b9f4cf46f7a1c430f681459348966"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499866780-49934892065-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'pre-commit' failed (failure)",
+            "job 'lint' failed (failure)",
+            "job 'test (macos, 3.10)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/wheels.yaml run 49934892065 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All direct and transitive runtime dependencies of beancount 3.2.3 have pure-Python or native riscv64 wheels on public PyPI. Comparing the graph against `pyproject.toml` at `master` (`a8dfa67`): the three direct runtime edges (`click`, `regex`, `python-dateutil`) and transitive edge (`tzdata`) match exactly. As expected for PyPI metadata graphs, PEP 517 build-system dependencies (`meson-python`, `meson`, `flex-bin`, `bison-bin`, `winflexbison-bin`) and test-group dependencies (`pytest`) are omitted from the graph's runtime edges and were audited separately against PyPI and `pypi.riseproject.dev`. Reverse dependencies in the graph show no PyPI edges recorded, while Debian/Ubuntu Resolute records `python3-beancount` as a dependency of `python3-beanprice`, `python3-beanquery`, `python3-beangulp`, `python3-beangrow`, and `python3-fava` (four of which already have `riscv64` packages)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yaml",
+                ".github/workflows/tests.yaml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`pyproject.toml` must exclude `riscv64` from the `flex-bin` and `bison-bin` PEP 517 build requirements so isolated builds on `linux/riscv64` use system `flex`/`bison` instead of failing on `ziglang` sdists. `.github/workflows/wheels.yaml` must add the `riscv64` matrix row (`ubuntu-24.04-riscv`) and install `flex` and `bison` in the `manylinux_2_39_riscv64` container via `CIBW_BEFORE_ALL_LINUX`. `meson.build` already locates system `bison >= 3.8.0` and `flex >= 2.6.4` and compiles cleanly on `riscv64` without changes.",
+                  "paths": [
+                    "pyproject.toml",
+                    ".github/workflows/wheels.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/wheels.yaml` can run wheel smoke/unit tests (optionally deselecting the two checkout-dependent tests identified in `riseproject-dev/python-wheels`), and `.github/workflows/tests.yaml` is included in case a `riscv64` test job is desired alongside `ubuntu-latest` (note `aarch64` is not currently in `tests.yaml`).",
+                  "paths": [
+                    ".github/workflows/tests.yaml",
+                    ".github/workflows/wheels.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/wheels.yaml` is the sole release workflow; its `upload` job triggers on `[0-9]+.[0-9]+.[0-9]+` tags and publishes `manylinux*` wheels to PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`), which automatically picks up `manylinux_2_39_riscv64` artifacts once built by the `wheels` job.",
+                  "paths": [
+                    ".github/workflows/wheels.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares PEP 517 `[build-system].requires` where `flex-bin` and `bison-bin` currently match all Linux architectures; adding `and platform_machine != \"riscv64\"` unblocks both `cibuildwheel` and source/sdist installs on `linux/riscv64`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Beancount's documentation (`README.rst` and `https://beancount.github.io/docs/installing_beancount/`) does not list supported wheel CPU architectures, so no documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All C, Flex, and Bison sources in `beancount/parser/` are portable C with no architecture-specific assembly, intrinsics, or CPU checks (only `#ifdef _MSC_VER` in `tokens.h`), and compiled cleanly on `linux/riscv64` in the reproduction container.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-beancount--beancount--87-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-beancount--beancount--87-r0.json",
+            "sha256": "30c78738ade4a85b3e304e68edb68e5347292595243f86188bd001f5c4779597"
+          },
+          "summary": "Planned riscv64 wheel support for beancount/beancount (decision: develop, admission_class: configuration_integration). PyPI 3.2.3 lacks riscv64 wheels, while all runtime, test, and Meson/Ninja build dependencies have pure-Python or riscv64 wheels on public PyPI and the C parser builds and passes tests cleanly on linux/riscv64. Recommended gating flex-bin/bison-bin away from riscv64 in pyproject.toml and adding a native ubuntu-24.04-riscv row to .github/workflows/wheels.yaml using system flex and bison inside manylinux_2_39_riscv64."
+        }
+      ],
+      "requested_at": "2026-12-17T12:07:45.800328+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/beancount/beancount\n\n### Packages\n\nbeancount\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-beancount.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/beancount\n- version analysed: 3.2.3 (no riscv64 wheel on pypi.org)\n- build requirements: `bison-bin;`, `sys_platform`, `==`, `\"linux\"`, `or`, `sys_platform`, `==`, `\"darwin\"`, `flex-bin;`, `sys_platform`, `==`, `\"linux\"` (+6 more)\n- runtime dependencies: `click>=7.0`, `python-dateutil>=2.6.0`, `regex>=2022.9.13`\n- test requirements used downstream: `pytest`\n- dependencies with only an sdist on pypi.org: `bison-bin`, `flex-bin`\n- Ubuntu 26.04 riscv64 package: `python3-beancount`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "40fe9de19dc03331c47aa7e59737ec55566e09602a24f3ed0653a8f7b7a44368",
+        "id": 6703562347,
+        "number": 87,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/87"
+      }
+    },
+    "contribution_id": "beancount--beancount/87",
+    "dedupe_key": "beancount--beancount/87@g0.r3:development_repair",
+    "distributions": [
+      "beancount"
+    ],
+    "expected_head": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/beancount",
+    "fork_name": "beancount",
+    "fork_repository_id": 1499866780,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499866780-49934892065-1",
+      "plan-beancount--beancount--87-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 87,
+    "upstream": "beancount/beancount",
+    "upstream_facing": false,
+    "upstream_repository_id": 266158455
+  },
+  "digests": {
+    "task_id": "ab9d91357636af9408a879a92cbc783af76d3d4c03af4b16d07febc05a43de8c"
+  },
+  "evidence_id": "task-ab9d91357636af9408a879a92cbc783a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task beancount--beancount/87@g0.r3:development_repair"
+}
