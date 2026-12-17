@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T01:57:42.059004+00:00",
+  "cause": {
+    "id": "resume-provisioning-of-projects-without-workflows",
+    "type": "migration"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "from_state": "queued.waiting_human",
+    "refunded": {
+      "github_failures": 3
+    },
+    "to_state": "queued.idle",
+    "why": "a 404 on the workflows listing of a project without .github/workflows was counted as a failed read"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 0
+  },
+  "kind": "record_provisioning_read_refund",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49955092429
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "idle",
+    "revision": 1
+  }
+}
