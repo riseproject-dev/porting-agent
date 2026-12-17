@@ -1,0 +1,131 @@
+{
+  "collected_at": "2026-12-17T19:20:59.682837+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "artifact": {
+      "artifact_id": 17154142367,
+      "run_id": "50125572723"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/lint.yml",
+      ".github/workflows/nox.yml",
+      "src/idl.rs"
+    ],
+    "head_after": "9747fbd45211fa3c438296624e79dccea0fd4cc0",
+    "head_before": "f8648f1174c9582bf848e340b4dc74614659c92a",
+    "patch": {
+      "base": "f8648f1174c9582bf848e340b4dc74614659c92a",
+      "head": "9747fbd45211fa3c438296624e79dccea0fd4cc0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/anchorpy-core"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev on base_sha 353a8e2dbdaf9dd16bad40cc451daeb16894365f with commit a4bf241 (src/idl.rs lifetime fix), commit 0467e5c (build.yml, release.yml, lint.yml, nox.yml updates), and commit 9747fbd (adding riscv64 to linux-cross).",
+          "evidence": "HEAD 9747fbd45211fa3c438296624e79dccea0fd4cc0; patches.mbox sha256 e87ace30a4bb95f0c72ac62f1dd989413fc2516a474f9226d341301f9676ec20; all 3 reviewers returned OK with 0 findings.",
+          "lesson": "Rewriting from base_sha cleanly satisfies Rule 9 commit separation while preserving all required updates from f8648f1.",
+          "outcome": "adopted",
+          "title": "3-commit rewrite separating Rust lint fix, CI workflow modernization, and riscv64 target"
+        },
+        {
+          "description": "Upgraded pip inside a Python 3.12 venv in the riscv64 container to use the prebuilt maturin 1.16.0 riscv64 wheel, built anchorpy_core with RUSTFLAGS=\"-D warnings\", installed the wheel, and ran pytest -v.",
+          "evidence": "Exit 0, log sha256 212184b7ca2aaafad4cf7e66806de9b2b495ffba8af2d183f40394ca1e29b5c1; built anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl (882499 bytes) with 0 warnings and passed 4/4 pytest tests in 0.55s.",
+          "lesson": "Using CARGO_TARGET_DIR=/tmp/cargo-target keeps ./fork clean and confirms src/idl.rs compiles cleanly under -D warnings.",
+          "outcome": "adopted",
+          "title": "Verify riscv64 wheel build under RUSTFLAGS=\"-D warnings\" and PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1"
+        },
+        {
+          "description": "Installed flake8, mypy, jsonalias, and pytest in a clean venv and ran flake8 and mypy . against the repository.",
+          "evidence": "flake8 exited 0 with no output; mypy . exited 0 reporting 'Success: no issues found in 4 source files'.",
+          "lesson": "Direct pip install of lint tools avoids Poetry 1.1.10 lockfile incompatibility on Python 3.11 while running the exact Makefile lint target.",
+          "outcome": "adopted",
+          "title": "Validate lint.yml replacement (flake8 && mypy .) without Poetry 1.1.10"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fix nightly rustc mismatched_lifetime_syntaxes warning at src/idl.rs:1336",
+          "why": "Windows and macOS jobs in build.yml (run 49963936505) failed under RUSTFLAGS=\"-D warnings\"; authorized by plan r4 and owner steering Option 1."
+        },
+        {
+          "what": "Update build.yml, release.yml, lint.yml, and nox.yml for Python 3.11/3.12, actions/setup-python@v5, PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1, and current runners/actions",
+          "why": "Ubuntu jobs in build.yml (run 49963936505), lint.yml (run 49963936276), and nox.yml (run 49963936465) failed due to EOL Python 3.9/3.10 removal and obsolete Poetry 1.1.10."
+        },
+        {
+          "what": "Add riscv64 to jobs.linux-cross.strategy.matrix.target in build.yml in a dedicated commit",
+          "why": "Follow upstream shared ubuntu-latest messense/maturin-action@v1 cross-build topology and Rule 9 separation of workflow upgrades from the riscv64 addition."
+        },
+        {
+          "what": "Validate riscv64 wheel build + pytest in the riscv64 reproduction image and run 3-reviewer review loop",
+          "why": "Confirm zero rustc warnings under -D warnings, abi3 forward-compatibility on Python 3.12, and zero review findings before delivery."
+        }
+      ],
+      "contribution_id": "kevinheavey--anchorpy-core/69",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "ba989ff7dec87cd4aaacad191d23bc5e3fa13c7ad0dcf963fe7f83589d719a84",
+      "open_items": [
+        "Observe fork PR #1 CI runs for build.yml (including linux-cross riscv64), lint.yml, and nox.yml after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e87ace30a4bb95f0c72ac62f1dd989413fc2516a474f9226d341301f9676ec20"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series sha256 e87ace30a4bb95f0c72ac62f1dd989413fc2516a474f9226d341301f9676ec20; all 3 returned verdict OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev on base_sha 353a8e2 into 3 clean commits implementing plan r4 and owner steering Option 1: fixed mismatched_lifetime_syntaxes in src/idl.rs, updated build.yml/release.yml/lint.yml/nox.yml for Python 3.11+ and current runners, and added riscv64 to linux-cross. Verified riscv64 wheel build under RUSTFLAGS=\"-D warnings\" + 4/4 pytest and passed 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 container maturin build --release (RUSTFLAGS=\"-D warnings\", PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1) + pytest -v",
+          "evidence": "Exit 0, log sha256 212184b7ca2aaafad4cf7e66806de9b2b495ffba8af2d183f40394ca1e29b5c1, built anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.whl, 4/4 pytest passed in 0.55s.",
+          "result": "passed"
+        },
+        {
+          "check": "flake8 && mypy . (make lint)",
+          "evidence": "Both exited 0 locally with flake8 7.5.0 and mypy 2.5.0 (4 source files, 0 issues).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/{build,lint,nox,release}.yml",
+          "evidence": "python3 yaml.safe_load parsed all 4 workflow files with exit 0.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) returned OK with 0 findings on series sha256 e87ace30a4bb95f0c72ac62f1dd989413fc2516a474f9226d341301f9676ec20.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--anchorpy-core/69@g0.r5:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:17:30.681704+00:00",
+      "revision": 5,
+      "task": "development_patch",
+      "worker_run_id": "50125572723"
+    }
+  },
+  "digests": {
+    "report": "71e40b2a943899e068970f75faa2c62bc725fcc8baec5708f015982d34240562"
+  },
+  "evidence_id": "report-kevinheavey--anchorpy-core--69-r5-50125572723",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev on base_sha 353a8e2 into 3 clean commits implementing plan r4 and owner steering Option 1: fixed mismatched_lifetime_syntaxes in src/idl.rs, updated build.yml/release.yml/lint.yml/nox.yml for Python 3.11+ and current runners, and added riscv64 to linux-cross. Verified riscv64 wheel build under RUSTFLAGS=\"-D warnings\" + 4/4 pytest and passed 3-reviewer review loop cleanly."
+}

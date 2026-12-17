@@ -1,0 +1,171 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550116862,
+        "name": "Build cp311-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550117338,
+        "name": "Build cp310-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154550117483,
+        "name": "Build cp310-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550117613,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550117637,
+        "name": "Build cp312-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550117844,
+        "name": "Build cp38-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550117898,
+        "name": "Build cp311-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118024,
+        "name": "Build cp38-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118044,
+        "name": "Build cp312-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118053,
+        "name": "Build cp312-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118123,
+        "name": "Build cp39-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118126,
+        "name": "Build cp310-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118128,
+        "name": "Build cp39-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154550118243,
+        "name": "Build cp311-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/quicksectx",
+    "repository_id": 1499926075,
+    "run_attempt": 1,
+    "run_id": 50123075365,
+    "test_merge_sha": null,
+    "workflow_id": 457221837,
+    "workflow_path": ".github/workflows/build_test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T19:20:59.682837+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "debug_present": false,
+  "evidence_id": "ci-1499926075-50123075365-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build cp310-manylinux_riscv64' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build_test.yml run 50123075365 attempt 1: failed"
+}
