@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-17T15:20:02.103929+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "artifact": {
+      "artifact_id": 17130034771,
+      "run_id": "50075197257"
+    },
+    "changed_files": [
+      "CHANGELOG.rst"
+    ],
+    "head_after": "9d20f09fb1aed10a72967c7248de75e4089a2840",
+    "head_before": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+    "patch": {
+      "base": "e73d240712b79c99ca0364cd92d5089f8c01be25",
+      "head": "9d20f09fb1aed10a72967c7248de75e4089a2840",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zlib-ng"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset fork to base_sha 39cec01898a4, committed only .github/workflows/ci.yml from 30bff1455641 as 047253f05d5d ('Add Linux riscv64 wheel builds'), and cherry-picked the 3 isolated {debug} commits (b9c4e2626753, b91c84297149, 9d20f09fb1ae) so .github/workflows/ci.yml matches e73d240712b7 byte-for-byte and CHANGELOG.rst matches base_sha.",
+          "evidence": "git diff --name-only e73d240712b7..HEAD == ['CHANGELOG.rst']; linux/riscv64 wheel+pytest exit 0 (199 passed, 2 skipped, sha256 fb419caa16f79a0cecdd0cebc1392b65950bea32bf13dd515033619d51f7d101); YAML+Sphinx exit 0 (sha256 0b79fd5a938876686f6f496167c81285749247df52389c66bba72cf7dccc12f3); 3 reviewers returned 2 OK, 1 OK with P2 note.",
+          "lesson": "Rewriting from base_sha keeps the upstream-facing commit single and clean without any CHANGELOG.rst churn while preserving the exact fork CI configuration proven in run 50005029990.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha dropping CHANGELOG.rst and cherry-picking the 3 {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha 39cec01898a4 omitting CHANGELOG.rst from commit 1 and preserving the 3 {debug} commits",
+          "why": "Satisfy command authority review comment 4961001281 ('Remove that change to CHANGELOG.rst') cleanly without leaving an add-then-revert pair in commit history."
+        },
+        {
+          "what": "Validate wheel build, CIBW_TEST_COMMAND_LINUX pytest suite, workflow YAML, and Sphinx docs in linux/riscv64 reproduction image",
+          "why": "Confirm the rewritten tree builds and passes compliance tests and strict Sphinx docs build (-a -W -n --keep-going) with unmodified CHANGELOG.rst."
+        },
+        {
+          "what": "Run Round 1 independent review loop with 3 read-only reviewers on series.mbox",
+          "why": "Independently verify correctness, cross-architecture regression safety, tests/CI coverage, scope, security, and conventions before delivery."
+        }
+      ],
+      "contribution_id": "pycompression--python-zlib-ng/58",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Split into separate wheel+pytest (exit 0 in 210s, sha256 fb419caa16f79a0cecdd0cebc1392b65950bea32bf13dd515033619d51f7d101) and YAML+Sphinx commands.",
+          "what": "Initial combined linux/riscv64 Docker command timed out at 660s during pytest after compiling pyyaml/MarkupSafe sdists"
+        },
+        {
+          "evidence": "exit 2 (sha256 cf3527507fae2282c8f3db40ef29d539b0f17f405894a157a6a2e4fb0884b53c); resolved by installing -r requirements-docs.txt and creating docs/_static, matching tox.ini (exit 0, sha256 0b79fd5a938876686f6f496167c81285749247df52389c66bba72cf7dccc12f3).",
+          "what": "First Sphinx docs check exited 2 due to missing sphinx-argparse extension when installing bare sphinx instead of -r requirements-docs.txt"
+        }
+      ],
+      "history_digest": "67199b8791e77ca672b03f342c82d8ae7b6cb5c1bfcb538964913e6ed4f69a87",
+      "open_items": [
+        "plan-pycompression--python-zlib-ng--58-r0 still lists series_requirements 'changelog-entry' for CHANGELOG.rst; after obeying authority comment 4961001281 to drop CHANGELOG.rst, handoff nomination may need a plan refresh or waiver once CI passes.",
+        "Observe fork PR CI on rewritten head 9d20f09fb1ae after trusted push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "plan-pycompression--python-zlib-ng--58-r0 records series_requirements id 'changelog-entry' for CHANGELOG.rst, which may cause the controller's nominate_for_handoff check to flag the omitted CHANGELOG.rst edit after CI passes.",
+            "resolution": "Do not re-add CHANGELOG.rst (authority comment 4961001281 explicitly instructed removing it); recorded in diagnosis and open_items for plan refresh or waiver.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Plan series_requirements still lists changelog-entry for CHANGELOG.rst"
+          }
+        ],
+        "round_digests": [
+          "76f7f747d844721f07c916aee3d015f572ff1cb69070d678d95d886f6725e4d1"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 launched 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (sha256 76f7f747d844721f07c916aee3d015f572ff1cb69070d678d95d886f6725e4d1). Reviewers 1 and 2 returned OK with zero findings; Reviewer 3 returned OK with notes (1 P2 note regarding plan.json's stale changelog-entry series_requirements, recorded in open_items). Zero P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed authority review comment 4961001281 on riseproject-upstreaming/python-zlib-ng#1 by rewriting the series on base_sha 39cec01898a4 to remove the CHANGELOG.rst change while preserving the .github/workflows/ci.yml riscv64 wheel build commit and all three {debug} commits identically to passing CI run 50005029990. Validated wheel build, 199 compliance tests, YAML syntax, and Sphinx docs on linux/riscv64 and passed a 3-reviewer independent review loop with zero P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and CIBW_TEST_COMMAND_LINUX pytest suite in reproduction image",
+          "evidence": "exit 0; 199 passed, 2 skipped; log sha256 fb419caa16f79a0cecdd0cebc1392b65950bea32bf13dd515033619d51f7d101",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 workflow YAML parse and Sphinx docs build (-a -W -n --keep-going)",
+          "evidence": "exit 0; YAML OK and Sphinx build succeeded; log sha256 0b79fd5a938876686f6f496167c81285749247df52389c66bba72cf7dccc12f3",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on rewritten head 9d20f09fb1ae",
+          "evidence": "Runs on riseproject-upstreaming/python-zlib-ng#1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T14:15:39.779600+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50075197257"
+    }
+  },
+  "digests": {
+    "report": "e0aa389dab054f43e699042a62f0656ce073e15fab7a635c8075b076fd2e0f47"
+  },
+  "evidence_id": "report-pycompression--python-zlib-ng--58-r4-50075197257",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed authority review comment 4961001281 on riseproject-upstreaming/python-zlib-ng#1 by rewriting the series on base_sha 39cec01898a4 to remove the CHANGELOG.rst change while preserving the .github/workflows/ci.yml riscv64 wheel build commit and all three {debug} commits identically to passing CI run 50005029990. Validated wheel build, 199 compliance tests, YAML syntax, and Sphinx docs on linux/riscv64 and passed a 3-reviewer independent review loop with zero P0/P1 findings."
+}
