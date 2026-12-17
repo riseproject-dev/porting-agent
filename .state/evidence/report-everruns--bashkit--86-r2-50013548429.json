@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-17T09:06:14.581310+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17098520310,
+      "run_id": "50013548429"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Fork CI run https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417 (.github/workflows/ci.yml) failed on a pre-existing Audit error outside our scope, and .github/workflows/publish-python.yml is disabled_manually on the fork so the ubuntu-24.04-riscv wheel build never ran. How should we unblock fork CI?\n\nFacts:\n- Audit failed on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, semver >=7.0.0 <7.8.6), already failing on frozen base https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a (https://github.com/everruns/bashkit/actions/runs/49826975137) and fixed upstream in everruns/bashkit#3146 (https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/49991642559). site/ is outside allowed_paths and Rule 5 forbids skipping Audit.\n- Seven macos-latest jobs in ci.yml were cancelled (no_runner); we can disable macos-latest via a {debug} commit per Rule 3 once Audit is unblocked.\n- publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, so its {debug} pull_request trigger did not run (python.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054617 passed).\n\nOptions:\n1. Advance the base onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f) so Audit passes, and confirm whether to re-enable publish-python.yml on the fork or add a {debug} ubuntu-24.04-riscv maturin-action job in .github/workflows/python.yml.\n2. Permit a fork-only {debug} commit in .github/workflows/ci.yml disabling macos-latest and Audit on the frozen base, and confirm how to run the ubuntu-24.04-riscv wheel build.\n\nRecommendation: Option 1, then disable macos-latest in ci.yml via a {debug} commit and validate ubuntu-24.04-riscv via re-enabled publish-python.yml or a {debug} job in python.yml.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing Audit failure (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml) on frozen base_sha 8a7f29ac306c39c9e981ab259b8f9d243923a89a, fixed upstream in everruns/bashkit#3146 (9ea412d5da); site/package.json and site/pnpm-lock.yaml are outside allowed_paths.",
+          "publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, preventing the new ubuntu-24.04-riscv wheel build from running in fork PR CI."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Fork CI run https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417 (.github/workflows/ci.yml) failed on a pre-existing Audit error outside our scope, and .github/workflows/publish-python.yml is disabled_manually on the fork so the ubuntu-24.04-riscv wheel build never ran. How should we unblock fork CI?\n\nFacts:\n- Audit failed on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, semver >=7.0.0 <7.8.6), already failing on frozen base https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a (https://github.com/everruns/bashkit/actions/runs/49826975137) and fixed upstream in everruns/bashkit#3146 (https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/49991642559). site/ is outside allowed_paths and Rule 5 forbids skipping Audit.\n- Seven macos-latest jobs in ci.yml were cancelled (no_runner); we can disable macos-latest via a {debug} commit per Rule 3 once Audit is unblocked.\n- publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, so its {debug} pull_request trigger did not run (python.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054617 passed).\n\nOptions:\n1. Advance the base onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f) so Audit passes, and confirm whether to re-enable publish-python.yml on the fork or add a {debug} ubuntu-24.04-riscv maturin-action job in .github/workflows/python.yml.\n2. Permit a fork-only {debug} commit in .github/workflows/ci.yml disabling macos-latest and Audit on the frozen base, and confirm how to run the ubuntu-24.04-riscv wheel build.\n\nRecommendation: Option 1, then disable macos-latest in ci.yml via a {debug} commit and validate ubuntu-24.04-riscv via re-enabled publish-python.yml or a {debug} job in python.yml.",
+        "expected_head": "cceb6da4ee99e58ff17a73dcf7b2833156bdc19b",
+        "failure_cluster": "upstream_base_audit_advisory_and_disabled_publish_workflow",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch or {debug} commit pushed while awaiting human decision on advancing base_sha past everruns/bashkit#3146 and enabling/validating the ubuntu-24.04-riscv wheel build on the fork.",
+          "Native ubuntu-24.04-riscv maturin wheel build in fork CI did not execute because publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs on riseproject-upstreaming/bashkit PR #1 (commit cceb6da4ee99e58ff17a73dcf7b2833156bdc19b): python.yml (49962054617), coverage.yml (49962054588), and windows-signing.yml (49962054464) passed; ci.yml (49962054417) failed on Audit (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml), 7 cancelled macos-latest jobs (cause: no_runner), and the Check gate job.",
+          "Verified upstream everruns/bashkit CI run 49826975137 on frozen base_sha 8a7f29ac306c39c9e981ab259b8f9d243923a89a failed the same Audit job, and upstream commit 9ea412d5daa23fb251abd1a863954afecbd1232f (everruns/bashkit#3146) fixed GHSA-rfgr-cjwv-66j6 in site/package.json and site/pnpm-lock.yaml (passing in run 49991642559).",
+          "Verified .github/workflows/publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit (workflow id 457191906, updated 2026-12-17T02:46:14Z).",
+          "Ran uname -m and scripts/check_workflow_parity.py inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-everruns--bashkit--86-r2-50013548429",
+    "report": {
+      "approaches": [
+        {
+          "description": "Delivered outcome=needs_clarification with operation=none instead of pushing a partial {debug} commit for macos-latest that would still deterministically fail Audit on base_sha 8a7f29ac30.",
+          "evidence": "Fork ci.yml run 49962054417 Audit log shows GHSA-rfgr-cjwv-66j6 (semver >=7.0.0 <7.8.6) in site/pnpm-lock.yaml; upstream run 49826975137 on 8a7f29ac30 failed Audit identically; upstream PR #3146 (9ea412d5da) fixed it and passed run 49991642559; list_workflows shows publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit.",
+          "lesson": "When frozen base_sha fails an out-of-scope security audit that is already fixed upstream and Rule 5 forbids skipping tests, pause for human decision rather than wasting a repair cycle.",
+          "outcome": "adopted",
+          "title": "Ask human for decision on stale base_sha Audit failure and disabled publish-python.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all failing and cancelled jobs in CI evidence ci-1499901076-49962054617-1 and cross-check against upstream everruns/bashkit CI runs and commits",
+          "why": "Determine whether the Audit failure, Check failure, and macos-latest cancellations were caused by the series or by pre-existing upstream/fork state outside allowed_paths."
+        },
+        {
+          "what": "Verify workflow enablement status on riseproject-upstreaming/bashkit and run baseline workflow parity check in ubuntu-24.04-riscv",
+          "why": "Confirm why publish-python.yml did not execute on fork PR #1 and verify current branch parity checks on riscv64."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417 and upstream base run https://github.com/everruns/bashkit/actions/runs/49826975137; fixed upstream in everruns/bashkit#3146 (9ea412d5da), outside allowed_paths.",
+          "what": "ci.yml Audit job failed on site/pnpm-lock.yaml advisory GHSA-rfgr-cjwv-66j6 (semver >=7.0.0 <7.8.6)"
+        },
+        {
+          "evidence": "ci-1499901076-49962054617-1 cancelled_jobs list; fixable via a {debug} commit removing macos-latest from .github/workflows/ci.yml per Rule 3 once Audit is unblocked.",
+          "what": "7 macos-latest jobs in ci.yml were cancelled with cause=no_runner, causing Check to fail"
+        },
+        {
+          "evidence": "GitHub Actions list_workflows on riseproject-upstreaming/bashkit reports .github/workflows/publish-python.yml (id 457191906) has state=disabled_manually.",
+          "what": "publish-python.yml did not execute on fork PR #1"
+        }
+      ],
+      "history_digest": "4c8b48175869780e20c29cca66895604e26b355c1c984a74c72771ffa8da503d",
+      "open_items": [
+        "Await human decision on advancing base_sha past everruns/bashkit#3146 (9ea412d5da) vs permitting a {debug} Audit bypass.",
+        "Once unblocked, add a {debug} commit to .github/workflows/ci.yml disabling macos-latest runners per Rule 3.",
+        "Confirm how to validate the ubuntu-24.04-riscv wheel build on the fork (re-enable publish-python.yml or add a {debug} job to .github/workflows/python.yml)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI failure on cceb6da4ee99e58ff17a73dcf7b2833156bdc19b: ci.yml (run 49962054417) failed due to a pre-existing Audit advisory (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml on frozen base 8a7f29ac30, fixed upstream in everruns/bashkit#3146) and 7 macos-latest no_runner cancellations; publish-python.yml is disabled_manually on the fork. Requested human decision via needs_clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv uname -m and scripts/check_workflow_parity.py",
+          "evidence": "exit 0, log sha256 d4f51aa63c14c86c273a7daca2d5118e6ce218e09af7cb6eeaeba02b96584973",
+          "result": "passed"
+        },
+        {
+          "check": "Fork and upstream CI run inspection via github-authenticated",
+          "evidence": "Verified fork runs 49962054617/49962054588/49962054464 passed, fork run 49962054417 failed on Audit + macos-latest no_runner, upstream 49826975137 failed Audit, upstream 49991642559 passed after #3146.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T08:41:57.833858+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50013548429"
+    }
+  },
+  "digests": {
+    "report": "1c75749b1859572f212b6672869b199939506cef569df3ffc7cc6d4f673f7379"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r2-50013548429",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI failure on cceb6da4ee99e58ff17a73dcf7b2833156bdc19b: ci.yml (run 49962054417) failed due to a pre-existing Audit advisory (GHSA-rfgr-cjwv-66j6 in site/pnpm-lock.yaml on frozen base 8a7f29ac30, fixed upstream in everruns/bashkit#3146) and 7 macos-latest no_runner cancellations; publish-python.yml is disabled_manually on the fork. Requested human decision via needs_clarification."
+}

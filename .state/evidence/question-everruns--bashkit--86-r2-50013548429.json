@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-17T09:06:14.581310+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Fork CI run https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417 (.github/workflows/ci.yml) failed on a pre-existing Audit error outside our scope, and .github/workflows/publish-python.yml is disabled_manually on the fork so the ubuntu-24.04-riscv wheel build never ran. How should we unblock fork CI?\n\nFacts:\n- Audit failed on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, semver >=7.0.0 <7.8.6), already failing on frozen base https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a (https://github.com/everruns/bashkit/actions/runs/49826975137) and fixed upstream in everruns/bashkit#3146 (https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/49991642559). site/ is outside allowed_paths and Rule 5 forbids skipping Audit.\n- Seven macos-latest jobs in ci.yml were cancelled (no_runner); we can disable macos-latest via a {debug} commit per Rule 3 once Audit is unblocked.\n- publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, so its {debug} pull_request trigger did not run (python.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054617 passed).\n\nOptions:\n1. Advance the base onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f) so Audit passes, and confirm whether to re-enable publish-python.yml on the fork or add a {debug} ubuntu-24.04-riscv maturin-action job in .github/workflows/python.yml.\n2. Permit a fork-only {debug} commit in .github/workflows/ci.yml disabling macos-latest and Audit on the frozen base, and confirm how to run the ubuntu-24.04-riscv wheel build.\n\nRecommendation: Option 1, then disable macos-latest in ci.yml via a {debug} commit and validate ubuntu-24.04-riscv via re-enabled publish-python.yml or a {debug} job in python.yml.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50013548429"
+    }
+  },
+  "evidence_id": "question-everruns--bashkit--86-r2-50013548429",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Fork CI run https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054417 (.github/workflows/ci.yml) failed on a pre-existing Audit error outside our scope, and .github/workflows/publish-python.yml is disabled_manually on the fork so the ubuntu-24.04-riscv wheel build never ran. How should we unblock fork CI?\n\nFacts:\n- Audit failed on site/pnpm-lock.yaml (GHSA-rfgr-cjwv-66j6, semver >=7.0.0 <7.8.6), already failing on frozen base https://github.com/everruns/bashkit/commit/8a7f29ac306c39c9e981ab259b8f9d243923a89a (https://github.com/everruns/bashkit/actions/runs/49826975137) and fixed upstream in everruns/bashkit#3146 (https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f, green in https://github.com/everruns/bashkit/actions/runs/49991642559). site/ is outside allowed_paths and Rule 5 forbids skipping Audit.\n- Seven macos-latest jobs in ci.yml were cancelled (no_runner); we can disable macos-latest via a {debug} commit per Rule 3 once Audit is unblocked.\n- publish-python.yml is disabled_manually on riseproject-upstreaming/bashkit, so its {debug} pull_request trigger did not run (python.yml https://github.com/riseproject-upstreaming/bashkit/actions/runs/49962054617 passed).\n\nOptions:\n1. Advance the base onto everruns/bashkit main (>= https://github.com/everruns/bashkit/commit/9ea412d5daa23fb251abd1a863954afecbd1232f) so Audit passes, and confirm whether to re-enable publish-python.yml on the fork or add a {debug} ubuntu-24.04-riscv maturin-action job in .github/workflows/python.yml.\n2. Permit a fork-only {debug} commit in .github/workflows/ci.yml disabling macos-latest and Audit on the frozen base, and confirm how to run the ubuntu-24.04-riscv wheel build.\n\nRecommendation: Option 1, then disable macos-latest in ci.yml via a {debug} commit and validate ubuntu-24.04-riscv via re-enabled publish-python.yml or a {debug} job in python.yml."
+}
