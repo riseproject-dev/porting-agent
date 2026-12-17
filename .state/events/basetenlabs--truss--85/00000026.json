@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T16:15:23.861042+00:00",
+  "cause": {
+    "id": "50095954648",
+    "type": "result"
+  },
+  "contribution_id": "basetenlabs--truss/85",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n\n1. `review-511003180-2925-4965014343` (upstream review comment by `@cretz`, `CONTRIBUTOR`, `untrusted_upstream_maintainer` at https://github.com/basetenlabs/truss/pull/2925#discussion_r4965014343, review `6394922412` on commit `6a4333a2e803d40eb6f5a4abc102c9b4e08c709f`, `.github/workflows/build-maturin.yml` line 1): Asks whether the PR author is a user of Truss and Baseten hitting this issue and requests a Baseten org ID (or email) under `CONTRIBUTING.md#contribut",
+    "report_evidence_id": "report-basetenlabs--truss--85-r4-50095954648",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50097711975
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
