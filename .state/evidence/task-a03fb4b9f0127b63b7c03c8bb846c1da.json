@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-17T06:53:45.817780+00:00",
+  "contribution_id": "marzooqy--anycrc/71",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/github-deploy.yml",
+      ".github/workflows/python-test.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "bd29fd599564eccb0321908ea852a25e404c9b79",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-a03fb4b9f0127b63b7c03c8bb846c1da",
+        "path": ".state/evidence/history-a03fb4b9f0127b63b7c03c8bb846c1da.json",
+        "sha256": "b88d78516749a333ed894244a701c3f6281ba560f753ded45d2f75376e16a72d"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`anycrc` has zero required runtime dependencies, one optional dependency (`bitarray`), two build dependencies (`setuptools`, `cython`), and zero reverse dependencies in the graph.\n\nPackageGraph records `bitarray` via `core:directlyDependsOn` on `anycrc/2.1.0` without distinguishing optional extras, whereas `pyproject.toml` (`[project.optional-dependencies] bits = [\"bitarray\"]`) and PyPI metadata (`bitarray; extra == \"bits\"`) confirm `bitarray` is optional at runtime and used for `calc_bits()` and CI tests. PackageGraph omits PEP 517 build-system requirements (`setuptools` and `cython` from `pyproject.toml`). All three packages (`setuptools 84.2.1`, `cython 3.3.2`, and `bitarray 3.12.5`) are available as compatible wheels on public PyPI for `linux/riscv64`, so no dependency blockers exist."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/github-deploy.yml",
+                ".github/workflows/python-test.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/github-deploy.yml` defines the `build_wheels` native runner matrix (`matrix.os`) where `ubuntu-24.04-riscv` must be added. `pyproject.toml` holds `[tool.cibuildwheel]` (`build = [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp314t-*\", \"cp315t*\"]`) in case any riscv64-specific `cibuildwheel` test command or target override is needed.",
+                  "paths": [
+                    ".github/workflows/github-deploy.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/python-test.yml` runs on `push` and `pull_request` and is the only PR-triggered workflow. Adding a native `ubuntu-24.04-riscv` test job (or running `test.py` via `cibuildwheel` test-command) may be useful for ongoing riscv64 CI coverage, noting that `ubuntu-24.04-riscv` should use system `python3` (with upgraded `pip` for `bitarray` wheels) rather than `actions/setup-python@v7`.",
+                  "paths": [
+                    ".github/workflows/python-test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/github-deploy.yml` handles both wheel artifact upload (`cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`) and PyPI publishing (`upload_pypi` downloads `cibw-*` and runs `pypa/gh-action-pypi-publish@release/v1`); adding `ubuntu-24.04-riscv` to `build_wheels` automatically wires riscv64 wheels into PyPI releases.",
+                  "paths": [
+                    ".github/workflows/github-deploy.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` contains `[tool.cibuildwheel]` packaging configuration. `setup.py` already defines `DISABLE_SIMD` for `riscv64` and enables `Py_LIMITED_API` (`cp311-abi3`) automatically, and `MANIFEST.in` already bundles all required C headers and submodule license/attribution files, so `setup.py` and `MANIFEST.in` require no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not enumerate supported CPU architectures, runner matrices, or platform tables, and there is no `docs/` directory or changelog file, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/anycrc/crc.pyx`, `src/anycrc/bits.c`, `src/anycrc/bits.h`, and the `lib/crc-clmul` submodule (`crc.c`, `cpu.c`, `crc.h`) compile cleanly on `linux/riscv64` when `DISABLE_SIMD` is defined (as `setup.py` already does automatically), using the portable table-based CRC implementation; hardware-accelerated RISC-V Zbc/RVV support would be a separate future optimization in `marzooqy/crc-clmul`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-marzooqy--anycrc--71-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-marzooqy--anycrc--71-r0.json",
+            "sha256": "a5201e9fb26b6680f82dd1829e96042a8a29fa124e586542250d0725f2714351"
+          },
+          "summary": "Planned a configuration_integration contribution for marzooqy/anycrc (v2.1.0) to add native ubuntu-24.04-riscv wheel builds to .github/workflows/github-deploy.yml using the existing pypa/cibuildwheel@v4.3.5 workflow. setup.py already defines DISABLE_SIMD on riscv64, C sources compile cleanly on linux/riscv64, and all build and optional test dependencies (setuptools, cython, bitarray) resolve as wheels from public PyPI."
+        },
+        {
+          "evidence_id": "ci-1499946138-49962065826-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/github-deploy.yml run 49962065826 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/marzooqy/anycrc\n\n### Packages\n\nanycrc\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-anycrc.yml (cibuildwheel)\n- version analysed: 2.1.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cython`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "47a620660ad31c1f3582058718119826772b9582825ed03ee564e1404bf18aa4",
+        "id": 6703461137,
+        "number": 71,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/71"
+      }
+    },
+    "contribution_id": "marzooqy--anycrc/71",
+    "dedupe_key": "marzooqy--anycrc/71@g0.r2:submission_rewrite",
+    "distributions": [
+      "anycrc"
+    ],
+    "expected_head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/anycrc",
+    "fork_name": "anycrc",
+    "fork_repository_id": 1499946138,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-marzooqy--anycrc--71-r0",
+      "ci-1499946138-49962065826-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 71,
+    "upstream": "marzooqy/anycrc",
+    "upstream_facing": false,
+    "upstream_repository_id": 784957130
+  },
+  "digests": {
+    "task_id": "a03fb4b9f0127b63b7c03c8bb846c1dab37db328b4b03d73b5eeb7f4a90e8599"
+  },
+  "evidence_id": "task-a03fb4b9f0127b63b7c03c8bb846c1da",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task marzooqy--anycrc/71@g0.r2:submission_rewrite"
+}

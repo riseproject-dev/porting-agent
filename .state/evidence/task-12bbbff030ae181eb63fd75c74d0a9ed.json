@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-17T06:53:45.817780+00:00",
+  "contribution_id": "mkuranowski--aiocsv/66",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/deploy.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "200487f70a33e6b346c93431ed9254d1f72b13b0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "Deploy:",
+          "chore:",
+          "fix:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-12bbbff030ae181eb63fd75c74d0a9ed",
+        "path": ".state/evidence/history-12bbbff030ae181eb63fd75c74d0a9ed.json",
+        "sha256": "868fdc3495c28577d6b0b1ffad2801a5d2a9225c19fedf4468da20833a196198"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`aiocsv` has a single pure-Python runtime dependency (`typing-extensions`) with zero transitive dependencies, making it a clean Level-0 riscv64 porting target.\n\n- **Runtime dependencies**: `project_graph_query` records `typing-extensions` as the sole direct dependency of `aiocsv` 1.4.2, and a follow-up query confirmed `typing-extensions` has 0 dependencies. This matches `pyproject.toml` (`dependencies = [\"typing_extensions\"]`) and `requirements.txt`.\n- **Build and test dependencies (omitted from PyPI runtime graph)**: `pyproject.toml` specifies build requirements `setuptools>=61.0` and `wheel`; `requirements.dev.txt` adds test dependencies `aiofiles`, `pytest`, and `pytest-asyncio` (plus linters `ruff` and `pyright` used only in the x86_64 `lint` job). All build and test dependencies publish pure-Python `py3-none-any.whl` wheels on public PyPI.\n- **Reverse dependencies**: `project_graph_query` identifies two PyPI reverse dependencies (`influxdb-client` 1.50.0 and `querysource` 5.3.0), and Ubuntu resolute ships `python3-aiocsv` `1.4.0-1build1` on `riscv64`, `arm64`, and `amd64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/deploy.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/deploy.yml` runs `pypa/cibuildwheel@v4.3.4` with `CIBW_ARCHS: auto` and `CIBW_BUILD: cp3*-*` across `matrix.os`. Adding `ubuntu-24.04-riscv` to `matrix.os` builds all 14 `cp311`-`cp315t` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/deploy.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs only on `ubuntu-latest` (x86_64) and was not modified by `#34` (`ubuntu-24.04-arm`) or `#40` (`windows-11-arm`); `deploy.yml` also does not set `CIBW_TEST_COMMAND` on any platform. All 59/61 tests (2 skipped) were verified passing on `linux/riscv64` in Docker.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`upload_pypi` in `.github/workflows/deploy.yml` downloads all `cibw-wheels-*` artifacts and uploads them to PyPI via `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes `riscv64` wheels in releases without modifying `upload_pypi`.",
+                  "paths": [
+                    ".github/workflows/deploy.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`setuptools>=61.0`, `wheel`, `requires-python = \">=3.11\"`, `typing_extensions`) and `setup.py` (`Extension(\"aiocsv._parser\", [\"aiocsv/_parser.c\"])`) are fully architecture-independent and require no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`readme.md` does not list supported wheel architectures and was not modified by `#34` or `#40`; no documentation update is required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`aiocsv/_parser.c` is pure portable C11 using only standard C headers and CPython C API, with no architecture-specific code, assembly, or intrinsics. Verified to compile and pass tests cleanly on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-mkuranowski--aiocsv--66-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-mkuranowski--aiocsv--66-r0.json",
+            "sha256": "98dab0c2c9bc058d07876120d6d490369d646c7da27bbd2d8e517e6a170db02f"
+          },
+          "summary": "Planned riscv64 wheel support for MKuranowski/aiocsv (decision: develop, admission_class: configuration_integration, allowed_paths: ['.github/workflows/deploy.yml']). PyPI aiocsv 1.4.2 publishes 56 wheels for x86_64, aarch64, Windows, and macOS, with zero riscv64 wheels. Upstream deploy.yml already uses native per-architecture runners (following #34 ubuntu-24.04-arm and #40 windows-11-arm) with pypa/cibuildwheel@v4.3.4, which natively supports riscv64 (manylinux_2_39 and musllinux_1_2 for cp311-cp315t). All build, runtime, and test dependencies are pure-Python on PyPI, and Docker riscv64 verification confirmed clean C extension compilation and 59/61 tests passing (2 skipped)."
+        },
+        {
+          "evidence_id": "ci-1499952905-49988877849-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/test.yml run 49988877849 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T06:53:45.817780+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/MKuranowski/aiocsv\n\n### Packages\n\naiocsv\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aiocsv.yml (cibuildwheel)\n- version analysed: 1.4.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=61.0`, `wheel`\n- runtime dependencies: `typing_extensions`\n- test requirements used downstream: `aiofiles`, `pytest`, `pytest-asyncio`\n- Ubuntu 26.04 riscv64 package: `python3-aiocsv`\n- python-wheels upstreaming-state already tracks this project (contributions: mkuranowski--aiocsv/1409)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "cf7ba8f7c33155c060207ebe069fd5e9518a92dfd4f77a2ed271fb9535d7c31c",
+        "id": 6703447535,
+        "number": 66,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/66"
+      }
+    },
+    "contribution_id": "mkuranowski--aiocsv/66",
+    "dedupe_key": "mkuranowski--aiocsv/66@g0.r3:submission_rewrite",
+    "distributions": [
+      "aiocsv"
+    ],
+    "expected_head": "6ad70a6282973cfb8471cf564899f7ddb92d7792",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/aiocsv",
+    "fork_name": "aiocsv",
+    "fork_repository_id": 1499952905,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-mkuranowski--aiocsv--66-r0",
+      "ci-1499952905-49988877849-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 66,
+    "upstream": "MKuranowski/aiocsv",
+    "upstream_facing": false,
+    "upstream_repository_id": 284045787
+  },
+  "digests": {
+    "task_id": "12bbbff030ae181eb63fd75c74d0a9ed715c06d1ffdde209bb7ee3c963ef33f6"
+  },
+  "evidence_id": "task-12bbbff030ae181eb63fd75c74d0a9ed",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task mkuranowski--aiocsv/66@g0.r3:submission_rewrite"
+}
