@@ -1397,3 +1397,47 @@ the same.
    ```text
    [1]: https://ci.riseproject.dev/
    ```
+9. Keep version upgrades in workflow files apart from the riscv64 change.
+   When riscv64 needs a newer version of something a workflow file pins (an
+   action such as `actions/checkout` or `actions/setup-python`, `cibuildwheel`,
+   a manylinux image, a runner image, a tool a step installs), upgrade it in a
+   commit of its own, before the riscv64 commit, and give in its message why
+   riscv64 needs that version. One commit per upgrade, or per group of upgrades
+   that only work together. The riscv64 commit then adds riscv64 and nothing
+   else: the matrix row or architecture list entry, and the steps only riscv64
+   runs. Upgrade only what riscv64 needs (Rule 1), and never disable or drop a
+   job or step (a coverage upload, a lint) as part of an upgrade without saying
+   why in the commit message. Split the commits while you develop: the
+   submission rewrite only rewords and squashes, and cannot split a commit
+   later.
+10. Install CPython on a `ubuntu-24.04-riscv` runner with `actions/setup-python`,
+    the way the other jobs of the workflow do, not with apt, deadsnakes, pyenv,
+    `uv python install` or a container. Its default source,
+    `actions/python-versions`, has no riscv64 builds.
+    `https://github.com/riseproject-dev/python-versions` publishes CPython for
+    `linux/riscv64` (3.10 onward, the `a`/`b`/`rc` prereleases, and the
+    free-threaded builds of 3.13 onward) in the same tarball layout, with a
+    `versions-manifest.json` of the same schema at the root of its `main`
+    branch; read that manifest for the versions it has. Point setup-python at
+    it with the `mirror` input, which `actions/setup-python` has from `v7.1.0`
+    on (https://github.com/actions/setup-python/pull/1302); an older pin is a
+    version upgrade under Rule 9. Set no `mirror-token`: the manifest is public
+    and on a GitHub host, so the default `token` reads it. Set `mirror` for the
+    riscv64 jobs only: that manifest lists no other architecture, and an empty
+    `mirror` falls back to the default source. A riscv64 job of its own:
+
+    ```yaml
+    - uses: actions/setup-python@v7.1.0
+      with:
+        python-version: "3.13"
+        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main
+    ```
+
+    In a matrix shared with other runners, keep the one setup-python step and
+    give `mirror` an expression on the runner of the row: the URL above when
+    it is `ubuntu-24.04-riscv`, the empty string otherwise.
+
+    Keep the project's own way of pinning the action (a tag or a full commit
+    SHA with a version comment), and its `python-version` and
+    `allow-prereleases` inputs. PyPy and GraalPy ignore `mirror` and have no
+    riscv64 builds: leave them out of the riscv64 rows.
