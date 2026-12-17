@@ -1,0 +1,80 @@
+{
+  "collected_at": "2026-12-17T14:25:56.034135+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "ci_evidence_id": "ci-1499912061-50062871334-1",
+    "failing_jobs_not_read": 1,
+    "head": "0e19112f01ef03b66e968a4caccb0f1832ffea94",
+    "jobs": [
+      {
+        "bytes_read": 1878,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957453,
+        "name": "benchmark (new)",
+        "tail": "﻿2026-12-17T13:42:31.4758176Z Current runner version: '2.338.2'\n2026-12-17T13:42:31.4780235Z ##[group]Runner Image Provisioner\n2026-12-17T13:42:31.4781026Z Hosted Compute Agent\n2026-12-17T13:42:31.4781518Z Version: 20261207.648\n2026-12-17T13:42:31.4782249Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\n2026-12-17T13:42:31.4782877Z Build Date: 2026-12-07T12:11:09Z\n2026-12-17T13:42:31.4783410Z Worker ID: {07b714b0-cef9-4235-acfa-094a6892e444}\n2026-12-17T13:42:31.4783973Z Region: centralus\n2026-12-17T13:42:31.4784436Z Cloud: Azure\n2026-12-17T13:42:31.4784884Z ##[endgroup]\n2026-12-17T13:42:31.4786379Z ##[group]Operating System\n2026-12-17T13:42:31.4786877Z Ubuntu\n2026-12-17T13:42:31.4787291Z 26.04.1\n2026-12-17T13:42:31.4787725Z LTS\n2026-12-17T13:42:31.4788126Z ##[endgroup]\n2026-12-17T13:42:31.4788565Z ##[group]Runner Image\n2026-12-17T13:42:31.4789043Z Image: ubuntu-26.04\n2026-12-17T13:42:31.4789465Z Version: 20261214.36.1\n2026-12-17T13:42:31.4790592Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:42:31.4791959Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36\n2026-12-17T13:42:31.4792725Z ##[endgroup]\n2026-12-17T13:42:31.4793703Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:42:31.4795466Z Contents: read\n2026-12-17T13:42:31.4795964Z Metadata: read\n2026-12-17T13:42:31.4796455Z Packages: read\n2026-12-17T13:42:31.4796889Z ##[endgroup]\n2026-12-17T13:42:31.4798657Z Secret source: Actions\n2026-12-17T13:42:31.4799331Z Cache mode: write\n2026-12-17T13:42:31.4799929Z Prepare workflow directory\n2026-12-17T13:42:31.5106137Z Prepare all required actions\n2026-12-17T13:42:31.5148073Z Getting action download info\n2026-12-17T13:42:31.9255900Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1876,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957510,
+        "name": "test-wasm (20.x)",
+        "tail": "﻿2026-12-17T13:46:12.5493018Z Current runner version: '2.338.2'\n2026-12-17T13:46:12.5528413Z ##[group]Runner Image Provisioner\n2026-12-17T13:46:12.5529853Z Hosted Compute Agent\n2026-12-17T13:46:12.5530859Z Version: 20261207.648\n2026-12-17T13:46:12.5532093Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\n2026-12-17T13:46:12.5533680Z Build Date: 2026-12-07T12:11:09Z\n2026-12-17T13:46:12.5534970Z Worker ID: {21f0bdff-3ba0-4b8b-bb61-4aba441f303b}\n2026-12-17T13:46:12.5536433Z Region: eastus2\n2026-12-17T13:46:12.5537445Z Cloud: Azure\n2026-12-17T13:46:12.5538446Z ##[endgroup]\n2026-12-17T13:46:12.5541125Z ##[group]Operating System\n2026-12-17T13:46:12.5542172Z Ubuntu\n2026-12-17T13:46:12.5543526Z 26.04.1\n2026-12-17T13:46:12.5544430Z LTS\n2026-12-17T13:46:12.5545470Z ##[endgroup]\n2026-12-17T13:46:12.5546428Z ##[group]Runner Image\n2026-12-17T13:46:12.5547474Z Image: ubuntu-26.04\n2026-12-17T13:46:12.5548503Z Version: 20261214.36.1\n2026-12-17T13:46:12.5550684Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:46:12.5553538Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36\n2026-12-17T13:46:12.5555377Z ##[endgroup]\n2026-12-17T13:46:12.5557434Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:46:12.5560298Z Contents: read\n2026-12-17T13:46:12.5561285Z Metadata: read\n2026-12-17T13:46:12.5562349Z Packages: read\n2026-12-17T13:46:12.5563539Z ##[endgroup]\n2026-12-17T13:46:12.5566721Z Secret source: Actions\n2026-12-17T13:46:12.5568236Z Cache mode: write\n2026-12-17T13:46:12.5569545Z Prepare workflow directory\n2026-12-17T13:46:12.6077268Z Prepare all required actions\n2026-12-17T13:46:12.6153756Z Getting action download info\n2026-12-17T13:46:12.9330830Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1876,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957538,
+        "name": "test-rust (stable)",
+        "tail": "﻿2026-12-17T13:23:14.3057643Z Current runner version: '2.338.2'\n2026-12-17T13:23:14.3083635Z ##[group]Runner Image Provisioner\n2026-12-17T13:23:14.3084791Z Hosted Compute Agent\n2026-12-17T13:23:14.3085353Z Version: 20261111.635\n2026-12-17T13:23:14.3086009Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-17T13:23:14.3086755Z Build Date: 2026-11-11T01:49:01Z\n2026-12-17T13:23:14.3087439Z Worker ID: {0737f2af-2dd8-41fc-bf16-badc7367df08}\n2026-12-17T13:23:14.3088160Z Region: us-east-1\n2026-12-17T13:23:14.3088776Z Cloud: AWS\n2026-12-17T13:23:14.3089330Z ##[endgroup]\n2026-12-17T13:23:14.3091116Z ##[group]Operating System\n2026-12-17T13:23:14.3091721Z Ubuntu\n2026-12-17T13:23:14.3092237Z 26.04.1\n2026-12-17T13:23:14.3092759Z LTS\n2026-12-17T13:23:14.3093260Z ##[endgroup]\n2026-12-17T13:23:14.3093819Z ##[group]Runner Image\n2026-12-17T13:23:14.3094642Z Image: ubuntu-26.04\n2026-12-17T13:23:14.3095202Z Version: 20261129.15.1\n2026-12-17T13:23:14.3096369Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:23:14.3097849Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15\n2026-12-17T13:23:14.3098736Z ##[endgroup]\n2026-12-17T13:23:14.3099897Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:23:14.3102190Z Contents: read\n2026-12-17T13:23:14.3102816Z Metadata: read\n2026-12-17T13:23:14.3103329Z Packages: read\n2026-12-17T13:23:14.3103888Z ##[endgroup]\n2026-12-17T13:23:14.3106250Z Secret source: Actions\n2026-12-17T13:23:14.3107103Z Cache mode: write\n2026-12-17T13:23:14.3107762Z Prepare workflow directory\n2026-12-17T13:23:14.3438618Z Prepare all required actions\n2026-12-17T13:23:14.3486938Z Getting action download info\n2026-12-17T13:23:14.5292918Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1876,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957703,
+        "name": "test-rust-wasi",
+        "tail": "﻿2026-12-17T13:48:00.7767418Z Current runner version: '2.338.2'\n2026-12-17T13:48:00.7793377Z ##[group]Runner Image Provisioner\n2026-12-17T13:48:00.7794221Z Hosted Compute Agent\n2026-12-17T13:48:00.7794816Z Version: 20261111.635\n2026-12-17T13:48:00.7795426Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-17T13:48:00.7796605Z Build Date: 2026-11-11T01:49:01Z\n2026-12-17T13:48:00.7797332Z Worker ID: {0b5abcfa-6199-4b13-bc18-6f0374d6c48e}\n2026-12-17T13:48:00.7797998Z Region: eastus3\n2026-12-17T13:48:00.7798517Z Cloud: Azure\n2026-12-17T13:48:00.7799025Z ##[endgroup]\n2026-12-17T13:48:00.7800393Z ##[group]Operating System\n2026-12-17T13:48:00.7800987Z Ubuntu\n2026-12-17T13:48:00.7801473Z 26.04.1\n2026-12-17T13:48:00.7801991Z LTS\n2026-12-17T13:48:00.7802578Z ##[endgroup]\n2026-12-17T13:48:00.7803165Z ##[group]Runner Image\n2026-12-17T13:48:00.7803789Z Image: ubuntu-26.04\n2026-12-17T13:48:00.7804310Z Version: 20261129.15.1\n2026-12-17T13:48:00.7805699Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:48:00.7807162Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15\n2026-12-17T13:48:00.7808347Z ##[endgroup]\n2026-12-17T13:48:00.7809455Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:48:00.7811829Z Contents: read\n2026-12-17T13:48:00.7812404Z Metadata: read\n2026-12-17T13:48:00.7812913Z Packages: read\n2026-12-17T13:48:00.7813461Z ##[endgroup]\n2026-12-17T13:48:00.7815406Z Secret source: Actions\n2026-12-17T13:48:00.7816770Z Cache mode: write\n2026-12-17T13:48:00.7817464Z Prepare workflow directory\n2026-12-17T13:48:00.8144228Z Prepare all required actions\n2026-12-17T13:48:00.8192146Z Getting action download info\n2026-12-17T13:48:01.1379563Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1875,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957715,
+        "name": "test-c-and-cxx-bindings (ubuntu-latest)",
+        "tail": "﻿2026-12-17T13:45:26.0286639Z Current runner version: '2.338.2'\n2026-12-17T13:45:26.0310599Z ##[group]Runner Image Provisioner\n2026-12-17T13:45:26.0311287Z Hosted Compute Agent\n2026-12-17T13:45:26.0312071Z Version: 20261111.635\n2026-12-17T13:45:26.0312585Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-17T13:45:26.0313197Z Build Date: 2026-11-11T01:49:01Z\n2026-12-17T13:45:26.0313783Z Worker ID: {9345deb9-2391-4b21-8d05-95032cfe49e2}\n2026-12-17T13:45:26.0314348Z Region: westus\n2026-12-17T13:45:26.0314839Z Cloud: Azure\n2026-12-17T13:45:26.0315322Z ##[endgroup]\n2026-12-17T13:45:26.0316501Z ##[group]Operating System\n2026-12-17T13:45:26.0317042Z Ubuntu\n2026-12-17T13:45:26.0317472Z 26.04.1\n2026-12-17T13:45:26.0317926Z LTS\n2026-12-17T13:45:26.0318355Z ##[endgroup]\n2026-12-17T13:45:26.0318787Z ##[group]Runner Image\n2026-12-17T13:45:26.0319344Z Image: ubuntu-26.04\n2026-12-17T13:45:26.0319810Z Version: 20261129.15.1\n2026-12-17T13:45:26.0320880Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:45:26.0322205Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15\n2026-12-17T13:45:26.0323058Z ##[endgroup]\n2026-12-17T13:45:26.0324041Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:45:26.0325584Z Contents: read\n2026-12-17T13:45:26.0326091Z Metadata: read\n2026-12-17T13:45:26.0326643Z Packages: read\n2026-12-17T13:45:26.0327100Z ##[endgroup]\n2026-12-17T13:45:26.0329174Z Secret source: Actions\n2026-12-17T13:45:26.0329987Z Cache mode: write\n2026-12-17T13:45:26.0330723Z Prepare workflow directory\n2026-12-17T13:45:26.0595083Z Prepare all required actions\n2026-12-17T13:45:26.0634384Z Getting action download info\n2026-12-17T13:45:26.5256299Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1875,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 154337957820,
+        "name": "test-rust (nightly)",
+        "tail": "﻿2026-12-17T13:47:33.7143648Z Current runner version: '2.338.2'\n2026-12-17T13:47:33.7160478Z ##[group]Runner Image Provisioner\n2026-12-17T13:47:33.7161098Z Hosted Compute Agent\n2026-12-17T13:47:33.7161592Z Version: 20261111.635\n2026-12-17T13:47:33.7162315Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-17T13:47:33.7162860Z Build Date: 2026-11-11T01:49:01Z\n2026-12-17T13:47:33.7163407Z Worker ID: {d86ac9cd-79f8-45b3-8f74-f1a41e4a4e36}\n2026-12-17T13:47:33.7163918Z Region: eastus\n2026-12-17T13:47:33.7164348Z Cloud: Azure\n2026-12-17T13:47:33.7164763Z ##[endgroup]\n2026-12-17T13:47:33.7165784Z ##[group]Operating System\n2026-12-17T13:47:33.7166272Z Ubuntu\n2026-12-17T13:47:33.7166641Z 26.04.1\n2026-12-17T13:47:33.7167039Z LTS\n2026-12-17T13:47:33.7167405Z ##[endgroup]\n2026-12-17T13:47:33.7167780Z ##[group]Runner Image\n2026-12-17T13:47:33.7168215Z Image: ubuntu-26.04\n2026-12-17T13:47:33.7168706Z Version: 20261129.15.1\n2026-12-17T13:47:33.7169651Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-17T13:47:33.7170700Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15\n2026-12-17T13:47:33.7171391Z ##[endgroup]\n2026-12-17T13:47:33.7172554Z ##[group]GITHUB_TOKEN Permissions\n2026-12-17T13:47:33.7174174Z Contents: read\n2026-12-17T13:47:33.7174613Z Metadata: read\n2026-12-17T13:47:33.7175475Z Packages: read\n2026-12-17T13:47:33.7175903Z ##[endgroup]\n2026-12-17T13:47:33.7177572Z Secret source: Actions\n2026-12-17T13:47:33.7178259Z Cache mode: write\n2026-12-17T13:47:33.7178813Z Prepare workflow directory\n2026-12-17T13:47:33.7413841Z Prepare all required actions\n2026-12-17T13:47:33.7449293Z Getting action download info\n2026-12-17T13:47:34.0192021Z ##[error]Unable to resolve action `homebrew/actions@master`, unable to find version `master`\n",
+        "truncated": false
+      }
+    ],
+    "repository": "riseproject-upstreaming/advent-of-code",
+    "run_attempt": 1,
+    "run_id": 50062871334,
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "digests": {
+    "jobs": "8eb100673a7f1834fb2f28b08472a6625efff9d7a3904d03ae30837e2c64c8eb"
+  },
+  "evidence_id": "cilog-ci-1499912061-50062871334-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 6 failing jobs of run 50062871334 attempt 1: benchmark (new), test-wasm (20.x), test-rust (stable), test-rust-wasi, test-c-and-cxx-bindings (ubuntu-latest), test-rust (nightly)"
+}

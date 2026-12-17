@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T14:25:56.034135+00:00",
+  "cause": {
+    "id": "comment-7808855930",
+    "type": "command"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.waiting_ci",
+    "verb": "resume_ci"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_ci",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50075014222
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "waiting_ci",
+    "revision": 3
+  }
+}
