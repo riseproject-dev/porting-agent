@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-17T08:25:36.122446+00:00",
+  "contribution_id": "ranjian0--assimp_py/74",
+  "data": {
+    "artifact": {
+      "artifact_id": 17094708216,
+      "run_id": "50002583354"
+    },
+    "changed_files": [
+      ".github/workflows/python-publish.yml"
+    ],
+    "head_after": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "head_before": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+    "patch": {
+      "base": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+      "head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/assimp_py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `if: false` to non-matrix job `build_wheels_mac` in `.github/workflows/python-publish.yml` and removed `macos-latest` from `strategy.matrix.os` in `.github/workflows/python-package.yml`, changing nothing else so the non-debug commit `94c8565` stays intact.",
+          "evidence": "YAML assertions and `cibuildwheel==4.2.1 --print-build-identifiers` passed in `ubuntu-24.04-riscv` (exit 0, log sha256 283d6107c774f09d743387775bda6d1d4104d6be48a995e54e74d49a790db1c4); Round 2 3-reviewer loop unanimously returned OK with notes.",
+          "lesson": "Quoting Rule 3 verbatim to reviewers avoids false-positive P0s on `.github/workflows/*` debug-only edits and on leaving `inspect` untouched when disabling a non-matrix macOS job with `if: false`.",
+          "outcome": "adopted",
+          "title": "Rule 3 `{debug}` commit disabling `macos-latest` runners in both workflows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add a fork-only `{debug}` commit setting `if: false` on `build_wheels_mac` in `.github/workflows/python-publish.yml` and removing `macos-latest` from `strategy.matrix.os` in `.github/workflows/python-package.yml`.",
+          "why": "Every Linux (including both native `riscv64` jobs) and Windows job succeeded in runs 49969713724 and 49969713664; only the four `macos-latest` jobs were cancelled with `cause: no_runner`, which Rule 3 requires disabling via one `{debug}` commit."
+        }
+      ],
+      "contribution_id": "ranjian0--assimp_py/74",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "No C/CMake/Python sources changed in this repair; native `ubuntu-24.04-riscv` wheel builds and pytest already passed on commit `94c8565` in run 49969713724 (`Build manylinux wheels for riscv64` and `Build wheels on musllinux_1_2 for riscv64`).",
+          "what": "Local QEMU C++ rebuild of ASSIMP v6.0.5 inside `ubuntu-24.04-riscv` timed out at 1200s (reached 46% compilation)."
+        }
+      ],
+      "history_digest": "526e85b523392a2ac8ca75c584871cf8eb74df35a1a9e3afde6b3e3beaca3bd9",
+      "open_items": [
+        "Fork CI skips `inspect` (`Inspect distribution`) while `build_wheels_mac` has `if: false` under Rule 3; `inspect` changes in non-debug commit `94c8565` are verified statically and will run upstream when macOS runners are enabled."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer 1 flagged that `build_wheels_mac: if: false` causes downstream `inspect` (`needs: [..., build_wheels_mac, ...]`) to skip on fork CI.",
+            "resolution": "Unanimously withdrawn by all 3 Round 2 reviewers under Rule 3 ('for a job outside a matrix, give it if: false ... Change nothing else in that commit'); tracked as report-only P2 note.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Disabling build_wheels_mac with if: false skips inspect on fork CI"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer 1 flagged `.github/workflows/python-package.yml` as outside `task.json`'s `allowed_paths` (`[.github/workflows/python-publish.yml]`).",
+            "resolution": "Unanimously withdrawn by all 3 Round 2 reviewers under Rule 3 (`.github/workflows/*` modified solely by `{debug}` commits is admitted on the development branch and never joins scope).",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Editing .github/workflows/python-package.yml outside allowed_paths"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Because `build_wheels_mac` has `if: false` and Rule 3 forbids modifying `inspect`, `inspect` (wheel count, platform patterns, twine check) will be skipped on fork CI.",
+            "resolution": "Confirmed as report-only P2 note in Round 2; documented in `proposal.json` (`diagnosis` and `validation_not_performed`) and `report.json` (`open_items` and `verification`).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Document skipped inspect job in validation_not_performed and diagnosis"
+          }
+        ],
+        "round_digests": [
+          "fde055270301038714087244dced87cd06a1e5914bc1c11429446e19699e3a2e",
+          "fde055270301038714087244dced87cd06a1e5914bc1c11429446e19699e3a2e"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers in parallel on series.mbox (sha256 fde055270301038714087244dced87cd06a1e5914bc1c11429446e19699e3a2e). Round 1 returned 1 BLOCK (2 P0s from missing Rule 3 text), 1 OK with notes (1 P2), and 1 OK. Round 2 evaluated all findings against verbatim Rule 3; all 3 reviewers unanimously withdrew both P0s and returned OK with notes (1 report-only P2 note documented in proposal and report)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only `{debug}` commit disabling all `macos-latest` jobs cancelled with `no_runner` in fork CI runs 49969713724 (`python-publish.yml`) and 49969713664 (`python-package.yml`), per Rule 3. Validated YAML assertions and `cibuildwheel==4.2.1` riscv64 build identifiers in `ubuntu-24.04-riscv`, and completed 2 review-loop rounds (Round 2 withdrew both Round 1 P0 findings under Rule 3; 1 report-only P2 note remains).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Container architecture check in `ubuntu-24.04-riscv`",
+          "evidence": "`uname -m` reported `riscv64` and `/opt/hostedtoolcache/Python/3.14.10` present; exit 0, log sha256 `5a0c0ddfddce1b87d8debcc9d6b80cddeaf29061bcca19abd95845da9933d949`.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML assertions and `cibuildwheel==4.2.1` riscv64 build identifiers in `ubuntu-24.04-riscv`",
+          "evidence": "Both workflow files parsed cleanly, assertions passed, and `cibuildwheel==4.2.1` printed all 6 expected `cp312`/`cp313`/`cp314` `manylinux_riscv64` and `musllinux_riscv64` identifiers; exit 0, log sha256 `283d6107c774f09d743387775bda6d1d4104d6be48a995e54e74d49a790db1c4`.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (2 rounds)",
+          "evidence": "Round 1 raised 2 P0s (missing Rule 3 context) and 1 P2; Round 2 with verbatim Rule 3 unanimously withdrew both P0s and confirmed the P2 as a report-only note (`OK with notes`, series sha256 `fde055270301038714087244dced87cd06a1e5914bc1c11429446e19699e3a2e`).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI `inspect` job execution",
+          "evidence": "Skipped on fork CI because `build_wheels_mac` has `if: false` and `inspect` needs `build_wheels_mac`; Rule 3 forbids altering `inspect` in the `{debug}` commit.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ranjian0--assimp_py/74@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:33:24.665154+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50002583354"
+    }
+  },
+  "digests": {
+    "report": "a7ca4baf8b36f1f00a707d1611cc4ab7aaadabfaaa3f93ccca8e1ebfc79426f4"
+  },
+  "evidence_id": "report-ranjian0--assimp_py--74-r2-50002583354",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only `{debug}` commit disabling all `macos-latest` jobs cancelled with `no_runner` in fork CI runs 49969713724 (`python-publish.yml`) and 49969713664 (`python-package.yml`), per Rule 3. Validated YAML assertions and `cibuildwheel==4.2.1` riscv64 build identifiers in `ubuntu-24.04-riscv`, and completed 2 review-loop rounds (Round 2 withdrew both Round 1 P0 findings under Rule 3; 1 report-only P2 note remains)."
+}

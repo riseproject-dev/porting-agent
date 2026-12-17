@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T08:25:36.122446+00:00",
+  "cause": {
+    "id": "50002583354",
+    "type": "result"
+  },
+  "contribution_id": "ranjian0--assimp_py/74",
+  "details": {
+    "branch_head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "f99f1e747c64f6c083468c2da5364674bbf07b44",
+    "previous_head": "8ca00c3b10f4d2021a977452cbe65c4a7343a347",
+    "report_evidence_id": "report-ranjian0--assimp_py--74-r2-50002583354",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50009716740
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T08:25:36.122446+00:00",
+  "cause": {
+    "id": "ci-1499919193-49994365369-1",
+    "type": "observation"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d24a2724a941710830c4c90706ff24e46448554b",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50009716740
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
