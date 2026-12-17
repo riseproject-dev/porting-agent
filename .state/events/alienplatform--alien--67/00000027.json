@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T18:57:48.183006+00:00",
+  "cause": {
+    "id": "upstream-branch-7bd019c846643583df65edd71128eb59aea38e9c",
+    "type": "tick"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci-fork.yml, .github/workflows/python-bindings.yml",
+    "from_state": "handoff.preparing",
+    "head": "7bd019c846643583df65edd71128eb59aea38e9c",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50131863965
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

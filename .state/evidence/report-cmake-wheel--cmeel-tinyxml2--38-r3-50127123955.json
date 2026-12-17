@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-17T18:57:48.183006+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "artifact": {
+      "artifact_id": 17150829114,
+      "run_id": "50127123955"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+    "head_before": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32",
+    "patch": {
+      "base": "84a7158f155b56e78f4978a5d35ea75b6cbf9a32",
+      "head": "92ac7075347657d1762478fdad2d1f02cd872bbe",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-tinyxml2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed both `ubuntu-24.04-riscv` venv workarounds from `.github/workflows/release.yml`, keeping `- run: pipx install cibuildwheel` in `wheel` and adding `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}` to `actions/setup-python@v7` in `test-wheel`, rewritten cleanly on `base_sha`.",
+          "evidence": "riseproject-dev/riscv-runner commit 81b6a15a2e05a6c7d95d9a4808da963d8d51dbe9 installs /usr/local/bin/pipx (1.16.7) globally and pre-caches Python 3.14.10; actions/setup-python@v7 action.yml supports mirror; riscv64 container reproduction exited 0 (log sha256 3df422a54c6b8797498a55b93b8fe02beabdec5d49eb5a2bfc15c62eab4bb29c); Round 1 reviewers returned 2 OK and 1 OK with P2 notes only.",
+          "lesson": "Check riseproject-dev/riscv-runner Dockerfile.ubuntu for live runner tools rather than assuming the minimal local reproduction container mirrors all preinstalled tools on ubuntu-24.04-riscv.",
+          "outcome": "adopted",
+          "title": "Keep `pipx install cibuildwheel` and use `actions/setup-python@v7` with RISE mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Checked whether pipx and Python 3.14 are available on the live ubuntu-24.04-riscv runner image (riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu) and checked actions/setup-python@v7 mirror support.",
+          "why": "Verify `@luhenry`'s review question (4957506355: 'why not using `pipx install cibuildwheel`?') and Rule 10 compliance before modifying .github/workflows/release.yml."
+        },
+        {
+          "what": "Rewrote the single commit on base_sha (706664c562d85062ea933b92e7142c02682b9347) to keep `pipx install cibuildwheel` unguarded for all runners and use `actions/setup-python@v7` with the RISE mirror expression in `test-wheel`.",
+          "why": "Deliver the minimal 4-line workflow change addressing review comment 4957506355 and Rule 10 without carrying obsolete workaround steps or stale commit messages."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "log sha256 7d65ac5555428dba0e45cfd82dae3594a2f1bc14b66e83822c53eacb0b354ae8; wheel build, xmltest, simple503, and pip install had already succeeded. Fixed the one-liner to locate libtinyxml2.so via site.getsitepackages() and re-ran cleanly (exit 0).",
+          "what": "First riscv64 container reproduction exited 1 on the final ctypes verification one-liner (`AttributeError: module 'cmeel' has no attribute 'CMEEL_PREFIX'`)."
+        }
+      ],
+      "history_digest": "36927773e4a1c4dc66e9375319d6f7ada149b8cc16e6d1dec722b3d1e1c05cb3",
+      "open_items": [
+        "Live fork CI execution of `pipx install cibuildwheel` and `actions/setup-python@v7` `mirror` on `ubuntu-24.04-riscv` and existing matrix runners will run after trusted push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Local reproduction container lacks pipx and uses system Python 3.12, so pipx install cibuildwheel and actions/setup-python@v7 mirror for Python 3.14 are verified against runner Dockerfile and action.yml and will be exercised by live fork CI.",
+            "resolution": "Deferred to live fork CI after trusted push; no workflow edit needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Live fork CI required to validate pipx and setup-python mirror on ubuntu-24.04-riscv"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Setting CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64 matches upstream's explicit image lines for x86_64 and aarch64 rather than relying on cibuildwheel's internal digest pin.",
+            "resolution": "Kept for symmetry with existing CIBW_MANYLINUX_X86_64_IMAGE and CIBW_MANYLINUX_AARCH64_IMAGE lines.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CIBW_MANYLINUX_RISCV64_IMAGE uses floating tag for symmetry with x86_64 and aarch64"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "The mirror URL uses the main branch manifest, gated strictly to matrix.os == 'ubuntu-24.04-riscv' in test-wheel.",
+            "resolution": "Matches Rule 10 and actions/setup-python's standard manifest URL convention.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "setup-python mirror points to main branch of riseproject-dev/python-versions"
+          }
+        ],
+        "round_digests": [
+          "a97d11f339be05b3e9f3763a6f7747f62deda7ed1ae195bd590c4c41f083a476"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions/steering) against series digest a97d11f339be05b3e9f3763a6f7747f62deda7ed1ae195bd590c4c41f083a476 (commit 92ac7075347657d1762478fdad2d1f02cd872bbe). Reviewers 1 and 3 returned OK with no findings; Reviewer 2 returned OK with 3 P2 notes only. Zero P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 4957506355 by removing the riscv64 venv workaround in .github/workflows/release.yml so all matrix runners use `pipx install cibuildwheel`, and replaced the test-wheel venv workaround with `actions/setup-python@v7` using the RISE `python-versions` mirror on `ubuntu-24.04-riscv`. Rewrote cleanly on base_sha as a single 4-line diff, verified in the riscv64 container, and passed Round 1 review with 3 parallel reviewers.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct riscv64 container build, CTest xmltest, cibuildwheel identifier selection, simple503 install, and ctypes.CDLL load",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0; log sha256 3df422a54c6b8797498a55b93b8fe02beabdec5d49eb5a2bfc15c62eab4bb29c",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit.ci hygiene on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + CRLF/trailing-whitespace/EOF checks passed",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and Rule 8 / Rule 10 compliance",
+          "evidence": "Commit 92ac7075347657d1762478fdad2d1f02cd872bbe: 1 commit, 39-char ci: title without period, mentions RISC-V GitHub Runners [1], ends with [1]: https://ci.riseproject.dev/, uses setup-python mirror on riscv64 only",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow execution on fork PR",
+          "evidence": "Runs on fork PR after trusted push; gh act skipped because cibuildwheel requires Docker-in-Docker",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-tinyxml2/38@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T18:25:42.611141+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50127123955"
+    }
+  },
+  "digests": {
+    "report": "ff2e16662bef739d5baebef3da7da302a7e4ed085e0371b5036ab7a62f075da0"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-tinyxml2--38-r3-50127123955",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 4957506355 by removing the riscv64 venv workaround in .github/workflows/release.yml so all matrix runners use `pipx install cibuildwheel`, and replaced the test-wheel venv workaround with `actions/setup-python@v7` using the RISE `python-versions` mirror on `ubuntu-24.04-riscv`. Rewrote cleanly on base_sha as a single 4-line diff, verified in the riscv64 container, and passed Round 1 review with 3 parallel reviewers."
+}

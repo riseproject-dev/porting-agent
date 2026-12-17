@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499957264-50089814486-1",
-    "head": "2be4917c64adccab921972059e52f0a1d86e3f4c",
+    "command_id": "package-comment-7817258016",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/44#issuecomment-7817258016",
+    "head": "6ce40bd554ad90f0014f77de0db524c126a3d5dd",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1499957264-50089814486-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T18:57:48.183006+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-moderngl--glcontext--44-r0",
   "prerequisite_ids": [],
@@ -117,7 +124,7 @@
     "number": 44,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/44"
   },
-  "updated_at": "2026-12-17T18:50:05.628107+00:00",
+  "updated_at": "2026-12-17T18:57:48.183006+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "4e4cda6454f07ba69c7fba52952a1694a10e4431",
