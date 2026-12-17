@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-17T08:19:19.523944+00:00",
+  "cause": {
+    "id": "50006568777",
+    "type": "result"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN:\nIn fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 on commit https://github.com/riseproject-upstreaming/quicksectx/commit/6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, all three new riscv64 jobs passed (cp310, cp311, cp312), four macos-latest jobs were cancelled with no_runner (handled via a {debug} commit), and three pre-existing upstream ubuntu-latest jobs failed because ubuntu-latest now resolves to Ubuntu 26.04 and actions/python-versions has no Python 3.8 or 3.9 x64 builds for Ubuntu 26.04:\n- Build Source Distribution: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969919850\n- Build cp38-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920270\n- Build cp39-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920264\nHow should we handle this pre-existing upstream CI breakage?\n\nOptions:\n1. Keep the upstream commit strictly riscv64-only, and add a fork-only {debug} commit in .github/workflows/build_test.yml that disables macos-latest (no_runner) and pins ubuntu-latest to ubuntu-24.04 so fork CI passes (accepting that upstream PR CI will still hit the pre-existing Ubuntu 26.04 failure).\n2. Add a separate upstream commit pinning ubuntu-latest to ubuntu-24.04 in .github/workflows/build_test.yml and .github/workflows/build_publish.yml (preserving Python 3.8/3.9 builds on Ubuntu 24.04), plus a fork-only {debug} commit disabling macos-latest.\n3. Park or proceed without changing ubuntu-latest until upstream fixes Python 3.8/3.9 on ubuntu-latest.\n\nRecommendation:\nOption 1 if you want the upstream PR to stay strictly scoped to riscv64 without modifying pre-existing x86_64/sdist jobs, or Option 2 if you want the upstream PR CI to pass as well. I recommend Option 1 to keep the upstream diff minimal and non-disruptive.",
+    "question_evidence_id": "question-jianlins--quicksectx--53-r2-50006568777",
+    "reason": "QUESTION FOR A HUMAN:\nIn fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 on commit https://github.com/riseproject-upstreaming/quicksectx/commit/6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, all three new riscv64 jobs passed (cp310, cp311, cp312), four macos-latest jobs were cancelled with no_runner (handled via a {debug} commit), and three pre-existing upstream ubuntu-latest jobs failed because ubuntu-latest now resolves to Ubuntu 26.04 and actions/python-v",
+    "report_evidence_id": "report-jianlins--quicksectx--53-r2-50006568777",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50008597919
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

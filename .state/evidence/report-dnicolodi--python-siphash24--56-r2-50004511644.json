@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-17T08:19:19.523944+00:00",
+  "contribution_id": "dnicolodi--python-siphash24/56",
+  "data": {
+    "artifact": {
+      "artifact_id": 17093878594,
+      "run_id": "50004511644"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-siphash24/commit/dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4, `wheels (ubuntu-24.04-riscv)` already passed (https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679829/job/153941307257), but fork CI failed on pre-existing upstream issues outside our patch and scope. How should we proceed?\n\nFailures:\n- `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)` in https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679951: `ubuntu-latest` is now Ubuntu 26.04, which lacks CPython 3.8/3.9 in `actions/python-versions` (`.github/workflows/tests.yml` is outside `allowed_paths`).\n- `zizmor` in https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679991: pre-existing `pypa/gh-action-pypi-publish` `v1.14.2` (`GHSA-5xjx-3w67-w9x9`) at `.github/workflows/wheels.yml:81`.\n- Cancelled macOS jobs: `wheels (macos-14)` (`unsupported_runner`, https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679829) and 9 `tests (*, macos-latest)` (`no_runner`, https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679951).\n\nOptions:\n1. Advance the current riscv64 series to submission as-is (`wheels (ubuntu-24.04-riscv)` and all non-cancelled `wheels.yml` jobs passed; upstream PR CI will still hit `zizmor` and `tests` 3.8/3.9).\n2. Bump `pypa/gh-action-pypi-publish` in `.github/workflows/wheels.yml` (separate commit) and add `{debug}` commits disabling `macos-*` runners and Ubuntu 26.04 Python 3.8/3.9 on the fork for green fork CI.\n3. Park until upstream `dnicolodi/python-siphash24` updates `tests.yml` and `pypa/gh-action-pypi-publish`.\n\nRecommendation: Option 1 to keep the upstream PR strictly scoped to riscv64; Option 2 if green fork CI and passing `zizmor` upstream are required.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "tests (3.8, ubuntu-latest) and tests (3.9, ubuntu-latest) fail on Ubuntu 26.04 because actions/python-versions has no CPython 3.8/3.9 builds for Ubuntu 26.04; .github/workflows/tests.yml is outside allowed_paths and unrelated to riscv64.",
+          "zizmor fails on pre-existing pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 (v1.14.2, GHSA-5xjx-3w67-w9x9) in .github/workflows/wheels.yml:81, which is unrelated to riscv64.",
+          "wheels (macos-14) (unsupported_runner) and 9 tests (*, macos-latest) jobs (no_runner) were cancelled; disabling them alone would still leave fork CI red due to the pre-existing tests.yml and zizmor failures."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/riseproject-upstreaming/python-siphash24/commit/dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4, `wheels (ubuntu-24.04-riscv)` already passed (https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679829/job/153941307257), but fork CI failed on pre-existing upstream issues outside our patch and scope. How should we proceed?\n\nFailures:\n- `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)` in https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679951: `ubuntu-latest` is now Ubuntu 26.04, which lacks CPython 3.8/3.9 in `actions/python-versions` (`.github/workflows/tests.yml` is outside `allowed_paths`).\n- `zizmor` in https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679991: pre-existing `pypa/gh-action-pypi-publish` `v1.14.2` (`GHSA-5xjx-3w67-w9x9`) at `.github/workflows/wheels.yml:81`.\n- Cancelled macOS jobs: `wheels (macos-14)` (`unsupported_runner`, https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679829) and 9 `tests (*, macos-latest)` (`no_runner`, https://github.com/riseproject-upstreaming/python-siphash24/actions/runs/49944679951).\n\nOptions:\n1. Advance the current riscv64 series to submission as-is (`wheels (ubuntu-24.04-riscv)` and all non-cancelled `wheels.yml` jobs passed; upstream PR CI will still hit `zizmor` and `tests` 3.8/3.9).\n2. Bump `pypa/gh-action-pypi-publish` in `.github/workflows/wheels.yml` (separate commit) and add `{debug}` commits disabling `macos-*` runners and Ubuntu 26.04 Python 3.8/3.9 on the fork for green fork CI.\n3. Park until upstream `dnicolodi/python-siphash24` updates `tests.yml` and `pypa/gh-action-pypi-publish`.\n\nRecommendation: Option 1 to keep the upstream PR strictly scoped to riscv64; Option 2 if green fork CI and passing `zizmor` upstream are required.",
+        "expected_head": "dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4",
+        "failure_cluster": "preexisting-upstream-ci-bitrot-ubuntu2604-python38-39-and-zizmor-ghsa",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a {debug} commit to disable macos-* runners or alter tests.yml/wheels.yml because tests (3.8/3.9, ubuntu-latest) and zizmor are pre-existing upstream failures outside riscv64 scope that require a human decision first.",
+          "Did not run gh act because no workflow changes were made."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs 49944679829 (wheels.yml), 49944679951 (tests.yml), and 49944679991 (lint.yml) and full failure logs in .state/evidence/cilog-ci-1499897638-49944679991-1.json.",
+          "Confirmed wheels (ubuntu-24.04-riscv) succeeded natively on rise-riscv-runner-fc6k8qgpu (job 153941307257) and uploaded artifact wheels-ubuntu-24.04-riscv- (900948 bytes, sha256:55a39a2b01d4f7f973fca97797e2a4465df6f94445743f7eb4dedced71662bd5).",
+          "Reproduced wheel build, unittest test.py (13/13 OK), and PYTHONHASHSEED=0 check.py in linux/riscv64 Docker image (exit 0, log sha256 aa14128c9cf66cb2cb0d2f6090f67bb62a0090ab1bba0bae66e3fe090b8ef931).",
+          "Verified upstream dnicolodi/python-siphash24 HEAD is still 2f762573726bd0775d85a7ac853958c4e76680a1 with no newer commits or PRs."
+        ]
+      }
+    },
+    "question_evidence_id": "question-dnicolodi--python-siphash24--56-r2-50004511644",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome needs_clarification with operation none because wheels (ubuntu-24.04-riscv) already succeeded natively, while tests (3.8/3.9, ubuntu-latest) fail deterministically on Ubuntu 26.04 outside allowed_paths and zizmor fails on pre-existing pypa/gh-action-pypi-publish v1.14.2 (GHSA-5xjx-3w67-w9x9).",
+          "evidence": "Run 49944679829 job 153941307257 (wheels (ubuntu-24.04-riscv)) succeeded and uploaded wheels-ubuntu-24.04-riscv-; run 49944679951 failed on Python 3.8/3.9 missing for Ubuntu 26.04; run 49944679991 zizmor failed on GHSA-5xjx-3w67-w9x9; local riscv64 Docker build/test exited 0 (log sha256 aa14128c9cf66cb2cb0d2f6090f67bb62a0090ab1bba0bae66e3fe090b8ef931).",
+          "lesson": "Disabling macOS runners alone cannot green fork CI while pre-existing tests.yml (Ubuntu 26.04) and zizmor (GHSA) failures persist; human steering is needed.",
+          "outcome": "adopted",
+          "title": "Ask human how to handle pre-existing upstream CI failures (needs_clarification)"
+        },
+        {
+          "description": "Considered appending a {debug} commit to remove macos-14/macos-15-intel from wheels.yml and macos-latest from tests.yml.",
+          "evidence": "cilog-ci-1499897638-49944679991-1 shows deterministic non-cancelled failures in zizmor (GHSA-5xjx-3w67-w9x9) and tests (3.8/3.9, ubuntu-latest) on Ubuntu 26.04.",
+          "lesson": "Do not push a partial repair that is guaranteed to fail CI again on out-of-scope pre-existing failures; ask the human first.",
+          "outcome": "abandoned",
+          "title": "Rule 3 {debug} commit disabling macOS runners only"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, CI evidence ci-1499897638-49944679991-1, and GitHub Actions runs 49944679829, 49944679951, and 49944679991.",
+          "why": "Identify the exact root cause of each failing and cancelled job on head dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4."
+        },
+        {
+          "what": "Checked upstream dnicolodi/python-siphash24 commits, issues, and PRs and pypa/gh-action-pypi-publish commits.",
+          "why": "Verify whether upstream had already fixed the Ubuntu 26.04 Python 3.8/3.9 or GHSA-5xjx-3w67-w9x9 failures."
+        },
+        {
+          "what": "Ran linux/riscv64 Docker build and test reproduction (wheel build, test.py, check.py) on the checked-out fork.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the package builds and passes tests cleanly on riscv64."
+        }
+      ],
+      "contribution_id": "dnicolodi--python-siphash24/56",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run 49944679951: actions/setup-python@v7 reported version '3.8' and '3.9' with architecture 'x64' not found for Ubuntu 26.04. .github/workflows/tests.yml is outside allowed_paths.",
+          "what": "tests (3.8, ubuntu-latest) and tests (3.9, ubuntu-latest) failed in .github/workflows/tests.yml"
+        },
+        {
+          "evidence": "Run 49944679991: error[known-vulnerable-actions] GHSA-5xjx-3w67-w9x9 on pre-existing pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 (# v1.14.2) at .github/workflows/wheels.yml:81 (exit code 14).",
+          "what": "zizmor failed in .github/workflows/lint.yml"
+        },
+        {
+          "evidence": "wheels (macos-14) cancelled with unsupported_runner in run 49944679829; 9 tests (*, macos-latest) jobs cancelled with no_runner in run 49944679951.",
+          "what": "macOS jobs cancelled in wheels.yml and tests.yml"
+        }
+      ],
+      "history_digest": "5ffe5932c9a780f395d4ae0d409625c5208484d25e77ea8600176ced5099e7ef",
+      "open_items": [
+        "Awaiting human decision on whether to advance the validated riscv64 series as-is, bump pypa/gh-action-pypi-publish plus add {debug} fork CI workarounds, or park for upstream."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all fork CI failures on head dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4: wheels (ubuntu-24.04-riscv) and all non-cancelled wheels.yml jobs passed, while tests (3.8/3.9, ubuntu-latest) and zizmor failed due to pre-existing upstream bitrot outside our patch and scope, and macOS jobs were cancelled. Delivered needs_clarification for a human decision.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build, unittest test.py (13 tests), and PYTHONHASHSEED=0 check.py",
+          "evidence": "Exit 0; uname -m=riscv64; built siphash24-1.9-cp312-cp312-linux_riscv64.whl; 13/13 tests OK; log sha256 aa14128c9cf66cb2cb0d2f6090f67bb62a0090ab1bba0bae66e3fe090b8ef931.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI wheels (ubuntu-24.04-riscv) job 153941307257 in run 49944679829",
+          "evidence": "Succeeded on rise-riscv-runner-fc6k8qgpu; uploaded artifact wheels-ubuntu-24.04-riscv- (900948 bytes, sha256:55a39a2b01d4f7f973fca97797e2a4465df6f94445743f7eb4dedced71662bd5).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "dnicolodi--python-siphash24/56@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:46:12.083709+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50004511644"
+    }
+  },
+  "digests": {
+    "report": "a807ae14472dd26469686e467524fc3eda3d868e9bec1912a3e77beec682c7c4"
+  },
+  "evidence_id": "report-dnicolodi--python-siphash24--56-r2-50004511644",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all fork CI failures on head dbb8c1240de035b8cb0de5a3b7de6b2ea99f13d4: wheels (ubuntu-24.04-riscv) and all non-cancelled wheels.yml jobs passed, while tests (3.8/3.9, ubuntu-latest) and zizmor failed due to pre-existing upstream bitrot outside our patch and scope, and macOS jobs were cancelled. Delivered needs_clarification for a human decision."
+}

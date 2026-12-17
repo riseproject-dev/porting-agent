@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-17T08:19:19.523944+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "artifact": {
+      "artifact_id": 17093298694,
+      "run_id": "50006568777"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN:\nIn fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 on commit https://github.com/riseproject-upstreaming/quicksectx/commit/6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, all three new riscv64 jobs passed (cp310, cp311, cp312), four macos-latest jobs were cancelled with no_runner (handled via a {debug} commit), and three pre-existing upstream ubuntu-latest jobs failed because ubuntu-latest now resolves to Ubuntu 26.04 and actions/python-versions has no Python 3.8 or 3.9 x64 builds for Ubuntu 26.04:\n- Build Source Distribution: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969919850\n- Build cp38-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920270\n- Build cp39-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920264\nHow should we handle this pre-existing upstream CI breakage?\n\nOptions:\n1. Keep the upstream commit strictly riscv64-only, and add a fork-only {debug} commit in .github/workflows/build_test.yml that disables macos-latest (no_runner) and pins ubuntu-latest to ubuntu-24.04 so fork CI passes (accepting that upstream PR CI will still hit the pre-existing Ubuntu 26.04 failure).\n2. Add a separate upstream commit pinning ubuntu-latest to ubuntu-24.04 in .github/workflows/build_test.yml and .github/workflows/build_publish.yml (preserving Python 3.8/3.9 builds on Ubuntu 24.04), plus a fork-only {debug} commit disabling macos-latest.\n3. Park or proceed without changing ubuntu-latest until upstream fixes Python 3.8/3.9 on ubuntu-latest.\n\nRecommendation:\nOption 1 if you want the upstream PR to stay strictly scoped to riscv64 without modifying pre-existing x86_64/sdist jobs, or Option 2 if you want the upstream PR CI to pass as well. I recommend Option 1 to keep the upstream diff minimal and non-disruptive.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream ubuntu-latest jobs (Build Source Distribution, Build cp38-manylinux_x86_64, Build cp39-manylinux_x86_64) fail on Ubuntu 26.04 because actions/python-versions lacks Python 3.8 and 3.9 x64 builds for Ubuntu 26.04; fixing them requires a human scope decision between a fork-only {debug} pin vs an upstream workflow change.",
+          "Four macos-latest jobs (Build cp38/cp39/cp311/cp312-macosx_universal2) were cancelled with cause no_runner and will be disabled in a {debug} commit once the ubuntu-latest direction is decided."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN:\nIn fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 on commit https://github.com/riseproject-upstreaming/quicksectx/commit/6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, all three new riscv64 jobs passed (cp310, cp311, cp312), four macos-latest jobs were cancelled with no_runner (handled via a {debug} commit), and three pre-existing upstream ubuntu-latest jobs failed because ubuntu-latest now resolves to Ubuntu 26.04 and actions/python-versions has no Python 3.8 or 3.9 x64 builds for Ubuntu 26.04:\n- Build Source Distribution: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969919850\n- Build cp38-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920270\n- Build cp39-manylinux_x86_64: https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637/job/153969920264\nHow should we handle this pre-existing upstream CI breakage?\n\nOptions:\n1. Keep the upstream commit strictly riscv64-only, and add a fork-only {debug} commit in .github/workflows/build_test.yml that disables macos-latest (no_runner) and pins ubuntu-latest to ubuntu-24.04 so fork CI passes (accepting that upstream PR CI will still hit the pre-existing Ubuntu 26.04 failure).\n2. Add a separate upstream commit pinning ubuntu-latest to ubuntu-24.04 in .github/workflows/build_test.yml and .github/workflows/build_publish.yml (preserving Python 3.8/3.9 builds on Ubuntu 24.04), plus a fork-only {debug} commit disabling macos-latest.\n3. Park or proceed without changing ubuntu-latest until upstream fixes Python 3.8/3.9 on ubuntu-latest.\n\nRecommendation:\nOption 1 if you want the upstream PR to stay strictly scoped to riscv64 without modifying pre-existing x86_64/sdist jobs, or Option 2 if you want the upstream PR CI to pass as well. I recommend Option 1 to keep the upstream diff minimal and non-disruptive.",
+        "expected_head": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+        "failure_cluster": "preexisting_ubuntu2604_python38_39_and_macos_no_runner",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code changes, local container reproduction, or review loop were run because operation is none (needs_clarification) and all three native ubuntu-24.04-riscv CI jobs already passed on head 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a."
+        ],
+        "validation_performed": [
+          "Inspected all 19 jobs and failing logs of fork CI run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637: all 3 build_wheels_riscv64 jobs (cp310, cp311, cp312) passed on native ubuntu-24.04-riscv, all 5 Windows jobs and cp310-cp312 x86_64 jobs passed, 4 macos-latest jobs were cancelled (no_runner), and 3 pre-existing ubuntu-latest jobs failed in actions/setup-python@v5.",
+          "Verified actions/python-versions versions-manifest.json on main: Linux x64 builds exist for Python 3.8 and 3.9 up to Ubuntu 24.04, and not for Ubuntu 26.04 (which ubuntu-latest now resolves to).",
+          "Reviewed upstream workflow git history and PRs on jianlins/quicksectx confirming build_wheels and build_sdist were unmodified by commit 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a."
+        ]
+      }
+    },
+    "question_evidence_id": "question-jianlins--quicksectx--53-r2-50006568777",
+    "report": {
+      "approaches": [
+        {
+          "description": "Pause via needs_clarification with three concrete options: fork-only {debug} pin to ubuntu-24.04 alongside disabling macos-latest, a separate upstream commit pinning ubuntu-latest to ubuntu-24.04, or parking until upstream fixes ubuntu-latest.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 passed all 3 build_wheels_riscv64 jobs; failures are in untouched upstream jobs on Ubuntu 26.04 where actions/python-versions only provides Python 3.8/3.9 up to Ubuntu 24.04.",
+          "lesson": "Do not unilaterally modify pre-existing non-riscv64 jobs or mask upstream CI breakage in {debug} without human steering when options have different upstream-PR tradeoffs.",
+          "outcome": "adopted",
+          "title": "Request human decision (needs_clarification) on pre-existing ubuntu-latest Python 3.8/3.9 failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history, plan, commit 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a, and full job statuses and logs for fork CI run 49953197637.",
+          "why": "Identify whether any failure was caused by the riscv64 patch or by pre-existing upstream workflow/runner issues."
+        },
+        {
+          "what": "Checked actions/python-versions versions-manifest.json and upstream git/PR history of .github/workflows/build_test.yml and .github/workflows/build_publish.yml.",
+          "why": "Confirm why actions/setup-python@v5 failed for Python 3.8 and 3.9 on ubuntu-latest and verify whether ubuntu-24.04 supports them."
+        }
+      ],
+      "contribution_id": "jianlins--quicksectx/53",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Jobs 153969919850, 153969920270, and 153969920264 in https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637 failed with 'The version 3.8/3.9 with architecture x64 was not found for Ubuntu 26.04'.",
+          "what": "Pre-existing Build Source Distribution, Build cp38-manylinux_x86_64, and Build cp39-manylinux_x86_64 failed in actions/setup-python@v5 on ubuntu-latest (Ubuntu 26.04)."
+        },
+        {
+          "evidence": "Jobs 153969920415, 153969920473, 153969920538, and 153969920266 in https://github.com/riseproject-upstreaming/quicksectx/actions/runs/49953197637.",
+          "what": "Four macos-latest jobs (cp38, cp39, cp311, cp312) were cancelled with cause no_runner."
+        }
+      ],
+      "history_digest": "eaee1f2089becd4a2a1b1c5288b2bfe7ff831bfbaba8fcbdf6f5701ae0d8eb49",
+      "open_items": [
+        "Awaiting human decision on whether to pin ubuntu-latest to ubuntu-24.04 only in a fork {debug} commit (with macos-latest disabled), in a separate upstream commit, or to park.",
+        "Once steering is received, add the {debug} commit disabling macos-latest in .github/workflows/build_test.yml per Rule 3 alongside the chosen ubuntu-latest resolution."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49953197637 on 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a: all three new riscv64 jobs passed, four macos-latest jobs were cancelled (no_runner), and three pre-existing ubuntu-latest jobs failed because Ubuntu 26.04 lacks Python 3.8/3.9 in actions/python-versions. Returned needs_clarification for a human scope decision.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 49953197637 riscv64 jobs",
+          "evidence": "Build cp310-manylinux_riscv64 (153969920160), cp311 (153969920168), and cp312 (153969920229) all succeeded on native ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "actions/python-versions manifest for Linux x64 Python 3.8, 3.9, 3.10",
+          "evidence": "3.8 and 3.9 list Ubuntu 16.04..24.04 only; 3.10 lists 18.04..26.04.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream workflow history and PR review",
+          "evidence": "Confirmed build_wheels and build_sdist were unchanged by 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a; 0 open issues/PRs on jianlins/quicksectx.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T07:59:49.082725+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50006568777"
+    }
+  },
+  "digests": {
+    "report": "eaf82b771d0fa3284eccfca0dd8530dbc8d41dff65b3d25a7d88dc3df07e8d65"
+  },
+  "evidence_id": "report-jianlins--quicksectx--53-r2-50006568777",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49953197637 on 6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a: all three new riscv64 jobs passed, four macos-latest jobs were cancelled (no_runner), and three pre-existing ubuntu-latest jobs failed because Ubuntu 26.04 lacks Python 3.8/3.9 in actions/python-versions. Returned needs_clarification for a human scope decision."
+}
