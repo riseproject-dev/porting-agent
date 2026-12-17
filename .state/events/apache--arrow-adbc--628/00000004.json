@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-17T21:18:58.213406+00:00",
+  "cause": {
+    "id": "50155019598",
+    "type": "result"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-apache--arrow-adbc--628-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50159838886
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

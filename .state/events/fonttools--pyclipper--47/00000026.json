@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T21:18:58.213406+00:00",
+  "cause": {
+    "id": "package-comment-7821296734",
+    "type": "tick"
+  },
+  "contribution_id": "fonttools--pyclipper/47",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "c03328a810bfcd0dc255c943e1747c6223a42539",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/47#issuecomment-7821296734",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50159838886
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

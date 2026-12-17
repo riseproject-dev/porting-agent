@@ -1,0 +1,181 @@
+{
+  "collected_at": "2026-12-17T21:18:58.213406+00:00",
+  "contribution_id": "apache--arrow-adbc/628",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/packaging.yml",
+      "compose.yaml",
+      "ci/docker/python-wheel-manylinux.dockerfile",
+      "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+      "ci/scripts/install_vcpkg.sh",
+      "ci/scripts/python_util.sh",
+      "ci/scripts/python_wheel_unix_build.sh",
+      "ci/scripts/python_wheel_unix_relocate.sh",
+      "ci/scripts/python_wheel_unix_test.sh",
+      "ci/vcpkg/triplets/riscv64-linux-static-release.cmake",
+      "docs/source/development/nightly.rst"
+    ],
+    "base_ref": "main",
+    "base_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "build",
+          "chore",
+          "ci",
+          "docs",
+          "feat",
+          "fix",
+          "perf",
+          "refactor",
+          "revert",
+          "style",
+          "test"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-8df670b5e243572d7a416cc3496b7f06",
+        "path": ".state/evidence/history-8df670b5e243572d7a416cc3496b7f06.json",
+        "sha256": "46f8e9386ba298790e07b73b5f6a8ea2c09aebb9a3200fd88416e4a068ef2e76"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`adbc-driver-manager` 1.13.0 has zero required runtime dependencies and 19 direct reverse dependencies in PyPI (including `polars`, `duckdb`, `chdb`, and all ADBC Python drivers).\n\nComparing the project graph against `python/adbc_driver_manager/pyproject.toml`:\n\n- The graph flattens optional extras (`[dbapi]`: `pandas`, `pyarrow`; `[test]`: `duckdb`, `pandas`, `polars`, `pyarrow`, `pytest`, `typing-extensions`) into 6 `core:directlyDependsOn` edges on `adbc-driver-manager/1.13.0`, whereas `pyproject.toml` declares zero unconditional runtime dependencies.\n- The graph omits PEP 517 build-system dependencies (`Cython >= 3.3.0`, `setuptools >= 77.0.0`), both available as `py3-none-any` wheels on public PyPI.\n- In CI (`ci/scripts/python_wheel_unix_test.sh`), full wheel tests install `pytest`, `pyarrow`, `pandas`, `protobuf`, and `polars`. Public PyPI lacks `riscv64` wheels for `pyarrow`, `pandas`, `numpy`, and `polars-runtime-32`, all of which are available on `https://pypi.riseproject.dev/simple` for Python 3.12-3.14 (requiring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/packaging.yml",
+                "compose.yaml",
+                "ci/docker/python-wheel-manylinux.dockerfile",
+                "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+                "ci/scripts/install_vcpkg.sh",
+                "ci/scripts/python_util.sh",
+                "ci/scripts/python_wheel_unix_build.sh",
+                "ci/scripts/python_wheel_unix_relocate.sh",
+                "ci/scripts/python_wheel_unix_test.sh",
+                "ci/vcpkg/triplets/riscv64-linux-static-release.cmake",
+                "docs/source/development/nightly.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/packaging.yml` and `compose.yaml` orchestrate the `python-manylinux` build and relocate Docker images (`MANYLINUX=2_39` for `riscv64`). `ci/docker/python-wheel-manylinux.dockerfile` needs `linux/riscv64` handling for `go`, `cmake`, and skipping `docker-ce`; `ci/docker/python-wheel-manylinux-relocate.dockerfile` and `ci/scripts/install_vcpkg.sh` are included in case `riscv64` build adjustments are needed; `ci/vcpkg/triplets/riscv64-linux-static-release.cmake` provides the static Linux triplet; and `python_util.sh`, `python_wheel_unix_build.sh`, and `python_wheel_unix_relocat…",
+                  "paths": [
+                    ".github/workflows/packaging.yml",
+                    "compose.yaml",
+                    "ci/docker/python-wheel-manylinux.dockerfile",
+                    "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+                    "ci/scripts/install_vcpkg.sh",
+                    "ci/scripts/python_util.sh",
+                    "ci/scripts/python_wheel_unix_build.sh",
+                    "ci/scripts/python_wheel_unix_relocate.sh",
+                    "ci/vcpkg/triplets/riscv64-linux-static-release.cmake"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/packaging.yml` and `compose.yaml` must pass `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `python-wheel-manylinux-test` for `riscv64` so `pyarrow`, `pandas`, `protobuf`, `numpy`, and `polars-runtime-32` install from binary wheels on Python 3.12-3.14, and handle Python 3.11/3.15 (missing RISE `pyarrow`/`pandas` wheels) and `3.14t`/`3.15t` (`ghcr.io/astral-sh/uv:trixie-slim` has no `linux/riscv64` manifest). `ci/scripts/python_wheel_unix_test.sh` and `ci/scripts/python_util.sh` are included for any `riscv64` test-script adjustments.",
+                  "paths": [
+                    ".github/workflows/packaging.yml",
+                    "compose.yaml",
+                    "ci/scripts/python_wheel_unix_test.sh",
+                    "ci/scripts/python_util.sh"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`release` and `upload-gemfury` in `.github/workflows/packaging.yml` already depend on `python-manylinux` and collect all `*.whl` artifacts, and `dev/release/post-03-python.sh` uploads all `*.whl` from the GitHub Release to PyPI without architecture filtering, so adding `riscv64` to the `python-manylinux` matrix automatically wires `riscv64` wheels into all release channels.",
+                  "paths": [
+                    ".github/workflows/packaging.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`python/adbc_driver_manager/pyproject.toml` and `setup.py` (and the driver Python packages) are already architecture-neutral; no package metadata or build-backend changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/source/development/nightly.rst` contains the 'Supported platforms for nightly Python wheels' table (currently AMD64 and AArch64) and should be updated if nightly `riscv64` wheels are published to Gemfury.",
+                  "paths": [
+                    "docs/source/development/nightly.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native C/C++ source changes are required: `c/driver_manager/adbc_driver_manager.cc:138-143` already maps `__riscv` (`__riscv_xlen == 64`) to `riscv64`, and `c/vendor/backward/backward.hpp:4298` already handles `__riscv`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-apache--arrow-adbc--628-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-apache--arrow-adbc--628-r0.json",
+            "sha256": "3295079877979d3d0ee3fe71a80cc3beb1fa929957ee54f3c18798fba1027afd"
+          },
+          "summary": "Planned configuration_integration to integrate linux/riscv64 into python-manylinux in .github/workflows/packaging.yml on ubuntu-24.04-riscv, building the python-wheel-manylinux-build (quay.io/pypa/manylinux_2_39:latest) and python-wheel-manylinux-relocate (debian:trixie-slim) Docker images via compose.yaml with a new riscv64 vcpkg triplet and testing wheels with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true."
+        }
+      ],
+      "requested_at": "2026-12-17T21:18:58.213406+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/apache/arrow-adbc\n\n### Packages\n\nadbc-driver-manager\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n**_Important:_**\n> use https://pypi.riseproject.dev/simple to have access to the missing python packages on riscv64, and make sure to build the build docker image like the other platforms. the build has already been attempted in https://github.com/riseproject-dev/porting-agent/issues/61 and it was the blocking issue that it tried to work around this ghcr.io/apache/arrow-adbc docker image\n",
+        "description_digest": "846b3e495b948382df2610db03fb2bd0a2ce8cdda2b6fd86164b455ec12b55b7",
+        "id": 7087341395,
+        "number": 628,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
+      }
+    },
+    "contribution_id": "apache--arrow-adbc/628",
+    "dedupe_key": "apache--arrow-adbc/628@g0.r1:development_patch",
+    "distributions": [
+      "adbc-driver-manager"
+    ],
+    "expected_head": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/arrow-adbc",
+    "fork_name": "arrow-adbc",
+    "fork_repository_id": 1499840871,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-apache--arrow-adbc--628-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 628,
+    "upstream": "apache/arrow-adbc",
+    "upstream_facing": false,
+    "upstream_repository_id": 498785517
+  },
+  "digests": {
+    "task_id": "8df670b5e243572d7a416cc3496b7f06679c3b31fe8e3b240b1819480b4d532e"
+  },
+  "evidence_id": "task-8df670b5e243572d7a416cc3496b7f06",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task apache--arrow-adbc/628@g0.r1:development_patch"
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499908672-50123920029-1",
-    "head": "492ba197da8acd7786616ba820ba1ad0a00554b5",
+    "command_id": "package-comment-7821296734",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/47#issuecomment-7821296734",
+    "head": "c03328a810bfcd0dc255c943e1747c6223a42539",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1499908672-50123920029-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T21:18:58.213406+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-fonttools--pyclipper--47-r0",
   "prerequisite_ids": [],
@@ -116,7 +123,7 @@
     "number": 47,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/47"
   },
-  "updated_at": "2026-12-17T21:07:01.677055+00:00",
+  "updated_at": "2026-12-17T21:18:58.213406+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f998920369565dca56d346bb30c5741e273f0b9b",

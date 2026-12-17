@@ -1,0 +1,972 @@
+{
+  "collected_at": "2026-12-17T21:18:58.213406+00:00",
+  "contribution_id": "apache--arrow-adbc/628",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "    strategy:\n      max-parallel: 2\n      fail-fast: false\n      matrix:\n        arch: [\"amd64\", \"arm64v8\"]\n        include:\n          - arch: amd64\n            platform: \"linux/amd64\"\n            runs_on: \"ubuntu-latest\"\n          - arch: arm64v8\n            platform: \"linux/arm64/v8\"\n            runs_on: \"ubuntu-24.04-arm\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/packaging.yml",
+          "proposed_change": "--- a/.github/workflows/packaging.yml\n+++ b/.github/workflows/packaging.yml\n@@ -536,11 +536,18 @@ jobs:\n       fail-fast: false\n       matrix:\n-        arch: [\"amd64\", \"arm64v8\"]\n+        arch: [\"amd64\", \"arm64v8\", \"riscv64\"]\n         include:\n           - arch: amd64\n             platform: \"linux/amd64\"\n             runs_on: \"ubuntu-latest\"\n+            manylinux_version: \"2_28\"\n           - arch: arm64v8\n             platform: \"linux/arm64/v8\"\n             runs_on: \"ubuntu-24.04-arm\"\n+            manylinux_version: \"2_28\"\n+          - arch: riscv64\n+            platform: \"linux/riscv64\"\n+            runs_on: \"ubuntu-24.04-riscv\"\n+            manylinux_version: \"2_39\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "docker compose (python-wheel-manylinux-{build,relocate,test,freethreaded-test})",
+            "cibuildwheel>=4.2"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "feat(ci/linux-packages/apt): add support for Ubuntu 26.04 packages (#5080)",
+          "ci: reorganize scripts and remove unused Conda build infra (#5035)",
+          "ci: optimize workflows to save some minutes (#4960)",
+          "build: distribute wheels for Python 3.15/3.15t (#4879)",
+          "build: package wheels for Windows/ARM (#4691)",
+          "ci: pass env vars down into cibuildwheel container (#4585)"
+        ],
+        "observations": "Pull requests are squash-merged onto `main` using the PR title (with `(#N)` appended) as the commit subject and the PR body as the commit body. Imperative lowercase mood is standard after the colon (e.g., `build: ...`, `ci: ...`). Scopes must reference an existing file or directory path in the repository (enforced by `dev/adbc_dev/title_check.py`). `Signed-off-by:` is optional (present on 58/100 commits, largely dependabot).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "build",
+            "chore",
+            "ci",
+            "docs",
+            "feat",
+            "fix",
+            "perf",
+            "refactor",
+            "revert",
+            "style",
+            "test"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "a4da6d07..fbc46e8b on main"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 commits on `main` (`a4da6d07..fbc46e8b`): 100% follow Conventional Commits with zero trailing periods, median title length 64, p90 80, max 97; 96 have bodies and 58 have `Signed-off-by:` (not required).",
+            "url": "https://github.com/apache/arrow-adbc/commits/main"
+          },
+          {
+            "finding": "Enforces Conventional Commit prefix, valid repo-path scope, and no trailing period on PR titles (squash-merged as commit subject).",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/dev/adbc_dev/title_check.py"
+          }
+        ],
+        "title_lengths": {
+          "max": 97,
+          "median": 64,
+          "p90": 80
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Documents C/C++, Python, Go, and multi-language build setup, `pre-commit` checks (formatting, license headers, SHA-pinned GitHub Actions, codespell), Conventional Commits with filesystem-path scopes, and brief PR descriptions without file lists or test plans.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/development/contributing.rst",
+            "summary": "Redirects contributors to `CONTRIBUTING.md` in the repository root.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/docs/source/development/contributing.rst"
+          }
+        ],
+        "instructions": [
+          "Follow Conventional Commits with types `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, or `test` and optional filesystem-path scopes validated by `dev/adbc_dev/title_check.py`.",
+          "Do not end PR titles with a period.",
+          "Keep PR descriptions brief: do not list changed files, do not summarize diffs, and do not include test plans.",
+          "Do not include bare `@username` mentions in PR descriptions (enforced by `.github/workflows/dev_pr/body_check.py`).",
+          "Ensure all `pre-commit` hooks pass, including Apache 2.0 license headers on new files and 40-char SHA pinning of GitHub Actions on the ASF allowlist (`asf-allowlist-check.yml`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          "docs/source/development/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contribution guide covering build setup, `pre-commit` hooks, Conventional Commits with repo-path scopes, and brief PR descriptions.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Sphinx documentation page delegating directly to `CONTRIBUTING.md`.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/docs/source/development/contributing.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `CODEOWNERS`, `ISSUE_TEMPLATE/`, `dependabot.yml`, and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/apache/arrow-adbc/tree/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Integrate `riscv64` into the existing `python-manylinux` job and `compose.yaml` Docker build pipeline rather than introducing a separate ad-hoc workflow.",
+          "Build and test the produced wheels automatically in CI (`#4879`), keeping `check_visibility` symbol/glibc checks intact per manylinux version (`#4146`).",
+          "Pin all GitHub Actions to 40-char SHAs on the ASF allowlist and pass `pre-commit` + Zizmor (`asf-allowlist-check.yml`, `dev.yml`).",
+          "Include the Apache 2.0 license header on any newly created file (`ci/vcpkg/triplets/riscv64-linux-static-release.cmake`).",
+          "Keep PR titles in Conventional Commits format with valid repo-path scopes and brief PR descriptions with no file lists, test plans, or bare `@username` pings."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@zeroshade"
+            ],
+            "path": ".github/workflows/packaging.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires ASF-allowlisted SHA-pinned actions, clean matrix integration, and automated CI tests of built wheels.",
+                "login": "lidavidm",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4585#pullrequestreview-4779236456",
+                  "https://github.com/apache/arrow-adbc/pull/4879#pullrequestreview-5513038809"
+                ],
+                "role": "Primary maintainer and CODEOWNER for /.github/"
+              },
+              {
+                "expectations": "Expects new wheels to be tested in CI and workflow changes to respect ASF CI minute budgets (`max-parallel: 2`).",
+                "login": "amoeba",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4691#pullrequestreview-5011927244",
+                  "https://github.com/apache/arrow-adbc/pull/4879#discussion_r4263623189",
+                  "https://github.com/apache/arrow-adbc/pull/4960#pullrequestreview-5671060166"
+                ],
+                "role": "Active reviewer for packaging.yml and wheel PRs"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "compose.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects compose services to stay consistent across Linux architectures and pass `pre-commit` checks.",
+                "login": "amoeba",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/5035#pullrequestreview-5942143092"
+                ],
+                "role": "Reviewer of compose.yaml and CI reorganizations"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/docker/python-wheel-manylinux.dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Reviews manylinux Dockerfile and `ci/scripts/python_*.sh` updates for clean multi-arch handling and manylinux ABI guarantees.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Reviews relocate container changes under `/ci/` for cross-arch compatibility.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/scripts/install_vcpkg.sh",
+            "reviewers": [
+              {
+                "expectations": "Reviews vcpkg setup scripts under `/ci/` for clean, minimal changes.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/scripts/python_util.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects architecture mappings and manylinux image variables to stay cleanly parameterized.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/scripts/python_wheel_unix_build.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects `check_visibility` to continue verifying exported symbols and max `GLIBC`/`GLIBCXX` versions per manylinux target.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/scripts/python_wheel_unix_relocate.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects `auditwheel repair` and wheel tag assertions to enforce the intended manylinux tag for each architecture.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/scripts/python_wheel_unix_test.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects wheel tests to exercise both standard (`pyarrow`/`pandas`/`polars`) and `pyarrowless` test paths where dependencies exist.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm",
+              "@kou"
+            ],
+            "path": "ci/vcpkg/triplets/riscv64-linux-static-release.cmake",
+            "reviewers": [
+              {
+                "expectations": "New files under `/ci/` must include the Apache 2.0 license header and match sibling triplet files (`arm64-linux-static-release.cmake`).",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+                ],
+                "role": "Maintainer and CODEOWNER for /ci/"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@lidavidm"
+            ],
+            "path": "docs/source/development/nightly.rst",
+            "reviewers": [
+              {
+                "expectations": "Keep platform support tables accurate to what `packaging.yml` actually builds and uploads.",
+                "login": "lidavidm",
+                "review_urls": [
+                  "https://github.com/apache/arrow-adbc/pull/4585#pullrequestreview-4779236456"
+                ],
+                "role": "Primary maintainer and CODEOWNER for /docs/"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/packaging.yml, compose.yaml, ci/docker/python-wheel-manylinux.dockerfile, ci/scripts/python_*.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `/.github/` to `@lidavidm` and `@zeroshade`, `/ci/` to `@lidavidm` and `@kou`, and `/docs/` to `@lidavidm`.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@lidavidm` authored and `@kou` approved the manylinux_2_28 upgrade touching `ci/docker/python-wheel-manylinux.dockerfile` and `ci/scripts/python_*.sh`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4146"
+          },
+          {
+            "finding": "`@amoeba` and `@lidavidm` reviewed Python wheel matrix additions in `.github/workflows/packaging.yml`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4879"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "apache--arrow-adbc/628",
+    "dependency_graph": {
+      "assessment": "`adbc-driver-manager` 1.13.0 has zero required runtime dependencies and 19 direct reverse dependencies in PyPI (including `polars`, `duckdb`, `chdb`, and all ADBC Python drivers).\n\nComparing the project graph against `python/adbc_driver_manager/pyproject.toml`:\n\n- The graph flattens optional extras (`[dbapi]`: `pandas`, `pyarrow`; `[test]`: `duckdb`, `pandas`, `polars`, `pyarrow`, `pytest`, `typing-extensions`) into 6 `core:directlyDependsOn` edges on `adbc-driver-manager/1.13.0`, whereas `pyproject.toml` declares zero unconditional runtime dependencies.\n- The graph omits PEP 517 build-system dependencies (`Cython >= 3.3.0`, `setuptools >= 77.0.0`), both available as `py3-none-any` wheels on public PyPI.\n- In CI (`ci/scripts/python_wheel_unix_test.sh`), full wheel tests install `pytest`, `pyarrow`, `pandas`, `protobuf`, and `polars`. Public PyPI lacks `riscv64` wheels for `pyarrow`, `pandas`, `numpy`, and `polars-runtime-32`, all of which are available on `https://pypi.riseproject.dev/simple` for Python 3.12-3.14 (requiring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/adbc-driver-manager/1.13.0",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?ver ?dep WHERE {\n  ?ver core:directlyDependsOn ?dep .\n  FILTER(STRSTARTS(STR(?ver), \"https://packagegraph.github.io/d/pkg/pypi/index/any/adbc-driver-manager/\"))\n} ORDER BY DESC(?ver) ?dep LIMIT 50",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?rev ?label WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/adbc-driver-manager> .\n  OPTIONAL { ?rev rdfs:label ?label }\n} ORDER BY ?rev",
+        "transitive_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?dep) AS ?cnt) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/adbc-driver-manager/1.13.0> core:directlyDependsOn+ ?dep .\n}"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/duckdb",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pandas",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/polars",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+        ],
+        "reverse_dependencies": [
+          "adbc-driver-bigquery/1.11.0",
+          "adbc-driver-flightsql/1.13.0",
+          "adbc-driver-postgresql/1.13.0",
+          "adbc-driver-snowflake/1.11.0",
+          "adbc-driver-sqlite/1.13.0",
+          "adbc-driver-vastdb/0.0.34",
+          "apache-airflow-providers-apache-arrow/0.2.0",
+          "chdb/4.5.1",
+          "dbt-mcp/2.10.4",
+          "dbt-sl-sdk/0.13.4",
+          "dbt-sqlserver/1.12.3",
+          "duckdb/2.0.1",
+          "openmetadata-ingestion/2.1.1.0",
+          "polars-lts-cpu/1.33.1",
+          "polars/2.2.0",
+          "sedonadb/0.5.0",
+          "sidemantic/0.13.1",
+          "tiled/0.2.24",
+          "vastdb/2.5.0"
+        ],
+        "reverse_dependencies_count": 19,
+        "transitive_dependency_count": 6
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`apache/arrow-adbc` is a polyglot monorepo; `adbc-driver-manager` 1.13.0 publishes 42 wheels on PyPI with zero `riscv64` wheels.",
+      "Native C++ support for `linux_riscv64` already exists in `c/driver_manager/adbc_driver_manager.cc` and `c/vendor/backward/backward.hpp`.",
+      "Decision: `develop` (`configuration_integration`) to integrate `riscv64` into `python-manylinux` and build its Docker images like `amd64`/`arm64v8`.",
+      "Builds use `quay.io/pypa/manylinux_2_39:latest` and `debian:trixie-slim`, and tests use `https://pypi.riseproject.dev/simple` for `riscv64` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "David Li (`@lidavidm`)",
+        "role": "Primary maintainer and CODEOWNER for `/c/`, `/python/`, `/ci/`, `/.github/`, `/dev/`, and `/docs/`.",
+        "sources": [
+          "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/CODEOWNERS",
+          "https://github.com/apache/arrow-adbc/pull/4146",
+          "https://github.com/apache/arrow-adbc/pull/4585"
+        ]
+      },
+      {
+        "name": "Sutou Kouhei (`@kou`)",
+        "role": "Maintainer and CODEOWNER for `/ci/`, `/dev/`, `/glib/`, `/ruby/`, and `.asf.yaml`; reviews manylinux Docker and packaging changes.",
+        "sources": [
+          "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/CODEOWNERS",
+          "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+        ]
+      },
+      {
+        "name": "Bryce Mecum (`@amoeba`)",
+        "role": "Active reviewer for `.github/workflows/packaging.yml`, `compose.yaml`, and Python wheel architecture PRs.",
+        "sources": [
+          "https://github.com/apache/arrow-adbc/pull/4691#pullrequestreview-5011927244",
+          "https://github.com/apache/arrow-adbc/pull/4879#pullrequestreview-5509502548",
+          "https://github.com/apache/arrow-adbc/pull/5035#pullrequestreview-5942143092"
+        ]
+      },
+      {
+        "name": "Matt Topol (`@zeroshade`)",
+        "role": "Maintainer and CODEOWNER for `/.github/` and `/go/` (including the Go FlightSQL driver).",
+        "sources": [
+          "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/CODEOWNERS"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "In `.github/workflows/packaging.yml`, the `python-manylinux` job builds all four Python packages (`adbc_driver_manager`, `adbc_driver_flightsql`, `adbc_driver_postgresql`, `adbc_driver_sqlite`) through `compose.yaml`:\n\n- `python-wheel-manylinux-build` (`ci/docker/python-wheel-manylinux.dockerfile`, based on `quay.io/pypa/manylinux_${MANYLINUX}:latest`) runs `ci/scripts/python_wheel_unix_build.sh`, which invokes `vcpkg install libpq 'sqlite3[...]'` with `ci/vcpkg/triplets/${VCPKG_ARCH}-linux-static-release.cmake`, compiles the C++20/Go shared driver libraries with CMake + Ninja, and checks exported symbols and max `GLIBC`/`GLIBCXX` versions via `check_visibility`.\n- `python-wheel-manylinux-relocate` (`ci/docker/python-wheel-manylinux-relocate.dockerfile`, based on `debian:trixie-slim`) runs `ci/scripts/python_wheel_unix_relocate.sh`, which creates an sdist and runs `python -m cibuildwheel --output-dir repaired_wheels/ dist/adbc_driver_manager-*.tar.gz` for `adbc_driver_manager` and `pip wheel` + `python_wheel_fix_tag.py` + `auditwheel repair` for the three driver packages.\n- `python-wheel-manylinux-test` (`${ARCH}/python:${PYTHON}-slim`) and `python-wheel-manylinux-freethreaded-test` (`ghcr.io/astral-sh/uv:trixie-slim`) run `ci/scripts/python_wheel_unix_test.sh`, installing the built wheels plus `pytest`, `pyarrow`, `pandas`, `protobuf`, and (for non-freethreaded) `polars` and running `pytest` both with and without `pyarrow`.\n\nLocal verification in the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) confirmed `uname -m` is `riscv64`, GCC 13.3.0 defines `__riscv=1` and `__riscv_xlen=64` (matching `c/driver_manager/adbc_driver_manager.cc:138-143`), and `pip 24.0` is available on Python 3.12.3. A `pip install --dry-run` check of `pyarrow pandas polars` inside QEMU timed out after 120s while downloading metadata under software emulation and was not used as evidence; wheel availability was verified directly against `https://pypi.org/pypi/<pkg>/json` and `https://pypi.riseproject.dev/simple/<pkg>/`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel",
+        "CMake",
+        "Ninja",
+        "vcpkg",
+        "Go",
+        "Docker Compose"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Cython",
+        "C",
+        "Go",
+        "Java",
+        "Rust",
+        "C#",
+        "R",
+        "JavaScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 1.13.0 has 43 files (42 wheels across x86_64/arm64 on Linux manylinux_2_28, macOS, and Windows plus 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "adbc-driver-manager",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/adbc-driver-manager/"
+        },
+        {
+          "evidence": "Latest release 1.13.0 has 7 files (6 py3-none wheels for x86_64/arm64 plus 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "adbc-driver-sqlite",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/adbc-driver-sqlite/"
+        },
+        {
+          "evidence": "Latest release 1.13.0 has 7 files (6 py3-none wheels for x86_64/arm64 plus 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "adbc-driver-postgresql",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/adbc-driver-postgresql/"
+        },
+        {
+          "evidence": "Latest release 1.13.0 has 7 files (6 py3-none wheels for x86_64/arm64 plus 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "adbc-driver-flightsql",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/adbc-driver-flightsql/"
+        },
+        {
+          "evidence": "Release apache-arrow-adbc-25 (2026-10-21) has no riscv64 wheel assets; packaging.yml python-manylinux only builds amd64 and arm64v8.",
+          "kind": "github_release",
+          "name": "apache/arrow-adbc Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/apache/arrow-adbc/releases/tag/apache-arrow-adbc-25"
+        },
+        {
+          "evidence": "compose.yaml defines platforms linux/amd64 and linux/arm64 only for python-wheel-manylinux-build and python-wheel-manylinux-relocate; no linux/riscv64 image is built or published yet.",
+          "kind": "container_image",
+          "name": "ghcr.io/apache/arrow-adbc",
+          "riscv64": "absent",
+          "url": "https://github.com/apache/arrow-adbc/pkgs/container/arrow-adbc"
+        },
+        {
+          "evidence": "docs/source/development/nightly.rst and packaging.yml upload-gemfury only publish AMD64 and AArch64 nightly Linux wheels.",
+          "kind": "other",
+          "name": "Gemfury Nightly Python Index (arrow-adbc-nightlies)",
+          "riscv64": "absent",
+          "url": "https://gemfury.com/arrow-adbc-nightlies"
+        }
+      ],
+      "riscv64_toolchain": "Key `linux/riscv64` toolchain and container image facts verified directly:\n\n- **Base manylinux image**: `quay.io/pypa/manylinux_2_39:latest` publishes a `linux/riscv64` manifest (AlmaLinux/RockyLinux 10 based, glibc 2.39, using `yum`/`dnf`), whereas `quay.io/pypa/manylinux_2_28` has no `linux/riscv64` image.\n- **Relocate and test images**: `debian:trixie-slim` publishes `linux/riscv64` (used by `ci/docker/python-wheel-manylinux-relocate.dockerfile`), and `riscv64/python:3.11-slim`, `3.12-slim`, `3.13-slim`, `3.14-slim`, and `3.15-slim` all publish `linux/riscv64` manifests. However, `ghcr.io/astral-sh/uv:trixie-slim` (used by `python-wheel-manylinux-freethreaded-test`) only publishes `linux/amd64` and `linux/arm64`.\n- **Build tools inside `python-wheel-manylinux.dockerfile`**: Go 1.26.x (`go.mod` requires `go 1.26.0` / `go1.26.12`) publishes official `go${GO}.linux-riscv64.tar.gz` tarballs and supports `-buildmode=c-shared` on `linux/riscv64`. Ninja is bootstrapped from source. Kitware CMake v4.3.0 only publishes `linux-x86_64` and `linux-aarch64` tarballs (no `linux-riscv64`), so `cmake` on `riscv64` must come from `dnf`/`yum install -y cmake` (or `cmake-3.31.6-py3-none-manylinux_2_39_riscv64.whl` on `https://pypi.riseproject.dev/simple`; `c/CMakeLists.txt` requires `cmake >= 3.18`). `https://download.docker.com/linux/centos/10/` has no `riscv64` repo (`aarch64`, `ppc64le`, `x86_64` only), and `docker-ce` is unused inside `python-wheel-manylinux-build` so it can be skipped on `linux/riscv64`. `vcpkg` (`install_vcpkg.sh`) bootstraps from C++ source on `linux/riscv64` and builds `libpq`/`sqlite3` with a new `riscv64-linux-static-release.cmake` triplet.\n- **Python build and test dependencies**: `Cython>=3.3.0`, `setuptools>=77.0.0`, `cibuildwheel>=4.2` (4.4.0), `auditwheel` (6.8.2), `pytest>=9` (9.2.0), `protobuf` (7.37.0), and `polars` (2.2.0) all have `py3-none-any` wheels on public PyPI. Native test dependencies lacking public PyPI `riscv64` wheels are hosted on `https://pypi.riseproject.dev/simple`: `pyarrow` 26.0.0 (`cp312`, `cp313`, `cp314`, `cp314t`), `pandas` 3.1.0 (`cp311`, `cp312`, `cp313`, `cp314`), `numpy` 2.4.3 (`cp311`-`cp314t`), `protobuf` 7.36.2 (`cp311-abi3`, `cp312`-`cp314t`), and `polars_runtime_32` 2.1.0 (`cp311-abi3`). Thus Python 3.12, 3.13, and 3.14 have complete binary wheel coverage for the full `python_wheel_unix_test.sh` suite when `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are set, whereas `cp311`, `cp314t`, `cp315`, and `cp315t` lack one or more of `pyarrow`, `pandas`, or the `uv` `linux/riscv64` container image."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/packaging.yml",
+        "compose.yaml",
+        "ci/docker/python-wheel-manylinux.dockerfile",
+        "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+        "ci/scripts/install_vcpkg.sh",
+        "ci/scripts/python_util.sh",
+        "ci/scripts/python_wheel_unix_build.sh",
+        "ci/scripts/python_wheel_unix_relocate.sh",
+        "ci/scripts/python_wheel_unix_test.sh",
+        "ci/vcpkg/triplets/riscv64-linux-static-release.cmake",
+        "docs/source/development/nightly.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `linux/riscv64` support to `ci/docker/python-wheel-manylinux.dockerfile` (using `MANYLINUX=2_39`, skipping `docker-ce` on `riscv64`, installing `cmake` via `dnf`/`yum`, and downloading `go${GO}.linux-riscv64.tar.gz`) and add `ci/vcpkg/triplets/riscv64-linux-static-release.cmake`.",
+        "Update `compose.yaml` to list `linux/riscv64` in `platforms:` for `python-wheel-manylinux-build` and `python-wheel-manylinux-relocate` and forward `PIP_EXTRA_INDEX_URL` / `PIP_PREFER_BINARY` to the wheel test services.",
+        "Update `ci/scripts/python_util.sh`, `ci/scripts/python_wheel_unix_build.sh`, and `ci/scripts/python_wheel_unix_relocate.sh` to support `riscv64` with `manylinux_2_39` and `glibc_max=2.39`.",
+        "Add the `riscv64` row (`ubuntu-24.04-riscv`, `platform: linux/riscv64`, `manylinux_version: 2_39`) to `python-manylinux` in `.github/workflows/packaging.yml`, build the build/relocate Docker images when `matrix.arch == 'riscv64'`, and pass `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` to the `riscv64` test steps.",
+        "Update `docs/source/development/nightly.rst` if nightly `riscv64` wheels are enabled, and verify `packaging.yml`, `dev.yml`, and `asf-allowlist-check.yml` pass on the fork PR."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/packaging.yml` and `compose.yaml` orchestrate the `python-manylinux` build and relocate Docker images (`MANYLINUX=2_39` for `riscv64`). `ci/docker/python-wheel-manylinux.dockerfile` needs `linux/riscv64` handling for `go`, `cmake`, and skipping `docker-ce`; `ci/docker/python-wheel-manylinux-relocate.dockerfile` and `ci/scripts/install_vcpkg.sh` are included in case `riscv64` build adjustments are needed; `ci/vcpkg/triplets/riscv64-linux-static-release.cmake` provides the static Linux triplet; and `python_util.sh`, `python_wheel_unix_build.sh`, and `python_wheel_unix_relocate.sh` need `riscv64` and `manylinux_2_39`/`glibc 2.39` parameterization.",
+          "paths": [
+            ".github/workflows/packaging.yml",
+            "compose.yaml",
+            "ci/docker/python-wheel-manylinux.dockerfile",
+            "ci/docker/python-wheel-manylinux-relocate.dockerfile",
+            "ci/scripts/install_vcpkg.sh",
+            "ci/scripts/python_util.sh",
+            "ci/scripts/python_wheel_unix_build.sh",
+            "ci/scripts/python_wheel_unix_relocate.sh",
+            "ci/vcpkg/triplets/riscv64-linux-static-release.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/packaging.yml` and `compose.yaml` must pass `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `python-wheel-manylinux-test` for `riscv64` so `pyarrow`, `pandas`, `protobuf`, `numpy`, and `polars-runtime-32` install from binary wheels on Python 3.12-3.14, and handle Python 3.11/3.15 (missing RISE `pyarrow`/`pandas` wheels) and `3.14t`/`3.15t` (`ghcr.io/astral-sh/uv:trixie-slim` has no `linux/riscv64` manifest). `ci/scripts/python_wheel_unix_test.sh` and `ci/scripts/python_util.sh` are included for any `riscv64` test-script adjustments.",
+          "paths": [
+            ".github/workflows/packaging.yml",
+            "compose.yaml",
+            "ci/scripts/python_wheel_unix_test.sh",
+            "ci/scripts/python_util.sh"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`release` and `upload-gemfury` in `.github/workflows/packaging.yml` already depend on `python-manylinux` and collect all `*.whl` artifacts, and `dev/release/post-03-python.sh` uploads all `*.whl` from the GitHub Release to PyPI without architecture filtering, so adding `riscv64` to the `python-manylinux` matrix automatically wires `riscv64` wheels into all release channels.",
+          "paths": [
+            ".github/workflows/packaging.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`python/adbc_driver_manager/pyproject.toml` and `setup.py` (and the driver Python packages) are already architecture-neutral; no package metadata or build-backend changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/source/development/nightly.rst` contains the 'Supported platforms for nightly Python wheels' table (currently AMD64 and AArch64) and should be updated if nightly `riscv64` wheels are published to Gemfury.",
+          "paths": [
+            "docs/source/development/nightly.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native C/C++ source changes are required: `c/driver_manager/adbc_driver_manager.cc:138-143` already maps `__riscv` (`__riscv_xlen == 64`) to `riscv64`, and `c/vendor/backward/backward.hpp:4298` already handles `__riscv`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can integrate `linux/riscv64` directly into the existing `python-manylinux` job in `.github/workflows/packaging.yml` and its `compose.yaml` Docker build pipeline, addressing the exact reason `riseproject-dev/porting-agent#61` was abandoned.\n\nKey verified facts:\n\n- **How this differs from `riseproject-dev/porting-agent#61`**: `#61` bypassed `compose.yaml` and `ci/docker/python-wheel-manylinux.dockerfile` with a separate QEMU + `cibuildwheel` job that only built `adbc_driver_manager` and skipped `pyarrow`/`pandas`/`polars` tests. This plan integrates `riscv64` as a first-class matrix leg in `python-manylinux`, builds the `python-wheel-manylinux-build` and `python-wheel-manylinux-relocate` Docker images for `linux/riscv64` using `quay.io/pypa/manylinux_2_39:latest` and `debian:trixie-slim`, builds all four Python packages (`adbc_driver_manager`, `adbc_driver_flightsql`, `adbc_driver_postgresql`, `adbc_driver_sqlite`) via `vcpkg` + CMake + Go + `cibuildwheel`/`auditwheel`, and runs wheel tests with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`.\n- **Runner topology**: `python-manylinux` already uses a native-per-architecture runner topology (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64v8`). Recommending `ubuntu-24.04-riscv` for `riscv64` matches that precedent and avoids multi-hour QEMU emulation timeouts when bootstrapping `vcpkg`, compiling `libpq`/`openssl`/`sqlite3`/Go/C++20 drivers, and building wheels across CPython 3.11-3.15t.\n- **Dockerfile and vcpkg adjustments**: `quay.io/pypa/manylinux_2_39:latest` (AlmaLinux/RockyLinux 10, glibc 2.39) publishes `linux/riscv64`. In `ci/docker/python-wheel-manylinux.dockerfile`, `linux/riscv64` needs: (a) skipping `docker-ce` (no CentOS 10 `riscv64` repo and unused in `python-wheel-manylinux-build`), (b) installing `cmake` via `dnf`/`yum` (or RISE wheel) because Kitware CMake v4.3.0 has no `linux-riscv64` tarball, and (c) adding `linux/riscv64` to download official `go${GO}.linux-riscv64.tar.gz`. `ci/vcpkg/triplets/riscv64-linux-static-release.cmake` mirrors `arm64-linux-static-release.cmake`.\n- **Building the Docker images**: Because `ghcr.io/apache/arrow-adbc` does not yet host `linux/riscv64` manifests, `packaging.yml` must run `docker compose build` (or `docker compose run --build`) for `python-wheel-manylinux-build` and `python-wheel-manylinux-relocate` on `riscv64` with `MANYLINUX=2_39`.\n- **Test matrix and RISE PyPI index**: `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` provide prebuilt `riscv64` wheels for `pyarrow` 26.0.0 (`cp312`-`cp314t`), `pandas` 3.1.0 (`cp311`-`cp314`), `numpy` 2.4.3 (`cp311`-`cp314t`), `protobuf` 7.36.2 (`cp311-abi3`, `cp312`-`cp314t`), and `polars-runtime-32` 2.1.0 (`cp311-abi3`). Full `python_wheel_unix_test.sh` runs cleanly on `riscv64/python:3.12-slim`, `3.13-slim`, and `3.14-slim`. Python `3.11` and `3.15` lack `pyarrow`/`pandas` RISE wheels (can run smoke/pyarrowless tests or be skipped on `riscv64`), and `3.14t`/`3.15t` must be skipped or adapted on `riscv64` because `ghcr.io/astral-sh/uv:trixie-slim` has no `linux/riscv64` manifest.\n- **Automatic release wiring**: Because `release` and `upload-gemfury` already depend on `python-manylinux` and glob `*.whl`, `riscv64` wheels automatically flow to GitHub Releases, Gemfury nightlies, and `dev/release/post-03-python.sh` PyPI uploads.\n- **Risks**: Upstream ASF GitHub Actions does not yet provide hosted `ubuntu-24.04-riscv` runners (though the fork does), so upstream reviewers may ask how `riscv64` runs on `apache/arrow-adbc`; additionally, `vcpkg` bootstrapping and compiling `libpq`/`openssl`/`sqlite3` from source on `riscv64` must be verified in the fork CI run.",
+      "required_changes": [
+        "Add `riscv64` matrix leg (`ubuntu-24.04-riscv`, `manylinux_version: 2_39`), Docker image build step for `riscv64`, and RISE PyPI index env vars for `riscv64` tests in `.github/workflows/packaging.yml`.",
+        "Add `linux/riscv64` platform entries and test pip index environment forwarding in `compose.yaml`.",
+        "Update `ci/docker/python-wheel-manylinux.dockerfile` for `linux/riscv64` (`go` tarball, `cmake` package, skip `docker-ce`) and add `ci/vcpkg/triplets/riscv64-linux-static-release.cmake`.",
+        "Parameterize `riscv64` and `manylinux_2_39` / `glibc_max=2.39` in `ci/scripts/python_util.sh`, `ci/scripts/python_wheel_unix_build.sh`, `ci/scripts/python_wheel_unix_relocate.sh`, and adapt `ci/scripts/python_wheel_unix_test.sh` for Python versions missing RISE `pyarrow`/`pandas` wheels."
+      ],
+      "why": [
+        "Native C++ `linux_riscv64` support already exists in `c/driver_manager/adbc_driver_manager.cc`, while PyPI `adbc-driver-manager` 1.13.0 ships zero `riscv64` wheels.",
+        "Integrating `riscv64` into `python-manylinux` on `ubuntu-24.04-riscv` follows the existing native-per-architecture precedent (`ubuntu-24.04-arm`) and builds the Docker images like `amd64`/`arm64v8`.",
+        "`quay.io/pypa/manylinux_2_39:latest`, `debian:trixie-slim`, and `riscv64/python:3.11-slim`..`3.15-slim` all publish `linux/riscv64` manifests.",
+        "`https://pypi.riseproject.dev/simple` supplies `riscv64` wheels for `pyarrow`, `pandas`, `protobuf`, `numpy`, and `polars-runtime-32` on Python 3.12-3.14."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official Apache Arrow blog (arrow.apache.org/blog) for ADBC release announcements and RISC-V wheel support mentions."
+        },
+        "findings": "Searching `arrow.apache.org/blog` found ADBC release announcements but no blog posts discussing or restricting `riscv64` wheel support.",
+        "queries": [
+          "pi-web-access web_search('site:arrow.apache.org/blog adbc riscv OR riscv64')",
+          "pi-web-access web_search('site:arrow.apache.org/blog \"arrow-adbc\" OR \"ADBC\" wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Apache Arrow blog ADBC release announcement; no RISC-V wheel announcements or policy exclusions appear on the blog.",
+            "url": "https://arrow.apache.org/blog/2023/05/15/adbc-0.4.0-release/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all Python wheel CI workflows, Dockerfiles, compose services, vcpkg triplets, wheel build/relocate/test scripts, fork guards, and recent commit history of packaging.yml and compose.yaml."
+        },
+        "findings": "The `python-manylinux` job in `.github/workflows/packaging.yml` already follows a native-per-architecture runner topology (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64v8`) and runs on fork PRs whenever `.github/workflows/packaging.yml`, `ci/**`, or `python/**` changes.\n\nSeveral concrete gaps must be addressed to build the `python-wheel-manylinux` images and run tests on `linux/riscv64`:\n\n- **Base image & package manager**: `quay.io/pypa/manylinux_2_28` has no `linux/riscv64` image, whereas `quay.io/pypa/manylinux_2_39:latest` publishes `linux/riscv64` (AlmaLinux/RockyLinux 10 based, glibc 2.39).\n- **Dockerfile tool downloads**: `ci/docker/python-wheel-manylinux.dockerfile` rejects `linux/riscv64` in its `TARGETPLATFORM` check, installs `docker-ce` from `download.docker.com/linux/centos/10/` (which has no `riscv64` repo and is unused during `python-wheel-manylinux-build`), and downloads Kitware CMake tarballs (v4.3.0 has no `linux-riscv64` tarball; `cmake` can be installed via `dnf`/`yum` or `pypi.riseproject.dev`). Go publishes official `linux-riscv64` tarballs.\n- **Image build vs pull**: Because `ghcr.io/apache/arrow-adbc` does not yet host `linux/riscv64` manifests for `python-wheel-manylinux-build` or `python-wheel-manylinux-relocate`, `packaging.yml` must build those images on `riscv64` (e.g. `docker compose build` or `docker compose run --build` when `matrix.arch == 'riscv64'`).\n- **vcpkg & glibc checks**: `ci/vcpkg/triplets/` needs `riscv64-linux-static-release.cmake`; `python_util.sh`, `python_wheel_unix_build.sh`, and `python_wheel_unix_relocate.sh` hardcode `amd64`/`arm64v8` and `manylinux_2_28`/`glibc 2.28` and must accept `riscv64` + `manylinux_2_39`/`glibc 2.39`.\n- **Test containers & RISE index**: `riscv64/python:3.11-slim`..`3.15-slim` exist for `linux/riscv64`, while `ghcr.io/astral-sh/uv:trixie-slim` only publishes `linux/amd64` and `linux/arm64`. Passing `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` enables full wheel tests on Python 3.12-3.14; Python 3.11/3.15 lack `pyarrow`/`pandas` RISE wheels and `3.14t`/`3.15t` lack the `uv` `linux/riscv64` image.",
+        "queries": [
+          "read fork/.github/workflows/packaging.yml, dev.yml, asf-allowlist-check.yml",
+          "read fork/compose.yaml, fork/ci/docker/python-wheel-manylinux*.dockerfile",
+          "read fork/ci/scripts/python_util.sh, python_wheel_unix_*.sh, install_vcpkg.sh",
+          "github-authenticated list_commits(apache/arrow-adbc, path='.github/workflows/packaging.yml' and 'compose.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "`python-manylinux` uses a native-per-architecture matrix (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64v8`), runs `docker compose run python-wheel-manylinux-build` and `python-wheel-manylinux-relocate`, uploads all four packages' `repaired_wheels/*.whl`, and tests CPython 3.11-3.15t. `source` runs on fork PRs; `release` and `upload-gemfury` are gated to tags/main.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/workflows/packaging.yml"
+          },
+          {
+            "finding": "Defines `python-wheel-manylinux-build` (`ghcr.io/apache/arrow-adbc:manylinux${MANYLINUX}-go${GO}-python${PYTHON}-vcpkg${VCPKG}`), `python-wheel-manylinux-relocate` (`ghcr.io/apache/arrow-adbc:python${PYTHON}`), `python-wheel-manylinux-test` (`${ARCH}/python:${PYTHON}-slim`), and `python-wheel-manylinux-freethreaded-test` (`ghcr.io/astral-sh/uv:trixie-slim`).",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/compose.yaml"
+          },
+          {
+            "finding": "Uses `FROM quay.io/pypa/manylinux_${MANYLINUX}:latest`, installs yum packages + `docker-ce`, downloads Kitware CMake and Go tarballs for `linux/amd64` and `linux/arm64` only, bootstraps Ninja from source, and runs `ci/scripts/install_vcpkg.sh`.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/ci/docker/python-wheel-manylinux.dockerfile"
+          },
+          {
+            "finding": "Checks that every GitHub Action in `.github/**` is pinned to a 40-char SHA on the ASF allowlist and passes Zizmor.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/workflows/asf-allowlist-check.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository contribution documentation, nightly wheel support matrix, PR title/body validation scripts, and CODEOWNERS."
+        },
+        "findings": "Contribution documentation (`CONTRIBUTING.md`, `docs/source/development/contributing.rst`) and CI validators (`dev/adbc_dev/title_check.py`, `.github/workflows/dev_pr/body_check.py`, `.github/workflows/dev.yml`, `.github/workflows/asf-allowlist-check.yml`) enforce Conventional Commit PR titles with filesystem-path scopes and no trailing period, brief PR descriptions without file lists or test plans, no bare `@username` pings, ASF-allowlisted SHA-pinned GitHub Actions, Apache 2.0 license headers on new files (including `ci/vcpkg/triplets/riscv64-linux-static-release.cmake`), and `pre-commit --all-files` passing.\n\n`docs/source/development/nightly.rst` documents the supported architectures for nightly Python wheels and can be updated to reflect Linux `riscv64` support.",
+        "highlights": [
+          "PR titles are CI-checked by `dev/adbc_dev/title_check.py` for Conventional Commits with valid repo-path scopes and no trailing period.",
+          "PR descriptions must be brief (no file lists or test plans) and must not contain bare `@username` pings (`body_check.py`).",
+          "All GitHub Actions must be pinned to 40-char SHAs on the ASF allowlist and pass `pre-commit` and Zizmor (`asf-allowlist-check.yml`)."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md, fork/docs/source/development/contributing.rst, fork/docs/source/development/nightly.rst",
+          "read fork/dev/adbc_dev/title_check.py, fork/.github/workflows/dev_pr/body_check.py, fork/.github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "Requires Conventional Commits with repo-path scopes, `pre-commit` checks (including SHA-pinned GitHub Actions and license headers), and brief PR descriptions without file lists or test plans.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/CONTRIBUTING.md"
+          },
+          {
+            "finding": "CI-enforced PR title validator requiring Conventional Commit types (`build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`), valid repo-path scopes, and no trailing period.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/dev/adbc_dev/title_check.py"
+          },
+          {
+            "finding": "CI-enforced PR body validator rejecting bare `@username` mentions.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/.github/workflows/dev_pr/body_check.py"
+          },
+          {
+            "finding": "Contains the 'Supported platforms for nightly Python wheels' table currently listing only AMD64 (x86_64) and AArch64.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/docs/source/development/nightly.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for arrow-adbc and adbc-driver-manager."
+        },
+        "findings": "No matching project report exists in `riseproject-dev/sw-ecosystem` (`project-reports/` has 584 reports including `apache-arrow.md` for `apache/arrow`, but none for `apache/arrow-adbc` or `adbc-driver-manager`, and `projects.yml` has no matching entry).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`: no report exists for `apache/arrow-adbc` or `adbc-driver-manager`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; only `apache-arrow.md` (for `apache/arrow`) matches `arrow`, and no `arrow-adbc` or `adbc-driver-manager` report exists.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Zero entries matching `adbc` or `arrow-adbc` in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Apache Software Foundation mailing list archives (lists.apache.org, including dev@arrow.apache.org) for ADBC RISC-V and manylinux wheel discussions."
+        },
+        "findings": "Searching `lists.apache.org` (`dev@arrow.apache.org`) found no prior mailing-list threads requesting or opposing `riscv64` support in `apache/arrow-adbc`.",
+        "queries": [
+          "pi-web-access web_search('site:lists.apache.org \"arrow-adbc\" riscv64 OR riscv')",
+          "pi-web-access web_search('site:lists.apache.org \"adbc\" manylinux riscv64 OR wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "ASF `dev@arrow.apache.org` thread on ADBC drivers contrib org (2025-11-24); no RISC-V objections or separate packaging policy for `adbc-driver-manager`.",
+            "url": "https://lists.apache.org/thread/goy9hfl5t0nj8hqvggb2wxssvh5n5yl3"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and inline review threads on recent packaging, manylinux, Docker, and architecture PRs in apache/arrow-adbc."
+        },
+        "findings": "Review history across `#4146`, `#4585`, `#4691`, `#4879`, `#4960`, and `#5035` identifies `@lidavidm` (David Li), `@kou` (Sutou Kouhei), `@amoeba` (Bryce Mecum), and `@zeroshade` (Matt Topol) as the primary reviewers for `packaging.yml`, `compose.yaml`, and `ci/`.\n\nTheir consistent expectations are:\n\n- Integrate new Linux architectures cleanly into the existing `compose.yaml` + `packaging.yml` `python-manylinux` pipeline rather than creating parallel ad-hoc workflows.\n- Run automated tests on built wheels in CI (`#4879`).\n- Keep actions SHA-pinned on the ASF allowlist (`asf-allowlist-check.yml`), pass `pre-commit` + Zizmor, and respect `max-parallel: 2` to avoid exhausting ASF CI minutes (`#4960`).",
+        "highlights": [
+          "`@lidavidm` owns `/python/`, `/ci/`, `/.github/`, and `/docs/`; requires ASF-allowlisted SHA-pinned actions and automated CI tests of built wheels.",
+          "`@kou` co-owns `/ci/` and `/dev/`; reviews `python-wheel-manylinux.dockerfile` and `packaging.yml` changes (`#4146`).",
+          "`@amoeba` actively reviews `packaging.yml` and new architecture/Python wheel PRs (`#4691`, `#4879`, `#4960`, `#5035`) and insists on real wheel test coverage."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments) on apache/arrow-adbc #4146, #4585, #4691, #4879, #4960, #5035"
+        ],
+        "sources": [
+          {
+            "finding": "`@kou` approved `@lidavidm`'s manylinux_2_28 upgrade across `ci/docker/python-wheel-manylinux.dockerfile`, `python_util.sh`, `python_wheel_unix_build.sh`, and `python_wheel_unix_relocate.sh`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4146#pullrequestreview-4011313903"
+          },
+          {
+            "finding": "`@lidavidm` approved passing `SETUPTOOLS_SCM_PRETEND_VERSION` into `cibuildwheel` via `CIBW_ENVIRONMENT_PASS_LINUX` in `packaging.yml`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4585#pullrequestreview-4779236456"
+          },
+          {
+            "finding": "`@amoeba` approved adding Windows ARM64 wheel packaging and testing in `packaging.yml`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4691#pullrequestreview-5011927244"
+          },
+          {
+            "finding": "`@amoeba` and `@lidavidm` emphasized that newly packaged wheels must be tested in CI rather than shipped untested.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4879#discussion_r4263623189"
+          },
+          {
+            "finding": "`@amoeba` approved `@lidavidm`'s workflow optimizations keeping `max-parallel: 2` to conserve ASF CI minutes.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4960#pullrequestreview-5671060166"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI releases for all four ADBC Python packages, public PyPI and RISE PyPI wheels for all build and test dependencies, GitHub Releases, Gemfury nightlies, Docker base image manifests, and dev/release/post-03-python.sh."
+        },
+        "findings": "All four ADBC Python packages (`adbc-driver-manager`, `adbc-driver-sqlite`, `adbc-driver-postgresql`, `adbc-driver-flightsql`) are at version 1.13.0 on PyPI with zero `riscv64` wheels. Release publishing flows from `python-manylinux` in `.github/workflows/packaging.yml` to `release` (GitHub Release) and `upload-gemfury` (Gemfury nightlies), and then to PyPI via `dev/release/post-03-python.sh` (which globs `*.whl` without architecture filtering).\n\nAuditing build and test dependencies against public PyPI and `https://pypi.riseproject.dev/simple`:\n\n- **Build/relocate deps (public PyPI `py3-none-any`)**: `Cython` 3.3.2, `setuptools` 84.2.1, `cibuildwheel` 4.4.0, `auditwheel` 6.8.2.\n- **Test deps requiring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`**: `pyarrow` 26.0.0 (`cp312`-`cp314t`), `pandas` 3.1.0 (`cp311`-`cp314`), `numpy` 2.4.3 (`cp311`-`cp314t`), `polars-runtime-32` 2.1.0 (`cp311-abi3`, backing `py3-none-any` `polars`), and `protobuf` 7.36.2 (`cp311-abi3`, `cp312`-`cp314t`).\n- **Container manifests**: `quay.io/pypa/manylinux_2_39:latest`, `debian:trixie-slim`, and `riscv64/python:3.11-slim`..`3.15-slim` all publish `linux/riscv64`; `ghcr.io/astral-sh/uv:trixie-slim` only publishes `linux/amd64` and `linux/arm64`.",
+        "queries": [
+          "PyPI JSON API: adbc-driver-manager, adbc-driver-sqlite, adbc-driver-postgresql, adbc-driver-flightsql, polars, polars-runtime-32, pyarrow, pandas, protobuf, pytest, cython, setuptools, cibuildwheel, auditwheel, numpy",
+          "RISE PyPI index: https://pypi.riseproject.dev/simple/{pyarrow,pandas,polars,polars-runtime-32,protobuf,numpy,cmake}/",
+          "github-authenticated get_latest_release(apache/arrow-adbc) and read fork/dev/release/post-03-python.sh",
+          "docker manifest inspect quay.io/pypa/manylinux_2_39:latest, debian:trixie-slim, riscv64/python:3.11..3.15-slim, ghcr.io/astral-sh/uv:trixie-slim"
+        ],
+        "sources": [
+          {
+            "finding": "Version 1.13.0 publishes 42 wheels (x86_64/arm64 on manylinux_2_28, macOS, Windows) + 1 sdist and 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/adbc-driver-manager/json"
+          },
+          {
+            "finding": "Hosts `pyarrow-26.0.0` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` (no `cp311`, `cp315`, or `cp315t`).",
+            "url": "https://pypi.riseproject.dev/simple/pyarrow/"
+          },
+          {
+            "finding": "Hosts `pandas-3.1.0` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `cp311`, `cp312`, `cp313`, and `cp314` (no `cp314t`, `cp315`, or `cp315t`).",
+            "url": "https://pypi.riseproject.dev/simple/pandas/"
+          },
+          {
+            "finding": "Hosts `polars_runtime_32-2.1.0-cp311-abi3-manylinux_2_39_riscv64.whl`, enabling pure-Python `polars` 2.2.0 from public PyPI to install on `riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/polars-runtime-32/"
+          },
+          {
+            "finding": "Hosts `protobuf-7.36.2` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp311-abi3`, `cp312`, `cp313`, `cp314`, and `cp314t` (and public PyPI `protobuf` 7.37.0 also has `py3-none-any`).",
+            "url": "https://pypi.riseproject.dev/simple/protobuf/"
+          },
+          {
+            "finding": "Downloads all `*.whl` and `adbc_*.tar.gz` from the GitHub Release and runs `twine upload`, so any `riscv64` wheels uploaded by `python-manylinux` automatically publish to PyPI.",
+            "url": "https://github.com/apache/arrow-adbc/blob/fbc46e8b6db8cad682533a548c0f5c16041a4638/dev/release/post-03-python.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full description and comments of tracking issue #628, its history.json, and the complete prior contribution history of #61 (plan, 3 worker reports, development PR conversation, and abandon/refresh commands)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#628` supersedes the abandoned attempt in `riseproject-dev/porting-agent#61` (`riseproject-upstreaming/arrow-adbc#1`).\n\nIn `#61`, the earlier plan avoided `compose.yaml` and `ci/docker/python-wheel-manylinux.dockerfile` because `ghcr.io/apache/arrow-adbc` lacked a `linux/riscv64` image and `pyarrow`/`pandas`/`polars` lacked public PyPI `riscv64` wheels; it instead added a separate QEMU + `cibuildwheel` `python-manylinux-riscv64` job that only built `adbc_driver_manager` and ran a subset of `pytest` tests. `@luhenry` rejected that workaround on `riseproject-upstreaming/arrow-adbc#1`, abandoned `#61`, and opened `#628` with two explicit requirements:\n\n- Build the `python-wheel-manylinux` Docker images for `riscv64` just like `amd64` and `arm64v8`, integrating `riscv64` into the `python-manylinux` job.\n- Use `https://pypi.riseproject.dev/simple` (`PIP_EXTRA_INDEX_URL` + `PIP_PREFER_BINARY=true`) to supply the missing Python test dependencies (`pyarrow`, `pandas`, `protobuf`, `polars-runtime-32`) on `riscv64`.\n\nThis plan follows those requirements directly and accounts for every platform difference verified in `ci/docker/python-wheel-manylinux.dockerfile`, `compose.yaml`, `ci/scripts/python_*.sh`, and `https://pypi.riseproject.dev/simple`.",
+        "queries": [
+          "github-authenticated issue_read(get, get_comments) riseproject-dev/porting-agent#628",
+          "github-authenticated issue_read(get, get_comments) riseproject-dev/porting-agent#61",
+          ".state/evidence/report-apache--arrow-adbc--61-*.json and conversation-apache--arrow-adbc--61-*.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority: true) requesting `adbc-driver-manager` riscv64 support in `apache/arrow-adbc`, explicitly directing: use `https://pypi.riseproject.dev/simple` for missing Python packages on riscv64 and build the build Docker image like the other platforms instead of working around `ghcr.io/apache/arrow-adbc`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
+          },
+          {
+            "finding": "Prior attempt abandoned by `@luhenry` at r4 after adding a separate QEMU `cibuildwheel` job (`python-manylinux-riscv64`) that bypassed `compose.yaml` and `ci/docker/python-wheel-manylinux.dockerfile` and omitted `pyarrow`/`pandas`/`polars` wheel tests.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/61"
+          },
+          {
+            "finding": "Development PR for `riseproject-dev/porting-agent#61` where `@luhenry` asked why riscv64 was a separate job instead of integrated into `python-manylinux`.",
+            "url": "https://github.com/riseproject-upstreaming/arrow-adbc/pull/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in apache/arrow-adbc for RISC-V/riscv64/rv64 (0 matches) and manylinux/architecture wheel packaging (3 matches, all read)."
+        },
+        "findings": "No upstream issues in `apache/arrow-adbc` request or reject `riscv64` support. Related packaging issues (`#3064`, `#3977`, `#4684`) show that maintainers enforce strict manylinux/glibc compatibility checks per architecture and welcome new architecture wheel packaging when integrated cleanly into `packaging.yml` with automated wheel tests.",
+        "queries": [
+          "github-authenticated search_issues(apache/arrow-adbc, 'riscv riscv64 rv64')",
+          "github-authenticated search_issues(apache/arrow-adbc, 'manylinux docker image architecture wheel')",
+          "github-authenticated issue_read(apache/arrow-adbc, #3064, #3977, #4684)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue noting `adbc-driver-manager` wheel manylinux requirement accidentally crept up; maintainers actively enforce manylinux tag assertions in `python_wheel_unix_relocate.sh` and `glibc_max` checks in `python_wheel_unix_build.sh`.",
+            "url": "https://github.com/apache/arrow-adbc/issues/3064"
+          },
+          {
+            "finding": "Closed issue on `linux/amd64` wheel build failures showing `cibuildwheel` runs inside `python-wheel-manylinux-relocate` via Docker socket mount.",
+            "url": "https://github.com/apache/arrow-adbc/issues/3977"
+          },
+          {
+            "finding": "Closed issue requesting Windows ARM64 Python wheels, showing maintainers accept new architecture wheel packaging once CI builds and tests the wheels.",
+            "url": "https://github.com/apache/arrow-adbc/issues/4684"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in apache/arrow-adbc for RISC-V terms (11 unrelated dependabot PRs), manylinux/architecture wheel PRs, and the full commit history of ci/docker/python-wheel-manylinux.dockerfile."
+        },
+        "findings": "No upstream PRs in `apache/arrow-adbc` have proposed `riscv64` Python wheel packaging. The 11 PRs matching `riscv` in search are dependabot bumps (`modernc.org/sqlite`, GitHub Actions, `.NET` SDK) whose changelogs mention RISC-V.\n\nArchitecture and manylinux precedents (`#4146`, `#4585`, `#4691`, `#4879`, `#4960`, `#5035`) show the exact set of files maintainers update when adding or changing a manylinux target: `.github/workflows/packaging.yml`, `compose.yaml`, `ci/docker/python-wheel-manylinux.dockerfile`, `ci/scripts/python_util.sh`, `ci/scripts/python_wheel_unix_build.sh`, `ci/scripts/python_wheel_unix_relocate.sh`, and `ci/scripts/python_wheel_unix_test.sh`.",
+        "queries": [
+          "github-authenticated search_pull_requests(apache/arrow-adbc, 'riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(apache/arrow-adbc, 'aarch64 OR arm64 OR manylinux wheel')",
+          "github-authenticated search_pull_requests(apache/arrow-adbc, 'python-wheel-manylinux OR ghcr.io')",
+          "github-authenticated list_commits(apache/arrow-adbc, path='ci/docker/python-wheel-manylinux.dockerfile')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@lidavidm` (approved by `@kou`) bumping manylinux from 2014 to `2_28` in `ci/docker/python-wheel-manylinux.dockerfile`, `python_util.sh`, `python_wheel_unix_build.sh`, and `python_wheel_unix_relocate.sh`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4146"
+          },
+          {
+            "finding": "Merged PR passing `SETUPTOOLS_SCM_PRETEND_VERSION` into the `cibuildwheel` container via `CIBW_ENVIRONMENT_PASS_LINUX` in `packaging.yml`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4585"
+          },
+          {
+            "finding": "Merged PR adding Windows ARM64 Python wheel packaging and testing in `packaging.yml`, approved by `@amoeba` and `@Mandukhai-Alimaa`.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4691"
+          },
+          {
+            "finding": "Merged PR adding Python 3.15/3.15t wheel distribution and testing, demonstrating `@lidavidm` and `@amoeba` expect built wheels to be tested in CI.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4879"
+          },
+          {
+            "finding": "Merged PR by `@lidavidm` (approved by `@amoeba`) optimizing workflow concurrency (`max-parallel: 2` on `python-manylinux`) to conserve ASF CI minutes.",
+            "url": "https://github.com/apache/arrow-adbc/pull/4960"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Apache Arrow ADBC documentation website landing page and verified its content is built directly from docs/source/ in apache/arrow-adbc."
+        },
+        "findings": "The official ADBC website (`https://arrow.apache.org/adbc/current/index.html`) is generated directly from `docs/source/` in `apache/arrow-adbc` and contains no policy against `riscv64` support.",
+        "queries": [
+          "pi-web-access fetch_content(https://arrow.apache.org/adbc/current/index.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official ADBC documentation site generated from `docs/source/` in `apache/arrow-adbc`; lists client libraries and drivers without any RISC-V restriction or exclusion.",
+            "url": "https://arrow.apache.org/adbc/current/index.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`apache/arrow-adbc` is the Apache Arrow Database Connectivity (ADBC) monorepo providing C/C++, Python, Go, Java, Rust, C#/.NET, R, GLib, Ruby, and JavaScript/TypeScript libraries. Tracking issue `riseproject-dev/porting-agent#628` requests upstream `linux/riscv64` wheel support for `adbc-driver-manager`, explicitly steering away from the abandoned standalone-job workaround in `riseproject-dev/porting-agent#61` (`riseproject-upstreaming/arrow-adbc#1`): the owner (`@luhenry`) directs building the `python-wheel-manylinux` Docker images for `riscv64` just like `amd64` and `arm64v8` and using `https://pypi.riseproject.dev/simple` for missing Python test dependencies on `riscv64`.\n\nUpstream `adbc-driver-manager` 1.13.0 (released in `apache-arrow-adbc-25`, Oct 2026) publishes wheels on PyPI for CPython 3.11-3.15 (including `3.14t` and `3.15t`) on `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, macOS, and Windows, with zero `riscv64` wheels. The C++ driver manager already supports `riscv64` in `InternalAdbcCurrentArch()` (`c/driver_manager/adbc_driver_manager.cc:138-143`) and `c/vendor/backward/backward.hpp:4298`. Integrating `riscv64` directly into the existing native-per-architecture `python-manylinux` matrix in `.github/workflows/packaging.yml` (on `ubuntu-24.04-riscv`, using `quay.io/pypa/manylinux_2_39:latest` for `python-wheel-manylinux-build`, `debian:trixie-slim` for `python-wheel-manylinux-relocate`, a new `ci/vcpkg/triplets/riscv64-linux-static-release.cmake` triplet, and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` for wheel tests) builds and tests all four ADBC Python packages through the established `compose.yaml` pipeline and automatically wires `riscv64` wheels into GitHub Releases, Gemfury nightlies, and PyPI.",
+    "tracking_issue_description_digest": "846b3e495b948382df2610db03fb2bd0a2ce8cdda2b6fd86164b455ec12b55b7"
+  },
+  "digests": {
+    "artifact": "sha256:fea37ab86cbdc27c58828db148a0e99ab7955aa4ad2668343d401de7538f7f18"
+  },
+  "evidence_id": "plan-apache--arrow-adbc--628-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration to integrate linux/riscv64 into python-manylinux in .github/workflows/packaging.yml on ubuntu-24.04-riscv, building the python-wheel-manylinux-build (quay.io/pypa/manylinux_2_39:latest) and python-wheel-manylinux-relocate (debian:trixie-slim) Docker images via compose.yaml with a new riscv64 vcpkg triplet and testing wheels with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true."
+}
