@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499814318-49938860992-1",
-    "head": "ae8927fbce7d648a8ba2cef74a2cc01153e18b81",
+    "command_id": "package-comment-7796786790",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/57#issuecomment-7796786790",
+    "head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1499814318-49938860992-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T05:59:35.944942+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-adamchainz--time-machine--57-r0",
   "prerequisite_ids": [],
@@ -116,7 +123,7 @@
     "number": 57,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T05:59:35.944942+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",

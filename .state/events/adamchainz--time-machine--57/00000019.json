@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-17T05:59:35.944942+00:00",
+  "cause": {
+    "id": "package-comment-7796786790",
+    "type": "tick"
+  },
+  "contribution_id": "adamchainz--time-machine/57",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/57#issuecomment-7796786790",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49987890838
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-17T05:59:35.944942+00:00",
+  "cause": {
+    "id": "upstream-branch-8f700b18d9fbdb7e9060cae851b2fc7389740aba",
+    "type": "tick"
+  },
+  "contribution_id": "terpstra--atomic-dict/79",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head",
+    "from_state": "handoff.preparing",
+    "head": "8f700b18d9fbdb7e9060cae851b2fc7389740aba",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49987890838
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

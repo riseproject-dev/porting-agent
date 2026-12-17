@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 2
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499821930-49935852456-1",
-    "head": "6b0b70c6e0bdc610b4500fd461776d3bb17ceb98",
+    "command_id": "package-comment-7796787440",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/65#issuecomment-7796787440",
+    "head": "f5e54102defa7350f9b9b9bca84988c32a6f8fba",
     "revision": 2
   },
   "last_ci_evidence_id": "ci-1499821930-49935852456-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-17T05:59:35.944942+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-aimhubio--aimrocks--65-r0",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 65,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/65"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T05:59:35.944942+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "be0875e4222e7b9042741c5d5e24185210271b81",

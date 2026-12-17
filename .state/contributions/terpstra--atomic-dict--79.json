@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "8f700b18d9fbdb7e9060cae851b2fc7389740aba",
+    "reason": "not_needed: the clean head has the tree of the candidate head",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T05:59:35.944942+00:00",
+  "clean_head_sha": "8f700b18d9fbdb7e9060cae851b2fc7389740aba",
   "contribution_id": "terpstra--atomic-dict/79",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -108,7 +114,7 @@
     "number": 79,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/79"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T05:59:35.944942+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2480deb60eec9e85d49c65ce05812d659bf6e441",

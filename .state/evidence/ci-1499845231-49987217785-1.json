@@ -1,0 +1,274 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
+    "event": "workflow_dispatch",
+    "expected_wheels": [],
+    "head_sha": "a686e244679663ce66f39c5f1a9963ead3eb7427",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154082042609,
+        "name": "Filter Changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154082042879,
+        "name": "Format and Lint (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914057,
+        "name": "Check Evaluator Bound Variables",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914072,
+        "name": "Phoenix OTel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914170,
+        "name": "Check Skill Code Examples",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914363,
+        "name": "Compile Harbor GraphQL Queries",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914466,
+        "name": "Phoenix Evals",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914476,
+        "name": "JSON Canonicalization Schema (${{ matrix.py }}, ${{ matrix.os }})",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914484,
+        "name": "Check uv.lock is up to date",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914529,
+        "name": "Build GraphQL Schema",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914656,
+        "name": "Unit Tests (${{ matrix.db }}, ${{ matrix.py }})",
+        "runner_labels": [
+          "oss-4-core-runner"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914680,
+        "name": "Check Skill Examples",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914722,
+        "name": "Check Filter DSL Snippets",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914737,
+        "name": "DB Migration Continuity (${{ matrix.db }}${{ (((matrix.concurrently == true) && ', concurrently') || '') }})",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914885,
+        "name": "Check Docs Code Snippets",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082914931,
+        "name": "Clean Jupyter Notebooks",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915032,
+        "name": "Build OpenAPI Schema",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915058,
+        "name": "Build DDL Schema",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915120,
+        "name": "Check Evaluator Path Parity",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915414,
+        "name": "Phoenix Client",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915440,
+        "name": "Test Model Cost Sync Script",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915525,
+        "name": "Type Check Python",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915538,
+        "name": "Compile Prompts",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915549,
+        "name": "Integration Tests",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915589,
+        "name": "Check Skills",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082915686,
+        "name": "Doctests",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154082916558,
+        "name": "Check Prompt Compilers",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154083071898,
+        "name": "Python CI Required",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/phoenix",
+    "repository_id": 1499845231,
+    "run_attempt": 1,
+    "run_id": 49987217785,
+    "test_merge_sha": null,
+    "workflow_id": 457131304,
+    "workflow_path": ".github/workflows/python-CI.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T05:59:35.944942+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "debug_present": false,
+  "evidence_id": "ci-1499845231-49987217785-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-CI.yml run 49987217785 attempt 1: passed"
+}

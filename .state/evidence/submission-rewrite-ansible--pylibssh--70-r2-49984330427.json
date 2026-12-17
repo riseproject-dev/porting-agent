@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-17T05:59:35.944942+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "approved_head": "207155071756f81378cd52b90e376b5b117639df",
+    "artifact": {
+      "artifact_id": 17084574094,
+      "expires_at": "2027-01-16T05:52:33Z",
+      "run_id": "49984330427"
+    },
+    "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "body": "##### SUMMARY\n\nAdd a `manylinux_2_39_riscv64` container image build to\n`.github/workflows/build-manylinux-container-images.yml` along with a\nTowncrier changelog fragment in `docs/changelog-fragments/72569bd0.contrib.rst`.\n\nLinux `riscv64` wheels are currently skipped in `.cibuildwheel.toml` and\n`.github/workflows/ci-cd.yml` because no pre-built `libssh` manylinux\ncontainer image exists for `riscv64` yet. Following the two-stage `armv7l`\nprecedent (#740):\n\n- Add a `manylinux_2_39_riscv64` matrix `include` entry (`ARCH: riscv64`,\n  `YEAR: _2_39`, as `quay.io/pypa/manylinux` has no base images prior to\n  glibc 2.39 for `riscv64`) running under QEMU emulation on `ubuntu-latest`.\n- Add a 60-minute `timeout-minutes` entry for `riscv64` in the per-architecture\n  `case(...)` expression, matching `ppc64le`.\n- Add a `contrib` Towncrier changelog fragment describing the new image build.\n\nOnce this merges to `devel` and publishes\n`ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2`, a follow-up\nPR can enable `riscv64` wheel builds in `.cibuildwheel.toml` and\n`.github/workflows/ci-cd.yml`.\n\n##### ISSUE TYPE\n\n- Feature Pull Request\n\n##### ADDITIONAL INFORMATION\n\n- All 14 matrix jobs of `.github/workflows/build-manylinux-container-images.yml`\n  passed on a fork PR targeting `devel`; the `manylinux_2_39_riscv64` job\n  completed in 36m 45s under QEMU on `ubuntu-latest`, leaving over 20 minutes\n  of headroom under the 60-minute timeout.\n- The Towncrier changelog fragment is named after the first commit's short SHA\n  (`72569bd0.contrib.rst`) to satisfy the `changelogs-rst` pre-commit hook\n  before a PR number is assigned, and can be renamed to `<pr_number>.contrib.rst`\n  once this PR is opened if preferred.\n",
+    "candidate_tree": "6eebd7144702442e9346c0aa7d45cc48c676bba1",
+    "clean_tree": "6eebd7144702442e9346c0aa7d45cc48c676bba1",
+    "commits": [
+      {
+        "message": "Add manylinux_2_39_riscv64 container image build\n\nLinux riscv64 wheels are currently skipped because the project does\nnot yet pre-build a custom manylinux container with libssh for that\narchitecture. No pypa/manylinux base image exists prior to glibc 2.39\nfor riscv64, so this adds a manylinux_2_39_riscv64 matrix include\nentry following the armv7l precedent and uses QEMU emulation on\nubuntu-latest with a 60-minute timeout matching ppc64le.",
+        "tree": "3c50d13ee908a2d63d49500ffdbc69b23c9b834e"
+      },
+      {
+        "message": "Add change note for 72569bd0\n\nThis records the new manylinux_2_39_riscv64 container image build as\na contributor-facing Towncrier changelog fragment so it is included in\nthe next release changelog and passes the changelog checks in CI. The\nfragment is named after the short SHA of commit 72569bd0 to satisfy\nchangelogs-rst before a pull request number is assigned.",
+        "tree": "6eebd7144702442e9346c0aa7d45cc48c676bba1"
+      }
+    ],
+    "head": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1def090458685a14c63a63c9dd8fee65924642182c2ada2b731cc4777b4ccf46",
+    "text_digest": "fa898d8063518d2ef5d100e79e2b8c782ec9a74964306b9a7533c6d4efbedc45",
+    "title": "Add manylinux_2_39_riscv64 container image build",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1def090458685a14c63a63c9dd8fee65924642182c2ada2b731cc4777b4ccf46"
+  },
+  "evidence_id": "submission-rewrite-ansible--pylibssh--70-r2-49984330427",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

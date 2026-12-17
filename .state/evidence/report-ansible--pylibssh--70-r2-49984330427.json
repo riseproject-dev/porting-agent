@@ -1,0 +1,173 @@
+{
+  "collected_at": "2026-12-17T05:59:35.944942+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "artifact": {
+      "artifact_id": 17084574094,
+      "run_id": "49984330427"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "207155071756f81378cd52b90e376b5b117639df",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "207155071756f81378cd52b90e376b5b117639df"
+      },
+      "series": {
+        "bytes": 2810,
+        "sha256": "1def090458685a14c63a63c9dd8fee65924642182c2ada2b731cc4777b4ccf46",
+        "text": "From 72569bd0087ab410e55db79da4e4c78a53ed8d52 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 00:17:58 +0000\nSubject: [PATCH 1/2] Add manylinux_2_39_riscv64 container image build\n\nLinux riscv64 wheels are currently skipped because the project does\nnot yet pre-build a custom manylinux container with libssh for that\narchitecture. No pypa/manylinux base image exists prior to glibc 2.39\nfor riscv64, so this adds a manylinux_2_39_riscv64 matrix include\nentry following the armv7l precedent and uses QEMU emulation on\nubuntu-latest with a 60-minute timeout matching ppc64le.\n---\n .github/workflows/build-manylinux-container-images.yml | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/.github/workflows/build-manylinux-container-images.yml b/.github/workflows/build-manylinux-container-images.yml\nindex 2a3976e..73d69c1 100644\n--- a/.github/workflows/build-manylinux-container-images.yml\n+++ b/.github/workflows/build-manylinux-container-images.yml\n@@ -27,6 +27,7 @@ jobs:\n         case(\n           matrix.IMAGE.ARCH == 'ppc64le', 60,\n           matrix.IMAGE.ARCH == 's390x', 50,\n+          matrix.IMAGE.ARCH == 'riscv64', 60,\n           8,\n         )\n       }}\n@@ -55,6 +56,9 @@ jobs:\n             ARCH: arm\n             HOST_OS: ubuntu-24.04-arm\n           YEAR: _2_31  # There are no base images prior to 2.31 for this arch\n+        - IMAGE:\n+            ARCH: riscv64\n+          YEAR: _2_39  # There are no base images prior to 2.39 for this arch\n \n     env:\n       LIBSSH_VERSION: 0.12.2\n-- \n2.56.1\n\n\nFrom 4f932257ca98a084e43d036be5cdf67ae8f830d2 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 00:18:07 +0000\nSubject: [PATCH 2/2] Add change note for 72569bd0\n\nThis records the new manylinux_2_39_riscv64 container image build as\na contributor-facing Towncrier changelog fragment so it is included in\nthe next release changelog and passes the changelog checks in CI. The\nfragment is named after the short SHA of commit 72569bd0 to satisfy\nchangelogs-rst before a pull request number is assigned.\n---\n docs/changelog-fragments/72569bd0.contrib.rst | 3 +++\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/changelog-fragments/72569bd0.contrib.rst\n\ndiff --git a/docs/changelog-fragments/72569bd0.contrib.rst b/docs/changelog-fragments/72569bd0.contrib.rst\nnew file mode 100644\nindex 0000000..6d09cab\n--- /dev/null\n+++ b/docs/changelog-fragments/72569bd0.contrib.rst\n@@ -0,0 +1,3 @@\n+Added a ``manylinux_2_39_riscv64`` container image build to\n+:file:`.github/workflows/build-manylinux-container-images.yml` to\n+pre-build ``libssh`` dependencies for Linux ``riscv64`` wheels.\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially cherry-picked both commits onto base_sha (mutating Commit 1's SHA from 72569bd0 to 86b1c104) and reworded Commit 2's subject to remove 72569bd0, while listing local linter and qemu wheel checks in ADDITIONAL INFORMATION.",
+          "evidence": "Round 1 reviewers raised a P0/P1 finding that mutating Commit 1's SHA broke consistency with docs/changelog-fragments/72569bd0.contrib.rst and template.j2 :commit: rendering, plus P1 findings on routine linter self-check noise and imprecise local wheel-build wording in text.md.",
+          "lesson": "When Commit 1 is already parented on base_sha and satisfies all commit rules, preserve it verbatim so SHA-named changelog fragments remain consistent; keep PR ADDITIONAL INFORMATION focused on non-obvious CI timing and naming context.",
+          "outcome": "abandoned",
+          "title": "Cherry-pick both commits onto base_sha and reword Commit 2 subject"
+        },
+        {
+          "description": "Reset branch rewrite directly onto original Commit 1 (72569bd0087ab410e55db79da4e4c78a53ed8d52), cherry-picked Commit 2 on top, added one sentence explaining the pre-PR SHA fragment name, and cleaned up text.md to keep only verified CI timing (36m 45s from run 49941991787 job 153932116589) and fragment-naming context.",
+          "evidence": "Tree checks passed (git diff riscv64 rewrite empty; rewrite~1 == 72569bd0; rewrite~2 == f54decc4); Round 2 review returned 3/3 OK with Round 1 P0 and all P1s verified resolved.",
+          "lesson": "Preserving already-compliant commits avoids needless SHA churn, and aligning PR descriptions with upstream .agents-ctx/DONT_GHOST_THE_REVIEWER.md reduces reviewer noise.",
+          "outcome": "adopted",
+          "title": "Preserve Commit 1 (72569bd0) verbatim, refine Commit 2 body, and tighten PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected plan-ansible--pylibssh--70-r0 contribution_guidelines, .github/PULL_REQUEST_TEMPLATE.md, .github/CONTRIBUTING.rst, docs/changelog-fragments/README.rst, recent upstream PRs (#740, #809, #847, #881, #910, #920), and CI run 49941991787 job timings.",
+          "why": "Ensure the rewritten commit series and upstream PR title/description satisfy all project conventions, commit rules, template sections, and factual verification requirements."
+        },
+        {
+          "what": "Built the rewrite branch in ./fork on base_sha f54decc49e0939ea82933d0cd674cdc80d41c411 preserving exact trees of the approved series at expected_head 207155071756f81378cd52b90e376b5b117639df, drafted the PR text, and ran a 2-round review loop.",
+          "why": "Deliver an upstream-ready submission series and PR text with zero code changes and independent review verification."
+        }
+      ],
+      "contribution_id": "ansible--pylibssh/70",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "27bf8b847f7359e6f1d08d7f76101f1d3ae262eb2fb25306a964075d6737b722",
+      "open_items": [
+        "Upstream .agents-ctx/PR_HYGIENE.md expresses an informal preference for plain-words LLM disclosure / Assisted-by trailers, which is intentionally omitted because the pipeline's mandatory attribution policy forbids AI mentions and AI attribution trailers."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Cherry-picking Commit 1 changed its SHA from 72569bd0 to 86b1c104, causing docs/changelog-fragments/72569bd0.contrib.rst and text.md to reference a SHA absent from series.mbox.",
+            "resolution": "Reset rewrite directly onto original Commit 1 (72569bd0087ab410e55db79da4e4c78a53ed8d52) and cherry-picked only Commit 2; all 3 Round 2 reviewers confirmed P0 closed.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Commit 1 SHA mutated to 86b1c104, breaking consistency with 72569bd0.contrib.rst and text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Listing routine in-repo pre-commit/Towncrier self-checks in ADDITIONAL INFORMATION conflicts with upstream .agents-ctx/DONT_GHOST_THE_REVIEWER.md.",
+            "resolution": "Removed the routine local linter self-check bullet from text.md; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Routine local pre-commit/Towncrier self-check bullet in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Claiming wheel/smoke verification 'directly on linux/riscv64' omitted QEMU emulation, ubuntu-24.04-riscv container, and CFLAGS='-O1'.",
+            "resolution": "Removed the bullet since Stage 1 only adds the container image build workflow; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Imprecise local wheel-build verification bullet in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer 2 could not verify the 36m 45s duration from history.json alone.",
+            "resolution": "Confirmed exact timestamps from GitHub Actions API run 49941991787 job 153932116589 (00:33:03Z to 01:09:48Z = 36m 45s); verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "36m 45s job duration absent from history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Amended Commit 2 dropped mention of why 72569bd0.contrib.rst uses Commit 1's short SHA instead of a PR number.",
+            "resolution": "Restored subject 'Add change note for 72569bd0' and added one sentence explaining the pre-PR changelogs-rst filename; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2 body omitted rationale for SHA-based changelog fragment filename"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upstream .agents-ctx/PR_HYGIENE.md mentions plain-words LLM disclosure and Assisted-by: LLM trailers as an informal preference.",
+            "resolution": "Deferred: mandatory pipeline attribution policy forbids AI mentions and AI attribution trailers and takes precedence over upstream preferences.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Upstream .agents-ctx/ informal preference for LLM disclosure / Assisted-by trailer"
+          }
+        ],
+        "round_digests": [
+          "6e3047e203bc955857c0ca03b9ec925418dd14965fdc0a8c16a960a27c4ce8c9",
+          "1def090458685a14c63a63c9dd8fee65924642182c2ada2b731cc4777b4ccf46"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds of 3 fresh independent reviewers (commit messages/series integrity, PR template/factual accuracy, contributing guidelines/conventions). Round 1 flagged a P0 SHA mismatch from cherry-picking Commit 1 plus P1/P2 text and commit-body items. Preserving Commit 1 (72569bd0) verbatim, refining Commit 2's body, and tightening text.md resolved all P0/P1 findings; Round 2 returned 3/3 OK (one P2 on upstream LLM disclosure preference intentionally deferred per mandatory attribution policy).",
+        "text_digest": "fa898d8063518d2ef5d100e79e2b8c782ec9a74964306b9a7533c6d4efbedc45"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for ansible/pylibssh Stage 1 (manylinux_2_39_riscv64 container image build). Preserved original Commit 1 (72569bd0) verbatim so docs/changelog-fragments/72569bd0.contrib.rst remains consistent, refined Commit 2's body, and wrote a PR description following .github/PULL_REQUEST_TEMPLATE.md. Passed 2 rounds of 3 independent reviewers (Round 2: 3/3 OK, P0 closed).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree and ancestry identity between branch rewrite and approved branch riscv64",
+          "evidence": "git diff --exit-code riscv64 rewrite exited 0; rewrite^{tree} == riscv64^{tree} (6eebd714...); rewrite~1 == 72569bd0...; rewrite~2 == f54decc4...",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules (task.json context.commit_rules)",
+          "evidence": "Commit 1 subject 48 chars, body max 69 chars; Commit 2 subject 28 chars, body max 70 chars; both capitalized, imperative, no trailing period, no AI mentions, no U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "CI run 49941991787 job 153932116589 (manylinux_2_39_riscv64) timing via GitHub Actions API",
+          "evidence": "started_at 2026-12-17T00:33:03Z, completed_at 2026-12-17T01:09:48Z (36m 45s), conclusion success; all 14/14 matrix jobs succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template sections and hygiene (text.md)",
+          "evidence": "Contains ##### SUMMARY, ##### ISSUE TYPE (- Feature Pull Request), ##### ADDITIONAL INFORMATION; zero @ mentions, zero AI mentions, zero U+2014.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "ansible--pylibssh/70@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:25:49.009584+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49984330427"
+    }
+  },
+  "digests": {
+    "report": "b714a927c42b42c4d52c97ea0b83ee3a7f5986b60685e4216e25fedad14cbccc"
+  },
+  "evidence_id": "report-ansible--pylibssh--70-r2-49984330427",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for ansible/pylibssh Stage 1 (manylinux_2_39_riscv64 container image build). Preserved original Commit 1 (72569bd0) verbatim so docs/changelog-fragments/72569bd0.contrib.rst remains consistent, refined Commit 2's body, and wrote a PR description following .github/PULL_REQUEST_TEMPLATE.md. Passed 2 rounds of 3 independent reviewers (Round 2: 3/3 OK, P0 closed)."
+}

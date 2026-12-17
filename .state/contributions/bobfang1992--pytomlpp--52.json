@@ -7,11 +7,11 @@
     "attempts_used": 3,
     "failed_tasks": 0,
     "github_failures": {
-      "at": "2026-12-17T05:52:26.770879+00:00",
-      "count": 1,
+      "at": null,
+      "count": 0,
       "reads": 0,
       "repository": 0,
-      "since": "2026-12-17T05:52:26.770879+00:00"
+      "since": null
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "f1318f79e94e2d4db18d45f86b17a5a40e952462",
+    "reason": "not_needed: the clean head has the tree of the candidate head",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-17T05:59:35.944942+00:00",
+  "clean_head_sha": "f1318f79e94e2d4db18d45f86b17a5a40e952462",
   "contribution_id": "bobfang1992--pytomlpp/52",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -107,7 +113,7 @@
     "number": 52,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/52"
   },
-  "updated_at": "2026-12-17T05:52:26.770879+00:00",
+  "updated_at": "2026-12-17T05:59:35.944942+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a4dd9e9998c2ca76c95c018d8f87e8be2c37439a",
