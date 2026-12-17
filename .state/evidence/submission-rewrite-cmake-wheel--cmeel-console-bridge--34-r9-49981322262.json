@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "approved_head": "79c7e9180ad54f113e498c695d4e488160e65777",
+    "artifact": {
+      "artifact_id": 17082664379,
+      "expires_at": "2027-01-16T05:20:33Z",
+      "run_id": "49981322262"
+    },
+    "base_sha": "6420d1d7aa55ebf6c4b0c94138c41c354b6e9052",
+    "body": "Add native Linux `riscv64` wheel building and testing to `.github/workflows/release.yml` using [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n\n### Summary of changes\n\n- Add `ubuntu-24.04-riscv` to `matrix.os` in the `wheel` and `test-wheel` jobs.\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` in the `wheel` job.\n- Configure `actions/setup-python@v7` in `test-wheel` to use the `https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main` mirror on `ubuntu-24.04-riscv` while keeping `https://raw.githubusercontent.com/actions/python-versions/main` on all other runners.\n\nThe existing `release` job merges all `artifact-*` wheelhouses with `merge-multiple: true`, so the built `riscv64` wheel is automatically included in releases.\n\n### Verification\n\n- Fork CI (`.github/workflows/release.yml`, run `49912964856`) built and installed the `cp313` `manylinux_2_39_riscv64` wheel on `ubuntu-24.04-riscv` and passed `check-macos-linux`.\n- Verified `.github/workflows/release.yml` passes YAML parsing and `.pre-commit-config.yaml` formatting checks (no trailing whitespace, LF line endings, single trailing newline).",
+    "candidate_tree": "476456dbadf6e0b96152257f482678cab0220ea9",
+    "clean_tree": "0e626fc9024cb74967c2adee84e7a5d05f14d8eb",
+    "commits": [
+      {
+        "message": "ci: add riscv64 wheel build and test\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using the manylinux_2_39_riscv64 image\nand the RISE python-versions mirror for actions/setup-python@v7.\n\nRuns on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "0e626fc9024cb74967c2adee84e7a5d05f14d8eb"
+      }
+    ],
+    "head": "356c828dfb1333ab067ff16d5790e05067c6b286",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736",
+    "text_digest": "2bd46d1f8cf6a7d22574f496a335330e3a52dbc300a94570d3b7f9729dcad27e",
+    "title": "ci: add riscv64 wheel build and test",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-console-bridge--34-r9-49981322262",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

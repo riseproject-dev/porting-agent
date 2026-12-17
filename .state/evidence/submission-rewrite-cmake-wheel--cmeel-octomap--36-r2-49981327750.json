@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "data": {
+    "approved_head": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+    "artifact": {
+      "artifact_id": 17082873162,
+      "expires_at": "2027-01-16T05:18:36Z",
+      "run_id": "49981327750"
+    },
+    "base_sha": "fe6d54a7ff599ee5759d10da418a52dd5d188c3c",
+    "body": "This pull request adds native Linux `riscv64` wheel builds and tests to `.github/workflows/release.yml`.\n\n### Summary of changes\n\n- Add `ubuntu-24.04-riscv` to `matrix.os` in the `wheel` and `test-wheel` jobs of `.github/workflows/release.yml`, following the existing native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`).\n\n### Motivation\n\n- PyPI release `1.10.0` does not currently include a `riscv64` wheel. Because `pyproject.toml` sets `has-sitelib = false`, a single `py3-none-manylinux_*_riscv64` wheel covers all Python 3 versions.\n- All build, runtime, and test dependencies (`cmeel[build]`, `cmake>=3.31.2`, `wheel`, `simple503`, and their transitive dependencies) resolve as wheels from public PyPI on `linux/riscv64`, so no extra package index is required.\n\n### Runner requirement and alternative\n\n- `ubuntu-24.04-riscv` is provided by the free [RISE RISC-V Runners GitHub App](https://github.com/apps/rise-risc-v-runners) ([documentation](https://ci.riseproject.dev/)).\n- If you prefer not to install that App on this repository or organization, this can be switched to QEMU-emulated `riscv64` builds on `ubuntu-24.04` instead.\n\n### Verification\n\n- Verified in fork CI ([workflow run 49936796542](https://github.com/riseproject-upstreaming/cmeel-octomap/actions/runs/49936796542)), where `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, all existing `x86_64`, `arm64`, `macOS`, and `sdist` jobs, and `check-macos-linux` passed.",
+    "candidate_tree": "b659d73b0e78c155d49c8aad02d1e9a13f5c2b1b",
+    "clean_tree": "b659d73b0e78c155d49c8aad02d1e9a13f5c2b1b",
+    "commits": [
+      {
+        "message": "ci: build and test Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml to build and test Linux riscv64 wheels\nusing the RISC-V GitHub Runners [1], matching the existing native\nper-architecture runner topology.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "b659d73b0e78c155d49c8aad02d1e9a13f5c2b1b"
+      }
+    ],
+    "head": "f12369542405f5b4a6d614fa88cb3af118981807",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c0c536a97a71c43ad6654b2660149e38a26199502e1a507fbdf8d5ad5d6fe398",
+    "text_digest": "b5369abca4232e1962d9039e6a4dce26fe4183bd65325c95ba9900e1703948ba",
+    "title": "ci: build and test Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c0c536a97a71c43ad6654b2660149e38a26199502e1a507fbdf8d5ad5d6fe398"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-octomap--36-r2-49981327750",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

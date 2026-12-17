@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "artifact": {
+      "artifact_id": 17084226250,
+      "run_id": "49978664803"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/py-test.yml"
+    ],
+    "head_after": "894091da1589efa660b24d8195a66772d8151f16",
+    "head_before": "9470b76d5a2fbe1071861fad5da1a9f2d0c6303d",
+    "patch": {
+      "base": "9470b76d5a2fbe1071861fad5da1a9f2d0c6303d",
+      "head": "894091da1589efa660b24d8195a66772d8151f16",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/base2048"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced the removed --universal2 CLI flag in .github/workflows/build.yml with target: universal2 on the macos matrix row (commit acff4320a98e), and added a standalone {debug} commit removing macos-latest from .github/workflows/py-test.yml (commit 894091da1589). Left pre-existing rust-test.yml clippy and py-test.yml ubuntu-latest Python 3.7/3.11.0-rc.2 bitrot untouched due to scope and Rule 5.",
+          "evidence": "Verified target: universal2 handling in PyO3/maturin-action src/index.ts; linux/riscv64 reproduction container built base2048-0.1.3-cp37-abi3-linux_riscv64.whl with maturin 1.16.0 and passed 7/7 pytest tests (exit 0, log sha256 73531654051a36ead8fa6ab4fa6b841b429a46d6a856c033043174f37fcd3c92); YAML validated; 3-reviewer loop passed with 0 P0 and 0 P1.",
+          "lesson": "Relaxing pyproject.toml to maturin<2.0 upgrades maturin-action@v1 from 0.13.x to 1.x across all OSes, so legacy maturin 0.13 flags like --universal2 must be migrated to target: universal2.",
+          "outcome": "adopted",
+          "title": "Use maturin-action target: universal2 on macOS + {debug} disable macos-latest in py-test.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fix Build (macos) in .github/workflows/build.yml for maturin 1.x by setting target: universal2 and removing --universal2 from build-args",
+          "why": "Revision 1 relaxed pyproject.toml to maturin>=0.13,<2.0, causing maturin-action@v1 to install maturin 1.16.0 where --universal2 is an unexpected argument; this failed Build (macos) and skipped Test (riscv64)."
+        },
+        {
+          "what": "Add a standalone {debug} commit removing macos-latest from .github/workflows/py-test.yml matrix",
+          "why": "Rule 3 requires disabling runners cancelled with cause no_runner in a separate {debug} commit on the fork development branch."
+        }
+      ],
+      "contribution_id": "ionite34--base2048/84",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "maturin build --release and pytest tests (7/7) completed in ~4m 15s, while cargo test timed out compiling dev-dependencies (rstest/futures) in debug mode; reran maturin build --release + pip install + pytest tests cleanly with exit 0.",
+          "what": "Initial linux/riscv64 reproduction run including cargo test timed out at 600s under QEMU"
+        }
+      ],
+      "history_digest": "e04d99ada45fccd6996318564769db38cdbf9b9e1d4cf653cbad837dbddd899c",
+      "open_items": [
+        "Verify Build (macos) and native Test (riscv64) on ubuntu-24.04-riscv pass in fork CI after trusted push.",
+        "Pre-existing upstream bitrot in .github/workflows/rust-test.yml (clippy on src/lib.rs and src/encoder.rs, outside allowed_paths) and .github/workflows/py-test.yml (ubuntu-latest Python 3.7/3.11.0-rc.2) will remain red; once build.yml passes, escalate via needs_clarification."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "rust-test.yml fails clippy on src/lib.rs:11 and src/encoder.rs:103 (outside allowed_paths) under rustc 1.100.1, and py-test.yml ubuntu-latest fails setup-python for 3.7 and 3.11.0-rc.2.",
+            "resolution": "Deferred by design: outside scope/Rule 5; push this series to verify build.yml and Test (riscv64), then escalate via needs_clarification if only pre-existing failures remain.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing upstream CI bitrot in rust-test.yml and py-test.yml (ubuntu-latest)"
+          }
+        ],
+        "round_digests": [
+          "ab33d8f116637a6b396d1168186249814be79f59c2dd423868957d7c3d9ff71d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions; tests/validation/CI coverage; simplicity/scope/security/conventions) on series SHA-256 ab33d8f116637a6b396d1168186249814be79f59c2dd423868957d7c3d9ff71d. Verdicts were OK, OK with notes, and OK (0 P0, 0 P1, 1 P2 informational note on pre-existing upstream CI bitrot)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the macOS universal2 build regression in .github/workflows/build.yml by passing target: universal2 to messense/maturin-action@v1 and dropping the removed --universal2 CLI flag (unblocking Test (riscv64)), and added a standalone {debug} commit disabling macos-latest in .github/workflows/py-test.yml after GitHub cancelled both macos-latest jobs with cause no_runner. Verified linux/riscv64 wheel build and 7/7 pytest tests in the reproduction image; all 3 reviewers returned OK / OK with notes.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build (maturin 1.16.0) + pytest tests",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container; built base2048-0.1.3-cp37-abi3-linux_riscv64.whl, pytest 7/7 passed in 0.31s (log sha256 73531654051a36ead8fa6ab4fa6b841b429a46d6a856c033043174f37fcd3c92)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/build.yml and .github/workflows/py-test.yml",
+          "evidence": "python3 yaml.safe_load succeeded on both files",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "Reviewers returned OK, OK with notes, OK on series sha256 ab33d8f116637a6b396d1168186249814be79f59c2dd423868957d7c3d9ff71d (0 P0, 0 P1, 1 P2 note)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ionite34--base2048/84@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T04:43:51.479267+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49978664803"
+    }
+  },
+  "digests": {
+    "report": "c784ef571911b951ff2a63b96d7d766edae90a2f10bc9209f3aebd0407a7e3c6"
+  },
+  "evidence_id": "report-ionite34--base2048--84-r2-49978664803",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the macOS universal2 build regression in .github/workflows/build.yml by passing target: universal2 to messense/maturin-action@v1 and dropping the removed --universal2 CLI flag (unblocking Test (riscv64)), and added a standalone {debug} commit disabling macos-latest in .github/workflows/py-test.yml after GitHub cancelled both macos-latest jobs with cause no_runner. Verified linux/riscv64 wheel build and 7/7 pytest tests in the reproduction image; all 3 reviewers returned OK / OK with notes."
+}

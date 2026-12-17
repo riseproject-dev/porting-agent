@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-zlib/39",
+  "data": {
+    "approved_head": "cab48ee35c9dea3023850e6198423c52f8dfab62",
+    "artifact": {
+      "artifact_id": 17084026013,
+      "expires_at": "2027-01-16T05:24:41Z",
+      "run_id": "49981330257"
+    },
+    "base_sha": "8871af3fb2a0673edc00a08e2c1c10197afbae32",
+    "body": "## Summary\n\nAdd native Linux `riscv64` wheel builds and tests to `.github/workflows/release.yml` using RISC-V GitHub Runners [1], following the existing `ubuntu-24.04-arm` native runner pattern:\n\n- Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os` so `cibuildwheel` builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels natively (using its default pinned `musllinux_1_2_riscv64` image).\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE` to `quay.io/pypa/manylinux_2_39_riscv64`, alongside the existing `x86_64` and `aarch64` manylinux image variables.\n- Set the `actions/setup-python@v7` `mirror` input conditionally for `ubuntu-24.04-riscv` (`https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main`) so Python 3.14 can be installed in `test-wheel`.\n\n## Dependencies and Packaging\n\n- All build (`cmeel[build]`, including `cmake`, and `cibuildwheel`), runtime (`cmeel`), and test (`wheel`, `simple503`) dependencies are available on public PyPI for `riscv64`; no extra package index or source changes are required.\n- The existing `release` and `check` (`check-macos-linux`) jobs include the new matrix leg without modification.\n- Running the `ubuntu-24.04-riscv` jobs on this repository requires enabling the RISC-V GitHub Runners app [1].\n\n## Verification\n\n- Verified on [fork CI run 49938553218](https://github.com/riseproject-upstreaming/cmeel-zlib/actions/runs/49938553218): `Build cp314 ubuntu-24.04-riscv`, `Test cp314 ubuntu-24.04-riscv`, all existing x86_64/arm64/macOS wheel and sdist jobs, and `check-macos-linux` passed.\n- Verified `.github/workflows/release.yml` passes YAML syntax and formatting checks from `.pre-commit-config.yaml`.\n\n[1]: https://ci.riseproject.dev/",
+    "candidate_tree": "85a2c90f16189094e8b83fbbe923bd91add4510e",
+    "clean_tree": "85a2c90f16189094e8b83fbbe923bd91add4510e",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds and tests\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\nSet CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64\nfor cibuildwheel and configure the actions/setup-python mirror on\nubuntu-24.04-riscv so Python 3.14 can be installed for wheel testing.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "85a2c90f16189094e8b83fbbe923bd91add4510e"
+      }
+    ],
+    "head": "df8b4505ce859b019917130f518fb8cd8d87cb0d",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "3b5145ade193827813d73c90aee4494e62d8eb130653a29d720d118d6d4cfb00",
+    "text_digest": "b7a58117b6780a48937d536af2745c074a2df728487877096c96c4cb9cb431df",
+    "title": "Add Linux riscv64 wheel builds and tests",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "3b5145ade193827813d73c90aee4494e62d8eb130653a29d720d118d6d4cfb00"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-zlib--39-r2-49981330257",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

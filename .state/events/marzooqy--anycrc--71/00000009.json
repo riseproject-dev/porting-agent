@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T05:25:49.009584+00:00",
+  "cause": {
+    "id": "ci-1499946138-49962065826-1",
+    "type": "observation"
+  },
+  "contribution_id": "marzooqy--anycrc/71",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d97b8bb054e13302d6587c7f04b3f87aa5583e63",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49983369619
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

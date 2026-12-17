@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "artifact": {
+      "artifact_id": 17084350681,
+      "run_id": "49981324959"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e"
+      },
+      "series": {
+        "bytes": 1509,
+        "sha256": "6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52",
+        "text": "From e869921bcd97d43447cfde7330cab2112019fe92 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 16:04:26 +0000\nSubject: [PATCH] add riscv64 wheel build and test\n\nAdd `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices in\n`.github/workflows/release.yml` using RISC-V GitHub Runners [1], following\nthe existing native-per-architecture runner layout (`ubuntu-24.04`,\n`ubuntu-24.04-arm`).\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex a358e82..a15bfe8 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -47,7 +47,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt base_sha..expected_head on branch rewrite by cherry-picking 61c37b5639e95b61ea67f27d618576f968ec7283 (resulting in e869921bcd97d43447cfde7330cab2112019fe92) and leaving out the fork-only {debug} commit. Kept the existing commit message, which already conformed to commit_rules, project conventions, and Rule 8. Updated PR description line 3 after Round 1 P1 feedback to identify ubuntu-24.04-riscv as a partner runner from RISC-V GitHub Runners rather than GitHub's own runner.",
+          "evidence": "rewrite^{tree} == 61c37b5639e95b61ea67f27d618576f968ec7283^{tree} (3c7c24840de81155ff371e595bf628e756deb9bd); YAML/whitespace/EOF check exited 0; Round 2 of 3-reviewer loop returned OK with 0 findings on series digest 6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52 and text digest 34e975714b322457fdd9b8f5b6b5d72c6d50743ee3b846b2efe0c2a0b009c00e.",
+          "lesson": "Explicitly describe ubuntu-24.04-riscv as a partner runner from RISC-V GitHub Runners in upstream PR descriptions to avoid misrepresenting runner provenance.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and refine PR description via review loop"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Created branch rewrite at base_sha d2a5b626839d4931476f3fc3da7005e3c784428b in ./fork and cherry-picked the sole non-debug commit 61c37b5639e95b61ea67f27d618576f968ec7283 (add riscv64 wheel build and test), leaving out fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e ({debug} disable macos runners on fork).",
+          "why": "Rebuild the approved series without fork-only debug commits while preserving an identical final tree and compliant commit message."
+        },
+        {
+          "what": "Drafted upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 2-round independent review loop with 3 fresh reviewers per round.",
+          "why": "Ensure the rewritten series and PR text meet cmake-wheel/cmeel-gklib conventions, reviewer expectations, and factual accuracy before upstream submission."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gklib/35",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "eef71ca3e7aa7804ad4177d55daaab2a83b50e854b2bfe0612e455711fbb0140",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:3 referred to ubuntu-24.04-riscv as \"GitHub's ubuntu-24.04-riscv runner\", contradicting plan.json which marks it as a GitHub Partner runner (custom: true) from RISC-V GitHub Runners.",
+            "resolution": "Updated text.md:3 to \"using the `ubuntu-24.04-riscv` partner runner ([RISC-V GitHub Runners](https://ci.riseproject.dev/))\" and verified resolution in Round 2 (all 3 reviewers returned OK).",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate runner attribution in PR description"
+          }
+        ],
+        "round_digests": [
+          "6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52",
+          "6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers covering series/tree fidelity, commit conventions/attribution, and PR text/expectations. Round 1 returned OK on series.mbox (digest 6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52) and flagged 1 P1 wording issue in text.md:3 attributing ubuntu-24.04-riscv to GitHub rather than a partner runner. Updated text.md:3 and re-ran Round 2; all 3 reviewers confirmed resolution and returned OK with 0 findings.",
+        "text_digest": "34e975714b322457fdd9b8f5b6b5d72c6d50743ee3b846b2efe0c2a0b009c00e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for cmake-wheel/cmeel-gklib on branch rewrite from base_sha d2a5b626839d4931476f3fc3da7005e3c784428b, excluding the fork-only {debug} macOS commit and preserving the single approved non-debug commit (add riscv64 wheel build and test) with an identical tree. Completed a 2-round review loop (3 fresh reviewers per round) that fixed a P1 runner-attribution wording issue in the PR description and returned OK with 0 open findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 61c37b5639e95b61ea67f27d618576f968ec7283",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and 61c37b5639e95b61ea67f27d618576f968ec7283^{tree} both equal 3c7c24840de81155ff371e595bf628e756deb9bd; riscv64 branch unchanged at fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, trailing whitespace, EOF newline, and matrix runner preservation on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + whitespace/EOF assertions exited 0 (YAML_AND_PRECOMMIT_CHECKS_OK)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh reviewers per round) on series.mbox and text.md",
+          "evidence": "Round 1 caught 1 P1 wording issue in text.md:3; after fixing text.md, Round 2 returned OK from all 3 reviewers with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r9:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:03:44.532754+00:00",
+      "revision": 9,
+      "task": "submission_rewrite",
+      "worker_run_id": "49981324959"
+    }
+  },
+  "digests": {
+    "report": "c7c2d924b75558779fa1fdaad36538d21536e2fdc6fbe1b5425707d0e88ba3d5"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gklib--35-r9-49981324959",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for cmake-wheel/cmeel-gklib on branch rewrite from base_sha d2a5b626839d4931476f3fc3da7005e3c784428b, excluding the fork-only {debug} macOS commit and preserving the single approved non-debug commit (add riscv64 wheel build and test) with an identical tree. Completed a 2-round review loop (3 fresh reviewers per round) that fixed a P1 runner-attribution wording issue in the PR description and returned OK with 0 open findings."
+}

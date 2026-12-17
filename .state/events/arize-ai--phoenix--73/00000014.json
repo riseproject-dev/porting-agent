@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-17T05:25:49.009584+00:00",
+  "cause": {
+    "id": "comment-7796155412",
+    "type": "command"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49983369619
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "preparing"
+  }
+}

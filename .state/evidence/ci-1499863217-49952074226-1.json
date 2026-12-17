@@ -1,0 +1,357 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8b128b925e6d0b073521f05190ceaaab0610f071",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "470228f4ab11d2c8faf47912a252516111a1f878",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167247,
+        "name": "stable - aarch64-linux-android - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167369,
+        "name": "test-baseten-performance-client",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167554,
+        "name": "stable - i686-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167598,
+        "name": "stable - aarch64-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167602,
+        "name": "stable - x86_64-pc-windows-msvc - node@20",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153966167612,
+        "name": "stable - x86_64-apple-darwin - node@20",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153966167644,
+        "name": "stable - aarch64-apple-darwin - node@20",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167665,
+        "name": "stable - aarch64-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167673,
+        "name": "stable - x86_64-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167786,
+        "name": "stable - armv7-unknown-linux-musleabihf - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167840,
+        "name": "stable - x86_64-unknown-linux-musl - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167843,
+        "name": "stable - armv7-linux-androideabi - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966167944,
+        "name": "stable - riscv64gc-unknown-linux-gnu - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966168587,
+        "name": "stable - armv7-unknown-linux-gnueabihf - node@20",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153966169429,
+        "name": "Build FreeBSD",
+        "runner_labels": [
+          "macos-13"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966173649,
+        "name": "test-truss-transfer",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966188742,
+        "name": "determine-python-versions",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966189178,
+        "name": "markdown-link-check",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153966189304,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153968687378,
+        "name": "test-lowest-direct",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153968687441,
+        "name": "test (macos-latest, 3.15)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153968687443,
+        "name": "test (ubuntu-22.04, 3.9)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153968687453,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153968687477,
+        "name": "test (ubuntu-22.04, 3.15)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067971567,
+        "name": "Build universal macOS binary",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067971708,
+        "name": "Test bindings on ${{ matrix.settings.target }} - node@${{ matrix.node }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067971734,
+        "name": "Test bindings on Linux-x64-gnu - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067972733,
+        "name": "Test bindings on armv7-unknown-linux-gnueabihf - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067972762,
+        "name": "Test bindings on aarch64-unknown-linux-musl - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067972809,
+        "name": "Test bindings on x86_64-unknown-linux-musl - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067972875,
+        "name": "Test bindings on aarch64-unknown-linux-gnu - node@${{ matrix.node }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 154067974207,
+        "name": "Publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/truss",
+    "repository_id": 1499863217,
+    "run_attempt": 1,
+    "run_id": 49952074226,
+    "test_merge_sha": null,
+    "workflow_id": 457150731,
+    "workflow_path": ".github/workflows/pr.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "basetenlabs--truss/85",
+  "debug_present": false,
+  "evidence_id": "ci-1499863217-49952074226-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test (macos-latest, 3.15)' did not execute (cancelled)",
+    "job 'stable - x86_64-apple-darwin - node@20' did not execute (cancelled)",
+    "job 'stable - aarch64-apple-darwin - node@20' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/pr.yml run 49952074226 attempt 1: not_executed"
+}

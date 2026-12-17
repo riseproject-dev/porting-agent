@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "artifact": {
+      "artifact_id": 17082664379,
+      "run_id": "49981322262"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "79c7e9180ad54f113e498c695d4e488160e65777",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "79c7e9180ad54f113e498c695d4e488160e65777"
+      },
+      "series": {
+        "bytes": 2376,
+        "sha256": "a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736",
+        "text": "From c5cdf8116f335fca0a112ae000e0913f23e66038 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 16:17:20 +0000\nSubject: [PATCH] ci: add riscv64 wheel build and test\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using the manylinux_2_39_riscv64 image\nand the RISE python-versions mirror for actions/setup-python@v7.\n\nRuns on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 973a622..dd36cbf 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -34,6 +34,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -47,7 +48,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n@@ -58,6 +59,7 @@ jobs:\n       - uses: actions/setup-python@v7\n         with:\n           python-version: ${{ env.PYTHON_VERSION }}\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || 'https://raw.githubusercontent.com/actions/python-versions/main' }}\n       - name: index\n         run: |\n           python -m pip install -U pip\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 6420d1d7aa55ebf6c4b0c94138c41c354b6e9052, cherry-picked c6b721e4181faa3b2f92c32ba15f206817587cb2 (omitting {debug} commit 79c7e9180ad54f113e498c695d4e488160e65777), kept its compliant commit message and Rule 8 footer, and drafted a concise PR title/body matching repository history (no PR template or CONTRIBUTING doc).",
+          "evidence": "git rev-parse c6b721e4181faa3b2f92c32ba15f206817587cb2^{tree} == HEAD^{tree} (0e626fc9024cb74967c2adee84e7a5d05f14d8eb); series.mbox sha256 a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736; text_digest 2bd46d1f8cf6a7d22574f496a335330e3a52dbc300a94570d3b7f9729dcad27e; Round 1 review loop passed with 3/3 reviewers (0 P0, 0 P1, 1 optional P2).",
+          "lesson": "The approved non-debug commit already conformed to commit_rules, project conventions, and Rule 8, so a clean cherry-pick onto base_sha preserves exact tree equivalence.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit of base_sha..expected_head on a new branch rewrite and authored the upstream PR title and description.",
+          "why": "Prepare a clean, policy-compliant upstream submission matching cmake-wheel/cmeel-console-bridge commit conventions, reviewer expectations, and Rule 8 without any code changes."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "090cacaf77d0e73472bb76061e4eb36b646fe97e9d92e2f037ec2ad1540320a4",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "PR body states fork CI run 49912964856 passed check-macos-linux without explicitly noting that macOS matrix entries were disabled by the fork-only {debug} commit in that run.",
+            "resolution": "Deferred as optional wording note; the statement is factually accurate for the job name and macOS runners are intact in the submitted series for upstream CI.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork CI verification note could clarify macOS runners were disabled on fork"
+          }
+        ],
+        "round_digests": [
+          "a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers covering tree equivalence/scope/YAML, commit rules/attribution/Rule 8, and PR text/conventions/history against series.mbox (a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736) and text.md (2bd46d1f8cf6a7d22574f496a335330e3a52dbc300a94570d3b7f9729dcad27e). Verdicts were OK, OK, and OK with notes (0 P0, 0 P1, 1 optional P2 deferred).",
+        "text_digest": "2bd46d1f8cf6a7d22574f496a335330e3a52dbc300a94570d3b7f9729dcad27e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-console-bridge on branch rewrite from base_sha 6420d1d7aa55ebf6c4b0c94138c41c354b6e9052 by cherry-picking the single approved non-debug commit (c6b721e4181faa3b2f92c32ba15f206817587cb2) and dropping the fork-only {debug} macOS runner commit.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit",
+          "evidence": "Both c6b721e4181faa3b2f92c32ba15f206817587cb2^{tree} and rewrite HEAD^{tree} resolve to 0e626fc9024cb74967c2adee84e7a5d05f14d8eb; riscv64 branch remains at 79c7e9180ad54f113e498c695d4e488160e65777.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load succeeded, 0 CRLF bytes, 0 trailing-whitespace lines, single trailing newline.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules, attribution, Rule 8, and PR text review loop",
+          "evidence": "Round 1 ran 3 parallel read-only reviewers on series.mbox (a38e477163595990596c1e40c9be82a46b1d0d7e3babd50f955d4abb98276736) and text.md (2bd46d1f8cf6a7d22574f496a335330e3a52dbc300a94570d3b7f9729dcad27e); verdicts: OK, OK, OK with notes (0 P0, 0 P1, 1 optional P2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-console-bridge/34@g0.r9:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:03:44.532754+00:00",
+      "revision": 9,
+      "task": "submission_rewrite",
+      "worker_run_id": "49981322262"
+    }
+  },
+  "digests": {
+    "report": "9f2197f934abd5e766314c7eff6ce9cd2fec597cccac5a574831b59130bd3e4a"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-console-bridge--34-r9-49981322262",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-console-bridge on branch rewrite from base_sha 6420d1d7aa55ebf6c4b0c94138c41c354b6e9052 by cherry-picking the single approved non-debug commit (c6b721e4181faa3b2f92c32ba15f206817587cb2) and dropping the fork-only {debug} macOS runner commit."
+}

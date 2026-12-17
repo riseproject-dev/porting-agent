@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T05:25:49.009584+00:00",
+  "cause": {
+    "id": "49980425075",
+    "type": "result"
+  },
+  "contribution_id": "alienplatform--alien/67",
+  "details": {
+    "branch_head": "6584025edd9acfb0ae82239c5bf026c751372695",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "6584025edd9acfb0ae82239c5bf026c751372695",
+    "previous_head": "5bce8690d9e021b22d94f1293bf5bc38bcc5cba1",
+    "report_evidence_id": "report-alienplatform--alien--67-r2-49980425075",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49983369619
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

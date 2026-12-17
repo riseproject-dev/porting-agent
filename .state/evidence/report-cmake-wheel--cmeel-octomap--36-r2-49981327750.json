@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-octomap/36",
+  "data": {
+    "artifact": {
+      "artifact_id": 17082873162,
+      "run_id": "49981327750"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "98ed4528cabb8cb7cfe0caf18f374dd103386322",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "98ed4528cabb8cb7cfe0caf18f374dd103386322"
+      },
+      "series": {
+        "bytes": 1519,
+        "sha256": "c0c536a97a71c43ad6654b2660149e38a26199502e1a507fbdf8d5ad5d6fe398",
+        "text": "From fdd716547c792963a56e4b084c8b9c696e60f8cc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 23:49:47 +0000\nSubject: [PATCH] ci: build and test Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml to build and test Linux riscv64 wheels\nusing the RISC-V GitHub Runners [1], matching the existing native\nper-architecture runner topology.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex afaaeea..d83ad5e 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -46,7 +46,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha fe6d54a7ff599ee5759d10da418a52dd5d188c3c and cherry-picked 98ed4528cabb8cb7cfe0caf18f374dd103386322 (fdd716547c792963a56e4b084c8b9c696e60f8cc), keeping its compliant ci: commit message and RISC-V GitHub Runners reference. Wrote a concise PR title and description covering changes, motivation, RISE RISC-V Runners App prerequisite with QEMU alternative, and fork CI verification.",
+          "evidence": "Tree SHA b659d73b0e78c155d49c8aad02d1e9a13f5c2b1b matches expected_head exactly; patches.mbox sha256 c0c536a97a71c43ad6654b2660149e38a26199502e1a507fbdf8d5ad5d6fe398; text_digest b5369abca4232e1962d9039e6a4dce26fe4183bd65325c95ba9900e1703948ba; all 3 Round 1 reviewers returned OK.",
+          "lesson": "The approved series already satisfied all commit rules, pre-commit YAML checks, and RISC-V runner attribution rules with zero code changes needed.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single approved commit onto base_sha and draft concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified plan contribution_guidelines, repository files, commit history, and CI evidence",
+          "why": "Confirm there is no PR template or CONTRIBUTING document, check commit conventions and reviewer expectations, and ensure no code change or fail verdict is required."
+        },
+        {
+          "what": "Rebuilt the single non-debug commit from expected_head onto base_sha on branch rewrite",
+          "why": "Produce a clean upstream patch series with an identical tree to expected_head and compliant commit message and attribution."
+        },
+        {
+          "what": "Drafted upstream PR title and description and ran Round 1 of the 3-reviewer review loop",
+          "why": "Validate commit conventions, PR text accuracy, scope/security, and tree equivalence before packaging porting-out."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-octomap/36",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "916ca4859b83f0aae0c4f31a5aa2724183e7f9fd7eb111177fcaaf9ec78dc466",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c0c536a97a71c43ad6654b2660149e38a26199502e1a507fbdf8d5ad5d6fe398"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering commit conventions and series integrity, PR title/description and maintainer expectations, and correctness, security, and scope. All 3 returned OK with zero findings.",
+        "text_digest": "b5369abca4232e1962d9039e6a4dce26fe4183bd65325c95ba9900e1703948ba"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-octomap by rebuilding the single non-debug commit onto base_sha on branch rewrite with an identical tree and drafting the upstream PR title and description. All 3 independent reviewers in Round 1 returned OK with zero findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between expected_head (98ed4528) and rewrite (fdd71654)",
+          "evidence": "Both resolve to tree b659d73b0e78c155d49c8aad02d1e9a13f5c2b1b; git diff returned empty output.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit formatting check on .github/workflows/release.yml",
+          "evidence": "yaml.safe_load parsed both matrices with ubuntu-24.04-riscv; verified LF endings, no BOM, and single trailing newline.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel reviewer children checked commit conventions/integrity, PR text/expectations, and correctness/security/scope; all returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-octomap/36@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T05:03:44.532754+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "49981327750"
+    }
+  },
+  "digests": {
+    "report": "4135d6186936a0a744b3646a97720d7fdd3e2638d3e536c646f5310894b0161e"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-octomap--36-r2-49981327750",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-octomap by rebuilding the single non-debug commit onto base_sha on branch rewrite with an identical tree and drafting the upstream PR title and description. All 3 independent reviewers in Round 1 returned OK with zero findings."
+}

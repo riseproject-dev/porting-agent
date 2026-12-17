@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-17T05:25:49.009584+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "approved_head": "fd24a5c44bb5f4e0dedd6b94383aad9e956d9b0e",
+    "artifact": {
+      "artifact_id": 17084350681,
+      "expires_at": "2027-01-16T05:21:25Z",
+      "run_id": "49981324959"
+    },
+    "base_sha": "d2a5b626839d4931476f3fc3da7005e3c784428b",
+    "body": "Add native `linux/riscv64` wheel building and testing to `.github/workflows/release.yml` using the `ubuntu-24.04-riscv` partner runner ([RISC-V GitHub Runners](https://ci.riseproject.dev/)).\n\n## Summary\n\n- Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` alongside `ubuntu-24.04` and `ubuntu-24.04-arm` so `cibuildwheel` builds `manylinux_2_39_riscv64` wheels.\n- Add `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` to verify wheel indexing and installation on `riscv64` and include it in `check-macos-linux`.\n- No source or packaging changes are required: `CMakeLists.txt` already passes `-DNO_X86=ON` for non-x86 architectures, and all build and runtime dependencies (`cmeel`, `cmake`, `wheel`, `packaging`, `git-archive-all`) are available on PyPI for `riscv64`.\n\n## Verification\n\n- Verified `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, `Build/Test` on `ubuntu-24.04` and `ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux` pass in CI on the fork.\n- Verified end-to-end `cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl` build and `simple503` installation in `ubuntu-24.04-riscv`.\n- Verified `.github/workflows/release.yml` passes YAML syntax, trailing-whitespace, and end-of-file newline checks.",
+    "candidate_tree": "aede789b2255b727d4c22e855d62098e68309315",
+    "clean_tree": "3c7c24840de81155ff371e595bf628e756deb9bd",
+    "commits": [
+      {
+        "message": "add riscv64 wheel build and test\n\nAdd `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices in\n`.github/workflows/release.yml` using RISC-V GitHub Runners [1], following\nthe existing native-per-architecture runner layout (`ubuntu-24.04`,\n`ubuntu-24.04-arm`).\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3c7c24840de81155ff371e595bf628e756deb9bd"
+      }
+    ],
+    "head": "1aa4e0e961e457b114dda2fa2bec2f15b5555c44",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52",
+    "text_digest": "34e975714b322457fdd9b8f5b6b5d72c6d50743ee3b846b2efe0c2a0b009c00e",
+    "title": "Add riscv64 wheel build and test",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6ac7fc7e28228802c0aafa0dc803a31782aa4b91c1388164d0334e4f58660f52"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-gklib--35-r9-49981324959",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
