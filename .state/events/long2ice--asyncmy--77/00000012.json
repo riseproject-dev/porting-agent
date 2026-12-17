@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-17T08:48:19.291306+00:00",
+  "cause": {
+    "id": "ci-1499937829-49965676885-2",
+    "type": "observation"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "evidence_id": "ci-1499937829-49965676885-2",
+    "from_state": "development.waiting_ci",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50013264660
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
