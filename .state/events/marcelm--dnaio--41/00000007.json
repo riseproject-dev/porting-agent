@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-17T02:32:39.181963+00:00",
+  "cause": {
+    "id": "49954084171",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "branch_head": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+    "previous_head": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+    "report_evidence_id": "report-marcelm--dnaio--41-r1-49954084171",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49959956198
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

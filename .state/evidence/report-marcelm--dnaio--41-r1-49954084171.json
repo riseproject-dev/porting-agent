@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-17T02:32:39.181963+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073230300,
+      "run_id": "49954084171"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+    "head_before": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+    "patch": {
+      "base": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+      "head": "dd764f7bc1e6071d488dc547f2c54929e5d06cbf",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dnaio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip install -v --no-cache-dir . pytest in a fresh venv using the container's default pip 24.0.",
+          "evidence": "Command timed out at 600s while compiling backports.zstd 1.9.0 from sdist with -flto under QEMU because pip 24.0 reported [] for manylinux compatibility tags on riscv64.",
+          "lesson": "Upgrade pip inside the Ubuntu 24.04 riscv64 venv before installing so pip recognizes manylinux_2_34_riscv64 / manylinux_2_39_riscv64 wheels on public PyPI.",
+          "outcome": "abandoned",
+          "title": "Direct linux/riscv64 build with Ubuntu 24.04 system pip 24.0"
+        },
+        {
+          "description": "Upgraded pip inside /tmp/venv, set CFLAGS=\"-O3 -DNDEBUG\", installed dnaio and pytest from public PyPI only, and ran pytest -v tests.",
+          "evidence": "Exit 0, log sha256 ceeecf06f15433bc8a0f31bdfd4d1ba0d4686969fdb796e626c0b058fad862a3; backports_zstd-1.9.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl resolved as a wheel and 643 tests passed in 13.35s.",
+          "lesson": "All dependencies resolve cleanly as wheels from public PyPI on riscv64 with modern pip (including cibuildwheel@v4.4.0 containers); no RISE extra index or pyproject.toml change is needed.",
+          "outcome": "adopted",
+          "title": "Direct linux/riscv64 build and test with upgraded pip 26.3.1"
+        },
+        {
+          "description": "Commit 8451d67 updates jobs.wheels with include rows (x86_64, riscv64, amd64, arm64), QEMU setup for riscv64, CIBW_ARCHS_LINUX, cp*-manylinux_riscv64, unique artifact names, and timeout-minutes 45. Commit dd764f7 ({debug}) lifts only the tag-only if: on wheels.",
+          "evidence": "YAML validated, 3-reviewer loop passed (0 P0, 0 P1, 1 deferred P2), series sha256 36a72e93581d137dc57fc51ba873e635bba3d0dbf829767698e8bcaa4f600ded.",
+          "lesson": "Separating the fork CI guard adjustment into a {debug} commit lets fork pushes validate wheels once without duplicating same-fork PR runs or enabling publish.",
+          "outcome": "adopted",
+          "title": "Parallel ubuntu-latest riscv64 matrix row in wheels with separate {debug} tag-guard removal"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified dnaio build, dependency resolution, and full pytest suite in the linux/riscv64 reproduction image.",
+          "why": "Mandatory riscv64 reproduction before editing and to confirm all build, runtime, and test dependencies resolve as wheels from public PyPI."
+        },
+        {
+          "what": "Updated .github/workflows/ci.yml wheels matrix to build manylinux_riscv64 wheels in parallel with x86_64, Windows, and macOS, and added a separate {debug} commit lifting the tag guard on wheels for fork CI.",
+          "why": "Follows verified plan plan-marcelm--dnaio--41-r0 and @marcelm's CI conventions (#5, #134) while enabling live fork CI validation of wheels."
+        }
+      ],
+      "contribution_id": "marcelm--dnaio/41",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "pip._internal.utils.compatibility_tags.get_supported() returned no manylinux tags under Ubuntu 24.04's pip 24.0; upgrading pip to 26.3.1 resolved the public PyPI manylinux_2_34_riscv64.manylinux_2_39_riscv64 wheel immediately.",
+          "what": "Initial linux/riscv64 pip install timed out at 600s under QEMU when system pip 24.0 fell back to compiling backports.zstd 1.9.0 from sdist."
+        }
+      ],
+      "history_digest": "fac33514883553e9c7e0eeb95644e72d96061cac3535aa7265e3da3590708ecd",
+      "open_items": [
+        "Await fork CI run of wheels (ubuntu-latest, riscv64) across all 8 CPython versions (cp310 through cp315t) under QEMU."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": ".github/workflows/ci.yml sets CIBW_ARCHS_LINUX: ${{ matrix.arch }} for all four rows; on Windows (amd64) and macOS (arm64) cibuildwheel ignores CIBW_ARCHS_LINUX, so there is no failure today.",
+            "resolution": "Deferred as optional P2 note to keep the diff identical to the verified plan's proposed_change; can be scoped to Linux rows if requested in review.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CIBW_ARCHS_LINUX set to amd64/arm64 on Windows and macOS rows"
+          }
+        ],
+        "round_digests": [
+          "36a72e93581d137dc57fc51ba873e635bba3d0dbf829767698e8bcaa4f600ded"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/security/scope/conventions) against series sha256 36a72e93581d137dc57fc51ba873e635bba3d0dbf829767698e8bcaa4f600ded. Verdicts: OK with notes, OK, OK. Zero P0 or P1 findings; one optional P2 note deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added manylinux_riscv64 wheel building to .github/workflows/ci.yml via pypa/cibuildwheel@v4.4.0 and QEMU on ubuntu-latest, verified all 643 pytest tests on linux/riscv64 using public PyPI wheels only, and added a separate {debug} commit to run wheels on fork pushes.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 image architecture check (uname -m)",
+          "evidence": "Exit 0, reported riscv64, log sha256 8fa170a95572542e669af549019bdaeca513af37a8381c3ae2f21b50aa4c6d32.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with CFLAGS=-O3 -DNDEBUG and full pytest suite",
+          "evidence": "Exit 0, 643 passed in 13.35s using public PyPI wheels only, log sha256 ceeecf06f15433bc8a0f31bdfd4d1ba0d4686969fdb796e626c0b058fad862a3.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load succeeded after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions wheels workflow run on fork",
+          "evidence": "Will run automatically on fork push after artifact upload and push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "marcelm--dnaio/41@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:43:48.778500+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49954084171"
+    }
+  },
+  "digests": {
+    "report": "d4f89588b09f1fd69f02f067a650a93c4bf0042663d234b47d47f5046943093e"
+  },
+  "evidence_id": "report-marcelm--dnaio--41-r1-49954084171",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added manylinux_riscv64 wheel building to .github/workflows/ci.yml via pypa/cibuildwheel@v4.4.0 and QEMU on ubuntu-latest, verified all 643 pytest tests on linux/riscv64 using public PyPI wheels only, and added a separate {debug} commit to run wheels on fork pushes."
+}

@@ -1,0 +1,140 @@
+{
+  "collected_at": "2026-12-17T02:32:39.181963+00:00",
+  "contribution_id": "ranjian0--assimp_py/74",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/python-publish.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "publish:",
+          "inspect:",
+          "tests:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2a14688e023feb28b240365446cd6e00",
+        "path": ".state/evidence/history-2a14688e023feb28b240365446cd6e00.json",
+        "sha256": "c39de59a2367b3479b20731cdb6e31f80c6d88cf1f975fc2a68cb756b75668f1"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`assimp-py` is not indexed in the project graph database, while its underlying native library `assimp` is present with `riscv64` binaries; direct checkout inspection confirms zero runtime dependencies and full PyPI `riscv64` availability for all build and test dependencies.\n\n- Graph omission: querying `core:packageName` for both `assimp-py` and `assimp_py` (as well as `core:repository` for `https://github.com/ranjian0/assimp_py`) returned zero bindings, so the project graph provides no reverse-dependency count for `assimp-py`.\n- Native C++ library: `assimp` (`6.0.4+ds-1build1`) is indexed in Debian resolute with `riscv64` binary packages (`libassimp6`, `libassimp-dev`, `assimp-utils`), corroborating `riscv64` buildability of ASSIMP 6.x.\n- Checkout comparison (`pyproject.toml` and `CMakeLists.txt`): runtime dependencies are empty; build dependencies are `setuptools>=61`, `wheel`, and `cmake>=4.0` (all available on public PyPI for `riscv64`), plus ASSIMP v6.0.5 fetched via CMake `FetchContent`; test dependency is `pytest` (pure-Python wheel on public PyPI); optional `demo` extra (`moderngl`, `pygame`, `Pillow`, `numpy`) is not used in CI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python-publish.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `riscv64` on `ubuntu-24.04-riscv` to `build_wheels_manylinux` (using `cibuildwheel==4.2.1`'s default `manylinux_2_39` image for `riscv64`) and `build_wheels_musllinux` (using `musllinux_1_2`), and adjust host `cibuildwheel` invocation (e.g. `pypa/cibuildwheel@v4.2.1`) if `actions/setup-python@v7` lacks a `riscv64` Python 3.14 binary. `CMakeLists.txt` and `setup.py` require no changes.",
+                  "paths": [
+                    ".github/workflows/python-publish.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Both Linux wheel jobs already run `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` inside every built wheel container. `.github/workflows/python-package.yml` tests only `[windows-latest, ubuntu-latest, macos-latest]` (not even `ubuntu-24.04-arm`) and does not need modification. `tests/test_models.py` and `tests/test_skeletal.py` skip only on big-endian hosts, so all tests run on little-endian `riscv64`.",
+                  "paths": [
+                    ".github/workflows/python-publish.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Update `inspect` to expect `27` wheels (up from `21`) and add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to the platform-lane verification loop. `upload_pypi` automatically downloads and publishes all `artifact-*` wheels.",
+                  "paths": [
+                    ".github/workflows/python-publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` require no changes: `Requires-Python` (`>=3.12`) and `build-system.requires` (`setuptools>=61`, `wheel`, `cmake>=4.0`) already resolve on `riscv64` from public PyPI. `scripts/build_wheels.py` is an unused leftover from the removed zig workflow (`e4e6fdb`) and is not invoked by CI.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not list supported CPU architectures or wheel platforms, and no other documentation files exist in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/assimp_py.c` is portable C99 using the CPython C-API and ASSIMP C-API with no architecture-specific code, and ASSIMP v6.0.5 compiles and passes all tests cleanly on `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-ranjian0--assimp_py--74-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-ranjian0--assimp_py--74-r0.json",
+            "sha256": "8c5a4ced7bbaa48e500074810d72ca82c17ac44210f7d85dca5c9e90b52bcef9"
+          },
+          "summary": "Recommend develop (configuration_integration) on .github/workflows/python-publish.yml. Upstream assimp-py 1.2.0 lacks riscv64 wheels on PyPI, but RISE downstream CI already builds and passes pytest for all 6 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels (cp312-cp314) unpatched on ubuntu-24.04-riscv, all build/test dependencies are on public PyPI, and upstream already pins cibuildwheel==4.2.1 with a native-per-architecture runner topology (ubuntu-24.04-arm for aarch64)."
+        }
+      ],
+      "requested_at": "2026-12-17T02:32:39.181963+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/ranjian0/assimp_py\n\n### Packages\n\nassimp-py\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-assimp-py.yml (cibuildwheel)\n- version analysed: 1.2.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmake>=4.0`, `setuptools>=61`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "754353562e951a66209cf458d7bfbc5c502072bc3e7a3f0786767fd6f7c316e9",
+        "id": 6703469342,
+        "number": 74,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/74"
+      }
+    },
+    "contribution_id": "ranjian0--assimp_py/74",
+    "dedupe_key": "ranjian0--assimp_py/74@g0.r1:development_patch",
+    "distributions": [
+      "assimp-py"
+    ],
+    "expected_head": "69e48d752d284c790d1748a6512a27d3d51c40b7",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/assimp_py",
+    "fork_name": "assimp_py",
+    "fork_repository_id": 1499977328,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-ranjian0--assimp_py--74-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 74,
+    "upstream": "ranjian0/assimp_py",
+    "upstream_facing": false,
+    "upstream_repository_id": 265850507
+  },
+  "digests": {
+    "task_id": "2a14688e023feb28b240365446cd6e004a5ca3d6cf9cfb518c6e23a3be307bac"
+  },
+  "evidence_id": "task-2a14688e023feb28b240365446cd6e00",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task ranjian0--assimp_py/74@g0.r1:development_patch"
+}

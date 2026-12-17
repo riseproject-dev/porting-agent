@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-17T02:32:39.181963+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17073645760,
+      "run_id": "49955104283"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/wheel-builder.yml"
+    ],
+    "head_after": "139372647685b6f46ea993f7a9ac399ac4993263",
+    "head_before": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+    "patch": {
+      "base": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+      "head": "139372647685b6f46ea993f7a9ac399ac4993263",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bcrypt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `if: false` to `jobs.macos` in `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`, and removed `- macos` from `jobs.all-green.needs` in `ci.yml` so `re-actors/alls-green` does not fail on a skipped `macos` job. Left `jobs.manylinux` (including `manylinux_2_31_armv7l`, which hit a transient Docker startup crash) untouched.",
+          "evidence": "YAML validation exit 0 (log sha256 ca168839c273875670db9e174058a9b4ed2b2dd7759c7527ace0958862f91c8a); `nox -v` exit 0 with 147/147 tests and 100% coverage (log sha256 a11e896eec97ea290af80d9c7f34353369517acf13b10f791f5b3af65dd5ffa4); 3/3 Round 1 reviewers returned Verdict: OK.",
+          "lesson": "When disabling a macOS job that is listed in `re-actors/alls-green`'s `needs:` with `allowed-skips: []`, removing it from `all-green.needs` in the same `{debug}` commit prevents `all-green` from failing on `skipped`.",
+          "outcome": "adopted",
+          "title": "Append single `{debug}` commit disabling `macos-latest` and `macos-15` jobs on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history, CI evidence `ci-1499424435-49922296478-1`, GitHub Actions runs `49922296478` (`CI`) and `49922296476` (`Wheel Builder`), uploaded artifacts, and workflow git history.",
+          "why": "Identify the exact cause of each failing and cancelled job before modifying any workflow file."
+        },
+        {
+          "what": "Appended one `{debug}` commit on `1aaff1ce09a8c5721c313a6653a67bdc413b2403` setting `if: false` on `jobs.macos` in `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml` and removing `macos` from `jobs.all-green.needs` in `ci.yml`.",
+          "why": "Satisfy Rule 3 for `no_runner` cancellations on GitHub-hosted macOS runners without altering the upstream commit or weakening non-macOS CI coverage."
+        },
+        {
+          "what": "Validated workflow YAML and ran `NOXSESSION=tests nox -v` directly in the `linux/riscv64` reproduction image, then completed a 1-round parallel 3-reviewer subagent review loop.",
+          "why": "Verify workflow syntax, native riscv64 build/test health, and repair completeness before delivering the bundle."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "Evidence `ci-1499424435-49922296478-1`: 4 `macos-latest` and 1 `macos-15` jobs cancelled (`no_runner`); `all-green` saw `macos: abandoned` while all other jobs including `linux-riscv64` succeeded; `cp315-cp315t for manylinux_2_31_armv7l` exited with `container ... is not running` before step 1 while sibling `armv7l` jobs passed.",
+          "what": "Prior fork CI run `49922296478` (`CI`) and `49922296476` (`Wheel Builder`) on `1aaff1ce09a8c5721c313a6653a67bdc413b2403` failed due to 5 `no_runner` macOS cancellations, consequential `all-green` failure, and 1 transient `manylinux_2_31_armv7l` container exit."
+        }
+      ],
+      "history_digest": "8ad39ba3899f69718ceb1a2249321f06b63c9b77f7d14a45265c226a3d246707",
+      "open_items": [
+        "Verify that live fork CI (`CI` and `Wheel Builder`) turns green after pushing `139372647685b6f46ea993f7a9ac399ac4993263`, including the automatic re-run of `cp315-cp315t for manylinux_2_31_armv7l`."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e731727c4eec1009cb650f3fd0aed1009e4ebfae5cdebd81d34c873d160dffe2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round ran against series digest e731727c4eec1009cb650f3fd0aed1009e4ebfae5cdebd81d34c873d160dffe2 with 3 fresh read-only reviewers in parallel (correctness/regressions, tests/repair completeness, simplicity/scope/security). All 3 reviewers confirmed the {debug} commit cleanly disables the no_runner macOS jobs, keeps all-green functional, preserves the upstream commit and riscv64 jobs, and introduces no security regressions; all 3 returned Verdict: OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single fork-only `{debug}` commit (`{debug} Disable macOS runners on fork`) disabling the `macos-latest` and `macos-15` jobs in `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml` (and removing `macos` from `all-green.needs` in `ci.yml`) after all five macOS jobs were cancelled with `cause: no_runner` on head `1aaff1ce09a8c5721c313a6653a67bdc413b2403` while all `linux-riscv64` and `manylinux-riscv64` jobs succeeded.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML syntax and job-disable assertions in `ubuntu-24.04-riscv` reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 ca168839c273875670db9e174058a9b4ed2b2dd7759c7527ace0958862f91c8a",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 `NOXSESSION=tests nox -v` in `ubuntu-24.04-riscv` reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, 147 passed, 100% coverage, log sha256 a11e896eec97ea290af80d9c7f34353369517acf13b10f791f5b3af65dd5ffa4",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI re-run on `riseproject-upstreaming/bcrypt` after push",
+          "evidence": "Runs automatically on the development PR after trusted push of `series.bundle`",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:51:28.512155+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "49955104283"
+    }
+  },
+  "digests": {
+    "report": "6a4014cde3bd91287d6a66a8cd6017bb3a5ea28ad5f3200ff189e918895d87a8"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r6-49955104283",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single fork-only `{debug}` commit (`{debug} Disable macOS runners on fork`) disabling the `macos-latest` and `macos-15` jobs in `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml` (and removing `macos` from `all-green.needs` in `ci.yml`) after all five macOS jobs were cancelled with `cause: no_runner` on head `1aaff1ce09a8c5721c313a6653a67bdc413b2403` while all `linux-riscv64` and `manylinux-riscv64` jobs succeeded."
+}
