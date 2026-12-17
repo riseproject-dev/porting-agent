@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-17T02:24:43.875228+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17070899949,
+      "run_id": "49956143401"
+    },
+    "changed_files": [
+      ".github/workflows/ci_test.yml"
+    ],
+    "head_after": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+    "head_before": "f215e5ab8cc1d43932b65b819744d1da67f192ab",
+    "patch": {
+      "base": "f215e5ab8cc1d43932b65b819744d1da67f192ab",
+      "head": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tvm-ffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed `- {os: macos-latest, arch: arm64, python_version: '3.13'}` from jobs.test.strategy.matrix.include in .github/workflows/ci_test.yml in a standalone {debug} commit appended on top of f215e5ab8cc1d43932b65b819744d1da67f192ab.",
+          "evidence": "Verified in ubuntu-24.04-riscv image (exit 0, log sha256 86975e5b7451d92819b9ccff83446d19b9202699d614622f123950f9e176f0d0): YAML matrix check, check_asf_header.py --check, check_file_type.py, and yamllint all passed; 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "Disabling unavailable GitHub-hosted macOS runners in a dedicated {debug} commit unblocks fork CI while keeping the upstream-bound series intact.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest in jobs.test matrix via fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI evidence ci-1499384209-49926214678-1, history.json, GitHub Actions jobs for run 49926214678, and .github/workflows/ci_test.yml.",
+          "why": "Confirm that macos-latest (cancel_cause: no_runner) was the only non-passing job and verify no steps or downstream jobs depend on macos-latest."
+        },
+        {
+          "what": "Appended a fork-only {debug} commit removing macos-latest from jobs.test.strategy.matrix.include in .github/workflows/ci_test.yml and validated in the ubuntu-24.04-riscv image.",
+          "why": "Satisfy Rule 3 for no_runner cancellations on GitHub-hosted macOS runners without altering upstream-bound commits or other architectures."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "f5fe6b181170b761a5177707f0fa4edf4224c5c6a7b8543522c04f531d5153d0",
+      "open_items": [
+        "Verify fork GitHub Actions run of .github/workflows/ci_test.yml completes green after this {debug} commit is pushed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d5eb9a1a8cf72fb1607c8ac246b9e55044288e62d06e95cdb98e9b9d1f07fdd8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions on series digest d5eb9a1a8cf72fb1607c8ac246b9e55044288e62d06e95cdb98e9b9d1f07fdd8. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Handled the no_runner cancellation of macos-latest in fork CI run 49926214678 of .github/workflows/ci_test.yml (where all Linux, Windows, and ubuntu-24.04-riscv jobs passed) by appending a fork-only {debug} commit removing macos-latest from jobs.test.strategy.matrix.include.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML matrix check + check_asf_header.py --check + check_file_type.py + yamllint in ubuntu-24.04-riscv image",
+          "evidence": "exit 0, uname -m=riscv64, 533 ASF-compliant files, 0 yamllint errors (log sha256 86975e5b7451d92819b9ccff83446d19b9202699d614622f123950f9e176f0d0)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of .github/workflows/ci_test.yml after push",
+          "evidence": "Runs on riseproject-upstreaming/tvm-ffi after trusted push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:58:47.109076+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "49956143401"
+    }
+  },
+  "digests": {
+    "report": "1eb8192823cdfe6d410c9b07a4a6786e984bd65f90c7bc2d520128b06c95f9ed"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r4-49956143401",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Handled the no_runner cancellation of macos-latest in fork CI run 49926214678 of .github/workflows/ci_test.yml (where all Linux, Windows, and ubuntu-24.04-riscv jobs passed) by appending a fork-only {debug} commit removing macos-latest from jobs.test.strategy.matrix.include."
+}

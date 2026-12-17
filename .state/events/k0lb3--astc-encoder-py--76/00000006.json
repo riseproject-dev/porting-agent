@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-17T02:24:43.875228+00:00",
+  "cause": {
+    "id": "49948245451",
+    "type": "result"
+  },
+  "contribution_id": "k0lb3--astc-encoder-py/76",
+  "details": {
+    "branch_head": "019ada485e712d62d635f4d48d10f870b6449c9d",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "the patch was not independently reviewed: the review loop of the patch: the agent's log shows 0 successful launches of the reviewer agent for 1 reported rounds, so no independent review ran",
+    "check_stage": "agent_log",
+    "from_state": "development.agent_running",
+    "head": "019ada485e712d62d635f4d48d10f870b6449c9d",
+    "previous_head": "eb3822f18fda01aae5b7907571383d9cceb37211",
+    "report_evidence_id": "report-k0lb3--astc-encoder-py--76-r1-49948245451",
+    "result_status": "pushed",
+    "to_state": "development.fix_needed",
+    "verb": "reject_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 1
+  },
+  "kind": "reject_pushed_patch",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49958610218
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 2
+  }
+}

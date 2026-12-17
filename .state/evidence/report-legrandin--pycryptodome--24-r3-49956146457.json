@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-17T02:24:43.875228+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17072487396,
+      "run_id": "49956146457"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f5817ac78f1bfc332531123af798374b19fec478",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "## Repair Checklist\n\n- **CI evidence `ci-1499417135-49890375902-1` (cancelled job `Build Python 3 wheels on ubuntu-24.04-riscv`, `cancel_cause: unknown`):** Not caused by the patch; delivering `no_change` (`operation: none`) per Rule 3 so trusted code reruns the cancelled job.\n  - **Cancelled job:** `Build Python 3 wheels on ubuntu-24.04-riscv` (job `153749450065` in `.github/workflows/wheels.yml` run https://github.com/riseproject-upstreaming/pycryptodome/actions/runs/49890375865 on `f5817ac78f1bfc332531123af798374b19fec478`, runner `rise-riscv-runner-ecqcwd5aa`). The `Build wheels` step started at `2026-12-16T19:56:52Z` and was cancelled at `2026-12-17T01:56:38Z` (5h 59m 46s, hitting GitHub Actions' 360-minute hard job timeout; `wheels.yml` sets no `timeout-minutes`).\n  - **Proof not caused by patch:**\n    1. In the immediately preceding run https://github.com/riseproject-upstreaming/pycryptodome/actions/runs/49857571663 on `cb812bb66a9605c38fdfec7e4110b333beabf101`, the identical `Build Python 3 wheels on ubuntu-24.04-riscv` job (`153633319548`, runner `rise-riscv-runner-0p5txkr3k`) succeeded in 2h 05m (`17:19:35Z`-`19:25:23Z`) and uploaded artifact `wheels-python3-ubuntu-24.04-riscv-riscv64-dev` (10,856,371 bytes, artifact `17041165174`, sha256 `25d2f068d5a0cb1ce83a70e0651f5033020ed20a722a207fa7b7dbfccc965db0`).\n    2. Between `cb812bb` and `f5817ac`, `.github/workflows/wheels.yml` had zero changes affecting `ubuntu-24.04-riscv` (only `macos-15` was removed from `strategy.matrix.os` in `{debug}` commit `f5817ac`), and `pyproject.toml`, `setup.py`, `src/`, and `lib/` were unchanged.\n    3. All 5 `integration.yml` riscv64 jobs in run https://github.com/riseproject-upstreaming/pycryptodome/actions/runs/49890356706 finished by `23:15Z`, leaving over 3 hours of uncontended time (`19:56Z`-`20:32Z` and `23:15Z`-`01:56Z`) during which `rise-riscv-runner-ecqcwd5aa` still did not finish, confirming a transient runner stall/hang rather than a regression or patch-caused tim [truncated: 1032 more characters]",
+        "expected_head": "f5817ac78f1bfc332531123af798374b19fec478",
+        "failure_cluster": "ci_transient_timeout_riscv64_wheels",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run cibuildwheel locally via Docker-in-Docker or gh act (Docker-in-Docker is unsupported in the sandbox; native cibuildwheel on ubuntu-24.04-riscv already passed in run 49857571663 and will be re-verified when trusted code reruns job 153749450065).",
+          "Did not run native ASan/UBSan C tests or full Crypto.SelfTest under QEMU (already passed on native ubuntu-24.04-riscv in Integration test run 49890356706)."
+        ],
+        "validation_performed": [
+          "Inspected GitHub Actions runs 49890375865 (Wheels), 49890356706 (Integration test), 49890375902 (CodeQL) on f5817ac and compared with passing Wheels run 49857571663 on cb812bb.",
+          "Verified uname -m == riscv64, Python 3.12.3, GCC 13.3.0, and CMake 3.28.3 in the pinned linux/riscv64 reproduction image (exit 0).",
+          "Built and passed all 31/31 src/test C unit tests in the pinned linux/riscv64 reproduction image with -DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF (24.10s, exit 0).",
+          "Validated YAML syntax of .github/workflows/wheels.yml and .github/workflows/integration.yml with python3 yaml.safe_load (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via GitHub Actions job metadata and commit diffs that Build Python 3 wheels on ubuntu-24.04-riscv (job 153749450065, runner rise-riscv-runner-ecqcwd5aa) hit the 360-minute GitHub Actions limit despite zero changes to wheels.yml for riscv64 since passing run 49857571663 (2h05m) and >3h of uncontended runner time after integration.yml finished.",
+          "evidence": "Run 49857571663 job 153633319548 passed in 2h05m and uploaded 10.85 MB artifact 17041165174; run 49890356706 passed 46/46 executed jobs including test_c_linux_riscv (25m) and all 4 build_linux_riscv legs (2h33m-2h43m); Docker linux/riscv64 passed 31/31 C tests in 24.10s (exit 0).",
+          "lesson": "Under Rule 3, an unknown cancellation that is not caused by the patch should be reported as no_change so trusted code reruns only the failed/cancelled job rather than pushing unnecessary changes.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to rerun transient 6h runner timeout on Build Python 3 wheels on ubuntu-24.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, plan.json, ci-1499417135-49890375902-1, and GitHub Actions job timelines for runs 49890375865 (Wheels), 49890356706 (Integration test), 49890375902 (CodeQL), and 49857571663 (prior Wheels run).",
+          "why": "Determine whether the unknown cancellation of Build Python 3 wheels on ubuntu-24.04-riscv was caused by the series or by a transient runner/infrastructure stall."
+        },
+        {
+          "what": "Verified linux/riscv64 reproduction image environment and ran all 31/31 src/test C unit tests inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm the tree on f5817ac builds and passes riscv64 tests cleanly and satisfy the mandatory reproduction gate."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "a270e212d28c2bcf43474d60d2fb61d7a6dfe990f3647a3ca530e3b51fd460f9",
+      "open_items": [
+        "Trusted code rerun of cancelled job Build Python 3 wheels on ubuntu-24.04-riscv (Wheels run 49890375865) on f5817ac to confirm manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel build completion."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole CI cancellation on f5817ac (Build Python 3 wheels on ubuntu-24.04-riscv in Wheels run 49890375865, cancelled at 5h59m46s with cancel_cause=unknown) as a transient runner stall not caused by the patch. All other 53 executed jobs across CodeQL, Integration test (including all 5 riscv64 jobs), and Wheels passed, and the identical riscv64 wheel job passed in 2h05m on cb812bb. Delivered no_change so trusted code reruns the cancelled job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment (uname -m, Python 3.12.3, GCC 13.3.0, CMake 3.28.3)",
+          "evidence": "exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4",
+          "result": "passed"
+        },
+        {
+          "check": "src/test CMake C unit tests on linux/riscv64 (-DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF)",
+          "evidence": "31/31 passed in 24.10s, exit 0, log sha256 8344fab1c79f7aa3ae7bdb32b79eadb2ce556a99480b3d884e3ec104d50462a2",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for .github/workflows/wheels.yml and .github/workflows/integration.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both files",
+          "result": "passed"
+        },
+        {
+          "check": "Native cibuildwheel riscv64 wheel build on f5817ac",
+          "evidence": "Deferred to trusted-code rerun of cancelled Wheels run 49890375865 job 153749450065 (identical config passed in 2h05m in run 49857571663)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T01:58:47.109076+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49956146457"
+    }
+  },
+  "digests": {
+    "report": "76b8c2d0eb44ba93b326776b65c316f01921d1a8dfa6cc6de6e83b10f5ea40a0"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r3-49956146457",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole CI cancellation on f5817ac (Build Python 3 wheels on ubuntu-24.04-riscv in Wheels run 49890375865, cancelled at 5h59m46s with cancel_cause=unknown) as a transient runner stall not caused by the patch. All other 53 executed jobs across CodeQL, Integration test (including all 5 riscv64 jobs), and Wheels passed, and the identical riscv64 wheel job passed in 2h05m on cb812bb. Delivered no_change so trusted code reruns the cancelled job."
+}
