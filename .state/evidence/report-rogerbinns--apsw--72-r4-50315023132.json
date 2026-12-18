@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-18T14:41:37.218462+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "artifact": {
+      "artifact_id": 17235691514,
+      "run_id": "50315023132"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of constraints for upstream_revision on https://github.com/rogerbinns/apsw/pull/650 (head 70e10821e8f21ebacf052785fcd87ed2dd079cd0, base 8a467481e508c933ccd64c08670bc3bb75db005d):\n\n1. Review feedback review-15502383-650-7842936541 (https://github.com/rogerbinns/apsw/pull/650#issuecomment-7842936541 by `@rogerbinns`, OWNER, untrusted_upstream_maintainer):\n   - \"I will do this for this the next release.\": Maintainer accepts adding `ubuntu-24.04-riscv` for the next release (consistent with plan-rogerbinns--apsw--72-r0 noting `@rogerbinns` typically applies accepted changes directly rather than merging external PRs). No code change requested.\n   - \"Note that `ubuntu-latest` is what I actually use (26.04) and it is only `24.04` because of a bug in the 32 bit x86 images. I had an ai check and it says the risc-v 26.04 is not ready yet.\": Verified upstream commit https://github.com/rogerbinns/apsw/commit/3c5682c02c064db0f6080439bf7b36965822941f (\"manylinux image fails 32 build\"). Both `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml` currently use `ubuntu-24.04` and `ubuntu-24.04-arm`, and PR #650 adds `ubuntu-24.04-riscv`. Because `ubuntu-26.04-riscv` is not available, no runner change is needed or possible.\n   - \"I strongly recommend you get cibuildwheel updated. Each release I copy whatever they have listed here (https://cibuildwheel.pypa.io/en/stable/ci-services/#github-actions).\": Verified that https://cibuildwheel.pypa.io/en/stable/ci-services/#github-actions currently lists `os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-15]` without `ubuntu-24.04-riscv`. Updating `pypa/cibuildwheel` documentation is an external follow-up outside `rogerbinns/apsw` and outside `allowed_paths`.\n   - Action: No code change (`outcome: no_change`, `operation: none`). A human operator should reply to `@rogerbinns` on https://github.com/rogerbinns/apsw/pull/650 and track the `pypa/cibuildwheel` docs suggestio [truncated: 696 more characters]",
+        "expected_head": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full C extension build and apsw.tests suite were not re-run because no files were modified; head 70e10821e8f21ebacf052785fcd87ed2dd079cd0 has the same tree already validated in fork CI run 50018018682 and earlier worker report report-rogerbinns--apsw--72-r1-49963774869.",
+          "Review loop was not run because outcome is no_change with operation none."
+        ],
+        "validation_performed": [
+          "Read task.json, history.json, and plan.json in full and inspected rogerbinns/apsw#650 and recent upstream commits via github-authenticated.",
+          "Fetched https://cibuildwheel.pypa.io/en/stable/ci-services/ and confirmed ubuntu-24.04-riscv is not listed in the GitHub Actions example matrix.",
+          "Verified uname -m (riscv64) and YAML syntax of .github/workflows/build-pypi.yml and .github/workflows/build-testpypi.yml inside the pinned ubuntu-24.04-riscv container (exit 0, log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reviewed comment 7842936541 on rogerbinns/apsw#650. Maintainer `@rogerbinns` stated they will include ubuntu-24.04-riscv in the next release, noted their usual runner is ubuntu-latest (26.04) while ubuntu-26.04-riscv is not ready yet, and suggested getting pypa/cibuildwheel docs updated. No file in rogerbinns/apsw needs changing, so delivered outcome no_change with operation none and a feedback_responses summary.",
+          "evidence": "https://github.com/rogerbinns/apsw/pull/650#issuecomment-7842936541; https://github.com/rogerbinns/apsw/commit/8a467481e508c933ccd64c08670bc3bb75db005d; https://cibuildwheel.pypa.io/en/stable/ci-services/#github-actions; fork CI https://github.com/riseproject-upstreaming/apsw/actions/runs/50018018682 (passed).",
+          "lesson": "When an upstream maintainer accepts the change for the next release and only adds an informational note plus an external-repo suggestion, deliver no_change so a human can reply on the upstream PR.",
+          "outcome": "adopted",
+          "title": "Deliver no_change for maintainer acknowledgement and external cibuildwheel docs suggestion"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, upstream PR rogerbinns/apsw#650, upstream master commits, and cibuildwheel ci-services documentation.",
+          "why": "Determine whether maintainer comment 7842936541 requests any code change to rogerbinns/apsw#650 or only requires a human reply and external follow-up."
+        },
+        {
+          "what": "Verified workflow YAML syntax on head 70e10821e8f21ebacf052785fcd87ed2dd079cd0 inside the pinned linux/riscv64 reproduction image.",
+          "why": "Confirm the unchanged upstream-facing branch remains valid on riscv64."
+        }
+      ],
+      "contribution_id": "rogerbinns--apsw/72",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "3cb500193248dba4a239edc1dd2a7812d6171d5c882d59a9edeaa8345f7b0370",
+      "open_items": [
+        "A human should reply to `@rogerbinns` on https://github.com/rogerbinns/apsw/pull/650#issuecomment-7842936541 and then resume the contribution.",
+        "Out-of-scope maintainer suggestion: update https://cibuildwheel.pypa.io/en/stable/ci-services/#github-actions (pypa/cibuildwheel) to include ubuntu-24.04-riscv in the example GitHub Actions matrix."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Analyzed maintainer comment 7842936541 on rogerbinns/apsw#650: `@rogerbinns` accepted adding ubuntu-24.04-riscv for the next release, noted ubuntu-26.04-riscv is not ready yet, and recommended updating pypa/cibuildwheel GitHub Actions docs. No code change is requested; delivering no_change so a human can reply upstream.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #650 and master branch inspection via github-authenticated",
+          "evidence": "PR #650 open at head 70e10821e8f21ebacf052785fcd87ed2dd079cd0; upstream master unchanged at 8a467481e508c933ccd64c08670bc3bb75db005d; 1 comment (7842936541).",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel GitHub Actions documentation check",
+          "evidence": "Fetched https://cibuildwheel.pypa.io/en/stable/ci-services/ and confirmed ubuntu-24.04-riscv is not yet in the GitHub Actions matrix example.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML validation in pinned ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m = riscv64, YAML_OK, log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "rogerbinns--apsw/72@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T14:12:23.287134+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50315023132"
+    }
+  },
+  "digests": {
+    "report": "7adb1294677f64f1fcf0cadd51af7df229cc8a739c9d0adceab70fef8219d9d4"
+  },
+  "evidence_id": "report-rogerbinns--apsw--72-r4-50315023132",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Analyzed maintainer comment 7842936541 on rogerbinns/apsw#650: `@rogerbinns` accepted adding ubuntu-24.04-riscv for the next release, noted ubuntu-26.04-riscv is not ready yet, and recommended updating pypa/cibuildwheel GitHub Actions docs. No code change is requested; delivering no_change so a human can reply upstream."
+}

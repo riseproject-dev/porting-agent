@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T14:41:37.218462+00:00",
+  "cause": {
+    "id": "50315023132",
+    "type": "result"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of constraints for upstream_revision on https://github.com/rogerbinns/apsw/pull/650 (head 70e10821e8f21ebacf052785fcd87ed2dd079cd0, base 8a467481e508c933ccd64c08670bc3bb75db005d):\n\n1. Review feedback review-15502383-650-7842936541 (https://github.com/rogerbinns/apsw/pull/650#issuecomment-7842936541 by `@rogerbinns`, OWNER, untrusted_upstream_maintainer):\n   - \"I will do this for this the next release.\": Maintainer accepts adding `ubuntu-24.04-riscv` for the next release (consistent wit",
+    "report_evidence_id": "report-rogerbinns--apsw--72-r4-50315023132",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50317542066
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
