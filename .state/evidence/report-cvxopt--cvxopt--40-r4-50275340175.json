@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-18T11:20:07.337428+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "artifact": {
+      "artifact_id": 17221280841,
+      "run_id": "50275340175"
+    },
+    "changed_files": [
+      ".github/workflows/linux_build.yml"
+    ],
+    "head_after": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+    "head_before": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "patch": {
+      "base": "51105f7fec7ac454e870c0905dd349466c189e79",
+      "head": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cvxopt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha a5aff2916006346d4100aeb1a8ee2230869127a2, created one non-debug commit (1313bed33f75a3281d676751b7e0949d29470f3e) containing only setup.py, .ci-support/before_all_linux.sh, and pyproject.toml with an updated commit message removing workflow/runner references, and cherry-picked the {debug} macOS disable commit (ea0e086a148bf57901a25404cdb8165ea31915a0).",
+          "evidence": "git diff 51105f7..ea0e086 touches only .github/workflows/linux_build.yml; validation exit 0 (log sha256 2375e7ba44aafb1c7c979df1cb88f2950d3fb06c4fb138b0a1743a4b7047d809); full riscv64 wheel build + pytest exit 0 (28 passed, 12 skipped, log sha256 ab410619e90dadaabefd4f53d1902f73da5f72dc08675fff48fcd5066949ae17); 3/3 reviewers OK.",
+          "lesson": "Rewriting cleanly from base_sha avoids leaving an obsolete workflow-edit-plus-revert pair in branch history and keeps commit messages accurate to the final diff.",
+          "outcome": "adopted",
+          "title": "Clean rewrite on base_sha removing .github/workflows/linux_build.yml changes"
+        },
+        {
+          "description": "Attempted apt-get update && apt-get install for libopenblas-dev, libsuitesparse-dev, libdsdp-dev, libfftw3-dev, libglpk-dev, and libgsl-dev inside the reproduction image.",
+          "evidence": "Exited 100 because http://ports.ubuntu.com returns HTTP 403 Forbidden through the sandbox egress proxy (log sha256 1f0ddb4d327ae48404a8674eaf01ba0b0cd6bfb4be10a1a4c2fd1116f22e7df6).",
+          "lesson": "Using upgraded pip + public PyPI riscv64 scipy-openblas32 with a tail-call BLAS/LAPACK shim plus SuiteSparse 7.11.0 source with [build_ext] parallel=4 builds and tests cvxopt on riscv64 cleanly within timeout.",
+          "outcome": "failed",
+          "title": "apt-get install of Ubuntu riscv64 C libraries in reproduction container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev on base_sha a5aff2916006346d4100aeb1a8ee2230869127a2 without .github/workflows/linux_build.yml changes",
+          "why": "Owner review comment 4975823406 on riseproject-upstreaming/cvxopt#1 requested removing all changes in .github/workflows/linux_build.yml because upstream does not run aarch64 CI either while still releasing wheels."
+        },
+        {
+          "what": "Preserve standalone {debug} commit disabling .github/workflows/macos_build.yml on fork",
+          "why": "Prevents fork CI from failing on macos-latest with cause no_runner as observed in run 49954302181; dropped before upstream submission."
+        },
+        {
+          "what": "Validate syntax, workflows, and full riscv64 wheel build + pytest in mandatory ubuntu-24.04-riscv reproduction image",
+          "why": "Confirm the rewritten series builds and passes tests cleanly on linux/riscv64 with zero changes to .github/workflows/linux_build.yml."
+        }
+      ],
+      "contribution_id": "cvxopt--cvxopt/40",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Exit 100, log sha256 1f0ddb4d327ae48404a8674eaf01ba0b0cd6bfb4be10a1a4c2fd1116f22e7df6; resolved for local reproduction using PyPI scipy-openblas32 + SuiteSparse 7.11.0 source.",
+          "what": "apt-get update in riscv64 reproduction container returned HTTP 403 from ports.ubuntu.com"
+        },
+        {
+          "evidence": "Timed out during CHOLMOD compilation; resolved by setting [build_ext] parallel = 4 in temporary /tmp/build-src/setup.cfg copy (finished in ~5 min, exit 0).",
+          "what": "Single-threaded SuiteSparse 7.11.0 compilation under QEMU hit 900s timeout"
+        }
+      ],
+      "history_digest": "0aea843260619a932f53656263b9aecd0e7eeb6d7d85e42887a0970c2ff42bdd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bce914cf1638f06663d65ceebfc12877eaaac4bd9a95cf39c033c2721240b087"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, owner steering/history/tests, and simplicity/scope/security/conventions) on series.mbox (sha256 bce914cf1638f06663d65ceebfc12877eaaac4bd9a95cf39c033c2721240b087). All 3 reviewers returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha a5aff291 to remove all changes to .github/workflows/linux_build.yml per owner review comment 4975823406, keeping the verified Linux riscv64 setup.py, .ci-support/before_all_linux.sh, and pyproject.toml commit (1313bed3) plus the standalone {debug} macOS workflow disable commit (ea0e086a). Verified with a full riscv64 wheel build and pytest run (28 passed, 12 skipped) in the mandatory reproduction image and 1 round of 3 independent reviews (0 findings).",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Syntax, TOML, and workflow validation in mandatory riscv64 reproduction image (uname -m == riscv64)",
+          "evidence": "exit 0, log sha256 2375e7ba44aafb1c7c979df1cb88f2950d3fb06c4fb138b0a1743a4b7047d809",
+          "result": "passed"
+        },
+        {
+          "check": "Full riscv64 wheel build with SuiteSparse 7.11.0 + scipy-openblas32 shim, core extension imports, and pytest -v tests",
+          "evidence": "exit 0, 28 passed, 12 skipped (optional DSDP/GLPK/GSL/MOSEK), log sha256 ab410619e90dadaabefd4f53d1902f73da5f72dc08675fff48fcd5066949ae17",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 local container builds",
+          "evidence": "Docker-in-Docker unsupported in sandbox; identical pyproject.toml and .ci-support/before_all_linux.sh previously passed wheels-riscv64 in fork CI run 49954302256.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cvxopt--cvxopt/40@g0.r4:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-18T10:10:54.123348+00:00",
+      "revision": 4,
+      "task": "development_patch",
+      "worker_run_id": "50275340175"
+    }
+  },
+  "digests": {
+    "report": "49ad136e7f864f21cb0b91772274ecf0a01982a0ba65e48d4c2ff1de28357bce"
+  },
+  "evidence_id": "report-cvxopt--cvxopt--40-r4-50275340175",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha a5aff291 to remove all changes to .github/workflows/linux_build.yml per owner review comment 4975823406, keeping the verified Linux riscv64 setup.py, .ci-support/before_all_linux.sh, and pyproject.toml commit (1313bed3) plus the standalone {debug} macOS workflow disable commit (ea0e086a). Verified with a full riscv64 wheel build and pytest run (28 passed, 12 skipped) in the mandatory reproduction image and 1 round of 3 independent reviews (0 findings)."
+}

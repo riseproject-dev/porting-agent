@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-18T11:20:07.337428+00:00",
+  "cause": {
+    "id": "50275340175",
+    "type": "result"
+  },
+  "contribution_id": "cvxopt--cvxopt/40",
+  "details": {
+    "branch_head": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+    "previous_head": "51105f7fec7ac454e870c0905dd349466c189e79",
+    "report_evidence_id": "report-cvxopt--cvxopt--40-r4-50275340175",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50284222656
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

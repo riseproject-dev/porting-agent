@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-18T11:20:07.337428+00:00",
+  "cause": {
+    "id": "branch:ea0e086a148b",
+    "type": "observation"
+  },
+  "contribution_id": "cvxopt--cvxopt/40",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50284222656
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "revision": 5
+  }
+}
