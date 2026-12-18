@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T21:14:33.965555+00:00",
+  "cause": {
+    "id": "comment-7853553054",
+    "type": "command"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "resume_upstream_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 6
+  },
+  "kind": "resume_upstream_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50389165055
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 7
+  }
+}

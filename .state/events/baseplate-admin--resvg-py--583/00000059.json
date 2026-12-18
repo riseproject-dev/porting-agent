@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T21:14:33.965555+00:00",
+  "cause": {
+    "id": "review-762566657-212-7852932300",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "evidence_id": "review-762566657-212-7852932300",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 10
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50389165055
+  },
+  "schema_version": 1,
+  "sequence": 59,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 11
+  }
+}

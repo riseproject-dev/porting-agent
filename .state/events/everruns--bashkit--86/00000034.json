@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T21:14:33.965555+00:00",
+  "cause": {
+    "id": "comment-7853434052",
+    "type": "command"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 7
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50389165055
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 8
+  }
+}
