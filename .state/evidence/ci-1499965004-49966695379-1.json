@@ -1,0 +1,109 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ce35fb92a54e9c954813f39fa091144258cb8b27",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154014753772,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154014754643,
+        "name": "build-old (3.6)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154014754886,
+        "name": "build (3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154014754963,
+        "name": "build (3.8)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154014754966,
+        "name": "build (3.7)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154014755036,
+        "name": "build (3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 154014755046,
+        "name": "build (3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/backports.datetime_fromisoformat",
+    "repository_id": 1499965004,
+    "run_attempt": 1,
+    "run_id": 49966695379,
+    "test_merge_sha": null,
+    "workflow_id": 457263082,
+    "workflow_path": ".github/workflows/test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-18T03:17:45.085036+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "debug_present": false,
+  "evidence_id": "ci-1499965004-49966695379-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'lint' failed (failure)",
+    "job 'build (3.9)' failed (failure)",
+    "job 'build-old (3.6)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yml run 49966695379 attempt 1: failed"
+}
