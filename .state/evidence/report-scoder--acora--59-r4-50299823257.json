@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-18T13:21:10.195248+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "artifact": {
+      "artifact_id": 17229940321,
+      "run_id": "50299823257"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no retained upstream runs on `scoder/acora` to cite under Rule 3. How should we handle these pre-existing CI failures on the fork?\n\nPre-existing failures not caused by our series:\n- 18 cancelled jobs (queued 24h on retired runners, cause `unknown`): `sdist` and `Tests` (9 jobs) on `ubuntu-20.04`; `non-Linux` (8 jobs) on `macos-12`.\n- 8 failed `non-Linux (windows-latest, *)` jobs: `Set up job` rejected deprecated `actions/upload-artifact@v3`.\n- 4 failed legacy `Linux` jobs (`manylinux1_x86_64`, `manylinux1_i686`, `manylinux_2_24_aarch64` `cp37*`/`cp38*`): unpinned `Cython>=3.0.11` in `requirements.txt` installs Cython requiring Python 3.9+ and C99.\n\nOptions:\n1. Disable the 30 pre-existing bitrotted jobs in a fork-only `{debug}` commit in `.github/workflows/ci.yml` so fork CI turns green while keeping the upstream patch minimal (stripped on submission).\n2. Fix the pre-existing workflow/runner/Cython issues in the non-debug series (widens scope beyond `riscv64` and `allowed_paths`).\n3. Accept the passing riscv64 and modern Linux jobs in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 without further fork CI changes.\n\nRecommendation: Option 1, so `riseproject-upstreaming/acora#1` validates cleanly on the fork without mixing unrelated CI modernization into the minimal `riscv64` patch.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "25ee52797207bc7e4d01b3ed46237dfd026c3034",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "18 pre-existing jobs on retired runners (ubuntu-20.04, macos-12) were cancelled after 24h queue timeout with cause 'unknown'.",
+          "8 pre-existing non-Linux (windows-latest) jobs failed on deprecated actions/upload-artifact@v3.",
+          "4 pre-existing legacy Linux jobs (manylinux1_x86_64, manylinux1_i686, manylinux_2_24_aarch64 cp37*/cp38*) failed because unpinned Cython>=3.0.11 now requires Python 3.9+ and C99.",
+          "Upstream scoder/acora has no retained workflow runs (last commit 2024-09-14), so Rule 3's already-fails-upstream exception cannot cite an upstream run."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no retained upstream runs on `scoder/acora` to cite under Rule 3. How should we handle these pre-existing CI failures on the fork?\n\nPre-existing failures not caused by our series:\n- 18 cancelled jobs (queued 24h on retired runners, cause `unknown`): `sdist` and `Tests` (9 jobs) on `ubuntu-20.04`; `non-Linux` (8 jobs) on `macos-12`.\n- 8 failed `non-Linux (windows-latest, *)` jobs: `Set up job` rejected deprecated `actions/upload-artifact@v3`.\n- 4 failed legacy `Linux` jobs (`manylinux1_x86_64`, `manylinux1_i686`, `manylinux_2_24_aarch64` `cp37*`/`cp38*`): unpinned `Cython>=3.0.11` in `requirements.txt` installs Cython requiring Python 3.9+ and C99.\n\nOptions:\n1. Disable the 30 pre-existing bitrotted jobs in a fork-only `{debug}` commit in `.github/workflows/ci.yml` so fork CI turns green while keeping the upstream patch minimal (stripped on submission).\n2. Fix the pre-existing workflow/runner/Cython issues in the non-debug series (widens scope beyond `riscv64` and `allowed_paths`).\n3. Accept the passing riscv64 and modern Linux jobs in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 without further fork CI changes.\n\nRecommendation: Option 1, so `riseproject-upstreaming/acora#1` validates cleanly on the fork without mixing unrelated CI modernization into the minimal `riscv64` patch.",
+        "expected_head": "25ee52797207bc7e4d01b3ed46237dfd026c3034",
+        "failure_cluster": "pre_existing_upstream_ci_bitrot",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced or reviewed via review_loop because human clarification is required on handling 30 pre-existing unrelated CI failures/cancellations."
+        ],
+        "validation_performed": [
+          "Inspected all 43 jobs of fork CI run 50056018258 (https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258) and confirmed all 4 riscv64 jobs and all 9 modern Linux jobs succeeded.",
+          "Verified upstream scoder/acora has 0 retained GitHub Actions workflow runs via github-authenticated actions_list.",
+          "Ran direct linux/riscv64 build and full 83-test suite (asserting compiled .so extensions) in reproduction image (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-scoder--acora--59-r4-50299823257",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified all 4 riscv64 jobs and 9 modern Linux jobs succeeded in run 50056018258, classified all 30 failing/cancelled jobs as pre-existing bitrot (retired ubuntu-20.04/macos-12 runners, deprecated upload-artifact@v3 in non-Linux, unpinned Cython>=3.0.11 breaking cp36-cp38 and manylinux1), confirmed upstream has 0 retained runs, and asked the human how to proceed.",
+          "evidence": "https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258; github-authenticated actions_list on scoder/acora returned total_count 0; riscv64 reproduction exit 0 (log sha256 391915504de6b503e8ecc311e2aae24d48d63fd9124b350bdbb24cbdc7413c59).",
+          "lesson": "When upstream has no retained CI runs and cancelled retired-runner jobs report cause 'unknown', Rule 3 does not authorize automatic {debug} disabling; ask the human via needs_clarification rather than triggering a futile no_change rerun.",
+          "outcome": "adopted",
+          "title": "Classify CI failures against Rule 3 and escalate via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all 43 jobs of fork CI run 50056018258 and checked upstream scoder/acora workflow run history.",
+          "why": "Determine whether any failure was caused by commit 5acf291 or 25ee527 and whether Rule 3 allows disabling the failing/cancelled jobs automatically."
+        },
+        {
+          "what": "Reproduced Cython build and full 83-test suite on linux/riscv64 in the reproduction image.",
+          "why": "Verify the current HEAD builds and passes all tests with compiled .so extensions on riscv64."
+        }
+      ],
+      "contribution_id": "scoder--acora/59",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 (sdist, 9 Tests jobs, 8 non-Linux macos-12 jobs; created 2026-12-17T12:45:41Z, completed 2026-12-18T12:45:41Z-42Z, 0 steps).",
+          "what": "18 pre-existing jobs cancelled after 24h queue timeout on retired ubuntu-20.04 and macos-12 runners (cause 'unknown')."
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 (Set up job error: deprecated version of actions/upload-artifact: v3).",
+          "what": "8 pre-existing non-Linux (windows-latest) jobs failed on deprecated actions/upload-artifact@v3."
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 (Cython>=3.0.11 generated #error Cython requires Python 3.9+ and C99 for-loop declarations rejected by manylinux1 devtoolset-2 gcc).",
+          "what": "4 pre-existing legacy Linux jobs (manylinux1_x86_64, manylinux1_i686, manylinux_2_24_aarch64 cp37*/cp38*) failed building acora/_acora.c."
+        }
+      ],
+      "history_digest": "ab83e1d464411b04bacc5994aa01428cb2408042969e1bea42435b6010a801d4",
+      "open_items": [
+        "Awaiting human decision on whether to disable the 30 pre-existing bitrotted jobs in a fork-only {debug} commit, modernize them in scope, or accept the passing riscv64/modern Linux CI results as-is."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50056018258 on 25ee52797207bc7e4d01b3ed46237dfd026c3034: all 4 riscv64 jobs and 9 modern Linux jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since 2024-09-14 with no retained upstream CI runs. Requested human clarification (needs_clarification).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50056018258 riscv64 wheel builds and tests",
+          "evidence": "All 4 Linux (manylinux_2_39_riscv64, cp310*-cp313*) jobs succeeded in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258.",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 reproduction build and 83-test suite with compiled .so extensions",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 391915504de6b503e8ecc311e2aae24d48d63fd9124b350bdbb24cbdc7413c59.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T12:44:41.253794+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50299823257"
+    }
+  },
+  "digests": {
+    "report": "eb505a54c0a3bf738925c5b6212afcc75d1ff6a7911e4d34771887dfe9304378"
+  },
+  "evidence_id": "report-scoder--acora--59-r4-50299823257",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50056018258 on 25ee52797207bc7e4d01b3ed46237dfd026c3034: all 4 riscv64 jobs and 9 modern Linux jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since 2024-09-14 with no retained upstream CI runs. Requested human clarification (needs_clarification)."
+}

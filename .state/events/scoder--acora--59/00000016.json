@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T13:21:10.195248+00:00",
+  "cause": {
+    "id": "50299823257",
+    "type": "result"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no retained upstream runs on `scoder/acora` to cite under Rule 3. How should we handle these pre-existing CI failures on the fork?\n\nPre-existing failures not caused by our series:\n- 18 cancelled jobs (queued 24h on retired runners, cause `unknown`): `sdist` and `Tests` (9 jobs) on `ubuntu-20.04`; `non-Linux` (8 jobs) on `macos-12`.\n- 8 failed `non-Linux (windows-latest, *)` jobs: `Set up job` rejected deprecated `actions/upload-artifact@v3`.\n- 4 failed legacy `Linux` jobs (`manylinux1_x86_64`, `manylinux1_i686`, `manylinux_2_24_aarch64` `cp37*`/`cp38*`): unpinned `Cython>=3.0.11` in `requirements.txt` installs Cython requiring Python 3.9+ and C99.\n\nOptions:\n1. Disable the 30 pre-existing bitrotted jobs in a fork-only `{debug}` commit in `.github/workflows/ci.yml` so fork CI turns green while keeping the upstream patch minimal (stripped on submission).\n2. Fix the pre-existing workflow/runner/Cython issues in the non-debug series (widens scope beyond `riscv64` and `allowed_paths`).\n3. Accept the passing riscv64 and modern Linux jobs in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 without further fork CI changes.\n\nRecommendation: Option 1, so `riseproject-upstreaming/acora#1` validates cleanly on the fork without mixing unrelated CI modernization into the minimal `riscv64` patch.",
+    "question_evidence_id": "question-scoder--acora--59-r4-50299823257",
+    "reason": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no",
+    "report_evidence_id": "report-scoder--acora--59-r4-50299823257",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50303471713
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

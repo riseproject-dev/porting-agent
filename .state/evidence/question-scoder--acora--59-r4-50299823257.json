@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-18T13:21:10.195248+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no retained upstream runs on `scoder/acora` to cite under Rule 3. How should we handle these pre-existing CI failures on the fork?\n\nPre-existing failures not caused by our series:\n- 18 cancelled jobs (queued 24h on retired runners, cause `unknown`): `sdist` and `Tests` (9 jobs) on `ubuntu-20.04`; `non-Linux` (8 jobs) on `macos-12`.\n- 8 failed `non-Linux (windows-latest, *)` jobs: `Set up job` rejected deprecated `actions/upload-artifact@v3`.\n- 4 failed legacy `Linux` jobs (`manylinux1_x86_64`, `manylinux1_i686`, `manylinux_2_24_aarch64` `cp37*`/`cp38*`): unpinned `Cython>=3.0.11` in `requirements.txt` installs Cython requiring Python 3.9+ and C99.\n\nOptions:\n1. Disable the 30 pre-existing bitrotted jobs in a fork-only `{debug}` commit in `.github/workflows/ci.yml` so fork CI turns green while keeping the upstream patch minimal (stripped on submission).\n2. Fix the pre-existing workflow/runner/Cython issues in the non-debug series (widens scope beyond `riscv64` and `allowed_paths`).\n3. Accept the passing riscv64 and modern Linux jobs in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 without further fork CI changes.\n\nRecommendation: Option 1, so `riseproject-upstreaming/acora#1` validates cleanly on the fork without mixing unrelated CI modernization into the minimal `riscv64` patch.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r4:development_repair",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50299823257"
+    }
+  },
+  "evidence_id": "question-scoder--acora--59-r4-50299823257",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: In https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 on https://github.com/riseproject-upstreaming/acora/commit/25ee52797207bc7e4d01b3ed46237dfd026c3034, all 4 new `manylinux_2_39_riscv64` wheel jobs (`cp310*`-`cp313*`) and all 9 modern Linux wheel jobs passed, while 30 pre-existing unrelated jobs failed or were cancelled due to upstream bitrot since https://github.com/scoder/acora/commit/6260e123527bb82b39ac9738986bd311fe55e377 (2024-09-14), with no retained upstream runs on `scoder/acora` to cite under Rule 3. How should we handle these pre-existing CI failures on the fork?\n\nPre-existing failures not caused by our series:\n- 18 cancelled jobs (queued 24h on retired runners, cause `unknown`): `sdist` and `Tests` (9 jobs) on `ubuntu-20.04`; `non-Linux` (8 jobs) on `macos-12`.\n- 8 failed `non-Linux (windows-latest, *)` jobs: `Set up job` rejected deprecated `actions/upload-artifact@v3`.\n- 4 failed legacy `Linux` jobs (`manylinux1_x86_64`, `manylinux1_i686`, `manylinux_2_24_aarch64` `cp37*`/`cp38*`): unpinned `Cython>=3.0.11` in `requirements.txt` installs Cython requiring Python 3.9+ and C99.\n\nOptions:\n1. Disable the 30 pre-existing bitrotted jobs in a fork-only `{debug}` commit in `.github/workflows/ci.yml` so fork CI turns green while keeping the upstream patch minimal (stripped on submission).\n2. Fix the pre-existing workflow/runner/Cython issues in the non-debug series (widens scope beyond `riscv64` and `allowed_paths`).\n3. Accept the passing riscv64 and modern Linux jobs in https://github.com/riseproject-upstreaming/acora/actions/runs/50056018258 without further fork CI changes.\n\nRecommendation: Option 1, so `riseproject-upstreaming/acora#1` validates cleanly on the fork without mixing unrelated CI modernization into the minimal `riscv64` patch."
+}
