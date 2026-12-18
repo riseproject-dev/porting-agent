@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-18T00:59:09.754002+00:00",
+  "contribution_id": "apache--arrow-adbc/628",
+  "data": {
+    "artifact": {
+      "artifact_id": 17182905534,
+      "run_id": "50193166888"
+    },
+    "changed_files": [],
+    "head_after": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+    "head_before": "f3657e6aea5f4e74f3f0b38946550be346309200",
+    "patch": {
+      "base": "f3657e6aea5f4e74f3f0b38946550be346309200",
+      "head": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arrow-adbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added commit cd5d94cb016edfde35a049ff143ef0cf653cd91c setting if: false on check-pr in .github/workflows/dev.yml (keeping pre-commit active), and commit 0716c7d1e5f449197e4244849ace8bb6e3cbd9cf setting if: false on flightsql_interop in .github/workflows/integration.yml citing upstream main failure https://github.com/apache/arrow-adbc/actions/runs/49695389783. Left all 12 cause: unknown cancelled jobs enabled.",
+          "evidence": "Upstream run https://github.com/apache/arrow-adbc/actions/runs/49695389783 confirms FlightSQL C# Interop fails at Start Test Servers on main; linux/riscv64 container validation exited 0 (log sha256 c0c937ea6c7af8cbdb27c42e290d0739c37514a7b520067687ce7f97923973ca); 3/3 independent reviewers returned OK.",
+          "lesson": "Check upstream main workflow runs and fork job start/completion timestamps before touching cancelled jobs; max-parallel: 2 in packaging.yml is an intentional ASF Infra constraint (087333c6).",
+          "outcome": "adopted",
+          "title": "Separate {debug} commits for fork-only check-pr and upstream-failing FlightSQL C# Interop"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed failing jobs (check PR, FlightSQL C# Interop) and 12 cancelled jobs (cause: unknown) on f3657e6aea5f4e74f3f0b38946550be346309200 and appended two minimal {debug} commits to disable the two unrelated failing jobs on the fork.",
+          "why": "Resolve CI failures in ci-1499840871-50184073947-1 per Rule 3 without modifying upstream-facing code or weakening riscv64/ADBC test coverage."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/628",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "3b3a4ead1c77212e49dc3a2a2076838073080b2391ddfba6f74c88e2e39f0fcf",
+      "open_items": [
+        "Observe Python riscv64 manylinux (packaging.yml) and all other PR workflows running to completion on the fork after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "fa78d10072431ead29f95b9b1d2cfba5458350e8f3848a37fa1623d2196f550c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh read-only reviewers covering correctness/regressions, tests/CI coverage, and simplicity/scope/security. All 3 returned OK with zero findings, confirming valid YAML, proper {debug}-only workflow isolation, upstream failure evidence for FlightSQL C# Interop, and preservation of all riscv64 and sibling CI jobs."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled the two unrelated CI failures on the fork development branch via separate {debug} commits: check-pr in .github/workflows/dev.yml (pipeline-managed PR title fails title_check.py) and FlightSQL C# Interop in .github/workflows/integration.yml (already failing upstream on main at Start Test Servers).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container YAML validation (.github/workflows/dev.yml, integration.yml, packaging.yml, compose.yaml), bash -n on ci/scripts/*.sh, and setup_build_vars riscv64",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 c0c937ea6c7af8cbdb27c42e290d0739c37514a7b520067687ce7f97923973ca",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream integration.yml main run verification for FlightSQL C# Interop",
+          "evidence": "https://github.com/apache/arrow-adbc/actions/runs/49695389783 failed only on FlightSQL C# Interop at step Start Test Servers",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution on updated head 0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+          "evidence": "Runs on GitHub Actions after push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/628@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T00:21:07.870254+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50193166888"
+    }
+  },
+  "digests": {
+    "report": "1994cf2362d2b8c7df281cb4f89a1bac9e3c0904fe090bf24ede975e513fa93a"
+  },
+  "evidence_id": "report-apache--arrow-adbc--628-r2-50193166888",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled the two unrelated CI failures on the fork development branch via separate {debug} commits: check-pr in .github/workflows/dev.yml (pipeline-managed PR title fails title_check.py) and FlightSQL C# Interop in .github/workflows/integration.yml (already failing upstream on main at Start Test Servers)."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-18T00:59:09.754002+00:00",
+  "cause": {
+    "id": "branch:0716c7d1e5f4",
+    "type": "observation"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50196935964
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T00:59:09.754002+00:00",
+  "cause": {
+    "id": "50195155623",
+    "type": "result"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: On https://github.com/124C41p/betterproto-rust-codec/pull/5#issuecomment-7825770197, maintainer 124C41p asked to modify `pyproject.toml` instead of hand-editing `.github/workflows/CI.yml`, adding `[tool.maturin.generate-ci.github.linux]` with `targets = [\"x86_64\", \"x86\", \"aarch64\", \"armv7\", \"s390x\", \"ppc64le\", \"riscv64\"]` so `maturin generate-ci github` generates the workflow. `pyproject.toml` is outside `allowed_paths` (`[\".github/workflows/CI.yml\"]`, `review_scope_extension: false`) and `allowed_operations` is `[\"append\"]`. How should we proceed?\n\nVerified from https://github.com/PyO3/maturin/blob/main/src/ci_config.rs and https://github.com/PyO3/maturin/blob/main/guide/src/config.md: current maturin supports `[tool.maturin.generate-ci.github.linux]`, defaults Linux to `ubuntu-22.04` (avoiding the `ubuntu-26.04` x86 seccomp failure), and emits `actions/upload-artifact@v4`. Regenerating from modern maturin (the current file came from `v1.3.2`) also adds new defaults (`musllinux`, `windows-11-arm`, attestation) unless disabled in `pyproject.toml`.\n\nOptions:\n1. Widen scope to include `pyproject.toml` (and allow `rewrite`), add `[tool.maturin.generate-ci.github.linux]` with `riscv64`, and regenerate `.github/workflows/CI.yml` with `maturin generate-ci github`.\n2. Widen scope to include `pyproject.toml`, add the table with `riscv64`, and keep `.github/workflows/CI.yml` minimally updated instead of adopting all new maturin defaults.\n3. Ask the maintainer on https://github.com/124C41p/betterproto-rust-codec/pull/5 whether they want a full modern `maturin generate-ci github` regeneration before revising the PR.\n\nRecommendation: Option 1 to directly satisfy the maintainer's request with `pyproject.toml` in scope and fork CI validation; or Option 3 first if you want confirmation on the broader regenerated diff.",
+    "question_evidence_id": "question-124c41p--betterproto-rust-codec--88-r7-50195155623",
+    "reason": "QUESTION FOR A HUMAN: On https://github.com/124C41p/betterproto-rust-codec/pull/5#issuecomment-7825770197, maintainer 124C41p asked to modify `pyproject.toml` instead of hand-editing `.github/workflows/CI.yml`, adding `[tool.maturin.generate-ci.github.linux]` with `targets = [\"x86_64\", \"x86\", \"aarch64\", \"armv7\", \"s390x\", \"ppc64le\", \"riscv64\"]` so `maturin generate-ci github` generates the workflow. `pyproject.toml` is outside `allowed_paths` (`[\".github/workflows/CI.yml\"]`, `review_scope_extensi",
+    "report_evidence_id": "report-124c41p--betterproto-rust-codec--88-r7-50195155623",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50196935964
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
