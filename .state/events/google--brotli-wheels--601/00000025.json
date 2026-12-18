@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-18T21:39:00.839624+00:00",
+  "cause": {
+    "id": "upstream-head:62b3162b0d83",
+    "type": "observation"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "head": "62b3162b0d832f1c75c74271214681107ead26f5",
+    "previous_head": "41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50393481539
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_human",
+    "revision": 5
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T21:39:00.839624+00:00",
+  "cause": {
+    "id": "review-1499926075-1-4983572361",
+    "type": "observation"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "evidence_id": "review-1499926075-1-4983572361",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 4
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50393481539
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 5
+  }
+}

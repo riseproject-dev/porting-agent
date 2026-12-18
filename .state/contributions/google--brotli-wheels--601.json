@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -66,7 +66,7 @@
     "head": "41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
     "revision": 4
   },
-  "last_ci_evidence_id": "ci-1496835280-49542667775-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -80,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "upstream_head_changed",
+    "reminded_at": null,
+    "requested_at": "2026-12-18T21:39:00.839624+00:00"
+  },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-google--brotli-wheels--601-r0",
   "prerequisite_ids": [],
@@ -100,7 +106,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -118,7 +124,7 @@
     "number": 601,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/601"
   },
-  "updated_at": "2026-12-16T17:47:49.514262+00:00",
+  "updated_at": "2026-12-18T21:39:00.839624+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "658f547ece008a841d62dff9f92be3419d2b7bf6",
@@ -129,7 +135,7 @@
     "base_ref": "master",
     "head_ref": "riscv64",
     "head_repository_id": 1496835280,
-    "head_sha": "41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
+    "head_sha": "62b3162b0d832f1c75c74271214681107ead26f5",
     "id": 5849411287,
     "number": 29,
     "registered_by": {

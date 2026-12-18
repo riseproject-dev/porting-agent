@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-18T21:39:00.839624+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "comment_ids": [
+      4983572361
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Merge into `build_wheels`, and update the versions of actions/setup-python. Exclude 3.8-3.9 from riscv64",
+        "commit_id": "6bc70d67c02d64eaa8d2eda377a23e77b5a3b25a",
+        "id": 4983572361,
+        "intent": "repair",
+        "line": 66,
+        "path": ".github/workflows/build_publish.yml",
+        "review_id": 6418440150,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/quicksectx/pull/1#discussion_r4983572361",
+        "version": "2026-12-18T21:35:39Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1"
+  },
+  "evidence_id": "review-1499926075-1-4983572361",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Merge into `build_wheels`, and update the versions of actions/setup-python. Exclude 3.8-3.9 from riscv64"
+}

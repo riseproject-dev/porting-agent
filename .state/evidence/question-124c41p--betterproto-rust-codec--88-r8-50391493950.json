@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-18T21:39:00.839624+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: You chose Option 1 on https://github.com/riseproject-dev/porting-agent/issues/88#issuecomment-7853456512 (add `[tool.maturin.generate-ci.github.linux]` with `riscv64` in `pyproject.toml`, allow `rewrite`, and regenerate `.github/workflows/CI.yml` with `maturin generate-ci github`) and ran `/upstreaming resume`. However, `/upstreaming resume` in `upstream_review` does not widen `allowed_paths` (still `[\".github/workflows/CI.yml\"]`, `review_scope_extension: false`) or `allowed_operations` (still `[\"append\"]`), and `/upstreaming refresh` is unavailable while https://github.com/124C41p/betterproto-rust-codec/pull/5 is open. Trusted code enforces `allowed_paths`, so this worker cannot edit `pyproject.toml` under the resumed task. How should we proceed?\n\nOptions:\n1. Extend the pipeline so `allowed_paths` (and, if desired, `rewrite`) can be widened in `upstream_review`, then post `/upstreaming resume` so the worker can update `pyproject.toml` and regenerate `.github/workflows/CI.yml` on https://github.com/124C41p/betterproto-rust-codec/pull/5.\n2. Post `/upstreaming park`, close https://github.com/124C41p/betterproto-rust-codec/pull/5, and once parked run `/upstreaming refresh revision=<N> class=configuration_integration paths=\".github/workflows/CI.yml,pyproject.toml\"` to replan and open a clean replacement PR with `pyproject.toml` in scope.\n3. Update `pyproject.toml` and `.github/workflows/CI.yml` on `riseproject-upstreaming/betterproto-rust-codec` branch `riscv64` outside the pipeline and park this contribution.\n\nRecommendation: Option 1 to keep https://github.com/124C41p/betterproto-rust-codec/pull/5 open and automated by fixing the pipeline, or Option 2 to unblock immediately with existing commands via a replacement PR.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r8:upstream_revision",
+      "generation": 0,
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "50391493950"
+    }
+  },
+  "evidence_id": "question-124c41p--betterproto-rust-codec--88-r8-50391493950",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: You chose Option 1 on https://github.com/riseproject-dev/porting-agent/issues/88#issuecomment-7853456512 (add `[tool.maturin.generate-ci.github.linux]` with `riscv64` in `pyproject.toml`, allow `rewrite`, and regenerate `.github/workflows/CI.yml` with `maturin generate-ci github`) and ran `/upstreaming resume`. However, `/upstreaming resume` in `upstream_review` does not widen `allowed_paths` (still `[\".github/workflows/CI.yml\"]`, `review_scope_extension: false`) or `allowed_operations` (still `[\"append\"]`), and `/upstreaming refresh` is unavailable while https://github.com/124C41p/betterproto-rust-codec/pull/5 is open. Trusted code enforces `allowed_paths`, so this worker cannot edit `pyproject.toml` under the resumed task. How should we proceed?\n\nOptions:\n1. Extend the pipeline so `allowed_paths` (and, if desired, `rewrite`) can be widened in `upstream_review`, then post `/upstreaming resume` so the worker can update `pyproject.toml` and regenerate `.github/workflows/CI.yml` on https://github.com/124C41p/betterproto-rust-codec/pull/5.\n2. Post `/upstreaming park`, close https://github.com/124C41p/betterproto-rust-codec/pull/5, and once parked run `/upstreaming refresh revision=<N> class=configuration_integration paths=\".github/workflows/CI.yml,pyproject.toml\"` to replan and open a clean replacement PR with `pyproject.toml` in scope.\n3. Update `pyproject.toml` and `.github/workflows/CI.yml` on `riseproject-upstreaming/betterproto-rust-codec` branch `riscv64` outside the pipeline and park this contribution.\n\nRecommendation: Option 1 to keep https://github.com/124C41p/betterproto-rust-codec/pull/5 open and automated by fixing the pipeline, or Option 2 to unblock immediately with existing commands via a replacement PR."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T21:39:00.839624+00:00",
+  "cause": {
+    "id": "review-1499424435-1-4983596939",
+    "type": "observation"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "evidence_id": "review-1499424435-1-4983596939",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 10
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50393481539
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 11
+  }
+}
