@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T07:12:02.786741+00:00",
+  "cause": {
+    "id": "release-d47f920e0e10-b3a6fc68e6a6170b",
+    "type": "observation"
+  },
+  "contribution_id": "moderngl--glcontext/44",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "glcontext: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "b3a6fc68e6a6170b",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50245955882
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}
