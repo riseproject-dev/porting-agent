@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -71,8 +71,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499417135-49890375902-1",
-    "head": "f5817ac78f1bfc332531123af798374b19fec478",
+    "command_id": "package-comment-7826596717",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/24#issuecomment-7826596717",
+    "head": "17fa508e5152a7a9703272d06454f1b1774d278d",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1499417135-49890375902-1",
@@ -89,7 +90,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-18T01:11:54.460505+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-legrandin--pycryptodome--24-r0",
   "prerequisite_ids": [],
@@ -130,7 +137,7 @@
     "number": 24,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/24"
   },
-  "updated_at": "2026-12-18T00:59:09.754002+00:00",
+  "updated_at": "2026-12-18T01:11:54.460505+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
