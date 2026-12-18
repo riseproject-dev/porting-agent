@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-18T21:53:19.615295+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: On baseplate-admin/resvg-py#212, `@serjflint` asked to split `s390x`, `ppc64le`, and `riscv64` into a manylinux-only row in `docs/installation.rst` (https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r4977974288) and asked whether to also add `pypy311-pp73` for `riscv64` to `jobs.pypy` (https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r4977984549). Because this branch is based on https://github.com/baseplate-admin/resvg-py/commit/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a (before baseplate-admin/resvg-py#210 added `jobs.pypy` in https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795) and this task only permits `append` on `.github/workflows/CI.yaml` and `docs/installation.rst`, `jobs.pypy` does not exist on this branch and cannot be edited without rebasing onto `master`. How should we proceed?\n\nOptions:\n1. Rebase the PR branch onto upstream `master` (https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795), then add `{name: linux, target: riscv64, runner: ubuntu-26.04}` to `jobs.pypy` (verified green in https://github.com/riseproject-upstreaming/resvg-py/actions/runs/49810009582) and split the `docs/installation.rst` Linux row.\n2. Keep `riscv64` CPython-only (omit `pypy311-pp73`, since PyPy has no `riscv64` runtime), reply to `@serjflint` on baseplate-admin/resvg-py#212, and resume so the worker appends only the `docs/installation.rst` manylinux-only row split on the current branch.\n\nRecommendation: 1, because `jobs.pypy` already builds `pypy311-pp73` for `s390x` and `ppc64le` without a test runtime, `riscv64` `pypy311-pp73` already built and passed wheel-tag checks in https://github.com/riseproject-upstreaming/resvg-py/actions/runs/49810009582, and rebasing onto `master` aligns `.github/workflows/CI.yaml` with baseplate-admin/resvg-py#210.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r11:upstream_revision",
+      "generation": 0,
+      "revision": 11,
+      "task": "upstream_revision",
+      "worker_run_id": "50391497256"
+    }
+  },
+  "evidence_id": "question-baseplate-admin--resvg-py--583-r11-50391497256",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: On baseplate-admin/resvg-py#212, `@serjflint` asked to split `s390x`, `ppc64le`, and `riscv64` into a manylinux-only row in `docs/installation.rst` (https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r4977974288) and asked whether to also add `pypy311-pp73` for `riscv64` to `jobs.pypy` (https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r4977984549). Because this branch is based on https://github.com/baseplate-admin/resvg-py/commit/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a (before baseplate-admin/resvg-py#210 added `jobs.pypy` in https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795) and this task only permits `append` on `.github/workflows/CI.yaml` and `docs/installation.rst`, `jobs.pypy` does not exist on this branch and cannot be edited without rebasing onto `master`. How should we proceed?\n\nOptions:\n1. Rebase the PR branch onto upstream `master` (https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795), then add `{name: linux, target: riscv64, runner: ubuntu-26.04}` to `jobs.pypy` (verified green in https://github.com/riseproject-upstreaming/resvg-py/actions/runs/49810009582) and split the `docs/installation.rst` Linux row.\n2. Keep `riscv64` CPython-only (omit `pypy311-pp73`, since PyPy has no `riscv64` runtime), reply to `@serjflint` on baseplate-admin/resvg-py#212, and resume so the worker appends only the `docs/installation.rst` manylinux-only row split on the current branch.\n\nRecommendation: 1, because `jobs.pypy` already builds `pypy311-pp73` for `s390x` and `ppc64le` without a test runtime, `riscv64` `pypy311-pp73` already built and passed wheel-tag checks in https://github.com/riseproject-upstreaming/resvg-py/actions/runs/49810009582, and rebasing onto `master` aligns `.github/workflows/CI.yaml` with baseplate-admin/resvg-py#210."
+}

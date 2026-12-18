@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-18T21:53:19.615295+00:00",
+  "cause": {
+    "id": "50389542894",
+    "type": "result"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "branch_head": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "mbox contains a quoted path or rename",
+    "check_stage": "worker_gate",
+    "from_state": "upstream_review.agent_running",
+    "head": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+    "previous_head": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "report_evidence_id": "report-ansible--pylibssh--70-r4-50389542894",
+    "result_status": "pushed",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "reject_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 4
+  },
+  "kind": "reject_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50395789904
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 5
+  }
+}

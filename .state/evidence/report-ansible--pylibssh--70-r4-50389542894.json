@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-18T21:53:19.615295+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "artifact": {
+      "artifact_id": 17269028591,
+      "run_id": "50389542894"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "mbox contains a quoted path or rename",
+      "stage": "worker_gate"
+    },
+    "head_after": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+    "head_before": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+    "patch": {
+      "base": "67fd5ebc06dd6b7f4d97a83997d19f86b4795022",
+      "head": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/pylibssh"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 6321e700 lowers riscv64 timeout-minutes to 45 and sets HOST_OS: ubuntu-24.04-arm in .github/workflows/build-manylinux-container-images.yml; commit 249880cd renames docs/changelog-fragments/72569bd0.contrib.rst to 967.contrib.rst. Left .github/workflows/ci-cd.yml untouched since ci-233623683-50045392907-1 was a transient macos-26-intel hang.",
+          "evidence": "yamllint --strict and towncrier build --draft exited 0 in linux/riscv64 image (log sha256 92ff8c20eea51cc9ad6cd646e276e4d4bbcbd19553c00baa1b9c097048acbde4); 3 parallel reviewers returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Applying HOST_OS: ubuntu-24.04-arm lets upstream PR #967 CI directly measure arm64 vs x86_64 QEMU emulation time against the 34-minute ubuntu-latest baseline.",
+          "outcome": "adopted",
+          "title": "Apply maintainer suggestions directly in two append commits"
+        },
+        {
+          "description": "Attempted to install check-jsonschema alongside yamllint and towncrier inside the QEMU riscv64 container.",
+          "evidence": "pip install check-jsonschema timed out after 300s compiling native dependencies under QEMU; switched to python3 -m venv --system-site-packages with pure-Python yamllint and towncrier, which exited 0.",
+          "lesson": "Use --system-site-packages in the riscv64 container so pure-Python linters reuse pre-installed system pyyaml instead of building sdists under QEMU.",
+          "outcome": "abandoned",
+          "title": "Install check-jsonschema via pip in linux/riscv64 image"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Applied all three @webknjaz review comments on PR #967 as two append commits on branch riscv64",
+          "why": "Respond completely to review-233623683-967-4982853117 while adhering to append-only upstream_facing revision rules"
+        },
+        {
+          "what": "Validated workflow YAML syntax, yamllint --strict, and towncrier build --draft in the mandatory linux/riscv64 image",
+          "why": "Confirm the revised workflow and renamed Towncrier fragment pass project linting and changelog rendering on riscv64"
+        },
+        {
+          "what": "Ran 1 round of 3 parallel independent reviewers on the committed series",
+          "why": "Verify correctness, CI/validation coverage, and scope/convention compliance before delivery"
+        }
+      ],
+      "contribution_id": "ansible--pylibssh/70",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Timeout during dependency build inside linux/riscv64 container; resolved by running yamllint --strict and towncrier --draft with --system-site-packages (exit 0).",
+          "what": "pip install check-jsonschema timed out after 300s under QEMU riscv64"
+        }
+      ],
+      "history_digest": "dfe41acc15a4170ddc8e687e2c617341b591e065128f893aeeb90829cc5f2798",
+      "open_items": [
+        "Observe upstream PR #967 build-manylinux-container-images.yml run on ubuntu-24.04-arm to compare its wall-clock time against the 34-minute ubuntu-latest baseline (run 50045391099) and adjust HOST_OS or timeout-minutes if needed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Commit 6321e700 updates both timeout-minutes (45) and HOST_OS (ubuntu-24.04-arm) in .github/workflows/build-manylinux-container-images.yml rather than splitting them into two commits.",
+            "resolution": "Deferred as optional P2: both hunks are small, closely coupled changes to the same riscv64 job configuration in response to the same review round.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit 1 combines timeout tuning and arm64 runner benchmark"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit bodies in 6321e700 and 249880cd use imperative verbs alongside rationale rather than purely descriptive prose.",
+            "resolution": "Deferred as optional P2: both commit messages satisfy all task.json commit_rules and clearly state why each change is made.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit bodies use imperative rather than descriptive phrasing"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit 6321e700 applies two suggestion blocks from @webknjaz without adding a Co-Authored-By trailer.",
+            "resolution": "Deferred as optional P2: pipeline attribution policy avoids adding third-party *-by trailers not copied from approved commits.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No Co-Authored-By trailer for reviewer suggestion blocks"
+          }
+        ],
+        "round_digests": [
+          "970c4965d7bc121e7291346436d00b8cf5cc85d9ba611cd455f49778c5bffb44"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI, simplicity/scope/conventions) on series digest 970c4965d7bc121e7291346436d00b8cf5cc85d9ba611cd455f49778c5bffb44. Verdicts: OK, OK, OK with notes. No P0 or P1 findings; 3 optional P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed all three upstream maintainer review comments from @webknjaz on ansible/pylibssh#967: lowered riscv64 timeout-minutes from 60 to 45, set HOST_OS: ubuntu-24.04-arm to benchmark arm64 vs x86_64 QEMU build speed, and renamed docs/changelog-fragments/72569bd0.contrib.rst to 967.contrib.rst.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "linux/riscv64 workflow assertion and PyYAML parse check",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 fedf04872f70adda432a8c9b892a23939f1b9aec38acce164b37386430262741",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 yamllint --strict and towncrier build --draft",
+          "evidence": "exit 0, fragment 967.contrib.rst rendered cleanly, log sha256 92ff8c20eea51cc9ad6cd646e276e4d4bbcbd19553c00baa1b9c097048acbde4",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (round 1)",
+          "evidence": "3/3 reviewer children succeeded (OK, OK, OK with notes); 0 P0, 0 P1, 3 deferred P2 notes",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_revision",
+    "work": {
+      "dedupe_key": "ansible--pylibssh/70@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:01:29.212514+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50389542894"
+    }
+  },
+  "digests": {
+    "report": "fdc25ddf7d6bb1e0d70cc27135bd2fa881cf788204139a2acb4fb286a2fd27b3"
+  },
+  "evidence_id": "report-ansible--pylibssh--70-r4-50389542894",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed all three upstream maintainer review comments from @webknjaz on ansible/pylibssh#967: lowered riscv64 timeout-minutes from 60 to 45, set HOST_OS: ubuntu-24.04-arm to benchmark arm64 vs x86_64 QEMU build speed, and renamed docs/changelog-fragments/72569bd0.contrib.rst to 967.contrib.rst."
+}

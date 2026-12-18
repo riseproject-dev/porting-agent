@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-18T21:53:19.615295+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17270387152,
+      "run_id": "50391500850"
+    },
+    "changed_files": [
+      ".github/workflows/publish-python.yml"
+    ],
+    "head_after": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+    "head_before": "fd62ea1560113987593486f33431b6c1c3ffe886",
+    "patch": {
+      "base": "fd62ea1560113987593486f33431b6c1c3ffe886",
+      "head": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/bashkit"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced /main with /39e9573011622553eeb2c0a791602ab3b551d5d8 in the ubuntu-24.04-riscv mirror expression in .github/workflows/publish-python.yml (commit 0a615fed). Did not edit CHANGELOG.md because task.json excludes it from allowed_paths with review_scope_extension=false.",
+          "evidence": "riscv64 container checks exit 0 (sha256 dda3956b1eafd20592de9e970ec705c6aa25b7eb18ed6e69fc915f9f09ae0f60); 47 CI/security unit tests exit 0 (sha256 f4d17801c77fef0dc34d2dd8c13e21b56f6f68342a2f3d941ad5028ee310cb68); 3/3 reviewers returned OK.",
+          "lesson": "Follow owner steering within allowed_paths and record out-of-scope requests in open_items rather than failing the post-push scope gate or re-asking a question already answered.",
+          "outcome": "adopted",
+          "title": "Pin actions/setup-python mirror to commit SHA and record CHANGELOG.md as out-of-scope open item"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified riseproject-dev/python-versions commit 39e9573011622553eeb2c0a791602ab3b551d5d8 and its versions-manifest.json for Python 3.12 linux-24.04-riscv64.",
+          "why": "Ensure the pinned mirror SHA selected by owner Option 2 serves the Python 3.12 riscv64 tarball required by publish-python.yml."
+        },
+        {
+          "what": "Appended commit 0a615fed4a668a0b35373b224cf4442cf4a33f13 pinning the mirror URL in .github/workflows/publish-python.yml and validated in the linux/riscv64 reproduction container.",
+          "why": "Fulfill the in-scope part of upstream maintainer chaliy's request and owner luhenry's Option 2 decision without violating the allowed_paths gate."
+        },
+        {
+          "what": "Ran 1 review loop round with 3 parallel read-only reviewers on series.mbox.",
+          "why": "Verify correctness, supply-chain/workflow security, scope compliance, and commit conventions before delivery."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "aa1d82a63523c1078a6350f4fbefc66c730c86c2f3c1e468b5a6dde96c29c83d",
+      "open_items": [
+        "CHANGELOG.md entry requested on everruns/bashkit#3156 (comment 7845081451) and approved by owner Option 2 could not be edited because CHANGELOG.md is outside allowed_paths and review_scope_extension is false; add manually on branch riscv64 or post an authority comment on everruns/bashkit#3156."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "41c575e57ccb988476653e26f1acb6d1b1929ef7234c051422c73b19f4ce2196"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers covering correctness/regressions, tests/supply-chain security, and scope/conventions/steering on series digest 41c575e57ccb988476653e26f1acb6d1b1929ef7234c051422c73b19f4ce2196. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Pinned the actions/setup-python mirror URL for ubuntu-24.04-riscv in .github/workflows/publish-python.yml to commit SHA 39e9573011622553eeb2c0a791602ab3b551d5d8 per owner Option 2 steering and upstream review. Left CHANGELOG.md untouched because it is outside allowed_paths with review_scope_extension=false.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub API check of riseproject-dev/python-versions@39e9573011622553eeb2c0a791602ab3b551d5d8 versions-manifest.json",
+          "evidence": "17 stable Python 3.12 entries present, latest 3.12.16 (python-3.12.16-linux-24.04-riscv64.tar.gz)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container workflow parity, OKF, and doc links checks",
+          "evidence": "exit 0, uname=riscv64, log sha256 dda3956b1eafd20592de9e970ec705c6aa25b7eb18ed6e69fc915f9f09ae0f60",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container CI supply-chain, parity, and release security unit tests (47 tests)",
+          "evidence": "exit 0, 47/47 OK, log sha256 f4d17801c77fef0dc34d2dd8c13e21b56f6f68342a2f3d941ad5028ee310cb68",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:14:33.965555+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "50391500850"
+    }
+  },
+  "digests": {
+    "report": "10e9c19c24e9b20de37f6c75e6d4bb70e3f97406639327671dd915040f29d502"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r8-50391500850",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Pinned the actions/setup-python mirror URL for ubuntu-24.04-riscv in .github/workflows/publish-python.yml to commit SHA 39e9573011622553eeb2c0a791602ab3b551d5d8 per owner Option 2 steering and upstream review. Left CHANGELOG.md untouched because it is outside allowed_paths with review_scope_extension=false."
+}

@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-18T21:53:19.615295+00:00",
+  "cause": {
+    "id": "50391500850",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "branch_head": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "head": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+    "previous_head": "fd62ea1560113987593486f33431b6c1c3ffe886",
+    "report_evidence_id": "report-everruns--bashkit--86-r8-50391500850",
+    "result_status": "pushed",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "record_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 8
+  },
+  "kind": "record_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50395789904
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 9
+  }
+}
