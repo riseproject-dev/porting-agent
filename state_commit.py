@@ -25,6 +25,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -32,6 +33,9 @@ import state
 from common import canonical_json
 
 MAX_ATTEMPTS = 4
+# Seconds to wait before each new fetch of the tip after GitHub refused or
+# dropped one (git exits 128 on a transient server or network error).
+FETCH_BACKOFF = (3, 6)
 
 
 class PublishError(RuntimeError):
@@ -44,6 +48,20 @@ def _git(repo: Path, *args: str, env: dict | None = None, input: str | None = No
     e.update(env or {})
     return subprocess.run(["git", "-C", str(repo), "-c", "core.hooksPath=/dev/null", *args],
                           capture_output=True, text=True, env=e, input=input, check=check)
+
+
+def _fetch_tip(repo: Path, remote: str, branch: str) -> None:
+    """Fetch ``remote/branch`` into ``refs/porting-agent/tip``; a failed fetch
+    is sent again after each delay of ``FETCH_BACKOFF``, then fails with
+    git's own message."""
+    for delay in (*FETCH_BACKOFF, None):
+        p = _git(repo, "fetch", "--quiet", remote, f"+refs/heads/{branch}:refs/porting-agent/tip",
+                 check=False)
+        if p.returncode == 0:
+            return
+        if delay is None:
+            raise PublishError(f"fetch of {branch} failed: {p.stderr.strip()[:300]}")
+        time.sleep(delay)
 
 
 def build(repo: Path, parent: str, records: dict[str, dict], message: str,
@@ -81,7 +99,7 @@ def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str]
     if policy.get("read_only", True):
         raise PublishError("policy is read-only; state publication disabled")
     for _attempt in range(MAX_ATTEMPTS):
-        _git(repo, "fetch", "--quiet", remote, f"+refs/heads/{branch}:refs/porting-agent/tip")
+        _fetch_tip(repo, remote, branch)
         tip = _git(repo, "rev-parse", "refs/porting-agent/tip").stdout.strip()
         if recheck is not None and not recheck(tip):
             raise PublishError("preconditions changed on the new main tip; deferring")

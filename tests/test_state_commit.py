@@ -5,6 +5,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import state
 import state_commit
@@ -69,6 +70,34 @@ class TestStateCommit(unittest.TestCase):
         self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
         self.assertIsNone(publish())
         self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+
+    def test_failed_fetch_is_sent_again(self):
+        """GitHub refusing or dropping one fetch of the tip does not fail the
+        publication: the fetch is sent again after a delay."""
+        real, fetches = state_commit._git, []
+
+        def flaky(repo, *args, **kw):
+            if args[0] == "fetch":
+                fetches.append(args)
+                if len(fetches) == 1:
+                    return real(repo, "fetch", "--quiet", "no-such-remote", "main", check=False)
+            return real(repo, *args, **kw)
+
+        with mock.patch.object(state_commit, "_git", flaky), mock.patch.object(state_commit.time, "sleep") as sleep:
+            sha = state_commit.publish(self.pub, remote="origin", branch="main",
+                                       records_for=lambda tip: {self.path: self.rec},
+                                       message="state", policy=self.p)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+        self.assertEqual(len(fetches), 2)
+        sleep.assert_called_once_with(state_commit.FETCH_BACKOFF[0])
+
+    def test_fetch_failing_every_time_names_the_git_error(self):
+        with mock.patch.object(state_commit.time, "sleep") as sleep, \
+                self.assertRaisesRegex(state_commit.PublishError, "fetch of main failed: .*no-such-remote"):
+            state_commit.publish(self.pub, remote="no-such-remote", branch="main",
+                                 records_for=lambda tip: {self.path: self.rec},
+                                 message="state", policy=self.p)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], list(state_commit.FETCH_BACKOFF))
 
     def test_recheck_failure_defers(self):
         with self.assertRaises(state_commit.PublishError):

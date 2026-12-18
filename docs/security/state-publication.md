@@ -50,6 +50,8 @@ State publication never force-pushes, deletes a state file, merges, or uses a ru
 3. rebuilds the commit on the new tip and validates the complete candidate tree;
 4. tries again, at most 4 attempts in all (`state_commit.MAX_ATTEMPTS`).
 
+A fetch of the tip that GitHub refuses or drops is sent again after 3 and then 6 seconds (`state_commit.FETCH_BACKOFF`); a third failure fails the publication with git's message, and the next tick publishes its own state.
+
 A retry republishes the state commit only. It makes no remote effect again.
 
 ## The ruleset
