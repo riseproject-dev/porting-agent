@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-18T00:21:07.870254+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we proceed with pre-existing, unrelated CI failures on riseproject-upstreaming/python-zstd#1 when all three riscv64 wheel jobs already passed?\n\nOn https://github.com/riseproject-upstreaming/python-zstd/commit/9da4adffced88688d054f7d1d959130cb24a5c55, all three modified riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all Windows/Windows-arm64/macOS-Intel jobs passed in https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 (~13.4 MB wheel bundles each). Remaining failures are unrelated to .github/workflows/build-wheels.yml:\n- 13 untouched legacy workflows (including https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129393143 and debug_build-wheels.yml) fail from bitrot (missing zstd-1.5.6.4.tar.gz), ubuntu-latest drift (php8.5-fpm dpkg), broken rusoft PPA deps, and CPython 3.15 builtins.frozendict.\n- In https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923, 13 macos-latest jobs were cancelled (no_runner) and 13 untouched i686 Linux rows (cp27-cp311, pp37-pp311) failed.\n\nBecause upstream's newest runs (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818632, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818608) passed on 2026-08-23 or never ran, Rule 3 forbids disabling them without human approval.\n\nOptions:\n1. Authorize a fork-only {debug} commit disabling the 13 failing legacy workflows plus macos-* and untouched i686 rows in .github/workflows/build-wheels.yml so fork CI can turn green while keeping riscv64/x86_64/aarch64/Windows active.\n2. Accept the current series as-is and proceed to submission rewrite.\n3. Park riseproject-dev/porting-agent#25 until upstream fixes CI on master.\n\nRecommendation: Option 1 (or Option 2 if green fork CI on unrelated jobs is not required), since all riscv64 jobs already passed.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r4:development_repair",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50187697881"
+    }
+  },
+  "evidence_id": "question-sergey-dryabzhinsky--python-zstd--25-r4-50187697881",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we proceed with pre-existing, unrelated CI failures on riseproject-upstreaming/python-zstd#1 when all three riscv64 wheel jobs already passed?\n\nOn https://github.com/riseproject-upstreaming/python-zstd/commit/9da4adffced88688d054f7d1d959130cb24a5c55, all three modified riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all Windows/Windows-arm64/macOS-Intel jobs passed in https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 (~13.4 MB wheel bundles each). Remaining failures are unrelated to .github/workflows/build-wheels.yml:\n- 13 untouched legacy workflows (including https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129393143 and debug_build-wheels.yml) fail from bitrot (missing zstd-1.5.6.4.tar.gz), ubuntu-latest drift (php8.5-fpm dpkg), broken rusoft PPA deps, and CPython 3.15 builtins.frozendict.\n- In https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923, 13 macos-latest jobs were cancelled (no_runner) and 13 untouched i686 Linux rows (cp27-cp311, pp37-pp311) failed.\n\nBecause upstream's newest runs (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818632, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818608) passed on 2026-08-23 or never ran, Rule 3 forbids disabling them without human approval.\n\nOptions:\n1. Authorize a fork-only {debug} commit disabling the 13 failing legacy workflows plus macos-* and untouched i686 rows in .github/workflows/build-wheels.yml so fork CI can turn green while keeping riscv64/x86_64/aarch64/Windows active.\n2. Accept the current series as-is and proceed to submission rewrite.\n3. Park riseproject-dev/porting-agent#25 until upstream fixes CI on master.\n\nRecommendation: Option 1 (or Option 2 if green fork CI on unrelated jobs is not required), since all riscv64 jobs already passed."
+}

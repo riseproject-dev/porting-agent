@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-18T00:21:07.870254+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "artifact": {
+      "artifact_id": 17178876878,
+      "run_id": "50187697881"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we proceed with pre-existing, unrelated CI failures on riseproject-upstreaming/python-zstd#1 when all three riscv64 wheel jobs already passed?\n\nOn https://github.com/riseproject-upstreaming/python-zstd/commit/9da4adffced88688d054f7d1d959130cb24a5c55, all three modified riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all Windows/Windows-arm64/macOS-Intel jobs passed in https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 (~13.4 MB wheel bundles each). Remaining failures are unrelated to .github/workflows/build-wheels.yml:\n- 13 untouched legacy workflows (including https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129393143 and debug_build-wheels.yml) fail from bitrot (missing zstd-1.5.6.4.tar.gz), ubuntu-latest drift (php8.5-fpm dpkg), broken rusoft PPA deps, and CPython 3.15 builtins.frozendict.\n- In https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923, 13 macos-latest jobs were cancelled (no_runner) and 13 untouched i686 Linux rows (cp27-cp311, pp37-pp311) failed.\n\nBecause upstream's newest runs (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818632, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818608) passed on 2026-08-23 or never ran, Rule 3 forbids disabling them without human approval.\n\nOptions:\n1. Authorize a fork-only {debug} commit disabling the 13 failing legacy workflows plus macos-* and untouched i686 rows in .github/workflows/build-wheels.yml so fork CI can turn green while keeping riscv64/x86_64/aarch64/Windows active.\n2. Accept the current series as-is and proceed to submission rewrite.\n3. Park riseproject-dev/porting-agent#25 until upstream fixes CI on master.\n\nRecommendation: Option 1 (or Option 2 if green fork CI on unrelated jobs is not required), since all riscv64 jobs already passed.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "13 untouched legacy Ubuntu debootstrap workflows (including Build_wheels_for_cpython311_x86_u16.yml run 50129393143) fail on fork PR #1 due to upstream bitrot, ubuntu-latest runner drift (php8.5-fpm dpkg error), broken rusoft PPA dependencies, and CPython 3.15 builtins.frozendict.",
+          "In build-wheels.yml run 50129391923, 13 macos-latest jobs were cancelled (no_runner) and 13 untouched i686 Linux jobs (cp27-cp311, pp37-pp311) failed, while all 3 riscv64 jobs (cp312-*, cp313-*, cp314-*) passed.",
+          "Rule 3 does not permit disabling jobs that passed in their newest upstream run (2026-08-23) or have no upstream run without human direction, and allowed_paths is restricted to .github/workflows/build-wheels.yml."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we proceed with pre-existing, unrelated CI failures on riseproject-upstreaming/python-zstd#1 when all three riscv64 wheel jobs already passed?\n\nOn https://github.com/riseproject-upstreaming/python-zstd/commit/9da4adffced88688d054f7d1d959130cb24a5c55, all three modified riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all Windows/Windows-arm64/macOS-Intel jobs passed in https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 (~13.4 MB wheel bundles each). Remaining failures are unrelated to .github/workflows/build-wheels.yml:\n- 13 untouched legacy workflows (including https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129393143 and debug_build-wheels.yml) fail from bitrot (missing zstd-1.5.6.4.tar.gz), ubuntu-latest drift (php8.5-fpm dpkg), broken rusoft PPA deps, and CPython 3.15 builtins.frozendict.\n- In https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923, 13 macos-latest jobs were cancelled (no_runner) and 13 untouched i686 Linux rows (cp27-cp311, pp37-pp311) failed.\n\nBecause upstream's newest runs (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818632, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/32632818608) passed on 2026-08-23 or never ran, Rule 3 forbids disabling them without human approval.\n\nOptions:\n1. Authorize a fork-only {debug} commit disabling the 13 failing legacy workflows plus macos-* and untouched i686 rows in .github/workflows/build-wheels.yml so fork CI can turn green while keeping riscv64/x86_64/aarch64/Windows active.\n2. Accept the current series as-is and proceed to submission rewrite.\n3. Park riseproject-dev/porting-agent#25 until upstream fixes CI on master.\n\nRecommendation: Option 1 (or Option 2 if green fork CI on unrelated jobs is not required), since all riscv64 jobs already passed.",
+        "expected_head": "9da4adffced88688d054f7d1d959130cb24a5c55",
+        "failure_cluster": "unrelated-upstream-ci-drift-and-no-runner",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Direct job log inspection of https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 (no Actions job-log download tool is exposed; ci-1499428384-50129393143-1 captured logs only for legacy Build_wheels_for_*.yml jobs).",
+          "gh act workflow execution (not needed because no code or workflow changes were made)."
+        ],
+        "validation_performed": [
+          "Inspected fork PR riseproject-upstreaming/python-zstd#1 runs for head 9da4adffced88688d054f7d1d959130cb24a5c55: confirmed all 3 modified riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all Windows/Windows-arm64/macOS-Intel jobs passed in https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923 and uploaded wheels-v4-linux-CPython3.12-v3, wheels-v4-linux-CPython3.13-v3, and wheels-v4-linux-CPython3.14-v3 (~13.4 MB each).",
+          "Inspected .state/evidence/ci-1499428384-50129393143-1.json, .state/evidence/cilog-ci-1499428384-50129393143-1.json, and all 14 failing PR workflow runs on the fork versus their latest upstream runs on sergey-dryabzhinsky/python-zstd.",
+          "Verified docker/setup-qemu-action@v1 src/main.ts only registers binfmt handlers for the requested platforms (arm64,riscv64) and does not affect i686.",
+          "Verified linux/riscv64 reproduction image environment and .github/workflows/build-wheels.yml YAML syntax in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-sergey-dryabzhinsky--python-zstd--25-r4-50187697881",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated whether the 13 failing untouched legacy workflows plus the 13 cancelled macos-latest and 13 failing untouched i686 rows in build-wheels.yml could be disabled via fork-only {debug} commits.",
+          "evidence": "Only macos-latest (no_runner) and the two cp314 legacy workflows (failed upstream in runs 29152373125 and 29152373133) qualify under Rule 3; the other 11 legacy workflows and build-wheels.yml either passed upstream on 2026-08-23 (runs 32632818632, 32632818608) or have zero upstream runs.",
+          "lesson": "Cannot unilaterally disable jobs that passed upstream 4 months ago or have no upstream run; human decision is required.",
+          "outcome": "abandoned",
+          "title": "Rule 3 {debug} commit to disable failing untouched workflows/jobs"
+        },
+        {
+          "description": "Deliver outcome=needs_clarification with operation=none, reporting that all 3 riscv64 jobs passed in run 50129391923 and asking whether to authorize {debug} disabling of the unrelated failing jobs, accept the series as-is, or park until upstream fixes CI.",
+          "evidence": "build-wheels.yml run 50129391923 succeeded on cp312-*, cp313-*, cp314-* Ubuntu 24.04 (artifacts ~13.4 MB each) and all Windows/macOS-Intel jobs; cilog-ci-1499428384-50129393143-1 confirmed unrelated upstream/runner failures.",
+          "lesson": "Do not rerun deterministic unrelated failures (no_change) or violate Rule 3; pause cleanly for human decision.",
+          "outcome": "adopted",
+          "title": "Escalate to human via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited history.json, plan.json, ci-1499428384-50129393143-1.json, and cilog-ci-1499428384-50129393143-1.json",
+          "why": "Identify every failing job and error message from the CI run that triggered this repair task"
+        },
+        {
+          "what": "Queried all 86 workflow runs on riseproject-upstreaming/python-zstd for head 9da4adffced88688d054f7d1d959130cb24a5c55, all 71 jobs and 42 artifacts of build-wheels.yml run 50129391923, and the latest upstream runs on sergey-dryabzhinsky/python-zstd",
+          "why": "Separate riscv64 patch results from pre-existing upstream failures and check Rule 3 eligibility for {debug} commits"
+        },
+        {
+          "what": "Checked docker/setup-qemu-action@v1 src/main.ts and verified the linux/riscv64 reproduction image and build-wheels.yml YAML syntax",
+          "why": "Confirm platforms: 'arm64,riscv64' does not touch i686 and confirm workflow validity"
+        }
+      ],
+      "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499428384-50129393143-1.json shows: missing dist/zstd-1.5.6.4.tar.gz (cp27 armhf), php8.5-fpm dpkg postinst error on Linux 7.0 ubuntu-latest (cp315 i686), broken rusoft PPA libpython3.14-dev (cp314/cp314t), and builtins.frozendict AttributeError (cp315/cp315t).",
+          "what": "13 untouched legacy Build_wheels_for_*.yml and debug_build-wheels.yml workflows failed on fork PR #1"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923: macos-latest jobs queued ~4.5-5h with no runner; cp27-cp311 and pp37-pp311 Ubuntu 24.04 (all with i686) failed at Build wheels step, while cp312-cp314 Ubuntu 24.04 (x86_64 aarch64 riscv64) all passed.",
+          "what": "13 macos-latest jobs cancelled (no_runner) and 13 untouched i686 Linux jobs failed in build-wheels.yml run 50129391923"
+        }
+      ],
+      "history_digest": "e472670a08a669297390ca9b3e4c6b1dfb2462a9eda2bfeed3e584b5ac3f9132",
+      "open_items": [
+        "Human decision needed on whether to authorize a fork-only {debug} commit disabling unrelated failing workflows/jobs, accept head 9da4adffced88688d054f7d1d959130cb24a5c55 for submission rewrite as-is, or park riseproject-dev/porting-agent#25."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork PR #1 CI failures on head 9da4adffced88688d054f7d1d959130cb24a5c55: all 3 riscv64 wheel jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) passed in build-wheels.yml run 50129391923, while 13 untouched legacy workflows and 13 untouched i686 + 13 cancelled macos-latest jobs failed due to upstream runner/PPA drift and runner capacity. Requested human clarification on how to proceed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI build-wheels.yml riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04)",
+          "evidence": "https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923: all 3 jobs succeeded and uploaded ~13.38 MB wheel bundles each",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker image environment and build-wheels.yml YAML syntax",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, gcc 13.3.0, YAML OK (log SHA-256 154838c2f9e77495d46b4fcaec4f67d8013286aa78421a094fd3439c326ef8c8)",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream workflow history comparison for all 14 failing fork PR workflows",
+          "evidence": "Queried sergey-dryabzhinsky/python-zstd runs: latest upstream runs were 2026-08-23 (passing) or absent, except cp314/cp314t which already failed on 2026-07-11",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-17T23:44:30.977272+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50187697881"
+    }
+  },
+  "digests": {
+    "report": "4be4c0415797d0a600147ba9cd41b386ad34781a34788dbc7edceda6d6586e05"
+  },
+  "evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r4-50187697881",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork PR #1 CI failures on head 9da4adffced88688d054f7d1d959130cb24a5c55: all 3 riscv64 wheel jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) passed in build-wheels.yml run 50129391923, while 13 untouched legacy workflows and 13 untouched i686 + 13 cancelled macos-latest jobs failed due to upstream runner/PPA drift and runner capacity. Requested human clarification on how to proceed."
+}

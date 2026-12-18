@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T00:21:07.870254+00:00",
+  "cause": {
+    "id": "review-336724491-173-7825564475",
+    "type": "observation"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "evidence_id": "review-336724491-173-7825564475",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50190279157
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}
