@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-18T23:18:52.134200+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17275592801,
+      "run_id": "50405324686"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "cb15c711397bef7743d0be185a48971a8c9b722c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "All failures in fork Wheel Builder run https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50402368014 (attempt 1) on head cb15c711397bef7743d0be185a48971a8c9b722c are transient ubuntu-24.04-arm container startup crashes unrelated to the riscv64 patch series. Returning outcome=no_change with operation=none so trusted code reruns the failed jobs.\n\nChecklist of CI constraints:\n1. Job 'cp314-cp314t for manylinux_2_31_armv7l' (https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50402368014/job/155507984361, runner GitHub Actions 1000008564): failed immediately after container creation/start at step 'Run cp -R /staticnode/* /staticnodecontainer/' with 'Error response from daemon: container 5b1032392c5fcf169d79779095a8f93d8c0c451c235100998ec99c8ebd7f8597 is not running'. The docker create invocation used the exact same staticnode bind mounts (-v /staticnodehost:/staticnodecontainer:rw,rshared -v /staticnodehost/24:/__e/node24:ro,rshared) and image (ghcr.io/pyca/cryptography-manylinux_2_31:armv7l) as upstream. No code change is needed; verified by sibling job success in the same run, prior fork Wheel Builder run success, and upstream run success.\n2. Job 'cp39-cp39 for manylinux_2_31_armv7l' (https://github.com/riseproject-upstreaming/bcrypt/actions/runs/50402368014/job/155507984372, runner GitHub Actions 1000008554): failed identically at step 'Run cp -R /staticnode/* /staticnodecontainer/' with 'Error response from daemon: container 70aecc52dfb544b6f37b04a05d37f75098c9fdbd037f0e7ef02cb815a3516e59 is not running'. No code change is needed; verified by sibling, prior fork, and upstream successes.\n\nCausal evidence:\n- Same run (50402368014): 42/44 executed jobs succeeded (1 skipped: macos). All 3 manylinux_2_39_riscv64 jobs succeeded (cp39-cp39 job 155507984310, cp314-cp314t job 155507984345, cp315-cp315t job 155507984406), and sibling armv7l job 'cp315-cp315t for manylinux_2_31_armv7l' (job 155507984416) succeeded on the exact same container image and w [truncated: 1271 more characters]",
+        "expected_head": "cb15c711397bef7743d0be185a48971a8c9b722c",
+        "failure_cluster": "transient_ubuntu_24_04_arm_container_startup_crash",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not run gh act (optional; workflow was not modified and live fork CI already verified 42/44 Wheel Builder jobs including 3/3 riscv64 jobs and 31/31 CI jobs on this head).",
+          "Did not rerun failed GitHub Actions jobs directly (workers do not rerun CI; trusted code triggers the rerun upon accepting outcome=no_change)."
+        ],
+        "validation_performed": [
+          "Checked architecture and preinstalled toolchain in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m reported riscv64, Python 3.12.3, rustc/cargo present; exit 0, log sha256 bd070e3604c3f175950b86ca9489a94cbd6a772edadb09ff888782a837528fdb).",
+          "Built bcrypt-5.1.0-cp39-abi3-linux_riscv64.whl, installed it from wheelhouse, passed bcrypt hashpw/checkpw smoke test, and passed 147/147 pytest tests in 40.81s inside the pinned riscv64 reproduction image (exit 0, log sha256 df23b4244666def18a62a1e6f4b9c7db5631b4f3f45cd6a1b3083b4e5013d3cb).",
+          "Audited fork Wheel Builder run 50402368014, fork CI run 50402367985, prior fork Wheel Builder run 50164101819, and upstream pyca/bcrypt Wheel Builder run 48462459307 via github-authenticated."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that cp314-cp314t and cp39-cp39 for manylinux_2_31_armv7l failed before checkout with 'Error response from daemon: container ... is not running' on ubuntu-24.04-arm, while sibling cp315-cp315t armv7l and all 3 manylinux_2_39_riscv64 jobs succeeded in the same run, fork CI run 50402367985 passed completely, and the identical wheel-builder.yml diff passed 44/44 executed jobs in fork run 50164101819.",
+          "evidence": "Fork Wheel Builder 50402368014: 42/44 passed (3/3 riscv64, 1/3 armv7l). Fork CI 50402367985: 31/31 passed. Fork Wheel Builder 50164101819: 44/44 passed. Upstream Wheel Builder 48462459307: 44/44 passed (3/3 armv7l). Local riscv64 repro: exit 0, 147/147 passed, log sha256 df23b4244666def18a62a1e6f4b9c7db5631b4f3f45cd6a1b3083b4e5013d3cb.",
+          "lesson": "When ubuntu-24.04-arm container startup fails transiently on armv7l while sibling jobs, prior runs, and upstream pass, returning outcome=no_change lets trusted code rerun the failed jobs without unnecessary churn.",
+          "outcome": "adopted",
+          "title": "Return no_change to trigger trusted rerun of transient armv7l container startup crashes"
+        },
+        {
+          "description": "Checked whether manylinux_2_31_armv7l qualifies as a job that already fails upstream under Rule 3.",
+          "evidence": "Newest completed upstream pyca/bcrypt Wheel Builder run https://github.com/pyca/bcrypt/actions/runs/48462459307 passed all 3 manylinux_2_31_armv7l jobs (148866080551, 148866080616, 148866080775), and cp315-cp315t armv7l passed in fork run 50402368014.",
+          "lesson": "Do not disable a non-riscv64 job in {debug} when it passes in the latest upstream run.",
+          "outcome": "abandoned",
+          "title": "Disable manylinux_2_31_armv7l in a {debug} commit under Rule 3"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected failing job logs in ci-1499424435-50402368014-1 and compared all jobs of fork Wheel Builder run 50402368014, fork CI run 50402367985, prior fork Wheel Builder run 50164101819, and upstream Wheel Builder run 48462459307.",
+          "why": "To determine whether the armv7l failures were caused by the series, qualify as already failing upstream under Rule 3, or are transient runner infrastructure failures."
+        },
+        {
+          "what": "Ran mandatory riscv64 reproduction (uname -m check, cp39-abi3 wheel build, smoke test, and 147-test pytest suite) inside the pinned ubuntu-24.04-riscv container image.",
+          "why": "Required by the worker reproduction gate for a no_change CI repair Result and to confirm the checkout builds and tests cleanly on riscv64."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 12,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499424435-50402368014-1: 'Error response from daemon: container 5b1032392c5fcf169d79779095a8f93d8c0c451c235100998ec99c8ebd7f8597 is not running' during 'Run cp -R /staticnode/* /staticnodecontainer/' on GitHub Actions 1000008564.",
+          "what": "cp314-cp314t for manylinux_2_31_armv7l failed during container startup on ubuntu-24.04-arm in fork Wheel Builder run 50402368014 (job 155507984361)"
+        },
+        {
+          "evidence": "cilog-ci-1499424435-50402368014-1: 'Error response from daemon: container 70aecc52dfb544b6f37b04a05d37f75098c9fdbd037f0e7ef02cb815a3516e59 is not running' during 'Run cp -R /staticnode/* /staticnodecontainer/' on GitHub Actions 1000008554.",
+          "what": "cp39-cp39 for manylinux_2_31_armv7l failed during container startup on ubuntu-24.04-arm in fork Wheel Builder run 50402368014 (job 155507984372)"
+        }
+      ],
+      "history_digest": "9836210107db50fe5d6fc34516cf7ff26e60ff1151e826e09c0e536dc9401f60",
+      "open_items": [
+        "Trusted code will rerun the 2 failed manylinux_2_31_armv7l jobs in Wheel Builder run 50402368014 on head cb15c711397bef7743d0be185a48971a8c9b722c."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed both failures in fork Wheel Builder run 50402368014 (cp314-cp314t and cp39-cp39 for manylinux_2_31_armv7l) on head cb15c711397bef7743d0be185a48971a8c9b722c as transient ubuntu-24.04-arm container startup crashes unrelated to the riscv64 series. Fork CI run 50402367985 passed 31/31 executed jobs, all 3 manylinux_2_39_riscv64 jobs and sibling cp315-cp315t armv7l passed in run 50402368014, upstream Wheel Builder run 48462459307 passed 3/3 armv7l jobs, and local riscv64 wheel build + 147 pytest tests passed. Returned outcome=no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 reproduction image arch check (uname -m)",
+          "evidence": "exit 0, uname -m reported riscv64, log sha256 bd070e3604c3f175950b86ca9489a94cbd6a772edadb09ff888782a837528fdb",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 cp39-abi3 wheel build, smoke test, and pytest suite",
+          "evidence": "exit 0, built bcrypt-5.1.0-cp39-abi3-linux_riscv64.whl, smoke OK, 147 passed in 40.81s, log sha256 df23b4244666def18a62a1e6f4b9c7db5631b4f3f45cd6a1b3083b4e5013d3cb",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 50402367985 on head cb15c711397bef7743d0be185a48971a8c9b722c",
+          "evidence": "31/31 executed jobs succeeded (1 skipped: macos)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork Wheel Builder run 50402368014 riscv64 jobs on head cb15c711397bef7743d0be185a48971a8c9b722c",
+          "evidence": "3/3 manylinux_2_39_riscv64 jobs succeeded (155507984310, 155507984345, 155507984406)",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream pyca/bcrypt Wheel Builder run 48462459307",
+          "evidence": "44/44 jobs succeeded including all 3 manylinux_2_31_armv7l jobs",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r12:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T22:40:42.775196+00:00",
+      "revision": 12,
+      "task": "development_repair",
+      "worker_run_id": "50405324686"
+    }
+  },
+  "digests": {
+    "report": "2c0e759c225da7604b2dbb8298038e4b47f9d55c073776eb7faec81b972d510b"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r12-50405324686",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed both failures in fork Wheel Builder run 50402368014 (cp314-cp314t and cp39-cp39 for manylinux_2_31_armv7l) on head cb15c711397bef7743d0be185a48971a8c9b722c as transient ubuntu-24.04-arm container startup crashes unrelated to the riscv64 series. Fork CI run 50402367985 passed 31/31 executed jobs, all 3 manylinux_2_39_riscv64 jobs and sibling cp315-cp315t armv7l passed in run 50402368014, upstream Wheel Builder run 48462459307 passed 3/3 armv7l jobs, and local riscv64 wheel build + 147 pytest tests passed. Returned outcome=no_change so trusted code reruns the failed jobs."
+}
