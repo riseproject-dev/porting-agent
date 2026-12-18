@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T22:40:42.775196+00:00",
+  "cause": {
+    "id": "package-comment-7855386093",
+    "type": "tick"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/48#issuecomment-7855386093",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50402966421
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

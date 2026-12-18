@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-18T22:40:42.775196+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17272093484,
+      "run_id": "50395898629"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "cb15c711397bef7743d0be185a48971a8c9b722c",
+    "head_before": "c41b173718440d157b915d630f2a36400353dc48",
+    "patch": {
+      "base": "c41b173718440d157b915d630f2a36400353dc48",
+      "head": "cb15c711397bef7743d0be185a48971a8c9b722c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bcrypt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha d69b5026582f014cccbfe1cb3ba9e513fe540973, committed only .github/workflows/wheel-builder.yml in commit 1 ('Add Linux riscv64 wheel builds', citing RISC-V GitHub Runners [1]), and committed '{debug} Disable macOS runners on fork' in commit 2 disabling jobs.macos in ci.yml (plus removing macos from all-green.needs) and wheel-builder.yml.",
+          "evidence": "YAML syntax valid; riscv64 sdist + cp39-abi3 wheel build + smoke test + 147 pytest tests passed (exit 0, log sha256 1ba7a3ecbecbba33d96bbda07c95d05df52e49134191bf1771efb1b1f7db5c52); same wheel-builder.yml diff passed 44/44 executed jobs in fork run 50164101819; 3 independent reviewers returned OK / OK with notes / OK.",
+          "lesson": "Rewriting from base_sha satisfies max_commits=1, leaves zero upstream changes to ci.yml, and keeps fork CI green via the {debug} commit.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha removing all non-debug ci.yml changes while keeping fork-only {debug} macOS disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit from base_sha touching only .github/workflows/wheel-builder.yml, removing all upstream changes to .github/workflows/ci.yml.",
+          "why": "Explicitly requested by command authority @luhenry in review comment 4983596939 on riseproject-upstreaming/bcrypt#1."
+        },
+        {
+          "what": "Preserved the fork-only {debug} commit disabling macOS runners in ci.yml and wheel-builder.yml (without any linux-riscv64 reference).",
+          "why": "Required by Rule 3 so fork CI (ci.yml triggers on pull_request) does not fail on macos-latest/macos-15 no_runner cancellations (runs 49922296478 and 49922296476); dropped before upstream submission."
+        },
+        {
+          "what": "Validated sdist/wheel build, smoke test, and full pytest suite in the riscv64 reproduction image and ran a 3-reviewer loop.",
+          "why": "Required mandatory riscv64 reproduction and independent review before delivery."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 11,
+      "failures": [
+        {
+          "evidence": "Timed out at 600s on final crate bcrypt-rust; re-ran with 1200s wall-time bound and succeeded (exit 0, 147 passed in 155.38s).",
+          "what": "First riscv64 reproduction docker run timed out at 600s during QEMU-emulated cargo release compilation of bcrypt-rust."
+        }
+      ],
+      "history_digest": "6f6b54a7871794882d4b78cb097f09893c85e5381306de7661c90c519d608a59",
+      "open_items": [
+        "Note for upstream submission: removing .github/workflows/ci.yml changes leaves no riscv64 pytest job in ci.yml (only wheel-builder.yml smoke tests), diverging from plan-pyca--bcrypt--20-r0 and @reaperhulk's comment in pyca/bcrypt#1177 per @luhenry's explicit direction."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "With linux-riscv64 removed from .github/workflows/ci.yml, riscv64 only runs in wheel-builder.yml (triggered on tags/build files, running the 1-line smoke test), diverging from plan-pyca--bcrypt--20-r0 and @reaperhulk's policy in pyca/bcrypt#1177.",
+            "resolution": "Deferred by explicit direction of command authority @luhenry (review comment 4983596939); recorded in open_items ahead of upstream submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No automated riscv64 pytest coverage remains in ci.yml"
+          }
+        ],
+        "round_digests": [
+          "355596c419e7d80f7b4db556c1aac1c30855ef831a831867fd5ca2c4216a1c26"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents (correctness/regressions, tests/CI coverage, and simplicity/scope/security/owner feedback) on series.mbox (sha256 355596c419e7d80f7b4db556c1aac1c30855ef831a831867fd5ca2c4216a1c26). Verdicts: OK, OK with notes, OK. 0 P0, 0 P1, 1 deferred P2 note documenting the intentional removal of riscv64 pytest coverage from ci.yml per @luhenry."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner @luhenry review comment 4983596939 via a clean rewrite from base_sha: removed all non-debug changes to .github/workflows/ci.yml (linux-riscv64 and its all-green.needs entry), retained the verified manylinux_2_39_riscv64 wheel-builder.yml integration in a single non-debug commit, and preserved the fork-only {debug} macOS runner disable commit for fork CI.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check on .github/workflows/ci.yml and .github/workflows/wheel-builder.yml",
+          "evidence": "python3 yaml.safe_load succeeded (ci.yml: 6 jobs, wheel-builder.yml: 4 jobs).",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image arch check (uname -m)",
+          "evidence": "exit 0, uname -m reported riscv64, log sha256 5e1f606089d8aeb246bfa427b9e60a8ff6a67f61bf082e270a6b6521eb1302b8.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 sdist + cp39-abi3 wheel build, smoke test, and pytest suite",
+          "evidence": "exit 0, built bcrypt-5.1.0-cp39-abi3-linux_riscv64.whl, 147 passed in 155.38s, log sha256 1ba7a3ecbecbba33d96bbda07c95d05df52e49134191bf1771efb1b1f7db5c52.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI on new head",
+          "evidence": "Triggers automatically after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r11.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:39:00.839624+00:00",
+      "revision": 11,
+      "task": "development_repair",
+      "worker_run_id": "50395898629"
+    }
+  },
+  "digests": {
+    "report": "4b4fdffc103dca70e03064105a6aa518f6598edfd70a8d6ac0b77833abe3265e"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r11-50395898629",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner @luhenry review comment 4983596939 via a clean rewrite from base_sha: removed all non-debug changes to .github/workflows/ci.yml (linux-riscv64 and its all-green.needs entry), retained the verified manylinux_2_39_riscv64 wheel-builder.yml integration in a single non-debug commit, and preserved the fork-only {debug} macOS runner disable commit for fork CI."
+}

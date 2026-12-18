@@ -1,0 +1,924 @@
+{
+  "collected_at": "2026-12-18T22:40:42.775196+00:00",
+  "contribution_id": "pyca--infra/630",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "docker/setup-buildx-action",
+              "sha": "594f3bf4285d9ea8dc53c9a0c9c4092420091003",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "docker/login-action",
+              "sha": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+              "version": "v4.8.0"
+            },
+            {
+              "name": "docker/build-push-action",
+              "sha": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+              "version": "v7.4.0"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "sha": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+              "version": "v4.2.2"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "          # ppc64le distro images\n          - {TAG_NAME: \"cryptography-runner-ubuntu-rolling:ppc64le\", DOCKERFILE_PATH: \"runners/ubuntu\", BUILD_ARGS: \"RELEASE=rolling\", RUNNER: \"ubuntu-24.04-ppc64le-p10\"}\n\n          # ppc64le manylinux images\n          - {TAG_NAME: \"cryptography-manylinux_2_28:ppc64le\", DOCKERFILE_PATH: \"cryptography-linux\", BUILD_ARGS: \"PYCA_RELEASE=manylinux_2_28_ppc64le\", RUNNER: \"ubuntu-24.04-ppc64le-p10\"}\n          - {TAG_NAME: \"cryptography-manylinux_2_34:ppc64le\", DOCKERFILE_PATH: \"cryptography-linux\", BUILD_ARGS: \"PYCA_RELEASE=manylinux_2_34_ppc64le\", RUNNER: \"ubuntu-24.04-ppc64le-p10\"}",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-docker-images.yml",
+          "proposed_change": "@@ -80,6 +80,12 @@ jobs:\n           # ppc64le manylinux images\n           - {TAG_NAME: \"cryptography-manylinux_2_28:ppc64le\", DOCKERFILE_PATH: \"cryptography-linux\", BUILD_ARGS: \"PYCA_RELEASE=manylinux_2_28_ppc64le\", RUNNER: \"ubuntu-24.04-ppc64le-p10\"}\n           - {TAG_NAME: \"cryptography-manylinux_2_34:ppc64le\", DOCKERFILE_PATH: \"cryptography-linux\", BUILD_ARGS: \"PYCA_RELEASE=manylinux_2_34_ppc64le\", RUNNER: \"ubuntu-24.04-ppc64le-p10\"}\n+\n+          # riscv64 distro images\n+          - {TAG_NAME: \"cryptography-runner-ubuntu-rolling:riscv64\", DOCKERFILE_PATH: \"runners/ubuntu\", BUILD_ARGS: \"RELEASE=rolling\", RUNNER: \"ubuntu-24.04-riscv\"}\n+\n+          # riscv64 manylinux images\n+          - {TAG_NAME: \"cryptography-manylinux_2_39:riscv64\", DOCKERFILE_PATH: \"cryptography-linux\", BUILD_ARGS: \"PYCA_RELEASE=manylinux_2_39_riscv64\", RUNNER: \"ubuntu-24.04-riscv\"}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-ppc64le-p10"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "docker/setup-buildx-action",
+            "docker/build-push-action",
+            "rustup (inside Dockerfiles)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-static-node.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-ppc64le-p10"
+            }
+          ],
+          "toolchain_setup": [
+            "docker build (Alpine apk gcc/g++/ninja)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update OpenSSL version to 4.1.1 (#806)",
+          "Migrate ppc64le CI to Power10 runners (#804)",
+          "Preserve rustup-managed files in Ubuntu runner images (#798)",
+          "Trim the debian, rhel, fedora and alpine runner images (#793)",
+          "Reduce the size of the ubuntu runner images (#791)",
+          "Add ppc64le support to Docker images (#703)"
+        ],
+        "observations": "PyCA squash-merges pull requests onto `main` with GitHub's `(#N)` suffix. Human-authored commits use concise, imperative, sentence-case titles without conventional-commit prefixes and without trailing periods (e.g., `Migrate ppc64le CI to Power10 runners`, `Add ppc64le support to Docker images`). No DCO `Signed-off-by:` or CLA is required; the 56 `Signed-off-by:` lines in the sample are exclusively from `dependabot[bot]`. Keep contributions to a single clean commit (or a small focused series).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "b4ffcb624c11..aaac3e365ed9 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`b4ffcb624c11..aaac3e365ed9`): squash-merged PRs with `(#N)` suffix, median title length 51 chars, p90 63 chars, max 83 chars, 0 trailing periods, 80% capitalized first word, no required conventional-commit prefix, and no `Signed-off-by:` requirement for human commits (all 56 `Signed-off-by:` trailers are from `dependabot[bot]`).",
+            "url": "https://github.com/pyca/infra/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 83,
+          "median": 51,
+          "p90": 63
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Adhere to the Python Community Code of Conduct across all PyCA repositories.",
+          "Keep Dockerfile changes minimal and comments concise (`#792`).",
+          "Use `ubuntu-rolling` as the standard test distro and modern manylinux targets only for new architectures (`#703`).",
+          "Verify all CI jobs pass on native runners without cross-compilation or QEMU (`#716`, `#749`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "pyca/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains only `.github/`, `LICENSE`, `LICENSE.APACHE`, `LICENSE.BSD`, `README.md`, `cryptography-linux/`, `runners/`, `staticnode/`, and `windows/`; no `CONTRIBUTING` or `DEVELOPMENT` document exists.",
+            "url": "https://github.com/pyca/infra/tree/main"
+          },
+          {
+            "finding": "PyCA adheres to the Python Community Code of Conduct across all repositories.",
+            "url": "https://cryptography.io/en/latest/community/"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pyca/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/`; no PR template exists at root, `.github/`, `docs/`, or org-level `pyca/.github` (HTTP 404).",
+            "url": "https://github.com/pyca/infra/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use `ubuntu-rolling` for the Linux distro runner and skip legacy `manylinux2014` for new architectures (`#703`).",
+          "Use native per-architecture runners (`ubuntu-24.04-riscv`), never QEMU or cross-compilation (`#716`, `#749`).",
+          "Keep Dockerfile comments short and focused (`#792`).",
+          "Ensure `runners/ubuntu` passes the `Check Rust component manifests` CI step (`#798`).",
+          "Ensure `cryptography-manylinux_2_39:riscv64` provides `/staticnode/24/bin/node` and builds within CI timeouts without an 8+ hour from-source Node.js build."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-docker-images.yml",
+            "reviewers": [
+              {
+                "expectations": "Use `ubuntu-rolling` for the distro runner, skip legacy `manylinux2014` for new architectures, keep build args accurate, and ensure all CI builds pass on native runners.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/703#pullrequestreview-3021385953",
+                  "https://github.com/pyca/infra/pull/703#pullrequestreview-3021860695",
+                  "https://github.com/pyca/infra/pull/804#pullrequestreview-5974704204"
+                ],
+                "role": "PyCA core maintainer"
+              },
+              {
+                "expectations": "Match existing per-architecture native runner topology and keep CI job runtimes fast and reliable.",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/703#pullrequestreview-3021402760",
+                  "https://github.com/pyca/infra/pull/791#pullrequestreview-5242808073"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-static-node.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and verify static Node.js builds and tests pass in a reasonable time.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/702#pullrequestreview-3020652683",
+                  "https://github.com/pyca/infra/pull/804#pullrequestreview-5974704204"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cryptography-linux/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Keep package installation blocks clean and ensure the resulting image works with `pyca/bcrypt` and `pyca/cryptography` container jobs.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/703#pullrequestreview-3021967028",
+                  "https://github.com/pyca/infra/pull/806#pullrequestreview-6137276919"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cryptography-linux/install_openssl.sh",
+            "reviewers": [
+              {
+                "expectations": "Preserve SBOM generation (`generate_sbom.py`) and static OpenSSL installation under `/opt/pyca/cryptography/openssl`.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/806#pullrequestreview-6137276919"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cryptography-linux/openssl-version.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep OpenSSL version and SHA-256 unchanged unless intentionally bumping OpenSSL; preserve existing build flags.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/806#pullrequestreview-6137276919"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "runners/ubuntu/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Keep comments brief and preserve rustup component manifests so `rustup component remove` passes in CI.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/792#pullrequestreview-5243494326",
+                  "https://github.com/pyca/infra/pull/798#pullrequestreview-5390966704"
+                ],
+                "role": "PyCA core maintainer"
+              },
+              {
+                "expectations": "Keep Ubuntu runner image size lean while preserving functional `gcc`, Python venv, and `rustup`.",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/791#pullrequestreview-5242808073"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "staticnode/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Avoid accidental deletions or unnecessary changes and keep static Node.js build times practical.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/702#pullrequestreview-3011494530",
+                  "https://github.com/pyca/infra/pull/755#pullrequestreview-4124517199"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "staticnode/Dockerfile-test",
+            "reviewers": [
+              {
+                "expectations": "Verify the built Node.js binary executes cleanly inside the target manylinux container.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/infra/pull/702#pullrequestreview-3020652683"
+                ],
+                "role": "PyCA core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/build-docker-images.yml, .github/workflows/build-static-node.yml, cryptography-linux/*, runners/ubuntu/Dockerfile, staticnode/*"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in `pyca/infra`. `@alex` and `@reaperhulk` reviewed and merged `#703` (`.github/workflows/build-docker-images.yml` and `cryptography-linux/Dockerfile`).",
+            "url": "https://github.com/pyca/infra/pull/703"
+          },
+          {
+            "finding": "`@reaperhulk` authored and `@alex` approved `#804` touching both `.github/workflows/build-docker-images.yml` and `.github/workflows/build-static-node.yml`.",
+            "url": "https://github.com/pyca/infra/pull/804"
+          },
+          {
+            "finding": "`@reaperhulk` authored and `@alex` reviewed/approved `#792` touching `runners/ubuntu/Dockerfile`.",
+            "url": "https://github.com/pyca/infra/pull/792"
+          },
+          {
+            "finding": "`@alex` reviewed and approved `#702` touching `.github/workflows/build-static-node.yml` and `staticnode/Dockerfile`.",
+            "url": "https://github.com/pyca/infra/pull/702"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyca--infra/630",
+    "dependency_graph": {
+      "assessment": "`pyca/infra` is a container-infrastructure repository with no package-registry release, so it is absent from `project-graph` (which indexes `debian`, `npm`, `pypi`, and `maven`).\n\nCompared against the repository checkout, `pyca/infra`'s actual build dependencies are container base images (`ubuntu:rolling`, `quay.io/pypa/manylinux_2_39_riscv64`, `alpine:latest`), OpenSSL 4.1.1 source tarball (`github.com/openssl/openssl`), Node.js v24.14.1 (`nodejs.org` / `unofficial-builds.nodejs.org`), `rustup`, and distro packages (`gcc`, `perl-IPC-Cmd`, `perl-Time-Piece`, `binutils`, `libssl-dev`, `libffi-dev`, `python3-dev`). Its downstream consumers (`bcrypt`, `cryptography`, and `PyNaCl`) are present in `project-graph` as PyPI packages.",
+      "canonical_project": "pyca/infra",
+      "query": {
+        "sparql_downstream_pyca": "SELECT ?pkg ?name ?ver WHERE { ?pkg <https://purl.org/packagegraph/ontology/core#packageName> ?name . FILTER(LCASE(STR(?name)) IN (\"cryptography\", \"bcrypt\", \"pynacl\", \"pyca-infra\", \"infra\")) OPTIONAL { ?pkg <https://purl.org/packagegraph/ontology/core#hasVersion> ?ver } } LIMIT 30",
+        "sparql_infra": "SELECT ?s ?p ?o WHERE { ?s <https://purl.org/packagegraph/ontology/core#packageName> ?name . FILTER(LCASE(STR(?name)) IN (\"pyca-infra\", \"pyca/infra\", \"infra\")) ?s ?p ?o } LIMIT 30"
+      },
+      "result": {
+        "distributions_indexed": [
+          "debian",
+          "npm",
+          "pypi",
+          "maven"
+        ],
+        "downstream_pyca_packages_present": [
+          "PyNaCl",
+          "bcrypt",
+          "cryptography"
+        ],
+        "infra_bindings": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyca/infra` builds and publishes PyCA CI runner and manylinux Docker images to GHCR (`ghcr.io/pyca/*`).",
+      "No `riscv64` images are published yet; upstream PR `#749` is open and blocked by a missing `static-nodejs-riscv64` image (`#754` timed out at 8h).",
+      "Decision: `develop` (`configuration_integration`) per owner direction in `riseproject-dev/porting-agent#630` to add both requested `riscv64` images.",
+      "Next: add `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` on `ubuntu-24.04-riscv` and resolve the Node 24 dependency."
+    ],
+    "history": [
+      {
+        "decision": "`@ffgan` proposed decoupling Node.js from `cryptography-linux/Dockerfile` and using Docker + QEMU for `rv64` builds. `@alex` and `@reaperhulk` rejected QEMU and explained that Node.js is required inside the container for GitHub Actions JS actions; `@ffgan` closed the issue to wait for native hardware.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/pyca/infra/issues/716#issuecomment-3331783304",
+          "https://github.com/pyca/infra/issues/716#issuecomment-3332139422",
+          "https://github.com/pyca/infra/issues/716#issuecomment-3341024553"
+        ],
+        "reviewers": [
+          "`@alex`",
+          "`@reaperhulk`"
+        ],
+        "url": "https://github.com/pyca/infra/issues/716"
+      },
+      {
+        "decision": "`@gounthar` requested adding `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` using RISE `ubuntu-24.04-riscv` runners; tracked by open PR `#749`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pyca/infra/issues/748"
+      },
+      {
+        "decision": "`@gounthar` opened `#749` to add both requested `riscv64` images. Maintainers rejected cross-compilation, accepted `bcrypt` CI speed on `ubuntu-24.04-riscv`, and enabled RISE runners, but CI failed because `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` is missing. On 2026-12-18, `@alex` stated official RISC-V support in `cryptography` is unlikely given current performance.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154146158",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154770545",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4161585050",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4224032407",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4250990194",
+          "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+        ],
+        "reviewers": [
+          "`@alex`",
+          "`@reaperhulk`"
+        ],
+        "url": "https://github.com/pyca/infra/pull/749"
+      },
+      {
+        "decision": "`@gounthar` opened `#754` to add `ubuntu-24.04-riscv` to `build-static-node.yml` and `staticnode/Dockerfile`. After pinning `alpine:3.21` (GCC 15 ICE), using `binutils` instead of `binutils-gold`, and adding `--openssl-no-asm`, the job still exceeded 8 hours and was cancelled.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/754#issuecomment-4255880311",
+          "https://github.com/pyca/infra/pull/754#issuecomment-4261260813"
+        ],
+        "reviewers": [
+          "`@alex`",
+          "`@reaperhulk`"
+        ],
+        "url": "https://github.com/pyca/infra/pull/754"
+      },
+      {
+        "decision": "`@gounthar` requested `linux_riscv64` PyPI wheels for `pyca/cryptography`. `@alex` closed the issue on 2026-06-06 citing the >8 hour `staticnode` build time on RISC-V, inviting reopening when faster RISC-V builders become available.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4362033929",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659"
+        ],
+        "reviewers": [
+          "`@alex`",
+          "`@reaperhulk`"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/14460"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alex Gaynor (`@alex`)",
+        "role": "PyCA core maintainer and primary reviewer/merger of `pyca/infra` PRs.",
+        "sources": [
+          "https://github.com/pyca/infra/pull/804#pullrequestreview-5974704204",
+          "https://github.com/pyca/infra/pull/806#pullrequestreview-6137276919",
+          "https://github.com/pyca/infra/pull/703#pullrequestreview-3021967028",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154146158"
+        ]
+      },
+      {
+        "name": "Paul Kehrer (`@reaperhulk`)",
+        "role": "PyCA core maintainer, primary author/reviewer of Docker image and OpenSSL infrastructure changes in `pyca/infra`.",
+        "sources": [
+          "https://github.com/pyca/infra/pull/791#pullrequestreview-5242808073",
+          "https://github.com/pyca/infra/pull/703#pullrequestreview-3021402760",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154770545",
+          "https://github.com/pyca/infra/pull/804"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Images are built and validated via GitHub Actions workflows:\n\n- `.github/workflows/build-docker-images.yml` (`Docker Image Builder`): builds all Linux runner and manylinux images using `docker/setup-buildx-action` and `docker/build-push-action` (`outputs: type=docker` on PRs, `type=registry,compression=zstd` with `actions/attest-build-provenance` on pushes to `main`, weekly Friday schedules, and `workflow_dispatch`). For `runners/ubuntu` images it runs a post-build smoke test: `docker run --rm --pull=never ghcr.io/pyca/<TAG_NAME> rustup component remove cargo llvm-tools-preview rustc rust-std`.\n- `.github/workflows/build-static-node.yml` (`Build Static Node.js Container`): builds `staticnode/Dockerfile` (Node.js v24.14.1 statically linked in Alpine) and tests it inside a `quay.io/pypa/manylinux2014_<arch>` container via `staticnode/Dockerfile-test` running `/staticnode/bin/node -e \"console.log('hello world'); console.log(process.version)\"`.\n- `.github/workflows/build-macos-openssl.yml` and `.github/workflows/build-windows-openssl.yml`: build OpenSSL artifacts for macOS and Windows (not applicable to `linux/riscv64`).",
+      "build_systems": [
+        "Docker Buildx",
+        "GitHub Actions",
+        "GNU Make (OpenSSL)",
+        "Ninja (static Node.js)"
+      ],
+      "languages": [
+        "Dockerfile",
+        "Shell",
+        "Python",
+        "Batchfile"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via `docker manifest inspect ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` returning `denied` (package/tag absent), whereas `ghcr.io/pyca/cryptography-manylinux_2_34:ppc64le` returns a valid OCI image index.",
+          "kind": "container_image",
+          "name": "ghcr.io/pyca/cryptography-manylinux_2_39:riscv64",
+          "riscv64": "absent",
+          "url": "https://github.com/orgs/pyca/packages"
+        },
+        {
+          "evidence": "Verified via `docker manifest inspect ghcr.io/pyca/cryptography-runner-ubuntu-rolling:riscv64` returning `manifest unknown`.",
+          "kind": "container_image",
+          "name": "ghcr.io/pyca/cryptography-runner-ubuntu-rolling:riscv64",
+          "riscv64": "absent",
+          "url": "https://github.com/orgs/pyca/packages"
+        },
+        {
+          "evidence": "Verified via `docker manifest inspect ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` returning `denied`; `.github/workflows/build-static-node.yml` only builds for `x86_64`, `aarch64`, and `ppc64le`.",
+          "kind": "container_image",
+          "name": "ghcr.io/pyca/static-nodejs-riscv64:v24.14.1",
+          "riscv64": "absent",
+          "url": "https://github.com/orgs/pyca/packages"
+        }
+      ],
+      "riscv64_toolchain": "All base container and compiler toolchains required for the two requested images support `linux/riscv64`:\n\n- Base images: `ubuntu:rolling` publishes a native `linux/riscv64` OCI manifest (verified via `docker manifest inspect ubuntu:rolling`). `quay.io/pypa/manylinux_2_39_riscv64` is published by PyPA and runs Rocky Linux 10.3 with GNU libc 2.39, GCC, Perl 5.40, Make, curl, readelf, yum/dnf, and CPython 3.9 through 3.15t (verified via `docker run --platform linux/riscv64`).\n- Rust toolchain: `riscv64gc-unknown-linux-gnu` is a Rust Tier 2 host and target platform supported by `rustup` (`https://sh.rustup.rs`) with `rustc`, `cargo`, `rust-std`, and `llvm-tools-preview`.\n- OpenSSL 4.1.1: `cryptography-linux/install_openssl.sh` compiles `openssl-4.1.1` from source with `./config no-zlib no-shared no-module no-comp no-apps no-docs no-sm2-precomp no-atexit enable-ec_nistp_64_gcc_128`, which supports 64-bit `linux64-riscv64` with GCC.\n- Node.js 24 (`v24.14.1`): Official `nodejs.org/dist/v24.14.1/` does not ship `linux-riscv64` binaries; `unofficial-builds.nodejs.org/download/release/v24.14.1/` publishes `node-v24.14.1-linux-riscv64.tar.xz` with `SHASUMS256.txt`, while building static Node.js v24 from source in Alpine on `ubuntu-24.04-riscv` exceeded 8 hours in `#754`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-docker-images.yml",
+        ".github/workflows/build-static-node.yml",
+        "cryptography-linux/Dockerfile",
+        "cryptography-linux/install_openssl.sh",
+        "cryptography-linux/openssl-version.sh",
+        "runners/ubuntu/Dockerfile",
+        "staticnode/Dockerfile",
+        "staticnode/Dockerfile-test"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the bounded changes on the fork branch `riscv64-dev` and verify both new `ubuntu-24.04-riscv` matrix jobs pass in `.github/workflows/build-docker-images.yml`.",
+        "Confirm `/staticnode/24/bin/node --version` executes cleanly inside `cryptography-manylinux_2_39:riscv64` so downstream `pyca/bcrypt` `wheel-builder.yml` jobs can consume it unchanged.",
+        "Keep the commit series to a single concise commit matching `pyca/infra` conventions (sentence-case imperative title, no trailing period, brief Dockerfile comments)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All Dockerfiles, OpenSSL build scripts, and GitHub Actions build workflows involved in constructing `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` (and `staticnode` if touched) are covered.",
+          "paths": [
+            ".github/workflows/build-docker-images.yml",
+            ".github/workflows/build-static-node.yml",
+            "cryptography-linux/Dockerfile",
+            "cryptography-linux/install_openssl.sh",
+            "cryptography-linux/openssl-version.sh",
+            "runners/ubuntu/Dockerfile",
+            "staticnode/Dockerfile",
+            "staticnode/Dockerfile-test"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`build-docker-images.yml` runs the `Check Rust component manifests` smoke test on `runners/ubuntu` images, and `build-static-node.yml` validates static Node.js via `staticnode/Dockerfile-test`.",
+          "paths": [
+            ".github/workflows/build-docker-images.yml",
+            ".github/workflows/build-static-node.yml",
+            "staticnode/Dockerfile-test"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Both workflows publish container images to `ghcr.io/pyca/*` on pushes to `main` (and weekly schedules for `build-docker-images.yml`, including `actions/attest-build-provenance`); there is no separate release workflow or repository.",
+          "paths": [
+            ".github/workflows/build-docker-images.yml",
+            ".github/workflows/build-static-node.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "The Dockerfiles define the packaged OCI container images published to GHCR; `pyca/infra` has no PyPI, Cargo, npm, or distribution package manifests.",
+          "paths": [
+            "cryptography-linux/Dockerfile",
+            "runners/ubuntu/Dockerfile",
+            "staticnode/Dockerfile"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 12-line high-level overview that does not list architectures, runners, or image tags; no documentation file in `pyca/infra` requires modification.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`pyca/infra` contains only Dockerfiles, shell scripts, a small Python SBOM script (`cryptography-linux/generate_sbom.py`), a Windows batch file, and a ppc64le musl patch for abseil; there are no native source files to port.",
+          "paths": []
+        }
+      ],
+      "rationale": "The owner (`@luhenry`, `authority: true`) explicitly instructed in `riseproject-dev/porting-agent#630` to add `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` to `pyca/infra` and open a new PR regardless of `#749`.\n\n### Architecture precedent and runner topology\n\n`pyca/infra` uses a dedicated native-per-architecture runner topology in `.github/workflows/build-docker-images.yml` (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`/`armv7l`, and `ubuntu-24.04-ppc64le-p10` for `ppc64le`), and maintainers explicitly rejected QEMU (`#716`) and cross-compilation (`#749`). Adding `ubuntu-24.04-riscv` directly follows the `ppc64le` precedent (`#703`, `#804`). Per `#703`, new architectures add `cryptography-runner-ubuntu-rolling:<arch>` as the standard test distro and only modern manylinux targets (`manylinux_2_39_riscv64`, the first official PyPA manylinux image for `riscv64`).\n\n### Technical feasibility and solving the `#749`/`#754` blocker\n\nLive verification on `linux/riscv64` via Docker confirmed:\n\n- `ubuntu:rolling` publishes a native `linux/riscv64` manifest.\n- `quay.io/pypa/manylinux_2_39_riscv64` is Rocky Linux 10.3 with GNU libc 2.39, GCC, Perl 5.40, Make, readelf, yum/dnf, and CPython 3.9 through 3.15t, and lacks Perl's `IPC::Cmd` module by default -- confirming `cryptography-linux/Dockerfile` must include `riscv64` in its `yum -y install binutils perl perl-IPC-Cmd perl-Time-Piece` block.\n- `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` does not exist on GHCR, which caused `#749` to fail immediately at `FROM ghcr.io/pyca/static-nodejs-${NODE24_ARCH_RELEASE}`. Meanwhile, `#754` showed that compiling static Node.js v24 from source in Alpine on `ubuntu-24.04-riscv` exceeds 8 hours.\n- Unlike `manylinux2014` (glibc 2.17) or `musllinux` (musl), `manylinux_2_39_riscv64` already ships glibc 2.39. Downstream `pyca/bcrypt` and `pyca/cryptography` `wheel-builder.yml` jobs mount `/staticnodehost/24:/__e/node24:ro,rshared` and run `cp -R /staticnode/* /staticnodecontainer/`, so `/staticnode/24/bin/node` must exist in the image. On `riscv64`, `cryptography-linux/Dockerfile` can avoid pulling the non-existent `ghcr.io/pyca/static-nodejs-riscv64` image by parameterizing the `staticnodejs24` stage (or using `scratch` for `riscv64`) and installing Node.js v24.14.1 into `/staticnode/24/` from the verified `unofficial-builds.nodejs.org/download/release/v24.14.1/node-v24.14.1-linux-riscv64.tar.xz` tarball (with SHA-256 verification) or via Rocky 10 packages if Node 24 is available. This avoids the 8+ hour Alpine source build and lets `build-docker-images.yml` succeed on PRs directly.\n\n### Risks and maintainer position\n\nOn 2026-12-18 (`#749#issuecomment-7854340443`), `@alex` noted that official RISC-V support in `cryptography` is unlikely given current hardware speed, though both `@alex` and `@reaperhulk` earlier approved proceeding for `pyca/bcrypt` (`#749#issuecomment-4158947566`, `#749#issuecomment-4161585050`). Additionally, `build-docker-images.yml` has `timeout-minutes: 20`; building OpenSSL 4.1.1 (`make -j4`) on `ubuntu-24.04-riscv` must be verified to finish within that budget (or use `make -j$(nproc)` / an adjusted timeout if needed).",
+      "required_changes": [
+        "Add `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` matrix entries using `ubuntu-24.04-riscv` in `.github/workflows/build-docker-images.yml`.",
+        "Add `riscv64` to the `yum -y install binutils perl perl-IPC-Cmd perl-Time-Piece` condition in `cryptography-linux/Dockerfile`.",
+        "Resolve the `staticnodejs24` dependency for `riscv64` in `cryptography-linux/Dockerfile` and `.github/workflows/build-docker-images.yml` so `/staticnode/24/bin/node` is populated without pulling the non-existent `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` image or running an 8+ hour Alpine source build.",
+        "Verify `cryptography-runner-ubuntu-rolling:riscv64` passes the `Check Rust component manifests` step and `cryptography-manylinux_2_39:riscv64` builds OpenSSL 4.1.1, generates `/opt/pyca/cryptography/openssl/sbom.json`, and installs `rustup` within the CI job timeout."
+      ],
+      "risks": "1. Upstream acceptance risk: `@alex` commented on 2026-12-18 (`#749`) that official RISC-V support in `cryptography` is unlikely at current hardware speed, though `bcrypt` speed was previously accepted; maintainers may also scrutinize using `unofficial-builds.nodejs.org` versus a source-built static Node.js binary.\n2. Timeout risk: `build-docker-images.yml` has `timeout-minutes: 20`; compiling OpenSSL 4.1.1 with `make -j4` plus `rustup` installation on `ubuntu-24.04-riscv` may need `make -j$(nproc)` or a modest timeout adjustment if it exceeds 20 minutes.\n3. Runner architecture string: `build-docker-images.yml` lowercases `${{ runner.arch }}`; verify the exact value emitted on `ubuntu-24.04-riscv` during fork CI.",
+      "target_matrix": "Two Linux `riscv64` container images on native `ubuntu-24.04-riscv` runners: `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:riscv64` (`runners/ubuntu`, `RELEASE=rolling`) and `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` (`cryptography-linux`, `PYCA_RELEASE=manylinux_2_39_riscv64`, Rocky Linux 10.3 / glibc 2.39 with CPython 3.9-3.15t, OpenSSL 4.1.1, Rust stable, and `/staticnode/24/bin/node`).",
+      "why": [
+        "Owner direction in `riseproject-dev/porting-agent#630` explicitly requests adding `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` in a new PR.",
+        "Both base images (`ubuntu:rolling` and `quay.io/pypa/manylinux_2_39_riscv64`) exist natively for `linux/riscv64`, and `pyca` already uses dedicated per-architecture native runners.",
+        "The prior `#749` blocker (`ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` missing, `#754` timing out at 8h) can be solved cleanly in `cryptography-linux/Dockerfile` because `manylinux_2_39` already ships glibc 2.39."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked cryptography.io/en/latest/community/ for official channels and ran web search for any PyCA or cryptography blog."
+        },
+        "findings": "PyCA does not operate an official blog or news site; announcements and policy updates are published via `cryptography.io` documentation, GitHub, and `cryptography-dev@python.org`.",
+        "justification": "Authoritative channel discovery on `https://cryptography.io/en/latest/community/` confirms PyCA has no official blog; web search also returned no PyCA blog.",
+        "queries": [
+          "pi-web-access fetch_content https://cryptography.io/en/latest/community/",
+          "pi-web-access web_search 'pyca cryptography blog riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Official community page enumerates only the mailing list, GitHub repositories/issues, documentation at `cryptography.io`, and IRC `#pyca` on Libera.Chat; PyCA does not maintain an official blog.",
+            "url": "https://cryptography.io/en/latest/community/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 6 workflows in pyca/infra, recent run histories for build-docker-images.yml (134 runs) and build-static-node.yml (32 runs), and verified base images and missing GHCR tags via docker."
+        },
+        "findings": "CI in `pyca/infra` is healthy and fork-friendly:\n\n- No fork guards (`github.repository == 'pyca/infra'`) block PR CI on forks. On `pull_request`, `build-docker-images.yml` skips GHCR login/attestation and builds images locally (`outputs: type=docker`), and `Pull existing image` ignores missing tags (`|| true`).\n- `build-docker-images.yml` sets `timeout-minutes: 20` on the `build` job. Compiling OpenSSL 4.1.1 (`make -j4`) plus installing packages and rustup inside `manylinux_2_39_riscv64` may approach or exceed 20 minutes on `ubuntu-24.04-riscv` if not tuned (e.g., `make -j$(nproc)` or a slightly higher timeout).\n- `build-docker-images.yml` computes `NODE24_ARCH_RELEASE=$arch:${NODE24_VERSION}` from `runner.arch` (`riscv64:v24.14.1`) and passes it to `cryptography-linux/Dockerfile`, which unconditionally runs `FROM ghcr.io/pyca/static-nodejs-${NODE24_ARCH_RELEASE}`. Because `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` does not exist on GHCR, any PR build of `cryptography-manylinux_2_39:riscv64` fails immediately unless `cryptography-linux/Dockerfile` handles `riscv64` without pulling that missing image (for example via a separate/parameterized stage or downloading/installing Node.js v24 for `manylinux_2_39_riscv64`, since `manylinux_2_39` already has glibc 2.39 and does not strictly require a musl-static Node binary).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) pyca/infra",
+          "github-authenticated actions_list(list_workflow_runs) build-docker-images.yml, build-static-node.yml",
+          "Inspect fork/.github/workflows/build-docker-images.yml and fork/.github/workflows/build-static-node.yml",
+          "Docker live checks on quay.io/pypa/manylinux_2_39_riscv64 and ubuntu:rolling"
+        ],
+        "sources": [
+          {
+            "finding": "Builds 27 Linux runner and manylinux images with `timeout-minutes: 20`, no fork guards (pushes and attestations are gated on `push`/`schedule`/`workflow_dispatch` on `refs/heads/main`), and runs `rustup component remove` smoke tests on `runners/ubuntu`.",
+            "url": "https://github.com/pyca/infra/blob/main/.github/workflows/build-docker-images.yml"
+          },
+          {
+            "finding": "Builds `ghcr.io/pyca/static-nodejs-<arch>:v24.14.1` on `ubuntu-latest`, `ubuntu-24.04-arm`, and `ubuntu-24.04-ppc64le-p10`, testing inside `manylinux2014_<arch>`. Recent runs on `main` take ~1h10m to ~1h50m.",
+            "url": "https://github.com/pyca/infra/blob/main/.github/workflows/build-static-node.yml"
+          },
+          {
+            "finding": "Most recent scheduled `Docker Image Builder` run on `main` (2026-12-18) succeeded in ~5 minutes across all 27 images.",
+            "url": "https://github.com/pyca/infra/actions/runs/50190688534"
+          },
+          {
+            "finding": "Most recent `Build Static Node.js Container` run on `main` (2026-11-19, PR `#804`) succeeded in 1h 50m.",
+            "url": "https://github.com/pyca/infra/actions/runs/44521199656"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation in pyca/infra (README.md, LICENSE files) and the authoritative PyCA platform-support documentation on cryptography.io (installation and FAQ)."
+        },
+        "findings": "`pyca/infra/README.md` is minimal and does not list supported architectures, runners, or contribution steps, so no documentation file in `pyca/infra` needs updating for `riscv64`. The authoritative PyCA platform policy lives in `cryptography.io/en/latest/faq/`, which states that shipping wheels for a new CPU architecture requires running CI tests on every commit via a reliable, fast, free runner provider.",
+        "highlights": [
+          "`pyca/infra/README.md` does not list architectures or image tags, so no documentation update is needed in `pyca/infra`.",
+          "PyCA's official FAQ (`cryptography.io/en/latest/faq/`) requires per-commit CI testing on fast, reliable, free runners before shipping wheels for a new architecture."
+        ],
+        "queries": [
+          "Read fork/README.md and fork/LICENSE*",
+          "pi-web-access fetch_content https://cryptography.io/en/latest/installation/",
+          "pi-web-access fetch_content https://cryptography.io/en/latest/faq/"
+        ],
+        "sources": [
+          {
+            "finding": "Brief 12-line overview stating `pyca/infra` holds Docker container and OpenSSL build configurations published to GHCR on merge; lists no specific architectures or contribution rules.",
+            "url": "https://github.com/pyca/infra/blob/main/README.md"
+          },
+          {
+            "finding": "Official FAQ section 'Will you upload wheels for my non-x86 non-ARM64 CPU architecture?' requires running tests on every commit in CI on a provider with sufficient capacity and performance that does not regress contributor experience.",
+            "url": "https://cryptography.io/en/latest/faq/"
+          },
+          {
+            "finding": "Lists currently tested platforms: x86-64 (CentOS Stream 9/10, Fedora, Ubuntu 22.04/24.04/26.04/rolling, Debian Bookworm/Trixie/Sid, Alpine), ARM64 (macOS, Ubuntu rolling, Alpine), ARMv7l (Ubuntu rolling), and `ppc64le` (Ubuntu rolling); riscv64 is not listed.",
+            "url": "https://cryptography.io/en/latest/installation/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report exists for `pyca/infra` (or for its downstream PyCA packages) in `riseproject-dev/sw-ecosystem/project-reports` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml`; no report matches `pyca/infra` or any synonym.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem/project-reports (584 files)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem/projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 reports; none match `pyca/infra`, `pyca/cryptography`, `pyca/bcrypt`, or `pyca/pynacl` (only unrelated `golang-org-x-crypto.md` and `linux-crypto.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Lists `bcrypt` (`pyca/bcrypt`), `cryptography` (`pyca/cryptography`), and `PyNaCl` (`pyca/pynacl`), but does not list `pyca/infra`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Queried the official HyperKitty archive of cryptography-dev@python.org (discovered via cryptography.io/en/latest/community/) for 'riscv', 'riscv64', and 'RISC-V'."
+        },
+        "findings": "Direct HyperKitty archive searches on `cryptography-dev@python.org` returned zero messages for `riscv`, `riscv64`, and `RISC-V`. All RISC-V discussions for PyCA have occurred on GitHub issues and pull requests (`#716`, `#748`, `#749`, `#754`, `pyca/cryptography#14460`).",
+        "queries": [
+          "pi-web-access fetch_content(raw) https://mail.python.org/archives/search?mlist=cryptography-dev%40python.org&q=riscv",
+          "pi-web-access fetch_content(raw) https://mail.python.org/archives/search?mlist=cryptography-dev%40python.org&q=riscv64",
+          "pi-web-access fetch_content(raw) https://mail.python.org/archives/search?mlist=cryptography-dev%40python.org&q=RISC-V"
+        ],
+        "sources": [
+          {
+            "finding": "Official PyCA developer mailing list archive on mail.python.org; active archive with monthly threads through December 2026.",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/"
+          },
+          {
+            "finding": "HyperKitty archive search returned 0 messages for 'riscv' (and 0 messages each for 'riscv64' and 'RISC-V').",
+            "url": "https://mail.python.org/archives/search?mlist=cryptography-dev%40python.org&q=riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments by PyCA maintainers across RISC-V PRs/issues and recent architecture/Dockerfile PRs in pyca/infra."
+        },
+        "findings": "Alex Gaynor (`@alex`) and Paul Kehrer (`@reaperhulk`) are the active maintainers and reviewers of `pyca/infra`. Their stated constraints are clear:\n\n- Native runners only: no QEMU (`#716`) and no cross-compilation (`#749`).\n- Standard image set for new architectures: `ubuntu-rolling` for the distro runner and modern manylinux only (`manylinux_2_39` for `riscv64`).\n- Keep Dockerfiles and comments concise and clean (`#792`, `#702`).\n- CI performance is a hard bar: `bcrypt` speed was accepted (`#749`), while an 8+ hour static Node.js build (`#754`) is unacceptable, and `@alex` cautioned on 2026-12-18 that `cryptography` itself is unlikely to adopt RISC-V on current hardware.",
+        "highlights": [
+          "`@alex` and `@reaperhulk` require native runners (no QEMU or cross-compilation) and `ubuntu-rolling` plus modern manylinux for new architectures.",
+          "Maintainers accepted `bcrypt` CI speed on `ubuntu-24.04-riscv` and enabled RISE runners, but an 8+ hour `staticnode` build (`#754`) is a blocker.",
+          "Keep Dockerfile changes minimal and comments concise; `@alex` explicitly asks to trim long comments in reviews (`#792`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(reviews/review_comments/comments) pyca/infra #749, #754, #702, #703, #755, #791, #792, #793, #798, #804, #806",
+          "github-authenticated issue_read(get_comments) pyca/infra#716, pyca/cryptography#14460"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` explicitly rejected cross-compilation due to maintenance burden and failure modes, and later suggested starting with `pyca/bcrypt` (`#749#issuecomment-4158947566`) and enabled RISE runners (`#749#issuecomment-4224032407`).",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4154146158"
+          },
+          {
+            "finding": "`@reaperhulk` stated `cryptography` CI targets 2-4 minutes end-to-end, but accepted `bcrypt`'s ~2m55s warm / ~4m38s total job speed (`#749#issuecomment-4161585050`).",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4154770545"
+          },
+          {
+            "finding": "On 2026-12-18, `@alex` commented that given present hardware performance, official RISC-V support in `cryptography` is very unlikely.",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+          },
+          {
+            "finding": "`@alex` and `@reaperhulk` required new architectures to skip `manylinux2014` and use `ubuntu-rolling` as the standard test distro (`#703#discussion_r2208367719`).",
+            "url": "https://github.com/pyca/infra/pull/703#discussion_r2208099858"
+          },
+          {
+            "finding": "`@alex` requested keeping Dockerfile comments concise ('trim down the comments they're all way too long') before approving.",
+            "url": "https://github.com/pyca/infra/pull/792#pullrequestreview-5243494326"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GHCR image publication for pyca/infra and traced downstream release consumers in pyca/bcrypt and pyca/cryptography."
+        },
+        "findings": "`pyca/infra` publishes container images directly to GHCR (`ghcr.io/pyca/*`) on merge to `main` and on weekly Friday schedules; there is no separate release repository. Downstream consumers (`pyca/bcrypt` and `pyca/cryptography`) pull `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:<arch>` for CI testing (no `/staticnode` mount) and `ghcr.io/pyca/cryptography-manylinux*` for wheel building (mounting `/staticnodehost/24:/__e/node24` and copying `/staticnode/*` into `/staticnodecontainer/`). Therefore, `cryptography-manylinux_2_39:riscv64` must provide a working `/staticnode/24/bin/node` binary for downstream `wheel-builder.yml` workflows to reuse the shared matrix without deviating.",
+        "queries": [
+          "docker manifest inspect ghcr.io/pyca/cryptography-manylinux_2_39:riscv64, cryptography-runner-ubuntu-rolling:riscv64, static-nodejs-riscv64:v24.14.1, cryptography-manylinux_2_34:ppc64le",
+          "github-authenticated get_file_contents pyca/bcrypt/.github/workflows/wheel-builder.yml and ci.yml",
+          "github-authenticated get_file_contents pyca/cryptography/.github/workflows/wheel-builder.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Consumes `ghcr.io/pyca/cryptography-manylinux*` as GitHub Actions `container:` jobs with `/staticnodehost/24:/__e/node24:ro,rshared` and `cp -R /staticnode/* /staticnodecontainer/`, requiring `/staticnode/24/bin/node` inside every manylinux image.",
+            "url": "https://github.com/pyca/bcrypt/blob/main/.github/workflows/wheel-builder.yml"
+          },
+          {
+            "finding": "Consumes `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:<arch>` directly as `container:` jobs without mounting `/staticnodehost`.",
+            "url": "https://github.com/pyca/bcrypt/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Consumes `ghcr.io/pyca/cryptography-manylinux*` with the same `/staticnodehost/24:/__e/node24` volume mount and `/opt/pyca/cryptography/openssl/sbom.json` SBOM generated by `cryptography-linux/install_openssl.sh`.",
+            "url": "https://github.com/pyca/cryptography/blob/main/.github/workflows/wheel-builder.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read complete immutable tracking issue description, full history.json conversation (4 items, 0 prior plans, 0 timeline entries), and live comments on riseproject-dev/porting-agent#630."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#630` was opened by `@luhenry` (`authority: true`) on 2026-12-18 with zero follow-up comments and no prior pipeline attempts or plans. The owner's explicit direction is to add both `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` images to `pyca/infra` and open a new PR even though `#749` is already open. Note that on the same day `@luhenry` also commented on `#749` explaining that `pyca/bcrypt` riscv64 support (`riseproject-upstreaming/bcrypt#1`) would prefer using `cryptography-manylinux_2_39:riscv64` so riscv64 matches other architectures.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#630"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` (`authority: true`) requested adding `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` to `pyca/infra`, explicitly instructing to ignore that `#749` is already open and open a new PR anyway. No additional comments exist on the tracking issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open (2 total) and recent closed (30 of 47 total) issues in pyca/infra plus cross-checked pyca/cryptography#14460; read every comment on #748, #716, and pyca/cryptography#14460."
+        },
+        "findings": "Three upstream issues document PyCA's RISC-V history:\n\n- `#716` (Sept 2025, closed): `@ffgan` asked to decouple Node.js from `cryptography-linux/Dockerfile` and demonstrated a QEMU build without Node.js. `@alex` and `@reaperhulk` rejected QEMU and explained that `cryptography-linux` images carry Node.js specifically so GitHub Actions container jobs can run JS actions.\n- `#748` (Mar 2026, open): `@gounthar` requested `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` on RISE `ubuntu-24.04-riscv` runners, accompanied by `#749`.\n- `pyca/cryptography#14460` (Mar-Jun 2026, closed): `@alex` closed the `cryptography` wheel request because infra dependencies (`static-nodejs` in `#754`) could not build in under 8 hours on available RISC-V hardware, while inviting reopening when faster hardware or builds are available.",
+        "queries": [
+          "github-authenticated search_issues(pyca/infra, 'riscv riscv64 rv64')",
+          "github-authenticated list_issues(pyca/infra, state=OPEN)",
+          "github-authenticated list_issues(pyca/infra, state=CLOSED)",
+          "github-authenticated issue_read(get + get_comments) pyca/infra#748, pyca/infra#716, pyca/cryptography#14460"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@gounthar` requesting `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` using RISE `ubuntu-24.04-riscv` runners; linked to PR `#749`. Zero comments on the issue itself.",
+            "url": "https://github.com/pyca/infra/issues/748"
+          },
+          {
+            "finding": "Closed issue by `@ffgan` proposing to remove Node.js from `cryptography-linux/Dockerfile` and use QEMU for rv64. `@alex` explained Node.js is required for GitHub Actions container jobs (`actions/checkout`, `actions/upload-artifact`) and reiterated that every supported arch must run in normal CI. `@reaperhulk` stated containers exist for PyCA's own CI and QEMU will not meet performance requirements.",
+            "url": "https://github.com/pyca/infra/issues/716"
+          },
+          {
+            "finding": "Closed issue requesting `linux_riscv64` wheels for `pyca/cryptography`. `@alex` and `@reaperhulk` stated CI requirements (3+ concurrent ephemeral jobs, <10 min, 99%+ uptime, free community-operated GitHub integration) and closed it on 2026-06-06 because building infra dependencies took over 8 hours on RISC-V.",
+            "url": "https://github.com/pyca/cryptography/issues/14460"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all open PRs (2 total: #749 and #754), all 22 architecture-related PRs, and the 25 most recently updated closed PRs in pyca/infra, including full comment and review threads."
+        },
+        "findings": "Upstream PR history reveals both the exact architecture precedent (`#702`, `#703`, `#804`) and the exact blocker encountered by prior RISC-V attempts (`#749`, `#754`):\n\n- Architecture precedent: PyCA uses dedicated native per-architecture runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `ubuntu-24.04-ppc64le-p10`) rather than QEMU on `ubuntu-latest`. For new architectures (`#703`), maintainers require `cryptography-runner-ubuntu-rolling:<arch>` as the standard test distro and modern manylinux targets only (skipping `manylinux2014`).\n- RISC-V attempts: `#749` added the two requested images and added `riscv64` to the `yum` block in `cryptography-linux/Dockerfile`, and maintainers enabled RISE `ubuntu-24.04-riscv` runners for `pyca` after confirming `bcrypt` CI fit within budget. `#749` failed solely because `cryptography-linux/Dockerfile` pulls `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1`, which does not exist. `#754` attempted to build static Node.js v24 from source in Alpine on `ubuntu-24.04-riscv`, hit a GCC 15 ICE on Alpine 3.22, lacked `binutils-gold` on riscv64, and was cancelled after 8 hours even after `#755` trimmed Node.js features.",
+        "queries": [
+          "github-authenticated search_pull_requests(pyca/infra, 'riscv')",
+          "github-authenticated search_pull_requests(pyca/infra, 'riscv64')",
+          "github-authenticated search_pull_requests(pyca/infra, 'manylinux_2_39 OR loong64 OR ppc64le OR s390x OR aarch64')",
+          "github-authenticated list_pull_requests(pyca/infra, state=open)",
+          "github-authenticated list_pull_requests(pyca/infra, state=closed, perPage=25)",
+          "github-authenticated pull_request_read(get/files/comments/reviews) #749, #754, #702, #703, #755, #789, #804"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@gounthar` adding `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` to `.github/workflows/build-docker-images.yml` and `riscv64` to `cryptography-linux/Dockerfile`. Blocked because `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` does not exist. Maintainers accepted `bcrypt` speed (`~2m55s` warm) and enabled RISE runners on 2026-04-10, though `@alex` commented on 2026-12-18 that official RISC-V support in `cryptography` is unlikely at current speed.",
+            "url": "https://github.com/pyca/infra/pull/749"
+          },
+          {
+            "finding": "Open PR by `@gounthar` adding `ubuntu-24.04-riscv` to `.github/workflows/build-static-node.yml`, replacing `binutils-gold` with `binutils`, adding `--openssl-no-asm`, pinning `alpine:3.21` (GCC 15 ICE on Alpine 3.22), and generalizing `staticnode/Dockerfile-test` to `MANYLINUX_IMAGE`. Timed out and was cancelled at 8 hours on `ubuntu-24.04-riscv` (13h 10m on SpacemiT K1).",
+            "url": "https://github.com/pyca/infra/pull/754"
+          },
+          {
+            "finding": "Merged PR adding `ppc64le` to `.github/workflows/build-static-node.yml` and `staticnode/Dockerfile`; reviewed and approved by `@alex`.",
+            "url": "https://github.com/pyca/infra/pull/702"
+          },
+          {
+            "finding": "Merged PR adding `ppc64le` to `.github/workflows/build-docker-images.yml` and `cryptography-linux/Dockerfile`. `@alex` and `@reaperhulk` requested skipping `manylinux2014` for new architectures and using `ubuntu-rolling` as the standard test distro.",
+            "url": "https://github.com/pyca/infra/pull/703"
+          },
+          {
+            "finding": "Merged PR by `@reaperhulk` switching `staticnode/Dockerfile` to `ninja` with `--without-inspector --with-intl=none` to speed up Node.js builds.",
+            "url": "https://github.com/pyca/infra/pull/755"
+          },
+          {
+            "finding": "Closed unmerged PR by `@reaperhulk` testing `clang`/`lld` at `-O2` and dropping SQLite and amaro in `staticnode/Dockerfile` to reduce build time.",
+            "url": "https://github.com/pyca/infra/pull/789"
+          },
+          {
+            "finding": "Merged PR by `@reaperhulk` (approved by `@alex`) migrating `ppc64le` CI from `ubuntu-24.04-ppc64le` to `ubuntu-24.04-ppc64le-p10` across both `build-docker-images.yml` and `build-static-node.yml`.",
+            "url": "https://github.com/pyca/infra/pull/804"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched cryptography.io community, installation, and FAQ pages and searched web results for PyCA website references to RISC-V."
+        },
+        "findings": "The official PyCA website (`cryptography.io`) documents the project's communication channels and platform support policy. It lists `x86-64`, `ARM64`, `ARMv7l`, and `ppc64le` as tested Linux architectures and makes no mention of `riscv64` support.",
+        "queries": [
+          "pi-web-access fetch_content https://cryptography.io/en/latest/community/",
+          "pi-web-access fetch_content https://cryptography.io/en/latest/faq/",
+          "pi-web-access web_search 'cryptography.io platform support riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists all official PyCA channels: `cryptography-dev@python.org` mailing list, GitHub source and issue tracker, `cryptography.io` docs, and `#pyca` on `irc.libera.chat`.",
+            "url": "https://cryptography.io/en/latest/community/"
+          },
+          {
+            "finding": "Confirms the architecture-support policy requiring per-commit CI testing without regressing contributor experience; no RISC-V specific announcement exists.",
+            "url": "https://cryptography.io/en/latest/faq/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pyca/infra` maintains the Docker images and OpenSSL build scripts that power CI and wheel building across PyCA repositories (`pyca/cryptography`, `pyca/bcrypt`, and `pyca/pynacl`), publishing container images to GitHub Container Registry (`ghcr.io/pyca/*`).\n\nCurrently `pyca/infra` publishes `x86_64`, `aarch64`, `armv7l`, and `ppc64le` images on native per-architecture runners (`ubuntu-latest`, `ubuntu-24.04-arm`, and `ubuntu-24.04-ppc64le-p10`), with no `riscv64` images published. Upstream issue `#748` and PR `#749` proposed adding `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` on `ubuntu-24.04-riscv`, and maintainers enabled RISE RISC-V runners for the `pyca` org after confirming `bcrypt` CI speed was acceptable. However, `#749` failed because `cryptography-linux/Dockerfile` unconditionally pulls `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1`, and PR `#754` to compile static Node.js v24 from source in Alpine exceeded 8 hours and was cancelled. On 2026-12-18, `@alex` also noted on `#749` that official RISC-V support in `cryptography` is unlikely given present hardware speed.\n\nFollowing the owner's authority instruction in `riseproject-dev/porting-agent#630` to add `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` and open a new PR regardless of `#749`, this plan recommends `develop` under `configuration_integration`. We verified live on `linux/riscv64` via Docker that `ubuntu:rolling` has a `linux/riscv64` manifest and `quay.io/pypa/manylinux_2_39_riscv64` is Rocky Linux 10.3 (glibc 2.39) missing Perl's `IPC::Cmd` module by default (confirming the `yum` install block in `cryptography-linux/Dockerfile` must include `riscv64`). The development patch must also solve the `staticnodejs24` stage for `riscv64` so `build-docker-images.yml` succeeds cleanly within its job timeout without requiring an 8+ hour from-source Node.js build.",
+    "tracking_issue_description_digest": "0494ae833ec73409375ee1961b1ad861573d53e5c15221d5cc5fc7b47a20491b"
+  },
+  "digests": {
+    "artifact": "sha256:87b6fd73cb3b810c82ac8f06bc1036fc5a6adbe4d6a4729ff96ae054ab7db4bf"
+  },
+  "evidence_id": "plan-pyca--infra--630-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `pyca/infra` per owner direction in `riseproject-dev/porting-agent#630` to add `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` on native `ubuntu-24.04-riscv` runners. Verified `ubuntu:rolling` and `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3, glibc 2.39, missing `perl-IPC-Cmd`) live on `linux/riscv64`, and identified the exact `#749`/`#754` blocker (`ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` absent and >8h source build) along with a bounded path to populate `/staticnode/24/bin/node` for `manylinux_2_39_riscv64`."
+}

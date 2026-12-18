@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-18T22:40:42.775196+00:00",
+  "cause": {
+    "id": "50395898629",
+    "type": "result"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "branch_head": "cb15c711397bef7743d0be185a48971a8c9b722c",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "cb15c711397bef7743d0be185a48971a8c9b722c",
+    "previous_head": "c41b173718440d157b915d630f2a36400353dc48",
+    "report_evidence_id": "report-pyca--bcrypt--20-r11-50395898629",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50402966421
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
