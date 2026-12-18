@@ -99,6 +99,7 @@ class TestCommandFeedback(unittest.TestCase):
                                          {"body": '/upstreaming resume revision=3 reason=r',
                                           "user": {"login": "luhenry"}})
         self.assertIn("the contribution is already active", active)
+        self.assertIn("The latest status entry on this issue says what to do now.", active)
 
     def test_repeated_pause_explains_that_pause_remains_effective(self):
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "pause",

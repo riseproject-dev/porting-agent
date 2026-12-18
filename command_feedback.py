@@ -94,8 +94,11 @@ def render(receipt: dict, original: dict) -> str:
                      "Nothing to do. To continue it, post:", f'/upstreaming resume{suffix} reason="..."',
                      why=False)
     if reason == "not paused" and verb == "resume":
-        return reply("nothing changed: the contribution is already active.", "Nothing to do.",
-                     why=False)
+        # An active contribution may still wait for a person (a submission, an
+        # answer): the reply points to the status entry, which names that step.
+        return reply("nothing changed: the contribution is already active.",
+                     "Nothing to do for this command. The latest status entry on this issue says "
+                     "what to do now.", why=False)
     if reason == commands.ENDED_RESUME:
         return reply("nothing changed: the contribution has ended, and no command resumes it.",
                      "Nothing to do.", why=False)
