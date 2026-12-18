@@ -1,0 +1,526 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "25ee52797207bc7e4d01b3ed46237dfd026c3034",
+    "jobs": [
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316043,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316442,
+        "name": "Tests (3.10)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316501,
+        "name": "Tests (3.13-dev)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316511,
+        "name": "Tests (3.6)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316518,
+        "name": "Tests (3.7)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316538,
+        "name": "non-Linux (macos-12, 3.8)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316555,
+        "name": "Tests (3.8)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316568,
+        "name": "Tests (3.11)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316583,
+        "name": "Tests (3.12)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316593,
+        "name": "Linux (manylinux_2_39_riscv64, cp310*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316600,
+        "name": "non-Linux (macos-12, 3.9)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316610,
+        "name": "non-Linux (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316615,
+        "name": "Linux (manylinux1_i686, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316616,
+        "name": "Tests (3.9)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316646,
+        "name": "non-Linux (macos-12, 3.7)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316654,
+        "name": "Linux (manylinux_2_24_aarch64, cp311*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316684,
+        "name": "Linux (manylinux_2_39_riscv64, cp313*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316696,
+        "name": "Linux (manylinux_2_28_aarch64, cp313*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316698,
+        "name": "non-Linux (macos-12, 3.11)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316703,
+        "name": "non-Linux (macos-12, 3.13-dev)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316745,
+        "name": "non-Linux (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316750,
+        "name": "non-Linux (windows-latest, 3.7)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316764,
+        "name": "Linux (musllinux_1_1_x86_64, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316790,
+        "name": "Linux (manylinux_2_24_aarch64, cp38*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316795,
+        "name": "Linux (manylinux_2_24_x86_64, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316799,
+        "name": "non-Linux (macos-12, 3.12)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316802,
+        "name": "Linux (manylinux_2_39_riscv64, cp312*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316814,
+        "name": "Linux (manylinux1_x86_64, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316831,
+        "name": "Tests (2.7)",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316844,
+        "name": "non-Linux (windows-latest, 3.8)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316845,
+        "name": "non-Linux (windows-latest, 3.13-dev)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316856,
+        "name": "non-Linux (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316889,
+        "name": "Linux (manylinux_2_24_aarch64, cp39*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316903,
+        "name": "Linux (manylinux_2_28_aarch64, cp312*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316912,
+        "name": "non-Linux (windows-latest, 3.6)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316921,
+        "name": "non-Linux (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316930,
+        "name": "non-Linux (macos-12, 3.10)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314316935,
+        "name": "Linux (manylinux_2_28_x86_64, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 154314316953,
+        "name": "non-Linux (macos-12, 3.6)",
+        "runner_labels": [
+          "macos-12"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 154314316991,
+        "name": "Linux (manylinux_2_24_aarch64, cp37*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314317066,
+        "name": "Linux (manylinux_2_39_riscv64, cp311*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314317115,
+        "name": "Linux (manylinux_2_24_aarch64, cp310*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 154314317212,
+        "name": "Linux (manylinux_2_24_i686, cp*)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/acora",
+    "repository_id": 1499995749,
+    "run_attempt": 1,
+    "run_id": 50056018258,
+    "test_merge_sha": null,
+    "workflow_id": 457296975,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-18T12:44:41.253794+00:00",
+  "contribution_id": "scoder--acora/59",
+  "debug_present": false,
+  "evidence_id": "ci-1499995749-50056018258-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'non-Linux (windows-latest, 3.11)' failed (failure)",
+    "job 'Linux (manylinux1_i686, cp*)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.9)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.7)' failed (failure)",
+    "job 'Linux (manylinux_2_24_aarch64, cp38*)' failed (failure)",
+    "job 'Linux (manylinux1_x86_64, cp*)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.8)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.13-dev)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.10)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.6)' failed (failure)",
+    "job 'non-Linux (windows-latest, 3.12)' failed (failure)",
+    "job 'Linux (manylinux_2_24_aarch64, cp37*)' failed (failure)",
+    "job 'sdist' did not execute (cancelled)",
+    "job 'Tests (3.10)' did not execute (cancelled)",
+    "job 'Tests (3.13-dev)' did not execute (cancelled)",
+    "job 'Tests (3.6)' did not execute (cancelled)",
+    "job 'Tests (3.7)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.8)' did not execute (cancelled)",
+    "job 'Tests (3.8)' did not execute (cancelled)",
+    "job 'Tests (3.11)' did not execute (cancelled)",
+    "job 'Tests (3.12)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.9)' did not execute (cancelled)",
+    "job 'Tests (3.9)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.7)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.11)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.13-dev)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.12)' did not execute (cancelled)",
+    "job 'Tests (2.7)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.10)' did not execute (cancelled)",
+    "job 'non-Linux (macos-12, 3.6)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50056018258 attempt 1: failed"
+}
