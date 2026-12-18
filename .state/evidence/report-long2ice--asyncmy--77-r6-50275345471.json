@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-18T10:39:10.940986+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17216518503,
+      "run_id": "50275345471"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "724b62720264a3c5dd1be4de841b46af448bb71a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Review and CI constraint checklist:\n- Review feedback `review-336724491-173-7837181998` (https://github.com/long2ice/asyncmy/pull/173#issuecomment-7837181998, posted by `@luhenry` on 2026-12-18T10:06:56Z): quotes the earlier review from `@long2ice` (https://github.com/long2ice/asyncmy/pull/173#issuecomment-7825564475) and replies \"Absolutely, will do! Thanks for the feedback :)\". It introduces no new requests beyond `@long2ice`'s comment, which was already implemented on branch `riscv64` by commit `724b62720264a3c5dd1be4de841b46af448bb71a` (https://github.com/long2ice/asyncmy/commit/724b62720264a3c5dd1be4de841b46af448bb71a, pushed in `report-long2ice--asyncmy--77-r4-50193169930`). Verified on `724b62720264a3c5dd1be4de841b46af448bb71a` that `.github/workflows/pypi.yml` removes `ubuntu-24.04-riscv` from `build_wheels`, adds `build_wheels_riscv64` on GitHub-hosted `ubuntu-latest` with `docker/setup-qemu-action@v4` (`platforms: riscv64`) and `pypa/cibuildwheel@v4.3.3` (`CIBW_ARCHS_LINUX: riscv64`) partitioned into 4 balanced shards (4 wheels per shard across all 16 `manylinux_2_39_riscv64`/`musllinux_1_2_riscv64` `cp310`-`cp315t` targets plus future CPython pickup via `CIBW_SKIP`), and includes `build_wheels_riscv64` in `upload.needs`.\n- CI evidence `ci-1499937829-50040834603-1` (https://github.com/riseproject-upstreaming/asyncmy/actions/runs/50040834603): passed; no CI failure is reported.\n- Plan `plan-long2ice--asyncmy--77-r0` and history check: `git log --follow -- .github/workflows/pypi.yml` confirms `be94419ec44d6890c3641c004e6d4bb3f7eceb1e..724b62720264a3c5dd1be4de841b46af448bb71a` contains 2 commits (`560cea9a`, `724b6272`, matching `commit_rules.max_commits: 2`), touches only `.github/workflows/pypi.yml`, contains no `{debug}` commits (`upstream_facing: true`), and leaves `CHANGELOG.md` unchanged (no unreleased section on `dev`).\n- Therefore no code or workflow edit is required (`outcome: \"no_change\"`, `operation: \"none\"`).",
+        "expected_head": "724b62720264a3c5dd1be4de841b46af448bb71a",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "End-to-end GitHub Actions execution of build_wheels_riscv64 with docker/setup-qemu-action@v4 and pypa/cibuildwheel@v4.3.3 on ubuntu-latest (Docker-in-Docker is not supported in this sandbox and upstream_facing: true forbids {debug} PR triggers).",
+          "Full riscv64 wheel compilation and non-DB pytest suite were not re-run because the tree at 724b62720264a3c5dd1be4de841b46af448bb71a is unchanged from report-long2ice--asyncmy--77-r4-50193169930, where that build and 135 unit tests already passed (log sha256 218222e08f2309f40bd360a9c030f3b2849240d170e70f91a007221f05e4d725)."
+        ],
+        "validation_performed": [
+          "Inspected full task history, upstream PR https://github.com/long2ice/asyncmy/pull/173 comments/reviews, fork workflow runs, and git diff be94419ec44d6890c3641c004e6d4bb3f7eceb1e..724b62720264a3c5dd1be4de841b46af448bb71a.",
+          "Ran riscv64 container verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 confirming uname -m == riscv64 (Python 3.12.3, GCC 13.3.0), absence of ubuntu-24.04-riscv, presence of docker/setup-qemu-action@v4 + CIBW_ARCHS_LINUX: riscv64, and exact 16/16 disjoint fnmatch sharding (4 targets per shard) plus future CPython pickup (exit 0, log sha256 64aacc3d1d239a41e2efedfa87d4ed3fd692c78f5baeccf5c74d3906b269ba27).",
+          "Validated fork/.github/workflows/pypi.yml YAML structure with PyYAML (4 jobs: build_wheels, build_wheels_riscv64, build_sdist, upload; build_wheels_riscv64 listed in upload.needs)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cross-checked comment 7837181998 against comment 7825564475 and commit 724b62720264a3c5dd1be4de841b46af448bb71a, verified .github/workflows/pypi.yml syntax and 4-shard fnmatch coverage in the pinned ubuntu-24.04-riscv container, and returned outcome no_change with operation none.",
+          "evidence": "Comment 7837181998 only acknowledges comment 7825564475; commit 724b6272 already replaces ubuntu-24.04-riscv with 4-shard build_wheels_riscv64 on ubuntu-latest using docker/setup-qemu-action@v4 and cibuildwheel@v4.3.3; container check exited 0 (log sha256 64aacc3d1d239a41e2efedfa87d4ed3fd692c78f5baeccf5c74d3906b269ba27).",
+          "lesson": "When a human owner's reply on the upstream PR only acknowledges maintainer feedback that a prior revision commit already implemented, returning no_change avoids redundant commits and respects max_commits: 2.",
+          "outcome": "adopted",
+          "title": "Verify existing head 724b6272 satisfies triggering comment and return no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json, upstream PR long2ice/asyncmy#173 comments/reviews, and git diff be94419ec44d..724b62720264.",
+          "why": "Determine whether comment 7837181998 introduced any new requirement beyond what commit 724b6272 already implemented."
+        },
+        {
+          "what": "Verified .github/workflows/pypi.yml in the pinned ubuntu-24.04-riscv container and with PyYAML.",
+          "why": "Confirm riscv64 container architecture, workflow validity, absence of ubuntu-24.04-riscv, and exact 16-target fnmatch sharding across the 4 ubuntu-latest QEMU matrix jobs."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "fc32ab3ce3c1dae86d8b202c987e97eb6bd9aff7f831028daa689f63b82cb8c4",
+      "open_items": [
+        "End-to-end GitHub Actions execution of build_wheels_riscv64 on ubuntu-latest with docker/setup-qemu-action@v4 has not yet run on the fork (no Docker-in-Docker in sandbox and upstream_facing: true forbids {debug} triggers)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Returned no_change on upstream branch riscv64 (head 724b62720264a3c5dd1be4de841b46af448bb71a): triggering comment 7837181998 by @luhenry only quotes and acknowledges @long2ice's earlier review (7825564475), which commit 724b6272 already implemented in full.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv container check (uname -m, Python 3.12.3, GCC 13.3.0, pypi.yml assertions, 16-target fnmatch partition)",
+          "evidence": "exit 0, uname -m == riscv64, 16/16 unique targets (4 per shard) and future CPython pickup verified, log sha256 64aacc3d1d239a41e2efedfa87d4ed3fd692c78f5baeccf5c74d3906b269ba27",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML parse and job dependency check on fork/.github/workflows/pypi.yml",
+          "evidence": "yaml.safe_load parsed 4 jobs (build_wheels, build_wheels_riscv64, build_sdist, upload); ubuntu-24.04-riscv absent; build_wheels_riscv64 in upload.needs",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end GitHub Actions run of build_wheels_riscv64 on ubuntu-latest with QEMU",
+          "evidence": "Docker-in-Docker is not supported in sandbox and upstream_facing: true forbids {debug} PR triggers",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T10:10:54.123348+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "50275345471"
+    }
+  },
+  "digests": {
+    "report": "2b029c3b665cfb486d894e09510139a9ff519f822f9ddb25f81a9150002a52cf"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r6-50275345471",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Returned no_change on upstream branch riscv64 (head 724b62720264a3c5dd1be4de841b46af448bb71a): triggering comment 7837181998 by @luhenry only quotes and acknowledges @long2ice's earlier review (7825564475), which commit 724b6272 already implemented in full."
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T10:39:10.940986+00:00",
+  "cause": {
+    "id": "50275345471",
+    "type": "result"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Review and CI constraint checklist:\n- Review feedback `review-336724491-173-7837181998` (https://github.com/long2ice/asyncmy/pull/173#issuecomment-7837181998, posted by `@luhenry` on 2026-12-18T10:06:56Z): quotes the earlier review from `@long2ice` (https://github.com/long2ice/asyncmy/pull/173#issuecomment-7825564475) and replies \"Absolutely, will do! Thanks for the feedback :)\". It introduces no new requests beyond `@long2ice`'s comment, which was already implemented on branch `riscv64` by comm",
+    "report_evidence_id": "report-long2ice--asyncmy--77-r6-50275345471",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50277701780
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
