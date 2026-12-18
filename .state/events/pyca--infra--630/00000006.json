@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T23:44:33.920964+00:00",
+  "cause": {
+    "id": "development-pr-1-9f262fd72a90fc4377ce6a973f515d695456c426",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/build-docker-images.yml",
+      ".github/workflows/build-static-node.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50412397376
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}
