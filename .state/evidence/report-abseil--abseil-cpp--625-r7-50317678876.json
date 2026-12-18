@@ -1,0 +1,94 @@
+{
+  "collected_at": "2026-12-18T14:54:31.893843+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17236976232,
+      "run_id": "50317678876"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1482193225085ad6e884ad579344065747d98d0b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Conversation comment 7843224237 (https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#issuecomment-7843224237) by `@christian-herber-qcom`: asked \"did you use inline assembly instead of intrinsics because of GCC 13? How come you use gcc 13?\"\n  - Assessment: Question only; no code change is requested, and no failing CI job or unmet series requirement is in `reason_ids`.\n  - Evidence verified against `./fork` (`c1a7cf5..1482193`), `/tmp/gh-aw/agent/plan.json`, `.state/evidence/report-abseil--abseil-cpp--625-r2-50067304367.json`, and the `ubuntu-24.04-riscv` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`):\n    1. Standard RVV operations in `randen_hwaes.cc`, `crc_riscv_zvbc.cc`, and `hash.cc` (loads, stores, XOR, add/sub, slide, scalar-vector moves) already use `<riscv_vector.h>` C intrinsics.\n    2. Vector crypto instructions (`vaesem.vv`, `vaesdm.vv`, `vclmul.vx`, `vclmulh.vx`) use inline assembly because neither `g++` (GCC 13.3.0) nor `clang++-18` (Clang 18.1.3) in the reproduction container defines `__riscv_vaesem_vv_u32m1` or `__riscv_vclmul_vx_u64m1` in `<riscv_vector.h>` (both compile under `g++-14` 14.2.0, which added them in GCC 14).\n    3. Scalar `Zbb` (`orc.b` in `hashtable_control_bytes.h`) and `Zbc`/`Zbkc` (`clmul`/`clmulh` in `crc_riscv_zbc.cc`) use inline assembly because `<riscv_bitmanip.h>` is absent in GCC 13.3.0 (present in GCC 14.2.0 and Clang 18.1.3; commit https://github.com/riseproject-upstreaming/abseil-cpp/commit/d9a4e2716c320bb8121ad9902530bc0be2669c1e explicitly notes avoiding GCC 14-only `<riscv_bitmanip.h>`), which also preserves compatibility with older compilers within Abseil's support floor.\n    4. GCC 13.3.0 was used in https://github.com/riseproject-dev/porting-agent/actions/runs/50067304367 because the pipeline's fixed reproduction container (`ubuntu-24.04-riscv`, Ubuntu 24.04.5 LTS) ships GCC 13.3.0 as defa [truncated: 121 more characters]",
+        "expected_head": "1482193225085ad6e884ad579344065747d98d0b",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No full project build, test suite reproduction, or review loop run because this task only answers a review question with no code changes."
+        ],
+        "validation_performed": [
+          "Inspected /tmp/gh-aw/agent/history.json, /tmp/gh-aw/agent/plan.json, .state/evidence/report-abseil--abseil-cpp--625-r2-50067304367.json, and fork commits c1a7cf5..1482193.",
+          "Checked compiler versions, headers, and -fsyntax-only availability of __riscv_vaesem_vv_u32m1, __riscv_vclmul_vx_u64m1, and <riscv_bitmanip.h> across g++ (13.3.0), g++-14 (14.2.0), and clang++-18 (18.1.3) in ubuntu-24.04-riscv."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Checked exact inline assembly vs <riscv_vector.h> intrinsic usage across the 5 modified files and tested -fsyntax-only intrinsic availability in g++ (13.3.0), g++-14 (14.2.0), and clang++-18 (18.1.3) inside the ubuntu-24.04-riscv image.",
+          "evidence": "g++ 13.3.0 lacks __riscv_vaesem_vv_u32m1, __riscv_vclmul_vx_u64m1, and <riscv_bitmanip.h>; clang++-18 18.1.3 has <riscv_bitmanip.h> but lacks the Zvkned/Zvbc intrinsics; g++-14 14.2.0 has all three. Default g++ in Ubuntu 24.04.5 LTS is 13.3.0.",
+          "lesson": "Testing actual compiler syntax support in the reproduction container ensures accurate answers about GCC 13, GCC 14, and Clang 18 intrinsic availability.",
+          "outcome": "adopted",
+          "title": "Verify compiler intrinsic support in ubuntu-24.04-riscv and answer review question with no code change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork commits c1a7cf5..1482193, plan.json, report-abseil--abseil-cpp--625-r2-50067304367.json, and compiler/intrinsic support in the ubuntu-24.04-riscv reproduction container.",
+          "why": "Task reason review-1500622685-1-7843224237 is a question from the owner asking whether inline assembly was used instead of intrinsics because of GCC 13 and why GCC 13 was used."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "fdcb88cdd193fbe2ebeb95a08cf85d9ae476140fb5123f3d75f4789419ef0f9e",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered conversation comment #7843224237 on riseproject-upstreaming/abseil-cpp#1 explaining why inline assembly was used for vector crypto and scalar bitmanip/clmul instructions (GCC 13.3 and Clang 18 intrinsic availability) and why GCC 13.3 was used (default g++ in ubuntu-24.04-riscv); no code changes required.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "History, commit, and plan inspection",
+          "evidence": "Verified inline assembly and <riscv_vector.h> intrinsic usage in commits c1a7cf5..1482193 and commit d9a4e27 message.",
+          "result": "passed"
+        },
+        {
+          "check": "Compiler intrinsic availability check in ubuntu-24.04-riscv",
+          "evidence": "Verified with -fsyntax-only across g++ 13.3.0, g++-14 14.2.0, and clang++-18 18.1.3 inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 build/test reproduction",
+          "evidence": "Question-only no_change task with no code modifications.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T14:26:44.811330+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50317678876"
+    }
+  },
+  "digests": {
+    "report": "9766c6c62ebf0c2c53d80a55d22de7448f496d403f1e3d9a5cc34cf51b0d762d"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r7-50317678876",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered conversation comment #7843224237 on riseproject-upstreaming/abseil-cpp#1 explaining why inline assembly was used for vector crypto and scalar bitmanip/clmul instructions (GCC 13.3 and Clang 18 intrinsic availability) and why GCC 13.3 was used (default g++ in ubuntu-24.04-riscv); no code changes required."
+}
