@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-18T01:11:54.460505+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-cmake-wheel--cmeel-tinyxml2--38-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 38,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/38"
   },
-  "updated_at": "2026-12-18T01:11:54.460505+00:00",
+  "updated_at": "2026-12-18T09:57:47.951446+00:00",
   "upstream": {
     "base_ref": "cmeel",
     "base_sha": "706664c562d85062ea933b92e7142c02682b9347",
     "full_name": "cmake-wheel/cmeel-tinyxml2",
     "repository_id": 658855261
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "cmeel",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499882661,
+    "head_sha": "3ac7e25255674ac7097249e190e41b0660dac005",
+    "id": 5904743005,
+    "number": 31,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/cmake-wheel/cmeel-tinyxml2/pull/31"
+  }
 }

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T09:57:47.951446+00:00",
+  "cause": {
+    "id": "upstream-pr-5904740016",
+    "type": "observation"
+  },
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "33eeb6a32d4b48d65eadec1f7f3e324a0a7c3527",
+    "pr_number": 5,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/kevinheavey/anchorpy-core/pull/5",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50270893829
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

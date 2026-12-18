@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T09:57:47.951446+00:00",
+  "cause": {
+    "id": "review-138597567-162-7836749488",
+    "type": "observation"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "evidence_id": "review-138597567-162-7836749488",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50270893829
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 6
+  }
+}

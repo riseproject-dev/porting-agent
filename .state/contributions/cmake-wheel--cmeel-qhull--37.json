@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-18T01:11:54.460505+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-cmake-wheel--cmeel-qhull--37-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 37,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/37"
   },
-  "updated_at": "2026-12-18T01:11:54.460505+00:00",
+  "updated_at": "2026-12-18T09:57:47.951446+00:00",
   "upstream": {
     "base_ref": "cmeel",
     "base_sha": "17b7e3014a66be89902e3110d92ec65610357057",
     "full_name": "cmake-wheel/cmeel-qhull",
     "repository_id": 634557611
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "cmeel",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499878597,
+    "head_sha": "db29a9e098678001e40f730787c0d981892082cb",
+    "id": 5904822344,
+    "number": 28,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/cmake-wheel/cmeel-qhull/pull/28"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T23:44:30.977272+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-amitdev--lru-dict--23-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -123,12 +117,24 @@
     "number": 23,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/23"
   },
-  "updated_at": "2026-12-17T23:44:30.977272+00:00",
+  "updated_at": "2026-12-18T09:57:47.951446+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0",
     "full_name": "amitdev/lru-dict",
     "repository_id": 10314393
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499380773,
+    "head_sha": "c73ef5f56fab527754424285bf4a9160d491d7f3",
+    "id": 5904824669,
+    "number": 82,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/amitdev/lru-dict/pull/82"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T23:44:30.977272+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-everruns--bashkit--86-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -127,12 +121,24 @@
     "number": 86,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/86"
   },
-  "updated_at": "2026-12-17T23:44:30.977272+00:00",
+  "updated_at": "2026-12-18T09:57:47.951446+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8a7f29ac306c39c9e981ab259b8f9d243923a89a",
     "full_name": "everruns/bashkit",
     "repository_id": 1146339724
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499901076,
+    "head_sha": "fd62ea1560113987593486f33431b6c1c3ffe886",
+    "id": 5904715571,
+    "number": 3156,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/everruns/bashkit/pull/3156"
+  }
 }
