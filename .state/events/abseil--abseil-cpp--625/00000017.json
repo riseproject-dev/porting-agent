@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T09:06:53.122527+00:00",
+  "cause": {
+    "id": "50260947646",
+    "type": "result"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "answered": [
+      7835276082
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Conversation comment 7835276082 (https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#issuecomment-7835276082) by `@christian-herber-qcom`: asked \"why are the checks failing?\"\n  - Assessment: Question only; no code change is requested, no failing CI evidence is in `reason_ids`, and `.github/workflows/` is intentionally untouched per `plan-abseil--abseil-cpp--625-r1`.\n  - Evidence from workflow run https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50090353899",
+    "report_evidence_id": "report-abseil--abseil-cpp--625-r5-50260947646",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50262554232
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
