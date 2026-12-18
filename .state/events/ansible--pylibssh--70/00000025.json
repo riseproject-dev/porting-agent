@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T22:17:15.075218+00:00",
+  "cause": {
+    "id": "50398017155",
+    "type": "result"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of review, CI, and planning constraints on expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd (riseproject-upstreaming/pylibssh:riscv64, upstream PR https://github.com/ansible/pylibssh/pull/967):\n\nContext: Prior worker run r4 (report-ansible--pylibssh--70-r4-50389542894) pushed commits 6321e70011375fb8602365bc0c78674688c3bf40 and 249880cd443e0f10d4d40a92038d2ba02f7c95dd addressing all three `@webknjaz` review comments, then failed post-push worker_gate only because its generated mb",
+    "report_evidence_id": "report-ansible--pylibssh--70-r5-50398017155",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50399724589
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

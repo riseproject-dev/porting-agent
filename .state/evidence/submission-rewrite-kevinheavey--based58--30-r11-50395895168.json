@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-18T22:17:15.075218+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "approved_head": "7847c0844aa74955ce1d1b8468e2958a78f919b5",
+    "artifact": {
+      "artifact_id": 17270857515,
+      "expires_at": "2027-01-17T22:06:06Z",
+      "run_id": "50395895168"
+    },
+    "base_sha": "6430e6a421d898e16b8d92c98c5a52d6686baff6",
+    "body": "## Summary\n\nAdd `riscv64` to the `linux-cross` wheel build matrix in `.github/workflows/build.yml` so `based58` builds `cp37-abi3` `manylinux` wheels for `riscv64` alongside the existing Linux cross-compilation targets (`aarch64`, `armv7`, `s390x`, `ppc64le`, and `ppc64`).\n\nTo support `riscv64` and run on current GitHub Actions runners, a preceding commit updates the 2022 build and release workflows and toolchains.\n\n## Changes\n\n1. **`update build and release workflows`** (`.github/workflows/build.yml`, `.github/workflows/release.yml`):\n   - Upgrade retired v2 actions (`actions/checkout@v4`, `actions/setup-python@v5`, `actions/upload-artifact@v4`) and pin `uraimo/run-on-arch-action` from `@master` to `@v3`.\n   - Give each build target a distinct `wheels-*` artifact name as required by `actions/upload-artifact@v4`, and update `.github/workflows/release.yml` to `dawidd6/action-download-artifact@v20` with `name: wheels-.*`, `name_is_regexp: true`, and `merge_multiple: true`.\n   - Replace archived `actions-rs/toolchain@v1` with `dtolnay/rust-toolchain@stable` and switch `rust-toolchain` from `nightly` to `stable` (`based58` uses no nightly Rust features).\n   - Set `maturin-version: latest` to override the legacy `maturin>=0.12,<0.13` pin in `pyproject.toml` (which predates `riscv64` and current manylinux support), and remove `--no-sdist` (removed in maturin 1.x, where `maturin build` no longer builds an sdist by default).\n   - Update `env.python_version` to `\"3.12\"` for Linux and macOS (current Ubuntu runners no longer provide Python 3.9), while keeping Windows on `\"3.9\"` within `pyo3-build-config` 0.16.4's supported range.\n   - Pin `jobs.linux` to `ubuntu-24.04` to avoid the Docker 29.4.2 seccomp issue on `ubuntu-26.04` that blocks `socketcall(2)` and breaks DNS resolution inside 32-bit `manylinux2014_i686` containers (`PyO3/maturin-action#484`, `actions/runner-images#14790`).\n   - Create and activate `/tmp/venv` in the Alpine `musllinux` and `musllinux-cross` test steps for PEP 668 compatibility on modern `alpine:latest`.\n2. **`add riscv64 wheel build`** (`.github/workflows/build.yml`):\n   - Add `riscv64` to `jobs.linux-cross.strategy.matrix.target` on `ubuntu-latest`.\n\n## Testing\n\n- Built the `based58` `cp37-abi3` `manylinux` `riscv64` wheel and ran the full `pytest` suite (`27 passed`) in a `linux/riscv64` Ubuntu 24.04 environment.\n- Verified `.github/workflows/build.yml` on GitHub Actions, including `linux-cross (riscv64)` and the existing Linux, musllinux, Windows, and sdist build jobs.\n",
+    "candidate_tree": "69590f96337a1890e7e26c5bea39fde2c66e3b51",
+    "clean_tree": "f700efb930acffed83caadbeb7c06144b970cc45",
+    "commits": [
+      {
+        "message": "update build and release workflows\n\nModernize the build and release workflows so CI runs on current GitHub\nActions runners and supports maturin 1.x (needed before adding riscv64):\n\n- Upgrade retired v2 actions (actions/checkout@v4, actions/setup-python@v5,\n  actions/upload-artifact@v4) and pin uraimo/run-on-arch-action from\n  @master to @v3. Give each build target a distinct wheels-* artifact name\n  as required by upload-artifact@v4, and update release.yml to\n  dawidd6/action-download-artifact@v20 with regexp matching and\n  merge_multiple.\n- Replace archived actions-rs/toolchain@v1 (retired Node.js 12 runtime)\n  with dtolnay/rust-toolchain@stable and switch rust-toolchain from\n  nightly to stable (based58 uses no nightly Rust features).\n- Set maturin-version: latest to override pyproject.toml's legacy\n  maturin>=0.12,<0.13 pin (which lacks riscv64 and current manylinux\n  support), and remove --no-sdist because maturin 1.x removed that flag\n  (maturin build no longer builds an sdist by default).\n- Update env.python_version to 3.12 for Linux and macOS (current Ubuntu\n  runners no longer provide Python 3.9), while keeping Windows on Python\n  3.9 within pyo3-build-config 0.16.4's supported range.\n- Pin jobs.linux to ubuntu-24.04 because ubuntu-26.04 (Docker 29.4.2)\n  seccomp blocks socketcall(2) and breaks DNS resolution in 32-bit\n  manylinux2014_i686 containers (PyO3/maturin-action#484,\n  actions/runner-images#14790).\n- Create and activate /tmp/venv in the Alpine musllinux and\n  musllinux-cross test steps because modern alpine:latest enforces\n  PEP 668 (externally-managed-environment) and rejects pip3 install\n  against the system Python.",
+        "tree": "f6badc6f35bef895b76b28197ee628b5280dca9e"
+      },
+      {
+        "message": "add riscv64 wheel build\n\nAdd riscv64 to the linux-cross maturin-action matrix on ubuntu-latest,\nmatching the existing aarch64, armv7, s390x, ppc64le, and ppc64\ncross-build targets.",
+        "tree": "f700efb930acffed83caadbeb7c06144b970cc45"
+      }
+    ],
+    "head": "9933c48412df78bd052cc981b8373ba7bbc16a46",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779",
+    "text_digest": "2fe7e0e2b962ef666a5ce5cb166645a6d5b1ed09224007cda087e5e85fef201b",
+    "title": "Add riscv64 Linux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779"
+  },
+  "evidence_id": "submission-rewrite-kevinheavey--based58--30-r11-50395895168",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

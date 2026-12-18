@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T22:17:15.075218+00:00",
+  "cause": {
+    "id": "upstream-branch-922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "type": "tick"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/main.yml",
+    "from_state": "handoff.preparing",
+    "head": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50399724589
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {}
+}

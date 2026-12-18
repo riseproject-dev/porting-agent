@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-18T22:17:15.075218+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "artifact": {
+      "artifact_id": 17271919114,
+      "run_id": "50398017155"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream workflow runs https://github.com/ansible/pylibssh/actions/runs/50394374176 and https://github.com/ansible/pylibssh/actions/runs/50394375976 on head 249880cd443e0f10d4d40a92038d2ba02f7c95dd have conclusion action_required and require an upstream maintainer to approve CI execution on ansible/pylibssh#967."
+        ],
+        "diagnosis": "Checklist of review, CI, and planning constraints on expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd (riseproject-upstreaming/pylibssh:riscv64, upstream PR https://github.com/ansible/pylibssh/pull/967):\n\nContext: Prior worker run r4 (report-ansible--pylibssh--70-r4-50389542894) pushed commits 6321e70011375fb8602365bc0c78674688c3bf40 and 249880cd443e0f10d4d40a92038d2ba02f7c95dd addressing all three `@webknjaz` review comments, then failed post-push worker_gate only because its generated mbox used git rename syntax ('mbox contains a quoted path or rename'). Those commits are already on branch riscv64 at expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd, and no additional code change is needed.\n\n1. [review-233623683-967-4982853117 / comment 4982765710] Rename fake-SHA changelog fragment docs/changelog-fragments/72569bd0.contrib.rst to use PR number 967.\n   - Already addressed in commit 249880cd443e0f10d4d40a92038d2ba02f7c95dd: docs/changelog-fragments/967.contrib.rst exists and docs/changelog-fragments/72569bd0.contrib.rst is removed.\n   - Verified in the linux/riscv64 reproduction image (log sha256 a09f6a20f2aae455ee31336549017f2bda66c9d8b7918974ed17089197ba8f1a) and git log --stat f54decc4..HEAD.\n\n2. [review-233623683-967-4982853117 / comment 4982820094] Lower riscv64 timeout-minutes from 60 to 45 (~30% above the 34-minute run https://github.com/ansible/pylibssh/actions/runs/50045391099/job/154277973529).\n   - Already addressed in commit 6321e70011375fb8602365bc0c78674688c3bf40: .github/workflows/build-manylinux-container-images.yml line 30 has `matrix.IMAGE.ARCH == 'riscv64', 45,`.\n   - Verified by YAML parse and assertion in the linux/riscv64 reproduction image.\n\n3. [review-233623683-967-4982853117 / comment 4982853117] Measure whether building manylinux_2_39_riscv64 under QEMU is faster on ubuntu-24.04-arm than ubuntu-latest.\n   - Already addressed in commit 6321e70011375fb8602365bc0c78674688c3bf40: .github/workflows/build-manylinux-container-images.ym [truncated: 1193 more characters]",
+        "expected_head": "249880cd443e0f10d4d40a92038d2ba02f7c95dd",
+        "failure_cluster": "upstream-ci-awaiting-maintainer-approval",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full Buildah manylinux_2_39_riscv64 image build on ubuntu-24.04-arm (awaits upstream maintainer approval of https://github.com/ansible/pylibssh/actions/runs/50394374176)",
+          "Upstream ci-cd.yml execution on head 249880cd443e0f10d4d40a92038d2ba02f7c95dd (awaits upstream maintainer approval of https://github.com/ansible/pylibssh/actions/runs/50394375976)"
+        ],
+        "validation_performed": [
+          "Verified branch riscv64 HEAD is 249880cd443e0f10d4d40a92038d2ba02f7c95dd with clean working tree and inspected git diff f54decc49e0939ea82933d0cd674cdc80d41c411..HEAD",
+          "Checked upstream PR https://github.com/ansible/pylibssh/pull/967 reviews, comments, and workflow runs via github-authenticated API: confirmed no new maintainer feedback and confirmed runs 50394374176 and 50394375976 on 249880cd443e0f10d4d40a92038d2ba02f7c95dd are action_required",
+          "Ran YAML parse and workflow/changelog assertions directly inside mandatory linux/riscv64 reproduction image (exit 0, uname -m=riscv64, log sha256 a09f6a20f2aae455ee31336549017f2bda66c9d8b7918974ed17089197ba8f1a)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Prior run r4 pushed commits 6321e700 (timeout 45, HOST_OS ubuntu-24.04-arm) and 249880cd (rename changelog fragment to 967.contrib.rst) to riseproject-upstreaming/pylibssh:riscv64, then failed worker_gate solely because its patches.mbox contained git rename headers. Verified all three @webknjaz comments are resolved on 249880cd and no new comments exist, so delivered no_change with operation=none and complete feedback_responses.",
+          "evidence": "git diff f54decc4..HEAD matches all 3 review comments; linux/riscv64 check exited 0 (log sha256 a09f6a20f2aae455ee31336549017f2bda66c9d8b7918974ed17089197ba8f1a); upstream runs 50394374176 and 50394375976 on 249880cd have conclusion action_required.",
+          "lesson": "When a prior push landed the complete fix on expected_head before a post-push mbox gate rejection, verify the live tree and deliver no_change rather than appending redundant commits.",
+          "outcome": "adopted",
+          "title": "Verify already-pushed r4 commits on expected_head and deliver no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, report-ansible--pylibssh--70-r4-50389542894, fork git diff f54decc4..HEAD, and live ansible/pylibssh#967 reviews, comments, and workflow runs",
+          "why": "Determine whether any review comment or CI failure remains unaddressed on expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd"
+        },
+        {
+          "what": "Validated .github/workflows/build-manylinux-container-images.yml and docs/changelog-fragments/967.contrib.rst inside the mandatory linux/riscv64 reproduction image",
+          "why": "Confirm the committed tree on 249880cd443e0f10d4d40a92038d2ba02f7c95dd satisfies all three review requests and the riscv64 reproduction gate"
+        }
+      ],
+      "contribution_id": "ansible--pylibssh/70",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "90478ecd96b028599bad290c796647ffc29a735be94382d2e76b1477c6f4031d",
+      "open_items": [
+        "Upstream maintainer approval is needed on https://github.com/ansible/pylibssh/actions/runs/50394374176 and https://github.com/ansible/pylibssh/actions/runs/50394375976 (head 249880cd443e0f10d4d40a92038d2ba02f7c95dd) to benchmark ubuntu-24.04-arm vs ubuntu-latest and run ci-cd.yml.",
+        "Human should reply to `@webknjaz` on https://github.com/ansible/pylibssh/pull/967 once the arm64 container build duration is measured."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Confirmed that all three @webknjaz review comments on ansible/pylibssh#967 are already implemented on expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd (pushed by r4 before its post-push worker_gate rejection for mbox rename syntax), and that upstream CI runs 50394374176 and 50394375976 on 249880cd await maintainer approval. Delivered no_change with operation=none.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Git state and diff verification on branch riscv64 (expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd)",
+          "evidence": "Working tree clean; commits 6321e700 and 249880cd implement timeout 45, HOST_OS ubuntu-24.04-arm, and 967.contrib.rst rename.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub API check of ansible/pylibssh#967 reviews, comments, and workflow runs",
+          "evidence": "No new reviews or comments since r4; runs 50394374176 and 50394375976 on 249880cd are completed with conclusion action_required.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 reproduction image verification of workflow YAML and changelog fragment",
+          "evidence": "exit 0, uname -m=riscv64, workflow-and-changelog-check=ok, log sha256 a09f6a20f2aae455ee31336549017f2bda66c9d8b7918974ed17089197ba8f1a.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "ansible--pylibssh/70@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:53:19.615295+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "50398017155"
+    }
+  },
+  "digests": {
+    "report": "328a9bd06fc6cd69d128787d4418445d9b304b2062d81f53be74eb6d17208b85"
+  },
+  "evidence_id": "report-ansible--pylibssh--70-r5-50398017155",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Confirmed that all three @webknjaz review comments on ansible/pylibssh#967 are already implemented on expected_head 249880cd443e0f10d4d40a92038d2ba02f7c95dd (pushed by r4 before its post-push worker_gate rejection for mbox rename syntax), and that upstream CI runs 50394374176 and 50394375976 on 249880cd await maintainer approval. Delivered no_change with operation=none."
+}

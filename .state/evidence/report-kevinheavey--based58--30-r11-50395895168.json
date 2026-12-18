@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-18T22:17:15.075218+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17270857515,
+      "run_id": "50395895168"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7847c0844aa74955ce1d1b8468e2958a78f919b5",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "7847c0844aa74955ce1d1b8468e2958a78f919b5"
+      },
+      "series": {
+        "bytes": 12486,
+        "sha256": "bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779",
+        "text": "From 9e5dca912e430c7388db82e0a183398368766874 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 15:12:22 +0000\nSubject: [PATCH 1/2] update build and release workflows\n\nModernize the build and release workflows so CI runs on current GitHub\nActions runners and supports maturin 1.x (needed before adding riscv64):\n\n- Upgrade retired v2 actions (actions/checkout@v4, actions/setup-python@v5,\n  actions/upload-artifact@v4) and pin uraimo/run-on-arch-action from\n  @master to @v3. Give each build target a distinct wheels-* artifact name\n  as required by upload-artifact@v4, and update release.yml to\n  dawidd6/action-download-artifact@v20 with regexp matching and\n  merge_multiple.\n- Replace archived actions-rs/toolchain@v1 (retired Node.js 12 runtime)\n  with dtolnay/rust-toolchain@stable and switch rust-toolchain from\n  nightly to stable (based58 uses no nightly Rust features).\n- Set maturin-version: latest to override pyproject.toml's legacy\n  maturin>=0.12,<0.13 pin (which lacks riscv64 and current manylinux\n  support), and remove --no-sdist because maturin 1.x removed that flag\n  (maturin build no longer builds an sdist by default).\n- Update env.python_version to 3.12 for Linux and macOS (current Ubuntu\n  runners no longer provide Python 3.9), while keeping Windows on Python\n  3.9 within pyo3-build-config 0.16.4's supported range.\n- Pin jobs.linux to ubuntu-24.04 because ubuntu-26.04 (Docker 29.4.2)\n  seccomp blocks socketcall(2) and breaks DNS resolution in 32-bit\n  manylinux2014_i686 containers (PyO3/maturin-action#484,\n  actions/runner-images#14790).\n- Create and activate /tmp/venv in the Alpine musllinux and\n  musllinux-cross test steps because modern alpine:latest enforces\n  PEP 668 (externally-managed-environment) and rejects pip3 install\n  against the system Python.\n---\n .github/workflows/build.yml   | 116 ++++++++++++++++++----------------\n .github/workflows/release.yml |   6 +-\n 2 files changed, 64 insertions(+), 58 deletions(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex f8b0365..258c73c 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -8,26 +8,23 @@ on:\n \n env:\n   name: based58\n-  python_version: \"3.9\"\n+  python_version: \"3.12\"\n \n jobs:\n   macos:\n     runs-on: macos-latest\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n       - name: Install Rust toolchain\n-        uses: actions-rs/toolchain@v1\n-        with:\n-          toolchain: nightly\n-          profile: minimal\n-          default: true\n+        uses: dtolnay/rust-toolchain@stable\n       - name: Build wheels - x86_64\n         uses: messense/maturin-action@v1\n         with:\n+          maturin-version: latest\n           target: x86_64\n           args: --release --out dist\n       - name: Install built wheel - x86_64\n@@ -38,15 +35,16 @@ jobs:\n       - name: Build wheels - universal2\n         uses: messense/maturin-action@v1\n         with:\n-          args: --release --universal2 --out dist --no-sdist\n+          maturin-version: latest\n+          args: --release --universal2 --out dist\n       - name: Install built wheel - universal2\n         run: |\n           pip install ${{ env.name }} --no-index --find-links dist --force-reinstall\n           pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-macos\n           path: dist\n \n   windows:\n@@ -55,51 +53,49 @@ jobs:\n       matrix:\n         target: [x64, x86]\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n-          python-version: ${{ env.python_version }}\n+          python-version: \"3.9\"\n           architecture: ${{ matrix.target }}\n       - name: Install Rust toolchain\n-        uses: actions-rs/toolchain@v1\n-        with:\n-          toolchain: nightly\n-          profile: minimal\n-          default: true\n+        uses: dtolnay/rust-toolchain@stable\n       - name: Build wheels\n         uses: messense/maturin-action@v1\n         with:\n+          maturin-version: latest\n           target: ${{ matrix.target }}\n-          args: --release --out dist --no-sdist\n+          args: --release --out dist\n       - name: Install built wheel\n         run: |\n           pip install ${{ env.name }} --no-index --find-links dist --force-reinstall\n           pip install pytest\n           pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-windows-${{ matrix.target }}\n           path: dist\n \n   linux:\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     strategy:\n       matrix:\n         target: [x86_64, i686]\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n       - name: Build Wheels\n         uses: messense/maturin-action@v1\n         with:\n-          rust-toolchain: nightly\n+          maturin-version: latest\n+          rust-toolchain: stable\n           target: ${{ matrix.target }}\n           manylinux: auto\n-          args: --release --out dist --no-sdist\n+          args: --release --out dist\n       - name: Install built wheel\n         if: matrix.target == 'x86_64'\n         run: |\n@@ -107,9 +103,9 @@ jobs:\n           pip install pytest\n           pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-linux-${{ matrix.target }}\n           path: dist\n \n   musllinux:\n@@ -120,18 +116,19 @@ jobs:\n           - x86_64-unknown-linux-musl\n           - i686-unknown-linux-musl\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n       - name: Build wheels\n         uses: messense/maturin-action@v1\n         with:\n-          rust-toolchain: nightly\n+          maturin-version: latest\n+          rust-toolchain: stable\n           target: ${{ matrix.target }}\n           manylinux: musllinux_1_2\n-          args: --release --out dist --no-sdist\n+          args: --release --out dist\n       - name: Install built wheel\n         if: matrix.target == 'x86_64-unknown-linux-musl'\n         uses: addnab/docker-run-action@v3\n@@ -140,13 +137,15 @@ jobs:\n           options: -v ${{ github.workspace }}:/io -w /io\n           run: |\n             apk add py3-pip\n+            python3 -m venv /tmp/venv\n+            . /tmp/venv/bin/activate\n             pip3 install -U pip pytest\n             pip3 install ${{ env.name }} --no-index --find-links /io/dist/ --force-reinstall\n             cd tests && python3 -m pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-musllinux-${{ matrix.target }}\n           path: dist\n \n   musllinux-cross:\n@@ -159,18 +158,19 @@ jobs:\n           - target: armv7-unknown-linux-musleabihf\n             arch: armv7\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n       - name: Build wheels\n         uses: messense/maturin-action@v1\n         with:\n-          rust-toolchain: nightly\n+          maturin-version: latest\n+          rust-toolchain: stable\n           target: ${{ matrix.platform.target }}\n           manylinux: musllinux_1_2\n-          args: --release --out dist --no-sdist\n-      - uses: uraimo/run-on-arch-action@master\n+          args: --release --out dist\n+      - uses: uraimo/run-on-arch-action@v3\n         name: Install built wheel\n         with:\n           arch: ${{ matrix.platform.arch }}\n@@ -178,14 +178,16 @@ jobs:\n           githubToken: ${{ github.token }}\n           install: |\n             apk add py3-pip\n-            pip3 install -U pip pytest\n           run: |\n+            python3 -m venv /tmp/venv\n+            . /tmp/venv/bin/activate\n+            pip3 install -U pip pytest\n             pip3 install ${{ env.name }} --no-index --find-links dist/ --force-reinstall\n             cd tests && python3 -m pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-musllinux-cross-${{ matrix.platform.target }}\n           path: dist\n \n   linux-cross:\n@@ -194,38 +196,40 @@ jobs:\n       matrix:\n         target: [aarch64, armv7, s390x, ppc64le, ppc64]\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n-          python-version:\n+          python-version: ${{ env.python_version }}\n       - name: Build Wheels\n         uses: messense/maturin-action@v1\n         with:\n-          rust-toolchain: nightly\n+          maturin-version: latest\n+          rust-toolchain: stable\n           target: ${{ matrix.target }}\n           manylinux: auto\n-          args: --release --out dist --no-sdist\n+          args: --release --out dist\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-linux-cross-${{ matrix.target }}\n           path: dist\n \n   sdist:\n     runs-on: ubuntu-latest\n     steps:\n-      - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-python@v5\n         with:\n-          python-version:\n+          python-version: ${{ env.python_version }}\n       - name: Build sdist\n         uses: messense/maturin-action@v1\n         with:\n           command: sdist\n-          rust-toolchain: nightly\n+          maturin-version: latest\n+          rust-toolchain: stable\n           args: --out dist\n       - name: Upload sdist\n-        uses: actions/upload-artifact@v2\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-sdist\n           path: dist\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex f16c431..fa9b193 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -8,10 +8,12 @@ jobs:\n     name: Release\n     runs-on: ubuntu-latest\n     steps:\n-      - uses: dawidd6/action-download-artifact@v2\n+      - uses: dawidd6/action-download-artifact@v20\n         with:\n           workflow: build.yml\n-          name: wheels\n+          name: wheels-.*\n+          name_is_regexp: true\n+          merge_multiple: true\n       - name: Publish to PyPi\n         env:\n           MATURIN_PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}\n-- \n2.56.1\n\n\nFrom 83e7e8ab73883df667d9da454209ccec5d179c58 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 18:29:03 +0000\nSubject: [PATCH 2/2] add riscv64 wheel build\n\nAdd riscv64 to the linux-cross maturin-action matrix on ubuntu-latest,\nmatching the existing aarch64, armv7, s390x, ppc64le, and ppc64\ncross-build targets.\n---\n .github/workflows/build.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 258c73c..1456f3a 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -194,7 +194,7 @@ jobs:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]\n     steps:\n       - uses: actions/checkout@v4\n       - uses: actions/setup-python@v5\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked a6841b8d (workflow modernization) and 0c5f6378 (add riscv64 wheel build) onto branch rewrite at base_sha, leaving riscv64 untouched at expected_head. Shortened commit 1 subject to 'update build and release workflows' (34 chars) and clarified that uraimo/run-on-arch-action was pinned from @master to @v3.",
+          "evidence": "Tree hashes match identically: commit 1 f6badc6f35bef895b76b28197ee628b5280dca9e, commit 2 f700efb930acffed83caadbeb7c06144b970cc45. series.mbox sha256 bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779. All 3 Round 1 reviewers returned OK with 0 findings.",
+          "lesson": "Keeping the 2-commit split with concise lowercase subjects and accurate bodies satisfies both upstream conventions and owner steering.",
+          "outcome": "adopted",
+          "title": "Cherry-pick 2 non-debug commits onto rewrite branch with reworded messages"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json (schema_version 4), history.json, upstream PRs (#2, #4), README.md, CHANGELOG.md, and fork commits on riscv64.",
+          "why": "Verify upstream commit conventions, PR template absence, contributing instructions, reviewer expectations, and owner steering before reshaping the series."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 6430e6a421d898e16b8d92c98c5a52d6686baff6, cherry-picked the 2 non-debug commits (a6841b8d, 0c5f6378), and reworded commit messages without changing any tree.",
+          "why": "Drop fork-only {debug} commits, keep the approved 2-commit split, match upstream concise lowercase imperative subjects, and fix the earlier P2 wording note on uraimo/run-on-arch-action."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran Round 1 of the review loop with 3 fresh parallel reviewer subagents.",
+          "why": "Independently verify tree/series integrity, commit message accuracy and conventions, and PR text/reviewer expectations before producing porting-out/."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 11,
+      "failures": [],
+      "history_digest": "c1c1789220a0d7cd82f20b38518c914c45c41cfee94d264873a5628fed577ec5",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents covering tree/series integrity and attribution (OK), commit messages/conventions/owner steering (OK), and PR title/description/contributing instructions/expectations (OK). Zero findings (0 P0, 0 P1, 0 P2); stopped cleanly and delivered the exact reviewed series.mbox and text.md.",
+        "text_digest": "2fe7e0e2b962ef666a5ce5cb166645a6d5b1ed09224007cda087e5e85fef201b"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for kevinheavey/based58: rebuilt the 2 approved non-debug commits on base_sha (omitting both fork-only {debug} commits), aligned commit messages with upstream conventions and owner steering, wrote the upstream PR title and description, and passed Round 1 of the independent 3-reviewer loop with zero findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree equality against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == a6841b8d^{tree} (f6badc6f...) and HEAD^{tree} == 0c5f6378^{tree} (f700efb9...); riscv64 branch remains at 7847c0844aa74955ce1d1b8468e2958a78f919b5.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer Round 1 review loop on series.mbox and text.md",
+          "evidence": "All 3 reviewers (tree/series integrity, commit conventions/steering, PR text/expectations) returned OK with 0 P0, 0 P1, 0 P2 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation and digest verification for proposal.json, report.json, and patches.mbox",
+          "evidence": "series_digest=bec36ce894c23062658a1d3b2f9debbe51728e93be2844a97a2e8d2760932779, text_digest=2fe7e0e2b962ef666a5ce5cb166645a6d5b1ed09224007cda087e5e85fef201b.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r11:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:39:00.839624+00:00",
+      "revision": 11,
+      "task": "submission_rewrite",
+      "worker_run_id": "50395895168"
+    }
+  },
+  "digests": {
+    "report": "9a870153060dcbdcfda7dc11eaa4c1fed4706361e516df2247488be5ccb1b2e2"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r11-50395895168",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for kevinheavey/based58: rebuilt the 2 approved non-debug commits on base_sha (omitting both fork-only {debug} commits), aligned commit messages with upstream conventions and owner steering, wrote the upstream PR title and description, and passed Round 1 of the independent 3-reviewer loop with zero findings."
+}
