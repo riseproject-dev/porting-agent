@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-18T15:59:04.573415+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17241154098,
+      "run_id": "50329989224"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Upstream maintainer chaliy requested two changes on everruns/bashkit#3156 (https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451) before merge that need a human scope/policy decision:\n\n1. Add a CHANGELOG.md line for the new riscv64 wheel. CHANGELOG.md is outside allowed_paths and review_scope_extension is false for untrusted upstream feedback. Also, CHANGELOG.md starts at `## [0.24.0] - 2026-12-11` with no `[Unreleased]` section (recent updates were release-prep commits like https://github.com/everruns/bashkit/commit/fc7311b).\n2. Skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`) in `.github/workflows/publish-python.yml` instead of using the mirror (since `PyO3/maturin-action` uses Python inside the manylinux container), or pin the mirror URL to a commit SHA (latest `main`: https://github.com/riseproject-dev/python-versions/commit/39e9573011622553eeb2c0a791602ab3b551d5d8). This conflicts with earlier steering on riseproject-upstreaming/bashkit#1 (https://github.com/riseproject-upstreaming/bashkit/pull/1#discussion_r4961831438) and Rule 10.\n\nOptions:\n1. Add `CHANGELOG.md` (with a new `## [Unreleased]` entry) to scope, and skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`).\n2. Add `CHANGELOG.md` to scope, and keep `actions/setup-python` with the mirror pinned to commit SHA `39e9573011622553eeb2c0a791602ab3b551d5d8`.\n3. Keep `CHANGELOG.md` out of scope (answer upstream manually) and choose Option 1 or Option 2 for `actions/setup-python`.\n\nRecommendation: Option 1, since `PyO3/maturin-action` builds inside `quay.io/pypa/manylinux_2_39_riscv64:latest` without host Python, avoiding a release-workflow mirror dependency while meeting both requests.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "fd62ea1560113987593486f33431b6c1c3ffe886",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer chaliy requested a CHANGELOG.md entry on everruns/bashkit#3156, but CHANGELOG.md is outside allowed_paths and review_scope_extension is false for untrusted upstream feedback.",
+          "Upstream maintainer chaliy requested skipping actions/setup-python on ubuntu-24.04-riscv (or pinning the mirror URL to a commit SHA rather than main), which requires human confirmation against earlier owner steering on riseproject-upstreaming/bashkit#1 and Rule 10."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Upstream maintainer chaliy requested two changes on everruns/bashkit#3156 (https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451) before merge that need a human scope/policy decision:\n\n1. Add a CHANGELOG.md line for the new riscv64 wheel. CHANGELOG.md is outside allowed_paths and review_scope_extension is false for untrusted upstream feedback. Also, CHANGELOG.md starts at `## [0.24.0] - 2026-12-11` with no `[Unreleased]` section (recent updates were release-prep commits like https://github.com/everruns/bashkit/commit/fc7311b).\n2. Skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`) in `.github/workflows/publish-python.yml` instead of using the mirror (since `PyO3/maturin-action` uses Python inside the manylinux container), or pin the mirror URL to a commit SHA (latest `main`: https://github.com/riseproject-dev/python-versions/commit/39e9573011622553eeb2c0a791602ab3b551d5d8). This conflicts with earlier steering on riseproject-upstreaming/bashkit#1 (https://github.com/riseproject-upstreaming/bashkit/pull/1#discussion_r4961831438) and Rule 10.\n\nOptions:\n1. Add `CHANGELOG.md` (with a new `## [Unreleased]` entry) to scope, and skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`).\n2. Add `CHANGELOG.md` to scope, and keep `actions/setup-python` with the mirror pinned to commit SHA `39e9573011622553eeb2c0a791602ab3b551d5d8`.\n3. Keep `CHANGELOG.md` out of scope (answer upstream manually) and choose Option 1 or Option 2 for `actions/setup-python`.\n\nRecommendation: Option 1, since `PyO3/maturin-action` builds inside `quay.io/pypa/manylinux_2_39_riscv64:latest` without host Python, avoiding a release-workflow mirror dependency while meeting both requests.",
+        "expected_head": "fd62ea1560113987593486f33431b6c1c3ffe886",
+        "failure_cluster": "upstream_review_scope_and_setup_python_policy",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code edits, commits, or review loop were run while awaiting human decision on CHANGELOG.md scope extension and actions/setup-python handling on ubuntu-24.04-riscv."
+        ],
+        "validation_performed": [
+          "Read history.json, plan.json, and upstream maintainer comment https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451.",
+          "Verified CHANGELOG.md is outside allowed_paths and review_scope_extension is false; inspected git log for CHANGELOG.md (latest fc7311b, no [Unreleased] section).",
+          "Verified publish-python.yml build job runs PyO3/maturin-action with manylinux: auto on Linux and verified latest riseproject-dev/python-versions main commit SHA 39e9573011622553eeb2c0a791602ab3b551d5d8.",
+          "Ran uname -m and python3 scripts/check_workflow_parity.py inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-everruns--bashkit--86-r7-50329989224",
+    "report": {
+      "approaches": [
+        {
+          "description": "Did not modify ./fork because untrusted upstream feedback cannot extend allowed_paths to CHANGELOG.md (review_scope_extension=false), and skipping setup-python or pinning the mirror to a commit SHA conflicts with earlier owner steering on riseproject-upstreaming/bashkit#1 (discussion_r4961831438) and Rule 10.",
+          "evidence": "task.json allowed_paths excludes CHANGELOG.md with review_scope_extension=false; git log CHANGELOG.md shows release-prep commits (latest fc7311b) and no [Unreleased] section; riseproject-dev/python-versions main HEAD is 39e9573011622553eeb2c0a791602ab3b551d5d8; riscv64 parity check passed (exit 0, log sha256 d4f51aa63c14c86c273a7daca2d5118e6ce218e09af7cb6eeaeba02b96584973).",
+          "lesson": "Pause for human decision with concrete options whenever untrusted upstream review asks for a file outside allowed_paths or changes a policy-steered workflow pattern.",
+          "outcome": "adopted",
+          "title": "Escalate out-of-scope CHANGELOG.md request and setup-python policy conflict via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Evaluated both maintainer requests in comment 7845081451 on everruns/bashkit#3156 against allowed_paths, history steering, and repository conventions.",
+          "why": "Every concrete review request must be addressed or escalated when it requires a scope extension or contradicts owner steering/rules."
+        },
+        {
+          "what": "Verified publish-python.yml build steps, CHANGELOG.md history, riseproject-dev/python-versions main commit SHA, and riscv64 container workflow parity.",
+          "why": "To give the human accurate technical facts and concrete options for resuming."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "88ba6af9b6e94382f1094e49ddce710728a2cb5e1c8a639a3104256a264f91d0",
+      "open_items": [
+        "Human decision needed on adding CHANGELOG.md to scope (and whether to add an [Unreleased] section) for everruns/bashkit#3156.",
+        "Human decision needed on skipping actions/setup-python on ubuntu-24.04-riscv in .github/workflows/publish-python.yml vs pinning the riseproject-dev/python-versions mirror URL to commit SHA 39e9573011622553eeb2c0a791602ab3b551d5d8."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Escalated upstream maintainer feedback on everruns/bashkit#3156 to a human (needs_clarification) because it requests editing CHANGELOG.md (outside allowed_paths with review_scope_extension=false) and skipping actions/setup-python on ubuntu-24.04-riscv or pinning the mirror URL to a commit SHA (conflicting with earlier owner steering and Rule 10).",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "riscv64 container uname -m and scripts/check_workflow_parity.py on unchanged HEAD fd62ea15",
+          "evidence": "exit 0, output riscv64 and release workflows match CI, log sha256 d4f51aa63c14c86c273a7daca2d5118e6ce218e09af7cb6eeaeba02b96584973",
+          "result": "passed"
+        },
+        {
+          "check": "Inspect CHANGELOG.md history and allowed_paths",
+          "evidence": "CHANGELOG.md not in allowed_paths; latest commit fc7311b (v0.24.0), no [Unreleased] section",
+          "result": "passed"
+        },
+        {
+          "check": "Resolve latest commit SHA of riseproject-dev/python-versions main",
+          "evidence": "39e9573011622553eeb2c0a791602ab3b551d5d8 via github-authenticated list_commits",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r7:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T15:33:35.829305+00:00",
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "50329989224"
+    }
+  },
+  "digests": {
+    "report": "bda6eaa44ea2bcc49a49afd95176362742b49fe3cb410116cbcfd6940ce3cfb8"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r7-50329989224",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Escalated upstream maintainer feedback on everruns/bashkit#3156 to a human (needs_clarification) because it requests editing CHANGELOG.md (outside allowed_paths with review_scope_extension=false) and skipping actions/setup-python on ubuntu-24.04-riscv or pinning the mirror URL to a commit SHA (conflicting with earlier owner steering and Rule 10)."
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-18T15:59:04.573415+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Upstream maintainer chaliy requested two changes on everruns/bashkit#3156 (https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451) before merge that need a human scope/policy decision:\n\n1. Add a CHANGELOG.md line for the new riscv64 wheel. CHANGELOG.md is outside allowed_paths and review_scope_extension is false for untrusted upstream feedback. Also, CHANGELOG.md starts at `## [0.24.0] - 2026-12-11` with no `[Unreleased]` section (recent updates were release-prep commits like https://github.com/everruns/bashkit/commit/fc7311b).\n2. Skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`) in `.github/workflows/publish-python.yml` instead of using the mirror (since `PyO3/maturin-action` uses Python inside the manylinux container), or pin the mirror URL to a commit SHA (latest `main`: https://github.com/riseproject-dev/python-versions/commit/39e9573011622553eeb2c0a791602ab3b551d5d8). This conflicts with earlier steering on riseproject-upstreaming/bashkit#1 (https://github.com/riseproject-upstreaming/bashkit/pull/1#discussion_r4961831438) and Rule 10.\n\nOptions:\n1. Add `CHANGELOG.md` (with a new `## [Unreleased]` entry) to scope, and skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`).\n2. Add `CHANGELOG.md` to scope, and keep `actions/setup-python` with the mirror pinned to commit SHA `39e9573011622553eeb2c0a791602ab3b551d5d8`.\n3. Keep `CHANGELOG.md` out of scope (answer upstream manually) and choose Option 1 or Option 2 for `actions/setup-python`.\n\nRecommendation: Option 1, since `PyO3/maturin-action` builds inside `quay.io/pypa/manylinux_2_39_riscv64:latest` without host Python, avoiding a release-workflow mirror dependency while meeting both requests.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r7:upstream_revision",
+      "generation": 0,
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "50329989224"
+    }
+  },
+  "evidence_id": "question-everruns--bashkit--86-r7-50329989224",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Upstream maintainer chaliy requested two changes on everruns/bashkit#3156 (https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451) before merge that need a human scope/policy decision:\n\n1. Add a CHANGELOG.md line for the new riscv64 wheel. CHANGELOG.md is outside allowed_paths and review_scope_extension is false for untrusted upstream feedback. Also, CHANGELOG.md starts at `## [0.24.0] - 2026-12-11` with no `[Unreleased]` section (recent updates were release-prep commits like https://github.com/everruns/bashkit/commit/fc7311b).\n2. Skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`) in `.github/workflows/publish-python.yml` instead of using the mirror (since `PyO3/maturin-action` uses Python inside the manylinux container), or pin the mirror URL to a commit SHA (latest `main`: https://github.com/riseproject-dev/python-versions/commit/39e9573011622553eeb2c0a791602ab3b551d5d8). This conflicts with earlier steering on riseproject-upstreaming/bashkit#1 (https://github.com/riseproject-upstreaming/bashkit/pull/1#discussion_r4961831438) and Rule 10.\n\nOptions:\n1. Add `CHANGELOG.md` (with a new `## [Unreleased]` entry) to scope, and skip `actions/setup-python` on `ubuntu-24.04-riscv` (`if: matrix.runs-on != 'ubuntu-24.04-riscv'`).\n2. Add `CHANGELOG.md` to scope, and keep `actions/setup-python` with the mirror pinned to commit SHA `39e9573011622553eeb2c0a791602ab3b551d5d8`.\n3. Keep `CHANGELOG.md` out of scope (answer upstream manually) and choose Option 1 or Option 2 for `actions/setup-python`.\n\nRecommendation: Option 1, since `PyO3/maturin-action` builds inside `quay.io/pypa/manylinux_2_39_riscv64:latest` without host Python, avoiding a release-workflow mirror dependency while meeting both requests."
+}
