@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T09:32:08.265506+00:00",
+  "cause": {
+    "id": "50264904124",
+    "type": "result"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "answered": [
+      7835813691
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Conversation comment 7835813691 (https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#issuecomment-7835813691) by `@christian-herber-qcom`: asked \"Did you build and run the patched version somewhere, e.g. with QEMU? Did you record any results?\"\n  - Assessment: Question only; no code change is requested and no failing CI job or unmet series requirement is in `reason_ids`.\n  - Evidence from `.state/evidence/report-abseil--abseil-cpp--625-r2-50067304367.json` and workflow run h",
+    "report_evidence_id": "report-abseil--abseil-cpp--625-r6-50264904124",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50266605928
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
