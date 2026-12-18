@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-18T22:53:31.768311+00:00",
+  "cause": {
+    "id": "50395891474",
+    "type": "result"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "branch_head": "88029f80e606cb760e06c8d23540e421c5e22987",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "88029f80e606cb760e06c8d23540e421c5e22987",
+    "previous_head": "8648770459c722c6beeb1ba151f9cfbe9b67b6b1",
+    "report_evidence_id": "report-jianlins--quicksectx--53-r5-50395891474",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50405153785
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
