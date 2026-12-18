@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T20:48:45.484008+00:00",
+  "cause": {
+    "id": "comment-7852870189",
+    "type": "command"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "resume_upstream_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 2
+  },
+  "kind": "resume_upstream_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50384888456
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  }
+}
