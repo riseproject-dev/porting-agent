@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-18T22:06:15.717049+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17271621008,
+      "run_id": "50395884162"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a219d07c5546bc757075a32c2fb17f42e04034e9",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "a219d07c5546bc757075a32c2fb17f42e04034e9"
+      },
+      "series": {
+        "bytes": 1493,
+        "sha256": "6e02bad303a25e6c6cb04a8ff84e3927c4be81d2e9f63707f06ded8e19110458",
+        "text": "From d9f7116815facb68b8e381e48bc2cbe7b0308cf1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 20:37:22 +0000\nSubject: [PATCH] Build riscv64 wheels natively\n\nAdd a native riscv64 wheel build entry to the cibuildwheel matrix using\nthe ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1],\nand point actions/setup-python at the riseproject-dev/python-versions\nmirror on that runner. This produces manylinux and musllinux cp310-abi3\nwheels for Linux riscv64 and runs the existing unittest suite inside\neach container.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build.yml | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 5cd8bdd..b0fe8c4 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -40,6 +40,8 @@ jobs:\n             arch: i686\n           - os: ubuntu-latest\n             arch: x86_64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n           - os: windows-latest\n             arch: AMD64\n           - os: windows-latest\n@@ -53,6 +55,7 @@ jobs:\n       - uses: actions/setup-python@v7\n         with:\n           python-version: \"3.11\"\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}\n       - name: Build wheels\n         shell: bash\n         env:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 175ec1a3ace46aa41e54f165e3e8a1aae8747e77 onto base_sha 2b08e45005b05be23d9590701406c7a08e83af95 on branch rewrite. Retained its compliant commit message (29-char imperative title mirroring PR #33, <=72-char wrapped body, RISC-V GitHub Runners [1] reference) and drafted a concise PR description explaining user value and runner mechanics.",
+          "evidence": "Tree SHA 3117c26b439ffb30eb1adde5928a8359be6309d6 matches 175ec1a3ace46aa41e54f165e3e8a1aae8747e77^{tree} identically; git diff is empty; series.mbox sha256=6e02bad303a25e6c6cb04a8ff84e3927c4be81d2e9f63707f06ded8e19110458; 3 independent reviewers returned OK / OK with notes / OK.",
+          "lesson": "The approved non-debug commit already conformed to every project commit rule and Rule 8, so no rewording or squashing was required.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick rewrite without code changes"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched aiortc/pylsqpack commit conventions, PR history, templates, and maintainer expectations.",
+          "why": "Verify there is no PR template or CONTRIBUTING doc and align the commit message and PR text with maintainer expectations (PRs #27, #33, #53, #79)."
+        },
+        {
+          "what": "Created branch rewrite on base_sha and cherry-picked the single non-debug commit 175ec1a3ace46aa41e54f165e3e8a1aae8747e77.",
+          "why": "Drop the three {debug} commits while keeping the exact tree of the approved non-debug series with zero code changes."
+        },
+        {
+          "what": "Drafted upstream PR title/body and ran Round 1 of the 3-reviewer independent review loop.",
+          "why": "Verify commit rules, PR text accuracy/hygiene, tree equivalence, debug stripping, and workflow safety before delivering."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "7f7c60d3e8d93b1fc795cb6b1913cd61e52e22fe07160d9a26f971bc406975f0",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that text.md links to RISC-V GitHub Runners (https://ci.riseproject.dev/) but does not explicitly state in a parenthetical that the RISE RISC-V Runners GitHub App must be enabled on the upstream repo for ubuntu-24.04-riscv jobs to run.",
+            "resolution": "Deferred as an optional P2 note; the linked RISC-V GitHub Runners page documents app installation and no P0/P1 issues were found.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "PR body does not explicitly mention enabling the RISE RISC-V Runners GitHub App"
+          }
+        ],
+        "round_digests": [
+          "6e02bad303a25e6c6cb04a8ff84e3927c4be81d2e9f63707f06ded8e19110458"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (6e02bad303a2) and text.md (50f6f171b47b): commit conventions and attribution (OK), PR title/description and maintainer expectations (OK with notes, 1 optional P2), and tree equivalence/scope/debug stripping/workflow safety (OK). Stopped after Round 1 with no P0 or P1 findings.",
+        "text_digest": "50f6f171b47bb702cb50d87d9c3479154b4344bbcd9a72217ce9aa47dd4bfba1"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved non-debug riscv64 wheel build commit on base_sha 2b08e45005b05be23d9590701406c7a08e83af95, stripped all three fork-only {debug} commits, drafted the upstream PR title and description matching maintainer conventions, and passed 1 review-loop round with 3 reviewers (0 P0, 0 P1, 1 optional P2 note).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence against approved non-debug commit 175ec1a3ace46aa41e54f165e3e8a1aae8747e77",
+          "evidence": "git rev-parse HEAD^{tree} == 3117c26b439ffb30eb1adde5928a8359be6309d6 (identical); git diff --stat 175ec1a3 HEAD empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Debug commits stripped and scope restricted to .github/workflows/build.yml",
+          "evidence": "series.mbox touches only .github/workflows/build.yml (+3 lines); macos-* entries and .github/workflows/tests.yml remain unchanged.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and Rule 8 compliance",
+          "evidence": "Title 29 chars, capitalized, no trailing period; max body line 71 chars; mentions RISC-V GitHub Runners [1] and ends with [1]: https://ci.riseproject.dev/.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel reviewer subagents checked commit conventions (OK), PR text/expectations (OK with notes, 1 P2), and tree/scope/safety (OK).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:39:00.839624+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "50395884162"
+    }
+  },
+  "digests": {
+    "report": "7decf54450569f042cb2007faabdf8ea26ede96b66afe9c6a7006f2d15041b36"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r7-50395884162",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved non-debug riscv64 wheel build commit on base_sha 2b08e45005b05be23d9590701406c7a08e83af95, stripped all three fork-only {debug} commits, drafted the upstream PR title and description matching maintainer conventions, and passed 1 review-loop round with 3 reviewers (0 P0, 0 P1, 1 optional P2 note)."
+}

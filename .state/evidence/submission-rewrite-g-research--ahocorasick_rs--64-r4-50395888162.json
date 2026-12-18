@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-18T22:06:15.717049+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "approved_head": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+    "artifact": {
+      "artifact_id": 17270857233,
+      "expires_at": "2027-01-17T22:03:55Z",
+      "run_id": "50395888162"
+    },
+    "base_sha": "bccba473511f22f3deabfc7b7eaa142a44f53409",
+    "body": "## Summary\n\nAdd `ubuntu-24.04-riscv` to `jobs.tests.strategy.matrix.os` in `.github/workflows/main.yml`, following the existing native `ubuntu-24.04-arm` runner pattern from #121.\n\n## Details\n\n- Runs the full `tests` job (`pip install`, `flake8`, `mypy --strict`, `black --check`, `pytest tests`, and `pyo3/maturin-action` wheel build) natively on [RISC-V GitHub Runners](https://ci.riseproject.dev/) across all configured Python versions (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`).\n- `pyo3/maturin-action` (`v1.51.0`) with `manylinux: auto` produces `manylinux_2_39_riscv64` wheels, which the existing `publish` job picks up automatically via `Wheels*` artifacts on tagged releases.\n- Leaves all SHA-pinned action references, `dtolnay/rust-toolchain`, and `publish` untouched.\n\n## Validation\n\n- All seven `ubuntu-24.04-riscv` matrix legs (`3.11` through `3.15t`) passed lint, `pytest`, and `manylinux_2_39_riscv64` wheel builds in fork CI: https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211\n",
+    "candidate_tree": "2014fd6039b3eed72bf5d5bae9c92fc73d7fd041",
+    "clean_tree": "431c041c1120ee280bc347c8c3f63d9460854964",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 runner to CI\n\nAdd ubuntu-24.04-riscv to the tests job matrix in\n.github/workflows/main.yml, following the existing native\nubuntu-24.04-arm runner pattern, to run tests and build\nmanylinux_2_39_riscv64 wheels on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "431c041c1120ee280bc347c8c3f63d9460854964"
+      }
+    ],
+    "head": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109",
+    "text_digest": "8ad02e037b870c7d1f06ae5033572a5ddcb4986d32ba569f0bfbc6eb08a30610",
+    "title": "Add Linux riscv64 runner to CI",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109"
+  },
+  "evidence_id": "submission-rewrite-g-research--ahocorasick_rs--64-r4-50395888162",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

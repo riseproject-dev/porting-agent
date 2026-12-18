@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-18T22:06:15.717049+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "approved_head": "a219d07c5546bc757075a32c2fb17f42e04034e9",
+    "artifact": {
+      "artifact_id": 17271621008,
+      "expires_at": "2027-01-17T22:02:37Z",
+      "run_id": "50395884162"
+    },
+    "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",
+    "body": "Add a native Linux `riscv64` entry to the `cibuildwheel` matrix in `.github/workflows/build.yml`, matching the existing native-per-architecture runner layout used for `aarch64` (`ubuntu-24.04-arm`).\n\n### Why\n\n`pylsqpack` currently publishes Linux `x86_64`, `aarch64`, and `i686` `cp310-abi3` wheels on PyPI, but no `riscv64` wheels. Without prebuilt wheels, users on Linux `riscv64` (including downstream consumers such as `aioquic`) must compile the C99 extension and vendored `ls-qpack` from source.\n\n### How\n\n- Uses the `ubuntu-24.04-riscv` runner provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/) to build and test `manylinux` and `musllinux` `cp310-abi3` wheels natively via `cibuildwheel`, running the existing `unittest` suite inside each container.\n- Sets the `actions/setup-python` `mirror` input to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` only on `ubuntu-24.04-riscv` (leaving it empty on all other runners), because `actions/python-versions` does not publish `linux/riscv64` CPython builds.\n- Both `.github/workflows/tests.yml` and `.github/workflows/release.yml` already reuse `.github/workflows/build.yml`, so no other workflow files or source changes are needed.",
+    "candidate_tree": "ef0608623f0f2b4351f8e10ab393d86db87d5e5c",
+    "clean_tree": "3117c26b439ffb30eb1adde5928a8359be6309d6",
+    "commits": [
+      {
+        "message": "Build riscv64 wheels natively\n\nAdd a native riscv64 wheel build entry to the cibuildwheel matrix using\nthe ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1],\nand point actions/setup-python at the riseproject-dev/python-versions\nmirror on that runner. This produces manylinux and musllinux cp310-abi3\nwheels for Linux riscv64 and runs the existing unittest suite inside\neach container.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3117c26b439ffb30eb1adde5928a8359be6309d6"
+      }
+    ],
+    "head": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6e02bad303a25e6c6cb04a8ff84e3927c4be81d2e9f63707f06ded8e19110458",
+    "text_digest": "50f6f171b47bb702cb50d87d9c3479154b4344bbcd9a72217ce9aa47dd4bfba1",
+    "title": "Build riscv64 wheels natively",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6e02bad303a25e6c6cb04a8ff84e3927c4be81d2e9f63707f06ded8e19110458"
+  },
+  "evidence_id": "submission-rewrite-aiortc--pylsqpack--48-r7-50395884162",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

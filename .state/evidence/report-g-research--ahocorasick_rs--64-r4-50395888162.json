@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-18T22:06:15.717049+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17270857233,
+      "run_id": "50395888162"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "807f1e0c23b84f23de3c5aec62852c423dfaa6a4"
+      },
+      "series": {
+        "bytes": 1151,
+        "sha256": "00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109",
+        "text": "From 5718b6b49f87b841d61ad4a495766f84fc83b6b4 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 01:17:45 +0000\nSubject: [PATCH] Add Linux riscv64 runner to CI\n\nAdd ubuntu-24.04-riscv to the tests job matrix in\n.github/workflows/main.yml, following the existing native\nubuntu-24.04-arm runner pattern, to run tests and build\nmanylinux_2_39_riscv64 wheels on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/main.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/main.yml b/.github/workflows/main.yml\nindex e431aed..bc10814 100644\n--- a/.github/workflows/main.yml\n+++ b/.github/workflows/main.yml\n@@ -21,7 +21,7 @@ jobs:\n     strategy:\n       matrix:\n         python-version: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.14t\", \"3.15\", \"3.15t\"]\n-        os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\"]\n+        os: [\"ubuntu-latest\", \"macos-latest\", \"windows-latest\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\"]\n \n     env:\n       MATURIN_EXTRA: \"\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 0692164f37c72e5511e06e2cdd267f6e56f1c429 onto base_sha bccba473511f22f3deabfc7b7eaa142a44f53409 on branch rewrite (leaving riscv64 at expected_head 807f1e0c23b84f23de3c5aec62852c423dfaa6a4), wrapped the commit body to <= 72 columns while keeping the imperative title and RISC-V GitHub Runners [1] reference, and wrote a concise PR title/description covering summary, details, and fork CI validation.",
+          "evidence": "Rewrite commit 5718b6b49f87b841d61ad4a495766f84fc83b6b4; tree 431c041c1120ee280bc347c8c3f63d9460854964 identical to approved non-debug commit 0692164f37c72e5511e06e2cdd267f6e56f1c429; series.mbox sha256 00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109; text_digest 8ad02e037b870c7d1f06ae5033572a5ddcb4986d32ba569f0bfbc6eb08a30610; 3/3 reviewers OK.",
+          "lesson": "The approved non-debug commit already matched upstream commit conventions and reviewer expectations; dropping the {debug} commit and wrapping the body produced a clean single-commit upstream series.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit on branch rewrite with concise upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audit plan contribution_guidelines, repository CONTRIBUTING.md, .github/ layout, and recent upstream PRs (#121, #164, #188) before reshaping the approved series.",
+          "why": "Confirm commit conventions, absence of a PR template, absence of changelog requirements, and reviewer expectations before preparing the upstream submission."
+        },
+        {
+          "what": "Create branch rewrite from base_sha, cherry-pick non-debug commit 0692164f37c72e5511e06e2cdd267f6e56f1c429 (excluding {debug} commit 807f1e0c23b84f23de3c5aec62852c423dfaa6a4), wrap commit body lines, write upstream PR text, and run independent review loop.",
+          "why": "Deliver a clean upstream-ready patch series and PR text with identical final tree and verified compliance with all project conventions and reviewer expectations."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "62bf02fb7c3f3883c2cf1bbee906c15abcccca1ae167fa51cdd1429c15e74b94",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series.mbox (sha256 00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109) and text.md (text_digest 8ad02e037b870c7d1f06ae5033572a5ddcb4986d32ba569f0bfbc6eb08a30610): commit messages/attribution/tree equivalence (OK), PR title/description/template/contributing guidelines (OK), and reviewer expectations/scope/workflow security (OK). Zero findings; loop stopped clean.",
+        "text_digest": "8ad02e037b870c7d1f06ae5033572a5ddcb4986d32ba569f0bfbc6eb08a30610"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for G-Research/ahocorasick_rs on branch rewrite from base_sha bccba473511f22f3deabfc7b7eaa142a44f53409: dropped the fork-only {debug} commit, preserved the single non-debug commit tree byte-for-byte, wrapped its commit body cleanly, drafted the upstream PR title and description, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 0692164f37c72e5511e06e2cdd267f6e56f1c429",
+          "evidence": "git rev-parse both returned tree 431c041c1120ee280bc347c8c3f63d9460854964; git diff was empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING.md, and recent PRs (#121, #164, #188) audit",
+          "evidence": "Confirmed no PR template exists in .github/ or root; no changelog or CLA requirement; commit title and SHA-pinning conventions met.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3/3 fresh reviewers returned OK with 0 findings on series sha256 00f10f4987e9b0ad7b1dadc51bdc2c2c5f52afd569fca1e15feedc93a3b4c109 and text_digest 8ad02e037b870c7d1f06ae5033572a5ddcb4986d32ba569f0bfbc6eb08a30610.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-18T21:39:00.839624+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50395888162"
+    }
+  },
+  "digests": {
+    "report": "b3f4398977d96a35b74f9443ffa9bb9c683e9b9d72b20db96159b591e91a9729"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r4-50395888162",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for G-Research/ahocorasick_rs on branch rewrite from base_sha bccba473511f22f3deabfc7b7eaa142a44f53409: dropped the fork-only {debug} commit, preserved the single non-debug commit tree byte-for-byte, wrapped its commit body cleanly, drafted the upstream PR title and description, and passed 1 round of 3-reviewer independent review cleanly."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T22:06:15.717049+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "fork": "riseproject-upstreaming/infra",
+    "from_state": "queued.provisioning",
+    "head": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50398015830
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
