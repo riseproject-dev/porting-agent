@@ -1,0 +1,200 @@
+{
+  "collected_at": "2026-12-18T17:13:44.738414+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17247857362,
+      "run_id": "50325173610"
+    },
+    "changed_files": [
+      "CMake/AbseilDll.cmake",
+      "absl/container/internal/hashtable_control_bytes.h",
+      "absl/container/internal/hashtable_control_bytes_test.cc",
+      "absl/copts/AbseilConfigureCopts.cmake",
+      "absl/copts/GENERATED_AbseilCopts.cmake",
+      "absl/copts/GENERATED_copts.bzl",
+      "absl/copts/copts.py",
+      "absl/crc/BUILD.bazel",
+      "absl/crc/CMakeLists.txt",
+      "absl/crc/crc32c_test.cc",
+      "absl/crc/internal/crc_riscv.cc",
+      "absl/crc/internal/crc_riscv_internal.h",
+      "absl/crc/internal/crc_riscv_zbc.cc",
+      "absl/crc/internal/crc_riscv_zvbc.cc",
+      "absl/hash/internal/hash.cc",
+      "absl/hash/internal/low_level_hash_test.cc",
+      "absl/random/internal/BUILD.bazel",
+      "absl/random/internal/platform.h",
+      "absl/random/internal/randen_hwaes.cc",
+      "absl/random/internal/randen_hwaes_test.cc"
+    ],
+    "head_after": "23ce75c852861acf0aab75810663df9d88622e5c",
+    "head_before": "1482193225085ad6e884ad579344065747d98d0b",
+    "patch": {
+      "base": "1482193225085ad6e884ad579344065747d98d0b",
+      "head": "23ce75c852861acf0aab75810663df9d88622e5c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Returned BitMaskType(~__riscv_orc_b_64(x) & kMsbs8Bytes) inheriting GroupPortableImpl::BitMaskType (NullifyBitsOnIteration=false), guarded by __has_include(<riscv_bitmanip.h>).",
+          "evidence": "absl_hashtable_control_bytes_test passed 23/23 under GCC 14 (-march=rv64gcv_zba_zbb_zbc_zbs_zvbc_zvkned) and Clang 18 (-march=rv64gc_zbb_zbc) with static_assert on BitMaskType.",
+          "lesson": "Masking ~orc.b with kMsbs8Bytes keeps match exactness while preserving cheap x & (x - 1) iteration.",
+          "outcome": "adopted",
+          "title": "Zbb Group::Match with kMsbs8Bytes mask and <riscv_bitmanip.h>"
+        },
+        {
+          "description": "Used [[gnu::target(\"arch=+v,+zvkned\")]] and [[gnu::target(\"arch=+v,+zvbc\")]] (empty when already in -march) and removed all per-file -march copts from CMake, Bazel, and AbseilDll.cmake.",
+          "evidence": "Compiled and passed randen_hwaes_test, crc32c_test, and low_level_hash_test under GCC 14 default -march and RVA23+extensions with 0 warnings (-Werror). Verified GCC 13 and Clang 18 fall back cleanly.",
+          "lesson": "Omit target attributes when extensions are already in -march so GCC 14 does not reject always_inline wrappers in <riscv_bitmanip.h>, and use __builtin_memcpy instead of fortified std::memcpy inside target-attributed functions.",
+          "outcome": "adopted",
+          "title": "Function-level target attributes for Zvkned and Zvbc with GCC 14+ / Clang 20+ guards"
+        },
+        {
+          "description": "Implemented e64m4 vlseg2e64 folding with fold constants up to 4096 streams (RVV 1.0 max VLEN = 65536), in-register LMUL 4->2->1 vget and vslidedown reduction, 2-instruction 64-bit Barrett reduction, 4-stream scalar Zbc folding, 8 B alignment, and 64-entry ExtendByZeroes/UnextendByZeroes tables.",
+          "evidence": "crc32c_test (14/14 including UnextendByZeroesAllLengthBits and 4111 B tests), crc_memcpy_test, and direct Zbc/Zvbc checks passed; objdump confirmed 0 memset, 0 vlse64, and 0 lbu/vle8 under strict alignment.",
+          "lesson": "Never call vget(..., 1) on a clamped vl < vlmax; cover up to RVV's architectural VLEN ceiling and guard the m4 branch on vlmax_m4 <= kMaxStreams.",
+          "outcome": "adopted",
+          "title": "VLEN-agnostic vlseg2e64 Zvbc + 4-stream Zbc + 2-instruction Barrett + zero-extension tables"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fix GroupRiscvZbbImpl::Match BitMask regression and switch to __riscv_orc_b_64",
+          "why": "Feedback item 1 reported +51%/+12%/+5% gem5 cycle regressions in raw_hash_set from NullifyBitsOnIteration=true; item 2 requested <riscv_bitmanip.h> intrinsics."
+        },
+        {
+          "what": "Replace inline asm in randen_hwaes.cc and hash.cc with <riscv_vector.h> intrinsics and target attributes",
+          "why": "Feedback items 2, 3, and 7 requested eliminating inline asm vsetivli clobbers and per-file -march downgrades."
+        },
+        {
+          "what": "Rework CRC32C Zvbc/Zbc kernels with VLEN-agnostic vlseg2e64, 4-stream Zbc, strict alignment, and ExtendByZeroes/UnextendByZeroes",
+          "why": "Feedback items 2, 3, 4, 5, and 6 requested pure intrinsics, VLEN-scaling vector folding without stack round-trips, multi-stream Zbc, strict-alignment 8 B loads, and zero-extension acceleration."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "14c7130f2e22e611d105ea0f10c3ae792373516b07739c077c2cf51dacda4596",
+      "open_items": [
+        "Feedback item 8 (rebase onto current abseil/abseil-cpp master) cannot be performed in a development_repair task because reconstruction_base is pinned to expected_head/base_sha; requires a base refresh by the controller/owner.",
+        "GCC 14 does not expose scalar bitmanip builtins under function target attributes, so crc_riscv_zbc.cc requires Zbc/Zbkc in -march on GCC (while Zvbc still dispatches at runtime via target attributes; Clang 19+ dispatches both)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Clamping vl_m4 to kMaxStreams before vget(..., 1) caused LMUL 4->2->1 reductions to read uninitialized tail elements when VLEN > 4096.",
+            "resolution": "Extended fold tables to kRiscvCrc32cMaxFoldLog2=12 (4096 streams / RVV max VLEN=65536), gated m4 branch on vlmax_m4 <= kMaxStreams, and used vlmax_m1 in the m1 fallback; verified fixed in round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Silent CRC32C corruption in Crc32cFoldRiscvZvbc when VLEN > 4096 clamps vl_m4 < vlmax_m4"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "SupportsRiscvClmul() admits Zbkc-only CPUs lacking clmulr, so target(\"arch=+zbc\") could permit illegal clmulr instructions.",
+            "resolution": "Changed target attribute to arch=+zbkc and documented the GCC 14 scalar bitmanip target-attribute limitation; verified fixed in round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "crc_riscv_zbc.cc target(\"arch=+zbc\") too broad for Zbkc-only CPUs"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "With target(\"arch=+v,+zvkned\"), Linux riscv64 GCC 14+ / Clang 20+ builds always compile RandenHwAes, so kExpectHwAesImplementation should catch regressions.",
+            "resolution": "Added Linux 64-bit little-endian RISC-V (GCC 14+ / Clang 20+) to kExpectHwAesImplementation; verified fixed in round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "randen_hwaes_test.cc kExpectHwAesImplementation omitted RISC-V"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "ApplyZeroPowers read powers[64] if called directly with length==0, and crc32c_test.cc did not test bits 25..63 of kRiscvCrc32cInvZeroPowers.",
+            "resolution": "Added if (length == 0) return crc; to ApplyZeroPowers in both kernels and added UnextendByZeroesAllLengthBits in crc32c_test.cc; verified fixed in round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "ApplyZeroPowers zero-length guard and UnextendByZeroes high-bit test coverage"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "AbseilConfigureCopts.cmake deleted CRC copts in Commit 2/3 instead of Commit 3/3, and whole-file clang-format reordered untouched includes.",
+            "resolution": "Moved CRC copt removal to Commit 3/3, dropped unrelated formatting hunks, and added #include <type_traits> to hashtable_control_bytes_test.cc; verified fixed in round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2/3 prematurely deleted CRC CMake variables and included formatting churn"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit 2/3 rewraps two PR-added helpers in hash.cc and trims backslash padding in platform.h.",
+            "resolution": "Deferred as optional style-only note within PR-added lines.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor formatting rewrap in PR-added Add128/Sub128 and platform.h #elif"
+          }
+        ],
+        "round_digests": [
+          "d22f1bcbb06fc2f4fec6b6ee08cc64302534158677fdc09d5ff5d495cd16853a",
+          "680066599092c5c2d9bd2ecc816aee1d0d066da513701d427144c8d865407608"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds (3 reviewers in round 1, 2 fresh reviewers in round 2). Round 1 raised 1 P0 (VLEN > 4096 vget clamp), 2 P1s (Zbkc target attribute, randen_hwaes_test expectation), and P2 notes; all were fixed and re-validated in the riscv64 image, and Round 2 confirmed all resolved with 0 open P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed all actionable items from PR #1 benchmark and codegen feedback comment 7844324513: fixed the Zbb Group::Match BitMask regression, replaced all RISC-V inline asm with intrinsics and function-level target attributes (removing per-file -march copts), reworked Zvbc/Zbc CRC32C with VLEN-agnostic vlseg2e64, 4-stream Zbc, 8-byte alignment, and accelerated ExtendByZeroes/UnextendByZeroes, and validated on linux/riscv64.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GCC 14 default -march CMake+Ninja build (-O2 -Werror) and ctest suite",
+          "evidence": "exit 0 (log sha256 ff4ef931a1a5e2fb53fdcf39ab1777a68efdf07ad26667202eacacb63d957c50): 7/7 ctest targets + absl_crc_memcpy_test passed.",
+          "result": "passed"
+        },
+        {
+          "check": "GCC 14 -march=rv64gcv_zba_zbb_zbc_zbs_zvbc_zvkned tests (Zbb, Zvkned, Zbc, Zvbc)",
+          "evidence": "exit 0: hashtable_control_bytes_test (23/23), low_level_hash_test (VerifyGolden), crc32c_test (14/14), randen_hwaes_test, and direct Zbc/Zvbc checks passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Multi-compiler -Werror matrix (g++-13, g++-14 -march=rv64gc_zbc, clang++-18 default and -march=rv64gc_zbb_zbc)",
+          "evidence": "exit 0: all modified .cc files compiled with 0 warnings; clang++-18 GroupRiscvZbbImpl tests passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Bazel build and Clang 20-22 / GCC 15 runtime verification",
+          "evidence": "Reproduction image lacks bazel/bazelisk, Clang 20+, and GCC 15.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-18T15:07:39.866531+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "50325173610"
+    }
+  },
+  "digests": {
+    "report": "2607b8db5add97afc6f0c57007c2040b4266fc48de74162b914db384973844cd"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r8-50325173610",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed all actionable items from PR #1 benchmark and codegen feedback comment 7844324513: fixed the Zbb Group::Match BitMask regression, replaced all RISC-V inline asm with intrinsics and function-level target attributes (removing per-file -march copts), reworked Zvbc/Zbc CRC32C with VLEN-agnostic vlseg2e64, 4-stream Zbc, 8-byte alignment, and accelerated ExtendByZeroes/UnextendByZeroes, and validated on linux/riscv64."
+}

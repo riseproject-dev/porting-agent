@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-18T17:13:44.738414+00:00",
+  "cause": {
+    "id": "50325173610",
+    "type": "result"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "branch_head": "23ce75c852861acf0aab75810663df9d88622e5c",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "23ce75c852861acf0aab75810663df9d88622e5c",
+    "previous_head": "1482193225085ad6e884ad579344065747d98d0b",
+    "report_evidence_id": "report-abseil--abseil-cpp--625-r8-50325173610",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50346271814
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
