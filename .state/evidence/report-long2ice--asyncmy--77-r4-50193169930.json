@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-18T03:04:51.249976+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "data": {
+    "artifact": {
+      "artifact_id": 17190128788,
+      "run_id": "50193169930"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "724b62720264a3c5dd1be4de841b46af448bb71a",
+    "head_before": "560cea9a2f86277b2e0a8675f70a6b5e0aba0136",
+    "patch": {
+      "base": "560cea9a2f86277b2e0a8675f70a6b5e0aba0136",
+      "head": "724b62720264a3c5dd1be4de841b46af448bb71a",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/asyncmy"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially drafted a single build_wheels_riscv64 job running cibuildwheel@v4.3.3 with CIBW_ARCHS_LINUX: riscv64 for all 16 wheels sequentially.",
+          "evidence": "Local qemu-riscv64 build of 1 wheel (cp312) on a 4-core AMD EPYC 9V45 runner took ~31 minutes (7 Cython extensions totaling ~15 MB C compiled sequentially with -O3), projecting ~8+ hours for 16 wheels and exceeding GitHub Actions' 6-hour job limit.",
+          "lesson": "Under QEMU user-mode emulation, sequential Cython -O3 builds of 16 wheels exceed GitHub Actions' 6-hour timeout and must be sharded across matrix jobs.",
+          "outcome": "abandoned",
+          "title": "Single unsplit build_wheels_riscv64 job on ubuntu-latest with QEMU"
+        },
+        {
+          "description": "Removed ubuntu-24.04-riscv from build_wheels and added build_wheels_riscv64 on ubuntu-latest with docker/setup-qemu-action@v4 (platforms: riscv64) and cibuildwheel@v4.3.3 split into 4 matrix.include shards (cp310-cp311, cp312-cp313, cp314 via cp314*-*, cp315-plus via CIBW_SKIP), added to upload.needs.",
+          "evidence": "Python fnmatch verified exact 16/16 disjoint coverage and future CPython pickup; ubuntu-24.04-riscv wheel build and 135 unit tests passed (exit 0, log sha256 218222e08f2309f40bd360a9c030f3b2849240d170e70f91a007221f05e4d725); 3-reviewer loop returned 2 OK and 1 OK with P2 note.",
+          "lesson": "Using a dedicated job avoids GitHub Actions' matrix.include merge footgun with existing os: ubuntu-latest, and sharding 4 wheels per job keeps QEMU builds well under 6 hours.",
+          "outcome": "adopted",
+          "title": "4-shard build_wheels_riscv64 matrix job on ubuntu-latest with QEMU"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched maintainer feedback on long2ice/asyncmy#173, docker/setup-qemu-action@v4, pypa/cibuildwheel@v4.3.3, and local QEMU wheel build timing.",
+          "why": "Upstream maintainer @long2ice requested switching from third-party ubuntu-24.04-riscv to GitHub-hosted ubuntu-latest with docker/setup-qemu-action@v4 and CIBW_ARCHS_LINUX: riscv64."
+        },
+        {
+          "what": "Appended commit 724b6272 to riscv64 replacing ubuntu-24.04-riscv with a 4-way matrix job build_wheels_riscv64 on ubuntu-latest and adding it to upload.needs.",
+          "why": "Measured ~31 min per wheel under qemu-riscv64 on a 4-core AMD EPYC runner, so splitting 16 wheels into 4 shards (4 wheels/job) prevents hitting GitHub Actions' 6-hour job timeout."
+        },
+        {
+          "what": "Built and tested asyncmy in the pinned ubuntu-24.04-riscv container and ran a 3-reviewer independent review loop.",
+          "why": "Validate riscv64 wheel build, Cython extension imports, unit tests, and workflow correctness/security before delivering the upstream revision."
+        }
+      ],
+      "contribution_id": "long2ice--asyncmy/77",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Fixed by passing --noconftest, cd /tmp/src before import check, and reading asyncmy.version.__version__; final run exited 0 with 135 passed (log sha256 218222e08f2309f40bd360a9c030f3b2849240d170e70f91a007221f05e4d725).",
+          "what": "Early local container build timed out at 600s and 1200s before increasing timeout to 2700s; two subsequent runs exited 1 due to pytest conftest autouse MySQL fixture / cwd shadowing / asyncmy.__version__ attribute location."
+        }
+      ],
+      "history_digest": "bd05011d6fa711743dceb9be1d622eedc634defe59e045a0951a99b4d9410190",
+      "open_items": [
+        "End-to-end fork CI execution of build_wheels_riscv64 (docker/setup-qemu-action@v4 + cibuildwheel@v4.3.3 across 4 ubuntu-latest shards) could not run in this sandbox (no Docker-in-Docker and upstream_facing: true forbids {debug} triggers); verify on the fork before replying to @long2ice on PR #173."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The new 4-shard QEMU build_wheels_riscv64 job on ubuntu-latest has not yet executed on GitHub Actions because DinD is unavailable here and upstream_facing: true forbids {debug} triggers.",
+            "resolution": "Deferred as report-only note; recorded in open_items and validation_not_performed so the human can verify on the fork before replying on PR #173.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "End-to-end fork QEMU CI run not yet executed"
+          }
+        ],
+        "round_digests": [
+          "ceced7f3d9688da4b9ac037f20393b198eccaa27e945ef32a69c3c1fd733cac6"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions: OK; tests/validation/maintainer feedback: OK with 1 P2 report-only note; simplicity/scope/security/conventions: OK) against patches.mbox sha256 ceced7f3d9688da4b9ac037f20393b198eccaa27e945ef32a69c3c1fd733cac6. Stopped with 0 P0 and 0 P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Replaced ubuntu-24.04-riscv in .github/workflows/pypi.yml with a 4-shard build_wheels_riscv64 job on GitHub-hosted ubuntu-latest using docker/setup-qemu-action@v4 (platforms: riscv64) and pypa/cibuildwheel@v4.3.3 (CIBW_ARCHS_LINUX: riscv64), addressing @long2ice's review on PR #173. Verified riscv64 wheel build, 7-module Cython import, and 135 non-DB unit tests in ubuntu-24.04-riscv; passed 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv environment check (uname -m, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "exit 0, uname -m == riscv64, log sha256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv wheel build, 7-module Cython import, and non-DB pytest suite",
+          "evidence": "exit 0, built asyncmy-0.3.0-cp312-cp312-linux_riscv64.whl, 135 passed / 2 skipped / 7 deselected, log sha256 218222e08f2309f40bd360a9c030f3b2849240d170e70f91a007221f05e4d725",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation and 16-wheel fnmatch partition check on .github/workflows/pypi.yml",
+          "evidence": "yaml.safe_load parsed 4 jobs; fnmatch verified 16/16 unique riscv64 wheels across 4 shards (4 each)",
+          "result": "passed"
+        },
+        {
+          "check": "Full 16-wheel QEMU cibuildwheel@v4.3.3 run on GitHub-hosted ubuntu-latest",
+          "evidence": "Docker-in-Docker not supported in sandbox and upstream_facing: true forbids {debug} PR trigger",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "long2ice--asyncmy/77@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-18T00:21:07.870254+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50193169930"
+    }
+  },
+  "digests": {
+    "report": "790b9d22421308f2e9c96822ecfe7c1838eb27c32f4254f962c8ef0772953381"
+  },
+  "evidence_id": "report-long2ice--asyncmy--77-r4-50193169930",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Replaced ubuntu-24.04-riscv in .github/workflows/pypi.yml with a 4-shard build_wheels_riscv64 job on GitHub-hosted ubuntu-latest using docker/setup-qemu-action@v4 (platforms: riscv64) and pypa/cibuildwheel@v4.3.3 (CIBW_ARCHS_LINUX: riscv64), addressing @long2ice's review on PR #173. Verified riscv64 wheel build, 7-module Cython import, and 135 non-DB unit tests in ubuntu-24.04-riscv; passed 3-reviewer review loop with 0 P0/P1 findings."
+}
