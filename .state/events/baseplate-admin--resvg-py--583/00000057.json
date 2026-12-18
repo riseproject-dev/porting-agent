@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T11:07:04.903846+00:00",
+  "cause": {
+    "id": "50279802684",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids and constraints:\n1. review-762566657-212-7837746392 (https://github.com/baseplate-admin/resvg-py/pull/212#issuecomment-7837746392): Repository owner `@baseplate-admin` commented \"Hi, sorry for the delay, @serjflint, i think we can merge it as is?\". No reviews or inline review comments exist on https://github.com/baseplate-admin/resvg-py/pull/212, and no code, workflow, or documentation changes were requested. Action: no_change (operation: none).\n2. ci-1479304563-498100095",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r9-50279802684",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50281890527
+  },
+  "schema_version": 1,
+  "sequence": 57,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
