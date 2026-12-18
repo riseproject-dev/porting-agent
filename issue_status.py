@@ -22,7 +22,8 @@ as a warning.
 
 The project status follows the phase (``BOARD_NAMES``), but for the states in
 ``BOARD_STATE_NAMES``: `Waiting for Human` for the waits on a human, and
-`Ready to Submit` at the submission gate. It is set through the
+`Ready to Submit` at the submission gate, and `Waiting for Submission` once the
+submission package is posted and a human has to open the upstream PR. It is set through the
 GraphQL API with the same token (organization projects write): a tracking
 issue that is not an item of the project yet is added to it, and a status the
 project's own workflows or a human moved is set back by the next tick.
@@ -81,11 +82,15 @@ BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Progress", IN_REVIEW: "In Review",
 # The project status of the states that wait for a human to act, whatever
 # their phase maps to. The issue status still follows the phase.
 BOARD_WAITING_HUMAN, BOARD_READY_TO_SUBMIT = "Waiting for Human", "Ready to Submit"
+BOARD_WAITING_FOR_SUBMISSION = "Waiting for Submission"
 BOARD_STATE_NAMES = {
     **dict.fromkeys(("queued.waiting_human", "planning.waiting_human",
                      "development.waiting_human", "handoff.waiting_human",
                      "upstream_review.waiting_human"), BOARD_WAITING_HUMAN),
     "handoff.awaiting_submission": BOARD_READY_TO_SUBMIT,
+    # The package and its prefilled pull request form are posted: a human has
+    # to open the upstream PR from it.
+    "handoff.waiting_upstream_pr": BOARD_WAITING_FOR_SUBMISSION,
 }
 # Items of the project read per tick (pages of 100), and tracking issues added
 # to it per tick.
