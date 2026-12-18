@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-17T23:57:47.094655+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "706664c562d85062ea933b92e7142c02682b9347",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "pre-commit:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-42150f7c0018e1b9930cda8f41e297ea",
+        "path": ".state/evidence/history-42150f7c0018e1b9930cda8f41e297ea.json",
+        "sha256": "96c3180be931333639a89e245178c88af112117542971ce13e411144acb2c71d"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-tinyxml2` 11.0.0 has a single direct runtime dependency (`cmeel`) and unblocks 3 direct reverse dependents (`cmeel-urdfdom`, `placo`, `lerobot`). Comparing the graph with `fork/pyproject.toml` and `cmake-wheel/cmeel/pyproject.toml` confirms exact alignment: runtime depends only on `cmeel` (which only adds `tomli` for Python < 3.11), while PEP 517 build requires `cmeel[build]` (`cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`), and the `cmeel[cli]` extra adds `argcomplete` (not used by `cmeel-tinyxml2`). The CI `test-wheel` job additionally installs `simple503`. Every one of these packages is available on public PyPI for `linux/riscv64` as either a pure-Python wheel or (`cmake==4.5.1`) a `manylinux_2_31_riscv64` wheel."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job builds platform wheels via `cibuildwheel` across `matrix.os`. Adding `ubuntu-24.04-riscv` to `matrix.os` and replacing or guarding `pipx install cibuildwheel` (since `pipx` is absent on `ubuntu-24.04-riscv`) enables native `manylinux_2_39_riscv64` wheel builds using `cibuildwheel`'s default `quay.io/pypa/manylinux_2_39_riscv64` image.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job downloads and installs each platform's wheel via `simple503`. Adding `ubuntu-24.04-riscv` to `matrix.os` requires bypassing `actions/setup-python@v7` for Python 3.14 on `ubuntu-24.04-riscv` (no prebuilt `riscv64` binary in `actions/python-versions`) and using a system Python 3.12 venv (valid for the `py3-none` wheel) or `CIBW_TEST_COMMAND`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_tinyxml2*.{whl,tar.gz}` to GitHub Releases and PyPI; it requires no structural change once `wheel` and `test-wheel` produce and validate the `riscv64` artifact, and is co-located in `.github/workflows/release.yml`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, and `has-sitelib = false` with no architecture-specific settings. All dependencies resolve from public PyPI for `riscv64`, and `riseproject-dev/python-wheels` already built `11.0.0` unmodified.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 6-line file with PyPI and Release badges and no platform or architecture matrix; no documentation file requires updates.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains no native source code of its own; it tracks `leethomason/tinyxml2` (`11.0.0`) as a git submodule, which is portable standard C++ with no assembly or architecture tables and already builds and passes `xmltest` on `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-tinyxml2--38-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-tinyxml2--38-r0.json",
+            "sha256": "1fcaf1f97289b90125e8b76e194376dc237164b76f8298b769a18cea5b5cabca"
+          },
+          "summary": "Planned riscv64 wheel support for cmake-wheel/cmeel-tinyxml2 (11.0.0): decision is develop (configuration_integration) scoped to .github/workflows/release.yml. All build, runtime, and test dependencies are already on public PyPI for linux/riscv64, and downstream python-wheels builds v11.0.0.c0 cleanly. Adding ubuntu-24.04-riscv follows the existing native per-architecture runner topology, while addressing missing pipx and actions/setup-python 3.14 on the riscv64 runner image."
+        },
+        {
+          "evidence_id": "ci-1499882661-50180512987-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 50180512987 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T23:57:47.094655+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-tinyxml2\n\n### Packages\n\ncmeel-tinyxml2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-tinyxml2.yml (cibuildwheel)\n- version analysed: 11.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "6f8456ecffd1dbe5b3ad242e26919b5d98e14ab9207ee9110ba137f4d477163c",
+        "id": 6703367860,
+        "number": 38,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/38"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+    "dedupe_key": "cmake-wheel--cmeel-tinyxml2/38@g0.r5:submission_rewrite",
+    "distributions": [
+      "cmeel-tinyxml2"
+    ],
+    "expected_head": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-tinyxml2",
+    "fork_name": "cmeel-tinyxml2",
+    "fork_repository_id": 1499882661,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-tinyxml2--38-r0",
+      "ci-1499882661-50180512987-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 38,
+    "upstream": "cmake-wheel/cmeel-tinyxml2",
+    "upstream_facing": false,
+    "upstream_repository_id": 658855261
+  },
+  "digests": {
+    "task_id": "42150f7c0018e1b9930cda8f41e297eaf0334c05a704b34cbac5e8d9405f9693"
+  },
+  "evidence_id": "task-42150f7c0018e1b9930cda8f41e297ea",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-tinyxml2/38@g0.r5:submission_rewrite"
+}

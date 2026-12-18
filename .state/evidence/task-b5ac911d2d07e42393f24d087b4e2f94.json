@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-17T23:57:47.094655+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qhull/37",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "17b7e3014a66be89902e3110d92ec65610357057",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "patch:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-b5ac911d2d07e42393f24d087b4e2f94",
+        "path": ".state/evidence/history-b5ac911d2d07e42393f24d087b4e2f94.json",
+        "sha256": "18642e04d554c45978446577bd376f2377024b644de03e9b4b88255620aec7f1"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Direct runtime dependency is `cmeel` (pure Python), and 4 PyPI reverse dependents (`coal`, `libcoal`, `coal-library`, `hpp-fcl`) depend on `cmeel-qhull`. The project graph records only PyPI runtime edges (`cmeel`) and omits PEP 517 build-system requirements declared in `pyproject.toml` (`cmeel[build]`, which pulls in `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`) as well as CI test dependencies (`simple503`, `wheel`, `cibuildwheel`). Every runtime, build, and test dependency has compatible pure-Python or `riscv64` wheels on public PyPI (including `cmake` 4.2.1 `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job in `.github/workflows/release.yml` defines the `os` runner matrix, `cibuildwheel` installation step, and `CIBW_MANYLINUX_*_IMAGE` variables; adding `ubuntu-24.04-riscv`, `CIBW_MANYLINUX_RISCV64_IMAGE`, and a `pipx`-independent `cibuildwheel` invocation covers `riscv64` wheel building.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job in `.github/workflows/release.yml` installs and verifies each runner's built wheel on the matching native OS using `actions/setup-python@v7` and `simple503`; adding `ubuntu-24.04-riscv` to its `os` matrix tests the `riscv64` wheel natively and feeds into the `check-macos-linux` gate.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_qhull*.{whl,tar.gz}` to GitHub Releases and PyPI; no separate release workflow or repository exists, so adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically includes `riscv64` wheels in future releases.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` already configures `cmeel` with `has-sitelib = false` and `configure-args = [\"-DCMAKE_POLICY_VERSION_MINIMUM=3.5\"]` (added in `#13`), and `.mergify.yml` only checks `check-macos-linux` and `pre-commit.ci - pr`; no packaging metadata changes are required for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 7-line summary with badges and a link to `qhull/qhull` and contains no supported-architecture matrix, so no documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The `qhull` submodule (`qhull/qhull` 8.0.2) is portable C/C++ with no architecture-specific assembly or intrinsics, `cmeel.patch` only modifies `if(APPLE)` RPATH properties in `qhull/CMakeLists.txt`, and `riseproject-dev/python-wheels` already built and smoke-tested `cmeel_qhull-8.0.2.1-1-py3-none-manylinux_2_39_riscv64.whl` with zero source patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-qhull--37-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-qhull--37-r0.json",
+            "sha256": "0ff2c85f12be3c8b4ab9346ae9f46889302f237a185ec14cdc5333ce0a464fa2"
+          },
+          "summary": "Planned configuration_integration riscv64 support for cmake-wheel/cmeel-qhull: add native ubuntu-24.04-riscv wheel build and install test to .github/workflows/release.yml, matching the existing ubuntu-24.04-arm precedent. All build and test dependencies are available for riscv64 on public PyPI; Docker verification on ubuntu-24.04-riscv showed pre-cached CPython 3.13.18 for actions/setup-python@v7 and no pipx on PATH."
+        },
+        {
+          "evidence_id": "ci-1499878597-50174381986-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 50174381986 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-17T23:57:47.094655+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-qhull\n\n### Packages\n\ncmeel-qhull\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-qhull.yml (cibuildwheel)\n- version analysed: 8.0.2.1 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "a79a6acc4a224dcb09692c2b7cd6b26ca8d3b173e40e37af5318d7269912d5ba",
+        "id": 6703365455,
+        "number": 37,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/37"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-qhull/37",
+    "dedupe_key": "cmake-wheel--cmeel-qhull/37@g0.r5:submission_rewrite",
+    "distributions": [
+      "cmeel-qhull"
+    ],
+    "expected_head": "a4e42570ade896fe8c842dab1d64e1b50238796d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-qhull",
+    "fork_name": "cmeel-qhull",
+    "fork_repository_id": 1499878597,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-qhull--37-r0",
+      "ci-1499878597-50174381986-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 37,
+    "upstream": "cmake-wheel/cmeel-qhull",
+    "upstream_facing": false,
+    "upstream_repository_id": 634557611
+  },
+  "digests": {
+    "task_id": "b5ac911d2d07e42393f24d087b4e2f949a7bf92a19ce1930477a9df9f328c55e"
+  },
+  "evidence_id": "task-b5ac911d2d07e42393f24d087b4e2f94",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-qhull/37@g0.r5:submission_rewrite"
+}
