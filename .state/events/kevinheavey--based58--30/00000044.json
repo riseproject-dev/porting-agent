@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T22:29:36.768020+00:00",
+  "cause": {
+    "id": "upstream-branch-9933c48412df78bd052cc981b8373ba7bbc16a46",
+    "type": "tick"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml, .github/workflows/lint.yml, .github/workflows/nox.yml",
+    "from_state": "handoff.preparing",
+    "head": "9933c48412df78bd052cc981b8373ba7bbc16a46",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50401739618
+  },
+  "schema_version": 1,
+  "sequence": 44,
+  "to": {}
+}
