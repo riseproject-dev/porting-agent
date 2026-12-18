@@ -41,6 +41,7 @@ BOARD_OVERRIDES = {
     "development.waiting_human": "Waiting for Human", "handoff.waiting_human": "Waiting for Human",
     "upstream_review.waiting_human": "Waiting for Human",
     "handoff.awaiting_submission": "Ready to Submit",
+    "handoff.waiting_upstream_pr": "Waiting for Submission",
 }
 
 
@@ -86,7 +87,7 @@ class FakeGitHub:
                 "nameWithOwner": "riseproject-dev/elsewhere"}}, "fieldValueByName": None})
             options = [{"id": f"opt-{n}", "name": n}
                        for n in ("Todo", "In Progress", "In Review", "Done", "Waiting for Human",
-                                 "Ready to Submit")]
+                                 "Ready to Submit", "Waiting for Submission")]
             return {"organization": {"projectV2": {
                 "id": "project", "field": {"id": "field", "options": options},
                 "items": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}}}
@@ -390,9 +391,14 @@ class TestProjectBoard(unittest.TestCase):
         self.assertEqual(github.board[12], "Ready to Submit")
         self.assertEqual(github.writes(), [])
 
+    def test_a_posted_package_is_waiting_for_submission(self):
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "Ready to Submit"})
+        run([rec("handoff", "waiting_upstream_pr")], github)
+        self.assertEqual(github.board[12], "Waiting for Submission")
+        self.assertEqual(github.writes(), [])
+
     def test_the_waits_not_chosen_and_a_pause_follow_the_phase(self):
         for phase, activity, status in (("release_wait", "waiting_human", "Done"),
-                                        ("handoff", "waiting_upstream_pr", "In Review"),
                                         ("development", "waiting_ci", "In Progress")):
             github = FakeGitHub([issue_object(12)], board={12: "Todo"})
             run([rec(phase, activity, paused=True)], github)
