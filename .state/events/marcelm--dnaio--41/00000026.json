@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T10:24:52.220735+00:00",
+  "cause": {
+    "id": "50273142263",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n1. Upstream review comment 7836749488 (https://github.com/marcelm/dnaio/pull/162#issuecomment-7836749488) by `@rhpvorderman` (collaborator): questions the motivation for shipping `manylinux_riscv64` wheels rather than relying on sdist compilation on Linux `riscv64`, quoting `@marcelm`'s earlier request (https://github.com/marcelm/dnaio/pull/162#issuecomment-7806157073) to add motivation to the PR description. No code or workflow change is requested. Addressed with ",
+    "report_evidence_id": "report-marcelm--dnaio--41-r6-50273142263",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50275388145
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
