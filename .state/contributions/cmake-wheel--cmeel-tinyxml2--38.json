@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "3ac7e25255674ac7097249e190e41b0660dac005",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-18T00:45:49.963309+00:00",
+  "clean_head_sha": "3ac7e25255674ac7097249e190e41b0660dac005",
   "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -111,7 +117,7 @@
     "number": 38,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/38"
   },
-  "updated_at": "2026-12-18T00:33:45.855770+00:00",
+  "updated_at": "2026-12-18T00:45:49.963309+00:00",
   "upstream": {
     "base_ref": "cmeel",
     "base_sha": "706664c562d85062ea933b92e7142c02682b9347",

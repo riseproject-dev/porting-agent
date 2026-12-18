@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "33eeb6a32d4b48d65eadec1f7f3e324a0a7c3527",
+    "reason": "not_needed: the clean head has the tree of the candidate head",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-18T00:45:49.963309+00:00",
+  "clean_head_sha": "33eeb6a32d4b48d65eadec1f7f3e324a0a7c3527",
   "contribution_id": "kevinheavey--anchorpy-core/69",
   "created_at": "2026-12-16T21:01:30.006152+00:00",
   "debug_commits": [],
@@ -116,7 +122,7 @@
     "number": 69,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/69"
   },
-  "updated_at": "2026-12-18T00:33:45.855770+00:00",
+  "updated_at": "2026-12-18T00:45:49.963309+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",

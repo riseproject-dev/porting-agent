@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 2,
+      "count": 0,
       "head_sha": "f5817ac78f1bfc332531123af798374b19fec478"
     },
     "spent_estimate_usd_cents": 0
@@ -32,10 +32,16 @@
       }
     ]
   },
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "17fa508e5152a7a9703272d06454f1b1774d278d",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/integration.yml, .github/workflows/wheels.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-18T00:45:49.963309+00:00",
+  "clean_head_sha": "17fa508e5152a7a9703272d06454f1b1774d278d",
   "contribution_id": "legrandin--pycryptodome/24",
   "created_at": "2026-12-16T14:45:39.200614+00:00",
   "debug_commits": [],
@@ -124,7 +130,7 @@
     "number": 24,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/24"
   },
-  "updated_at": "2026-12-18T00:33:45.855770+00:00",
+  "updated_at": "2026-12-18T00:45:49.963309+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
