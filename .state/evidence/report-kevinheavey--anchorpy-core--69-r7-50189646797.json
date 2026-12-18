@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-18T00:33:45.855770+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "artifact": {
+      "artifact_id": 17180465369,
+      "run_id": "50189646797"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "ed500d705a4bd7d92ed6c363e547398a670759d3"
+      },
+      "series": {
+        "bytes": 9959,
+        "sha256": "e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409",
+        "text": "From e5642b01e1bfbe0a6a0fbfd77f2a798af6c79a6e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 18:35:20 +0000\nSubject: [PATCH 1/3] fix lifetime syntax warning in src/idl.rs\n\n---\n src/idl.rs | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/src/idl.rs b/src/idl.rs\nindex 3e2a191..433fd14 100644\n--- a/src/idl.rs\n+++ b/src/idl.rs\n@@ -1333,7 +1333,7 @@ impl Idl {\n struct_boilerplate!(Idl);\n debug_display!(Idl);\n \n-pub(crate) fn create_idl_mod(py: Python) -> PyResult<&PyModule> {\n+pub(crate) fn create_idl_mod(py: Python<'_>) -> PyResult<&PyModule> {\n     let m = PyModule::new(py, \"idl\")?;\n     m.add_class::<IdlTypeSimple>()?;\n     m.add_class::<IdlTypeDefined>()?;\n-- \n2.56.1\n\n\nFrom a3ab0a0cdac56d5f57114492d186ab41fd299047 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 18:35:47 +0000\nSubject: [PATCH 2/3] update ci workflows for python 3.11 and current runners\n\nUpgrade actions/setup-python to v5, move workflows from EOL Python\n3.9/3.10 to 3.11/3.12 with PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1,\nreplace retired macos-13 and actions/upload-artifact@v3 (with matching\ndawidd6/action-download-artifact@v8 in release.yml), pin the linux job\nto ubuntu-24.04 for i686 manylinux2014 container DNS compatibility, and\nreplace Poetry 1.1.10 in lint.yml so PR CI can run and validate riscv64\nwheel builds.\n---\n .github/workflows/build.yml   | 49 ++++++++++++++++++-----------------\n .github/workflows/lint.yml    | 20 ++++----------\n .github/workflows/nox.yml     |  7 +++--\n .github/workflows/release.yml |  7 +++--\n 4 files changed, 40 insertions(+), 43 deletions(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex d13d208..012a8a9 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -8,16 +8,17 @@ on:\n \n env:\n   name: anchorpy_core\n-  python_version: \"3.9\"\n+  python_version: \"3.11\"\n   CARGO_INCREMENTAL: 0\n   RUSTFLAGS: \"-D warnings\"\n+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1\n \n jobs:\n   macos_x86_64:\n-    runs-on: macos-13\n+    runs-on: macos-15-intel\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n@@ -38,10 +39,10 @@ jobs:\n           pip install ${{ env.name }} --no-index --no-dependencies --find-links dist --force-reinstall\n           pytest\n   macos_universal2:\n-    runs-on: macos-13\n+    runs-on: macos-15-intel\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n@@ -61,9 +62,9 @@ jobs:\n           pip install ${{ env.name }} --no-index --no-dependencies --find-links dist --force-reinstall\n           pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-macos_universal2\n           path: dist\n \n   windows:\n@@ -73,7 +74,7 @@ jobs:\n         target: [x64]\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: ${{ matrix.target }}\n@@ -94,20 +95,20 @@ jobs:\n           python -m pip install ${{ env.name }} --no-index --no-dependencies --find-links dist --force-reinstall\n           python -m pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-windows-${{ matrix.target }}\n           path: dist\n \n   linux:\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     strategy:\n       fail-fast: false\n       matrix:\n         target: [x86_64, i686]\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n@@ -130,9 +131,9 @@ jobs:\n           pip install ${{ env.name }} --no-index --no-dependencies --find-links dist --force-reinstall\n           pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-linux-${{ matrix.target }}\n           path: dist\n \n   musllinux:\n@@ -145,7 +146,7 @@ jobs:\n           - i686-unknown-linux-musl\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n           architecture: x64\n@@ -173,9 +174,9 @@ jobs:\n             pip3 install ${{ env.name }} --find-links /io/dist/ --force-reinstall --no-index --no-dependencies --break-system-packages\n             python3 -m pytest\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-musllinux-${{ matrix.target }}\n           path: dist\n \n   linux-cross:\n@@ -186,7 +187,7 @@ jobs:\n         target: [aarch64, armv7, s390x, ppc64]\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n           python-version: ${{ env.python_version }}\n       - name: Install Rust toolchain\n@@ -202,25 +203,25 @@ jobs:\n           manylinux: auto\n           args: --release --out dist\n       - name: Upload wheels\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-linux-cross-${{ matrix.target }}\n           path: dist\n \n   sdist:\n     runs-on: ubuntu-latest\n     steps:\n       - uses: actions/checkout@v2\n-      - uses: actions/setup-python@v2\n+      - uses: actions/setup-python@v5\n         with:\n-          python-version:\n+          python-version: ${{ env.python_version }}\n       - name: Build sdist\n         uses: messense/maturin-action@v1\n         with:\n           command: sdist\n           args: --out dist\n       - name: Upload sdist\n-        uses: actions/upload-artifact@v3\n+        uses: actions/upload-artifact@v4\n         with:\n-          name: wheels\n+          name: wheels-sdist\n           path: dist\ndiff --git a/.github/workflows/lint.yml b/.github/workflows/lint.yml\nindex 3f7ba76..29123cc 100644\n--- a/.github/workflows/lint.yml\n+++ b/.github/workflows/lint.yml\n@@ -16,22 +16,12 @@ jobs:\n           components: clippy\n \n       - name: Set up Python\n-        uses: actions/setup-python@v1\n+        uses: actions/setup-python@v5\n         with:\n-          python-version: \"3.10\"\n+          python-version: \"3.11\"\n \n-      #----------------------------------------------\n-      #  -----  install & configure poetry  -----\n-      #----------------------------------------------\n-      - name: Install and configure Poetry\n-        uses: snok/install-poetry@v1\n-        with:\n-          version: 1.1.10\n-          virtualenvs-create: true\n-          virtualenvs-in-project: true\n-          installer-parallel: true\n-      - name: install library\n-        run: poetry install --no-interaction\n+      - name: Install lint dependencies\n+        run: pip install flake8 mypy jsonalias pytest\n \n       - name: lint\n-        run: poetry run make lint\n+        run: make lint\ndiff --git a/.github/workflows/nox.yml b/.github/workflows/nox.yml\nindex f151659..b1de38c 100644\n--- a/.github/workflows/nox.yml\n+++ b/.github/workflows/nox.yml\n@@ -5,17 +5,20 @@ on:\n   pull_request:\n     branches: [main]\n \n+env:\n+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1\n+\n jobs:\n   nox:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        python-version: [\"3.9\", \"3.10\"]\n+        python-version: [\"3.11\", \"3.12\"]\n     steps:\n       - uses: actions/checkout@v2\n \n       - name: Set up Python\n-        uses: actions/setup-python@v1\n+        uses: actions/setup-python@v5\n         with:\n           python-version: ${{ matrix.python-version }}\n \ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 3ef1793..d5ea302 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -7,10 +7,13 @@ jobs:\n   release_pypi:\n     runs-on: ubuntu-latest\n     steps:\n-      - uses: dawidd6/action-download-artifact@v2\n+      - uses: dawidd6/action-download-artifact@v8\n         with:\n           workflow: build.yml\n-          name: wheels\n+          name: wheels-.*\n+          name_is_regexp: true\n+      - name: Move files into working dir\n+        run: find . -mindepth 2 -type f -exec mv -t . {} + && find . -mindepth 1 -type d -empty -delete && ls -R\n       - name: Publish to PyPi\n         env:\n           MATURIN_PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}\n-- \n2.56.1\n\n\nFrom 4bd4a1ae49067f7a25c18cf612dabbd14c6e212e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 18:35:55 +0000\nSubject: [PATCH 3/3] add riscv64 wheel build\n\n---\n .github/workflows/build.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 012a8a9..cff1cb3 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -184,7 +184,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64, riscv64]\n     steps:\n       - uses: actions/checkout@v2\n       - uses: actions/setup-python@v5\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked all 3 approved commits (a4bf241 src/idl.rs lifetime fix, faf15ef CI workflow updates, ed500d7 riscv64 target addition) onto base_sha 353a8e2 on branch rewrite, wrapped commit 2's body to <= 71 chars/line, and left branch riscv64 checked out at expected_head.",
+          "evidence": "diff of git rev-parse <c>^{tree} across base_sha..expected_head and base_sha..rewrite returned 0 differences; series.mbox sha256 e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409; 3/3 reviewers returned OK.",
+          "lesson": "Keeping the 1-line Rust fix, 4-file CI modernization, and 1-line riscv64 target addition separate preserves every approved intermediate tree and keeps upstream review clear.",
+          "outcome": "adopted",
+          "title": "Keep 3 logical non-debug commits with wrapped body on commit 2"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task, plan r4 contribution_guidelines, history, upstream PRs (#1, #2, #4), repository files, and approved series ed500d705a4b",
+          "why": "Verify commit conventions, absence of PR template/CONTRIBUTING docs, reviewer expectations, CI pass evidence, and that no code changes are required."
+        },
+        {
+          "what": "Rebuilt the 3 non-debug commits on base_sha 353a8e2 on branch rewrite via git cherry-pick and wrapped commit 2's message body",
+          "why": "Match upstream commit conventions (lowercase imperative titles <= 72 chars, no trailing periods, no trailers) while keeping every intermediate and final tree identical to the approved series."
+        },
+        {
+          "what": "Drafted upstream PR title and description and ran 3 independent read-only reviewers in Round 1",
+          "why": "Verify commit conventions, PR text accuracy/hygiene, tree identity, and completeness of all contributing/reviewer expectations before submission."
+        }
+      ],
+      "contribution_id": "kevinheavey--anchorpy-core/69",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "a39bc6c268264dd4926e2e5be5e6f63087916fa2966f4e97ce25893c493310db",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering commit conventions/attribution, PR title/description accuracy and hygiene, and tree fidelity/expectations on series sha256 e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409 and text_digest 052073ed931404e0c04a697dc238b87366fa811b795f71b5b18977ecab68b0d0; all 3 returned Verdict: OK with 0 findings.",
+        "text_digest": "052073ed931404e0c04a697dc238b87366fa811b795f71b5b18977ecab68b0d0"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite of kevinheavey--anchorpy-core/69 from approved head ed500d705a4bd7d92ed6c363e547398a670759d3 on base_sha 353a8e2dbdaf9dd16bad40cc451daeb16894365f. Preserved all 3 logical non-debug commits with identical trees, wrapped commit 2's body cleanly, authored the upstream PR title and description, and passed a 3-reviewer review loop with 0 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree identity between base_sha..expected_head and base_sha..rewrite",
+          "evidence": "All 3 commit tree SHAs matched identically via diff -u on git rev-parse <c>^{tree}.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution hygiene on patches.mbox",
+          "evidence": "All 3 titles are lowercase imperative <= 55 chars with no trailing periods, no unauthorized trailers, no {debug} commits, and author/committer match checkout identity.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, contributing instructions, and reviewer expectations check",
+          "evidence": "Confirmed no PR template or CONTRIBUTING doc exists in ./fork; all 6 reviewer/contributing expectations met with CI runs 50180498288 (build.yml), 50180498171 (lint.yml), and 50180498329 (nox.yml) passing.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (Round 1)",
+          "evidence": "All 3 reviewers (commit conventions/attribution, PR title/description accuracy/hygiene, series integrity/tree fidelity/expectations) returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "kevinheavey--anchorpy-core/69@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T23:57:47.094655+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "50189646797"
+    }
+  },
+  "digests": {
+    "report": "5f2e0817cc05df825e58b09aea802a10d156c3ea8d7fe0aedc952ea6871c5ba1"
+  },
+  "evidence_id": "report-kevinheavey--anchorpy-core--69-r7-50189646797",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite of kevinheavey--anchorpy-core/69 from approved head ed500d705a4bd7d92ed6c363e547398a670759d3 on base_sha 353a8e2dbdaf9dd16bad40cc451daeb16894365f. Preserved all 3 logical non-debug commits with identical trees, wrapped commit 2's body cleanly, authored the upstream PR title and description, and passed a 3-reviewer review loop with 0 findings."
+}

@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-18T00:33:45.855770+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17179727030,
+      "run_id": "50189649882"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f5817ac78f1bfc332531123af798374b19fec478",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "f5817ac78f1bfc332531123af798374b19fec478"
+      },
+      "series": {
+        "bytes": 5343,
+        "sha256": "d6ff52fee59a567537131817ebe8db89b1eb15a398b96aec993fc568b71c37b6",
+        "text": "From 08a9c551399b1a7e9faac4fa1cf49ff25db13989 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 17:05:03 +0000\nSubject: [PATCH] CI: add Linux riscv64 wheel builds and integration tests\n\nAdd native ubuntu-24.04-riscv jobs using RISC-V GitHub Runners [1] to\nbuild and test Linux riscv64 wheels and run the Python and C test suites:\n\n- Add ubuntu-24.04-riscv to the wheel build matrix in wheels.yml so\n  cibuildwheel builds and tests manylinux_2_39_riscv64 and\n  musllinux_1_2_riscv64 wheels.\n- Add build_linux_riscv (mirroring build_linux_arm, with the RISE simple\n  index as an extra pip index for cffi wheels) and test_c_linux_riscv\n  (without Valgrind, which is unavailable on Ubuntu 24.04 riscv64) to\n  integration.yml.\n- Document RISC-V wheel and CI support in README.rst and Changelog.rst.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/integration.yml | 48 +++++++++++++++++++++++++++++++\n .github/workflows/wheels.yml      |  2 +-\n Changelog.rst                     |  7 +++++\n README.rst                        |  4 +--\n 4 files changed, 58 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/integration.yml b/.github/workflows/integration.yml\nindex 5d6cece..eea39d5 100644\n--- a/.github/workflows/integration.yml\n+++ b/.github/workflows/integration.yml\n@@ -185,6 +185,34 @@ jobs:\n       run: |\n         python -m Crypto.SelfTest\n \n+  build_linux_riscv:\n+    needs: [ ruff, mypy ]\n+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}\n+    runs-on: ubuntu-24.04-riscv\n+    timeout-minutes: 240\n+    strategy:\n+      matrix:\n+        python-version: [ \"3.15t\", \"3.15\" ]\n+        cffi: [ no, yes ]\n+    env:\n+      CFLAGS: \"-Wconversion\"\n+\n+    steps:\n+    - uses: actions/checkout@v7\n+\n+    - uses: ./.github/actions/install\n+      with:\n+        python-version: ${{ matrix.python-version }}\n+        cffi: ${{ matrix.cffi }}\n+      env:\n+        PIP_EXTRA_INDEX_URL: ${{ matrix.cffi == 'yes' && 'https://pypi.riseproject.dev/simple' || '' }}\n+        PIP_PREFER_BINARY: ${{ matrix.cffi == 'yes' && 'true' || '' }}\n+\n+    - name: Test\n+      shell: bash\n+      run: |\n+        python -m Crypto.SelfTest\n+\n   ruff:\n     if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository }}\n     runs-on: ubuntu-24.04\n@@ -280,6 +308,26 @@ jobs:\n         cmake -B build\n         make -C build all test\n \n+  test_c_linux_riscv:\n+    needs: [ ruff, mypy ]\n+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}\n+    runs-on: ubuntu-24.04-riscv\n+    timeout-minutes: 60\n+    steps:\n+    - uses: actions/checkout@v7\n+    - name: Install dependencies\n+      run: |\n+        sudo apt-get update\n+        sudo apt-get install -y libubsan1\n+    - name: Test Linux RISC-V\n+      env:\n+        PYTHON: python3\n+      run: |\n+        cd src/test\n+        mkdir build\n+        cmake -B build\n+        make -C build all test\n+\n   test_c_windows:\n     needs: [ ruff, mypy ]\n     if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 6382da4..3f02a97 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -32,7 +32,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, windows-11-arm]\n+        os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-11-arm]\n \n     if: github.actor == 'Legrandin'\n \ndiff --git a/Changelog.rst b/Changelog.rst\nindex 89448a7..64b2eaa 100644\n--- a/Changelog.rst\n+++ b/Changelog.rst\n@@ -1,6 +1,13 @@\n Changelog\n =========\n \n+Under development\n++++++++++++++++++\n+\n+New features\n+------------\n+* Wheels for Linux RISC-V (riscv64).\n+\n 4.8.0 (13 December 2026)\n +++++++++++++++++++++++++\n \ndiff --git a/README.rst b/README.rst\nindex 72aee0c..0646dcd 100644\n--- a/README.rst\n+++ b/README.rst\n@@ -53,7 +53,7 @@ Why PyCryptodome\n * **Self-contained.** No runtime dependencies and no system libraries:\n   all the C code ships with the package, so there is nothing else to install,\n   patch, or keep in sync. Building from source only needs a C compiler.\n-  Binary wheels are available for Linux, macOS and Windows, on x86 and ARM,\n+  Binary wheels are available for Linux, macOS and Windows, on x86, ARM and RISC-V,\n   for CPython and PyPy.\n * **Broad.** Mainstream and specialized algorithms behind one consistent API,\n   including many that are hard to find elsewhere in Python: SIV and OCB modes,\n@@ -72,7 +72,7 @@ Why PyCryptodome\n   the same wheel runs everywhere, at full speed on recent hardware.\n   On 64-bit ARM, NEON is always used.\n * **Well tested.** Checked against the NIST and Wycheproof test vectors,\n-  on Linux, macOS and Windows, x86 and ARM, CPython and PyPy.\n+  on Linux, macOS and Windows, x86, ARM and RISC-V, CPython and PyPy.\n * **Permissive license.** BSD 2-Clause, and public domain for the oldest code.\n \n For the full list of algorithms and formats, see the `features page`_.\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 8b8542e9 onto base_sha (a43666b9) on branch rewrite, verified identical tree hash (252b716d), drafted the PR text with fork CI evidence, fixed a Round 1 P1 Markdown reference link and Round 1 P2 timeout-minutes note in text.md, and verified resolution in Round 2.",
+          "evidence": "rewrite tree 252b716de2748373a4c43a05e451fa5286cddfd7 == approved non-debug tree; series.mbox sha256 d6ff52fee59a567537131817ebe8db89b1eb15a398b96aec993fc568b71c37b6; text_digest 87c58db9af0cec2110b1c9435c2897dcdb41d243b7985ec537728a3979099992; Round 2 reviewers: 2 OK, 1 OK with notes (optional P2 only).",
+          "lesson": "Using an inline Markdown link in the PR body avoids GFM rendering '[1]' without brackets while keeping the plain-text Rule 8 footnote in the git commit message.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit and refine PR description across 2 review rounds"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha (a43666b9) on branch rewrite in ./fork",
+          "why": "Remove the two fork-only {debug} commits (e438023f and f5817ac7) while preserving the exact approved non-debug tree and commit message."
+        },
+        {
+          "what": "Drafted and refined the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md",
+          "why": "Document the changes, passing fork CI runs, and Doc/src/contribute_support.rst disclosures (no PR template exists in Legrandin/pycryptodome)."
+        },
+        {
+          "what": "Ran 2 rounds of 3 parallel independent read-only reviewers on series.mbox and text.md",
+          "why": "Verify commit conventions, attribution, series integrity, PR text accuracy, and reviewer expectations before delivery."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "87b4fd68bba4d09c48491631a656c8b426715b762796ac9b0c5f99405e084d43",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 3 used '(RISC-V GitHub Runners [1])' with '[1]: https://ci.riseproject.dev/', which GFM renders as '(RISC-V GitHub Runners 1)'.",
+            "resolution": "Replaced with inline Markdown link '([RISC-V GitHub Runners](https://ci.riseproject.dev/))' in text.md and removed trailing footnote; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Shortcut reference link in PR body renders without brackets in GFM"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not mention timeout-minutes: 240 on build_linux_riscv or timeout-minutes: 60 and apt-get install -y on test_c_linux_riscv.",
+            "resolution": "Added timeout-minutes: 240 (~2.5h native SelfTest runtime), timeout-minutes: 60, and apt-get install -y libubsan1 to the integration.yml bullets; confirmed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PR body omitted timeout-minutes differences for RISC-V integration jobs"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "text.md mentions apt-get install -y libubsan1 without explaining that ubuntu-24.04-riscv does not default apt-get to non-interactive yes.",
+            "resolution": "Deferred as optional P2 prose detail; apt-get install -y is standard in CI workflows and the PR body is concise and accurate.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional rationale for apt-get install -y flag in test_c_linux_riscv bullet"
+          }
+        ],
+        "round_digests": [
+          "d6ff52fee59a567537131817ebe8db89b1eb15a398b96aec993fc568b71c37b6",
+          "d6ff52fee59a567537131817ebe8db89b1eb15a398b96aec993fc568b71c37b6"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds with 3 fresh reviewers per round. Round 1 confirmed commit conventions, Rule 8 attribution, tree integrity, and scope (2 OK), and flagged 1 P1 (GFM reference link) and 1 P2 (timeout-minutes note) in text.md. Both were fixed before Round 2, which passed with 2 OK and 1 OK with notes (0 P0, 0 P1, 1 optional P2 deferred).",
+        "text_digest": "87c58db9af0cec2110b1c9435c2897dcdb41d243b7985ec537728a3979099992"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for Legrandin/pycryptodome by cherry-picking the single non-debug commit onto base_sha (dropping both fork-only {debug} commits), verifying tree equality and commit conventions, writing the upstream PR title and description per Doc/src/contribute_support.rst, and completing a 2-round 3-reviewer review loop with no P0 or P1 findings remaining.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD and approved non-debug commit 8b8542e9",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == 252b716de2748373a4c43a05e451fa5286cddfd7 == 8b8542e9^{tree}",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and Rule 8 attribution check",
+          "evidence": "1 commit (<=3), 56-char CI:-prefixed title (<=76), no trailing period, Rule 8 RISC-V GitHub Runners [1] footer present, no {debug} commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop Round 1 and Round 2 (3 independent reviewers each)",
+          "evidence": "Round 1: 2 OK, 1 OK with notes (1 P1, 1 P2 fixed). Round 2: 2 OK, 1 OK with notes (0 P0, 0 P1, 1 optional P2 deferred).",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json <= 32768 bytes.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r4.rerun2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-17T23:57:47.094655+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50189649882"
+    }
+  },
+  "digests": {
+    "report": "d47fc982a658e9d09d1c3f840450afe53cb692ae02f259648fec7159384759f1"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r4-50189649882",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for Legrandin/pycryptodome by cherry-picking the single non-debug commit onto base_sha (dropping both fork-only {debug} commits), verifying tree equality and commit conventions, writing the upstream PR title and description per Doc/src/contribute_support.rst, and completing a 2-round 3-reviewer review loop with no P0 or P1 findings remaining."
+}

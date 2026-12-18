@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-18T00:33:45.855770+00:00",
+  "contribution_id": "kevinheavey--anchorpy-core/69",
+  "data": {
+    "approved_head": "ed500d705a4bd7d92ed6c363e547398a670759d3",
+    "artifact": {
+      "artifact_id": 17180465369,
+      "expires_at": "2027-01-17T00:21:23Z",
+      "run_id": "50189646797"
+    },
+    "base_sha": "353a8e2dbdaf9dd16bad40cc451daeb16894365f",
+    "body": "## Summary\n\nAdd `riscv64` to the `linux-cross` wheel build matrix in `.github/workflows/build.yml` so `anchorpy-core` builds and publishes Linux `riscv64` wheels (`cp37-abi3`) via `messense/maturin-action@v1`.\n\nTo get the existing PR CI workflows passing on current GitHub-hosted runners and nightly Rust so the `riscv64` build can be validated cleanly, this PR also includes the minimal prerequisite updates below:\n\n- **`src/idl.rs`**: update `create_idl_mod(py: Python)` to `create_idl_mod(py: Python<'_>)` to resolve the nightly `rustc` `mismatched_lifetime_syntaxes` warning under `RUSTFLAGS=\"-D warnings\"`.\n- **`.github/workflows/build.yml` & `.github/workflows/release.yml`**:\n  - Upgrade `actions/setup-python` from `v2` to `v5` and move from EOL Python 3.9 to Python 3.11 with `PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1`.\n  - Replace the retired `macos-13` runner with `macos-15-intel`.\n  - Pin `jobs.linux` to `ubuntu-24.04` so the `i686` `manylinux2014` container avoids the Docker seccomp DNS resolution failure on `ubuntu-latest` (`ubuntu-26.04`).\n  - Upgrade retired `actions/upload-artifact@v3` to `v4` with unique per-job artifact names (`wheels-*`), paired with `dawidd6/action-download-artifact@v8` (`name: wheels-.*`, `name_is_regexp: true`) and directory flattening in `release.yml`.\n- **`.github/workflows/lint.yml` & `.github/workflows/nox.yml`**:\n  - Upgrade `actions/setup-python` from `v1` to `v5` and move from EOL Python 3.9/3.10 to 3.11 (`lint.yml`) and 3.11/3.12 (`nox.yml`, with `PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1`).\n  - Install lint dependencies (`flake8`, `mypy`, `jsonalias`, `pytest`) directly via `pip` in `lint.yml` instead of Poetry 1.1.10 so `make lint` runs cleanly on Python 3.11.\n\n## Verification\n\n- All CI workflows pass on the series: `build.yml` (all 13 jobs, including `linux-cross (riscv64)`), `lint.yml` (`make lint`), and `nox.yml` (`nox` on Python 3.11 and 3.12).\n- Built the `cp37-abi3` wheel with `RUSTFLAGS=\"-D warnings\"` and `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` and ran `pytest` (4/4 passing) inside an Ubuntu 24.04 `linux/riscv64` container.",
+    "candidate_tree": "a995500c08e970652a0e2f9f5e44776f1b6d77f3",
+    "clean_tree": "a995500c08e970652a0e2f9f5e44776f1b6d77f3",
+    "commits": [
+      {
+        "message": "fix lifetime syntax warning in src/idl.rs",
+        "tree": "a005bc955b8c0d26407cadfd53919205d32a1351"
+      },
+      {
+        "message": "update ci workflows for python 3.11 and current runners\n\nUpgrade actions/setup-python to v5, move workflows from EOL Python\n3.9/3.10 to 3.11/3.12 with PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1,\nreplace retired macos-13 and actions/upload-artifact@v3 (with matching\ndawidd6/action-download-artifact@v8 in release.yml), pin the linux job\nto ubuntu-24.04 for i686 manylinux2014 container DNS compatibility, and\nreplace Poetry 1.1.10 in lint.yml so PR CI can run and validate riscv64\nwheel builds.",
+        "tree": "1c6e75dc66ea12b5eda3a5cdc01a060bd90ca44e"
+      },
+      {
+        "message": "add riscv64 wheel build",
+        "tree": "a995500c08e970652a0e2f9f5e44776f1b6d77f3"
+      }
+    ],
+    "head": "33eeb6a32d4b48d65eadec1f7f3e324a0a7c3527",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409",
+    "text_digest": "052073ed931404e0c04a697dc238b87366fa811b795f71b5b18977ecab68b0d0",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e235a21bbc33f58121eb0279084c54d4ae5cbec6d1a43fec497841d4275c8409"
+  },
+  "evidence_id": "submission-rewrite-kevinheavey--anchorpy-core--69-r7-50189646797",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

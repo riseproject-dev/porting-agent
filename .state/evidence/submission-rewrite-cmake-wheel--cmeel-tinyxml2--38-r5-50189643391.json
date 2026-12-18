@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-18T00:33:45.855770+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "data": {
+    "approved_head": "f03e5c5e5b8cdb47a9c02b124fb8945115047ae3",
+    "artifact": {
+      "artifact_id": 17180460360,
+      "expires_at": "2027-01-17T00:20:57Z",
+      "run_id": "50189643391"
+    },
+    "base_sha": "706664c562d85062ea933b92e7142c02682b9347",
+    "body": "Add native Linux `riscv64` wheel builds and tests to `.github/workflows/release.yml`:\n\n- Add `ubuntu-24.04-riscv` (from [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to the `wheel` and `test-wheel` `matrix.os` lists, following the existing native per-architecture runner topology alongside `ubuntu-24.04` and `ubuntu-24.04-arm`.\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` for `cibuildwheel`.\n- Configure the `mirror` input on `actions/setup-python` (v7) exclusively for `ubuntu-24.04-riscv` (`https://raw.githubusercontent.com/riseproject-dev/python-versions/main`), because `actions/python-versions` does not publish `riscv64` CPython binaries; all other runners leave `mirror` empty and keep the default source.\n\n### Dependency availability\n\nAll build, runtime, and test dependencies (`cmeel`, `cmake`, `git-archive-all`, `packaging`, `wheel`, `simple503`) are already published on public PyPI as pure-Python or `linux/riscv64` wheels, so no extra package index is required.\n\n### Verification\n\n- Fork CI (`release.yml` run [50180512987](https://github.com/riseproject-upstreaming/cmeel-tinyxml2/actions/runs/50180512987)) passed `Build cp314 ubuntu-24.04-riscv`, `Test cp314 ubuntu-24.04-riscv`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux`.\n- Verified `.github/workflows/release.yml` for YAML syntax, trailing whitespace, LF line endings, and end-of-file newline.",
+    "candidate_tree": "a0e3d13b07388634477c4b0f22f2e9fbe6ddd13d",
+    "clean_tree": "5a1c0907db4f60dad240173e92b164eece11e54a",
+    "commits": [
+      {
+        "message": "ci: build and test linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv from RISC-V GitHub Runners [1] to the wheel\nbuild and test matrices in .github/workflows/release.yml, using\nquay.io/pypa/manylinux_2_39_riscv64 for cibuildwheel and the RISE\npython-versions mirror for actions/setup-python on riscv64.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "5a1c0907db4f60dad240173e92b164eece11e54a"
+      }
+    ],
+    "head": "3ac7e25255674ac7097249e190e41b0660dac005",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6e4d8639c9da1f5ccec5cd17653722aeb313efcae08e8915b05c32dae0f704c6",
+    "text_digest": "39635fd96d6d48a5d5648927c5e4cfa06612a13331dfcdc49788752c9d198c4f",
+    "title": "ci: build and test linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6e4d8639c9da1f5ccec5cd17653722aeb313efcae08e8915b05c32dae0f704c6"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-tinyxml2--38-r5-50189643391",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
