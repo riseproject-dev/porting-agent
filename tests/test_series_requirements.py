@@ -248,6 +248,25 @@ class TestWorkerGate(unittest.TestCase):
         self.assertEqual(self.gate(mbox(("Build riscv64", ["setup.py"])), [])["status"],
                          "accepted")
 
+    def test_a_renamed_file_is_admitted_with_both_paths_in_scope(self):
+        rename = ("From {:040x} Mon Sep 17 00:00:00 2001\nFrom: App <app@example.com>\n"
+                  "Subject: [PATCH] Rename fragment\n\nBody.\n---\n"
+                  "diff --git a/{old} b/{new}\nsimilarity index 100%\n"
+                  "rename from {old}\nrename to {new}\n")
+        data = rename.format(0, old="CHANGELOG.md", new="setup.py").encode()
+        self.assertEqual(worker_gate._patch_paths(data.decode()), ["CHANGELOG.md", "setup.py"])
+        self.assertEqual(commit_rules.mbox_non_debug_paths(data), ["CHANGELOG.md", "setup.py"])
+        self.assertEqual(self.gate(data, [])["status"], "accepted")
+        with self.assertRaisesRegex(worker_gate.WorkerGateError, "outside approved scope"):
+            self.gate(rename.format(0, old="CHANGELOG.md", new="other.md").encode(), [])
+        unheaded = (f"From {0:040x} Mon Sep 17 00:00:00 2001\nFrom: App <app@example.com>\n"
+                    "Subject: [PATCH] Edit\n\nBody.\n---\ndiff --git a/CHANGELOG.md b/setup.py\n"
+                    "--- a/CHANGELOG.md\n+++ b/setup.py\n@@ -1 +1 @@\n-a\n+b\n")
+        with self.assertRaisesRegex(worker_gate.WorkerGateError, "not a rename or copy"):
+            worker_gate._patch_paths(unheaded)
+        with self.assertRaisesRegex(worker_gate.WorkerGateError, "quoted path"):
+            worker_gate._patch_paths('diff --git "a/a b" "b/a b"\n')
+
 
 class TestWorkPayload(unittest.TestCase):
     def evidence(self, head=SHA_A):

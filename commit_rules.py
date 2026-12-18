@@ -55,7 +55,7 @@ _COLONS = "\uff1a\ufe55\ufe13\u2236\ua789\u02d0\u02f8\u0589\u05c3\u1361\u1804\u2
 _FOLD = str.maketrans({**{ch: "-" for ch in _HYPHENS}, **{ch: ":" for ch in _COLONS}})
 APP_IDENTITY = f"{APP_COMMIT_NAME} <{APP_COMMIT_EMAIL}>"
 _PATCH_PREFIX = re.compile(r"^\[PATCH[^\]]*\]\s*")
-_DIFF_GIT = re.compile(r"diff --git a/(\S+) b/\S+")
+_DIFF_GIT = re.compile(r"diff --git a/(\S+) b/(\S+)")
 _MBOX_FROM = re.compile(rb"^From [0-9a-f]{40} Mon Sep 17 00:00:00 2001$", re.M)
 # An ATX heading opener; its text (the rest of the line, without a closing
 # sequence of ``#`` and trailing white space) is cut in Python, so no pattern
@@ -345,8 +345,8 @@ def mbox_starts(data: bytes) -> list[int]:
 
 def mbox_non_debug_paths(data: bytes) -> list[str]:
     """The paths the non-debug commits of a ``git format-patch`` mbox
-    change (``diff --git a/<path> b/<path>`` lines), in order and without
-    repeats. A ``{debug}`` commit is dropped at submission, so its paths
+    change (``diff --git a/<path> b/<path>`` lines, both paths of a rename
+    or copy), in order and without repeats. A ``{debug}`` commit is dropped at submission, so its paths
     are not counted."""
     starts = mbox_starts(data)
     messages = mbox_messages(data)
@@ -357,8 +357,9 @@ def mbox_non_debug_paths(data: bytes) -> list[str]:
         chunk = data[start: starts[i + 1] if i + 1 < len(starts) else len(data)]
         for line in chunk.decode("utf-8", "replace").splitlines():
             match = _DIFF_GIT.fullmatch(line)
-            if match and match.group(1) not in out:
-                out.append(match.group(1))
+            for path in match.groups() if match else ():
+                if path not in out:
+                    out.append(path)
     return out
 
 

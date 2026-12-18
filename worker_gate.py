@@ -62,16 +62,34 @@ def _regular(path: Path, *, required: bool) -> bytes | None:
 
 
 def _patch_paths(text: str) -> list[str]:
+    """The paths a ``git format-patch`` mbox changes, in order and without
+    repeats. A rename or copy (``git format-patch`` detects them by default)
+    names both of its paths, the source first, and is admitted only with its
+    ``rename from``/``rename to`` (or ``copy``) header lines, so each path is
+    checked against the scope. A quoted path (spaces or special characters)
+    is refused."""
     paths = []
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
         if not line.startswith("diff --git "):
             continue
         match = re.fullmatch(r"diff --git a/(\S+) b/(\S+)", line)
-        if not match or match.group(1) != match.group(2):
-            raise WorkerGateError("mbox contains a quoted path or rename")
-        path = match.group(1)
-        if path not in paths:
-            paths.append(path)
+        if not match:
+            raise WorkerGateError("mbox contains a quoted path")
+        old, new = match.group(1), match.group(2)
+        if old != new:
+            header = set()
+            for extended in lines[i + 1:]:
+                if extended.startswith(("diff --git ", "--- ", "+++ ", "@@", "Binary files ")):
+                    break
+                header.add(extended)
+            if not any({f"{kind} from {old}", f"{kind} to {new}"} <= header
+                       for kind in ("rename", "copy")):
+                raise WorkerGateError("mbox names two paths in a diff that is not a rename "
+                                      "or copy")
+        for path in (old, new):
+            if path not in paths:
+                paths.append(path)
     return paths
 
 
