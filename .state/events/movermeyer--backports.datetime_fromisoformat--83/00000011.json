@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-18T03:44:12.079373+00:00",
+  "cause": {
+    "id": "50217609875",
+    "type": "result"
+  },
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: All three fork CI failures on riseproject-upstreaming/backports.datetime_fromisoformat#1 are pre-existing upstream bitrot unrelated to our riscv64 patch (and movermeyer/backports.datetime_fromisoformat has 0 retained Actions runs, so Rule 3's upstream-failure {debug} exception cannot be applied), while .github/workflows/publish.yml is disabled_manually on the fork. How should we proceed?\n\nFailures on ce35fb92a54e9c954813f39fa091144258cb8b27:\n- lint (https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/actions/runs/49966695296): unpinned restructuredtext-lint 2.0.2 rejects --encoding=utf-8; lint.yml is outside allowed_paths.\n- build (3.9) (https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/actions/runs/49966695379): ubuntu-latest (ubuntu-26.04) lacks Python 3.9 (fail-fast cancelled 3.7, 3.8, 3.10, 3.11).\n- build-old (3.6) (https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/actions/runs/49966695379): retired ubuntu-20.04 cancelled after 24h.\n\nOptions:\n1. Authorize a fork-only {debug} commit disabling the broken lint.yml and test.yml jobs and enable .github/workflows/publish.yml on riseproject-upstreaming/backports.datetime_fromisoformat so riscv64 wheel builds run in fork CI.\n2. Skip fork CI repair and proceed to submission review using the verified linux/riscv64 container build/test results and cibuildwheel target validation.\n3. Park riseproject-dev/porting-agent#83 because movermeyer/backports.datetime_fromisoformat has had no commits since 2024-12-30 and its CI is bitrotted.\n\nRecommendation: Option 1 if you want live fork CI verification of publish.yml; otherwise Option 2 since the series builds and passes all 21 tests (635 subtests) on linux/riscv64.",
+    "question_evidence_id": "question-movermeyer--backports.datetime_fromisoformat--83-r2-50217609875",
+    "reason": "QUESTION FOR A HUMAN: All three fork CI failures on riseproject-upstreaming/backports.datetime_fromisoformat#1 are pre-existing upstream bitrot unrelated to our riscv64 patch (and movermeyer/backports.datetime_fromisoformat has 0 retained Actions runs, so Rule 3's upstream-failure {debug} exception cannot be applied), while .github/workflows/publish.yml is disabled_manually on the fork. How should we proceed?\n\nFailures on ce35fb92a54e9c954813f39fa091144258cb8b27:\n- lint (https://github.com/risep",
+    "report_evidence_id": "report-movermeyer--backports.datetime_fromisoformat--83-r2-50217609875",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50219204358
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
