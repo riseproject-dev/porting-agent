@@ -1,0 +1,78 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "724b62720264a3c5dd1be4de841b46af448bb71a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155060473732,
+        "name": "ci_mysql (3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155060474013,
+        "name": "ci_mysql (3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155060474094,
+        "name": "ci_mariadb",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155060474169,
+        "name": "ci_mysql (3.14t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155060474377,
+        "name": "check",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "long2ice/asyncmy",
+    "repository_id": 336724491,
+    "run_attempt": 2,
+    "run_id": 50214033807,
+    "test_merge_sha": null,
+    "workflow_id": 6461115,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-18T21:26:25.090819+00:00",
+  "contribution_id": "long2ice--asyncmy/77",
+  "debug_present": false,
+  "evidence_id": "ci-336724491-50214033807-2",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50214033807 attempt 2: passed"
+}
