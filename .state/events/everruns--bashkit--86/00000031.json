@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T15:33:35.829305+00:00",
+  "cause": {
+    "id": "review-1146339724-3156-7845081451",
+    "type": "observation"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "evidence_id": "review-1146339724-3156-7845081451",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50326535291
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}
