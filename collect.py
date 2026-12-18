@@ -77,6 +77,10 @@ _TRANSPORT_ERRORS = (http.client.HTTPException, OSError)
 # items, since a large page of a long list (the jobs of a wide matrix) can
 # fail every time while smaller pages are served.
 GATEWAY_STATUSES = frozenset({502, 503, 504})
+# A connection GitHub drops before it answers (reset, closed without a
+# response, refused, a connect timeout) is retried the same way: a read is
+# idempotent, and one dropped connection would otherwise fail the whole tick.
+_DROPPED_CONNECTIONS = (requests.ConnectionError, ConnectionError, http.client.RemoteDisconnected)
 GATEWAY_RETRIES = 2
 GATEWAY_RETRY_SECONDS = 3.0
 GATEWAY_PAGE_SIZE = 25
@@ -374,6 +378,9 @@ class Api:
                     break
                 except CollectError as e:
                     if e.status not in GATEWAY_STATUSES or attempt == GATEWAY_RETRIES:
+                        raise
+                except _DROPPED_CONNECTIONS:
+                    if attempt == GATEWAY_RETRIES:
                         raise
                 time.sleep(GATEWAY_RETRY_SECONDS * (attempt + 1))
         except CollectError:

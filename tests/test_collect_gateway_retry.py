@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""A read GitHub answers with a gateway error is sent again, and a list whose
+"""A read GitHub answers with a gateway error, or whose connection it drops,
+is sent again, and a list whose
 large pages keep failing is read with smaller pages.
 
 GitHub can answer the jobs of a run with a wide matrix with HTTP 502 on every
@@ -10,6 +11,8 @@ controller skipped that contribution on every tick and never read its CI.
 
 import json
 import unittest
+
+import requests
 
 import collect
 from tests.test_collect_read_errors import Response, Session
@@ -46,6 +49,24 @@ class GatewayRetry(unittest.TestCase):
         with self.assertRaises(collect.CollectError) as raised:
             api.get("/repos/o/r")
         self.assertEqual(raised.exception.status, 502)
+        self.assertEqual(len(self.urls), collect.GATEWAY_RETRIES + 1)
+
+    def test_a_dropped_connection_is_retried(self):
+        answers = iter([requests.ConnectionError("Connection aborted."), None])
+
+        def respond(_url):
+            error = next(answers)
+            if error is not None:
+                raise error
+            return Response(body=b'{"v": 1}')
+        self.assertEqual(self.api(respond).get("/repos/o/r"), {"v": 1})
+        self.assertEqual(len(self.urls), 2)
+
+    def test_a_connection_dropped_every_time_is_a_collect_error(self):
+        def respond(_url):
+            raise requests.ConnectionError("Remote end closed connection without response")
+        with self.assertRaises(collect.CollectError):
+            self.api(respond).paginate("/repos/o/r/issues/1/comments?per_page=100")
         self.assertEqual(len(self.urls), collect.GATEWAY_RETRIES + 1)
 
     def test_other_errors_are_not_retried(self):

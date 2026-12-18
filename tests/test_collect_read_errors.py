@@ -99,6 +99,12 @@ BODIES = {
 
 
 class TestReadFailuresAreCollectErrors(unittest.TestCase):
+    def setUp(self):
+        # A dropped connection is retried; the retries need not wait here.
+        saved = collect.GATEWAY_RETRY_SECONDS
+        collect.GATEWAY_RETRY_SECONDS = 0
+        self.addCleanup(setattr, collect, "GATEWAY_RETRY_SECONDS", saved)
+
     def assert_collect_error(self, call):
         with self.assertRaises(collect.CollectError) as raised:
             call()
