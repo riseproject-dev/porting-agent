@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T14:12:23.287134+00:00",
+  "cause": {
+    "id": "review-15502383-650-7842936541",
+    "type": "observation"
+  },
+  "contribution_id": "rogerbinns--apsw/72",
+  "details": {
+    "evidence_id": "review-15502383-650-7842936541",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50312501286
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}
