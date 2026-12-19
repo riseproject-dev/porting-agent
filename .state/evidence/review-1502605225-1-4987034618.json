@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-19T08:34:49.292155+00:00",
+  "contribution_id": "pyca--infra/630",
+  "data": {
+    "comment_ids": [
+      4987034618
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Why not updating the pyca/static-nodejs directly and make it available on riscv64?",
+        "commit_id": "9f262fd72a90fc4377ce6a973f515d695456c426",
+        "id": 4987034618,
+        "intent": "repair",
+        "line": 3,
+        "path": "cryptography-linux/Dockerfile",
+        "review_id": 6422569662,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/infra/pull/1#discussion_r4987034618",
+        "version": "2026-12-19T08:37:15Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "9f262fd72a90fc4377ce6a973f515d695456c426"
+  },
+  "evidence_id": "review-1502605225-1-4987034618",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Why not updating the pyca/static-nodejs directly and make it available on riscv64?"
+}
