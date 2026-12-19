@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-19T08:00:31.656719+00:00",
+  "cause": {
+    "id": "review-19378935-1009-7863483492",
+    "type": "observation"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "evidence_id": "review-19378935-1009-7863483492",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 4
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50462331076
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 5
+  }
+}
