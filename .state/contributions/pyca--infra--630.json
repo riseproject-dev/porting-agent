@@ -1,29 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-20T02:34:49.292155+00:00",
-    "dedupe_key": "pyca--infra/630@g0.r3:development_repair",
-    "feedback_evidence_ids": [
-      "review-1502605225-1-4987034618"
-    ],
-    "generation": 0,
-    "launched_at": "2026-12-19T08:34:49.292155+00:00",
-    "reason_ids": [
-      "review-1502605225-1-4987034618",
-      "plan-pyca--infra--630-r0"
-    ],
-    "requested_at": "2026-12-19T08:34:49.292155+00:00",
-    "revision": 3,
-    "task": "development_repair",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/pyca/infra\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nAdd the `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` images. Ignore the fact that https://github.com/pyca/infra/pull/749 is already opened, open a new PR anyway.",
-      "description_digest": "0494ae833ec73409375ee1961b1ad861573d53e5c15221d5cc5fc7b47a20491b",
-      "id": 7111883215,
-      "number": 630,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -77,9 +54,7 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-1502605225-1-4987034618"
-  ],
+  "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-pyca--infra--630-r0",
@@ -88,7 +63,8 @@
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17272928695,
-    17277367700
+    17277367700,
+    17300569948
   ],
   "processed_review_comment_ids": [
     4987034618
@@ -122,7 +98,7 @@
     "number": 630,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
   },
-  "updated_at": "2026-12-19T08:34:49.292155+00:00",
+  "updated_at": "2026-12-19T08:58:44.874957+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",

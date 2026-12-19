@@ -1,0 +1,91 @@
+{
+  "collected_at": "2026-12-19T08:58:44.874957+00:00",
+  "contribution_id": "pyca--infra/630",
+  "data": {
+    "artifact": {
+      "artifact_id": 17300569948,
+      "run_id": "50466929384"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Review comment 4987034618 (`@luhenry`, https://github.com/riseproject-upstreaming/infra/pull/1#discussion_r4987034618): \"Why not updating the pyca/static-nodejs directly and make it available on riscv64?\" -> This is a question asking why the series fetches the unofficial Node.js v24.14.1 riscv64 tarball in `cryptography-linux/Dockerfile` instead of updating `staticnode/` and `.github/workflows/build-static-node.yml`. Researched `staticnode/Dockerfile`, `.github/workflows/build-static-node.yml`, `staticnode/node-versions.json`, upstream PR https://github.com/pyca/infra/pull/754 (commits `4d84a0a8`..`5421f4e0`, rebased on `7ead6ba` / https://github.com/pyca/infra/pull/759 and https://github.com/pyca/infra/pull/755), and upstream PR https://github.com/pyca/infra/pull/749 (comments https://github.com/pyca/infra/pull/749#issuecomment-4251159618, https://github.com/pyca/infra/pull/749#issuecomment-4373785006, https://github.com/pyca/infra/pull/749#issuecomment-4377857854). Confirmed three concrete reasons why updating `pyca/static-nodejs` is not better within this task's scope: (1) compiling `--fully-static` musl Node.js v24.14.1 from source in Alpine on `ubuntu-24.04-riscv` exceeded 8 hours and hit `timeout-minutes: 480` in `#754` even after `#755` and `#759` stripped inspector, intl, npm, and corepack (and took 13h 10m on SpacemiT K1); (2) the `unofficial-builds.nodejs.org` `linux-riscv64` binary is dynamically linked against glibc (suitable for `manylinux_2_39_riscv64` with glibc 2.39, but not `staticnode`'s `--fully-static` contract); and (3) `build-static-node.yml` only pushes `ghcr.io/pyca/static-nodejs-<arch>:<version>` on `push` to `main`, so changing `staticnode/` in the same PR as `build-docker-images.yml` leaves `ghcr.io/pyca/static-nodejs-riscv64:v24.14.1` absent from GHCR during PR CI. Answered directly in `feedback_responses` with no code change.\n\nNo failing CI job or unmet series requirement is carried in `reason_ids`; existing head `9f262fd72a [truncated: 45 more characters]",
+        "expected_head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No riscv64 container build or review loop was run because this task only answers a reviewer question with outcome no_change and operation none."
+        ],
+        "validation_performed": [
+          "Inspected fork/.github/workflows/build-static-node.yml, fork/staticnode/Dockerfile, fork/staticnode/Dockerfile-test, fork/staticnode/node-versions.json, and fork/.github/workflows/build-docker-images.yml.",
+          "Verified upstream PRs pyca/infra#754, pyca/infra#755, pyca/infra#749, and git log for staticnode/ (including 7ead6ba / #759) via github-authenticated MCP and local git."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Researched staticnode/Dockerfile, .github/workflows/build-static-node.yml, git history (#755, #759), and upstream PRs #754 and #749 to verify whether updating pyca/static-nodejs directly is feasible and better within scope.",
+          "evidence": "PR #754 (base 7ead6ba, including #755 and #759) hit 8h timeout on ubuntu-24.04-riscv (#749#issuecomment-4373785006); unofficial-builds.nodejs.org tarball is dynamically linked against glibc rather than fully static; build-static-node.yml only pushes to GHCR on push to main.",
+          "lesson": "Keeping the SHA-256-verified riscv64 stage in cryptography-linux/Dockerfile remains the only single-PR path that builds within CI timeouts; answering the question directly with no_change is the right outcome.",
+          "outcome": "adopted",
+          "title": "Answer question with factual evidence from pyca/infra#754, #749, and build-static-node.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Evaluate updating staticnode/ and .github/workflows/build-static-node.yml for riscv64 vs keeping the BuildKit riscv64 stage in cryptography-linux/Dockerfile",
+          "why": "Owner (@luhenry) asked on PR #1 comment 4987034618 why pyca/static-nodejs was not updated directly to support riscv64."
+        }
+      ],
+      "contribution_id": "pyca--infra/630",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "e99fc4f451a350bc072d6724b178d9f56b679506ad8ca43c767846e9e0a3da36",
+      "open_items": [
+        "Owner may choose to follow up with a separate two-PR plan if pyca/infra maintainers prefer a separate static-nodejs-riscv64 image despite the >8h source build or dynamic-binary tradeoff."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered owner question on cryptography-linux/Dockerfile (comment 4987034618) explaining why pyca/static-nodejs was not updated directly for riscv64; delivered outcome no_change with no branch modifications.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Verify upstream PR #754 base commit, configure flags, and timeout evidence",
+          "evidence": "github-authenticated pull_request_read on pyca/infra#754 and #749 confirmed base 7ead6ba (#759), --without-inspector --with-intl=none --without-npm --without-corepack, and 8h cancellation on ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify GHCR push condition in .github/workflows/build-static-node.yml",
+          "evidence": "Read fork/.github/workflows/build-static-node.yml lines 64-72: Login and Push steps run only when github.ref == 'refs/heads/main' on push/schedule/workflow_dispatch.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "pyca--infra/630@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-19T08:34:49.292155+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50466929384"
+    }
+  },
+  "digests": {
+    "report": "e732ccc559cf1e36207a3e1bc12c5a1b5493fe9ba1caf0da551e0208e15c33ca"
+  },
+  "evidence_id": "report-pyca--infra--630-r3-50466929384",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered owner question on cryptography-linux/Dockerfile (comment 4987034618) explaining why pyca/static-nodejs was not updated directly for riscv64; delivered outcome no_change with no branch modifications."
+}

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-19T08:58:44.874957+00:00",
+  "cause": {
+    "id": "50466929384",
+    "type": "result"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "answered": [
+      4987034618
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Review comment 4987034618 (`@luhenry`, https://github.com/riseproject-upstreaming/infra/pull/1#discussion_r4987034618): \"Why not updating the pyca/static-nodejs directly and make it available on riscv64?\" -> This is a question asking why the series fetches the unofficial Node.js v24.14.1 riscv64 tarball in `cryptography-linux/Dockerfile` instead of updating `staticnode/` and `.github/workflows/build-static-node.yml`. Researched `staticnode/Dockerfile`, `.github/workflows/build-stati",
+    "report_evidence_id": "report-pyca--infra--630-r3-50466929384",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50467780754
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
