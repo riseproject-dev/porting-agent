@@ -463,11 +463,15 @@ def _ci_entry(repository: str, verdict: ci_evidence.CiVerdict) -> dict:
 
 def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, policy: dict,
                  now: str, repository: str, classify_interrupted: bool = False,
-                 debug_present: bool | None = None, dispatch_ref: str | None = None
+                 debug_present: bool | None = None, dispatch_ref: str | None = None,
+                 unserved: bool = False
                  ) -> tuple[ci_evidence.CiVerdict, dict | None, collect.CiSnapshot]:
     """``_ci`` and the snapshot it read; with ``classify_interrupted`` a job
     that lost its runner did not execute, and a cancelled job records the
-    cause of the cancel (``collect.classify_interruptions``).
+    cause of the cancel (``collect.classify_interruptions``). With
+    ``unserved`` a job queued long on a runner label no runner of the fork
+    serves reads as cancelled for ``unsupported_runner``
+    (``ci_evidence.mark_unserved``), and the verdict names it.
     ``debug_present`` overrides what the evidence records about debug
     commits (by default, whether the record holds debug commits and no
     upstream PR). ``dispatch_ref`` also reads the ``workflow_dispatch`` runs
@@ -476,10 +480,16 @@ def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, 
         {"dispatch_ref": dispatch_ref} if dispatch_ref else {}))
     if classify_interrupted:
         collect.classify_interruptions(api, repository, snap)
+    marked = [] if not unserved else ci_evidence.mark_unserved(
+        (j for jobs in snap.jobs_by_run.values() for j in jobs), now)
     ctr = contract_for(record, contracts)
     verdict = collect.evaluate_snapshot(snap, required_job_patterns=ctr["required_job_patterns"],
                                         expected_wheels=ctr["expected_wheels"],
                                         required_runner_label=ctr["required_runner_label"])
+    verdict.problems.extend(
+        f"job {j['name']!r} queued on runner labels "
+        f"{ci_evidence.unserved_labels(j.get('labels') or [])} no runner of the fork serves"
+        for j in marked if verdict.state != "passed")
     latest = ci_evidence.latest_attempts([r for r in snap.runs if r["head_sha"] == head])
     ev = None
     if verdict.state in ("passed", "failed", "missing", "not_executed") and latest:
@@ -769,7 +779,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         review = None
     verdict, ev, snap = _ci_snapshot(
         api, cur, head, contracts=contracts, policy=policy, now=now,
-        repository=cur["fork"]["name"], classify_interrupted=True)
+        repository=cur["fork"]["name"], classify_interrupted=True, unserved=True)
     entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)
     awaited = ci_rerun.awaited(cur, head, verdict.attempts)
     cancelled = [j for j in verdict.interrupted_jobs if ci_evidence.job_cancelled(j)] \

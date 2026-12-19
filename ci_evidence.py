@@ -43,6 +43,52 @@ UNKNOWN_CANCEL = "unknown"
 # at all, like a skipped one. Every other cancel interrupts it.
 IGNORED_CANCELS = frozenset({"fail_fast", "concurrency"})
 CANCEL_CAUSE_NAMES = (*(name for name, _ in CANCEL_CAUSES), UNKNOWN_CANCEL)
+# The runner labels some runner of a fork serves: the standard GitHub-hosted
+# runners, the generic self-hosted labels and the riscv64 runners. A label
+# matches whole, ignoring case. Any other label (a larger runner such as
+# ``windows-2022-8-core``, which only the upstream organization defines, or
+# a self-hosted label of the upstream project) is served by no runner of a
+# fork, and GitHub keeps a job that asks for it queued for 24 hours.
+SERVED_RUNNER_LABEL = re.compile(
+    r"ubuntu-latest|ubuntu-slim|ubuntu-\d{2}\.\d{2}(-arm)?"
+    r"|windows-latest|windows-\d{4}|windows-11-arm"
+    r"|macos-latest(-large|-xlarge)?|macos-\d+(-large|-xlarge|-intel|-arm64)?"
+    r"|self-hosted|linux|x64|arm64|.*riscv.*", re.IGNORECASE)
+# How long a job of a fork waits queued, never started, on a label no
+# runner of the fork serves before it is read as cancelled for an
+# unsupported runner (``mark_unserved``).
+UNSERVED_RUNNER_MINUTES = 60
+
+
+def unserved_labels(labels: Iterable[Any]) -> list[str]:
+    """The labels of ``labels`` that no runner of a fork serves
+    (``SERVED_RUNNER_LABEL``)."""
+    return [label for label in labels
+            if isinstance(label, str) and not SERVED_RUNNER_LABEL.fullmatch(label)]
+
+
+def mark_unserved(jobs: Iterable[dict], now: str) -> list[dict]:
+    """Read each job of ``jobs`` that is ``queued`` with no runner, has
+    waited ``UNSERVED_RUNNER_MINUTES`` since it was queued (``started_at``,
+    which GitHub sets when it queues a job) at ``now``, and asks for a label
+    no runner of a fork serves, as cancelled for ``unsupported_runner``: the
+    job never runs, and the repair disables it on the fork like a job GitHub
+    cancelled for that cause. Each job marked is changed in place and
+    returned."""
+    from datetime import datetime, timedelta
+
+    marked = []
+    for job in jobs:
+        if job.get("status") != "queued" or job.get("runner_name") \
+                or not unserved_labels(job.get("labels") or []) or not job.get("started_at"):
+            continue
+        waited = datetime.fromisoformat(now) - datetime.fromisoformat(job["started_at"])
+        if waited < timedelta(minutes=UNSERVED_RUNNER_MINUTES):
+            continue
+        job.update(status="completed", conclusion="cancelled", runner_lost=False,
+                   cancel_cause="unsupported_runner", unserved=True)
+        marked.append(job)
+    return marked
 
 
 def cancel_cause(messages: Iterable[Any]) -> str:
