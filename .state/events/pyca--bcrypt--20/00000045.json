@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-19T00:06:50.057429+00:00",
+  "cause": {
+    "id": "tick-r12",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "cluster": "cp39-cp39 for manylinux_2_31_armv7l",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50415369170
+  },
+  "schema_version": 1,
+  "sequence": 45,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
