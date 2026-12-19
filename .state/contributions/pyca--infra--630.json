@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -55,7 +55,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "head_ci_missing",
+    "reminded_at": null,
+    "requested_at": "2026-12-19T11:00:27.085163+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-pyca--infra--630-r0",
   "prerequisite_ids": [],
@@ -98,7 +104,7 @@
     "number": 630,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
   },
-  "updated_at": "2026-12-19T08:58:44.874957+00:00",
+  "updated_at": "2026-12-19T11:00:27.085163+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",
