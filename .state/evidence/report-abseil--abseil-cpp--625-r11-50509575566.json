@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-19T16:25:34.334147+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17318816559,
+      "run_id": "50509575566"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: All 71 jobs in fork CI run https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316 on riseproject-upstreaming/abseil-cpp#1 (commit https://github.com/riseproject-upstreaming/abseil-cpp/commit/a1a62d5c3028f75b85da5b53cd9d4b324aab3729) failed or were cancelled before Checkout due to Google-private upstream CI infrastructure absent on the credentialless fork, not because of our series: 62 Linux, Alpine, and macOS jobs failed template validation in .github/workflows/cmake.yml (line 59) and .github/workflows/bazel.yml (line 67) because secrets.GAR_SERVICE_ACCOUNT is empty (Linux jobs also require private Google Artifact Registry images and Google RBE), and 9 Windows jobs were cancelled (unsupported_runner) requesting windows-2022-8-core. Upstream CI passes (https://github.com/abseil/abseil-cpp/actions/runs/50505692655), and .github/workflows/ is untouched per the plan. How would you like to proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit on riscv64-dev that replaces the GAR/RBE container jobs and windows-2022-8-core rows in .github/workflows/{ci,cmake,bazel}.yml with public host-runner CMake/Bazel builds (dropped automatically during submission rewrite) so fork CI can run and turn green.\n2. Keep .github/workflows/ untouched and pause fork CI repair so you can either run /upstreaming refresh to rebase onto current abseil/abseil-cpp master (also addressing your round 2 rebase note) or proceed based on local RISC-V validation and your benchmark runs.\n\nRecommendation: Option 1 if you want automated green fork CI on riseproject-upstreaming/abseil-cpp#1 for automatic nomination, or Option 2 if you prefer to keep .github/workflows/ untouched and refresh onto current master now.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "All 62 Linux/Alpine/macOS jobs in fork CI run 50479440316 fail in Set up job due to empty secrets.GAR_SERVICE_ACCOUNT in .github/workflows/cmake.yml:59 and .github/workflows/bazel.yml:67 and Google-private GAR/RBE infrastructure absent on the credentialless fork",
+          "All 9 Windows jobs in fork CI run 50479440316 are cancelled (unsupported_runner) because windows-2022-8-core is unavailable on the fork"
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: All 71 jobs in fork CI run https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316 on riseproject-upstreaming/abseil-cpp#1 (commit https://github.com/riseproject-upstreaming/abseil-cpp/commit/a1a62d5c3028f75b85da5b53cd9d4b324aab3729) failed or were cancelled before Checkout due to Google-private upstream CI infrastructure absent on the credentialless fork, not because of our series: 62 Linux, Alpine, and macOS jobs failed template validation in .github/workflows/cmake.yml (line 59) and .github/workflows/bazel.yml (line 67) because secrets.GAR_SERVICE_ACCOUNT is empty (Linux jobs also require private Google Artifact Registry images and Google RBE), and 9 Windows jobs were cancelled (unsupported_runner) requesting windows-2022-8-core. Upstream CI passes (https://github.com/abseil/abseil-cpp/actions/runs/50505692655), and .github/workflows/ is untouched per the plan. How would you like to proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit on riscv64-dev that replaces the GAR/RBE container jobs and windows-2022-8-core rows in .github/workflows/{ci,cmake,bazel}.yml with public host-runner CMake/Bazel builds (dropped automatically during submission rewrite) so fork CI can run and turn green.\n2. Keep .github/workflows/ untouched and pause fork CI repair so you can either run /upstreaming refresh to rebase onto current abseil/abseil-cpp master (also addressing your round 2 rebase note) or proceed based on local RISC-V validation and your benchmark runs.\n\nRecommendation: Option 1 if you want automated green fork CI on riseproject-upstreaming/abseil-cpp#1 for automatic nomination, or Option 2 if you prefer to keep .github/workflows/ untouched and refresh onto current master now.",
+        "expected_head": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+        "failure_cluster": "fork-ci-missing-upstream-gar-rbe-credentials",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local riscv64 build/test reproduction was not re-run because no code was changed and head a1a62d5c3028f75b85da5b53cd9d4b324aab3729 was already validated in report-abseil--abseil-cpp--625-r10-50471993998",
+          "Fork CI cannot run upstream GAR/RBE container workflows without Google-private secrets.GAR_SERVICE_ACCOUNT or a human-authorized {debug} workflow override"
+        ],
+        "validation_performed": [
+          "Inspected all 71 jobs of fork CI run 50479440316 (.state/evidence/ci-1500622685-50479440316-1.json) and failing logs (.state/evidence/cilog-ci-1500622685-50479440316-1.json)",
+          "Verified fork/.github/workflows/{ci,cmake,bazel}.yml are unmodified relative to base_sha c1a7cf5ee684dcfadc50084053579325d513c6d8",
+          "Verified upstream CI passes on abseil/abseil-cpp master (run 50505692655)"
+        ]
+      }
+    },
+    "question_evidence_id": "question-abseil--abseil-cpp--625-r11-50509575566",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified all 62 Linux/Alpine/macOS jobs fail template validation on empty secrets.GAR_SERVICE_ACCOUNT (cmake.yml:59, bazel.yml:67) and require private GAR images and Google RBE, while 9 Windows jobs cancel as unsupported_runner (windows-2022-8-core). Since Rule 5 forbids disabling working upstream Linux/macOS jobs and no_change would only rerun the same deterministic failure, paused for a human decision.",
+          "evidence": "ci-1500622685-50479440316-1.json (62 failures, 9 cancelled), cilog-ci-1500622685-50479440316-1.json (Unexpected value '' at cmake.yml:59 and bazel.yml:67), upstream run https://github.com/abseil/abseil-cpp/actions/runs/50505692655 (success), git diff base_sha..HEAD -- .github/ empty.",
+          "lesson": "When upstream CI requires repository secrets and private cloud infrastructure unavailable on the credentialless fork, only a human can authorize a {debug} host-runner CI override or skip fork CI.",
+          "outcome": "adopted",
+          "title": "Deliver needs_clarification with fork CI options"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all 71 failing and cancelled jobs in fork CI run 50479440316 against upstream workflows and upstream CI runs",
+          "why": "Determine whether any failure was caused by commit a1a62d5c or could be repaired within scope and Rule 3/Rule 5."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 11,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316: cmake.yml:59 and bazel.yml:67 password: ${{ secrets.GAR_SERVICE_ACCOUNT }} evaluates to '' (Unexpected value ''); Windows jobs request windows-2022-8-core (unsupported_runner).",
+          "what": "Fork CI run 50479440316 failed all 62 Linux/Alpine/macOS jobs in Set up job and cancelled all 9 Windows jobs"
+        }
+      ],
+      "history_digest": "3e40d1b63477567856ea27efc1221a84b85038e64b20871e7286f61bdb6af314",
+      "open_items": [
+        "Owner decision needed on whether to add a {debug} host-runner CI override in .github/workflows/ or keep workflows untouched and refresh/proceed without fork CI."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50479440316 on head a1a62d5c: all 71 jobs failed or cancelled before Checkout due to Google-private upstream GAR/RBE infrastructure (missing secrets.GAR_SERVICE_ACCOUNT) and unavailable windows-2022-8-core runners, not our series. Delivered needs_clarification asking the owner how to proceed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI evidence and logs for run 50479440316",
+          "evidence": "Confirmed 56 Linux, 1 Alpine, 5 macOS jobs failed in Set up job and 9 Windows jobs cancelled as unsupported_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CI status on abseil/abseil-cpp master",
+          "evidence": "Run https://github.com/abseil/abseil-cpp/actions/runs/50505692655 succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Local riscv64 build/test reproduction",
+          "evidence": "No code changes made; head a1a62d5c3028f75b85da5b53cd9d4b324aab3729 was already validated in report-abseil--abseil-cpp--625-r10-50471993998.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r11:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-19T16:02:25.252414+00:00",
+      "revision": 11,
+      "task": "development_repair",
+      "worker_run_id": "50509575566"
+    }
+  },
+  "digests": {
+    "report": "cc59e3e9086906ab15eb3d64f67bbd96a93ca0fa832d7fa19896262a1f38f1fb"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r11-50509575566",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50479440316 on head a1a62d5c: all 71 jobs failed or cancelled before Checkout due to Google-private upstream GAR/RBE infrastructure (missing secrets.GAR_SERVICE_ACCOUNT) and unavailable windows-2022-8-core runners, not our series. Delivered needs_clarification asking the owner how to proceed."
+}

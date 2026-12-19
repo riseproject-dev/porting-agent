@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-19T16:25:34.334147+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: All 71 jobs in fork CI run https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316 on riseproject-upstreaming/abseil-cpp#1 (commit https://github.com/riseproject-upstreaming/abseil-cpp/commit/a1a62d5c3028f75b85da5b53cd9d4b324aab3729) failed or were cancelled before Checkout due to Google-private upstream CI infrastructure absent on the credentialless fork, not because of our series: 62 Linux, Alpine, and macOS jobs failed template validation in .github/workflows/cmake.yml (line 59) and .github/workflows/bazel.yml (line 67) because secrets.GAR_SERVICE_ACCOUNT is empty (Linux jobs also require private Google Artifact Registry images and Google RBE), and 9 Windows jobs were cancelled (unsupported_runner) requesting windows-2022-8-core. Upstream CI passes (https://github.com/abseil/abseil-cpp/actions/runs/50505692655), and .github/workflows/ is untouched per the plan. How would you like to proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit on riscv64-dev that replaces the GAR/RBE container jobs and windows-2022-8-core rows in .github/workflows/{ci,cmake,bazel}.yml with public host-runner CMake/Bazel builds (dropped automatically during submission rewrite) so fork CI can run and turn green.\n2. Keep .github/workflows/ untouched and pause fork CI repair so you can either run /upstreaming refresh to rebase onto current abseil/abseil-cpp master (also addressing your round 2 rebase note) or proceed based on local RISC-V validation and your benchmark runs.\n\nRecommendation: Option 1 if you want automated green fork CI on riseproject-upstreaming/abseil-cpp#1 for automatic nomination, or Option 2 if you prefer to keep .github/workflows/ untouched and refresh onto current master now.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r11:development_repair",
+      "generation": 0,
+      "revision": 11,
+      "task": "development_repair",
+      "worker_run_id": "50509575566"
+    }
+  },
+  "evidence_id": "question-abseil--abseil-cpp--625-r11-50509575566",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: All 71 jobs in fork CI run https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316 on riseproject-upstreaming/abseil-cpp#1 (commit https://github.com/riseproject-upstreaming/abseil-cpp/commit/a1a62d5c3028f75b85da5b53cd9d4b324aab3729) failed or were cancelled before Checkout due to Google-private upstream CI infrastructure absent on the credentialless fork, not because of our series: 62 Linux, Alpine, and macOS jobs failed template validation in .github/workflows/cmake.yml (line 59) and .github/workflows/bazel.yml (line 67) because secrets.GAR_SERVICE_ACCOUNT is empty (Linux jobs also require private Google Artifact Registry images and Google RBE), and 9 Windows jobs were cancelled (unsupported_runner) requesting windows-2022-8-core. Upstream CI passes (https://github.com/abseil/abseil-cpp/actions/runs/50505692655), and .github/workflows/ is untouched per the plan. How would you like to proceed?\n\nOptions:\n1. Authorize a fork-only {debug} commit on riscv64-dev that replaces the GAR/RBE container jobs and windows-2022-8-core rows in .github/workflows/{ci,cmake,bazel}.yml with public host-runner CMake/Bazel builds (dropped automatically during submission rewrite) so fork CI can run and turn green.\n2. Keep .github/workflows/ untouched and pause fork CI repair so you can either run /upstreaming refresh to rebase onto current abseil/abseil-cpp master (also addressing your round 2 rebase note) or proceed based on local RISC-V validation and your benchmark runs.\n\nRecommendation: Option 1 if you want automated green fork CI on riseproject-upstreaming/abseil-cpp#1 for automatic nomination, or Option 2 if you prefer to keep .github/workflows/ untouched and refresh onto current master now."
+}
