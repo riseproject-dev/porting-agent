@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-19T08:23:34.361870+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17300740357,
+      "run_id": "50463736896"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On Legrandin/pycryptodome#1009 (https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492), `@Legrandin` welcomed RISC-V wheel builds and CI, but refused to install https://github.com/apps/rise-risc-v-runners-personal because it requires \"Read and write access to administration\" on his personal repository. As a result, the five `ubuntu-24.04-riscv` jobs in https://github.com/Legrandin/pycryptodome/actions/runs/50271198288 remain queued (and `integration.yml` `concurrency` is holding newer PR runs in `pending`). How should we proceed?\n\nOptions:\n1. Keep the native `ubuntu-24.04-riscv` series as-is while you reply to `@Legrandin` on Legrandin/pycryptodome#1009 to discuss runner-permission alternatives (for example, moving the repository to a GitHub organization where the RISE org App does not require repository administration write access, or another runner option).\n2. Switch to QEMU emulation on GitHub-hosted `ubuntu-24.04` runners (using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: riscv64` in `.github/workflows/wheels.yml` for the four `riscv64` wheels with `--skip-slow-tests`, and adjusting or dropping `build_linux_riscv` in `.github/workflows/integration.yml` since full `Crypto.SelfTest` took ~2.5 hours even natively), after confirming with `@Legrandin` that QEMU is acceptable despite his earlier rejection in Legrandin/pycryptodome#633 (https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030).\n3. Close or pause Legrandin/pycryptodome#1009 if neither the RISE GitHub App nor QEMU emulation is acceptable upstream.\n\nRecommendation: Option 1 first (reply to `@Legrandin` on Legrandin/pycryptodome#1009 to clarify whether moving to an organization or using QEMU for the smaller current wheel matrix is acceptable), and then choose Option 2 or Option 3 based on his answer.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "17fa508e5152a7a9703272d06454f1b1774d278d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer `@Legrandin` declined to install https://github.com/apps/rise-risc-v-runners-personal due to its repository administration read/write permission requirement; switching to QEMU contradicts the verified plan (plan-legrandin--pycryptodome--24-r0) and `@Legrandin`'s prior rejection in Legrandin/pycryptodome#633 without human and maintainer confirmation."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On Legrandin/pycryptodome#1009 (https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492), `@Legrandin` welcomed RISC-V wheel builds and CI, but refused to install https://github.com/apps/rise-risc-v-runners-personal because it requires \"Read and write access to administration\" on his personal repository. As a result, the five `ubuntu-24.04-riscv` jobs in https://github.com/Legrandin/pycryptodome/actions/runs/50271198288 remain queued (and `integration.yml` `concurrency` is holding newer PR runs in `pending`). How should we proceed?\n\nOptions:\n1. Keep the native `ubuntu-24.04-riscv` series as-is while you reply to `@Legrandin` on Legrandin/pycryptodome#1009 to discuss runner-permission alternatives (for example, moving the repository to a GitHub organization where the RISE org App does not require repository administration write access, or another runner option).\n2. Switch to QEMU emulation on GitHub-hosted `ubuntu-24.04` runners (using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: riscv64` in `.github/workflows/wheels.yml` for the four `riscv64` wheels with `--skip-slow-tests`, and adjusting or dropping `build_linux_riscv` in `.github/workflows/integration.yml` since full `Crypto.SelfTest` took ~2.5 hours even natively), after confirming with `@Legrandin` that QEMU is acceptable despite his earlier rejection in Legrandin/pycryptodome#633 (https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030).\n3. Close or pause Legrandin/pycryptodome#1009 if neither the RISE GitHub App nor QEMU emulation is acceptable upstream.\n\nRecommendation: Option 1 first (reply to `@Legrandin` on Legrandin/pycryptodome#1009 to clarify whether moving to an organization or using QEMU for the smaller current wheel matrix is acceptable), and then choose Option 2 or Option 3 based on his answer.",
+        "expected_head": "17fa508e5152a7a9703272d06454f1b1774d278d",
+        "failure_cluster": "upstream_runner_app_permissions",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No Docker riscv64 reproduction or review loop was run because no code change is proposed pending human clarification on runner topology vs. GitHub App permissions."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json, and /tmp/gh-aw/agent/history.json.",
+          "Verified upstream comment https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492, PR check runs on https://github.com/Legrandin/pycryptodome/actions/runs/50271198288, and prior QEMU discussion in https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030 via github-authenticated."
+        ]
+      }
+    },
+    "question_evidence_id": "question-legrandin--pycryptodome--24-r5-50463736896",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver `needs_clarification` with `operation: none` and present the options: (1) discuss runner-permission alternatives with `@Legrandin` on Legrandin/pycryptodome#1009 while keeping native runners, (2) switch to QEMU emulation on `ubuntu-24.04` if `@Legrandin` agrees despite Legrandin/pycryptodome#633, or (3) close/pause the PR.",
+          "evidence": "Comment https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492 rejects installing https://github.com/apps/rise-risc-v-runners-personal; run https://github.com/Legrandin/pycryptodome/actions/runs/50271198288 shows all 5 `ubuntu-24.04-riscv` jobs stuck `queued` while all other jobs passed; https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030 previously rejected QEMU.",
+          "lesson": "A maintainer objection to installing the personal-repo RISE GitHub App cannot be resolved unilaterally by switching to QEMU when the plan and prior maintainer history both rejected QEMU; human direction and upstream discussion are required.",
+          "outcome": "adopted",
+          "title": "Escalate runner-permission blocker to a human via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed upstream maintainer feedback on Legrandin/pycryptodome#1009, contribution history, verified plan, upstream Actions runs, and prior QEMU precedent in Legrandin/pycryptodome#633.",
+          "why": "Determine whether the feedback can be resolved by a code change within the verified plan or requires a human decision on runner architecture and upstream communication."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "4a8e1c6a94668be4c68b44e94fd879c8b0491d29814b8788fbb07d0dff3781ec",
+      "open_items": [
+        "Human decision and reply to `@Legrandin` on Legrandin/pycryptodome#1009 on whether to pursue a GitHub org / alternative runner setup, switch to QEMU emulation on `ubuntu-24.04`, or close the PR."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Requested human clarification (`needs_clarification`) because upstream maintainer `@Legrandin` declined to install `rise-risc-v-runners-personal` on his personal repository due to its repository administration read/write permission, leaving the five `ubuntu-24.04-riscv` jobs queued on Legrandin/pycryptodome#1009.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Inspect upstream PR #1009 comments and check runs",
+          "evidence": "Confirmed comment 7863483492 and queued `ubuntu-24.04-riscv` jobs on run 50271198288 (holding newer PR runs 50374698665 and 50448468398 pending under integration.yml concurrency).",
+          "result": "passed"
+        },
+        {
+          "check": "Inspect upstream PR #633 QEMU precedent",
+          "evidence": "Confirmed `@Legrandin` closed Legrandin/pycryptodome#633 citing 12x slower builds and 6x slower tests under QEMU.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker riscv64 reproduction",
+          "evidence": "No code change proposed; outcome is `needs_clarification` with `operation: none`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-19T08:00:31.656719+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "50463736896"
+    }
+  },
+  "digests": {
+    "report": "4501f53ae823235374f2a77e4e1b912f22ca4b46abbe787ef21b4fee9da93777"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r5-50463736896",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Requested human clarification (`needs_clarification`) because upstream maintainer `@Legrandin` declined to install `rise-risc-v-runners-personal` on his personal repository due to its repository administration read/write permission, leaving the five `ubuntu-24.04-riscv` jobs queued on Legrandin/pycryptodome#1009."
+}

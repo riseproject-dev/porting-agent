@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-19T08:23:34.361870+00:00",
+  "cause": {
+    "id": "50463736896",
+    "type": "result"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: On Legrandin/pycryptodome#1009 (https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492), `@Legrandin` welcomed RISC-V wheel builds and CI, but refused to install https://github.com/apps/rise-risc-v-runners-personal because it requires \"Read and write access to administration\" on his personal repository. As a result, the five `ubuntu-24.04-riscv` jobs in https://github.com/Legrandin/pycryptodome/actions/runs/50271198288 remain queued (and `integration.yml` `concurrency` is holding newer PR runs in `pending`). How should we proceed?\n\nOptions:\n1. Keep the native `ubuntu-24.04-riscv` series as-is while you reply to `@Legrandin` on Legrandin/pycryptodome#1009 to discuss runner-permission alternatives (for example, moving the repository to a GitHub organization where the RISE org App does not require repository administration write access, or another runner option).\n2. Switch to QEMU emulation on GitHub-hosted `ubuntu-24.04` runners (using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: riscv64` in `.github/workflows/wheels.yml` for the four `riscv64` wheels with `--skip-slow-tests`, and adjusting or dropping `build_linux_riscv` in `.github/workflows/integration.yml` since full `Crypto.SelfTest` took ~2.5 hours even natively), after confirming with `@Legrandin` that QEMU is acceptable despite his earlier rejection in Legrandin/pycryptodome#633 (https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030).\n3. Close or pause Legrandin/pycryptodome#1009 if neither the RISE GitHub App nor QEMU emulation is acceptable upstream.\n\nRecommendation: Option 1 first (reply to `@Legrandin` on Legrandin/pycryptodome#1009 to clarify whether moving to an organization or using QEMU for the smaller current wheel matrix is acceptable), and then choose Option 2 or Option 3 based on his answer.",
+    "question_evidence_id": "question-legrandin--pycryptodome--24-r5-50463736896",
+    "reason": "QUESTION FOR A HUMAN: On Legrandin/pycryptodome#1009 (https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7863483492), `@Legrandin` welcomed RISC-V wheel builds and CI, but refused to install https://github.com/apps/rise-risc-v-runners-personal because it requires \"Read and write access to administration\" on his personal repository. As a result, the five `ubuntu-24.04-riscv` jobs in https://github.com/Legrandin/pycryptodome/actions/runs/50271198288 remain queued (and `integration.ym",
+    "report_evidence_id": "report-legrandin--pycryptodome--24-r5-50463736896",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50464645525
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
