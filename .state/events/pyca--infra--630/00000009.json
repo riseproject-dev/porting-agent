@@ -1,0 +1,53 @@
+{
+  "at": "2026-12-19T02:29:13.153238+00:00",
+  "cause": {
+    "id": "ci-silent-9f262fd72a90-r2",
+    "type": "observation"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "disabled_because": "job build writes attestations, packages and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/build-docker-images.yml",
+        "state": "disabled_fork"
+      },
+      {
+        "path": ".github/workflows/build-macos-openssl.yml",
+        "state": "active"
+      },
+      {
+        "disabled_because": "job build writes packages and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/build-static-node.yml",
+        "state": "disabled_manually"
+      },
+      {
+        "path": ".github/workflows/build-windows-openssl.yml",
+        "state": "active"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50431740018
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
