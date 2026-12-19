@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-18T23:55:42.014185+00:00",
+  "cause": {
+    "id": "branch:9f262fd72a90",
+    "type": "observation"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50413456301
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

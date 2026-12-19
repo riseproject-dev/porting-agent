@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-18T23:55:42.014185+00:00",
+  "contribution_id": "pyca--infra/630",
+  "data": {
+    "artifact": {
+      "artifact_id": 17277367700,
+      "run_id": "50405327731"
+    },
+    "changed_files": [
+      ".github/workflows/build-docker-images.yml",
+      "cryptography-linux/Dockerfile"
+    ],
+    "head_after": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "head_before": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",
+    "patch": {
+      "base": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",
+      "head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/infra"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ARG NODE24_SOURCE=static and `FROM staticnodejs24-${NODE24_SOURCE} AS staticnodejs24` in cryptography-linux/Dockerfile, passing `NODE24_SOURCE=riscv64` in build-docker-images.yml. The riscv64 stage uses `quay.io/pypa/${PYCA_RELEASE}` to download node-v24.14.1-linux-riscv64.tar.xz from unofficial-builds.nodejs.org, verify its committed SHA-256, copy bin/node and LICENSE to /out/, and run `/out/bin/node --version`.",
+          "evidence": "`docker build --pull --platform linux/riscv64 --target staticnodejs24` (exit 0) skipped the missing GHCR image, verified SHA-256, and printed v24.14.1; default `NODE24_SOURCE=static` for x64 also passed (exit 0).",
+          "lesson": "BuildKit dead-stage elimination cleanly isolates riscv64 Node.js retrieval while keeping all other architectures byte-for-byte identical.",
+          "outcome": "adopted",
+          "title": "BuildKit stage selection for staticnodejs24 on riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 matrix entries to .github/workflows/build-docker-images.yml",
+          "why": "Build and publish cryptography-runner-ubuntu-rolling:riscv64 and cryptography-manylinux_2_39:riscv64 on native ubuntu-24.04-riscv runners per owner direction in riseproject-dev/porting-agent#630 and ppc64le precedent (#703, #804)."
+        },
+        {
+          "what": "Update cryptography-linux/Dockerfile for riscv64 yum dependencies and Node.js v24.14.1 stage selection",
+          "why": "Install Perl/binutils packages needed by OpenSSL on Rocky Linux 10.3 and populate /staticnode/24/bin/node without pulling nonexistent ghcr.io/pyca/static-nodejs-riscv64:v24.14.1 or running an 8+ hour Alpine source build (#749, #754)."
+        }
+      ],
+      "contribution_id": "pyca--infra/630",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "`ports.ubuntu.com` returned HTTP 403 and `mirrors.rockylinux.org` failed SSL inspection; not a code defect, will run on fork CI ubuntu-24.04-riscv.",
+          "what": "Sandbox `docker build` of full runners/ubuntu and manylinux_2_39_riscv64 yum steps blocked by sandbox egress allowlist"
+        },
+        {
+          "evidence": "OpenSSL 4.1.1 configured cleanly for `linux64-riscv64` and compiled through `crypto/rc4/` under QEMU before timeout; configure + `make depend` + SBOM generation passed in 300s (exit 0, sha256 5dc30a936c4c0f4cf1ea66d09a1a7f81961a7f5220c13fd0984171c0d5dce6be).",
+          "what": "Full OpenSSL 4.1.1 `make -j4` under QEMU user-mode emulation timed out at 900s"
+        }
+      ],
+      "history_digest": "b252c8293ba4097f387c829dacd1441f875124d96c064239cf29affc054f28a3",
+      "open_items": [
+        "Observe cold-build duration of cryptography-manylinux_2_39:riscv64 against `timeout-minutes: 20` on fork CI (ubuntu-24.04-riscv) and adjust `make -j4` or timeout only if needed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "staticnodejs24-riscv64 extracted a dynamically linked Node.js binary without invoking it inside quay.io/pypa/manylinux_2_39_riscv64.",
+            "resolution": "Added `/out/bin/node --version &&` in staticnodejs24-riscv64, verified with docker build on linux/riscv64, and confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing build-time execution check for riscv64 Node.js binary"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Uncached cryptography-manylinux_2_39:riscv64 build with OpenSSL `make -j4` may approach 20 minutes on ubuntu-24.04-riscv.",
+            "resolution": "Deferred until actual native build duration is observed on fork CI.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Cold-build timeout risk against timeout-minutes: 20"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "ARG NODE24_ARCH_RELEASE has no default, so local builds omitting it fail Dockerfile parse even when NODE24_SOURCE=riscv64.",
+            "resolution": "Deferred; build-docker-images.yml always passes NODE24_ARCH_RELEASE.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Standalone local docker build requires NODE24_ARCH_RELEASE arg"
+          }
+        ],
+        "round_digests": [
+          "84c1ab676b888b50f6ddf69e38539a3bb7447ef76a7bfb77fd0c55c4c4b299c0",
+          "f00d8d12ed9ec2fc7b47aa0279485b6313b9fb69808b93401495a008c4b62f83"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds (3 reviewers in Round 1, 2 in Round 2). Fixed the single P1 finding from Round 1 by adding `/out/bin/node --version` inside staticnodejs24-riscv64; Round 2 confirmed 0 P0 and 0 P1 findings with only 2 deferred P2 notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 support for cryptography-runner-ubuntu-rolling:riscv64 and cryptography-manylinux_2_39:riscv64 on native ubuntu-24.04-riscv runners in .github/workflows/build-docker-images.yml and cryptography-linux/Dockerfile, resolving the missing static-nodejs-riscv64 image via a BuildKit-selected riscv64 stage that verifies and smoke-tests Node.js v24.14.1.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "runners/ubuntu rustup + llvm-strip + component remove smoke test on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv reproduction image exited 0 (log sha256 86ba1245fa4b61e7c8e2de8476f16c9bf85926abadbb0c833b08326486a95b46).",
+          "result": "passed"
+        },
+        {
+          "check": "OpenSSL 4.1.1 configure/depend + SBOM generation + Node.js v24.14.1 riscv64 execution",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv reproduction image exited 0 (log sha256 5dc30a936c4c0f4cf1ea66d09a1a7f81961a7f5220c13fd0984171c0d5dce6be).",
+          "result": "passed"
+        },
+        {
+          "check": "BuildKit stage selection for staticnodejs24 (riscv64 and x64 static)",
+          "evidence": "`docker build --pull --platform linux/riscv64 --target staticnodejs24` exited 0 with `/out/bin/node --version` printing v24.14.1; x64 static target exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix entry validation",
+          "evidence": "Python `yaml.safe_load` parsed 33 matrix entries including both riscv64 images (exit 0).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--infra/630@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-18T22:40:42.775196+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50405327731"
+    }
+  },
+  "digests": {
+    "report": "4ac23c9c1ff11151f39974a1f817d9c451baca747555488fedc4e4e0f2f78aca"
+  },
+  "evidence_id": "report-pyca--infra--630-r1-50405327731",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 support for cryptography-runner-ubuntu-rolling:riscv64 and cryptography-manylinux_2_39:riscv64 on native ubuntu-24.04-riscv runners in .github/workflows/build-docker-images.yml and cryptography-linux/Dockerfile, resolving the missing static-nodejs-riscv64 image via a BuildKit-selected riscv64 stage that verifies and smoke-tests Node.js v24.14.1."
+}

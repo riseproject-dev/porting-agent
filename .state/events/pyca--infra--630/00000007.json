@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-18T23:55:42.014185+00:00",
+  "cause": {
+    "id": "50405327731",
+    "type": "result"
+  },
+  "contribution_id": "pyca--infra/630",
+  "details": {
+    "branch_head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9f262fd72a90fc4377ce6a973f515d695456c426",
+    "previous_head": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",
+    "report_evidence_id": "report-pyca--infra--630-r1-50405327731",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50413456301
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
