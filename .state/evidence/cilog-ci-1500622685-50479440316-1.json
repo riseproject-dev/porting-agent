@@ -1,0 +1,80 @@
+{
+  "collected_at": "2026-12-19T16:02:25.252414+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "ci_evidence_id": "ci-1500622685-50479440316-1",
+    "failing_jobs_not_read": 56,
+    "head": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+    "jobs": [
+      {
+        "bytes_read": 1804,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758118976,
+        "name": "Linux Install CMake / (Release, shared)",
+        "tail": "﻿2026-12-19T11:03:04.8445828Z Current runner version: '2.338.2'\n2026-12-19T11:03:04.8470023Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:04.8470935Z Hosted Compute Agent\n2026-12-19T11:03:04.8471635Z Version: 20261111.635\n2026-12-19T11:03:04.8472305Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:04.8473543Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:04.8474356Z Worker ID: {4a5e91f3-f843-4c1c-bd3f-45018ee490d5}\n2026-12-19T11:03:04.8475279Z Region: westus3\n2026-12-19T11:03:04.8475900Z Cloud: Azure\n2026-12-19T11:03:04.8476491Z ##[endgroup]\n2026-12-19T11:03:04.8478009Z ##[group]Operating System\n2026-12-19T11:03:04.8478748Z Ubuntu\n2026-12-19T11:03:04.8479319Z 24.04.5\n2026-12-19T11:03:04.8479821Z LTS\n2026-12-19T11:03:04.8480411Z ##[endgroup]\n2026-12-19T11:03:04.8480974Z ##[group]Runner Image\n2026-12-19T11:03:04.8481598Z Image: ubuntu-24.04\n2026-12-19T11:03:04.8482266Z Version: 20261129.29.1\n2026-12-19T11:03:04.8483880Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:04.8485503Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:04.8486579Z ##[endgroup]\n2026-12-19T11:03:04.8487698Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:04.8489723Z Contents: read\n2026-12-19T11:03:04.8490360Z Metadata: read\n2026-12-19T11:03:04.8490902Z ##[endgroup]\n2026-12-19T11:03:04.8493198Z Secret source: Actions\n2026-12-19T11:03:04.8494213Z Cache mode: write\n2026-12-19T11:03:04.8495032Z Prepare workflow directory\n2026-12-19T11:03:04.9201403Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/cmake.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 59, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1804,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758118997,
+        "name": "Linux Clang/libstdc++ Bazel / (c++20, fastbuild)",
+        "tail": "﻿2026-12-19T11:03:05.4534769Z Current runner version: '2.338.2'\n2026-12-19T11:03:05.4551001Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:05.4551608Z Hosted Compute Agent\n2026-12-19T11:03:05.4552007Z Version: 20261111.635\n2026-12-19T11:03:05.4552494Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:05.4553036Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:05.4553545Z Worker ID: {55770879-14ea-4259-a728-c8f8b1ebdfb1}\n2026-12-19T11:03:05.4554203Z Region: us-west-2\n2026-12-19T11:03:05.4554584Z Cloud: AWS\n2026-12-19T11:03:05.4554983Z ##[endgroup]\n2026-12-19T11:03:05.4556158Z ##[group]Operating System\n2026-12-19T11:03:05.4556646Z Ubuntu\n2026-12-19T11:03:05.4557011Z 24.04.5\n2026-12-19T11:03:05.4557367Z LTS\n2026-12-19T11:03:05.4557740Z ##[endgroup]\n2026-12-19T11:03:05.4558123Z ##[group]Runner Image\n2026-12-19T11:03:05.4558568Z Image: ubuntu-24.04\n2026-12-19T11:03:05.4558972Z Version: 20261129.29.1\n2026-12-19T11:03:05.4559865Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:05.4560949Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:05.4561640Z ##[endgroup]\n2026-12-19T11:03:05.4562413Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:05.4563946Z Contents: read\n2026-12-19T11:03:05.4564351Z Metadata: read\n2026-12-19T11:03:05.4564751Z ##[endgroup]\n2026-12-19T11:03:05.4566510Z Secret source: Actions\n2026-12-19T11:03:05.4567359Z Cache mode: write\n2026-12-19T11:03:05.4568054Z Prepare workflow directory\n2026-12-19T11:03:05.4967480Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/bazel.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 67, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1804,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758119033,
+        "name": "Linux Clang/libstdc++ Bazel / (c++20, opt)",
+        "tail": "﻿2026-12-19T11:03:04.5413254Z Current runner version: '2.338.2'\n2026-12-19T11:03:04.5434820Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:04.5435623Z Hosted Compute Agent\n2026-12-19T11:03:04.5436590Z Version: 20261111.635\n2026-12-19T11:03:04.5437181Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:04.5438164Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:04.5438769Z Worker ID: {70ee5c5c-327c-48cf-ad7e-661e5d9c324b}\n2026-12-19T11:03:04.5439393Z Region: eastus2\n2026-12-19T11:03:04.5439872Z Cloud: Azure\n2026-12-19T11:03:04.5440323Z ##[endgroup]\n2026-12-19T11:03:04.5441553Z ##[group]Operating System\n2026-12-19T11:03:04.5442157Z Ubuntu\n2026-12-19T11:03:04.5442616Z 24.04.5\n2026-12-19T11:03:04.5443051Z LTS\n2026-12-19T11:03:04.5443492Z ##[endgroup]\n2026-12-19T11:03:04.5443977Z ##[group]Runner Image\n2026-12-19T11:03:04.5444497Z Image: ubuntu-24.04\n2026-12-19T11:03:04.5444995Z Version: 20261129.29.1\n2026-12-19T11:03:04.5446086Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:04.5447637Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:04.5448473Z ##[endgroup]\n2026-12-19T11:03:04.5449398Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:04.5451569Z Contents: read\n2026-12-19T11:03:04.5452072Z Metadata: read\n2026-12-19T11:03:04.5452566Z ##[endgroup]\n2026-12-19T11:03:04.5454334Z Secret source: Actions\n2026-12-19T11:03:04.5455273Z Cache mode: write\n2026-12-19T11:03:04.5456082Z Prepare workflow directory\n2026-12-19T11:03:04.5969571Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/bazel.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 67, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1806,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758119036,
+        "name": "Linux GCC/libstdc++ alternate options Bazel / (c++23, opt)",
+        "tail": "﻿2026-12-19T11:03:04.3977325Z Current runner version: '2.338.2'\n2026-12-19T11:03:04.3995142Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:04.3995859Z Hosted Compute Agent\n2026-12-19T11:03:04.3996324Z Version: 20261111.635\n2026-12-19T11:03:04.3996759Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:04.3997254Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:04.3997692Z Worker ID: {0684c4b3-cae5-4b41-b6f0-3852d3f0b285}\n2026-12-19T11:03:04.3998178Z Region: centralus\n2026-12-19T11:03:04.3998580Z Cloud: Azure\n2026-12-19T11:03:04.3998933Z ##[endgroup]\n2026-12-19T11:03:04.3999787Z ##[group]Operating System\n2026-12-19T11:03:04.4000182Z Ubuntu\n2026-12-19T11:03:04.4000552Z 24.04.5\n2026-12-19T11:03:04.4000921Z LTS\n2026-12-19T11:03:04.4001283Z ##[endgroup]\n2026-12-19T11:03:04.4001659Z ##[group]Runner Image\n2026-12-19T11:03:04.4002046Z Image: ubuntu-24.04\n2026-12-19T11:03:04.4002445Z Version: 20261129.29.1\n2026-12-19T11:03:04.4003277Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:04.4004196Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:04.4004786Z ##[endgroup]\n2026-12-19T11:03:04.4005706Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:04.4007077Z Contents: read\n2026-12-19T11:03:04.4007441Z Metadata: read\n2026-12-19T11:03:04.4007857Z ##[endgroup]\n2026-12-19T11:03:04.4009238Z Secret source: Actions\n2026-12-19T11:03:04.4009881Z Cache mode: write\n2026-12-19T11:03:04.4010319Z Prepare workflow directory\n2026-12-19T11:03:04.4423843Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/bazel.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 67, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1804,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758119038,
+        "name": "Linux Clang/libc++ ASAN Bazel / (c++23, fastbuild)",
+        "tail": "﻿2026-12-19T11:03:04.6429582Z Current runner version: '2.338.2'\n2026-12-19T11:03:04.6459767Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:04.6460946Z Hosted Compute Agent\n2026-12-19T11:03:04.6461718Z Version: 20261111.635\n2026-12-19T11:03:04.6462984Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:04.6463961Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:04.6464893Z Worker ID: {e2c044ab-9ac0-4353-8404-0d2b3523eaaf}\n2026-12-19T11:03:04.6465756Z Region: eastus2\n2026-12-19T11:03:04.6466281Z Cloud: Azure\n2026-12-19T11:03:04.6466809Z ##[endgroup]\n2026-12-19T11:03:04.6468329Z ##[group]Operating System\n2026-12-19T11:03:04.6468955Z Ubuntu\n2026-12-19T11:03:04.6469486Z 24.04.5\n2026-12-19T11:03:04.6469979Z LTS\n2026-12-19T11:03:04.6470457Z ##[endgroup]\n2026-12-19T11:03:04.6471108Z ##[group]Runner Image\n2026-12-19T11:03:04.6471680Z Image: ubuntu-24.04\n2026-12-19T11:03:04.6472294Z Version: 20261129.29.1\n2026-12-19T11:03:04.6473474Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:04.6475407Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:04.6476358Z ##[endgroup]\n2026-12-19T11:03:04.6477457Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:04.6479869Z Contents: read\n2026-12-19T11:03:04.6480480Z Metadata: read\n2026-12-19T11:03:04.6481009Z ##[endgroup]\n2026-12-19T11:03:04.6482973Z Secret source: Actions\n2026-12-19T11:03:04.6483871Z Cache mode: write\n2026-12-19T11:03:04.6485198Z Prepare workflow directory\n2026-12-19T11:03:04.7314063Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/bazel.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 67, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      },
+      {
+        "bytes_read": 1804,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 155758119041,
+        "name": "Linux GCC/libstdc++ alternate options Bazel / (c++20, opt)",
+        "tail": "﻿2026-12-19T11:03:05.3091921Z Current runner version: '2.338.2'\n2026-12-19T11:03:05.3116725Z ##[group]Runner Image Provisioner\n2026-12-19T11:03:05.3117600Z Hosted Compute Agent\n2026-12-19T11:03:05.3118295Z Version: 20261111.635\n2026-12-19T11:03:05.3118960Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-19T11:03:05.3119759Z Build Date: 2026-11-11T01:49:01Z\n2026-12-19T11:03:05.3120789Z Worker ID: {22967ae0-87da-4843-b8ee-8711ea66fdc1}\n2026-12-19T11:03:05.3121476Z Region: westus3\n2026-12-19T11:03:05.3122089Z Cloud: Azure\n2026-12-19T11:03:05.3122628Z ##[endgroup]\n2026-12-19T11:03:05.3124005Z ##[group]Operating System\n2026-12-19T11:03:05.3124642Z Ubuntu\n2026-12-19T11:03:05.3125147Z 24.04.5\n2026-12-19T11:03:05.3125700Z LTS\n2026-12-19T11:03:05.3126234Z ##[endgroup]\n2026-12-19T11:03:05.3126764Z ##[group]Runner Image\n2026-12-19T11:03:05.3127338Z Image: ubuntu-24.04\n2026-12-19T11:03:05.3127883Z Version: 20261129.29.1\n2026-12-19T11:03:05.3129124Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-19T11:03:05.3130890Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-19T11:03:05.3131825Z ##[endgroup]\n2026-12-19T11:03:05.3132842Z ##[group]GITHUB_TOKEN Permissions\n2026-12-19T11:03:05.3134971Z Contents: read\n2026-12-19T11:03:05.3135526Z Metadata: read\n2026-12-19T11:03:05.3136103Z ##[endgroup]\n2026-12-19T11:03:05.3138025Z Secret source: Actions\n2026-12-19T11:03:05.3138971Z Cache mode: write\n2026-12-19T11:03:05.3139636Z Prepare workflow directory\n2026-12-19T11:03:05.3759291Z ##[error]The template is not valid. riseproject-upstreaming/abseil-cpp/.github/workflows/bazel.yml@43c710b53a33fbadbcc19181e6afc8494a9da417 (Line: 67, Col: 19): Unexpected value ''\n",
+        "truncated": false
+      }
+    ],
+    "repository": "riseproject-upstreaming/abseil-cpp",
+    "run_attempt": 1,
+    "run_id": 50479440316,
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "digests": {
+    "jobs": "f1b49be69db74689d684dfbc9e99db819d634f79d538826dcba5e012f3992cf9"
+  },
+  "evidence_id": "cilog-ci-1500622685-50479440316-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 6 failing jobs of run 50479440316 attempt 1: Linux Install CMake / (Release, shared), Linux Clang/libstdc++ Bazel / (c++20, fastbuild), Linux Clang/libstdc++ Bazel / (c++20, opt), Linux GCC/libstdc++ alternate options Bazel / (c++23, opt), Linux Clang/libc++ ASAN Bazel / (c++23, fastbuild), Linux GCC/libstdc++ alternate options Bazel / (c++20, opt)"
+}
