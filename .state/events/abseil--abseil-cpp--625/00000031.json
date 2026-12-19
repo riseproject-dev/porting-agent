@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-19T11:12:34.759707+00:00",
+  "cause": {
+    "id": "branch:a1a62d5c3028",
+    "type": "observation"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 10
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50480199020
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "revision": 11
+  }
+}

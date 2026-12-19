@@ -1,0 +1,174 @@
+{
+  "collected_at": "2026-12-19T11:12:34.759707+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17306840265,
+      "run_id": "50471993998"
+    },
+    "changed_files": [
+      "absl/container/internal/hashtable_control_bytes.h",
+      "absl/container/internal/hashtable_control_bytes_test.cc",
+      "absl/crc/internal/crc_riscv.cc",
+      "absl/crc/internal/crc_riscv_internal.h",
+      "absl/crc/internal/crc_riscv_zbc.cc",
+      "absl/crc/internal/crc_riscv_zvbc.cc",
+      "absl/hash/internal/hash.cc",
+      "absl/hash/internal/low_level_hash_test.cc"
+    ],
+    "head_after": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+    "head_before": "23ce75c852861acf0aab75810663df9d88622e5c",
+    "patch": {
+      "base": "23ce75c852861acf0aab75810663df9d88622e5c",
+      "head": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Used __riscv_vle64_v_u64m1 only when defined(__riscv_misaligned_fast) (vle8 otherwise) and grouped all e64 loads and 64-bit Add128/Sub128 ops ahead of e32 vaesdm/vaesem in Mix64Bytes, Hash64BitLen33To64, MixAB, MixCD, and Mix4x16Vectors.",
+          "evidence": "g++-14 objdump (-mno-strict-align -mtune=generic-ooo) confirmed 2 vsetivli/iter in the 64 B loop (36 vle64.v / 0 vle8.v; 0 vle64.v / 47 vle8.v under -mstrict-align); absl_low_level_hash_test passed including unaligned offsets 1..15.",
+          "lesson": "Opt in to unaligned vle64 only on __riscv_misaligned_fast rather than opting out on __riscv_misaligned_avoid so __riscv_misaligned_slow and older GCC stay safe.",
+          "outcome": "adopted",
+          "title": "Batch e64 loads/adds before e32 AES rounds with positive __riscv_misaligned_fast vle64 guard"
+        },
+        {
+          "description": "Removed GroupRiscvZbbImpl and GroupRiscvZbbTest after disassembly confirmed Zbb Match already lowered to the minimal 3-instruction xor/orc.b/andn sequence while GroupPortableImpl already uses Zbb andn and ctz.",
+          "evidence": "absl_hashtable_control_bytes_test passed (exit 0); git diff against base_sha on absl/container/ is empty.",
+          "lesson": "A 1-ALU-op micro-optimization in an inline hot template can regress cycles via compiler inlining/register-allocation shifts and is not worth maintaining when portable code already uses Zbb.",
+          "outcome": "adopted",
+          "title": "Revert GroupRiscvZbbImpl to GroupPortableImpl"
+        },
+        {
+          "description": "Used __builtin_riscv_clmul{,h}_64 with Clang int64_t / GCC uint64_t ClmulArg casts whenever Zbc/Zbkc is in -march, and added a Clang 20+ target(\"arch=+v,+zvbc,+zbkc\") Crc32cFoldRiscvZvbcZbc variant sharing FoldZvbcBulk for baseline builds.",
+          "evidence": "g++-14 -march=rv64gc_zbc objdump confirmed scalar clmul/clmulh in Crc32cExtendByZeroesRiscvZvbc; absl_crc32c_test and absl_crc_memcpy_test passed (exit 0).",
+          "lesson": "Clang's __builtin_riscv_clmul{,h}_64 takes int64_t (requiring explicit casts under -Wsign-conversion -Werror), and callers of target-attributed helpers need a superset target attribute to allow inlining.",
+          "outcome": "adopted",
+          "title": "Direct __builtin_riscv_clmul{,h}_64 with ClmulArg casts and Clang 20+ Zvbc+Zbkc variant"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reduce vsetivli transitions in RISC-V Zvkned AES hash (absl/hash/internal/hash.cc) and add unaligned golden tests",
+          "why": "Comment 7864669254 item 1 reported +24%/+11% Clang cycle regressions in hash-1/hash-2 due to 10 vsetivli/iter from interleaved e8/e64/e32 ops."
+        },
+        {
+          "what": "Inspect GCC 14 probe loop disassembly and remove GroupRiscvZbbImpl (absl/container/internal/hashtable_control_bytes.h)",
+          "why": "Comment 7864669254 item 2 reported +20% GCC cycles in raw_hash_set-1 and instructed dropping the Zbb specialization if it cannot beat GroupPortableImpl."
+        },
+        {
+          "what": "Enable scalar clmul/clmulh in runtime-dispatched Zvbc CRC32C when Zbc/Zbkc is available",
+          "why": "Comment 7864669254 item 3 noted vector<->scalar transfers for Barrett steps in runtime-dispatched builds lacking Zbc in baseline -march."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "3ea6d20a183acc97f12a76e429f1e8573e7d98c42e7fa70b498a756f74161380",
+      "open_items": [
+        "Rebasing onto current abseil/abseil-cpp master (comment 7864669254 item 4) cannot be performed in development_repair because reconstruction_base is pinned to expected_head/base_sha; requires a controller/owner base refresh.",
+        "Clang 20-22 runtime and -Wsign-conversion -Werror verification of Crc32cFoldRiscvZvbcZbc could not be executed locally because the reproduction image only has g++-13, g++-14, and clang++-18."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Clang's __builtin_riscv_clmul{,h}_64 has int64_t(int64_t, int64_t) signature, so passing uint64_t directly fails under Abseil's -Wsign-conversion -Werror.",
+            "resolution": "Added ClmulArg alias (int64_t on Clang, uint64_t otherwise) with explicit static_casts in crc_riscv_zvbc.cc and crc_riscv_zbc.cc; closed in round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Uncast __builtin_riscv_clmul{,h}_64 fails Clang -Wsign-conversion -Werror"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Negative #if defined(__riscv_misaligned_avoid) in hash.cc emits unaligned vle64 under __riscv_misaligned_slow or compilers lacking the macro.",
+            "resolution": "Switched Load128 to positive opt-in #if defined(__riscv_misaligned_fast) with vle8 fallback; verified disassembly and closed in round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Load128 opt-out __riscv_misaligned_avoid emits vle64 on misaligned_slow"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "VerifyGolden tested 16-byte-aligned std::string buffers, leaving unaligned base pointers untested for vle64 Load128.",
+            "resolution": "Added unaligned offset 1..15 golden checks across 34 B..4072 B in VerifyGolden; passed and closed in round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing unaligned base-pointer tests in low_level_hash_test.cc"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Crc32cFoldRiscvZvbcZbc had target(\"arch=+zbkc\") without +v,+zvbc, blocking Clang from inlining FoldZvbcBulk, and header comment was stale.",
+            "resolution": "Updated ABSL_INTERNAL_CRC_RISCV_ZBKC_TARGET to target(\"arch=+v,+zvbc,+zbkc\") when V+Zvbc not in -march and updated header comment; closed in round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Target-attribute mismatch blocks inlining FoldZvbcBulk into Crc32cFoldRiscvZvbcZbc"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit a1a62d5c fixes earlier commits in the same repair series; series HEAD is clean and submission_rewrite shapes final upstream commits.",
+            "resolution": "Deferred as optional note on development branch so the reviewed round 2 series is delivered verbatim.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Incremental fixup commit 4/4 not folded into commits 1/4 and 3/4"
+          }
+        ],
+        "round_digests": [
+          "07abf17b2134f9656ec203cd535e156f4293f8ff1e44ceb26d67245472271b51",
+          "7dd0ac5ed817b67aa4ed755ca80256a136482a04f6c208383a853c8dc1d792fa"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds (3 fresh reviewers each). Round 1 raised 2 P0, 1 P1, and 1 P2 findings (Clang -Wsign-conversion casts, __riscv_misaligned_fast opt-in, unaligned hash tests, Zvbc+Zbkc target attribute inlining), all fixed by a worker pass and confirmed closed in Round 2 with all 3 reviewers returning OK with notes (1 optional P2 bisectability note deferred)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed round 2 benchmark and codegen feedback (comment 7864669254): reduced AES hash vsetivli transitions to 2/iter with __riscv_misaligned_fast vle64 and batched e64/e32 ops, removed regressing Zbb Group::Match in favor of GroupPortableImpl, and added scalar-clmul Zvbc+Zbkc CRC32C dispatch.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "GCC 14 RVA23+extensions CMake+Ninja build (-O2 -Wall -Wextra -Werror) and test suite",
+          "evidence": "exit 0 (log sha256 3db9b7821b22042888212d36b1204ab291a04aed01b1b744dfd695398a64a1d0): 6/6 ctest targets + absl_crc_memcpy_test (10/10) passed.",
+          "result": "passed"
+        },
+        {
+          "check": "GCC 14 multi-config -Wsign-conversion -Werror compile and vle64/vle8 assembly checks",
+          "evidence": "exit 0 across default, -march=rv64gc_zbc, -mno-strict-align -mtune=generic-ooo (36 vle64.v / 0 vle8.v), and -mstrict-align (0 vle64.v / 47 vle8.v).",
+          "result": "passed"
+        },
+        {
+          "check": "Clang 20-22 and GCC 15 runtime/benchmark verification and Bazel build",
+          "evidence": "Reproduction image lacks Clang 20+, GCC 15, and bazel/bazelisk.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r10:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-19T09:30:56.512662+00:00",
+      "revision": 10,
+      "task": "development_repair",
+      "worker_run_id": "50471993998"
+    }
+  },
+  "digests": {
+    "report": "3819b3de773ceeceeff5ac8aaba37c3c2b53669c4062b214689e84bbf7f360f3"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r10-50471993998",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed round 2 benchmark and codegen feedback (comment 7864669254): reduced AES hash vsetivli transitions to 2/iter with __riscv_misaligned_fast vle64 and batched e64/e32 ops, removed regressing Zbb Group::Match in favor of GroupPortableImpl, and added scalar-clmul Zvbc+Zbkc CRC32C dispatch."
+}
