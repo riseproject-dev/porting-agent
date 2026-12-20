@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-20T09:47:19.295477+00:00",
+  "cause": {
+    "id": "merge-336724491-173-6c00e030e14d",
+    "type": "observation"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "evidence_id": "merge-336724491-173-6c00e030e14d",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "6c00e030e14d701609794e2acc41c84746479cc9",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50609293516
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}
