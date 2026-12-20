@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-20T12:38:26.718409+00:00",
+  "cause": {
+    "id": "release-94136154f894-c75e545281a97599",
+    "type": "observation"
+  },
+  "contribution_id": "beancount--beancount/87",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "beancount: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "c75e545281a97599",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50625251157
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}
