@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-20T01:09:10.531420+00:00",
+  "cause": {
+    "id": "50561954813",
+    "type": "result"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: On https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7877566835, maintainer `@skirpichev` milestoned the PR for 2.4.0 and asked co-maintainer `@mkoeppe` whether to wait for NumPy riscv64 PyPI wheels (https://github.com/numpy/numpy/issues/30216) so the `pypi.riseproject.dev` extra-index override in `.github/workflows/wheels.yml` can be removed, without requesting a code change yet. How should we proceed?\n\nOptions:\n1. Wait for `@mkoeppe` to reply on https://github.com/gmpy2/gmpy2/pull/739 and keep the current branch unchanged (no code change now; reply upstream if you want to clarify that the override only affects `CIBW_TEST_ENVIRONMENT_LINUX`).\n2. Remove `CIBW_TEST_ENVIRONMENT_LINUX` from `.github/workflows/wheels.yml` and exclude `numpy` on `riscv64` in `pyproject.toml` (`platform_machine != \"riscv64\"`), matching upstream's existing marker precedent for missing NumPy wheels in https://github.com/gmpy2/gmpy2/commit/669bdf4789a8f921962df29fc5ac347f8fb88618 and https://github.com/gmpy2/gmpy2/commit/c50c558a86c6bf68fc410e511ef2dff50357340b (`test/test_mpz.py` already uses `pytest.importorskip('numpy')` for the single NumPy test, Cython has a pure-Python wheel on PyPI per https://github.com/cython/cython/issues/7646, and Hypothesis has riscv64 wheels per https://github.com/HypothesisWorks/hypothesis/issues/4815).\n3. Keep the `pypi.riseproject.dev` override in `.github/workflows/wheels.yml` and suggest merging https://github.com/gmpy2/gmpy2/pull/739 now, then dropping the override in a follow-up once https://github.com/numpy/numpy/issues/30216 publishes PyPI wheels.\n\nRecommendation: Option 1 first (wait for `@mkoeppe` or reply on https://github.com/gmpy2/gmpy2/pull/739 offering Options 2 and 3), since `@skirpichev` did not request a patch yet and Option 2 skips the NumPy test on `riscv64` so it should only be applied if maintainers prefer it over the extra index.",
+    "question_evidence_id": "question-gmpy2--gmpy2--15-r10-50561954813",
+    "reason": "QUESTION FOR A HUMAN: On https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7877566835, maintainer `@skirpichev` milestoned the PR for 2.4.0 and asked co-maintainer `@mkoeppe` whether to wait for NumPy riscv64 PyPI wheels (https://github.com/numpy/numpy/issues/30216) so the `pypi.riseproject.dev` extra-index override in `.github/workflows/wheels.yml` can be removed, without requesting a code change yet. How should we proceed?\n\nOptions:\n1. Wait for `@mkoeppe` to reply on https://github.com/gmpy",
+    "report_evidence_id": "report-gmpy2--gmpy2--15-r10-50561954813",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50562909127
+  },
+  "schema_version": 1,
+  "sequence": 44,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
