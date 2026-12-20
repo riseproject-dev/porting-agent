@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-20T09:58:24.761632+00:00",
+  "cause": {
+    "id": "release-6c00e030e14d-dd1ae667e3555a57",
+    "type": "observation"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "asyncmy: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "dd1ae667e3555a57",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50610204130
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {}
+}
