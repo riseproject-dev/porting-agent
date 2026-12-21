@@ -45,6 +45,10 @@ class CommitCase(unittest.TestCase):
         self.base = commit_files(self.repo, {"README.md": "x\n"})
         git(self.repo, "remote", "add", "origin", str(self.origin))
         git(self.repo, "push", "-q", "origin", "HEAD:main")
+        # Without APP_SLUG the state commit takes git's configured identity,
+        # which a CI runner has none of.
+        git(self.repo, "config", "user.name", "T")
+        git(self.repo, "config", "user.email", "t@example.com")
         self.rec = contribution()
         self.path = state.record_path("contributions", self.rec)
         self.policy = policy(read_only=False)
