@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T11:23:40.581268+00:00",
+  "contribution_id": "cvxopt--cvxopt/40",
+  "data": {
+    "approved_head": "ea0e086a148bf57901a25404cdb8165ea31915a0",
+    "artifact": {
+      "artifact_id": 17431706936,
+      "expires_at": "2027-01-20T11:11:38Z",
+      "run_id": "50785290993"
+    },
+    "base_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
+    "body": "This PR adds Linux `riscv64` build and `cibuildwheel` wheel support for CVXOPT.\n\n## Summary of changes\n\n* **`setup.py`**: Detect Debian/Ubuntu multiarch library directories via `sysconfig.get_config_var(\"MULTIARCH\")` (with an explicit `riscv64-linux-gnu` fallback) and detect `/usr/lib64` via `libopenblas*`/`libblas*` as well as `libsuitesparse*` when SuiteSparse is built from source.\n* **`.ci-support/before_all_linux.sh`**: Enable `set -e` and add `riscv64` support for both `musllinux_1_2` (Alpine) and `manylinux_2_39` (Rocky Linux 10):\n  * Install `openblas-devel`, `fftw-devel`, and `patch` via `dnf` on Rocky Linux 10 `riscv64`, and fetch and verify SuiteSparse 7.11.0 source (`sha256sum`) since `suitesparse-devel`, `gsl-devel`, and `glpk-devel` (EPEL) are not packaged on Rocky Linux 10 `riscv64`.\n  * Verify the DSDP 5.8 archive checksum (`sha256sum`) and pass `OPTFLAGS=\"-O2 -fPIC\"` on `riscv64` so GCC does not reject `-mtune=generic`.\n* **`pyproject.toml`**: Add `riscv64` to `[tool.cibuildwheel.linux]` with `manylinux-riscv64-image = \"manylinux_2_39\"` and `musllinux-riscv64-image = \"musllinux_1_2\"`, plus a `[[tool.cibuildwheel.overrides]]` entry for `*-manylinux_riscv64` (`inherit.environment = \"append\"`) disabling GLPK and GSL and pointing `CVXOPT_SUITESPARSE_SRC_DIR` at `SuiteSparse-7.11.0`. Existing `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) settings are unchanged.\n\n## Verification\n\n* Existing CI workflows (`linux_build.yml` on `ubuntu-latest` for both `src` and `lib` builds, and `windows_build.yml`) pass with no regressions.\n* Full Linux `riscv64` wheel build with SuiteSparse 7.11.0 source, core extension imports, and `pytest tests` pass on `linux/riscv64` (28 passed, 12 skipped for optional extensions not installed in the container).\n* The `pyproject.toml` and `.ci-support/before_all_linux.sh` `cibuildwheel` configuration was verified on native `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels built and tested with `pytest`).\n",
+    "candidate_tree": "0620eceed6ded4436657e756bc826302d080388e",
+    "clean_tree": "955b7bf7356d1426857ddb5d814a9aba2e7248b7",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 cibuildwheel and setup.py support\n\n* Detect Debian/Ubuntu multiarch library directories (including\n  riscv64-linux-gnu) and /usr/lib64 when SuiteSparse is built from\n  source in setup.py\n* Support riscv64 in .ci-support/before_all_linux.sh (Rocky 10\n  manylinux_2_39 dependencies with pinned SuiteSparse 7.11.0 source,\n  and omitting -mtune=generic when building DSDP 5.8 on riscv64)\n* Configure riscv64 manylinux_2_39 and musllinux_1_2 wheel builds in\n  pyproject.toml",
+        "tree": "955b7bf7356d1426857ddb5d814a9aba2e7248b7"
+      }
+    ],
+    "head": "cc7aacde8551dfb000939c7071367bc4d777000e",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "63bdf021148430d42a2e6dd4646dac55adea0c737d3b76423164182aff8a031b",
+    "text_digest": "f28b85f182f19e8b1e61807c4fc0934b7f9b0dc3ee51fdac53f5bc68755816ab",
+    "title": "Add Linux riscv64 cibuildwheel and setup.py support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "63bdf021148430d42a2e6dd4646dac55adea0c737d3b76423164182aff8a031b"
+  },
+  "evidence_id": "submission-rewrite-cvxopt--cvxopt--40-r5-50785290993",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

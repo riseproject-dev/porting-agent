@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 2
   },
   "last_ci_evidence_id": "ci-233623683-50045392907-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-233623683-967-22aec4763235",
+    "merge_sha": "22aec4763235d057b03ab320a09d34c4c0151290",
+    "merged_at": "2026-12-19T15:09:40Z",
+    "target_ref": "devel"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -82,14 +87,8 @@
   "pending_feedback_evidence_ids": [
     "review-233623683-967-4982853117"
   ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-18T22:17:15.075218+00:00"
-  },
-  "phase": "upstream_review",
+  "pending_human_action": null,
+  "phase": "release_wait",
   "plan_evidence_id": "plan-ansible--pylibssh--70-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -133,7 +132,7 @@
     "number": 70,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/70"
   },
-  "updated_at": "2026-12-18T22:17:15.075218+00:00",
+  "updated_at": "2026-12-21T11:23:40.581268+00:00",
   "upstream": {
     "base_ref": "devel",
     "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",

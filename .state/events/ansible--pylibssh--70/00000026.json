@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T11:23:40.581268+00:00",
+  "cause": {
+    "id": "merge-233623683-967-22aec4763235",
+    "type": "observation"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "evidence_id": "merge-233623683-967-22aec4763235",
+    "from_state": "upstream_review.waiting_human",
+    "merge_sha": "22aec4763235d057b03ab320a09d34c4c0151290",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50789454183
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

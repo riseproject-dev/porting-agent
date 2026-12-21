@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T11:23:40.581268+00:00",
+  "cause": {
+    "id": "fornwall--advent-of-code/62@g0.r7:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "fornwall--advent-of-code/62",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "test-wasm (latest)",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "fornwall--advent-of-code/62@g0.r7:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50789454183
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "agent_running"
+  }
+}
