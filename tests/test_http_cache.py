@@ -117,6 +117,23 @@ class TestRevalidation(CacheCase):
         self.assertEqual(self.conditional(), [None, '"e1"'])
         self.assertTrue(Path(self.path).exists())
 
+    def test_each_answer_is_logged_at_debug_with_its_status_and_validator(self):
+        api = self.api()
+        with self.assertLogs("porting.github", level="DEBUG") as logs:
+            api.get("/doc")
+            api.get("/doc")
+        answers = [line for line in logs.output if ": HTTP " in line]
+        self.assertEqual(answers, [
+            f"DEBUG:porting.github:GET {self.server.base}/doc: HTTP 200 (no validator)",
+            f"DEBUG:porting.github:GET {self.server.base}/doc: HTTP 304 (If-None-Match)"])
+        self.assertNotIn(TOKEN, "\n".join(logs.output))
+
+    def test_a_logged_url_off_the_api_hides_its_query_values(self):
+        self.assertEqual(collect._redacted_url("https://x.blob.core.windows.net/a?sig=s3cret&se=1"),
+                         "https://x.blob.core.windows.net/a?sig=***&se=***")
+        self.assertEqual(collect._redacted_url("https://api.github.com/a?per_page=100"),
+                         "https://api.github.com/a?per_page=100")
+
     def test_a_new_run_reuses_the_stored_file(self):
         self.assertEqual(self.api().get("/doc"), {"v": 1})
         self.forget_sessions()

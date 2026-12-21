@@ -262,6 +262,7 @@ jobs:
           --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite"
           --report report.json
           --log controller.log
+          --verbose
           ${{ case(github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR, '--manual', '') }}
       # Saved whenever the tick ran, also after it failed: the entries it
       # revalidated are kept for the next run, and every entry is checked

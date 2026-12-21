@@ -128,10 +128,43 @@ def _checked_redirect(old_url: str, new_url: str, headers) -> None:
         headers.pop("Authorization", None)
 
 
+def _log_answer(response, *args, **kwargs):
+    """Log at DEBUG the answer the server sent to a read: its status (a 304
+    is a read the HTTP cache revalidated) and the validator the request
+    carried, if any. ``requests_cache`` also runs the hook on the response it
+    returns, which has ``from_cache``; only the answer from the network,
+    which has none, is logged."""
+    if getattr(response, "from_cache", None) is None and LOG.isEnabledFor(logging.DEBUG):
+        sent = response.request.headers
+        validator = "If-None-Match" if "If-None-Match" in sent else \
+            "If-Modified-Since" if "If-Modified-Since" in sent else "no validator"
+        LOG.debug("%s %s: HTTP %d (%s)", response.request.method,
+                  _redacted_url(response.request.url), response.status_code, validator)
+    return response
+
+
+def _redacted_url(url: str) -> str:
+    """``url`` without its query values that are credentials (the signed
+    query of a blob storage redirect)."""
+    parts = urllib.parse.urlsplit(url)
+    if not parts.query:
+        return url
+    if parts.netloc == urllib.parse.urlsplit(API).netloc:
+        return url
+    query = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    return parts._replace(query=urllib.parse.urlencode(
+        [(k, "***") for k, _ in query], safe="*")).geturl()
+
+
 class _ArtifactRedirect:
     """Follow GitHub's artifact redirect without leaking its bearer token.
     ``requests`` calls ``rebuild_auth`` for every redirect it follows; it also
-    would re-read ``~/.netrc`` there, which is never wanted."""
+    would re-read ``~/.netrc`` there, which is never wanted. Every answer is
+    logged at DEBUG (``_log_answer``)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.hooks["response"].append(_log_answer)
 
     def rebuild_auth(self, prepared_request, response):
         _checked_redirect(response.request.url, prepared_request.url, prepared_request.headers)
@@ -484,7 +517,6 @@ class Api:
         # converted; what the caller does with a well-formed response is not.
         def read(session):
             _count("requests")
-            LOG.debug("GET %s", url)
             _heartbeat(url)
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
                 if getattr(r, "from_cache", False):
