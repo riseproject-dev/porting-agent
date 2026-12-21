@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T17:43:01.600364+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17463651601,
+      "run_id": "50856927976"
+    },
+    "changed_files": [],
+    "head_after": "882d88e8db45a902cd91c04c9e500d6f54143f49",
+    "head_before": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+    "patch": {
+      "base": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+      "head": "882d88e8db45a902cd91c04c9e500d6f54143f49",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tvm-ffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to base_sha 05e3a7c5568b, cherry-picked the non-debug commit from df2e7d836eec, amended only its title from '[CI] Enable Linux riscv64 wheels and tests' to 'ci: Enable Linux riscv64 wheels and tests', and cherry-picked both {debug} commits unchanged (HEAD 882d88e8db45, tree eafb45cb54f0 == expected_head tree, changed_files: []).",
+          "evidence": "git am round-trip in riscv64 image preserved 'ci: Enable Linux riscv64 wheels and tests' (exit 0, log sha256 076c7289f5bba1128be5733c92e2a8901fdbc76b9c7f28b53f1ae9e43428a1c3); commit_rules.series_problems returned []; TOML/YAML/RST check passed in riscv64 image (exit 0, log sha256 c68621262e78f243e154e61f3390a101ba9e1cd5555a2ecd1215bbde8012a0bd); 3/3 reviewers returned OK in Round 1.",
+          "lesson": "git am without --keep-non-patch strips all leading [...] bracketed prefixes (both [PATCH] and [CI]) from mbox Subject lines; using a non-bracketed allowed prefix such as 'ci:' avoids prefix stripping during submission_rewrite reconstruction.",
+          "outcome": "adopted",
+          "title": "Reword non-debug commit prefix from [CI] to ci: on base_sha rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed submission-rewrite-apache--tvm-ffi--19-r8-50850000203 by inspecting its evidence record and the r8 patches.mbox Subject line.",
+          "why": "The r8 submission_rewrite failed with 'the title \"Enable Linux riscv64 wheels and tests\" starts with none of the prefixes [...]' even though the commit started with '[CI]'."
+        },
+        {
+          "what": "Rewrote the 3-commit series on base_sha (05e3a7c5568b), changing only the non-debug commit subject to 'ci: Enable Linux riscv64 wheels and tests' and preserving the exact tree of df2e7d836eec.",
+          "why": "'ci:' is in task.context.commit_rules.title_prefixes, matches upstream precedent (apache/tvm-ffi#675), satisfies title_capitalization: upper, and is not stripped by git am."
+        },
+        {
+          "what": "Validated YAML/TOML/RST, exact tree equivalence, and git format-patch + git am round-trip inside the riscv64 reproduction image, then ran a 3-reviewer independent review loop.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review loop before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "78440ced5c605d995fe7827e7c239d37180e0a9e2428bda332d4d895018a174b",
+      "open_items": [
+        "In the next submission_rewrite task, keep the 'ci:' prefix (not bracketed '[CI]') on the commit inside patches.mbox so git am does not strip it during reconstruction."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ad38a04e2b6c0b19e65914c10e6beaac927cf426d8ac35b3ca268f2c5ac26404"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series ad38a04e2b6c covering (1) correctness, commit_rules, git am root cause, and cross-arch regressions, (2) tests, CI coverage, and {debug} commit scoping, and (3) simplicity, scope, security, and project conventions. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the submission_rewrite commit-title rejection (submission-rewrite-apache--tvm-ffi--19-r8-50850000203) caused by git am stripping the bracketed [CI] prefix from Subject: [PATCH] [CI] ... in patches.mbox. Rewrote the series on base_sha (05e3a7c5568b) using the allowed upstream prefix 'ci: Enable Linux riscv64 wheels and tests' while keeping all file contents and both {debug} commits identical to CI-passing head df2e7d836eec (changed_files: []). Validated in the riscv64 image and passed a 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "TOML, YAML, and RST validation on linux/riscv64 reproduction image",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 c68621262e78f243e154e61f3390a101ba9e1cd5555a2ecd1215bbde8012a0bd).",
+          "result": "passed"
+        },
+        {
+          "check": "git format-patch + git am round-trip and tree equivalence on linux/riscv64 reproduction image",
+          "evidence": "exit 0; reconstructed_subject='ci: Enable Linux riscv64 wheels and tests'; HEAD tree == expected_head tree eafb45cb54f09d99dade8f8b6a6ef4a8f23b1c96 (log sha256 076c7289f5bba1128be5733c92e2a8901fdbc76b9c7f28b53f1ae9e43428a1c3).",
+          "result": "passed"
+        },
+        {
+          "check": "commit_rules.series_problems against git-am-reconstructed non-debug commit",
+          "evidence": "problems: [] against task.context.commit_rules.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 reviewed series sha256 ad38a04e2b6c0b19e65914c10e6beaac927cf426d8ac35b3ca268f2c5ac26404; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r9:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T17:07:03.515198+00:00",
+      "revision": 9,
+      "task": "development_repair",
+      "worker_run_id": "50856927976"
+    }
+  },
+  "digests": {
+    "report": "e00d59f4268125432c9ff885e82c8aec90c0d35df305fce44e8e13f599642200"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r9-50856927976",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the submission_rewrite commit-title rejection (submission-rewrite-apache--tvm-ffi--19-r8-50850000203) caused by git am stripping the bracketed [CI] prefix from Subject: [PATCH] [CI] ... in patches.mbox. Rewrote the series on base_sha (05e3a7c5568b) using the allowed upstream prefix 'ci: Enable Linux riscv64 wheels and tests' while keeping all file contents and both {debug} commits identical to CI-passing head df2e7d836eec (changed_files: []). Validated in the riscv64 image and passed a 1-round 3-reviewer review loop."
+}

@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-21T17:43:01.600364+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17461873211,
+      "run_id": "50853619984"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3"
+      },
+      "series": {
+        "bytes": 3587,
+        "sha256": "98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9",
+        "text": "From c9a339ffd5fd219b2b472a2eadea4a40495ac0a3 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 15:04:25 +0000\nSubject: [PATCH] Add Linux riscv64 manylinux wheel builds and tests\n\nAdd a manylinux_2_39_riscv64 entry to the manylinux matrix on\nubuntu-latest with QEMU emulation, use dnf with a yum fallback for\nlibffi-devel and enable riscv64 tox testing in .manylinux-install.sh,\nand update CHANGES.rst.\n---\n .github/workflows/tests.yml | 18 +++++++++++++++++-\n .manylinux-install.sh       |  8 ++++++--\n CHANGES.rst                 |  3 ++-\n 3 files changed, 25 insertions(+), 4 deletions(-)\n\ndiff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml\nindex 77b9a81..9694f06 100644\n--- a/.github/workflows/tests.yml\n+++ b/.github/workflows/tests.yml\n@@ -431,6 +431,9 @@ jobs:\n           - os: ubuntu-24.04-arm\n             image: manylinux2014_aarch64\n             python-version: \"3.13\"\n+          - os: ubuntu-latest\n+            image: manylinux_2_39_riscv64\n+            python-version: \"3.13\"\n     steps:\n       - name: checkout\n         uses: actions/checkout@v7\n@@ -461,8 +464,14 @@ jobs:\n       - name: Update pip\n         run: python -m pip install -U pip\n \n+      - name: Set up QEMU\n+        if: matrix.image == 'manylinux_2_39_riscv64'\n+        uses: docker/setup-qemu-action@v4\n+        with:\n+          platforms: riscv64\n+\n       - name: Build ExtensionClass\n-        if: matrix.image != 'manylinux2014_i686'\n+        if: matrix.image != 'manylinux2014_i686' && matrix.image != 'manylinux_2_39_riscv64'\n         # An alternate way to do this is to run the container directly with a uses:\n         # and then the script runs inside it. That may work better with caching.\n         # See https://github.com/pyca/bcrypt/blob/f6b5ee2eda76d077c531362ac65e16f045cf1f29/.github/workflows/wheel-builder.yml\n@@ -480,6 +489,13 @@ jobs:\n           DOCKER_ARGS: --security-opt seccomp=unconfined\n         run: |\n           bash .manylinux.sh\n+      - name: Build ExtensionClass (riscv64)\n+        if: matrix.image == 'manylinux_2_39_riscv64'\n+        env:\n+          DOCKER_IMAGE: quay.io/pypa/${{ matrix.image }}\n+          DOCKER_ARGS: --platform linux/riscv64\n+        run: |\n+          bash .manylinux.sh\n \n       - name: Upload ExtensionClass wheels\n         uses: actions/upload-artifact@v7\ndiff --git a/.manylinux-install.sh b/.manylinux-install.sh\nindex 344f51f..9b015f3 100755\n--- a/.manylinux-install.sh\n+++ b/.manylinux-install.sh\n@@ -24,7 +24,11 @@ ls -ld /cache\n ls -ld /cache/pip\n \n # We need some libraries because we build wheels from scratch:\n-yum -y install libffi-devel\n+if command -v dnf >/dev/null 2>&1; then\n+    dnf -y install libffi-devel\n+else\n+    yum -y install libffi-devel\n+fi\n \n tox_env_map() {\n     case $1 in\n@@ -53,7 +57,7 @@ for PYBIN in /opt/python/*/bin; do\n        [[ \"${PYBIN}\" == *\"cp315/\"* ]]  ; then\n         \"${PYBIN}/pip\" install -e /io/\n         \"${PYBIN}/pip\" wheel /io/ -w wheelhouse/\n-        if [ `uname -m` == 'aarch64' ]; then\n+        if [[ \"$(uname -m)\" == \"aarch64\" || \"$(uname -m)\" == \"riscv64\" ]]; then\n           cd /io/\n           ${PYBIN}/pip install tox\n           TOXENV=$(tox_env_map \"${PYBIN}\")\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex 668ba87..534978f 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -4,7 +4,8 @@ Change log\n 6.6 (unreleased)\n ----------------\n \n-- Nothing changed yet.\n+- Add support for automatically building and publishing Linux ``riscv64``\n+  wheels.\n \n \n 6.5 (2026-10-16)\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2, cherry-picked 7a5f1da7965bf7bbe306eb41113161a4ad908db7 (yielding c9a339ffd5fd219b2b472a2eadea4a40495ac0a3 with identical tree 3b63da70083bfdc45baa7a609c3fbe5e0d2d0022), and drafted PR title/body following zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md. Refined text.md after Round 1 review and verified clean in Round 2.",
+          "evidence": "git rev-parse HEAD^{tree} == 7a5f1da7^{tree} == 3b63da70083bfdc45baa7a609c3fbe5e0d2d0022; series.mbox sha256 98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9; text.md sha256 8ff83d125b5e490612c9df43987e4e88a90477412fa6b83cfc93ec95ef691f02; Round 2 reviewers returned OK and OK with notes (zero P0/P1).",
+          "lesson": "Keep PR template checklist items verbatim and free of internal third-person handoff notes; record human-only prerequisites (ZCA/CC0) in open_items and checklist notes.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and align PR text with org template"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshaped non-debug commits onto branch rewrite from base_sha via git cherry-pick",
+          "why": "Remove fork-only {debug} commit 89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3 while keeping the exact non-debug tree of 7a5f1da7965bf7bbe306eb41113161a4ad908db7"
+        },
+        {
+          "what": "Drafted upstream PR title and description following zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md and CONTRIBUTING.md",
+          "why": "Meet all upstream template checklist items, contributing guidelines, and reviewer expectations without altering code"
+        },
+        {
+          "what": "Ran 2 rounds of independent read-only subagent review on series.mbox and text.md",
+          "why": "Validate commit conventions, attribution, tree equivalence, template compliance, and checklist honesty before delivering porting-out/"
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "7ccf632cfe9ddef0e001ce692b881a1b5960d758eba919db6457f94fdaac94d9",
+      "open_items": [
+        "Before or upon opening the upstream PR on zopefoundation/ExtensionClass, the human owner should confirm Zope Contributor Agreement membership (checking checklist item 1 if signed) or add an authorized CC0 1.0 Universal notice per zopefoundation/.github/CONTRIBUTING.md."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 appended '(Submitter to confirm Zope Contributor Agreement status...)' to the verbatim PR template item.",
+            "resolution": "Removed the trailing handoff parenthetical, keeping the ZCA checklist item verbatim and honestly unchecked; confirmed resolved by both Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Internal handoff note appended to ZCA checklist item in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 3 referred to the manylinux job in tests.yml as 'manylinux workflow'.",
+            "resolution": "Changed to 'manylinux job'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Terminology imprecision: manylinux workflow vs job"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 13 cited 'test' passing in GitHub Actions without qualifying that fork CI ran Linux and Windows test jobs (macos-latest disabled by dropped {debug} commit).",
+            "resolution": "Updated wording to 'the Linux and Windows test jobs'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "CI test verification wording omitted Linux/Windows scope"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "CONTRIBUTING.md requires ZCA or CC0 1.0 Universal per zopefoundation/.github/CONTRIBUTING.md; history.json has no owner confirmation.",
+            "resolution": "Recorded in open_items and proposal checklist note for human owner action when opening the upstream PR.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Zope Contributor Agreement / CC0 1.0 Universal prerequisite unconfirmed"
+          }
+        ],
+        "round_digests": [
+          "98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9",
+          "98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds (3 fresh reviewers in Round 1, 2 fresh reviewers in Round 2). Round 1 verified series.mbox clean (commit conventions, attribution, tree equivalence, debug removal) and raised 1 P1 + 2 P2 text issues in text.md plus 1 report-only P2 on ZCA/CC0. Fixed the P1 and 2 P2s in text.md; Round 2 confirmed all fixes clean with 0 P0/P1 remaining.",
+        "text_digest": "8ff83d125b5e490612c9df43987e4e88a90477412fa6b83cfc93ec95ef691f02"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for zopefoundation/ExtensionClass on branch rewrite from base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2, dropping the fork-only {debug} macOS commit and preserving the single non-debug commit (tree 3b63da70083bfdc45baa7a609c3fbe5e0d2d0022) with PR title and description matching zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence against non-debug approved commit 7a5f1da7965bf7bbe306eb41113161a4ad908db7",
+          "evidence": "git -C fork rev-parse HEAD^{tree} and 7a5f1da7965bf7bbe306eb41113161a4ad908db7^{tree} both equal 3b63da70083bfdc45baa7a609c3fbe5e0d2d0022; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution check",
+          "evidence": "50-char capitalized imperative title (<= 72), 4 body lines <= 69 chars (<= 72), no Signed-off-by required, Author matches riseproject-upstreaming[bot].",
+          "result": "passed"
+        },
+        {
+          "check": "Open upstream PR uniqueness check on zopefoundation/ExtensionClass",
+          "evidence": "Listed open PRs via github-authenticated: only unrelated PR #98 (ExtensionClass.get_include()) is open.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 and 3 P2s on text.md; Round 2 (2 reviewers) verified all text fixes clean with 0 P0/P1 remaining.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T16:48:43.361584+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "50853619984"
+    }
+  },
+  "digests": {
+    "report": "7a83624f55f603c46f41e0bb5677c4bf41dead884d23e4ba51548981639da9ca"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r8-50853619984",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for zopefoundation/ExtensionClass on branch rewrite from base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2, dropping the fork-only {debug} macOS commit and preserving the single non-debug commit (tree 3b63da70083bfdc45baa7a609c3fbe5e0d2d0022) with PR title and description matching zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md."
+}
