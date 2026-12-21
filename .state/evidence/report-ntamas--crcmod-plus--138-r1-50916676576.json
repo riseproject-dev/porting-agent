@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-21T22:59:37.625659+00:00",
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488083404,
+      "run_id": "50916676576"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+    "head_before": "845866fe3df26f3d482766484439e2d990a41698",
+    "patch": {
+      "base": "845866fe3df26f3d482766484439e2d990a41698",
+      "head": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/crcmod-plus"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `riscv64` to `platforms: arm64,riscv64` in `docker/setup-qemu-action@v4` and `CIBW_ARCHS_LINUX: auto aarch64 riscv64` in `pypa/cibuildwheel@v4.2.1` in `.github/workflows/build.yml` without adding a `{debug}` commit or modifying `pyproject.toml`.",
+          "evidence": "Local `linux/riscv64` Docker build produced `crcmod_plus-2.3.6-cp311-abi3-linux_riscv64.whl` and passed 12/12 `pytest` tests with `_usingExtension == True` (exit 0, log sha256 `f017449ee793ae59ace88e863e4ca7abf9ea5e3c6721d3944fdcdaf7b0100d21`); YAML validated; 3 parallel reviewers returned OK.",
+          "lesson": "Upstream already uses `on: push:` without fork guards and pure-Python build/test deps on PyPI, so a 2-line workflow change suffices for both fork CI and upstream release.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to shared ubuntu-22.04 QEMU cibuildwheel job"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream history, PRs (#1, #3, #5, #6), issues (#2, #4), Actions runs, and verified Linux riscv64 build/test in the pinned Ubuntu 24.04 riscv64 Docker image.",
+          "why": "Confirm the existing shared-QEMU `aarch64` precedent, verify that all build/test dependencies resolve as pure-Python wheels from public PyPI, and confirm `lib/_crcfunext.c` builds and passes tests on `riscv64`."
+        },
+        {
+          "what": "Updated `.github/workflows/build.yml` in a single commit (`ci: build wheels for riscv64 on Linux`) to add `riscv64` to `docker/setup-qemu-action@v4` `platforms` and `CIBW_ARCHS_LINUX`.",
+          "why": "Enable Linux `riscv64` wheel builds, in-container wheel tests, artifact upload, and PyPI release publishing with the smallest idiomatic change."
+        }
+      ],
+      "contribution_id": "ntamas--crcmod-plus/138",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "f49ee25bb9a77d42c40ddeb68cf2ea1445ab37f6d92c86664ed6e279d8c73ae3",
+      "open_items": [
+        "Observe fork GitHub Actions `Python package` run on `riscv64-dev` to confirm `Build wheels (ubuntu-22.04)` completes within runner time limits and uploads passing `riscv64` wheels."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "abbda0707981e313a753a36a60ef070fccc42417bc934133506d1eb5ee4d2dae"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/CI/release pipeline, and scope/commit conventions/security on series `abbda0707981e313a753a36a60ef070fccc42417bc934133506d1eb5ee4d2dae`. All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to `.github/workflows/build.yml` (`platforms: arm64,riscv64` and `CIBW_ARCHS_LINUX: auto aarch64 riscv64`) following the existing `aarch64` shared-QEMU precedent, verified local `linux/riscv64` wheel build and 12/12 tests, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, `_usingExtension` assertion, and `pytest` suite in pinned reproduction image",
+          "evidence": "Exit 0; built `crcmod_plus-2.3.6-cp311-abi3-linux_riscv64.whl`, `_usingExtension == True`, 12/12 tests passed; log sha256 `f017449ee793ae59ace88e863e4ca7abf9ea5e3c6721d3944fdcdaf7b0100d21`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on `.github/workflows/build.yml`",
+          "evidence": "`yaml.safe_load` succeeded with exit 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on committed series",
+          "evidence": "Round 1 reviewed `abbda0707981e313a753a36a60ef070fccc42417bc934133506d1eb5ee4d2dae`; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ntamas--crcmod-plus/138@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916676576"
+    }
+  },
+  "digests": {
+    "report": "ca116aed786918fc25b63a4b1c3c2480741774659c0a72f1d88f1266d6ca0119"
+  },
+  "evidence_id": "report-ntamas--crcmod-plus--138-r1-50916676576",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to `.github/workflows/build.yml` (`platforms: arm64,riscv64` and `CIBW_ARCHS_LINUX: auto aarch64 riscv64`) following the existing `aarch64` shared-QEMU precedent, verified local `linux/riscv64` wheel build and 12/12 tests, and passed a 3-reviewer independent review loop cleanly."
+}

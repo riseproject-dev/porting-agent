@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T22:59:37.625659+00:00",
+  "cause": {
+    "id": "50912427564",
+    "type": "result"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code or workflow change is requested or needed on `riscv64` (`f7b985eac695ee82ff74bc4e946bb544d4ac4bd5`).\n\n### Constraint checklist\n- `review-537878913-18-7927123202` (https://github.com/ionite34/base2048/pull/18#issuecomment-7927123202): Informational comment posted by `@luhenry` (owner of the porting work / PR author, `trust: authority`) explaining to upstream that the `pre-commit.ci - pr` status failure on `f7b985eac695ee82ff74bc4e946bb544d4ac4bd5` is unrelated to this PR because `.pre-com",
+    "report_evidence_id": "report-ionite34--base2048--84-r7-50912427564",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50919969424
+  },
+  "schema_version": 1,
+  "sequence": 33,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

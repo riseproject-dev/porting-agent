@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T22:59:37.625659+00:00",
+  "cause": {
+    "id": "development-pr-1-286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "type": "tick"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/check-llvm-release.yml",
+      ".github/workflows/release.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50919969424
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

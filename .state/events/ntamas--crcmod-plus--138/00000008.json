@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T22:59:37.625659+00:00",
+  "cause": {
+    "id": "branch:76e2a6d1c6ee",
+    "type": "observation"
+  },
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50919969424
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

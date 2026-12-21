@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-21T22:59:37.625659+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "clash": {
+      "case": "other_network",
+      "fork": "riseproject-upstreaming/cyscale",
+      "parent": "latent-to/cyscale",
+      "source": "latent-to/cyscale",
+      "used_by": "thewhaleking--cy-scale-codec/148"
+    },
+    "failure": "fork_mismatch",
+    "from_state": "queued.provisioning",
+    "to_state": "queued.waiting_human",
+    "verb": "require_provisioning_intervention",
+    "why": "riseproject-upstreaming/cyscale is a fork of latent-to/cyscale (network root latent-to/cyscale), an unrelated network to thewhaleking/cyscale; used by thewhaleking--cy-scale-codec/148"
+  },
+  "from": {
+    "activity": "provisioning"
+  },
+  "kind": "require_provisioning_intervention",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50919969424
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

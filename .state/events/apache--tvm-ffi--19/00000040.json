@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T22:59:37.625659+00:00",
+  "cause": {
+    "id": "upstream-branch-d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "type": "tick"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci_test.yml",
+    "from_state": "handoff.preparing",
+    "head": "d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50919969424
+  },
+  "schema_version": 1,
+  "sequence": 40,
+  "to": {}
+}

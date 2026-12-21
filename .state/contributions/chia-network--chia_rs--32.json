@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "awaiting_submission",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -55,7 +55,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "depends on https://github.com/riseproject-dev/porting-agent/issues/637",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -68,10 +68,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-21T22:42:11.350280+00:00"
   },
-  "phase": "handoff",
+  "phase": "parked",
   "plan_evidence_id": "plan-chia-network--chia_rs--32-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "handoff",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17014858507,
@@ -107,7 +107,7 @@
     "number": 32,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/32"
   },
-  "updated_at": "2026-12-21T22:42:11.350280+00:00",
+  "updated_at": "2026-12-21T22:59:37.625659+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "e0c88c6027a3e1f5ebcedc515dc1f49bc77a8f5e",
