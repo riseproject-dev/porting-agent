@@ -67,7 +67,6 @@ from scripts import ci_rerun, plan_gate, submission
 class Snapshot:
     contributions: dict[str, dict]
     consumed: dict[int, dict]
-    projects: dict[str, dict]
     evidence: dict[str, dict]
     # What the locked upstream-PR wait already recorded for audit, by
     # contribution: the observation keys of its `record_audit_observation`
@@ -1772,10 +1771,8 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                 for d in (isolation.describe(f, run_id) for f in errors)),
                     tuple(errors)) from failure
     # The caller's snapshot follows the attempt that succeeded.
-    for name in ("consumed", "projects"):
-        target, source = getattr(snap, name), getattr(work, name)
-        target.clear()
-        target.update(source)
+    snap.consumed.clear()
+    snap.consumed.update(work.consumed)
 
     out.failures = list(failures.values())
     # Both lists are in the report only when the tick did not process a
@@ -2310,8 +2307,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # is never allocated again under the same id.
     spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
                                                if isinstance(r.get("name"), str)])
-    res = decide.tick(contributions=contributions, consumed=snap.consumed,
-                          projects=snap.projects, policy=policy,
+    res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
                           inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
                                                    handoff_observations=handoff_observations,
                                                    upstream_pr_observations=upstream_pr_observations,
@@ -2639,7 +2635,6 @@ def load_snapshot(root: Path, policy: dict, run: dict | None = None):
         consumed={
             value["comment_id"]: value for value in store.load_all("commands").values()
         },
-        projects={value["project_id"]: value for value in store.load_all("projects").values()},
         evidence={
             value["evidence_id"]: value for value in store.load_all("evidence").values()
         },

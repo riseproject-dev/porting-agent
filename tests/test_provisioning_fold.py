@@ -60,8 +60,7 @@ def inputs(at=T, comments=(), provisions=None):
 
 def tick(rec, at=T, comments=(), provisions=None):
     i = inputs(at, comments, provisions)
-    return controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
-                           policy=POLICY, inputs=i)
+    return controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=POLICY, inputs=i)
 
 
 def staged(result, kind):
@@ -394,7 +393,7 @@ class TestProvisioningReadback(unittest.TestCase):
             self.assertEqual(api.calls, [])
 
     def reconcile_tick(self, rec, api, provision):
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         original = collect.repository
         try:
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}

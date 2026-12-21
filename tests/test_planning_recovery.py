@@ -88,7 +88,6 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         contribution = json.loads(
             (ROOT / "tests/fixtures/canary-planning-active-state.json").read_text()
         )
-        project = json.loads((ROOT / "tests/fixtures/canary-project.json").read_text())
         with tempfile.TemporaryDirectory() as temporary:
             directory = self.directory(temporary)
             planning_recovery.recover(directory, RUN_ID)
@@ -99,7 +98,6 @@ class TestPlanningRecordRecovery(unittest.TestCase):
                 reconcile.Snapshot(
                     {"c": contribution},
                     {},
-                    {project["project_id"]: project},
                     {},
                 ),
                 policy=policy(read_only=False),

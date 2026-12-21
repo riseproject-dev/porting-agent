@@ -184,7 +184,7 @@ class TestRun(unittest.TestCase):
         done = Pass(api, rec)
         self.assertEqual((done.outcome["status"], done.outcome["replaced_head"], api.head),
                          ("provisioned", SHA_B, SHA_C))
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(done.outcome), observe=False)
@@ -246,7 +246,7 @@ class TestRun(unittest.TestCase):
         rec = request()
         api = Api(exists=False)
         outcome = Pass(api, rec).outcome
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(outcome), observe=False)
@@ -260,7 +260,7 @@ class TestReconcilerPass(unittest.TestCase):
     """``reconcile.provisioning_pass``: with what the pass runs."""
 
     def run_pass(self, env, api, records=None, **patches):
-        snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {}, {})
+        snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {})
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
             out = reconcile.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
@@ -292,7 +292,7 @@ class TestReconcilerPass(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
     def test_the_effects_pass_gets_the_minter_and_the_issue_token_it_is_given(self):
-        snap = reconcile.Snapshot({"c": request()}, {}, {}, {"e": {"evidence_id": "e"}})
+        snap = reconcile.Snapshot({"c": request()}, {}, {"e": {"evidence_id": "e"}})
         now = datetime.fromisoformat(NOW)
         calls = []
 

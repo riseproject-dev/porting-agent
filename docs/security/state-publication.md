@@ -31,7 +31,7 @@ The controller's `migrate` and `reconcile` jobs are the only jobs that run in th
 
 ## How a commit is built and checked
 
-`state_commit.build` builds the commit with a private index, so the working tree is never touched and unrelated files cannot ride along. Its parent is the expected `main` tip, and its tree is that tip's tree plus the staged state files. The commit of the `migrate` job (`python -m pipeline.state_commit --migration`) is the one commit that changes anything outside `.state/`: it also removes the one-shot migrations that ran, the files `migrations/<name>.py` and `tests/test_migration_<name>.py` that the job removed from its checkout (`state.MIGRATION_FILE`). The publisher refuses to remove any other path, and `state.validate_state_diff` accepts outside `.state/` only the removal of exactly the files the job names. The same commit is the only one that may rewrite an existing file of `.state/operations/`, the history of the operations a separate workflow once ran: the new content must be a JSON object without a credential, and a file is never added or deleted there.
+`state_commit.build` builds the commit with a private index, so the working tree is never touched and unrelated files cannot ride along. Its parent is the expected `main` tip, and its tree is that tip's tree plus the staged state files. The commit of the `migrate` job (`python -m pipeline.state_commit --migration`) is the one commit that changes anything outside `.state/`: it also removes the one-shot migrations that ran, the files `migrations/<name>.py` and `tests/test_migration_<name>.py` that the job removed from its checkout (`state.MIGRATION_FILE`). The publisher refuses to remove any other path, and `state.validate_state_diff` accepts outside `.state/` only the removal of exactly the files the job names. The same commit deletes the state files of a retired kind that its migration deleted (`state_commit.retired_from_checkout`, `state.retired_path`), and no other state file: `state.validate_state_diff` refuses the deletion of any state file the job does not name. The same commit is the only one that may rewrite an existing file of `.state/operations/`, the history of the operations a separate workflow once ran: the new content must be a JSON object without a credential, and a file is never added or deleted there.
 
 The commit is validated against the trusted parent by `state.validate_state_diff` (the same check is available by hand as `python -m pipeline.state check-diff`). Publishing is refused unless the reviewed policy has `read_only: false`.
 
@@ -43,7 +43,7 @@ Every reader of the task of a run (the trusted pre-agent steps of the planner an
 
 ## Moving `main`
 
-State publication never force-pushes, deletes a state file, merges, or uses a ruleset bypass. When an unrelated commit lands and moves the tip of `main`, the publisher:
+State publication never force-pushes, merges, or uses a ruleset bypass, and never deletes a state file, except in the commit of a one-shot migration that retires a kind of the state (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)), which deletes exactly the files of that kind the migration names. When an unrelated commit lands and moves the tip of `main`, the publisher:
 
 1. fetches the new tip;
 2. rechecks each staged state record against the new tip and defers to a later tick when another writer has already advanced its revision there (records that are new on the tip or have no revision are not compared);

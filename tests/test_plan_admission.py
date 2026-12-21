@@ -125,7 +125,7 @@ def reject_then_wait(case, record, research, pypi=None):
     case.assertEqual(verb_of(staged), "reject_plan")
     case.assertEqual((engine.state_key(rejected), rejected["budget"]["failed_tasks"]),
                      ("planning.idle", limit))
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {}, {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {})
     out = reconcile.tick(None, snapshot, policy=POLICY,
                          now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                          publications=[],
@@ -554,7 +554,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         publication = result(record, copy.deepcopy(DECISIONS["close"]))
 
         def tick(reader):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
             return reconcile.tick(None, snapshot, policy=POLICY,
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
@@ -598,7 +598,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
 
     def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00",
              api=None, provision=None):
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
         out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments), observe=False,
                              task_runs=[], provision=helpers.provisions(provision),

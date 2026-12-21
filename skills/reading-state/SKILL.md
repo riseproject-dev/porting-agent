@@ -22,7 +22,6 @@ file_id=$(printf %s "$cid" | sed 's#/#--#')
 
 | Path | Holds |
 |---|---|
-| `.state/projects/<owner>--<repo>.json` | The upstream project: `upstream`, `contribution_ids`, `active_contribution_id`. |
 | `.state/contributions/<file_id>.json` | The record of the contribution: `phase`, `activity`, `generation`, `revision`, `active_task`, `plan_evidence_id`, `pending_human_action`, `fork`, `upstream`, `upstream_pr`, `budget`. |
 | `.state/events/<file_id>/NNNNNNNN.json` | One file per transition, oldest first: `from`, `to`, `cause`, `at`, `details`. |
 | `.state/evidence/<evidence_id>.json` | Everything the pipeline recorded. Each file has `evidence_id`, `contribution_id`, `kind`, `collected_at`, `summary` and `data` (a `ci` record has `ci` instead). |

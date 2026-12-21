@@ -427,7 +427,7 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
 
 
 def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
-         projects: dict[str, dict], policy: dict, inputs: Inputs,
+         policy: dict, inputs: Inputs,
          skip: frozenset[str] = frozenset(), evidence: dict[str, dict] | None = None) -> TickResult:
     """``evidence`` is the store's evidence by id, from which the failing CI
     job of a head is decided when a task is due. ``skip`` names the
@@ -446,7 +446,9 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 "selected": [], "deferred": [], "alerts": []})
 
     # 1. Intake first, so a command posted on a brand-new request applies to it.
-    parked = [p["upstream"]["full_name"] for p in projects.values() if p.get("parked")]
+    # A project is parked while a contribution for its upstream is parked: a
+    # new request cannot restart it, a refresh on that tracking issue does.
+    parked = [c["upstream"]["full_name"] for c in by_id.values() if c["phase"] == "parked"]
     known = [c["tracking_issue"]["id"] for c in by_id.values()]
     for issue in inputs.issues:
         if issue.get("id") in known:
@@ -495,21 +497,11 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                              "kind": "intake:accepted", "from": {}, "to": {"phase": "queued"},
                              "cause": {"type": "observation", "id": f"issue-{req.issue_id}"},
                              "revision_bumped": False})
-        proj = projects.get(project_id) or {
-            "schema_version": 1, "project_id": project_id,
-            "upstream": {"repository_id": None, "full_name": req.upstream},
-            "distributions": list(req.distributions), "parked": False, "parked_reason": None,
-            "contribution_ids": [], "active_contribution_id": None, "prerequisites": [],
-            "plan_evidence_id": None, "release_observation": None, "updated_at": now}
-        proj = dict(proj, contribution_ids=proj["contribution_ids"] + [cid],
-                    active_contribution_id=cid, updated_at=now)
-        projects[project_id] = proj
-        res.stage("projects", proj)
 
     # Removing the intake label withdraws only an accepted request that has
     # not requested any task yet: in `queued.idle`, while its fork is
-    # provisioned in `queued.provisioning`, or while it waits for a worker
-    # slot in `planning.idle` (`withdraw_request`, guarded by no task, no
+    # provisioned in `queued.provisioning`, or before its planning task is
+    # allocated in `planning.idle` (`withdraw_request`, guarded by no task, no
     # plan, and no refresh). The fork of a withdrawn request stays. Once a
     # task exists, explicit lifecycle commands are required so an unlabeled
     # event cannot silently stop work.
@@ -538,11 +530,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             by_id[cid] = changed
             res.stage("contributions", changed)
             res.stage("events", out.event)
-            project = projects.get(c["project_id"])
-            if project and project.get("active_contribution_id") == cid:
-                project = dict(project, active_contribution_id=None, updated_at=now)
-                projects[c["project_id"]] = project
-                res.stage("projects", project)
             rep["intake"].append({"issue": c["tracking_issue"]["number"], "decision": "cancelled",
                                   "detail": f"{INTAKE_LABEL} label removed before task admission"})
 
@@ -566,11 +553,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             by_id[cid] = changed
             res.stage("contributions", changed)
             res.stage("events", out.event)
-            project = projects.get(c["project_id"])
-            if project and project.get("active_contribution_id") == cid:
-                project = dict(project, active_contribution_id=None, updated_at=now)
-                projects[c["project_id"]] = project
-                res.stage("projects", project)
             rep["intake"].append({"issue": c["tracking_issue"]["number"], "decision": "withdrawn",
                                   "detail": "the tracking issue was deleted"})
 

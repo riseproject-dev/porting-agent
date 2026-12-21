@@ -35,6 +35,7 @@ from typing import Any
 
 from pipeline import engine, schemas
 from pipeline.common import (
+    RETIRED_STATE_KINDS,
     STATE_KINDS,
     STATE_ROOT,
     canonical_json,
@@ -54,7 +55,6 @@ SECRET_PATTERNS = [
 ]
 
 _ID_KEY = {
-    "projects": "project_id",
     "contributions": "contribution_id",
     "commands": "command_id",
     "evidence": "evidence_id",
@@ -206,6 +206,14 @@ def check_history_blob(path: str, data: bytes) -> list[str]:
     return problems
 
 
+def retired_path(path: str) -> bool:
+    """Whether ``path`` is a state file of a kind the state no longer has
+    (``RETIRED_STATE_KINDS``), which only a migration commit deletes."""
+    parts = path.split("/")
+    return (len(parts) == 3 and parts[0] == STATE_ROOT and parts[1] in RETIRED_STATE_KINDS
+            and parts[2].endswith(".json"))
+
+
 def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
                         removed: tuple[str, ...] = ()) -> DiffReport:
     """Check that ``candidate`` differs from ``base`` only by valid state.
@@ -214,8 +222,9 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
     an add, and both sides are checked. Deletions are rejected: lifecycle
     history is append/update only, retention is a reviewed migration.
     ``removed`` names the one-shot migrations the commit removes
-    (``MIGRATION_FILE``), which the migration job passes: the removal of
-    exactly these files is accepted, and nothing else outside ``.state/``.
+    (``MIGRATION_FILE``), which the migration job passes, and the state files
+    of a retired kind it deletes (``retired_path``): the removal of exactly
+    these files is accepted, and nothing else outside ``.state/``.
     Only such a commit may rewrite an existing file of the history directory
     (``HISTORY_KIND``).
     """
@@ -238,6 +247,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         rep.changed.append(path)
         if path in removed and status == "D" and MIGRATION_FILE.fullmatch(path):
             gone.add(path)
+            continue
+        if path in removed and status == "D" and retired_path(path):
             continue
         if removed and status == "M" and new_mode == old_mode == "100644" \
                 and path.split("/")[:2] == [STATE_ROOT, HISTORY_KIND]:
@@ -462,12 +473,17 @@ def _validate(root: Path, policy: dict) -> int:
     store = StateStore(root, policy)
     bad = 0
     loaded: dict[str, dict[str, dict]] = {}
-    for kind in ("projects", "contributions", "commands", "events", "evidence"):
+    for kind in ("contributions", "commands", "events", "evidence"):
         try:
             loaded[kind] = store.load_all(kind)
             print(f"{kind}: {len(loaded[kind])} valid")
         except StateError as error:
             print(f"{kind}: INVALID: {error}", file=sys.stderr)
+            bad += 1
+    for kind in sorted(RETIRED_STATE_KINDS):
+        if (root / STATE_ROOT / kind).exists():
+            print(f"{kind}: INVALID: a retired kind of the state is still present",
+                  file=sys.stderr)
             bad += 1
     return 1 if bad else 0
 

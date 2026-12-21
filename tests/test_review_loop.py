@@ -482,7 +482,7 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     ``effect_outcomes`` are the outcomes of the effects pass of the run."""
     from unittest import mock
 
-    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
+    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
     with mock.patch("pipeline.reconcile.collect.branch_head", return_value={"head": branch}):
         return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs),

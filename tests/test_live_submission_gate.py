@@ -69,7 +69,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
              mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
             with contextlib.nullcontext() if slots else helpers.no_allocation():
                 return reconcile.tick(
-                    helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
+                    helpers.NoReadApi(), reconcile.Snapshot(contributions, {},
                                                  {CI_EVIDENCE: load("evidence-ci.json")}),
                     policy=policy(), now=T,
                     publications=list(publications), comments=list(comments), task_runs=[])
@@ -110,8 +110,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
     def test_no_task_is_ever_selected_for_the_gate(self):
         for record in (gate_record(), dict(gate_record(), paused=True, paused_at=NOW, paused_by="human")):
             result = controller.tick(
-                contributions={"c": record}, consumed={}, projects={},
-                policy=policy(), inputs=controller.Inputs(now=T))
+                contributions={"c": record}, consumed={}, policy=policy(), inputs=controller.Inputs(now=T))
             self.assertEqual(result.requested_effects, [])
             self.assertEqual(result.staged, [])
             self.assertIsNone(controller._actionable(record))

@@ -66,8 +66,7 @@ def select(record, *, evidence=None, now=T, slots=1, provisioned=False):
     the outcome of a provisioning pass that created the fork, read back."""
     provisions = {record["contribution_id"]: provision(record)} if provisioned else {}
     with contextlib.nullcontext() if slots else helpers.no_allocation():
-        res = controller.tick(contributions={"c": record}, consumed={}, projects={},
-                              policy=policy(),
+        res = controller.tick(contributions={"c": record}, consumed={}, policy=policy(),
                               inputs=controller.Inputs(now=now,
                                                        provisions=provisions),
                               evidence=evidence or {})

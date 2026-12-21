@@ -149,6 +149,36 @@ class TestOneShotMigrations(unittest.TestCase):
                 self.assertTrue(problems({**files, **removal}, ("migrations/nothing.py",)))
                 git(self.repo, "reset", "-q", "--hard", base)
 
+    def test_only_a_migration_commit_deletes_the_files_of_a_retired_kind(self):
+        retired = ".state/projects/example--proj.json"
+        delete = ("from pathlib import Path\n\n\ndef migrate(root, policy, *, now, run=None):\n"
+                  f"    (Path(root) / {retired!r}).unlink()\n"
+                  f"    return [{retired!r}]\n")
+        base = self.commit({retired: "{}\n", "migrations/retire.py": delete})
+        self.assertEqual(migrate.run(self.repo, self.p, now=self.now),
+                         [retired, "migrations/retire.py"])
+        # A tick commit never deletes state.
+        with self.assertRaisesRegex(state_commit.PublishError, "deletions"):
+            state_commit.records_from_checkout(self.repo, "HEAD")
+        self.assertEqual(state_commit.records_from_checkout(self.repo, "HEAD", retired=True), {})
+        removed = (state_commit.removed_migrations(self.repo)
+                   + state_commit.retired_from_checkout(self.repo))
+        self.assertEqual(removed, ("migrations/retire.py", retired))
+        # A deletion the publisher was not told of is refused.
+        commit = state_commit.build(self.repo, base, {}, "m", removed=removed)
+        self.assertIn(f"{retired}: deletion is not permitted", state.validate_state_diff(
+            self.repo, base, commit, self.p, ("migrations/retire.py",)).problems)
+        sha = state_commit.publish(self.repo, remote="origin", branch="main",
+                                   records_for=lambda tip: {}, message="migrate",
+                                   policy=self.p, removed=removed)
+        self.assertEqual(
+            sorted(git(self.remote, "diff-tree", "-r", "--name-status", "--no-commit-id",
+                       base, sha).splitlines()),
+            sorted([f"D\t{retired}", "D\tmigrations/retire.py"]))
+        # The file of a kind the state has is never deleted.
+        with self.assertRaisesRegex(state_commit.PublishError, "refusing to remove"):
+            state_commit.build(self.repo, base, {}, "m", removed=(self.path,))
+
     def test_a_file_that_is_not_a_migration_stops_the_job(self):
         self.commit({"migrations/Not-A-Name.py": NOTHING})
         with self.assertRaisesRegex(state.StateError, "not the name of a one-shot migration"):

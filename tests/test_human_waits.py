@@ -32,7 +32,7 @@ class World:
     folded back into its snapshot."""
 
     def __init__(self, record: dict, evidence: dict | None = None):
-        self.snap = reconcile.Snapshot({"c": record}, {}, {}, dict(evidence or {}))
+        self.snap = reconcile.Snapshot({"c": record}, {}, dict(evidence or {}))
         self.n = 0
         self.comment_id = 900
 

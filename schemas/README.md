@@ -1,6 +1,6 @@
 # Schemas
 
-These JSON schemas are the migrated contracts for policy, lifecycle state, evidence, plans, proposals, commands, projects, and events. Root modules resolve them relative to the repository root, independent of the process working directory.
+These JSON schemas are the migrated contracts for policy, lifecycle state, evidence, plans, proposals, commands, and events. Root modules resolve them relative to the repository root, independent of the process working directory.
 
 An event may carry `run`, the workflow run that recorded it (`id` and `attempt`, from `GITHUB_RUN_ID` and `GITHUB_RUN_ATTEMPT`); the state store sets it on every event it stages when a run is given, and events written before it was recorded do not have it.
 

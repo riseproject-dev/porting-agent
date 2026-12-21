@@ -345,7 +345,7 @@ class TestLongStopResume(unittest.TestCase):
 
 class TestReminders(unittest.TestCase):
     def ticks(self, record, now):
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 observe=False, task_runs=[])
         return final(output, record), events(output)
@@ -404,7 +404,7 @@ class TestReminders(unittest.TestCase):
         resume = {"issue_number": record["tracking_issue"]["number"], "comment": {
             "id": 7, "body": f'/upstreaming resume revision={record["revision"]} reason="back"',
             "user": dict(OWNER)}}
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {},
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {},
                                                          {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],
@@ -510,8 +510,7 @@ class TestControllerStops(unittest.TestCase):
 
     def identity_tick(self, record, comments=()):
         result = controller.tick(
-            contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
-            policy=POLICY, inputs=controller.Inputs(
+            contributions={"c": copy.deepcopy(record)}, consumed={}, policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=[], comments=list(comments),
                 upstream_snapshots=self.snapshot()))
         return result

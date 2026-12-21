@@ -10,7 +10,9 @@ no migration is pending.
 A change of the shape of the state ships with a one-shot migration: a module
 ``migrations/<name>.py`` of the checkout, with
 ``migrate(root, policy, *, now, run)``, which rewrites the state (and appends
-the events that record it) and returns the state paths it wrote. It runs
+the events that record it) and returns the state paths it wrote. Only the
+files of a kind the state no longer has (``state.retired_path``) may be
+deleted, and the paths it returns name them too. It runs
 once: after it ran, this module removes its file, and
 ``tests/test_migration_<name>.py`` beside it, from the checkout, and the job
 publishes the state it wrote and the removal as one commit. No later run
@@ -128,17 +130,19 @@ def pending(root: Path, policy: dict) -> bool:
 def run(root: Path, policy: dict, *, now: str, run: dict | None = None,
         api=None) -> list[str]:
     """Apply the pending migrations to the checkout and return the paths
-    changed: the state paths written, then the one-shot migration files
-    removed. Raises ``state.StateError`` when the checkout then differs from
+    changed: the state paths written (a state file of a retired kind the
+    migration deleted is among them, ``state.retired_path``), then the
+    one-shot migration files removed. Raises ``state.StateError`` when the checkout then differs from
     ``HEAD`` in any other state path, so nothing else rides in the migration
     commit."""
     written, removed = run_one_shot(root, policy, now=now, run=run, api=api)
     if written or removed:
         try:
-            changed = state_commit.records_from_checkout(root, "HEAD")
+            changed = state_commit.records_from_checkout(root, "HEAD", retired=True)
         except state_commit.PublishError as error:
             raise state.StateError(f"unrelated state mutation: {error}") from error
-        if set(changed) != set(written):
+        changed = set(changed) | set(state_commit.retired_from_checkout(root))
+        if changed != set(written):
             raise state.StateError(
                 f"unrelated state paths: {sorted(set(changed) ^ set(written))}")
     return written + removed

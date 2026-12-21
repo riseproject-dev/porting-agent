@@ -67,7 +67,8 @@ def _fetch_tip(repo: Path, remote: str, branch: str) -> None:
 def build(repo: Path, parent: str, records: dict[str, dict], message: str,
           removed: tuple[str, ...] = (), env: dict | None = None) -> str:
     """Return the SHA of a new commit: ``parent`` + ``records`` (path ->
-    record), without the one-shot migration files ``removed``. ``env`` names
+    record), without the files ``removed``: one-shot migration files, and
+    state files of a retired kind (``state.retired_path``). ``env`` names
     the author and committer (``GIT_AUTHOR_NAME`` and the others); git's
     configured identity otherwise."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -79,7 +80,7 @@ def build(repo: Path, parent: str, records: dict[str, dict], message: str,
             blob = _git(repo, "hash-object", "-w", "--stdin", input=canonical_json(rec)).stdout.strip()
             _git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=index)
         for path in removed:
-            if not state.MIGRATION_FILE.fullmatch(path):
+            if not (state.MIGRATION_FILE.fullmatch(path) or state.retired_path(path)):
                 raise PublishError(f"refusing to remove {path}")
             _git(repo, "rm", "--cached", "--quiet", "--ignore-unmatch", "--", path, env=index)
         tree = _git(repo, "write-tree", env=index).stdout.strip()
@@ -96,7 +97,8 @@ def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str]
     (reloading/recomputing from that tip is the caller's job). ``recheck(tip)``
     returns False if the affected work preconditions no longer hold on the new
     tip, in which case publication stops for a later tick. ``removed`` are
-    the one-shot migration files the same commit removes.
+    the one-shot migration files, and the state files of a retired kind,
+    the same commit removes.
     """
     if policy.get("read_only", True):
         raise PublishError("policy is read-only; state publication disabled")
@@ -122,21 +124,35 @@ def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str]
     raise PublishError("main kept moving; giving up after bounded retries")
 
 
-def records_from_checkout(root: Path, base: str, repo: Path | None = None) -> dict[str, dict]:
+def records_from_checkout(root: Path, base: str, repo: Path | None = None, *,
+                          retired: bool = False) -> dict[str, dict]:
     """State files changed in the working tree relative to ``base``
     (added or modified only), as path -> record: what the state commit of a
-    tick (``pipeline.commit``) and of the migration job publishes."""
+    tick (``pipeline.commit``) and of the migration job publishes. With
+    ``retired`` (the migration job), the deletion of a file of a retired
+    kind is no record and no error: ``retired_from_checkout`` lists them."""
     import json
     repo = repo or root
     out = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ".state").stdout
     records: dict[str, dict] = {}
     for entry in filter(None, out.split("\0")):
         code, path = entry[:2], entry[3:]
+        if retired and "D" in code and "R" not in code and state.retired_path(path):
+            continue
         if "D" in code or "R" in code:
             raise PublishError(f"{path}: deletions/renames are not state updates")
         if path.endswith(".json"):
             records[path] = json.loads((root / path).read_text(encoding="utf-8"))
     return records
+
+
+def retired_from_checkout(root: Path, repo: Path | None = None) -> tuple[str, ...]:
+    """The state files of a retired kind (``state.retired_path``) that a
+    one-shot migration deleted from the working tree."""
+    out = _git(repo or root, "status", "--porcelain=v1", "-z", "--untracked-files=no",
+               "--", ".state").stdout
+    return tuple(sorted(entry[3:] for entry in filter(None, out.split("\0"))
+                        if "D" in entry[:2] and state.retired_path(entry[3:])))
 
 
 def removed_migrations(root: Path, repo: Path | None = None) -> tuple[str, ...]:
@@ -169,8 +185,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     root = Path(_git(Path("."), "rev-parse", "--show-toplevel").stdout.strip())
     policy = load_policy()
-    records = records_from_checkout(root, "HEAD")
-    removed = removed_migrations(root) if a.migration else ()
+    records = records_from_checkout(root, "HEAD", retired=a.migration)
+    removed = removed_migrations(root) + retired_from_checkout(root) if a.migration else ()
     if not records and not removed:
         print("no state changes")
         return 0

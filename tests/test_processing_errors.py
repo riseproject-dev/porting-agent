@@ -140,7 +140,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
          head=None, patches=(), policy=POLICY, run_id="4242", pipeline=None):
     """One tick over ``records``; ``patches`` are (target, replacement)."""
     snapshot = reconcile.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
-                                  {}, {}, {})
+                                  {}, {})
     with contextlib.ExitStack() as stack:
         stack.enter_context(mock.patch("pipeline.observe_ci.collect.branch_head",
                                        side_effect=head or branch_head()))
@@ -772,7 +772,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                                       "base_sha": "a" * 40}}
 
         def run(patches=()):
-            snapshot = reconcile.Snapshot({}, {}, {}, {})
+            snapshot = reconcile.Snapshot({}, {}, {})
             with contextlib.ExitStack() as stack:
                 for target, replacement in patches:
                     stack.enter_context(mock.patch(target, side_effect=replacement))

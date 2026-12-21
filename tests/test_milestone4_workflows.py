@@ -72,9 +72,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
         contribution = json.loads(
             (ROOT / "tests/fixtures/canary-queued-state.json").read_text()
         )
-        project = json.loads(
-            (ROOT / "tests/fixtures/canary-project.json").read_text()
-        )
         issue = {
             "id": contribution["tracking_issue"]["id"],
             "number": 1,
@@ -86,7 +83,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
             return controller.tick(
                 contributions={"c": record},
                 consumed={},
-                projects={project["project_id"]: project},
                 policy=load_policy(),
                 inputs=controller.Inputs(
                     now=datetime.fromisoformat("2026-11-22T02:30:00+00:00"),

@@ -74,7 +74,7 @@ def running(**fields):
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
          now=T, evidence=None, runs=(), queue=None, pull=None, ci=None,
          lost=(), cancels=None, api=None, effect_outcomes=None, provision=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, dict(evidence or {}))
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
     # without a Result; without it or ``runs`` the runs are not listed.
     task_runs, readings = None, {}
@@ -389,7 +389,7 @@ class TestPushedResults(unittest.TestCase):
         # A branch that cannot be read decides nothing.
         with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
@@ -401,7 +401,7 @@ class TestPushedResults(unittest.TestCase):
         result.pop("branch_head")
         with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
@@ -1638,7 +1638,7 @@ class TestNoLegacyDevelopmentWrites(unittest.TestCase):
     def test_the_selection_requests_no_task_outside_the_table(self):
         legacy = record("idle")
         res = controller.tick(contributions={"c": legacy}, consumed={},
-                              projects={}, policy=POLICY,
+                              policy=POLICY,
                               inputs=controller.Inputs(now=T))
         self.assertEqual((res.requested_effects, res.staged), ([], []))
 

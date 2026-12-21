@@ -463,8 +463,7 @@ def run(rec, outcome=None, minutes=0, **inputs):
     from datetime import timedelta
 
     made = {} if outcome is None else {rec["contribution_id"]: outcome}
-    res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
-                          policy=OPEN,
+    res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=OPEN,
                           inputs=controller.Inputs(now=T0 + timedelta(minutes=minutes),
                                                    effects=made, **inputs))
     current = ([value for kind, value in res.staged if kind == "contributions"] or [rec])[-1]

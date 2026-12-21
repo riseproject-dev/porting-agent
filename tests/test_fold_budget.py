@@ -36,8 +36,7 @@ def planning(n: int) -> tuple[dict, dict]:
 
 
 def tick(records: dict, pubs: list[dict]):
-    snap = reconcile.Snapshot(contributions=records, consumed={}, projects={},
-                              evidence={})
+    snap = reconcile.Snapshot(contributions=records, consumed={}, evidence={})
     return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs, observe=False)
 
 
@@ -65,8 +64,7 @@ class TestTaskSelection(unittest.TestCase):
             rec = contribution(contribution_id=f"example--proj{n}/12", activity="fix_needed",
                                last_ci_evidence_id=None)
             records[f"c{n}"] = rec
-        res = controller.tick(contributions=records, consumed={}, projects={},
-                              policy=policy(read_only=False), inputs=controller.Inputs(now=T))
+        res = controller.tick(contributions=records, consumed={}, policy=policy(read_only=False), inputs=controller.Inputs(now=T))
         self.assertEqual(len(res.requested_effects), 2)
         self.assertEqual(res.report["deferred"], [])
 

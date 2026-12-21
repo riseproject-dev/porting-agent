@@ -81,7 +81,7 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
          audited=None, comments=(), slots=False, snap=None):
     evidence = dict(evidence or {})
     evidence.update({c["evidence_id"]: c for c in contracts})
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, evidence, audited or {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, evidence, audited or {})
     reads = []
 
     def upstream_pull(_api, _record):
@@ -401,7 +401,7 @@ class TestObservation(unittest.TestCase):
         parked = contribution(phase="parked", activity="idle", parked_reason="x",
                               previous_phase="upstream_review",
                               upstream_pr=copy.deepcopy(UPSTREAM_PR))
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {})
         abandon = {"issue_number": 12, "comment": {"id": 902, "user": dict(OWNER),
                                                    "body": '/upstreaming abandon reason="gone"'}}
         with mock.patch("pipeline.observe_ci.collect.upstream_pull",

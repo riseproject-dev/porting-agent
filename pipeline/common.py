@@ -42,12 +42,15 @@ APP_COMMIT_EMAIL = "359135081+riseproject-upstreaming[bot]@users.noreply.github.
 
 # Directory under STATE_ROOT -> schema file name.
 STATE_KINDS = {
-    "projects": "project",
     "contributions": "contribution",
     "commands": "command",
     "events": "event",
     "evidence": "evidence",
 }
+# Directories under STATE_ROOT the state no longer has: only the commit of
+# the one-shot migration that retires one deletes its files
+# (``state.retired_path``).
+RETIRED_STATE_KINDS = frozenset({"projects"})
 
 # Record identifiers become path components: keep them boring.
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")

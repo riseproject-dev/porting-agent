@@ -148,7 +148,7 @@ def world(case: str, *, other: bool = True):
         {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
          "base_sha": rec["upstream"]["base_sha"]}, error)
     records = {"a": rec} | ({"b": used} if other else {})
-    snap = reconcile.Snapshot(records, {}, {}, {})
+    snap = reconcile.Snapshot(records, {}, {})
     result = reconcile.tick(object(), snap, policy=policy(read_only=False),
                             now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(out), observe=False)
     staged = {}

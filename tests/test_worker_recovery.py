@@ -68,7 +68,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             return reconcile.tick(
                 None,
                 reconcile.Snapshot(
-                    {"c": record}, {}, {project["project_id"]: project}, {}
+                    {"c": record}, {}, {}
                 ),
                 policy=policy(read_only=False),
                 now=datetime.fromisoformat(now),
@@ -138,7 +138,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
 
         def select(record):
             res = controller.tick(contributions={"c": record}, consumed={},
-                                  projects={}, policy=policy(),
+                                  policy=policy(),
                                   inputs=controller.Inputs(now=datetime.fromisoformat(
                                       "2026-11-22T06:00:00+00:00")))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]

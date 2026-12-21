@@ -882,7 +882,7 @@ def tick(rec, out=None, *, at=T, pol=OPEN, evidence=None, **inputs):
     made = {} if out is None else {rec["contribution_id"]: out}
     with contextlib.redirect_stderr(io.StringIO()):
         return controller.tick(
-            contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=pol,
+            contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=pol,
             evidence=evidence,
             inputs=controller.Inputs(now=at, effects=made,
                                      **inputs))
@@ -1101,7 +1101,7 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         other = pr_outcome(dict(rec, contribution_id="example--gone/9"))
         with contextlib.redirect_stderr(io.StringIO()):
             result = controller.tick(
-                contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=OPEN,
+                contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=OPEN,
                 inputs=controller.Inputs(now=T,
                                          effects={"example--gone/9": other}))
         self.assertEqual((result.report["effects"], staged(result, "events")), ([], []))
@@ -1323,7 +1323,7 @@ class TestNoOperationRecord(unittest.TestCase):
 
         self.assertNotIn("operations", common.STATE_KINDS)
         self.assertEqual(set(common.STATE_KINDS),
-                         {"projects", "contributions", "commands", "events", "evidence"})
+                         {"contributions", "commands", "events", "evidence"})
         path = ".state/operations/op-020bafef652385afa2495733.json"
         self.assertEqual(state.check_blob(path, b"{}", OPEN),
                          [f"{path}: not under an allowed .state/<kind>/ directory"])
@@ -1414,7 +1414,7 @@ OTHER_TOKENS = {"GITHUB_TOKEN": "workflow", "GH_TOKEN": "read"}
 
 
 def snapshot(*records, evidence=None):
-    return reconcile.Snapshot({r["contribution_id"]: r for r in records}, {}, {},
+    return reconcile.Snapshot({r["contribution_id"]: r for r in records}, {},
                               dict(evidence or {}))
 
 

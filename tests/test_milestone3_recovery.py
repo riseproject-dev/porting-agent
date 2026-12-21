@@ -35,7 +35,6 @@ class TestDeterministicController(unittest.TestCase):
         arguments = {
             "contributions": {"record": record},
             "consumed": {},
-            "projects": {},
             "policy": policy(read_only=False),
             "inputs": inputs,
         }

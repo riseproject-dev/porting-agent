@@ -521,7 +521,7 @@ class TestProvisioning(unittest.TestCase):
     def test_the_controller_begins_without_an_effect_or_a_model(self):
         rec = contribution(phase="queued", activity="idle", fork=None)
         rec["owners"] = {"primary": None, "backup": None, "submitter": None, "handoff_reviewer": None}
-        args = dict(consumed={}, projects={}, policy=OPEN,
+        args = dict(consumed={}, policy=OPEN,
                     inputs=controller.Inputs(now=datetime.fromisoformat(NOW)))
         tick = controller.tick(contributions={"c": rec}, **args)
         self.assertEqual(tick.requested_effects, [])
@@ -541,7 +541,7 @@ class TestProvisioning(unittest.TestCase):
         plan = provisioning.create_or_reuse(api, api, provisioning.preflight(api, rec, OPEN))
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(outcome))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
@@ -559,7 +559,7 @@ class TestProvisioning(unittest.TestCase):
         rec["upstream"]["base_ref"] = None
         rec["upstream"]["base_sha"] = None
         source = {"repository_id": 1, "base_ref": "main", "base_sha": SHA_C}
-        args = dict(contributions={"c": rec}, consumed={}, projects={}, policy=OPEN,
+        args = dict(contributions={"c": rec}, consumed={}, policy=OPEN,
                     inputs=controller.Inputs(now=datetime.fromisoformat(NOW), upstream_snapshots={UP: source}))
         tick = controller.tick(**args)
         bound = [r for k, r in tick.staged if k == "contributions"][-1]
@@ -672,7 +672,7 @@ class TestOutcomes(unittest.TestCase):
             outcome = provisioning.failure_outcome(plan, error)
         self.assertEqual((outcome["status"], outcome["failure"]), ("failed", "branch_conflict"))
         self.assertIn("not moved", outcome["reason"])
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(outcome), observe=False)

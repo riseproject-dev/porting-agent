@@ -329,7 +329,7 @@ class World:
         if outcomes is None:
             outcomes = self.effects(now)
         self.outcomes = outcomes
-        snap = reconcile.Snapshot({"c": self.record}, dict(self.consumed), {},
+        snap = reconcile.Snapshot({"c": self.record}, dict(self.consumed),
                                   dict(self.evidence), self.audited())
         with self.patched():
             out = reconcile.tick(self.gh, snap, policy=self.policy, now=now,
@@ -3136,7 +3136,7 @@ class TestEffectRows(unittest.TestCase):
 
     def test_the_effects_pass_makes_the_handoff_effects(self):
         world = reviewed()
-        snap = reconcile.Snapshot({"c": world.record}, {}, {}, dict(world.evidence))
+        snap = reconcile.Snapshot({"c": world.record}, {}, dict(world.evidence))
         with mock.patch("pipeline.effects.run",
                         return_value={CID: {"status": "confirmed"}}) as run:
             mint, reader = object(), object()

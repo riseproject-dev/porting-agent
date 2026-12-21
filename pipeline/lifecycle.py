@@ -231,7 +231,7 @@ def write_admission(record: dict) -> str | None:
 # --------------------------------------------------------------------------
 # Names of the committed history
 #
-# The records, projects, and evidence of the state are in the current shape
+# The records and evidence of the state are in the current shape
 # and under the current names: a change of either ships with a one-shot
 # migration that rewrites them (``migrate``), and nothing reads an earlier
 # shape. Committed events are never rewritten: they keep the names they were
