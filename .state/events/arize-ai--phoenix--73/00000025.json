@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T10:45:21.377822+00:00",
+  "cause": {
+    "id": "comment-7909420814",
+    "type": "command"
+  },
+  "contribution_id": "arize-ai--phoenix/73",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "parked.idle",
+    "verb": "park_contribution"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "parked_reason": null,
+    "phase": "upstream_review"
+  },
+  "kind": "park_contribution",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50782826698
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "needs to sign a CLA _I_ can't sign",
+    "phase": "parked"
+  }
+}

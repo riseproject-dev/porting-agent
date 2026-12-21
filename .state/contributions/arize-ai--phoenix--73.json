@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -74,7 +74,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "needs to sign a CLA _I_ can't sign",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -87,10 +87,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-18T14:26:44.811330+00:00"
   },
-  "phase": "upstream_review",
+  "phase": "parked",
   "plan_evidence_id": "plan-arize-ai--phoenix--73-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "upstream_review",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17054981721,
@@ -128,7 +128,7 @@
     "number": 73,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/73"
   },
-  "updated_at": "2026-12-18T14:26:44.811330+00:00",
+  "updated_at": "2026-12-21T10:45:21.377822+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "54be5585d0d6b5fed667c25e56da3ea8a930a2e9",
