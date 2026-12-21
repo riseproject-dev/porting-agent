@@ -803,7 +803,12 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
                                    kinds=("review", "review_comment", "comment"))
     items = list(conversation.latest(read["items"]).values())
     head_at = None
-    if any(i.get("kind") == "comment" for i in items):
+    # The time the head was committed binds a conversation comment, and an
+    # inline comment whose commit and review both name an earlier commit.
+    head_reviews = {i.get("id") for i in items if i.get("kind") == "review" and i.get("commit_id") == head}
+    if any(i.get("kind") == "comment"
+           or (i.get("kind") == "review_comment" and i.get("commit_id") != head
+               and i.get("review_id") not in head_reviews) for i in items):
         commit = api.get(f"/repos/{repository}/commits/{head}")
         head_at = datetime.fromisoformat(
             ((commit.get("commit") or {}).get("committer") or {})["date"].replace("Z", "+00:00"))

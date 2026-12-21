@@ -185,8 +185,14 @@ class TestCommentOfAReviewOnTheHead(unittest.TestCase):
                     return [{"id": 41, "commit_id": "b" * 40, "pull_request_review_id": 7,
                              "body": "Why can't we use the same steps on `riscv64`?",
                              "path": ".github/workflows/ci_test.yml", "line": 200,
+                             "created_at": "2026-11-20T08:00:00Z",
                              "user": {"id": 1, "login": "owner"}}]
                 return []
+
+            def get(self, path):
+                # The head was committed after the comment was written.
+                assert path.endswith(f"/commits/{SHA_A}"), path
+                return {"commit": {"committer": {"date": "2026-11-20T09:00:00Z"}}}
 
         rec = late.running("development")
         rec.update(phase="handoff", activity="awaiting_submission")

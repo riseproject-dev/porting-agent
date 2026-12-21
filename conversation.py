@@ -523,16 +523,22 @@ def feedback_for_head(items: Iterable[dict], *, head: str, head_at: datetime | N
     """The new review feedback and inquiries among ``items`` (the latest
     version of every item read on one pull request), bound to ``head``, or
     ``None``. Bound to the head are a review with a body that names the head,
-    an inline comment that names the head or belongs to a review that does
-    (a comment written from the view of one commit of the pull request names
-    that commit, and its review names the head), and a conversation comment
-    written after the head was committed (``head_at``). Items already in a
+    an inline comment that names the head, belongs to a review that does (a
+    comment written from the view of one commit of the pull request names
+    that commit, and its review names the head), or was written after the
+    head was committed (``head_at``: a reply in a thread on an earlier commit
+    names that commit, and so does its review), and a conversation comment
+    written after the head was committed. Items already in a
     replay fence (``seen_*``) are left out. With ``classify`` false (the
     development PR) every comment is feedback, a question included; with it,
     a comment that only asks for an explanation is an inquiry
     (``collect.review_comment_intent``)."""
     def intent(body: str) -> str:
         return collect.review_comment_intent(body) if classify else "repair"
+    def after_head(item: dict) -> bool:
+        created = item.get("created_at")
+        return bool(created) and head_at is not None \
+            and datetime.fromisoformat(created.replace("Z", "+00:00")) >= head_at
     items = [i for i in items if not i.get("deleted")]
     seen_reviews, seen_comments = set(seen_reviews), set(seen_comments)
     seen_conversation = set(seen_conversation)
@@ -552,7 +558,8 @@ def feedback_for_head(items: Iterable[dict], *, head: str, head_at: datetime | N
     comment_items = []
     for comment in (i for i in items if i.get("kind") == "review_comment"):
         body = (comment.get("body") or "").strip()
-        on_head = comment.get("commit_id") == head or comment.get("review_id") in head_reviews
+        on_head = comment.get("commit_id") == head or comment.get("review_id") in head_reviews \
+            or after_head(comment)
         if comment.get("id") in seen_comments or not on_head \
                 or _feedback_trust(comment, maintainers) is None or not body:
             continue
@@ -569,8 +576,7 @@ def feedback_for_head(items: Iterable[dict], *, head: str, head_at: datetime | N
         body = (comment.get("body") or "").strip()
         created = comment.get("created_at")
         if comment.get("id") in seen_conversation or _feedback_trust(comment, maintainers) is None \
-                or not body or not created or head_at is None \
-                or datetime.fromisoformat(created.replace("Z", "+00:00")) < head_at:
+                or not body or not after_head(comment):
             continue
         conversation_items.append({"id": comment["id"], "version": comment.get("version"),
                                    "body": body, "url": comment.get("url"),
