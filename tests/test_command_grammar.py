@@ -162,8 +162,8 @@ class TestGrammarIsTheTable(unittest.TestCase):
 
 
 class TestCommandsApplyWhereTheTableSays(unittest.TestCase):
-    def take(self, rec, text):
-        out = apply_command(rec, commands.parse(text))
+    def take(self, rec, text, **kwargs):
+        out = apply_command(rec, commands.parse(text), **kwargs)
         if not out.accepted:
             self.assertEqual(out.record, rec)
             self.assertIsNone(out.event)
@@ -197,7 +197,10 @@ class TestCommandsApplyWhereTheTableSays(unittest.TestCase):
         for state, rec in admitted_states():
             head = f" head={SHA_A}" if state == "handoff.waiting_upstream_pr" else ""
             with self.subTest(state=state):
-                out = self.take(rec, f"/upstreaming refresh revision=3{head} reason=r")
+                # The observation of the tick read no pull request open from
+                # `riscv64`, which the refresh of `handoff.waiting_human` needs.
+                out = self.take(rec, f"/upstreaming refresh revision=3{head} reason=r",
+                                branch_pulls=[])
                 self.assertEqual(out.accepted, state in rows, out.reason)
                 if out.accepted:
                     self.assertEqual(engine.state_key(out.record), "queued.idle")

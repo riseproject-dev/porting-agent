@@ -34,6 +34,7 @@ from unittest import mock
 import app_token
 import ci_rerun
 import collect
+import commands
 import controller
 import effects
 import engine
@@ -43,6 +44,7 @@ import reconcile
 import status_ledger
 import submission
 from common import CONTROL_REPO
+from tests import helpers
 from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
     CI_EVIDENCE,
@@ -1813,6 +1815,152 @@ class TestCleanHeadCi(unittest.TestCase):
         self.assertEqual(world.kinds(out), ["resume_handoff"])
         self.assertNotEqual(world.record["clean_head_ci_since"], since)
         self.assertEqual(world.state, CI_STATE)
+
+
+
+# Everything the handoff records, which a refresh of its wait clears.
+HANDOFF_FIELDS = ("clean_head_sha", "clean_head_ci_evidence_id", "clean_head_ci_dispatch",
+                  "clean_head_ci_since", "ci_rerun", "submission_rewrite_id", "handoff_request",
+                  "handoff_approval", "pending_human_action")
+
+
+class TestRefreshFromTheHandoffWait(unittest.TestCase):
+    """`/upstreaming refresh` leaves `handoff.waiting_human` for complete
+    planning: the cure of a clean head whose tree no CI ran on, because a
+    debug commit changed more than workflow files and the required workflow
+    cannot be dispatched."""
+
+    def stuck(self):
+        """A synthetic record in the situation: the rewritten series has
+        another tree than the candidate head, no run exists for the clean
+        head, and the required workflow has no `workflow_dispatch`."""
+        world = other_tree()
+        no_runs(world)
+        world.gh.ci_dispatch = {"ci_dispatch": handoff.UNSUPPORTED,
+                                "ci_workflow": ".github/workflows/tests.yml"}
+        world.tick(at(2))
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+        self.assertEqual((world.state, world.record["pending_human_action"]["kind"]),
+                         ("handoff.waiting_human", "clean_head_ci_missing"))
+        return world
+
+    def refresh(self, world, minute, cid, revision=None, **body):
+        revision = world.record["revision"] if revision is None else revision
+        extra = "".join(f" {k}={v}" for k, v in body.items())
+        out = world.tick(at(minute), comments=[comment(
+            f'/upstreaming refresh revision={revision}{extra} reason="re-plan"', cid=cid)])
+        receipt = next(r for k, r in out.staged if k == "commands")
+        return out, receipt
+
+    def test_a_resume_asks_again_and_a_refresh_leaves_for_planning(self):
+        world = self.stuck()
+        out = world.tick(at(4), comments=[comment(
+            f'/upstreaming resume revision={world.record["revision"]} reason="x"', cid=980)])
+        self.assertEqual(world.kinds(out), ["resume_handoff"])
+        out = world.tick(at(5))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+        self.assertEqual(world.record["pending_human_action"]["kind"], "clean_head_ci_missing")
+        before = copy.deepcopy(world.record)
+        self.assertIsNotNone(before["clean_head_ci_dispatch"])
+        self.assertIsNotNone(before["clean_head_ci_since"])
+        out, receipt = self.refresh(world, 6, 981)
+        # The observation of the wait read the pull requests from `riscv64`.
+        self.assertEqual(world.reports[-1]["observation"][0]["upstream_branch_pulls"], [])
+        self.assertEqual(receipt["result"], "accepted", receipt)
+        self.assertEqual(world.kinds(out), ["refresh_planning", "begin_provisioning"])
+        self.assertEqual(world.state, "queued.provisioning")
+        self.assertEqual(world.record["revision"], before["revision"] + 1)
+        for name in HANDOFF_FIELDS:
+            self.assertIsNone(world.record[name], name)
+        self.assertEqual(world.record["budget"]["failed_tasks"], 0)
+        self.assertEqual((world.record["refresh"]["from_phase"], world.record["refresh"]["head_sha"],
+                          world.record["refresh"]["reason"]), ("handoff", HEAD, "re-plan"))
+        self.assertEqual(world.record["fork"], FORK)
+        # The upstream branch is left as it is.
+        self.assertEqual(world.gh.branches["riscv64"], CLEAN)
+        self.assertIsNone(engine.state_problem(world.record))
+
+    def test_the_refresh_applies_for_every_pending_action_of_the_wait(self):
+        waiting = self.stuck().record
+        cmd = commands.parse(f'/upstreaming refresh revision={waiting["revision"]} reason="x"')
+        kinds = lifecycle.pending_kinds("handoff.waiting_human")
+        self.assertIn("clean_head_ci_missing", kinds)
+        for kind in sorted(kinds):
+            with self.subTest(pending=kind):
+                rec = copy.deepcopy(waiting)
+                rec["pending_human_action"] = dict(rec["pending_human_action"], kind=kind)
+                got = helpers.apply_command(rec, cmd, branch_pulls=[])
+                self.assertTrue(got.accepted, got.reason)
+                self.assertEqual((got.verb, engine.state_key(got.record)),
+                                 ("refresh_planning", "queued.idle"))
+                for name in HANDOFF_FIELDS:
+                    self.assertIsNone(got.record[name], name)
+        # Paused, as every refresh.
+        rec = dict(copy.deepcopy(waiting), paused=True, paused_by="human", paused_reason="x")
+        got = helpers.apply_command(rec, cmd, branch_pulls=[])
+        self.assertTrue(got.accepted, got.reason)
+        self.assertTrue(got.record["paused"])
+
+    def test_each_guard_refuses(self):
+        waiting = self.stuck().record
+        revision = waiting["revision"]
+        cmd = commands.parse(f'/upstreaming refresh revision={revision} reason="x"')
+        # A stale revision.
+        stale = commands.parse(f'/upstreaming refresh revision={revision - 1} reason="x"')
+        got = helpers.apply_command(waiting, stale, branch_pulls=[])
+        self.assertFalse(got.accepted)
+        self.assertIn("revision", got.reason)
+        # A requested task, which the table never leaves in this wait.
+        rec = dict(copy.deepcopy(waiting), active_task={"dedupe_key": "t"})
+        self.assertIn("A task is requested", refusal(
+            rec, "refresh_planning", policy=policy(), now=T0, command=cmd,
+            facts={"upstream_branch_free"}))
+        # A pull request open from `riscv64`, and a read that failed.
+        for pulls, why in (([f"{FORK['name']}#3"], f"open: {FORK['name']}#3"),
+                           (None, lifecycle.UPSTREAM_BRANCH_FREE)):
+            with self.subTest(pulls=pulls):
+                got = helpers.apply_command(waiting, cmd, branch_pulls=pulls)
+                self.assertFalse(got.accepted)
+                self.assertIn(lifecycle.UPSTREAM_BRANCH_FREE, got.reason)
+                self.assertIn(why, got.reason)
+        # `head` is read by no guard of the row.
+        got = helpers.apply_command(waiting, commands.parse(
+            f'/upstreaming refresh revision={revision} head={CLEAN} reason="x"'), branch_pulls=[])
+        self.assertFalse(got.accepted)
+        self.assertIn("`head` does not apply", got.reason)
+
+    def test_an_open_pull_request_from_riscv64_refuses_it_through_the_tick(self):
+        cases = (("upstream", lambda w: setattr(w.gh, "upstream", [upstream_pr()])),
+                 ("fork", lambda w: setattr(w.gh, "fork_prs", [{"number": 3}])),
+                 ("unread", lambda w: setattr(w.gh, "upstream_pull_requests", self.unread)))
+        for name, arrange in cases:
+            with self.subTest(case=name):
+                world = self.stuck()
+                arrange(world)
+                before = copy.deepcopy(world.record)
+                out, receipt = self.refresh(world, 4, 982)
+                self.assertEqual(receipt["result"], "rejected")
+                self.assertIn(lifecycle.UPSTREAM_BRANCH_FREE, receipt["reason"])
+                self.assertEqual((world.kinds(out), world.record), ([], before))
+                entry = world.reports[-1]["observation"][0]
+                if name == "unread":
+                    self.assertIn("HTTP 502", entry["upstream_branch_pulls_unavailable"])
+                else:
+                    self.assertEqual(len(entry["upstream_branch_pulls"]), 1)
+
+    @staticmethod
+    def unread(*_args, **_kwargs):
+        raise collect.CollectError("HTTP 502")
+
+    def test_the_next_commands_name_the_refresh(self):
+        world = self.stuck()
+        lines = status_ledger._command_lines(world.record)
+        self.assertIn(f'/upstreaming refresh revision={world.record["revision"]} reason="..."',
+                      lines)
+        _what, action = status_ledger.PENDING_ENTRIES["clean_head_ci_missing"]
+        self.assertEqual([verb for _text, verb in action.choices], ["resume", "refresh"])
+        self.assertIn("more than workflow files", action.choices[1][0])
 
 
 class TestCleanHeadRerun(unittest.TestCase):

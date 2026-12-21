@@ -60,6 +60,12 @@ class Inputs:
     # (``observe_ci.reads_upstream_pr_state``): whether it is open decides the
     # resume and the restart that depend on it.
     upstream_pr_observations: dict[str, dict] = field(default_factory=dict)
+    # The open pull requests from `riscv64`, upstream and in the fork, as the
+    # observation of this tick read them, by contribution
+    # (``observe_ci.reads_upstream_branch_pulls``): none open admits the
+    # refresh of `handoff.waiting_human`. A contribution whose read failed is
+    # absent.
+    upstream_branch_pulls: dict[str, list[str]] = field(default_factory=dict)
     acceptances: dict[int, int] = field(default_factory=dict)     # issue id -> accepting actor id
     requests_today: dict[int, int] = field(default_factory=dict)  # actor id -> count
     # The task ids (``active_task.dedupe_key``) of a task that returned a
@@ -1681,17 +1687,21 @@ PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "github_failu
                                 (lifecycle.UPSTREAM_UNAVAILABLE, "github_failures")})
 
 
-def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None) -> frozenset[str]:
+def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None,
+                   branch_pulls: list[str] | None = None) -> frozenset[str]:
     """The facts a command establishes by itself, or with the upstream PR the
     observation of this tick read. A human `/upstreaming resume` of a
     provisioning wait the controller entered is the human's assertion that
     the prerequisite is corrected. A resume after `pr_closed_unmerged` needs
     the upstream PR observed open again or merged (the observation of
-    `upstream_review.waiting_ci_or_review` then records the merge), and a refresh from
+    `upstream_review.waiting_ci_or_review` then records the merge), a refresh from
     `parked.idle` of a record that names an upstream PR needs it observed
-    closed or merged."""
+    closed or merged, and a refresh of `handoff.waiting_human` needs no pull
+    request observed open from `riscv64` (``branch_pulls`` read and empty)."""
     pending = rec.get("pending_human_action") or {}
     state = engine.state_key(rec)
+    if cmd.verb == "refresh" and state == "handoff.waiting_human" and branch_pulls == []:
+        return frozenset({"upstream_branch_free"})
     if cmd.verb == "resume" and state == "queued.waiting_human" \
             and (pending.get("kind"), pending.get("counter")) in PROVISIONING_WAITS:
         return frozenset({"prerequisite_corrected"})
@@ -1721,11 +1731,12 @@ class _NotTaken(ValueError):
 
 def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
                          policy: dict, now: str,
-                         upstream_pr: dict | None = None) -> engine.Applied | Rejected:
+                         upstream_pr: dict | None = None,
+                         branch_pulls: list[str] | None = None) -> engine.Applied | Rejected:
     """Apply a command to a record in a table state, as the table defines it:
     the one row the command takes now (``engine.try_apply_command``), or the
     reply that names why none is taken."""
-    facts = _command_facts(rec, cmd, upstream_pr)
+    facts = _command_facts(rec, cmd, upstream_pr, branch_pulls)
 
     def prepare(verb: str) -> dict:
         unread = _unread_field(cmd, verb, engine.state_key(rec))
@@ -1763,18 +1774,23 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
         case engine.Applied() as out:
             return out
         case engine.Reply(refused):
-            return Rejected(_refusal(rec, cmd, refused.detail),
-                            engine.refusal_kind(refused))
+            why = _refusal(rec, cmd, refused.detail)
+            if branch_pulls and lifecycle.UPSTREAM_BRANCH_FREE in why:
+                # The refusal names the pull requests a person closes first.
+                why += f" (open: {', '.join(branch_pulls[:5])})"
+            return Rejected(why, engine.refusal_kind(refused))
 
 
 def apply_command(rec: dict, cmd: Command, receipt: dict, *, policy: dict,
-                  now: str, upstream_pr: dict | None = None) -> engine.Applied | Rejected:
+                  now: str, upstream_pr: dict | None = None,
+                  branch_pulls: list[str] | None = None) -> engine.Applied | Rejected:
     """Apply an authenticated command to the record it concerns: through the
     transition engine where the table defines it (``engine.takes_command``);
     the intake command ``authorize-followup`` otherwise. ``upstream_pr`` is
-    the upstream PR as the observation of this tick read it, if it did."""
+    the upstream PR as the observation of this tick read it, if it did, and
+    ``branch_pulls`` the open pull requests from `riscv64` it read."""
     if engine.takes_command(rec, cmd.verb):
-        return _apply_table_command(rec, cmd, receipt, policy, now, upstream_pr)
+        return _apply_table_command(rec, cmd, receipt, policy, now, upstream_pr, branch_pulls)
     return authorize_followup(rec, cmd, command_id=receipt["command_id"], now=now)
 
 
@@ -1827,7 +1843,8 @@ def _apply(cmd: Command, receipt: dict, by_id: dict, inputs: Inputs,
     # here is a programming error, a processing error of the contribution.
     try:
         out = apply_command(rec, cmd, receipt, policy=policy, now=now,
-                            upstream_pr=inputs.upstream_pr_observations.get(rec["contribution_id"]))
+                            upstream_pr=inputs.upstream_pr_observations.get(rec["contribution_id"]),
+                            branch_pulls=inputs.upstream_branch_pulls.get(rec["contribution_id"]))
     except engine.CommandRefused as e:
         return dict(receipt, result="rejected", reason=str(e))
     if isinstance(out, Rejected):

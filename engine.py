@@ -1001,6 +1001,7 @@ for _guard, _name in (
     (lc.BASE_BRANCH_GONE, "base_branch_missing"),
     (lc.BASE_RENAMED_IN_PR, "base_renamed_in_pr"),
     (lc.UPSTREAM_READ_AGAIN, "upstream_read_again"),
+    (lc.UPSTREAM_BRANCH_FREE, "upstream_branch_free"),
 ):
     _fact(_guard, _name)
 

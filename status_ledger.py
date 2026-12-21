@@ -803,10 +803,16 @@ PENDING_ENTRIES = {
     "upstream_branch_failed": ("Building the upstream branch failed several times.",
                                _one("Read the failed controller runs, fix the cause, then post "
                                     "this command:", "resume")),
-    "clean_head_ci_missing": ("CI did not run on the upstream branch.",
-                              Steps("Check the CI of the fork.",
-                                    (("Once CI can run on the upstream branch, post:", "resume"),
-                                     ("Or, when the series itself must change, post:", "refresh")))),
+    # A resume observes CI on the clean head again; a clean head whose tree
+    # no CI ran on (a debug commit changed more than workflow files) needs
+    # the plan made again, so the change moves into a real commit.
+    "clean_head_ci_missing": (
+        "CI did not run on the upstream branch.",
+        Steps("Check the CI of the fork.",
+              (("Once CI can run on the upstream branch, post:", "resume"),
+               ("Or, if the upstream branch differs from the tested development head by more than "
+                "workflow files (a debug commit changed another file), have the plan made again, "
+                "so the change moves into a real commit, post:", "refresh")))),
     "submission_comment_failed": ("The submission package could not be posted.",
                                   _one("Read the failed controller runs, fix the cause, then post "
                                        "this command:", "resume")),
