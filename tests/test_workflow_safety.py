@@ -139,6 +139,36 @@ class TestTheRule(unittest.TestCase):
             with self.subTest(condition=condition):
                 self.assertFalse(provisioning.job_gated(condition))
 
+    def test_not_a_pull_request_is_a_gate_only_when_nothing_else_fires(self):
+        """A tag-pushed publisher whose series adds `pull_request` and keeps
+        its release job off it."""
+        def publisher(on, condition="github.event_name != 'pull_request'"):
+            return (f"on:\n{on}jobs:\n  wheels: {{runs-on: x, steps: []}}\n"
+                    f"  release:\n    if: {condition}\n    runs-on: x\n"
+                    "    permissions: {contents: write}\n    steps: []\n")
+        tags = "  push:\n    tags: ['[0-9]+.[0-9]+.[0-9]+']\n"
+        for on in (tags + "  pull_request:\n", "  release:\n  pull_request:\n",
+                   "  push:\n    branches: [main]\n  pull_request:\n"):
+            with self.subTest(on=on):
+                self.assertIsNone(problem(publisher(on)))
+        self.assertIsNone(problem(publisher(tags + "  pull_request:\n",
+                                            "\"'pull_request' != github.event_name\"")))
+        for on in ("  push:\n  pull_request:\n", "  push:\n    branches: ['**']\n  pull_request:\n",
+                   tags + "  pull_request:\n  schedule: [{cron: '0 0 * * *'}]\n",
+                   tags + "  pull_request:\n  workflow_call:\n",
+                   tags + "  pull_request:\n  issue_comment:\n"):
+            with self.subTest(on=on):
+                self.assertIn("job release writes contents", problem(publisher(on)))
+        for condition in ("github.event_name != 'push'",
+                          "github.event_name != 'pull_request' || always()"):
+            with self.subTest(condition=condition):
+                self.assertIsNotNone(problem(publisher(tags + "  pull_request:\n", condition)))
+        self.assertFalse(provisioning.job_gated("github.event_name != 'pull_request'"))
+        # The handoff's dispatch reaches the job, so it is never dispatched.
+        dispatched = publisher(tags + "  pull_request:\n  workflow_dispatch:\n")
+        self.assertIsNone(problem(dispatched))
+        self.assertIsNotNone(handoff.dispatch_refusal(dispatched))
+
 
 DISPATCH_GATED = ("on:\n  pull_request:\n  workflow_dispatch:\npermissions: {contents: read}\n"
                   "jobs:\n  test: {runs-on: x, steps: []}\n"

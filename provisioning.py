@@ -403,24 +403,23 @@ def _push_may_fire(spec) -> bool:
     return not ("tags" in spec or "tags-ignore" in spec)
 
 
+def pipeline_events(workflow: dict, gates=GATE_EVENTS) -> frozenset[str]:
+    """The triggers of the workflow that an event the pipeline causes may
+    fire: every one but those of ``gates`` and a `push` that cannot match a
+    pipeline branch."""
+    return frozenset(event for event, spec in triggers(workflow).items()
+                     if event not in gates and not (event == "push" and not _push_may_fire(spec)))
+
+
 def may_fire_on_pipeline_events(workflow: dict, gates=GATE_EVENTS) -> bool:
-    """Whether an event the pipeline causes may trigger the workflow: any
-    event but those of ``gates`` and a `push` that cannot match a pipeline
-    branch. An unknown shape may."""
-    events = triggers(workflow)
-    if not events:
-        return True
-    for event, spec in events.items():
-        if event in gates:
-            continue
-        if event == "push" and not _push_may_fire(spec):
-            continue
-        return True
-    return False
+    """Whether an event the pipeline causes may trigger the workflow
+    (``pipeline_events``). An unknown shape may."""
+    return not triggers(workflow) or bool(pipeline_events(workflow, gates))
 
 
 _TAG_REF = re.compile(r"""startswith\(\s*github\.(?:event\.)?ref\s*,\s*'refs/tags(?:/[^']*)?'\s*\)""")
 _EVENT_IS = re.compile(r"""github\.event_name\s*==\s*'([a-z_]+)'|'([a-z_]+)'\s*==\s*github\.event_name""")
+_EVENT_IS_NOT = re.compile(r"""github\.event_name\s*!=\s*'([a-z_]+)'|'([a-z_]+)'\s*!=\s*github\.event_name""")
 _INPUT = re.compile(r"""(?:github\.event\.)?inputs\.([a-z0-9_-]+)""")
 _REF_TYPE_TAG = re.compile(r"""github\.ref_type\s*==\s*'tag'|'tag'\s*==\s*github\.ref_type""")
 
@@ -485,20 +484,22 @@ def false_inputs(workflow: dict) -> frozenset[str]:
                      and not i.get("required") and i.get("default") in (None, False, "false"))
 
 
-def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
+def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset(), fires=frozenset()) -> bool:
     """Whether a job condition is false on every event the pipeline causes:
     a disjunction of terms each of which is, a conjunction of which one
     factor is: a test that `github.ref` (or `github.event.ref`) is a tag, or
     that `github.ref_type` is `tag`, or that `github.event_name` is one of
     ``gates``, a bare test of one of ``inputs`` (``false_inputs``), or
-    `false`. Anything else is not a gate."""
+    `false`; or a test that `github.event_name` is not the one event of
+    ``fires`` (``pipeline_events``), the only trigger of the workflow the
+    pipeline can fire. Anything else is not a gate."""
     expr = _strip_parens(expr)
     terms = _split_top(expr, "||")
     if len(terms) > 1:
-        return all(_gated(term, gates, inputs) for term in terms)
+        return all(_gated(term, gates, inputs, fires) for term in terms)
     factors = _split_top(expr, "&&")
     if len(factors) > 1:
-        return any(_gated(factor, gates, inputs) for factor in factors)
+        return any(_gated(factor, gates, inputs, fires) for factor in factors)
     atom = _strip_parens(expr).lower()
     if atom == "false":
         return True
@@ -509,11 +510,14 @@ def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
     named = _INPUT.fullmatch(atom)
     if named:
         return named.group(1) in inputs
+    other = _EVENT_IS_NOT.fullmatch(atom)
+    if other:
+        return fires == {other.group(1) or other.group(2)}
     event = _EVENT_IS.fullmatch(atom)
     return bool(event) and (event.group(1) or event.group(2)) in gates
 
 
-def job_gated(condition, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
+def job_gated(condition, gates=GATE_EVENTS, inputs=frozenset(), fires=frozenset()) -> bool:
     """Whether a job's `if:` keeps it from running on the events the
     pipeline causes (``_gated``), whether or not it is written in `${{ }}`."""
     if condition is False:
@@ -525,7 +529,7 @@ def job_gated(condition, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
         text = text[3:-2]
     elif "${{" in text:
         return False
-    return _gated(text, gates, inputs)
+    return _gated(text, gates, inputs, fires)
 
 
 # Scopes whose `write` writes nothing the fork organization holds: an OIDC
@@ -560,7 +564,9 @@ def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None
     (``job_gated``), or the whole workflow cannot be triggered by them
     (``may_fire_on_pipeline_events``). A bare test of a boolean
     `workflow_dispatch` input that defaults to false is a gate too
-    (``false_inputs``). A job's `environment:` is no gate: GitHub creates an
+    (``false_inputs``), and so is `github.event_name != 'pull_request'` when
+    `pull_request` is the only trigger those events can fire
+    (``pipeline_events``). A job's `environment:` is no gate: GitHub creates an
     environment that the fork does not configure, with no protection rule,
     when a job first names it. ``gates`` are the events counted as gates."""
     events = triggers(workflow)
@@ -569,6 +575,7 @@ def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None
     if privileged:
         return f"triggered by {', '.join(privileged)}"
     fires = may_fire_on_pipeline_events(workflow, gates)
+    events_fired = pipeline_events(workflow, gates)
     inputs = false_inputs(workflow)
     default = workflow.get("permissions")
     jobs = workflow.get("jobs")
@@ -578,7 +585,7 @@ def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None
         if not isinstance(job, dict) or _literal_false(job.get("if")):
             continue
         writes = _writes(job["permissions"] if "permissions" in job else default)
-        if writes and fires and not job_gated(job.get("if"), gates, inputs):
+        if writes and fires and not job_gated(job.get("if"), gates, inputs, events_fired):
             gated_to = ("tags, a release or a manual dispatch" if "workflow_dispatch" in gates
                         else "tags or a release")
             return (f"job {str(name)[:60]} writes {', '.join(writes)[:80]} and is not gated to "
