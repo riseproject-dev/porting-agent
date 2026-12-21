@@ -247,7 +247,7 @@ class TestProvisioning(unittest.TestCase):
             self.assertEqual(provisioning.initialize(api, plan)["status"], "provisioned")
             self.assertFalse([w for w in api.writes if "/git/refs" in w[1]])
 
-    def test_the_branch_of_another_live_contribution_is_never_moved(self):
+    def test_the_branch_of_another_live_contribution_is_never_shared(self):
         rec = request()
         other = contribution(contribution_id="other--proj/9", activity="fix_needed")
         other["fork"] = dict(other["fork"], name=FORK.upper())
@@ -257,14 +257,16 @@ class TestProvisioning(unittest.TestCase):
             self.assertIsNone(provisioning.branch_user(
                 FORK, rec["contribution_id"], [rec, dict(other, phase=phase, activity="idle")]))
         self.assertIsNone(provisioning.branch_user(FORK, other["contribution_id"], [rec, other]))
-        api = Api(head=SHA_B)
-        plan = dict(provisioning.preflight(api, rec, OPEN), used_by="other--proj/9")
-        with self.assertRaises(provisioning.ProvisionError) as raised:
-            provisioning.initialize(api, plan)
-        self.assertEqual(raised.exception.failure, "branch_conflict")
-        self.assertEqual((api.writes, api.head), ([], SHA_B))
-        # At the base commit there is nothing to move, and nothing clashes.
-        self.assertEqual(provisioning.initialize(Api(head=SHA_C), plan)["status"], "provisioned")
+        # At the base commit (SHA_C) the other contribution has not pushed yet:
+        # the branch is its development branch all the same.
+        for head in (SHA_B, SHA_C, None):
+            with self.subTest(head=head):
+                api = Api(head=head)
+                plan = dict(provisioning.preflight(api, rec, OPEN), used_by="other--proj/9")
+                with self.assertRaises(provisioning.ProvisionError) as raised:
+                    provisioning.initialize(api, plan)
+                self.assertEqual(raised.exception.failure, "branch_conflict")
+                self.assertEqual((api.writes, api.head), ([], head))
 
     def test_collision_is_rejected_before_any_write(self):
         rec = request()
@@ -672,7 +674,7 @@ class TestOutcomes(unittest.TestCase):
         except provisioning.ProvisionError as error:
             outcome = provisioning.failure_outcome(plan, error)
         self.assertEqual((outcome["status"], outcome["failure"]), ("failed", "branch_conflict"))
-        self.assertIn("not moved", outcome["reason"])
+        self.assertIn("not shared", outcome["reason"])
         snap = tick_module.Snapshot({"c": rec}, {}, {})
         result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],

@@ -793,8 +793,9 @@ def initialize(api, plan: dict) -> dict:
     read it back. For a record that names its fork the branch must exist and
     keeps its head. For any other request the branch is created at the base
     commit, or, when an earlier generation or request left it at another
-    head, moved there (``replaced_head`` names the head it had), unless
-    another contribution develops on the fork now (``used_by``)."""
+    head, moved there (``replaced_head`` names the head it had). While
+    another contribution develops on the fork (``used_by``), the request is
+    refused before any write, wherever the branch is."""
     fork = api.get(f"/repos/{plan['fork']}")
     check_fork(fork, plan)
     head = collect.branch_head(api, plan["fork"], DEV_REF)
@@ -803,10 +804,12 @@ def initialize(api, plan: dict) -> dict:
         if not head:
             raise ProvisionError("recorded branch disappeared; recreation is not authorized",
                                  failure="branch_conflict")
+    elif plan.get("used_by"):
+        # Wherever the branch is: the other contribution may not have pushed
+        # yet, and its branch is then still at the base commit.
+        raise ProvisionError(f"{DEV_REF} is the development branch of {plan['used_by']}; "
+                             "it is not shared", failure="branch_conflict")
     elif head and head["head"] != plan["base_sha"]:
-        if plan.get("used_by"):
-            raise ProvisionError(f"{DEV_REF} is the development branch of {plan['used_by']}; "
-                                 "it is not moved", failure="branch_conflict")
         replaced = head["head"]
     # Avoid requiring repository-administration permission when the organization
     # and newly created fork already have the fail-closed desired settings. If a
