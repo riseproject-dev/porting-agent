@@ -209,7 +209,7 @@ class TestTheEntry(unittest.TestCase):
                 self.assertEqual(phase == "development",
                                  "post this instead:\n\n  ```text\n  /upstreaming refresh "
                                  f'revision={record["revision"]} reason="..."' in visible, visible)
-                self.assertIn("\n\n**Question:** fork CI job", visible)
+                self.assertIn("\n\n**Question:**\n> fork CI job", visible)
                 self.assertIn("\n\n**Options:**\n\n1. accept", visible)
                 options = [line for line in visible.splitlines() if re.match(r"\d\. ", line)]
                 self.assertTrue(options[0].startswith("1. accept"), options)
@@ -242,7 +242,7 @@ class TestTheEntry(unittest.TestCase):
         out = tick(rec, [asked(rec, reason=text)])
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
-        self.assertIn("**Question:** the resume after option (a) asked again. How to proceed?",
+        self.assertIn("**Question:**\n> the resume after option (a) asked again. How to proceed?",
                       visible)
         options = [line for line in visible.splitlines() if re.match(r"\d\. ", line)]
         self.assertEqual(options, ["1. open the PR by hand.", "2. change the pipeline."],
@@ -266,7 +266,7 @@ class TestTheEntry(unittest.TestCase):
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
         self.assertIn(
-            "\n\n**Question:** `/upstreaming resume revision=5` after selecting option (a) "
+            "\n\n**Question:**\n> `/upstreaming resume revision=5` after selecting option (a) "
             "re-dispatched `development_repair` (revisions 6 and 7). How would you like to "
             "proceed outside `development_repair`?\n\n"
             "**Options:**\n\n"
@@ -281,7 +281,7 @@ class TestTheEntry(unittest.TestCase):
                                            "Recommendation: keep it.")])
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
-        self.assertIn("\n\n**Question:** keep the job?\n\n**Recommendation:** keep it.\n",
+        self.assertIn("\n\n**Question:**\n> keep the job?\n\n**Recommendation:** keep it.\n",
                       visible)
 
     def test_the_recommendation_is_its_own_paragraph(self):
@@ -321,6 +321,38 @@ class TestTheEntry(unittest.TestCase):
         self.assertIn(f"[run 423456789](https://github.com/{fork}/actions/runs/423456789) a link",
                       visible)
 
+    def test_the_question_is_a_quoted_block_of_markdown(self):
+        # The question recorded as question-movermeyer--backports.datetime_fromisoformat--83-r2-
+        # 50217609875, shortened: paragraphs and a list, which the entry once
+        # joined into one line.
+        rec = running("development")
+        fork = rec["fork"]["name"]
+        text = ("QUESTION FOR A HUMAN: All three fork CI failures are *pre-existing*. "
+                "How should we proceed?\n\n\n"
+                "Failures on ce35fb9:\n"
+                f"- lint (https://github.com/{fork}/actions/runs/49966695296): **unpinned**.\n"
+                "  - nested <b> @someone\n\n"
+                "```text\nerror: <x>  see https://evil.example/log @dev\n```\n\n"
+                "Options:\n1. disable the jobs.\n2. skip fork CI.\n\n"
+                "Recommendation: Option 2.")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn(
+            "\n\n**Question:**\n"
+            "> All three fork CI failures are *pre-existing*. How should we proceed?\n"
+            ">\n"
+            "> Failures on ce35fb9:\n"
+            f"> - lint ([run 49966695296](https://github.com/{fork}/actions/runs/49966695296)):"
+            " **unpinned**.\n"
+            ">   - nested &lt;b&gt; [`@someone`](https://github.com/someone)\n"
+            ">\n"
+            "> ```text\n"
+            "> error: <x> see link @dev\n"
+            "> ```\n\n"
+            "**Options:**\n\n1. disable the jobs.\n2. skip fork CI.\n\n"
+            "**Recommendation:** Option 2.\n", visible)
+
     def test_the_question_cannot_render(self):
         rec = running("development")
         evil = "QUESTION FOR A HUMAN: <!-- x --> `code` <script>alert(1)</script> Options: (a) y"
@@ -332,7 +364,7 @@ class TestTheEntry(unittest.TestCase):
         self.assertNotIn("<script>", visible)
         self.assertIn("&lt;script&gt;", visible)
         self.assertIn("`code`", visible)   # recorded Markdown renders
-        self.assertIn("**Question:** ", visible)
+        self.assertIn("**Question:**\n> ", visible)
 
     def test_mentions_and_references_notify_nothing(self):
         rec = running("development")
