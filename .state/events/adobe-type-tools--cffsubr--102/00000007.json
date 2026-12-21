@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T19:32:23.081825+00:00",
+  "cause": {
+    "id": "50840179498",
+    "type": "result"
+  },
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "details": {
+    "branch_head": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+    "previous_head": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+    "report_evidence_id": "report-adobe-type-tools--cffsubr--102-r1-50840179498",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50881180588
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
