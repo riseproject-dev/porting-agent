@@ -4,7 +4,7 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 10,
+    "attempts_used": 11,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -85,9 +85,9 @@
   "pending_human_action": {
     "counter": null,
     "escalated_at": null,
-    "kind": "answer_question",
+    "kind": "answer_reviewer",
     "reminded_at": null,
-    "requested_at": "2026-12-21T13:55:59.383227+00:00"
+    "requested_at": "2026-12-21T17:24:34.526094+00:00"
   },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-sagemath--cysignals--10-r0",
@@ -106,7 +106,8 @@
     16937487844,
     17051688029,
     17441870250,
-    17444485699
+    17444485699,
+    17461504484
   ],
   "processed_review_comment_ids": [
     4925613034,
@@ -119,9 +120,10 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 17,
+  "revision": 18,
   "schema_version": 1,
   "scope_coverage_complete": true,
+  "scope_grant": null,
   "scope_paths": [
     ".github/workflows/dist.yml",
     ".github/workflows/ci.yml"
@@ -137,7 +139,7 @@
     "number": 10,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/10"
   },
-  "updated_at": "2026-12-21T13:55:59.383227+00:00",
+  "updated_at": "2026-12-21T17:24:34.526094+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a845dc60f82336f6ffcda51170c6fa6adc0da503",

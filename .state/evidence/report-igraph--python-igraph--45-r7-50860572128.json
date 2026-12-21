@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T18:01:25.039136+00:00",
+  "contribution_id": "igraph--python-igraph/45",
+  "data": {
+    "artifact": {
+      "artifact_id": 17463842174,
+      "run_id": "50860572128"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No branch or code changes are required for https://github.com/igraph/python-igraph/pull/915 (head a4c825e0705f35d589fa5bd5f61dc7532210ab54).\n\nChecklist of reason constraints:\n- [x] `review-28992184-915-7919883155`: Both relayed conversation comments on https://github.com/igraph/python-igraph/pull/915 were written by the porting owner (`@luhenry`, `authority: true`), not by an upstream maintainer requesting a code change:\n  1. Comment `7822986587` (https://github.com/igraph/python-igraph/pull/915#issuecomment-7822986587): `@luhenry` confirmed the copyright assignment checkbox in the PR description was checked as requested by `@szhorvat` in https://github.com/igraph/python-igraph/pull/915#issuecomment-7813726549 (already acknowledged with a +1 reaction by `@szhorvat` and verified on the PR description).\n  2. Comment `7919883155` (https://github.com/igraph/python-igraph/pull/915#issuecomment-7919883155): `@luhenry` asked `@szhorvat` whether the `igraph` organization is willing to install the RISE RISC-V Runners GitHub App so the two `ubuntu-24.04-riscv` jobs can run instead of timing out after 24 hours (as in https://github.com/igraph/python-igraph/actions/runs/50045775214), and offered to switch those jobs to QEMU emulation on GitHub-hosted runners only if the maintainers would rather not install the app. Verified via `github-authenticated` that `@szhorvat` has not replied yet and there are no reviews, inline review threads, or other comments on PR #915. Switching to QEMU before `@szhorvat` answers would preempt the owner's question.\n- [x] `ci-1499919193-49994365369-1`: Fork CI `.github/workflows/build.yml` run https://github.com/riseproject-upstreaming/python-igraph/actions/runs/49994365369 passed on both Linux riscv64 jobs (`manylinux` and `musllinux`) and all other enabled jobs.\n- [x] `plan-igraph--python-igraph--45-r0`: Commit `a4c825e0705f35d589fa5bd5f61dc7532210ab54` on branch `riscv64` remains intact, clean, and aligned with the verified plan (`setup.py` and `. [truncated: 83 more characters]",
+        "expected_head": "a4c825e0705f35d589fa5bd5f61dc7532210ab54",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full wheel rebuild and pytest suite in the riscv64 container was not re-run because no code or workflow files were modified; full riscv64 build/test and fork CI run 49994365369 already passed for this exact tree.",
+          "gh act was not run because no workflow files were modified.",
+          "Review loop was not run because outcome is no_change with operation none and no series is delivered."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json, and /tmp/gh-aw/agent/history.json.",
+          "Inspected https://github.com/igraph/python-igraph/pull/915 (PR metadata, description, comments, reviews, and review threads) via github-authenticated and confirmed no maintainer reply has been posted after comment 7919883155.",
+          "Verified ./fork is clean on branch riscv64 at expected_head a4c825e0705f35d589fa5bd5f61dc7532210ab54.",
+          "Ran riscv64 container verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 confirming uname -m == riscv64, setup.py compiles cleanly, and .github/workflows/build.yml contains both ubuntu-24.04-riscv jobs (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirmed both comments in `review-28992184-915-7919883155` are outbound owner comments (`@luhenry`): 7822986587 confirms the PR description copyright checkbox is checked, and 7919883155 asks `@szhorvat` whether igraph will install the RISE RISC-V Runners GitHub App (offering QEMU emulation only if they prefer not to). No maintainer reply or review exists yet, so deliver `outcome: no_change` with `operation: none`.",
+          "evidence": "https://github.com/igraph/python-igraph/pull/915#issuecomment-7822986587 and https://github.com/igraph/python-igraph/pull/915#issuecomment-7919883155; 0 reviews and 0 review threads on PR #915; fork CI https://github.com/riseproject-upstreaming/python-igraph/actions/runs/49994365369 passed; riscv64 container check exit 0 (log sha256 3c27e290882b973dca9827f1c9a0dc9f1109d3655a51940b2a55fac129fda925).",
+          "lesson": "When an upstream_revision is triggered by the owner's outbound question to a maintainer who has not replied yet, return no_change rather than making a preemptive code change.",
+          "outcome": "adopted",
+          "title": "Return no_change with feedback_responses while awaiting maintainer answer to owner's runner question"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, and history.json, including the feedback items, all new conversation items since revision 5, and the revision 5 worker report.",
+          "why": "Determine whether any upstream maintainer requested a code or workflow change on https://github.com/igraph/python-igraph/pull/915."
+        },
+        {
+          "what": "Queried https://github.com/igraph/python-igraph/pull/915 metadata, comments, reviews, and review threads via github-authenticated.",
+          "why": "Verify whether `@szhorvat` or another maintainer posted any reply or review after `@luhenry`'s comment 7919883155."
+        },
+        {
+          "what": "Verified ./fork checkout state and ran a syntax/sanity check in the pinned ubuntu-24.04-riscv container image.",
+          "why": "Confirm branch riscv64 is clean at expected_head a4c825e0705f35d589fa5bd5f61dc7532210ab54 and record a passing riscv64 container verification."
+        }
+      ],
+      "contribution_id": "igraph--python-igraph/45",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "f1cb3bce6c2274678275191ac006f742b201cb00b440f3f4c973f37d078b712c",
+      "open_items": [
+        "Awaiting `@szhorvat`'s response to https://github.com/igraph/python-igraph/pull/915#issuecomment-7919883155 on whether the igraph organization will install the RISE RISC-V Runners GitHub App for `ubuntu-24.04-riscv` or prefers switching the riscv64 wheel jobs to QEMU emulation."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered `no_change` (`operation: none`) for https://github.com/igraph/python-igraph/pull/915. Both comments in `review-28992184-915-7919883155` (7822986587 and 7919883155) were written by the porting owner (`@luhenry`), with 7919883155 asking `@szhorvat` whether igraph will install the RISE RISC-V Runners app or prefers QEMU emulation; `@szhorvat` has not replied yet, so no code change should be made.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Verify upstream PR #915 comments, reviews, and review threads via github-authenticated",
+          "evidence": "3 comments total (7813726549 from @szhorvat, 7822986587 and 7919883155 from @luhenry), 0 reviews, 0 review threads; PR copyright checkbox remains checked (`- [x]`).",
+          "result": "passed"
+        },
+        {
+          "check": "Verify ./fork git state at expected_head",
+          "evidence": "git -C fork rev-parse HEAD == a4c825e0705f35d589fa5bd5f61dc7532210ab54 on branch riscv64 with clean working tree.",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned riscv64 container verification (uname -m, setup.py compile, workflow runner check)",
+          "evidence": "docker run --platform linux/riscv64 ... exited 0, reported riscv64 and verified lines 107 and 130 of .github/workflows/build.yml; log sha256 3c27e290882b973dca9827f1c9a0dc9f1109d3655a51940b2a55fac129fda925.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "igraph--python-igraph/45@g0.r7:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T17:24:34.526094+00:00",
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "50860572128"
+    }
+  },
+  "digests": {
+    "report": "ee73c335f89437dad4fd07f9960a1908e5d83f1d38384f57fa20b94a3161f56b"
+  },
+  "evidence_id": "report-igraph--python-igraph--45-r7-50860572128",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered `no_change` (`operation: none`) for https://github.com/igraph/python-igraph/pull/915. Both comments in `review-28992184-915-7919883155` (7822986587 and 7919883155) were written by the porting owner (`@luhenry`), with 7919883155 asking `@szhorvat` whether igraph will install the RISE RISC-V Runners app or prefers QEMU emulation; `@szhorvat` has not replied yet, so no code change should be made."
+}

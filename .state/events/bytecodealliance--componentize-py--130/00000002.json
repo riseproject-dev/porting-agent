@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T16:48:43.361584+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "fork": "riseproject-upstreaming/componentize-py",
+    "from_state": "queued.provisioning",
+    "head": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50849756424
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

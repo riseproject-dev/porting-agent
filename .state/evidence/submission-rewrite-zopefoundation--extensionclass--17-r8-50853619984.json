@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T17:43:01.600364+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "approved_head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "artifact": {
+      "artifact_id": 17461873211,
+      "expires_at": "2027-01-20T17:28:51Z",
+      "run_id": "50853619984"
+    },
+    "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+    "body": "Add Linux `riscv64` wheel building, testing, and publishing support using the existing `manylinux` job and Docker scripts:\n\n- **`.github/workflows/tests.yml`**: Add a `manylinux_2_39_riscv64` matrix entry on `ubuntu-latest` (Python 3.13) using `docker/setup-qemu-action@v4` with `platforms: riscv64` and `DOCKER_ARGS: --platform linux/riscv64`. The `publish` job already collects all `wheelhouse/*.whl` artifacts, so `riscv64` wheels are automatically included on release.\n- **`.manylinux-install.sh`**: Use `dnf` with a `yum` fallback to install `libffi-devel` (since `manylinux_2_39_riscv64` is Rocky Linux 10 while `manylinux2014_*` images are CentOS 7), and extend the `uname -m` check to run `tox` tests for `riscv64` alongside `aarch64`.\n- **`CHANGES.rst`**: Add a changelog bullet under `6.6 (unreleased)`.\n\n### Verification\n\n- Verified `linux/riscv64` wheel build and 47/47 `zope-testrunner` tests in both `PURE_PYTHON=0` and `PURE_PYTHON=1` modes, plus `tox -e py312` on `linux/riscv64`.\n- Verified `bash -n .manylinux-install.sh`, YAML syntax, `check-manifest`, `check-python-versions`, `sphinx-lint`, and `twine check`.\n- Verified the `manylinux (ubuntu-latest, manylinux_2_39_riscv64, 3.13)` job (along with `manylinux2014_x86_64`, `manylinux2014_i686`, `manylinux2014_aarch64`, `release-check`, and the Linux and Windows `test` jobs) passes in GitHub Actions.\n\n### Checklist\n\n- [ ] I signed and returned the [Zope Contributor Agreement](https://plone.org/foundation/contributors-agreement), and received and accepted an invitation to join a team in the zopefoundation GitHub organization.\n- [x] I verified there aren't any other open pull requests for the same change.\n- [x] I followed the guidelines in [Developer guidelines](https://www.zope.dev/developer/guidelines.html).\n- [x] I successfully ran code quality checks on my changes locally.\n- [x] I successfully ran tests on my changes locally.\n- [x] If needed, I added new tests for my changes. (Enabled existing `tox` test execution for `riscv64` in `.manylinux-install.sh`; no new unit tests needed.)\n- [ ] If needed, I added documentation for my changes. (Not applicable: `README.rst` does not list target architectures; changelog updated in `CHANGES.rst`.)\n- [x] I included a change log entry in my commits.\n",
+    "candidate_tree": "3664274454b5b29c42391d75886ec1f9aa768d4a",
+    "clean_tree": "3b63da70083bfdc45baa7a609c3fbe5e0d2d0022",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 manylinux wheel builds and tests\n\nAdd a manylinux_2_39_riscv64 entry to the manylinux matrix on\nubuntu-latest with QEMU emulation, use dnf with a yum fallback for\nlibffi-devel and enable riscv64 tox testing in .manylinux-install.sh,\nand update CHANGES.rst.",
+        "tree": "3b63da70083bfdc45baa7a609c3fbe5e0d2d0022"
+      }
+    ],
+    "head": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9",
+    "text_digest": "8ff83d125b5e490612c9df43987e4e88a90477412fa6b83cfc93ec95ef691f02",
+    "title": "Add Linux riscv64 manylinux wheel builds and tests",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "98ac11c4c7280856a0b8437710741812dd2acdfb9528eb97cf381128cf3d64e9"
+  },
+  "evidence_id": "submission-rewrite-zopefoundation--extensionclass--17-r8-50853619984",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

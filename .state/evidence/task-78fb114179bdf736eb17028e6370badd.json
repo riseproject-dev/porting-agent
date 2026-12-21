@@ -1,0 +1,139 @@
+{
+  "collected_at": "2026-12-21T18:21:18.421745+00:00",
+  "contribution_id": "cher-nov--cryptg/141",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-78fb114179bdf736eb17028e6370badd",
+        "path": ".state/evidence/history-78fb114179bdf736eb17028e6370badd.json",
+        "sha256": "94ba14d8c61733fe363c855be88fa6fdc757e9e7643b02a06efbac0dfaaeac11"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cryptg` has zero runtime Python dependencies and one indexed reverse dependent (`telethon` 1.46.0). This matches `setup.py` and PyPI 0.6.1 metadata (`requires_dist: null`). The graph does not model PEP 517 build-system requirements or Cargo crates; comparing against the checkout's `pyproject.toml` and `Cargo.lock` adds three pure-Python build dependencies (`setuptools-rust>=1.7.0`, `setuptools[core]>=68.0.0`, `wheel>=0.42.0`) and 36 pure-Rust crates (`pyo3` 0.30.1, `grammers-crypto` 0.7.0, and their transitive Rust dependencies), none of which block `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All wheel builds are configured in `.github/workflows/wheels.yml` via `pypa/cibuildwheel@v4.3.5`. Adding a `riscv64` matrix include row on `ubuntu-22.04` and extending the `Enable zram` and `Set up QEMU` step conditions to include `riscv64` enables `manylinux_2_39_riscv64` wheel builds.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Upstream has no test directory or test suite; any wheel import/smoke verification (if needed) lives in `.github/workflows/wheels.yml` via `CIBW_TEST_COMMAND`.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload_pypi` job in `.github/workflows/wheels.yml` already downloads `pattern: artifact*` with `merge-multiple: true`, so `artifact-ubuntu-22.04-riscv64` will be published to PyPI automatically on `v*` tags and manual `publish: true` dispatches without changing `upload_pypi`.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `MANIFEST.in`, `requirements.txt`, `Cargo.toml`, and `Cargo.lock` contain no architecture-specific settings and require no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` is a 12-line overview with no platform or architecture support table, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs` is 55 lines of portable Rust wrapping `grammers-crypto` 0.7.0 and `pyo3` 0.30.1, and `Cargo.lock` has no C libraries, `-sys` crates, or architecture-specific assembly.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cher-nov--cryptg--141-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cher-nov--cryptg--141-r0.json",
+            "sha256": "39344c12cfa6ef807548cbe26a60b3dc04b5b6999b668b05d75c5b8ba4d0d969"
+          },
+          "summary": "Planned configuration_integration contribution for cher-nov/cryptg scoped to .github/workflows/wheels.yml: add a linux/riscv64 wheel build row on ubuntu-22.04 with QEMU and zram matching the existing aarch64 precedent in pypa/cibuildwheel@v4.3.5. PyPI 0.6.1 has 53 wheels and zero riscv64 wheels; all build deps are pure-Python on public PyPI and all Rust crates are pure Rust."
+        }
+      ],
+      "requested_at": "2026-12-21T18:21:18.421745+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cher-nov/cryptg\n\n### Packages\n\ncryptg\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptg.yml (cibuildwheel)\n- version analysed: 0.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-rust>=1.7.0`, `setuptools[core]>=68.0.0`, `wheel>=0.42.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "aca1421ed2a53fec34d11381782c1177b183dbefdef4f5b99b4cff0243c36758",
+        "id": 6703798133,
+        "number": 141,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/141"
+      }
+    },
+    "contribution_id": "cher-nov--cryptg/141",
+    "dedupe_key": "cher-nov--cryptg/141@g0.r1:development_patch",
+    "distributions": [
+      "cryptg"
+    ],
+    "expected_head": "b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cryptg",
+    "fork_name": "cryptg",
+    "fork_repository_id": 1505974610,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cher-nov--cryptg--141-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 141,
+    "upstream": "cher-nov/cryptg",
+    "upstream_facing": false,
+    "upstream_repository_id": 190256722
+  },
+  "digests": {
+    "task_id": "78fb114179bdf736eb17028e6370badd733e83c9b0e078cfa3f3284013f417f5"
+  },
+  "evidence_id": "task-78fb114179bdf736eb17028e6370badd",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "run_id": "50871578235",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task cher-nov--cryptg/141@g0.r1:development_patch"
+}

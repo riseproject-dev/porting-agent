@@ -679,11 +679,15 @@ def pending_is_not(*kinds: str) -> str:
     return guard
 
 
-# A refresh requests complete planning again; a fresh task follows it.
+# A refresh requests complete planning again; a fresh task follows it. It
+# clears everything the handoff recorded (the fields a return to development
+# clears, `_LEAVE_HANDOFF`, and the approval), so no later submission reads a
+# clean head, a dispatch of its CI, or a rerun of an earlier one.
 _REFRESH_EFFECTS = _E(
     revision="bump", sets=("refresh",),
-    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "clean_head_ci_evidence_id",
-            "submission_rewrite_id", "handoff_request", "handoff_approval", "pending_human_action", "budget.failed_tasks"))
+    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "clean_head_ci_since",
+            "clean_head_ci_dispatch", "clean_head_ci_evidence_id", "ci_rerun", "submission_rewrite_id", "handoff_request", "handoff_approval",
+            "pending_human_action", "budget.failed_tasks"))
 _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_commit")
 # The controller resumes a contribution it paused after a processing error
 # once, after the pipeline code changed (`resume_pause` from the tick):
@@ -934,6 +938,11 @@ CLEAN_HEAD_CI_PASSED = ("every required CI job executed and passed on the clean 
 # pass the controller does the first step that is not done
 # (``submission_step``), and every row of the state is guarded by its step.
 SUBMISSION_PREPARING = "handoff.preparing"
+# No pull request is open from `riscv64`, in the upstream repository or in
+# the fork, as the observation of this tick read it: a refresh of the handoff
+# wait leaves the upstream branch as it is, so it is refused while a person
+# may be submitting from it. A failed read establishes nothing.
+UPSTREAM_BRANCH_FREE = "no pull request is open from the upstream branch, upstream or in the fork"
 STEP_REWRITE, STEP_UPSTREAM_BRANCH, STEP_TESTS, STEP_PACKAGE = (
     "rewrite", "upstream_branch", "tests", "package")
 SUBMISSION_STEP_ORDER = (STEP_REWRITE, STEP_UPSTREAM_BRANCH, STEP_TESTS, STEP_PACKAGE)
@@ -1815,7 +1824,18 @@ LIFECYCLE: dict[str, State] = {
                             "clean head is observed again, its bounded wait starts again (`clean_head_ci_since`, set when a clean head is "
                             "recorded), and the first observation reruns interrupted jobs through `rerun_interrupted_ci`; after a failed "
                             "package comment it is read and posted again. " + _RESTART_NOTE),
-            ("refresh_planning", "queued.idle"): _REFRESH,
+            ("refresh_planning", "queued.idle"): Transition(
+                _C, REFRESH,
+                (EXACT_REVISION, NO_TASK, "development PR and head recorded", UPSTREAM_BRANCH_FREE),
+                _REFRESH_EFFECTS,
+                description="Returns to complete planning while keeping the fork and development PR, when the submission cannot go on "
+                            "from the approved series: a clean head whose tree no CI ran on (a debug commit changed more than "
+                            "workflow files), a rewrite that keeps failing. Everything the handoff recorded is cleared, the approval too, "
+                            "and the upstream branch is left as it is; the next `submit_upstream` replaces it. No task is requested in "
+                            "this wait (`exhaust_failed_tasks` clears the task it ends). The controller reads the open pull requests from the "
+                            "upstream branch, in the upstream repository and in the fork, on every observation of this wait; the refresh "
+                            "is refused while one is open, or when the read failed: a person may be submitting from it. Accepted while "
+                            "paused."),
         }),
     "handoff.waiting_upstream_pr": State(
         "locked", False, False,
@@ -3244,7 +3264,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "follows from what the record holds. CI that "
                      "never runs on the clean head of the upstream branch waits there too, after a bounded "
                      "wait. When the series itself must change (CI cannot run on a clean head that differs from the candidate "
-                     "head in more than workflow files), `/upstreaming refresh` leaves the wait for complete planning instead. "
+                     "head in more than workflow files), `/upstreaming refresh` leaves the wait for complete planning instead; it "
+                     "clears what the handoff recorded and is refused while a pull request is open from the upstream branch. "
                      "Recovery does not need another `submit-upstream`."),
             Diagram(
                 "Success case 2: upstream review, merge, and release", ("upstream_review.waiting_ci_or_review", "release_wait.idle", "released.idle"),

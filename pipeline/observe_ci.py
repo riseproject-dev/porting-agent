@@ -395,6 +395,8 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
             head = collect.branch_head(api, fork, ref)
             entry: dict[str, Any] = {"contribution": cid, "fork": fork, "ref": ref,
                                      "observed_head": head and head["head"]}
+            if reads_upstream_branch_pulls(rec):
+                _observe_upstream_branch_pulls(api, entry, rec)
             if rec["phase"] == "upstream_review" and not human_wait_without_observation(rec):
                 # The upstream PR, not the branch, is what upstream review
                 # observes: a merged PR whose branch was deleted is still
@@ -1454,6 +1456,31 @@ def _observe_upstream_review_wait(api: collect.Api, obs: Observation, entry: dic
         _record_merge(obs, entry, rec, pr, policy=policy, now=now)
         return
     entry["note"] = "upstream_review.waiting_human: the upstream PR is not merged"
+
+
+def reads_upstream_branch_pulls(record: dict) -> bool:
+    """Whether the open pull requests from `riscv64` are read for a refresh
+    of ``handoff.waiting_human`` (``_observe_upstream_branch_pulls``)."""
+    return engine.state_key(record) == "handoff.waiting_human"
+
+
+def _observe_upstream_branch_pulls(api: collect.Api, entry: dict, rec: dict) -> None:
+    """Read the open pull requests whose head is `riscv64`, in the upstream
+    repository and in the fork, without changing anything: the refresh of
+    ``handoff.waiting_human`` requires that none is open. The controller
+    establishes that fact from ``entry["upstream_branch_pulls"]``; a failed
+    read establishes nothing, so the refresh is refused, and holds back no
+    other command of the tick."""
+    fork = rec["fork"]["name"]
+    try:
+        upstream = collect.upstream_pull_requests(api, rec, UPSTREAM_REF)
+        forked = collect.fork_pull_requests(api, fork, UPSTREAM_REF)
+    except collect.CollectError as error:
+        entry["upstream_branch_pulls_unavailable"] = str(error)[:300]
+        return
+    entry["upstream_branch_pulls"] = (
+        [f"{rec['upstream']['full_name']}#{p.get('number')}" for p in upstream]
+        + [f"{fork}#{p.get('number')}" for p in forked])
 
 
 def reads_upstream_pr_state(record: dict) -> bool:

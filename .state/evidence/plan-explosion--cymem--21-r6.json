@@ -1,0 +1,787 @@
+{
+  "collected_at": "2026-12-21T14:59:24.915994+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml",
+              "sha": "3b35a93e25c8b4556ce1122e2adde14e562e5405",
+              "version": "main"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "jobs:\n  build_wheels:\n    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e25c8b4556ce1122e2adde14e562e5405 # main\n    permissions:\n      contents: write\n      actions: read\n    with:\n      wheel-name-pattern: 'cymem-*.whl'\n    secrets:\n      gh-token: ${{ secrets.GITHUB_TOKEN }}",
+          "origin": "hand_written",
+          "path": ".github/workflows/cibuildwheel.yml",
+          "proposed_change": "--- a/.github/workflows/cibuildwheel.yml\n+++ b/.github/workflows/cibuildwheel.yml\n@@ -11,10 +11,11 @@ permissions: {}\n \n jobs:\n   build_wheels:\n-    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e25c8b4556ce1122e2adde14e562e5405 # main\n+    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 # main\n     permissions:\n       contents: write\n       actions: read\n     with:\n       wheel-name-pattern: 'cymem-*.whl'\n+      os-matrix: '[\"ubuntu-latest\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"windows-latest\", \"windows-11-arm\", \"macos-15-intel\", \"macos-latest\"]'\n     secrets:\n       gh-token: ${{ secrets.GITHUB_TOKEN }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.3 (via explosion/gha-cibuildwheel, CIBW_BUILD_FRONTEND=build[uv])",
+            "astral-sh/setup-uv@v10.3.2 (uv 0.13.5 for sdist)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Rebuild with eMudhra-hardened gha-cibuildwheel, set version to v2.0.16",
+          "Update gha-cibuildwheel to cibuildwheel v4.3.0 for Python 3.15 wheels",
+          "Add least-privilege permissions to CI workflow",
+          "Harden GitHub Actions: pin actions to SHA, add least-privilege permissions, upgrade to v6",
+          "Fix CI jobs, supported Python versions, and update checkout/setup-python actions"
+        ],
+        "observations": "Commits use concise, imperative, capitalized subjects without trailing periods (e.g. `Add least-privilege permissions to CI workflow`). Conventional-commit prefixes are not required, though `CI:` appears occasionally on workflow changes. Only 12 of the last 100 non-merge commits include a body, typically for multi-detail release or security hardening changes. No `Signed-off-by:` or CLA trailer is used; PRs are merged with standard merge commits (`Merge pull request #N`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "90caf7d01a1d53aa9d08eb4ac06dd19d4d07bc99..ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (from `90caf7d0` to `ecc869b0`): imperative capitalized titles (100/100), no trailing periods (0/100), no DCO `Signed-off-by:` trailers (0/100), occasional `CI:` prefix, bodies on 12/100 commits, and concise titles (median 26 chars, p90 54 chars, max 89 chars).",
+            "url": "https://github.com/explosion/cymem/commits/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f"
+          }
+        ],
+        "title_lengths": {
+          "max": 89,
+          "median": 26,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "explosion/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.github/`, `.gitignore`, `LICENSE`, `MANIFEST.in`, `README.md`, `bin/`, `cymem/`, `pyproject.toml`, `requirements.txt`, and `setup.py`; no `CONTRIBUTING`, `DEVELOPMENT`, or `docs/` files exist.",
+            "url": "https://github.com/explosion/cymem/tree/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f"
+          },
+          {
+            "finding": "No organization-level `CONTRIBUTING.md` exists in `explosion/.github`.",
+            "url": "https://github.com/explosion/.github/tree/01378f202f25094ff31c31fb23c61e648eb45fb7"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "explosion/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `workflows/cibuildwheel.yml` and `workflows/tests.yml`; no PR template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/explosion/cymem/tree/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only `profile/README.md` and no org-wide PR template.",
+            "url": "https://github.com/explosion/.github/tree/01378f202f25094ff31c31fb23c61e648eb45fb7"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pin every GitHub Action and reusable workflow reference to a full 40-character commit SHA with a trailing version/branch comment.",
+          "Preserve least-privilege `permissions:` blocks on workflows and jobs.",
+          "Link a passing CI run from the fork in the PR description because `.github/workflows/tests.yml` has `if: github.repository_owner == 'explosion'`.",
+          "Keep changes minimal and aligned with `explosion/gha-cibuildwheel` rather than duplicating wheel-build or release jobs."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Requires full 40-character commit SHA pinning for all actions and reusable workflows, least-privilege `permissions:` blocks, minimal diffs aligned with `explosion/gha-cibuildwheel`, and passing fork CI proof.",
+                "login": "honnibal",
+                "review_urls": [
+                  "https://github.com/explosion/cymem/pull/53#pullrequestreview-3429299917",
+                  "https://github.com/explosion/cymem/pull/51#issuecomment-2915423866"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Checks Python version exclusions per platform, evaluates CI/PyPI maintenance cost, and expects a linked passing fork CI log when submitting workflow PRs.",
+                "login": "rgommers",
+                "review_urls": [
+                  "https://github.com/explosion/cymem/pull/52#pullrequestreview-3459139164"
+                ],
+                "role": "CI and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keeps `[tool.cibuildwheel]` compatible with the `pypa/cibuildwheel` version pinned in `explosion/gha-cibuildwheel` (currently v4.3.3) and avoids deprecated options.",
+                "login": "honnibal",
+                "review_urls": [
+                  "https://github.com/explosion/cymem/commit/932aae3fb28fc12e80774a7fc8aa16c90168c464"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Verifies cibuildwheel target compatibility and avoids unnecessary version skips or broken interpreter combinations.",
+                "login": "ngoldbaum",
+                "review_urls": [
+                  "https://github.com/explosion/cymem/pull/53#pullrequestreview-3434797112"
+                ],
+                "role": "Free-threading and packaging reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #41, #43, #45, #51, #52, #53 touching .github/workflows/* and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Touched `.github/workflows/cibuildwheel.yml`, `.github/workflows/tests.yml`, and `pyproject.toml`; reviewed by `@honnibal`, `@ngoldbaum`, and `@rgommers`.",
+            "url": "https://github.com/explosion/cymem/pull/53"
+          },
+          {
+            "finding": "Touched `.github/workflows/tests.yml` and `setup.py`; authored by `@rgommers` with a linked fork CI run and merged by `@honnibal`.",
+            "url": "https://github.com/explosion/cymem/pull/51"
+          },
+          {
+            "finding": "Touched `.github/workflows/cibuildwheel.yml` and `.github/workflows/tests.yml`; reviewed by `@rgommers` who deferred stack-wide architecture additions to `@honnibal`.",
+            "url": "https://github.com/explosion/cymem/pull/52"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "explosion--cymem/21",
+    "dependency_graph": {
+      "assessment": "`cymem` `2.0.16` has zero runtime dependencies and unblocks `preshed`, `thinc`, and `spacy` on PyPI. The graph matches `setup.py` and `pyproject.toml` (only PEP 517 build requirements `setuptools` and `cython>=3.1`, plus test requirement `pytest` in `requirements.txt`, all pure-Python on PyPI). The graph also confirms 36 `x86_64` and 36 `aarch64` wheels for `2.0.16` (0 `riscv64`) and an existing Ubuntu resolute `riscv64` binary package (`python3-cymem` depending only on `libc6` and `python3`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cymem",
+      "query": {
+        "debian_riscv64": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-cymem/2.0.11-1build2> ?p ?o . } LIMIT 50",
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/cymem/2.0.16> core:directlyDependsOn+ ?dep } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/cymem/2.0.16> core:hasDependency ?dep } OPTIONAL { ?dep core:packageName ?depName } } LIMIT 100",
+        "produced_binaries_2_0_16": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?arch (COUNT(?bin) AS ?cnt) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cymem/2.0.16> core:producedBinary ?bin . OPTIONAL { ?bin core:targetArchitecture ?arch } } GROUP BY ?arch",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName ?distro WHERE { { ?rev core:directlyDependsOn ?c . ?c core:packageName \"cymem\" . } UNION { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cymem> . } OPTIONAL { ?rev core:packageName ?revName } OPTIONAL { ?rev core:partOfDistribution ?distro } } LIMIT 100"
+      },
+      "result": {
+        "debian_riscv64": {
+          "component": "universe",
+          "depends": [
+            "libc6",
+            "python3"
+          ],
+          "purl": "pkg:deb/debian/python3-cymem@2.0.11-1build2?arch=riscv64",
+          "suite": "resolute"
+        },
+        "direct_and_transitive_dependencies": [],
+        "produced_binaries_2_0_16": [
+          {
+            "arch": "aarch64",
+            "count": 36
+          },
+          {
+            "arch": "x86_64",
+            "count": 36
+          }
+        ],
+        "reverse_dependencies": [
+          {
+            "distro": "pypi",
+            "package": "preshed",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/preshed/3.0.16"
+          },
+          {
+            "distro": "pypi",
+            "package": "spacy",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/spacy/3.8.21"
+          },
+          {
+            "distro": "pypi",
+            "package": "thinc",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/thinc/10.0.0"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 6,
+    "highlights": [
+      "`explosion/cymem` `2.0.16` is a Cython/C++ RAII memory pool with zero runtime dependencies and no `riscv64` wheels on PyPI.",
+      "Build and test deps (`setuptools`, `cython>=3.1`, `pytest`) are pure-Python on PyPI, and `2.0.16` builds and passes tests on `linux/riscv64`.",
+      "Earlier handoff stalled because `{debug}` commit `a03cc44` edited `pyproject.toml`, preventing clean-head CI reuse on `riseproject-upstreaming/cymem#1`.",
+      "Decision: `develop` (`configuration_integration`) adding `ubuntu-24.04-riscv` in `cibuildwheel.yml` and the `riscv64` pytest override in `pyproject.toml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Matthew Honnibal (`@honnibal`)",
+        "role": "Author, primary maintainer, and release owner of explosion/cymem and explosion/gha-cibuildwheel",
+        "sources": [
+          "https://github.com/explosion/cymem/blob/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/cymem/about.py",
+          "https://github.com/explosion/cymem/pull/53#pullrequestreview-3429299917",
+          "https://github.com/explosion/gha-cibuildwheel/commit/2ade48ac7d4fed55e9f24f73eddd8f280722a2f8"
+        ]
+      },
+      {
+        "name": "Adriane Boyd (`@adrianeboyd`)",
+        "role": "Explosion maintainer who authored and merged historical CI and Python packaging PRs (`#20`-`#46`)",
+        "sources": [
+          "https://github.com/explosion/cymem/pull/43",
+          "https://github.com/explosion/cymem/pull/45"
+        ]
+      },
+      {
+        "name": "Ralf Gommers (`@rgommers`)",
+        "role": "Quansight Labs contributor and reviewer on recent CI (`#51`), WoA (`#52`), and free-threading (`#47`, `#53`) changes",
+        "sources": [
+          "https://github.com/explosion/cymem/pull/51",
+          "https://github.com/explosion/cymem/pull/52#pullrequestreview-3459139164"
+        ]
+      },
+      {
+        "name": "Nathan Goldbaum (`@ngoldbaum`)",
+        "role": "Contributor with merge permissions who reviewed and merged free-threading PR `#53`",
+        "sources": [
+          "https://github.com/explosion/cymem/pull/53#pullrequestreview-3434797112",
+          "https://github.com/explosion/cymem/commit/50a150eed5300b536b3814796874dcaee98d578c"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`cymem` uses `setuptools.build_meta` (`pyproject.toml` and `setup.py`) to cythonize and compile `cymem/cymem.pyx` as a C++ extension (`-O3 -Wno-strict-prototypes -Wno-unused-function` on non-MSVC compilers).\n\n- **CI tests** (`.github/workflows/tests.yml`): Runs on `ubuntu-latest`, `windows-latest`, and `macos-latest` across Python `3.9` through `3.15` including `3.14t` and `3.15t` (excluding `3.9`/`3.10` on `macos-latest`), guarded by `if: github.repository_owner == 'explosion'`. Builds an sdist with `python -m build --sdist`, deletes the source tree, uninstalls packages, installs from the sdist, tests `python -c \"import cymem\" -Werror`, and runs `python -m pytest --pyargs cymem -Werror`.\n- **Wheel and release builds** (`.github/workflows/cibuildwheel.yml`): Triggered on `release-v*` and `prerelease-v*` tags; calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml` to build compiled wheels via `pypa/cibuildwheel` v4.3.3 (`CIBW_ARCHS_LINUX: auto`, `CIBW_BUILD_FRONTEND: build[uv]`) and an sdist via `uv build --sdist`, attaching all artifacts to a draft GitHub release.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Cython",
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 2.0.16 on https://pypi.org/pypi/cymem/json publishes 73 files: 1 sdist (cymem-2.0.16.tar.gz) and 72 wheels (36 x86_64 and 36 aarch64/arm64 across Linux manylinux2014/musllinux_1_2, macOS, and Windows for CPython 3.9-3.15, 3.14t, 3.15t), with 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cymem",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cymem/"
+        },
+        {
+          "evidence": "Draft GitHub releases are created by explosion/gha-cibuildwheel from the default runner matrix (ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-latest) and then uploaded to PyPI via explosion/wheelmonger; no riscv64 runner or artifacts are included.",
+          "kind": "github_release",
+          "name": "explosion/cymem GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/explosion/cymem/releases/tag/release-v2.0.16"
+        },
+        {
+          "evidence": "conda-forge/cymem-feedstock conda-forge.yml configures linux_aarch64, linux_ppc64le, and osx_arm64 providers, with no linux_riscv64 configuration.",
+          "kind": "distribution_package",
+          "name": "conda-forge cymem",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/cymem"
+        },
+        {
+          "evidence": "project_graph_query confirms Debian/Ubuntu resolute universe ships pkg:deb/debian/python3-cymem@2.0.11-1build2?arch=riscv64 depending only on libc6 and python3.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 python3-cymem",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/search?keywords=python3-cymem"
+        },
+        {
+          "evidence": "Downstream RISE index built by riseproject-dev/python-wheels hosts cymem 2.0.13 and 2.0.16 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for cp312, cp313, cp314, cp314t, cp315, and cp315t.",
+          "kind": "other",
+          "name": "RISE Python Wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cymem/"
+        }
+      ],
+      "riscv64_toolchain": "CPython officially supports `linux/riscv64`, and `pypa/cibuildwheel` v4.3.3 (already pinned in `explosion/gha-cibuildwheel` at `8c2dcd2e96041a619f5ff03c9638d7941e2553a4`) ships pinned `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` container images as defaults.\n\n- **Build and test dependencies**: `setuptools` (`84.2.1`), `cython>=3.1` (`3.3.2`), and `pytest` (`9.2.0`, along with `iniconfig` `2.3.1`, `packaging` `26.4`, `pluggy` `1.7.0`, and `pygments` `2.21.0`) all publish `py3-none-any` pure-Python wheels on public PyPI. No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` is required.\n- **Verified `linux/riscv64` build and tests**: Prior Docker verification on `linux/riscv64` (`report-explosion--cymem--21-r1-49836448237` and `report-explosion--cymem--21-r2-49857273033`) built `cymem-2.0.16-cp312-cp312-linux_riscv64.whl` cleanly with zero source changes and passed `python -m pytest --pyargs cymem -Werror -v` (`2 passed`).\n- **`actions/setup-python` caveat**: Official `actions/python-versions` does not ship `riscv64` binaries (`actions/setup-python#1288`), whereas `pypa/cibuildwheel` runs inside manylinux/musllinux container images with preinstalled Pythons. Testing `riscv64` wheels directly inside `cibuildwheel` via `[[tool.cibuildwheel.overrides]]` in `pyproject.toml` avoids `actions/setup-python` limitations."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Rewrite `riscv64-dev` from `base_sha` `ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f` so the real commit(s) contain both the `.github/workflows/cibuildwheel.yml` `os-matrix` update and the `pyproject.toml` `riscv64` pytest override.",
+        "Append workflow-only `{debug}` commit(s) on `.github/workflows/cibuildwheel.yml` and `.github/workflows/tests.yml` to enable fork PR CI (including `create-release: false`, lifting the `explosion` owner guard, disabling `macos-latest`, and running Python `3.9` on `ubuntu-24.04`).",
+        "Verify that both `tests.yml` and `cibuildwheel.yml` (on `ubuntu-24.04-riscv`, testing both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels) pass on `riseproject-upstreaming/cymem#1`.",
+        "Confirm before handoff that dropping `{debug}` commits changes only `.github/workflows/*` files and leaves `pyproject.toml` identical between the candidate head and the clean head."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/cibuildwheel.yml` pins `explosion/gha-cibuildwheel` at `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` and adds `ubuntu-24.04-riscv` to `os-matrix`. `pyproject.toml` holds `[tool.cibuildwheel]` settings and the `[[tool.cibuildwheel.overrides]]` entry for `riscv64`.",
+          "paths": [
+            ".github/workflows/cibuildwheel.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`pyproject.toml` configures `test-requires = [\"pytest\"]` and `test-command = \"python -m pytest --pyargs cymem -Werror\"` for `*-manylinux_riscv64 *-musllinux_riscv64` in the real commit. `.github/workflows/tests.yml` receives workflow-only `{debug}` fork-CI adjustments during development.",
+          "paths": [
+            ".github/workflows/tests.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/cibuildwheel.yml` invokes `explosion/gha-cibuildwheel`, whose `create_release` job collects all `cibw-*` artifacts from `os-matrix` and attaches them to the draft GitHub release for `explosion/wheelmonger` to publish to PyPI.",
+          "paths": [
+            ".github/workflows/cibuildwheel.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines PEP 517 build requirements (`setuptools`, `cython>=3.1`) and all `[tool.cibuildwheel]` packaging and `riscv64` override options; `setup.py` needs no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains no platform or architecture support matrix and no `docs/` directory exists, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`cymem/cymem.pyx` and `cymem/cymem.pxd` are portable Cython/C++ with no assembly, intrinsics, or architecture checks; prior `linux/riscv64` Docker verification confirmed a clean build and passing `pytest` suite with zero source changes.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Why this refresh is needed (accounting for prior attempt)\n- On `riseproject-upstreaming/cymem#1` (head `575d28df18a1ffe55222b01b3a4a6a5a3788e39c`), the earlier development attempt put the `.github/workflows/cibuildwheel.yml` update in real commit `b5cd28f`, but placed the `[[tool.cibuildwheel.overrides]]` `riscv64` pytest override in `{debug}` commit `a03cc44` alongside fork PR workflow triggers.\n- When submission rewrite (`report-explosion--cymem--21-r3-49887049963`) dropped `{debug}` commits (`a03cc44`, `cf5155c`, `575d28d`), the clean head (`b5cd28f`) differed from the candidate head in `pyproject.toml` (a non-workflow file). Because of that non-workflow diff, the controller could not reuse the candidate head's passing `tests.yml` run (`49861850857`), and `tests.yml` has no `workflow_dispatch` trigger and is gated by `if: github.repository_owner == 'explosion'`, causing `clean_head_ci_missing`.\n- Per `@luhenry`'s refresh command (`comment-7914198082`), the worker must rewrite the branch so the `pyproject.toml` `[[tool.cibuildwheel.overrides]]` `riscv64` pytest override lives in a **real (non-`{debug}`) commit** (alongside or immediately following the `.github/workflows/cibuildwheel.yml` update), and **every `{debug}` commit touches only `.github/workflows/*` files**.\n\n### Release coverage and dependency readiness\n- PyPI `cymem` `2.0.16` ships 72 wheels for `x86_64` and `aarch64`/`arm64` plus 1 sdist, with 0 `riscv64` wheels.\n- `cymem` has zero runtime dependencies and zero architecture-specific native source code. Every build dependency (`setuptools` `84.2.1`, `cython` `3.3.2`) and test dependency (`pytest` `9.2.0` and transitive deps `iniconfig`, `packaging`, `pluggy`, `pygments`) is published on public PyPI as a `py3-none-any` pure-Python wheel. No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` is needed.\n- Putting the `riscv64`-scoped `[[tool.cibuildwheel.overrides]]` (`select = \"*-manylinux_riscv64 *-musllinux_riscv64\"`, `test-requires = [\"pytest\"]`, `test-command = \"python -m pytest --pyargs cymem -Werror\"`) in the real upstream commit also improves upstream release verification, since `tests.yml` does not run on `ubuntu-24.04-riscv`.\n\n### Release graph and architecture precedent\n- `.github/workflows/cibuildwheel.yml` triggers on `release-v*` and `prerelease-v*` tags and calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml`. Published GitHub Releases are uploaded to PyPI out-of-band by `explosion/wheelmonger`.\n- **Native per-architecture runner topology**: `explosion/gha-cibuildwheel` explicitly rejected QEMU emulation (`# QEMU is sadly too slow. We need to wait for public ARM support`) and uses dedicated native runners per architecture (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-latest`). Adding `ubuntu-24.04-riscv` via `os-matrix` at commit `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` follows this established native-per-architecture precedent.\n\n### Fork CI, guards, and risks\n- **Workflow-only `{debug}` commits**: Keep fork-only workarounds strictly in `.github/workflows/*`: (1) in `.github/workflows/cibuildwheel.yml`, add `pull_request:` trigger and `create-release: false` (note `cibuildwheel.yml` is now `active` on `riseproject-upstreaming/cymem` as of 2026-12-21, so this will exercise real `ubuntu-24.04-riscv` wheel builds and pytest on the fork!); (2) in `.github/workflows/tests.yml`, lift `if: github.repository_owner == 'explosion'`, disable `macos-latest` (`no_runner` on fork), and run Python `3.9` on `ubuntu-24.04` instead of `ubuntu-latest` (Ubuntu 26.04).\n- **RISE RISC-V Runners GitHub App**: The upstream PR description should note that `ubuntu-24.04-riscv` requires the free RISE RISC-V Runners GitHub App (`https://ci.riseproject.dev/`), and that `@honnibal` may alternatively prefer adding `ubuntu-24.04-riscv` to `explosion/gha-cibuildwheel`'s default `os-matrix` (matching the `windows-11-arm` precedent from `#52`).\n- **`musllinux_1_2_riscv64` under `build[uv]`**: Because `cibuildwheel.yml` is now active on the fork, fork PR CI will directly validate both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels under `CIBW_BUILD_FRONTEND: build[uv]` and run `pytest` on every built `riscv64` wheel; if `musllinux_1_2_riscv64` hits an issue, adjust `pyproject.toml` in the real commit (never in a `{debug}` commit).",
+      "required_changes": [
+        "In a real (non-`{debug}`) commit, update `.github/workflows/cibuildwheel.yml` to pin `explosion/gha-cibuildwheel` at `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` with `ubuntu-24.04-riscv` in `with.os-matrix`, and add the `[[tool.cibuildwheel.overrides]]` `riscv64` pytest override (`select = \"*-manylinux_riscv64 *-musllinux_riscv64\"`, `test-requires = [\"pytest\"]`, `test-command = \"python -m pytest --pyargs cymem -Werror\"`) to `pyproject.toml`.",
+        "Keep all `{debug}` commits strictly limited to `.github/workflows/*` files (fork PR trigger + `create-release: false` in `.github/workflows/cibuildwheel.yml`, and fork runner/guard workarounds in `.github/workflows/tests.yml`), with zero `{debug}` edits to `pyproject.toml` or any other non-workflow file."
+      ],
+      "why": [
+        "PyPI `cymem` `2.0.16` lacks `riscv64` wheels, while `cymem` builds and passes tests cleanly on `linux/riscv64` with zero source changes.",
+        "All build and test dependencies (`setuptools`, `cython>=3.1`, `pytest`) are pure-Python wheels on public PyPI, requiring no RISE index.",
+        "`explosion/gha-cibuildwheel` (`2ade48a`) already supports `os-matrix` and pins `pypa/cibuildwheel` v4.3.3 with built-in `riscv64` images.",
+        "Moving the `pyproject.toml` `riscv64` pytest override into a real commit and keeping `{debug}` commits strictly to `.github/workflows/*` resolves the handoff blocker on `riseproject-upstreaming/cymem#1`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched explosion.ai/blog on 2026-12-21 for cymem, wheel building, and RISC-V announcements."
+        },
+        "findings": "Explosion's blog (`explosion.ai/blog`) contains no posts mentioning RISC-V. The spaCy v3.4 post confirms Explosion's practice of shipping prebuilt Linux architecture wheels across its dependency stack once automated wheel builds exist.",
+        "queries": [
+          "pi-web-access web_search 'site:explosion.ai/blog cymem OR wheels OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Announced prebuilt Linux `aarch64` wheels across Explosion's spaCy dependency stack once automated wheel builds were in place.",
+            "url": "https://explosion.ai/blog/spacy-v3-4"
+          },
+          {
+            "finding": "Matthew Honnibal's original post describing the Cython memory-pool design that became `cymem`.",
+            "url": "https://explosion.ai/blog/writing-c-in-cython"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected upstream workflows at base_sha ecc869b, full explosion/gha-cibuildwheel workflow at 2ade48ac7d4fed55e9f24f73eddd8f280722a2f8, all 4 commits on riseproject-upstreaming/cymem#1, and both fork CI runs (49850370088 and 49861850857)."
+        },
+        "findings": "Upstream `explosion/cymem` delegates wheel builds to `explosion/gha-cibuildwheel`, which uses native per-architecture runners (explicitly rejecting slow QEMU emulation) and pins `pypa/cibuildwheel` v4.3.3 with built-in `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.\n\nOn the fork (`riseproject-upstreaming/cymem`), `tests.yml` run `49850370088` revealed two fork-runner issues (`macos-latest` `no_runner` cancellations and `ubuntu-latest` resolving to Ubuntu 26.04 without Python 3.9), both fixed cleanly in workflow-only `{debug}` commits (`cf5155c`, `575d28d`) so run `49861850857` passed. Crucially, `.github/workflows/cibuildwheel.yml` is now `active` on the fork as of 2026-12-21, so a workflow-only `{debug}` commit adding `pull_request:` and `create-release: false` can also exercise native `ubuntu-24.04-riscv` wheel builds and `pytest` on fork PR CI.",
+        "queries": [
+          "read ./fork/.github/workflows/cibuildwheel.yml, ./fork/.github/workflows/tests.yml, ./fork/pyproject.toml",
+          "git -C ./fork log -p ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f..575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+          "github-authenticated get_file_contents explosion/gha-cibuildwheel .github/workflows/cibuildwheel.yml",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) riseproject-upstreaming/cymem"
+        ],
+        "sources": [
+          {
+            "finding": "Calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e25c8b4556ce1122e2adde14e562e5405` on `release-v*` and `prerelease-v*` tags with `wheel-name-pattern: 'cymem-*.whl'`.",
+            "url": "https://github.com/explosion/cymem/blob/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/.github/workflows/cibuildwheel.yml"
+          },
+          {
+            "finding": "Tests sdist build/install/pytest on `ubuntu-latest`, `windows-latest`, and `macos-latest` across Python 3.9-3.15/3.14t/3.15t, guarded by `if: github.repository_owner == 'explosion'` with SHA-pinned `actions/checkout@v6` and `actions/setup-python@v6`.",
+            "url": "https://github.com/explosion/cymem/blob/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Supports `os-matrix` input and runs `pypa/cibuildwheel` v4.3.3 (`8c2dcd2e96041a619f5ff03c9638d7941e2553a4`) with `CIBW_ARCHS_LINUX: auto` and `CIBW_BUILD_FRONTEND: build[uv]`, rejecting QEMU emulation in favor of native per-architecture runners.",
+            "url": "https://github.com/explosion/gha-cibuildwheel/blob/2ade48ac7d4fed55e9f24f73eddd8f280722a2f8/.github/workflows/cibuildwheel.yml"
+          },
+          {
+            "finding": "Fork CI run on head `575d28df` passed all 18 `tests.yml` jobs after `{debug}` workflow commits disabled `macos-latest` (no_runner) and ran Python 3.9 on `ubuntu-24.04` (Ubuntu 26.04 lacks Python 3.9).",
+            "url": "https://github.com/riseproject-upstreaming/cymem/actions/runs/49861850857"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository documentation in explosion/cymem at base_sha ecc869b, explosion/gha-cibuildwheel at 2ade48a, and explosion/.github."
+        },
+        "findings": "`explosion/cymem` has a concise `README.md` with no architecture support table and no `docs/` directory or `CONTRIBUTING.md`. Wheel-building documentation lives in `explosion/gha-cibuildwheel/README.md`, which mandates pinning workflow references to full 40-character commit SHAs, documents `os-matrix`, and notes `CIBW_BUILD_FRONTEND: build[uv]`.",
+        "highlights": [
+          "`explosion/cymem` has no `CONTRIBUTING.md`, `CODEOWNERS`, PR template, or architecture matrix in `README.md`.",
+          "`explosion/gha-cibuildwheel/README.md` requires full 40-char commit SHA pinning and documents the `os-matrix` input.",
+          "Wheels use `CIBW_BUILD_FRONTEND: build[uv]` and are uploaded from GitHub Releases to PyPI via `explosion/wheelmonger`."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/pyproject.toml, ./fork/setup.py",
+          "verified explosion/gha-cibuildwheel README.md and explosion/.github/profile/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `Pool`, `Address`, custom allocators, pip installation, and PEP 703 thread safety (since 2.0.12). Contains no platform/architecture support matrix.",
+            "url": "https://github.com/explosion/cymem/blob/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/README.md"
+          },
+          {
+            "finding": "Documents SHA pinning requirements, the `os-matrix` input, `build[uv]` frontend constraints, and out-of-band PyPI publication via `explosion/wheelmonger`.",
+            "url": "https://github.com/explosion/gha-cibuildwheel/blob/2ade48ac7d4fed55e9f24f73eddd8f280722a2f8/README.md"
+          },
+          {
+            "finding": "Org profile README only links to Explosion products; no org-wide CONTRIBUTING, CODEOWNERS, or PR template exists.",
+            "url": "https://github.com/explosion/.github/blob/01378f202f25094ff31c31fb23c61e648eb45fb7/profile/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports/ and scanned projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 on 2026-12-21."
+        },
+        "findings": "No ecosystem report or project entry exists for `explosion/cymem` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified on 2026-12-21 by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports/` and scanning `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`: no matching report or entry exists for `cymem`, `explosion`, or `spacy`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/ (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (checked for cymem)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing (584 entries) contains no report matching `cymem`, `explosion`, or `spacy`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` scan returned 0 matches for `cymem`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified from explosion/cymem README.md, explosion/spaCy README.md, and explosion.ai that Explosion operates no mailing list for cymem."
+        },
+        "findings": "Explosion does not maintain a mailing list for `cymem` or its Cython support libraries; all development discussion takes place in GitHub Issues and Pull Requests.",
+        "justification": "Verified across `explosion/cymem` README.md, `explosion/spaCy` README.md, and `https://explosion.ai/` that Explosion does not operate a mailing list, Google Group, or Discourse forum for `cymem`; all development discussion takes place on GitHub.",
+        "queries": [
+          "checked ./fork/README.md and https://explosion.ai/ for mailing lists or forums",
+          "verified explosion/spaCy README.md directs discussion to GitHub"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to GitHub, PyPI, conda-forge, and explosion.ai; no mailing list, Discourse, or Google Group is listed.",
+            "url": "https://github.com/explosion/cymem/blob/ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f/README.md"
+          },
+          {
+            "finding": "Flagship Explosion repository directs support and community discussion to GitHub rather than mailing lists.",
+            "url": "https://github.com/explosion/spaCy/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all review threads and comments on recent PRs (#51, #52, #53) and architecture/feature issues (#28, #47), plus commit history of explosion/cymem and explosion/gha-cibuildwheel."
+        },
+        "findings": "`@honnibal` is the primary active maintainer and release owner for both `explosion/cymem` and `explosion/gha-cibuildwheel`. Reviews and recent commits enforce strict GitHub Actions supply-chain hygiene (full 40-char SHA pinning, least-privilege `permissions:`), minimal clean diffs, and linked passing fork CI runs (precedent: `#51`). For new wheel architectures, `@honnibal` favors native runners over QEMU emulation and centralized automation via `explosion/gha-cibuildwheel` (precedent: `#52`).",
+        "highlights": [
+          "`@honnibal` is the primary active maintainer and release owner for `explosion/cymem` and `explosion/gha-cibuildwheel`.",
+          "Every GitHub Action and reusable workflow must be pinned to a full 40-character commit SHA with least-privilege `permissions:`.",
+          "Link a passing fork CI run in the PR description (precedent: `#51`), and keep changes minimal and aligned with `explosion/gha-cibuildwheel`."
+        ],
+        "queries": [
+          "reviewed PRs #51, #52, #53 and issues #28, #47 in explosion/cymem",
+          "reviewed commit history of explosion/cymem and explosion/gha-cibuildwheel"
+        ],
+        "sources": [
+          {
+            "finding": "`@honnibal` actively reviews workflow and Cython details (suggested exact `wheel-name-pattern: 'cymem-*.whl'` input) and delegated merge once tests passed.",
+            "url": "https://github.com/explosion/cymem/pull/53#pullrequestreview-3429299917"
+          },
+          {
+            "finding": "`@rgommers` noted that adding new architecture wheels for `cymem` has low cost, while broader stack-wide CI/PyPI decisions belong to `@honnibal`.",
+            "url": "https://github.com/explosion/cymem/pull/52#pullrequestreview-3459139164"
+          },
+          {
+            "finding": "`@rgommers` linked a passing fork CI run when submitting CI changes (because `tests.yml` has a fork guard), and `@honnibal` merged the PR the next day.",
+            "url": "https://github.com/explosion/cymem/pull/51#issuecomment-2911285140"
+          },
+          {
+            "finding": "`@honnibal` hardened GitHub Actions in March 2026: every action and reusable workflow must be pinned to a full 40-char commit SHA with least-privilege `permissions:`.",
+            "url": "https://github.com/explosion/cymem/commit/887cf1ff32d31e979a856e53822b8bf8fd88ce77"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited explosion/gha-cibuildwheel, explosion/wheelwright (legacy), explosion/wheelmonger, PyPI release and build/test dependency wheels (verified 2026-12-21), conda-forge/cymem-feedstock, and pypi.riseproject.dev."
+        },
+        "findings": "Pushing a `release-v*` tag on `explosion/cymem` invokes `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml`, which builds compiled wheels on each runner in `os-matrix` plus an sdist via `uv build --sdist` and attaches them to a draft GitHub release. Once published, `explosion/wheelmonger` uploads the GitHub release assets to PyPI. All build and test dependencies are `py3-none-any` pure-Python wheels on public PyPI (verified 2026-12-21), so no RISE extra index is needed.",
+        "queries": [
+          "github-authenticated get_file_contents explosion/gha-cibuildwheel .github/workflows/cibuildwheel.yml",
+          "PyPI JSON API https://pypi.org/pypi/cymem/json, cython, setuptools, pytest, iniconfig, packaging, pluggy, pygments",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/cymem/"
+        ],
+        "sources": [
+          {
+            "finding": "Active shared wheel builder running `pypa/cibuildwheel` v4.3.3 (`8c2dcd2e96041a619f5ff03c9638d7941e2553a4`) with `CIBW_ARCHS_LINUX: auto` and `CIBW_BUILD_FRONTEND: build[uv]`, accepting `os-matrix` and attaching all `cibw-*` artifacts to a draft GitHub Release.",
+            "url": "https://github.com/explosion/gha-cibuildwheel/blob/2ade48ac7d4fed55e9f24f73eddd8f280722a2f8/.github/workflows/cibuildwheel.yml"
+          },
+          {
+            "finding": "Verified 2026-12-21: PyPI `cymem` `2.0.16` links `https://github.com/explosion/cymem` and ships 72 wheels (x86_64 and aarch64/arm64) plus 1 sdist, with 0 riscv64 wheels. Build/test deps `cython` `3.3.2`, `setuptools` `84.2.1`, `pytest` `9.2.0` (`iniconfig` `2.3.1`, `packaging` `26.4`, `pluggy` `1.7.0`, `pygments` `2.21.0`) all ship `py3-none-any` wheels on PyPI.",
+            "url": "https://pypi.org/pypi/cymem/json"
+          },
+          {
+            "finding": "Verified 2026-12-21: RISE index publishes `cymem` `2.0.13` and `2.0.16` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for cp312, cp313, cp314, cp314t, cp315, and cp315t.",
+            "url": "https://pypi.riseproject.dev/simple/cymem/"
+          },
+          {
+            "finding": "conda-forge feedstock builds `linux_aarch64`, `linux_ppc64le`, and `osx_arm64`, with no `riscv64` target.",
+            "url": "https://github.com/conda-forge/cymem-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all 11 comments on riseproject-dev/porting-agent#21, all 34 conversation entries and 6 timeline entries in history.json, the prior plan plan-explosion--cymem--21-r0.json, the existing fork PR riseproject-upstreaming/cymem#1 (commits ecc869b..575d28d and workflow runs 49850370088 and 49861850857), and the referenced python-wheels recipe."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#21` (by `@luhenry`) classifies `explosion/cymem` `2.0.16` as a Level-0 riscv64 upstreaming candidate whose build (`cython>=3.1`, `setuptools`) and test (`pytest`) dependencies are on public PyPI.\n\n**Prior attempt and why it stalled at handoff**:\n- In r1 (`report-explosion--cymem--21-r1-49836448237`), the worker put the `.github/workflows/cibuildwheel.yml` change in real commit `b5cd28f`, and placed the `pyproject.toml` `[[tool.cibuildwheel.overrides]]` riscv64 pytest override inside `{debug}` commit `a03cc44` alongside fork PR workflow triggers.\n- In r2 (`report-explosion--cymem--21-r2-49857273033`), the worker repaired `tests.yml` run `49850370088` via two `{debug}` workflow commits (`cf5155c` removing `macos-latest` after 6 `no_runner` cancellations, and `575d28d` moving Python `3.9` from `ubuntu-latest`/Ubuntu 26.04 to `ubuntu-24.04`), after which `tests.yml` run `49861850857` passed.\n- When `/upstreaming submit-upstream` ran (`report-explosion--cymem--21-r3-49887049963`), dropping `{debug}` commit `a03cc44` changed `pyproject.toml` between the candidate head (`575d28d`) and the clean head (`b5cd28f`). Because they differed in a non-workflow file, candidate CI could not carry over and `tests.yml` could not be dispatched on the clean head (`clean_head_ci_missing` across three resume attempts).\n- **Owner decision (`authority: true`, 2026-12-21)**: `@luhenry` requested a fresh plan so that the `pyproject.toml` riscv64 pytest override is placed in a real (non-`{debug}`) commit and `{debug}` commits only touch workflow files (`.github/workflows/*`).\n- **New fork CI observation**: As of 2026-12-21 (`updated_at: 2026-12-21T10:52:28Z`), `.github/workflows/cibuildwheel.yml` is now `state: active` on `riseproject-upstreaming/cymem`, enabling fork PR validation of `cibuildwheel` on `ubuntu-24.04-riscv` when a `{debug}` workflow commit adds `pull_request:` and `create-release: false`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/history.json (34 conversation items, 1 prior plan, 6 timeline entries)",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#21 (11 comments)",
+          "github-authenticated pull_request_read(get) and actions_list(list_workflows, list_workflow_runs) riseproject-upstreaming/cymem#1",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cymem.yml and patches/cymem"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` identifying `explosion/cymem` `2.0.16` as a Level-0 riscv64 candidate. On 2026-12-21, `@luhenry` issued `/upstreaming refresh revision=5` directing a re-plan so the `pyproject.toml` riscv64 pytest override goes in a real commit and `{debug}` commits only touch workflow files.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/21"
+          },
+          {
+            "finding": "Open development PR at head `575d28df18a1ffe55222b01b3a4a6a5a3788e39c` (4 commits over `ecc869b`). Commit `b5cd28f` edited `.github/workflows/cibuildwheel.yml`; `{debug}` commit `a03cc44` edited `cibuildwheel.yml`, `tests.yml`, and `pyproject.toml`; `{debug}` commits `cf5155c` and `575d28d` fixed `tests.yml` for fork runners (run `49861850857` passed).",
+            "url": "https://github.com/riseproject-upstreaming/cymem/pull/1"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel workflow builds `explosion/cymem` on `ubuntu-24.04-riscv`, runs `python -m pytest --pyargs cymem -Werror`, and verifies the built wheel contains the compiled `cymem` `.so` extension.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cymem.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 18 issues in explosion/cymem (complete corpus, verified unchanged as of 2026-12-21) and verified 0 issues in explosion/gha-cibuildwheel."
+        },
+        "findings": "No RISC-V issues exist in `explosion/cymem` or `explosion/gha-cibuildwheel` (verified unchanged as of 2026-12-21). Prior issues `#28` and `#47` show `@honnibal` prefers concrete, low-maintenance PRs aligned with Explosion's centralized wheel automation over multi-repo boilerplate requests.",
+        "queries": [
+          "github-authenticated list_issues explosion/cymem (all states, perPage=100; 18 issues total)",
+          "github-authenticated search_issues explosion/cymem 'riscv riscv64 rv64'",
+          "github-authenticated list_issues explosion/gha-cibuildwheel (0 issues)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete issue list (18 total, 1 open: `#24` Aligned allocation; 17 closed). Zero issues mention RISC-V, riscv64, or rv64.",
+            "url": "https://github.com/explosion/cymem/issues"
+          },
+          {
+            "finding": "On linux aarch64 wheel request `#28`, `@honnibal` noted wheel support is handled via centralized build automation and asked contributors not to open boilerplate template issues across multiple repositories.",
+            "url": "https://github.com/explosion/cymem/issues/28#issuecomment-742143592"
+          },
+          {
+            "finding": "Free-threading enhancement issue `#47` where `@honnibal` welcomed concrete, well-motivated ecosystem contributions from `@rgommers`, `@lysnikolaou`, and `@ngoldbaum`, resolved by `#53`.",
+            "url": "https://github.com/explosion/cymem/issues/47"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 35 pull requests in explosion/cymem (verified unchanged as of 2026-12-21) and inspected recent CI and architecture PRs (#43, #45, #51, #52, #53) plus explosion/gha-cibuildwheel#1."
+        },
+        "findings": "Zero RISC-V pull requests exist in `explosion/cymem` or `explosion/gha-cibuildwheel`. Recent merged PRs (`#51`, `#53`) show `@honnibal` accepts clean, well-tested workflow and `pyproject.toml` changes with linked fork CI evidence, and prefers centralized runner management via `explosion/gha-cibuildwheel` (precedent: `#52`).",
+        "queries": [
+          "github-authenticated list_pull_requests explosion/cymem state=all perPage=100 (all 35 PRs returned)",
+          "github-authenticated search_pull_requests explosion/cymem 'riscv OR riscv64 OR rv64 OR arm64 OR aarch64 OR wheel'",
+          "github-authenticated list_commits explosion/cymem and explosion/gha-cibuildwheel (verified HEADs unchanged)"
+        ],
+        "sources": [
+          {
+            "finding": "Windows on ARM PR `#52` proposed adding `windows-11-arm`; `@rgommers` noted low cost for `cymem` and deferred stack-wide runner decisions to `@honnibal`, who added `windows-11-arm` centrally in `explosion/gha-cibuildwheel`.",
+            "url": "https://github.com/explosion/cymem/pull/52"
+          },
+          {
+            "finding": "Free-threading PR `#53` by `@lysnikolaou` updated `cymem/cymem.pyx`, `pyproject.toml`, `setup.py`, `README.md`, and workflows; reviewed by `@honnibal`, `@ngoldbaum`, `@rgommers`, and merged by `@ngoldbaum`.",
+            "url": "https://github.com/explosion/cymem/pull/53"
+          },
+          {
+            "finding": "CI cleanup PR `#51` by `@rgommers` updated `.github/workflows/tests.yml` and `setup.py`, linked a passing fork CI run, and was merged promptly by `@honnibal`.",
+            "url": "https://github.com/explosion/cymem/pull/51"
+          },
+          {
+            "finding": "Only PR in `explosion/gha-cibuildwheel` (`explosion/gha-cibuildwheel#1` by `@crusaderky`, merged 2026-02-22), fixing macOS Intel runner labels.",
+            "url": "https://github.com/explosion/gha-cibuildwheel/pull/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://explosion.ai/ on 2026-12-21 and searched explosion.ai for cymem, wheels, and RISC-V references."
+        },
+        "findings": "Explosion's official website (`https://explosion.ai/`) covers flagship products (spaCy, Prodigy, Ellf) and links to GitHub and blog posts. `cymem` has no standalone site outside GitHub and PyPI, and no RISC-V policy is published.",
+        "queries": [
+          "pi-web-access fetch_content https://explosion.ai/",
+          "pi-web-access web_search 'site:explosion.ai/blog cymem OR wheels OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Explosion AI website covering spaCy, Prodigy, Ellf, and consulting; contains no dedicated cymem documentation or RISC-V support policy.",
+            "url": "https://explosion.ai/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`explosion/cymem` (`v2.0.16`, `base_sha` `ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f`) is a small Cython/C++ extension library providing `Pool` and `Address` RAII memory helpers for Explosion's NLP stack (`preshed`, `thinc`, `spaCy`). It has zero runtime dependencies, zero architecture-specific native source code, and only pure-Python build and test dependencies (`setuptools`, `cython>=3.1`, `pytest`) available on public PyPI.\n\nWheels are built by `.github/workflows/cibuildwheel.yml`, which calls the shared reusable workflow `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml` on native per-architecture runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-latest`) using `pypa/cibuildwheel` v4.3.3 (which already ships pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images). Commit `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` on `explosion/gha-cibuildwheel` adds the `os-matrix` input needed to include `ubuntu-24.04-riscv`.\n\nThis is a refreshed plan for existing development PR `riseproject-upstreaming/cymem#1` (head `575d28df18a1ffe55222b01b3a4a6a5a3788e39c`). In the previous generation-0 attempt (`report-explosion--cymem--21-r1-49836448237`, `report-explosion--cymem--21-r2-49857273033`), fork CI passed on `tests.yml` (run `49861850857`), but `{debug}` commit `a03cc44` placed the `riscv64` `cibuildwheel` pytest override in `pyproject.toml`. When submission rewrite (`report-explosion--cymem--21-r3-49887049963`) dropped the `{debug}` commits, the clean head (`b5cd28f`) differed from the candidate head in a non-workflow file (`pyproject.toml`), blocking handoff because `tests.yml` cannot be dispatched on the clean head (`clean_head_ci_missing`). Per `@luhenry`'s refresh direction, this plan moves the `pyproject.toml` `riscv64` pytest override into a real (non-`{debug}`) commit alongside the `.github/workflows/cibuildwheel.yml` update, and restricts `{debug}` commits strictly to `.github/workflows/*` files.",
+    "tracking_issue_description_digest": "4d4608415a608a9327fb95a31e84a5778b6bbce101834ba280bc76a21855504f"
+  },
+  "digests": {
+    "artifact": "sha256:58969744d4d86af65592d07fa4d12008446771773a18eed433b2ff9de3677fe7"
+  },
+  "evidence_id": "plan-explosion--cymem--21-r6",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Refreshed plan for explosion/cymem (v2.0.16, tracking issue #21, existing fork PR riseproject-upstreaming/cymem#1). Decision remains develop (configuration_integration) with allowed_paths [.github/workflows/*, pyproject.toml]. Prior handoff stalled with clean_head_ci_missing because {debug} commit a03cc44 edited pyproject.toml, causing the clean head to differ from the candidate head in a non-workflow file while tests.yml cannot be dispatched on the clean head. Per owner refresh direction, the riscv64 cibuildwheel pytest override in pyproject.toml moves into a real (non-{debug}) commit alongside the .github/workflows/cibuildwheel.yml os-matrix update, and all {debug} commits are restricted strictly to .github/workflows/* files. Note also that .github/workflows/cibuildwheel.yml is now active on the fork as of 2026-12-21, enabling fork PR CI validation of native ubuntu-24.04-riscv wheel builds."
+}

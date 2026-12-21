@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T17:24:34.526094+00:00",
+  "cause": {
+    "id": "branch:b180b31b7b5c",
+    "type": "observation"
+  },
+  "contribution_id": "agronholm--cbor2/100",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50856997307
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

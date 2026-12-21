@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T16:48:43.361584+00:00",
+  "cause": {
+    "id": "comment-7919489413",
+    "type": "command"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 17
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50849756424
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 18
+  }
+}

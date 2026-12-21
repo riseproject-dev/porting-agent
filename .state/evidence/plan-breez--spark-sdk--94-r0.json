@@ -1,0 +1,840 @@
+{
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "./.github/actions/setup-build"
+            },
+            {
+              "name": "arduino/setup-protoc",
+              "sha": "c65c819552d16ad3c9b72d9dfd5ba5237b9c906b",
+              "version": "v3.0.0"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "sha": "d1527c8f67ef9af357290475d4af4b0fab8f12e0",
+              "version": "v2.9.3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        target: [\n          aarch64-unknown-linux-gnu,\n          x86_64-unknown-linux-gnu,\n        ]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-bindings-linux.yml",
+          "proposed_change": "Add `riscv64gc-unknown-linux-gnu` to `build` and `build-dummies` target matrices, add an apt step installing `gcc-riscv64-linux-gnu g++-riscv64-linux-gnu`, and set `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: /usr/bin/riscv64-linux-gnu-gcc`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "rustup (via rust-toolchain.toml 1.95.0)",
+            "arduino/setup-protoc@v3.0.0 (30.2)",
+            "apt gcc-*-linux-gnu"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "./.github/actions/setup-build"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        arch: [x86_64, aarch64]\n        python: [\"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish-python.yml",
+          "proposed_change": "Extend `build-linux-wheels` matrix to include `riscv64` mapped to Rust target `riscv64gc-unknown-linux-gnu` (downloading `bindings-riscv64gc-unknown-linux-gnu`) and tagging the wheel with the verified `manylinux_2_<glibc>_riscv64` platform tag.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "pip3 install wheel setuptools"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build Python wheels for 3.10 to 3.15",
+          "Pin h2, spark-primitives and CI build inputs",
+          "Move the binding generator to its own crate",
+          "Retry Gradle downloads in CI to avoid failed jobs",
+          "ci: package Linux JVM native libraries for KMP"
+        ],
+        "observations": "Recent commits on `main` predominantly use plain imperative sentence-case titles without a conventional-commit prefix (79% start with an uppercase letter, 0% end with a period, 0% carry `Signed-off-by:`), though optional prefixes like `ci:`, `chore:`, `fix:`, and `docs:` occasionally appear. Most PRs are squash-merged with `(#N)` appended by GitHub, and 82% of commits include an explanatory body. Avoid U+2014 in PR title/body because `cargo xtask check-rules --pr-text` rejects it.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 77,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "chore:",
+            "fix:",
+            "docs:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "7ae1a9fd..1d34e096 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `main` (`7ae1a9fd..1d34e096`): median title length 57, p90 77, max 102; 79% capitalized first word, 0% trailing periods, 0% Signed-off-by, 82% include a body.",
+            "url": "https://github.com/breez/spark-sdk/commits/1d34e096b2b0cae503a6b6779de4c8aa40962539"
+          },
+          {
+            "finding": "Recent Python wheel PR (`#1477`) uses plain imperative sentence-case title `Build Python wheels for 3.10 to 3.15` with a concise explanatory body.",
+            "url": "https://github.com/breez/spark-sdk/commit/88e596761ad066e02601d5f96b17cc4fcaea393b"
+          }
+        ],
+        "title_lengths": {
+          "max": 102,
+          "median": 57,
+          "p90": 77
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Standard GitHub fork-and-PR workflow with no CLA or DCO. Requires `make check` (`fmt-check`, `clippy-check`, `wasm-js-lint`, tests), focused single-topic PRs, and commit-style PR titles/descriptions.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/CONTRIBUTING.md"
+          },
+          {
+            "path": "DEVELOPMENT.md",
+            "summary": "Overview of crates and packages plus `make` targets for building, formatting, linting, and testing.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/DEVELOPMENT.md"
+          },
+          {
+            "path": "docs/dev/build-and-test.md",
+            "summary": "Detailed build prerequisites (`protobuf-compiler`, `libudev-dev`) and CI quality checks (`make check-rules`, `make deps-check`, `make docs-lint`, `make check-static`).",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/docs/dev/build-and-test.md"
+          }
+        ],
+        "instructions": [
+          "Use a topic branch on a fork and keep the PR focused on one coherent change without unrelated commits.",
+          "If the PR has one commit, match the PR title and description to the commit subject and body.",
+          "Do not use U+2014 (em-dash) in the PR title or body (`cargo xtask check-rules --pr-text` fails CI if present).",
+          "Run `make docs-lint` (typos, markdownlint, link checks) and `python3 -m unittest discover -s .github/scripts/tests -v` before opening the PR.",
+          "Update `crates/breez-sdk/bindings/langs/python/README.md` (`Supported Wheels` table) whenever the Python wheel matrix changes."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "REVIEW.md",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "docs/CONTRIBUTING.md",
+          "docs/dev/build-and-test.md",
+          "docs/dev/guide-docs.md"
+        ],
+        "sources": [
+          {
+            "finding": "Specifies fork-and-PR workflow, `cargo fmt`/`clippy`, `make check`, single-topic PRs, and commit-style PR titles/bodies.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents repository layout and `make build`, `make check`, `make fmt-check`, `make clippy-check`, and `make test` commands.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/DEVELOPMENT.md"
+          },
+          {
+            "finding": "Documents `make check-static`, `make check-rules`, `make deps-check`, `make docs-lint`, and required system dependencies (`protobuf-compiler`, `libudev-dev`).",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/docs/dev/build-and-test.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` shows only `actions/`, `scripts/`, and `workflows/`; no PR template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/breez/spark-sdk/tree/1d34e096b2b0cae503a6b6779de4c8aa40962539/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No CODEOWNERS file exists; `.github/` changes are always reviewed by core maintainers (`@roeierez`, `@dangeross`, `@JssDWt`, `@danielgranhao`).",
+          "Keep the existing `ubuntu-22.04` cross-compilation topology and per-Python (`cp310`-`cp315`) wheel packaging scheme.",
+          "Update `crates/breez-sdk/bindings/langs/python/README.md` (`Supported Wheels` table) in the same PR and pass `make docs-lint`.",
+          "Verify the new `riscv64gc-unknown-linux-gnu` build and wheel assembly via a `workflow_dispatch` dry-run (`publish: false`) on the fork and check the resulting binary's max `GLIBC_*` symbol version."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-bindings-linux.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects cross-compilation steps to follow the existing Ubuntu 22.04 apt toolchain pattern, keep dummy binary builds in sync, and include concrete build verification.",
+                "login": "dangeross",
+                "review_urls": [
+                  "https://github.com/breez/spark-sdk/pull/152",
+                  "https://github.com/breez/spark-sdk/pull/1266#pullrequestreview-5711572921"
+                ],
+                "role": "Core maintainer and author of build-bindings-linux.yml"
+              },
+              {
+                "expectations": "Requires human review for any `.github/` workflow change and expects release workflow edits to be verified with a dry-run (`publish: false`).",
+                "login": "roeierez",
+                "review_urls": [
+                  "https://github.com/breez/spark-sdk/pull/152#pullrequestreview-3150623339",
+                  "https://github.com/breez/spark-sdk/pull/858#pullrequestreview-4245666427"
+                ],
+                "role": "Core maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish-python.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal matrix additions preserving the per-Python (`cp310`-`cp315`) wheel scheme, dry-run verification, and synchronized documentation.",
+                "login": "roeierez",
+                "review_urls": [
+                  "https://github.com/breez/spark-sdk/pull/1477#discussion_r4925040909",
+                  "https://github.com/breez/spark-sdk/pull/152#pullrequestreview-3150623339"
+                ],
+                "role": "Core maintainer and PyPI owner of breez-sdk-spark"
+              },
+              {
+                "expectations": "Expects clean workflow structure, no stray untracked files, and explicit testing evidence for packaging changes.",
+                "login": "JssDWt",
+                "review_urls": [
+                  "https://github.com/breez/spark-sdk/pull/714#pullrequestreview-3914898340",
+                  "https://github.com/breez/spark-sdk/pull/858#discussion_r3201739539"
+                ],
+                "role": "Core maintainer who updated publish-python.yml for Python 3.14 and uniffi-bindgen"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "crates/breez-sdk/bindings/langs/python/README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects the `Supported Wheels` Markdown table to match the exact platforms and Python versions built by `publish-python.yml` and pass `make docs-lint`.",
+                "login": "roeierez",
+                "review_urls": [
+                  "https://github.com/breez/spark-sdk/pull/1477"
+                ],
+                "role": "Core maintainer and PyPI owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/build-bindings-linux.yml",
+          "git log and PR reviews for .github/workflows/publish-python.yml",
+          "git log and PR reviews for crates/breez-sdk/bindings/langs/python/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@roeierez` authored and merged the latest Python wheel matrix update touching `publish-python.yml` and `crates/breez-sdk/bindings/langs/python/README.md`.",
+            "url": "https://github.com/breez/spark-sdk/pull/1477"
+          },
+          {
+            "finding": "`@dangeross` authored `build-bindings-linux.yml` and `publish-python.yml`, reviewed and approved by `@roeierez` and `@danielgranhao`.",
+            "url": "https://github.com/breez/spark-sdk/pull/152"
+          },
+          {
+            "finding": "`@JssDWt` and `@roeierez` reviewed Linux native library packaging changes.",
+            "url": "https://github.com/breez/spark-sdk/pull/858"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add the `GNU/Linux riscv64` column to the `Supported Wheels` table in `crates/breez-sdk/bindings/langs/python/README.md`, matching PR `#1477`.",
+          "id": "python-readme-wheel-table",
+          "paths": [
+            "crates/breez-sdk/bindings/langs/python/README.md"
+          ],
+          "source_url": "https://github.com/breez/spark-sdk/pull/1477"
+        }
+      ]
+    },
+    "contribution_id": "breez--spark-sdk/94",
+    "dependency_graph": {
+      "assessment": "`breez-sdk-spark` 0.32.0 is a leaf PyPI package with zero runtime dependencies and zero indexed reverse dependencies. The graph metadata matches `crates/breez-sdk/bindings/langs/python/setup.py` (`python_requires='>=3.10'`, no `install_requires`) and PyPI JSON (`requires_dist: null`). Its Python build requirements (`setuptools` in `pyproject.toml`, plus `wheel` in `publish-python.yml`) are pure-Python `py3-none-any` wheels on public PyPI, so no `pypi.riseproject.dev` index or `PIP_EXTRA_INDEX_URL` configuration is needed. Native build dependencies live in the Rust Cargo workspace (`Cargo.lock`: `libsqlite3-sys 0.30.1`, `secp256k1-sys 0.10.1`/`0.11.0`, `ring 0.17.14`, `prost-build 0.13.5`, `uniffi 0.29.5`) rather than PyPI, and all build for `riscv64gc-unknown-linux-gnu`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark",
+      "query": {
+        "dependencies_and_revdeps_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName ?pred WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark> core:isDirectDependencyOf ?dep . BIND(\"rev_identity\" AS ?pred) } UNION { ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark> . ?ver core:isDirectDependencyOf ?dep . BIND(\"rev_version\" AS ?pred) } UNION { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark/0.32.0> . BIND(\"dep_of_0.32.0\" AS ?pred) } OPTIONAL { ?dep core:packageName ?depName } } LIMIT 100",
+        "package_metadata_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark/0.32.0> ?p ?o . } LIMIT 100"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "homepage": "https://github.com/breez/spark-sdk",
+        "latest_version": "0.32.0",
+        "license": "MIT",
+        "package_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/breez-sdk-spark",
+        "produced_binaries_count": 30,
+        "requires_python": ">=3.10",
+        "reverse_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`breez/spark-sdk` is a Rust workspace with UniFFI bindings shipping `breez-sdk-spark` on PyPI (`0.32.0`) for Python 3.10-3.15.",
+      "PyPI ships `x86_64` and `aarch64` Linux wheels built via cross-compilation on `ubuntu-22.04`, with no `riscv64` wheels or sdist.",
+      "All Rust/C native dependencies (`ring` 0.17.14, `libsqlite3-sys`, `secp256k1-sys`) and Python build tools support `riscv64` with zero runtime dependencies.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64gc-unknown-linux-gnu` cross-compilation and `riscv64` Python wheels.",
+      "Scope covers `.github/workflows/build-bindings-linux.yml`, `.github/workflows/publish-python.yml`, and `crates/breez-sdk/bindings/langs/python/README.md`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Roei Erez (`@roeierez`)",
+        "role": "Core maintainer, PyPI owner of `breez-sdk-spark`, authored and merged `#1477` (Python 3.10-3.15 wheels), reviewed `#152` and `#858`, triggers `publish.yml` releases.",
+        "sources": [
+          "https://github.com/breez/spark-sdk/pull/1477",
+          "https://github.com/breez/spark-sdk/pull/152#pullrequestreview-3150623339",
+          "https://pypi.org/pypi/breez-sdk-spark/0.32.0/json"
+        ]
+      },
+      {
+        "name": "Ross Savage (`@dangeross`)",
+        "role": "Core maintainer, authored `#152` (Linux binding cross-compilation and Python publishing workflows), reviewed `#714`, `#1266`, `#1338`, and `#1499`, triggers `publish.yml` releases.",
+        "sources": [
+          "https://github.com/breez/spark-sdk/pull/152",
+          "https://github.com/breez/spark-sdk/pull/714#pullrequestreview-3922326792",
+          "https://github.com/breez/spark-sdk/actions/runs/45627528990"
+        ]
+      },
+      {
+        "name": "Jesse de Wit (`@JssDWt`)",
+        "role": "Core maintainer, updated `publish-python.yml` (Python 3.14 support, `uniffi-bindgen` crate split), reviewed `#714`, `#858`, and `#1266`.",
+        "sources": [
+          "https://github.com/breez/spark-sdk/commit/9f9b089ad28b8ac778ad808bd6e66039e073799d",
+          "https://github.com/breez/spark-sdk/commit/4a5103366bd8d7d66662b5b80270182aedf92d6a",
+          "https://github.com/breez/spark-sdk/pull/858#discussion_r3201739539"
+        ]
+      },
+      {
+        "name": "Daniel Granhão (`@danielgranhao`)",
+        "role": "Core maintainer, pinned CI build inputs in `publish-python.yml`, reviewed `#152` and `#1266`.",
+        "sources": [
+          "https://github.com/breez/spark-sdk/commit/839dbe0c634c34dbe0930b2d4ab059ca8d1fbe88",
+          "https://github.com/breez/spark-sdk/pull/152#pullrequestreview-3150864213"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Workspace build: `make build` / `make build-release` (`cargo build --release` in `crates/breez-sdk/bindings` for the UniFFI `cdylib`).\n- Static checks and tests: `make check`, `make check-static`, `make fmt-check`, `make clippy-check`, `make deps-check`, `make docs-lint`, `make cargo-test`, `python3 -m unittest discover -s .github/scripts/tests -v`, and `cargo xtask check-rules`.\n- Release builds: `.github/workflows/publish.yml` dispatches `.github/workflows/build-bindings-linux.yml` (cross-compiling `libbreez_sdk_spark_bindings.so` on `ubuntu-22.04`) and `.github/workflows/publish-python.yml` (running `uniffi-bindgen` and `python3 setup.py bdist_wheel --plat-name ...` on `ubuntu-22.04`).",
+      "build_systems": [
+        "cargo",
+        "setuptools",
+        "make",
+        "gradle",
+        "dotnet",
+        "wasm-pack",
+        "just"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "Go",
+        "C#",
+        "Kotlin",
+        "Swift",
+        "Dart",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for latest release 0.32.0 lists 30 wheels for cp310-cp315 across manylinux_2_31_x86_64, manylinux_2_31_aarch64, macosx_11_0_universal2, win_amd64, and win32; no riscv64 wheels and no sdist.",
+          "kind": "pypi",
+          "name": "breez-sdk-spark",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/breez-sdk-spark/"
+        },
+        {
+          "evidence": "GitHub releases tag source versions (latest 0.32.0); the Rust crate is consumed as a git dependency and is not published on crates.io.",
+          "kind": "github_release",
+          "name": "breez/spark-sdk",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/breez/spark-sdk/releases"
+        },
+        {
+          "evidence": "Publishes architecture-independent WebAssembly bindings (0.32.0) for Node.js >= 22, web, and Deno.",
+          "kind": "npm",
+          "name": "@breeztech/breez-sdk-spark",
+          "riscv64": "not_applicable",
+          "url": "https://www.npmjs.com/package/@breeztech/breez-sdk-spark"
+        },
+        {
+          "evidence": "Tagged releases up to v0.32.0 bundle prebuilt Linux shared libraries for linux-amd64 and linux-aarch64 only (via publish-golang.yml).",
+          "kind": "go_module",
+          "name": "github.com/breez/breez-sdk-spark-go",
+          "riscv64": "absent",
+          "url": "https://github.com/breez/breez-sdk-spark-go"
+        },
+        {
+          "evidence": "NuGet package bundles linux-x64 and linux-arm64 native libraries from build-bindings-linux.yml.",
+          "kind": "other",
+          "name": "Breez.Sdk.Spark (NuGet)",
+          "riscv64": "absent",
+          "url": "https://www.nuget.org/packages/Breez.Sdk.Spark"
+        },
+        {
+          "evidence": "Kotlin Multiplatform JVM artifact bundles linux-x86-64 and linux-aarch64 native libraries from build-bindings-linux.yml.",
+          "kind": "maven",
+          "name": "breez-sdk-spark-kmp",
+          "riscv64": "absent",
+          "url": "https://github.com/breez/spark-sdk/blob/main/.github/workflows/publish-kotlin-multiplatform.yml"
+        }
+      ],
+      "riscv64_toolchain": "- Rust toolchain: `rust-toolchain.toml` pins Rust `1.95.0`, where `riscv64gc-unknown-linux-gnu` is an official Tier 2 with Host Tools target installable via `rustup target add riscv64gc-unknown-linux-gnu`.\n- Cross-compilation C/C++ toolchain on `ubuntu-22.04`: `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu` are available in Ubuntu 22.04's standard apt repositories, matching the existing `gcc-aarch64-linux-gnu` / `g++-aarch64-linux-gnu` cross-compile steps in `.github/workflows/build-bindings-linux.yml`.\n- Native crate audit (`Cargo.lock`): `libsqlite3-sys 0.30.1` (bundled SQLite), `secp256k1-sys 0.10.1`/`0.11.0`, `ring 0.17.14` (supports `riscv64gc-unknown-linux-gnu`), `prost-build 0.13.5` (uses `protoc 30.2` from `.github/actions/setup-build`), and `uniffi 0.29.5`. No Linux `target_arch` conditionals exist in `crates/`.\n- Python tooling: `breez-sdk-spark` has zero runtime dependencies (`requires_dist: null`) and pure-Python build tools (`setuptools`, `wheel`, both `py3-none-any` on public PyPI). No `pypi.riseproject.dev` index is required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-bindings-linux.yml",
+        ".github/workflows/publish-python.yml",
+        "crates/breez-sdk/bindings/langs/python/README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the 3-file patch on the fork branch `riscv64-dev`.",
+        "Run `build-bindings-linux.yml` and `publish.yml` (`packages-to-publish: '[\"python\"]'`, `publish: false`) on the fork to verify `riscv64gc-unknown-linux-gnu` cross-compilation and wheel generation.",
+        "Inspect the generated `libbreez_sdk_spark_bindings.so` with `readelf -V` to confirm the `manylinux_2_*_riscv64` tag matches its max `GLIBC_*` symbol version, and verify `import breez_sdk_spark` inside the `linux/riscv64` Docker image.",
+        "Run `make docs-lint`, `python3 -m unittest discover -s .github/scripts/tests -v`, and `cargo xtask check-rules` before nominating for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `riscv64gc-unknown-linux-gnu` to the `build` and `build-dummies` matrices, install `gcc-riscv64-linux-gnu g++-riscv64-linux-gnu`, and set `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: /usr/bin/riscv64-linux-gnu-gcc` (plus `CC_riscv64gc_unknown_linux_gnu` / `CXX_riscv64gc_unknown_linux_gnu` if required by `cc`). `.github/actions/setup-build/action.yaml` and `.cargo/config.toml` need no changes.",
+          "paths": [
+            ".github/workflows/build-bindings-linux.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No test workflow changes are needed. `ci.yaml` lint/test/workflow-script checks run on fork PRs without modification, and the worker will verify the cross-compiled `riscv64` wheel via `workflow_dispatch` dry-run (`publish: false`) plus an import smoke test in the `linux/riscv64` reproduction container.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Extend `build-linux-wheels` to include `riscv64`, mapping `arch: riscv64` to Rust artifact `bindings-riscv64gc-unknown-linux-gnu` and the verified `manylinux_2_<glibc>_riscv64` wheel tag across Python 3.10-3.15. `.github/workflows/publish.yml` and sibling `publish-*.yml` workflows require no edits.",
+          "paths": [
+            ".github/workflows/publish-python.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`crates/breez-sdk/bindings/langs/python/setup.py` and `pyproject.toml` are already architecture-independent (`package_data` bundles `*.so`, `python_requires='>=3.10'`, no `install_requires`, `requires = ['setuptools']`) and need no edits.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Add the `GNU/Linux riscv64` column to the `Supported Wheels` table for Python 3.10-3.15, matching PR `#1477`. `docs/breez-sdk/src/guide/install_python.md` does not enumerate architectures and needs no edit.",
+          "paths": [
+            "crates/breez-sdk/bindings/langs/python/README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No architecture-specific Linux source changes are needed: `crates/` has no Linux `target_arch` conditionals (the only `CARGO_CFG_TARGET_ARCH` check in `crates/breez-sdk/bindings/build.rs` is Android `x86_64`), and all native dependencies (`libsqlite3-sys 0.30.1`, `secp256k1-sys`, `ring 0.17.14`) already support `riscv64gc-unknown-linux-gnu`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream `breez/spark-sdk` publishes `breez-sdk-spark` (`0.32.0`) on PyPI with 30 binary wheels for Python 3.10 to 3.15 across Linux `x86_64` and `aarch64`, macOS `universal2`, and Windows `amd64`/`win32`, with no sdist and no `riscv64` wheels. There are no prior RISC-V issues, PRs, or maintainer objections.\n\n**Existing architecture precedent (shared cross-compilation on `ubuntu-22.04`):**\n- `.github/workflows/build-bindings-linux.yml` runs on `ubuntu-22.04` (`x86_64`) and cross-compiles `aarch64-unknown-linux-gnu` and `x86_64-unknown-linux-gnu` using `rustup target add`, apt `gcc-*-linux-gnu` / `g++-*-linux-gnu`, and `CARGO_TARGET_*_LINKER`.\n- `.github/workflows/publish-python.yml` (`build-linux-wheels`) also runs on `ubuntu-22.04` (`x86_64`), downloading the prebuilt `bindings-<target>` `.so` and `bindings-python` `.py` files and running `python3 setup.py bdist_wheel --plat-name ...` for Python 3.10-3.15.\n- Because the established topology is shared `ubuntu-22.04` cross-compilation (not native per-architecture runners), `riscv64` should follow the exact same shared cross-compilation path rather than introducing `ubuntu-24.04-riscv`.\n\n**Technical details and risks:**\n- Rust 1.95.0 (`rust-toolchain.toml`) includes `riscv64gc-unknown-linux-gnu` as Tier 2 with Host Tools, and Ubuntu 22.04 ships `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu`.\n- Target-triple vs wheel-arch naming mismatch: unlike `x86_64` and `aarch64`, the Rust target is `riscv64gc-unknown-linux-gnu` while the Python wheel arch is `riscv64`, so `publish-python.yml` must map `arch` to its Rust `target` (e.g. via `matrix.include`) when downloading `bindings-<target>`.\n- `manylinux` glibc tag accuracy: `ubuntu-22.04` ships glibc 2.35; the worker must inspect the cross-compiled `libbreez_sdk_spark_bindings.so` with `readelf -V` to verify its maximum required `GLIBC_*` symbol version and use the matching PEP 600 tag (`manylinux_2_35_riscv64` if `GLIBC_2.34`/`2.35` symbols are referenced, or `manylinux_2_31_riscv64` if `<= 2.31`), and smoke-test importing the resulting wheel in the `linux/riscv64` Docker reproduction image.\n- Non-Python consumers (`publish-csharp.yml`, `publish-golang.yml`, `publish-kotlin-multiplatform.yml`) download `bindings-aarch64-unknown-linux-gnu` and `bindings-x86_64-unknown-linux-gnu` by explicit name, so adding `bindings-riscv64gc-unknown-linux-gnu` is non-breaking.",
+      "required_changes": [
+        "Add `riscv64gc-unknown-linux-gnu` cross-compilation (`gcc-riscv64-linux-gnu`, `g++-riscv64-linux-gnu`, `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER`) and dummy target entry to `.github/workflows/build-bindings-linux.yml`.",
+        "Extend `build-linux-wheels` in `.github/workflows/publish-python.yml` to map `riscv64` to `bindings-riscv64gc-unknown-linux-gnu` and package Python 3.10-3.15 wheels with the verified `manylinux_2_<glibc>_riscv64` tag.",
+        "Add a `GNU/Linux riscv64` column to the `Supported Wheels` table in `crates/breez-sdk/bindings/langs/python/README.md`."
+      ],
+      "why": [
+        "`breez-sdk-spark` 0.32.0 on PyPI lacks `riscv64` wheels and has no sdist, while its Rust bindings already build cleanly on `riscv64`.",
+        "Upstream already cross-compiles Linux `x86_64` and `aarch64` bindings and packages Linux wheels on shared `ubuntu-22.04` runners.",
+        "All Rust/C native deps (`ring` 0.17.14, `libsqlite3-sys`, `secp256k1-sys`) and pure-Python build tools (`setuptools`, `wheel`) support `riscv64` without extra indexes.",
+        "A 3-file `configuration_integration` patch adds `riscv64gc-unknown-linux-gnu` cross-compilation, `riscv64` wheels, and the README table column."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Breez official blog on blog.breez.technology (Medium) for Spark SDK announcements and any Linux/architecture/RISC-V posts."
+        },
+        "findings": "Breez publishes product and partner announcements on `https://blog.breez.technology/` (hosted on Medium; direct HTTP fetch returned 403, indexed passages retrieved via web search). Posts announce the Breez + Spark SDK launch (May 2025) and partner integrations, with no posts discussing RISC-V or restricting Linux architectures.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['site:breez.technology/blog spark sdk', 'site:medium.com/breez-technology spark sdk', 'site:blog.breez.technology riscv OR riscv64 OR arm64 OR linux'])"
+        ],
+        "sources": [
+          {
+            "finding": "May 2025 announcement by Roy Sheinfeld introducing the Breez SDK Spark implementation; focuses on Lightning/Spark Layer 2 integration, no architecture restrictions.",
+            "url": "https://blog.breez.technology/breez-spark-a-new-way-to-build-on-bitcoin-5abc3fb515cb"
+          },
+          {
+            "finding": "Q2 2026 partner roundup on blog.breez.technology; no RISC-V or Linux packaging announcements.",
+            "url": "https://blog.breez.technology/the-breez-sdk-class-of-q2-2026-e26c6a0efeb0"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full commit history of build-bindings-linux.yml and publish-python.yml, recent publish.yml workflow runs, ci.yaml, cli-ci.yml, and all sibling publish-*.yml workflows."
+        },
+        "findings": "Linux native libraries are built via cross-compilation on shared `ubuntu-22.04` runners in `.github/workflows/build-bindings-linux.yml` (2 commits since creation in `#152`) and consumed by `publish-python.yml`, `publish-csharp.yml`, `publish-golang.yml`, and `publish-kotlin-multiplatform.yml`.\n\nEach non-Python consumer downloads `bindings-aarch64-unknown-linux-gnu` and `bindings-x86_64-unknown-linux-gnu` explicitly by name, so adding `riscv64gc-unknown-linux-gnu` to `build-bindings-linux.yml` is non-breaking. Neither `build-bindings-linux.yml`, `publish-python.yml`, nor `publish.yml` has fork guards; `publish.yml` supports `workflow_dispatch` with `publish: false` for dry-run verification on forks. In `ci.yaml`, `clippy`, `lint`, `test`, `wasm-test`, `flutter`, and `docs` run on fork PRs, while Docker-based `itest` jobs skip fork PRs due to private operator images.",
+        "queries": [
+          "mcp__github_authenticated__list_commits(owner=breez, repo=spark-sdk, path=.github/workflows/build-bindings-linux.yml)",
+          "mcp__github_authenticated__list_commits(owner=breez, repo=spark-sdk, path=.github/workflows/publish-python.yml)",
+          "mcp__github_authenticated__actions_list(owner=breez, repo=spark-sdk, method=list_workflow_runs, resource_id=publish.yml)",
+          "Inspected local checkout ./fork/.github/workflows/ and ./fork/.github/actions/setup-build/action.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Cross-compiles `aarch64-unknown-linux-gnu` and `x86_64-unknown-linux-gnu` on `ubuntu-22.04` using apt cross-compilers and `CARGO_TARGET_*_LINKER`, uploading `bindings-<target>` artifacts; also has a `build-dummies` job.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/.github/workflows/build-bindings-linux.yml"
+          },
+          {
+            "finding": "Generates Python UniFFI bindings once in `build-language-bindings`, then builds Linux wheels on `ubuntu-22.04` for `arch: [x86_64, aarch64]` and `python: ['3.10'..'3.15']` via `setup.py bdist_wheel --plat-name manylinux_2_31_<arch>`.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/.github/workflows/publish-python.yml"
+          },
+          {
+            "finding": "Recent successful `publish.yml` workflow_dispatch run by `@roeierez` for `0.29.0`, orchestrating all `build-bindings-*` and `publish-*` reusable workflows.",
+            "url": "https://github.com/breez/spark-sdk/actions/runs/46031431651"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root documentation, developer guides under docs/dev/, Python installation guide, Python bindings README, and xtask rule checks."
+        },
+        "findings": "Contribution and build documentation is thorough across `CONTRIBUTING.md`, `DEVELOPMENT.md`, `REVIEW.md`, and `docs/dev/`.\n\nKey requirements for this change:\n- `crates/breez-sdk/bindings/langs/python/README.md` holds the `Supported Wheels` table and must add a `GNU/Linux riscv64` column.\n- `docs/breez-sdk/src/guide/install_python.md` only documents `pip install breez-sdk-spark` and the Python 3.10+ minimum without listing architectures, so it needs no edit.\n- `ci.yaml` runs `make fmt-check`, `python3 -m unittest discover -s .github/scripts/tests -v`, `cargo xtask check-rules --pr-text ...` (which rejects U+2014 in PR text), `make deps-check`, and `make docs-lint`.",
+        "highlights": [
+          "`crates/breez-sdk/bindings/langs/python/README.md` maintains the `Supported Wheels` table and must add `GNU/Linux riscv64`.",
+          "`ci.yaml` runs `cargo xtask check-rules --pr-text` (rejects U+2014 in PR title/body) and `make docs-lint` (typos, markdownlint, links).",
+          "No CLA, DCO, or `PULL_REQUEST_TEMPLATE` is required; `CONTRIBUTING.md` uses a standard fork-and-PR workflow."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/DEVELOPMENT.md, ./fork/REVIEW.md",
+          "Read ./fork/docs/dev/build-and-test.md, ./fork/docs/dev/guide-docs.md, ./fork/docs/breez-sdk/src/guide/install_python.md",
+          "Read ./fork/crates/breez-sdk/bindings/langs/python/README.md and ./fork/crates/xtask/src/rules.rs"
+        ],
+        "sources": [
+          {
+            "finding": "Documents fork-and-PR workflow, `cargo fmt`/`clippy`, `make check`, commit-to-PR title conventions, and avoiding unrelated commits.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Maintains the `Supported Wheels` matrix table listing `GNU/Linux amd64`, `GNU/Linux arm64v8`, macOS, and Windows for Python 3.10-3.15.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/crates/breez-sdk/bindings/langs/python/README.md"
+          },
+          {
+            "finding": "Automated `cargo xtask check-rules` enforced by `ci.yaml` lint job, including `pr_text_dashes` which rejects U+2014 in PR titles and bodies.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/crates/xtask/src/rules.rs"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for breez, spark-sdk, and breez-sdk-spark."
+        },
+        "findings": "No project report exists in `riseproject-dev/sw-ecosystem` for `breez/spark-sdk` or `breez-sdk-spark`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching all 6,572 lines of projects.yml; only unrelated Apache Spark appears.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no report for `breez/spark-sdk` or `breez-sdk-spark` (only unrelated `apache-spark.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line manifest contains no entry for `breez`, `spark-sdk`, or `breez-sdk-spark` (only unrelated `Apache Spark`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative repository README.md Support section, docs.breez.technology header links, and web search for any Breez mailing list or archive."
+        },
+        "findings": "Breez does not maintain a public mailing list for `spark-sdk`. Authoritative project channels in `README.md` and `docs.breez.technology` are GitHub issues/PRs, Telegram (`https://t.me/breezsdk`), and direct email (`contact@breez.technology`).",
+        "justification": "Discovery via README.md, docs.breez.technology, and web search confirms Breez operates no public mailing list for spark-sdk; developer support uses GitHub and Telegram.",
+        "queries": [
+          "Read ./fork/README.md Support section for official communication channels",
+          "mcp__pi_web_access__web_search(queries=['breez technology mailing list OR forum OR discord OR telegram', 'breez spark sdk mailing list archive'])"
+        ],
+        "sources": [
+          {
+            "finding": "Support section lists only the Telegram channel (`https://t.me/breezsdk`) and `contact@breez.technology`; no mailing list exists.",
+            "url": "https://github.com/breez/spark-sdk/blob/1d34e096b2b0cae503a6b6779de4c8aa40962539/README.md"
+          },
+          {
+            "finding": "Official docs header links only Home, GitHub, and Telegram (`https://t.me/breezsdk`); no mailing list or public forum is linked.",
+            "url": "https://docs.breez.technology/guide/install_python.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and inline review threads on PRs modifying Python wheel publishing, Linux bindings, and CI workflows (`#152`, `#714`, `#854`, `#858`, `#1266`, `#1338`, `#1477`, `#1499`)."
+        },
+        "findings": "Active maintainers reviewing CI, Linux bindings, and Python packaging are `@roeierez` (PyPI owner), `@dangeross`, `@JssDWt`, and `@danielgranhao`.\n\nKey reviewer expectations:\n- Changes under `.github/` always require human review; maintainers value a dry-run (`publish: false`) verification of `build-bindings-linux.yml` / `publish-python.yml`.\n- Keep packaging scope minimal and consistent with existing conventions: in `#1477`, `@roeierez` explicitly deferred changing wheel tagging style (`cp3X` -> `py3-none`), so our patch should keep the existing `cp310`-`cp315` wheel structure and only add `riscv64`.\n- Keep `crates/breez-sdk/bindings/langs/python/README.md` in sync with `.github/workflows/publish-python.yml`.",
+        "highlights": [
+          "`@roeierez` owns `breez-sdk-spark` on PyPI and expects `crates/breez-sdk/bindings/langs/python/README.md` updated whenever the Python wheel matrix changes (`#1477`).",
+          "Keep the existing per-Python (`cp310`-`cp315`) wheel scheme; `@roeierez` explicitly kept it in `#1477` rather than refactoring to `py3-none`.",
+          "Changes under `.github/` always require human review, and `@dangeross`/`@JssDWt` expect concrete build/dry-run test evidence."
+        ],
+        "queries": [
+          "mcp__github_authenticated__pull_request_read(owner=breez, repo=spark-sdk, pullNumber=1477, method=get_reviews & get_review_comments)",
+          "mcp__github_authenticated__pull_request_read(owner=breez, repo=spark-sdk, pullNumber=152, method=get_reviews)",
+          "mcp__github_authenticated__pull_request_read(owner=breez, repo=spark-sdk, pullNumber=858, method=get_reviews & get_review_comments)",
+          "mcp__github_authenticated__pull_request_read(owner=breez, repo=spark-sdk, pullNumber=714 & 1266 & 1499, method=get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "`@roeierez` kept per-version wheels in `publish-python.yml` rather than switching to a single `py3-none-<platform>` wheel without an explicit packaging decision, and updated `README.md` + `install_python.md` in lockstep.",
+            "url": "https://github.com/breez/spark-sdk/pull/1477#discussion_r4925040909"
+          },
+          {
+            "finding": "`@roeierez` and `@danielgranhao` approved `@dangeross`'s initial Linux cross-compilation and Python publishing workflows.",
+            "url": "https://github.com/breez/spark-sdk/pull/152#pullrequestreview-3150623339"
+          },
+          {
+            "finding": "`@JssDWt` and `@roeierez` reviewed Linux native library packaging additions cleanly, checking hygiene like `.gitignore` and artifact wiring.",
+            "url": "https://github.com/breez/spark-sdk/pull/858#discussion_r3201739539"
+          },
+          {
+            "finding": "`@dangeross` and `@JssDWt` explicitly ask contributors to confirm testing of packaging and binding changes before approval.",
+            "url": "https://github.com/breez/spark-sdk/pull/714#pullrequestreview-3914898340"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified PyPI (0.32.0), RISE PyPI index (0.24.1), npm (0.32.0), crates.io (absent), NuGet, and all separate GitHub release repositories (Go, Swift, Flutter, React Native)."
+        },
+        "findings": "All language bindings are released from `.github/workflows/publish.yml` in `breez/spark-sdk`.\n\n- PyPI (`breez-sdk-spark` `0.32.0`): 30 wheels for Python 3.10-3.15 (`manylinux_2_31_x86_64`, `manylinux_2_31_aarch64`, `macosx_11_0_universal2`, `win_amd64`, `win32`), no sdist, no `riscv64` wheels.\n- RISE PyPI (`https://pypi.riseproject.dev/simple/breez-sdk-spark/`): hosts `0.24.1` `riscv64` wheels for `cp312`-`cp314`.\n- Separate release repositories exist for Go (`breez/breez-sdk-spark-go`), Swift (`breez/breez-sdk-spark-swift`), Flutter (`breez/breez-sdk-spark-flutter`), and React Native (`breez/breez-sdk-spark-react-native`), plus npm (`@breeztech/breez-sdk-spark`), NuGet (`Breez.Sdk.Spark`), and Breez Maven (`breez-sdk-spark-kmp`). `breez-sdk-spark` is not published on crates.io.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/breez-sdk-spark/0.32.0/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/breez-sdk-spark/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://registry.npmjs.org/@breeztech/breez-sdk-spark/latest', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://crates.io/api/v1/crates/breez-sdk-spark', mode='raw')",
+          "mcp__github_authenticated__list_tags(owner=breez, repo=breez-sdk-spark-go) & list_releases on swift/flutter/react-native repos"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 0.32.0 (2026-12-16) has 30 wheels for cp310-cp315 across manylinux_2_31_x86_64, manylinux_2_31_aarch64, macosx_11_0_universal2, win_amd64, and win32; `requires_python: '>=3.10'`, `requires_dist: null`, no sdist, no riscv64 wheels.",
+            "url": "https://pypi.org/pypi/breez-sdk-spark/0.32.0/json"
+          },
+          {
+            "finding": "RISE index hosts 0.24.1 riscv64 wheels (`cp312`, `cp313`, `cp314`, `manylinux_2_34_riscv64.manylinux_2_39_riscv64`), confirming downstream buildability.",
+            "url": "https://pypi.riseproject.dev/simple/breez-sdk-spark/"
+          },
+          {
+            "finding": "Separate Go bindings release repository tagged up to `v0.32.0`, populated by `.github/workflows/publish-golang.yml`.",
+            "url": "https://github.com/breez/breez-sdk-spark-go"
+          },
+          {
+            "finding": "Publishes `@breeztech/breez-sdk-spark` 0.32.0 WASM package for Node >= 22, web, and Deno.",
+            "url": "https://registry.npmjs.org/@breeztech/breez-sdk-spark/latest"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), live tracking issue comments (0 comments), and linked downstream recipe."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#94` (opened by `@luhenry`) requests upstream riscv64 support for `breez-sdk-spark` from `breez/spark-sdk`. There are no comments, no earlier plans, and no earlier worker attempts in `history.json`.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` already built `0.24.1` wheels for Python 3.12-3.14 on `riscv64` (`manylinux_2_34_riscv64.manylinux_2_39_riscv64`) by compiling `crates/breez-sdk/bindings` and running `uniffi-bindgen`.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#94",
+          "mcp__github_authenticated__issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=94, method=get_comments)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-breez-sdk-spark.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting `breez-sdk-spark` riscv64 upstreaming for `breez/spark-sdk`. Notes Level-0 candidate with `setuptools` build requirement and no runtime dependencies; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/94"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `breez-sdk-spark` on riscv64 by compiling `crates/breez-sdk/bindings/Cargo.toml` with Cargo + `protoc` and generating Python UniFFI bindings, proving the Rust crate builds cleanly for riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-breez-sdk-spark.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus (open and closed) across RISC-V, architecture, Linux, wheel, and Python queries; zero RISC-V issues found."
+        },
+        "findings": "No upstream issues in `breez/spark-sdk` mention RISC-V, `riscv64`, `rv64`, `RVV`, or Linux Python wheel architecture requests. There are no prior rejections or objections to `riscv64` support.",
+        "queries": [
+          "mcp__github_authenticated__search_issues(owner=breez, repo=spark-sdk, query='riscv riscv64 rv64 rvv')",
+          "mcp__github_authenticated__search_issues(owner=breez, repo=spark-sdk, query='linux arm64 aarch64 architecture wheel platform')",
+          "mcp__github_authenticated__search_issues(owner=breez, repo=spark-sdk, query='linux wheel arm64 aarch64 python')"
+        ],
+        "sources": [
+          {
+            "finding": "All RISC-V, riscv64, rv64, RVV, and Linux Python wheel architecture searches returned 0 matching issues.",
+            "url": "https://github.com/breez/spark-sdk/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V (0 matches) and inspected all PRs touching Linux binding builds and Python wheel publishing (`#152`, `#714`, `#854`, `#858`, `#1266`, `#1338`, `#1477`, `#1499`)."
+        },
+        "findings": "There are 0 upstream PRs mentioning RISC-V or `riscv64`.\n\nRelevant architecture and Python packaging precedent:\n- `#152` introduced Linux cross-compilation in `.github/workflows/build-bindings-linux.yml` (`ubuntu-22.04` with `gcc-aarch64-linux-gnu` and `gcc-x86-64-linux-gnu`) and wheel packaging in `.github/workflows/publish-python.yml`.\n- `#1477` (Dec 2026) updated the Python matrix to 3.10-3.15 and established that Python wheel matrix changes must also update the `Supported Wheels` table in `crates/breez-sdk/bindings/langs/python/README.md`.",
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(owner=breez, repo=spark-sdk, query='riscv OR riscv64 OR rv64')",
+          "mcp__github_authenticated__search_pull_requests(owner=breez, repo=spark-sdk, query='build-bindings-linux OR publish-python')",
+          "mcp__github_authenticated__search_pull_requests(owner=breez, repo=spark-sdk, query='aarch64 OR arm64 linux')",
+          "mcp__github_authenticated__search_pull_requests(owner=breez, repo=spark-sdk, query='cibuildwheel OR pypi OR uniffi OR release')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@roeierez` (Dec 2026) updating Python wheels to 3.10-3.15 across `.github/workflows/publish-python.yml`, `crates/breez-sdk/bindings/langs/python/setup.py`, `crates/breez-sdk/bindings/langs/python/README.md`, and `docs/breez-sdk/src/guide/install_python.md`.",
+            "url": "https://github.com/breez/spark-sdk/pull/1477"
+          },
+          {
+            "finding": "Merged PR by `@dangeross` (approved by `@roeierez` and `@danielgranhao`) that introduced `.github/workflows/build-bindings-linux.yml` and `.github/workflows/publish-python.yml` using shared `ubuntu-22.04` cross-compilation.",
+            "url": "https://github.com/breez/spark-sdk/pull/152"
+          },
+          {
+            "finding": "Merged PR adding Linux JVM native libraries for KMP from `build-bindings-linux.yml`, reviewed by `@JssDWt`, `@hydra-yse`, and `@roeierez`.",
+            "url": "https://github.com/breez/spark-sdk/pull/858"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched breez.technology and docs.breez.technology for Breez Spark SDK platform documentation and any RISC-V references, and fetched the live Python installation page."
+        },
+        "findings": "The official Breez website (`https://breez.technology/sdk/`) and SDK documentation (`https://docs.breez.technology/`) describe multi-language support including Python (`breez-sdk-spark`) and Rust (`breez/spark-sdk` git dependency), with no mentions of or objections to RISC-V.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['breez spark-sdk site:breez.technology', 'site:breez.technology riscv OR riscv64'])",
+          "mcp__pi_web_access__fetch_content(url='https://docs.breez.technology/guide/install_python.html', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Breez SDK product page describing instant bitcoin and stablecoin integration across mobile, desktop, web, and server platforms; no RISC-V restrictions or mentions.",
+            "url": "https://breez.technology/sdk/"
+          },
+          {
+            "finding": "Live rendered guide matching `docs/breez-sdk/src/guide/install_python.md`: recommends `pip install breez-sdk-spark` on Python 3.10+, with no architecture restrictions.",
+            "url": "https://docs.breez.technology/guide/install_python.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`breez/spark-sdk` is a Rust workspace (Rust 1.95.0, edition 2024) implementing the Breez SDK on Spark's Bitcoin Layer 2 infrastructure, with UniFFI 0.29.5 bindings for Python, Go, C#, Kotlin Multiplatform, Android, Swift, Flutter, React Native, and WASM.\n\nIts Python package `breez-sdk-spark` (latest release `0.32.0` on PyPI) ships 30 binary wheels across Python 3.10 to 3.15 for Linux `x86_64` and `aarch64`, macOS `universal2`, and Windows `amd64`/`win32`, with no sdist and no `riscv64` wheels. Upstream has no prior RISC-V issues or PRs.\n\nLinux bindings are already cross-compiled on shared `ubuntu-22.04` runners in `.github/workflows/build-bindings-linux.yml`, and Linux wheels are assembled on `ubuntu-22.04` in `.github/workflows/publish-python.yml`. `breez-sdk-spark` has zero Python runtime dependencies and only pure-Python build dependencies (`setuptools`, `wheel`), and RISE's downstream recipe has already proven the Rust bindings crate builds on `riscv64`. A bounded `configuration_integration` patch can add `riscv64gc-unknown-linux-gnu` to the shared Linux cross-compilation matrix, package `riscv64` wheels in `publish-python.yml`, and update the supported wheels table in `crates/breez-sdk/bindings/langs/python/README.md`.",
+    "tracking_issue_description_digest": "4fbf0a7572557753558858eb816fa54be575f6f5dab282f80843e64908eb23df"
+  },
+  "digests": {
+    "artifact": "sha256:d3bb3aad2d01943362d08375764ac4d2474f8edf5fb494f1d09a7f52e2ea43fe"
+  },
+  "evidence_id": "plan-breez--spark-sdk--94-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution for breez/spark-sdk (breez-sdk-spark): add riscv64gc-unknown-linux-gnu cross-compilation to .github/workflows/build-bindings-linux.yml, package Python 3.10-3.15 riscv64 wheels in .github/workflows/publish-python.yml, and add GNU/Linux riscv64 to crates/breez-sdk/bindings/langs/python/README.md. Zero Python runtime dependencies; all Rust/C native dependencies and pure-Python build tools support riscv64 without extra indexes."
+}

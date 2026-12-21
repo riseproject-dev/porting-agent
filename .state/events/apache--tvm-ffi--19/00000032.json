@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-21T17:07:03.515198+00:00",
+  "cause": {
+    "id": "50850000203",
+    "type": "result"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "evidence_id": "submission-rewrite-apache--tvm-ffi--19-r8-50850000203",
+    "from_state": "handoff.preparing",
+    "reasons": [
+      "check: the title 'Enable Linux riscv64 wheels and tests' starts with none of the prefixes ['[CI]', '[BUILD]', '[FIX]', '[FEAT]', '[DOC]', 'ci:', 'fix(packaging):', 'chore(ci):']"
+    ],
+    "report_evidence_id": "report-apache--tvm-ffi--19-r8-50850000203",
+    "to_state": "development.fix_needed",
+    "verb": "reject_submission_rewrite",
+    "verdict": "fail"
+  },
+  "from": {
+    "activity": "preparing",
+    "phase": "handoff",
+    "revision": 8
+  },
+  "kind": "reject_submission_rewrite",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50853619646
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 9
+  }
+}

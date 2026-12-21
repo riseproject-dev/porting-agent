@@ -1,0 +1,720 @@
+{
+  "collected_at": "2026-12-21T15:45:12.748616+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "generator": "cibuildwheel",
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/build_wheels.yml",
+          "proposed_change": "diff --git a/.github/workflows/build_wheels.yml b/.github/workflows/build_wheels.yml\n--- a/.github/workflows/build_wheels.yml\n+++ b/.github/workflows/build_wheels.yml\n@@ -19,7 +19,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-latest]\n@@ -31,6 +31,7 @@ jobs:\n     - uses: actions/setup-python@v5\n       name: Install Python\n+      if: matrix.os != 'ubuntu-24.04-riscv'\n       with:\n         python-version: '3.12'",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Linux arm64 support and require Python 3.10+",
+          "Use Python 3.12 host to get cibuildwheel 3.x with Python 3.14 support",
+          "setup.py: remove unnecessary setup in custom build_ext",
+          "only require cmake/ninja/skbuild for wheel build, not sdist",
+          "Handle importlib.resources.path removal in Python 3.13"
+        ],
+        "observations": "Commits use concise, imperative-mood subjects without a required Conventional Commits prefix (occasional filename prefixes like `setup.py: ...` appear, but most commits are plain imperative sentences). Both capitalized and lowercase first words are common (28 upper, 55 lower, 12 other/punctuation), trailing periods are avoided (1/95), and bodies are optional (30/95 include a short explanation or bullet list, as in PR `#32`). PRs are merged with standard merge commits (`Merge pull request #N from ...`), and no DCO `Signed-off-by:` or CLA trailer is used.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 95,
+          "range": "fb2b59bc371d..c64587bf9889 (all 95 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 95 non-merge commits in `master` (`fb2b59bc371d..c64587bf9889`): median subject 46 chars, p90 73 chars, max 89 chars; no required prefix, no `Signed-off-by:` trailers (0/95), and only 1/95 ends with a period.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 89,
+          "median": 46,
+          "p90": 73
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "adobe-type-tools/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.*`, `DEVELOPMENT.md`, or `docs/` directory; `README.md` has no contributing instructions, and `adobe-type-tools/.github` does not exist (404).",
+            "url": "https://github.com/adobe-type-tools/cffsubr/tree/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "adobe-type-tools/.github"
+        ],
+        "sources": [
+          {
+            "finding": "The `.github` directory contains only `workflows/`; no PR template exists at the repository root, in `.github/`, in `docs/`, or in an org-level `adobe-type-tools/.github` repository (404).",
+            "url": "https://github.com/adobe-type-tools/cffsubr/tree/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Preserve all existing CI target platforms (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-latest`, including `win32`).",
+          "Avoid unnecessary dependency version pins; fix `setup.py` directly for `setuptools>=81` rather than pinning `setuptools<81` if possible.",
+          "Ensure `cibuildwheel` builds the `py3-none-manylinux_*_riscv64` wheel and passes `pytest {project}/tests` across Python 3.10-3.14 on `ubuntu-24.04-riscv`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and clean, preserve all existing target platforms (including `win32` and `manylinux_2_28` for x86_64/aarch64), keep CI build times reasonable, and ensure all wheel build and `pytest` jobs turn green.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/adobe-type-tools/cffsubr/pull/26#pullrequestreview-1826764829",
+                  "https://github.com/adobe-type-tools/cffsubr/pull/20#pullrequestreview-815879493",
+                  "https://github.com/adobe-type-tools/cffsubr/pull/32"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Keep `setup.py` minimal and compatible with PEP 517 isolated builds and current `setuptools`, avoiding unnecessary dependencies or legacy workarounds.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/adobe-type-tools/cffsubr/pull/28",
+                  "https://github.com/adobe-type-tools/cffsubr/pull/32",
+                  "https://github.com/adobe-type-tools/cffsubr/pull/19#issuecomment-950983436"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "adobe-type-tools/cffsubr PR reviews (#32, #28, #26, #20, #19, #18)"
+        ],
+        "sources": [
+          {
+            "finding": "`@anthrotype` reviewed `.github/workflows/build_wheels.yml` and `pyproject.toml`, insisting on preserving `win32` support and removing unnecessary version specifiers.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/26#discussion_r1454960595"
+          },
+          {
+            "finding": "`@anthrotype` reviewed and merged `.github/workflows/build_wheels.yml` macOS universal2 changes once CI passed.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/20#pullrequestreview-815879493"
+          },
+          {
+            "finding": "`@anthrotype` authored and merged the Linux arm64 workflow and `setup.py` update.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/32"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "adobe-type-tools--cffsubr/102",
+    "dependency_graph": {
+      "assessment": "Minimal dependency graph with only `fonttools` (runtime) and `pytest` (test extra), plus `ufo2ft` as a reverse dependency.\n\n`project-graph` accurately records `cffsubr` `0.4.0`'s five PyPI wheels (confirming no `riscv64` wheel), its runtime dependency (`fonttools`), its optional `testing` extra (`pytest`), its reverse dependency (`ufo2ft` `3.11.0`), and the Debian `resolute` source package (`0.4.0-1`). As expected for PyPI metadata graphs, it omits PEP 517 build-time dependencies from `pyproject.toml` and `_custom_build/backend.py` (`setuptools`, `setuptools_scm`, `setuptools-git-ls-files`, `cmake`, `ninja`, `scikit-build`) as well as the `external/afdko` C/C++ submodule and native `libuuid-devel` / static `libxml2` build dependencies. Every build, runtime, and test dependency is verified available for `linux/riscv64` on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cffsubr",
+      "query": {
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?depName ?depVer WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/cffsubr/0.4.0> core:directlyDependsOn+ ?dep .\n  OPTIONAL { ?dep core:packageName ?depName }\n  OPTIONAL { ?dep core:identityName ?depName }\n  OPTIONAL { ?dep core:versionString ?depVer }\n} LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev ?revName ?revVer WHERE {\n  { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cffsubr> . }\n  UNION\n  { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cffsubr/0.4.0> . }\n  OPTIONAL { ?rev core:packageName ?revName }\n  OPTIONAL { ?rev core:identityName ?revName }\n  OPTIONAL { ?rev core:versionString ?revVer }\n} LIMIT 100",
+        "upstream_project": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?s ?p ?o WHERE {\n  ?s a core:UpstreamProject .\n  ?s ?p ?o .\n  FILTER(CONTAINS(LCASE(STR(?s)), \"cffsubr\") || CONTAINS(LCASE(STR(?o)), \"cffsubr\"))\n} LIMIT 50"
+      },
+      "result": {
+        "debian_source_package": "https://packagegraph.github.io/d/src/debian/resolute/cffsubr/0.4.0-1",
+        "direct_dependencies": [
+          {
+            "name": "fonttools",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/fonttools"
+          },
+          {
+            "name": "pytest",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+          }
+        ],
+        "latest_pypi_package": "https://packagegraph.github.io/d/pkg/pypi/index/any/cffsubr/0.4.0",
+        "produced_binaries_0_4_0": [
+          "cffsubr-0.4.0-py3-none-manylinux_2_28_x86_64.whl",
+          "cffsubr-0.4.0-py3-none-manylinux_2_28_aarch64.whl",
+          "cffsubr-0.4.0-py3-none-macosx_10_9_universal2.whl",
+          "cffsubr-0.4.0-py3-none-win32.whl",
+          "cffsubr-0.4.0-py3-none-win_amd64.whl"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "ufo2ft",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ufo2ft/3.11.0"
+          }
+        ],
+        "upstream_project": "https://packagegraph.github.io/d/upstream/https%3A%2F%2Fgithub.com%2Fadobe-type-tools%2Fcffsubr"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cffsubr` is a Python wrapper around the AFDKO `tx` C/C++ executable for CFF/CFF2 font subroutinization.",
+      "PyPI 0.4.0 ships Linux x86_64 and aarch64 wheels (`manylinux_2_28`), macOS universal2, and Windows wheels, but no `riscv64` wheel.",
+      "All build, runtime, and test dependencies (`cmake`, `ninja`, `scikit-build`, `fontTools`, `pytest`) have `riscv64` or `py3-none-any` wheels on PyPI.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds and fix `setup.py` for `setuptools>=81`.",
+      "Next: implement the workflow and `setup.py` updates on the fork and verify `py3-none-manylinux_*_riscv64` wheel build and `pytest` tests in CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Cosimo Lupo (`@anthrotype`)",
+        "role": "Creator, primary maintainer, reviewer, and release owner of `cffsubr` (42 of last 50 commits, all 11 GitHub/PyPI releases, author in `setup.py`).",
+        "sources": [
+          "https://github.com/adobe-type-tools/cffsubr/releases",
+          "https://github.com/adobe-type-tools/cffsubr/pull/32",
+          "https://github.com/adobe-type-tools/cffsubr/pull/26"
+        ]
+      },
+      {
+        "name": "Josh Hadley (`@josh-hadley`)",
+        "role": "Adobe Type Tools collaborator who manages org secrets/PyPI token setup (`#1`), is assigned to CFF/AFDKO issues (`#9`, `#13`), and participates in PR discussions (`#19`, `#25`).",
+        "sources": [
+          "https://github.com/adobe-type-tools/cffsubr/issues/1",
+          "https://github.com/adobe-type-tools/cffsubr/pull/19#issuecomment-949806897",
+          "https://github.com/adobe-type-tools/cffsubr/pull/25#issuecomment-1832979840"
+        ]
+      },
+      {
+        "name": "Khaled Hosny (`@khaledhosny`)",
+        "role": "Active contributor and font-tooling maintainer who submitted AFDKO submodule updates (`#18`), bug reports (`#7`, `#8`), and open PR `#34`.",
+        "sources": [
+          "https://github.com/adobe-type-tools/cffsubr/pull/18",
+          "https://github.com/adobe-type-tools/cffsubr/pull/34"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`cffsubr` uses a custom PEP 517 backend (`_custom_build/backend.py`) over `setuptools` and `setuptools_scm`. Sdist builds additionally require `setuptools-git-ls-files` to include the `external/afdko` git submodule; wheel builds additionally require `cmake`, `ninja`, and `scikit-build`.\n\n- Build: `setup.py` defines a custom `Executable` extension (`cffsubr.tx`) whose `ExecutableBuildExt.build_extension` invokes `python setup.py build --build-scripts build/bin` inside `external/afdko` (AFDKO 4.0.3, commit `6050248c`), with `FORCE_BUILD_LIBXML2=ON` for static `libxml2` and `libuuid-devel` installed via `dnf` in the `manylinux` container. `UniversalBdistWheel.get_tag()` overrides the wheel tag to `py3-none-<platform>`.\n- CI build and test: `.github/workflows/build_wheels.yml` runs `python -m cibuildwheel --output-dir dist` across `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, and `macos-latest` for `cp310-* cp311-* cp312-* cp313-* cp314-*`, and runs `pytest {project}/tests` (`tests/cffsubr_test.py`) via `CIBW_TEST_COMMAND`.\n- Local test runner: `tox.ini` defines `py3{10,11,12,13,14}-cov` running `pytest` on `tests` and `cffsubr`.",
+      "build_systems": [
+        "setuptools",
+        "scikit-build",
+        "cmake",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.4.0 on https://pypi.org/pypi/cffsubr/json publishes 6 files: cffsubr-0.4.0.tar.gz, py3-none-manylinux_2_28_x86_64.whl, py3-none-manylinux_2_28_aarch64.whl, py3-none-macosx_10_9_universal2.whl, py3-none-win32.whl, and py3-none-win_amd64.whl; no riscv64 wheel is published.",
+          "kind": "pypi",
+          "name": "cffsubr",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cffsubr/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v0.4.0 published 2025-12-05 by `@anthrotype`) publish git tags and release notes only; binary wheels are uploaded directly to PyPI by the `publish` job in `.github/workflows/build_wheels.yml`.",
+          "kind": "github_release",
+          "name": "adobe-type-tools/cffsubr",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/adobe-type-tools/cffsubr/releases"
+        },
+        {
+          "evidence": "Downstream RISE wheel index hosts `cffsubr-0.4.0-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` (tag `cffsubr-v0.4.0-20261016125101`) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (cffsubr)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/project/cffsubr/"
+        },
+        {
+          "evidence": "Alpine Linux v3.25 community repository publishes `py3-cffsubr` (`0.3.0-r2`) for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-cffsubr",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-cffsubr"
+        },
+        {
+          "evidence": "Debian testing/unstable tracks `cffsubr` `0.4.0-1` (also indexed in `project-graph` as `debian/resolute/cffsubr/0.4.0-1`).",
+          "kind": "distribution_package",
+          "name": "Debian cffsubr",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/cffsubr"
+        }
+      ],
+      "riscv64_toolchain": "All toolchain components and Python dependencies work natively on `linux/riscv64`.\n\n- Host and container environment: Verified locally in the `linux/riscv64` reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), which provides Python `3.12.3` and GCC `13.3.0` on `riscv64`. In CI, `cibuildwheel` (currently `4.4.0`, `py3-none-any`) uses `manylinux_2_39` for `riscv64`, which is RHEL/AlmaLinux-based and supports `dnf install -y libuuid-devel`.\n- Build dependencies on public PyPI: `cmake==4.5.1` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), `ninja==1.13.2` (`ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`), `scikit-build==1.0.1` (`py3-none-any`), `setuptools==84.2.1` (`py3-none-any`), `setuptools-scm==10.3.4` (`py3-none-any`), and `setuptools-git-ls-files==0.1.2` (`py2.py3-none-any`).\n- Runtime and test dependencies on public PyPI: `fonttools==4.69.1` (`fonttools-4.69.1-py3-none-any.whl`; RISE also hosts compiled `riscv64` wheels) and `pytest==9.2.0` (`py3-none-any`).\n- GitHub Actions Python setup: `actions/setup-python@v5` does not natively download `riscv64` Python binaries without a custom `mirror` (added in `actions/setup-python#1302`, discussed in `actions/setup-python#1288`). On `ubuntu-24.04-riscv`, either skip `actions/setup-python` (using the preinstalled Python 3.12 or `/opt/python-3.12/bin`) or use `pypa/cibuildwheel` directly."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_wheels.yml",
+        "setup.py"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the workflow and `setup.py` changes on the `riscv64-dev` branch of `riseproject-upstreaming/cffsubr`.",
+        "Verify that `build_wheels` succeeds on `ubuntu-24.04-riscv` (producing `cffsubr-*-py3-none-manylinux_*_riscv64.whl` and passing `pytest`) and on all existing matrix runners.",
+        "Prepare a clean, minimal upstream PR to `adobe-type-tools/cffsubr` noting the `ubuntu-24.04-riscv` RISE runner requirement."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_wheels.yml` needs `ubuntu-24.04-riscv` added to `matrix.os` and host Python setup adjusted so `actions/setup-python@v5` does not fail on `riscv64`; `setup.py` needs `self.mkpath`/`self.copy_file` in `ExecutableBuildExt.build_extension` to work with `setuptools>=81`.",
+          "paths": [
+            ".github/workflows/build_wheels.yml",
+            "setup.py"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in `.github/workflows/build_wheels.yml` run the full test suite (`tests/cffsubr_test.py`) against the built `py3-none-manylinux_*_riscv64` wheel across Python 3.10-3.14; no test code changes are needed.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/build_wheels.yml` downloads all `cffsubr-dist-*` artifacts and uploads them to PyPI via `twine`; adding `ubuntu-24.04-riscv` to `build_wheels` automatically wires `riscv64` wheels into tag releases.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `_custom_build/backend.py` require no changes because all declared build dependencies have `riscv64` or `py3-none-any` wheels on PyPI; `setup.py` requires replacing the removed `dry_run` kwarg on `distutils` `mkpath`/`copy_file` with `Command.mkpath`/`Command.copy_file`.",
+          "paths": [
+            "setup.py"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 5-line file with only the CI badge and a one-sentence description, and no `docs/` directory or supported-architecture table exists, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`cffsubr` has no native source files of its own; it compiles `tx` from the `external/afdko` 4.0.3 submodule (`6050248c`), which builds and passes all `cffsubr` tests unmodified on `linux/riscv64` as verified by `riseproject-dev/python-wheels` and Alpine/Debian `riscv64` packages.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding official Linux `riscv64` wheel builds to `adobe-type-tools/cffsubr` is a small, well-bounded `configuration_integration` contribution with verified upstream and downstream evidence.\n\n- Release coverage: PyPI `cffsubr` `0.4.0` publishes `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_universal2`, `win32`, `win_amd64`, and an sdist, with no `riscv64` wheel. Downstream `riseproject-dev/python-wheels` already builds and publishes `cffsubr-0.4.0-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` from the unmodified `v0.4.0` tag.\n- Build system and dependencies: `_custom_build/backend.py` requires `setuptools`, `setuptools_scm`, `cmake`, `ninja`, and `scikit-build` for wheel builds; runtime requires `fontTools>=4.10.2`; tests require `pytest`. Every one of these is available on public PyPI as `riscv64` (`cmake==4.5.1`, `ninja==1.13.2`) or `py3-none-any` wheels, so no `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is needed. Inside `manylinux_2_39_riscv64`, `CIBW_BEFORE_ALL_LINUX` (`dnf install -y libuuid-devel`) and `FORCE_BUILD_LIBXML2=ON` work unchanged.\n- `setuptools>=81` build compatibility: `setup.py` currently calls `distutils.dir_util.mkpath(..., dry_run=self.dry_run)` and `distutils.file_util.copy_file(..., dry_run=self.dry_run)`, which fails under `setuptools>=81` (PyPI currently serves `84.2.1`), as confirmed by `riseproject-dev/python-wheels` `build-cffsubr.yml` and Actions run `45044288355`. Switching to `self.mkpath(os.path.dirname(dest_path))` and `self.copy_file(exe_fullpath, dest_path)` fixes wheel builds across all architectures without pinning `setuptools`.\n- Architecture precedent and runner topology: `.github/workflows/build_wheels.yml` uses a dedicated native runner per Linux architecture (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64, added in `#32`), not QEMU on a shared host. Adding `ubuntu-24.04-riscv` matches this exact topology and `@anthrotype`'s own pattern in `fonttools/fonttools#4071`. Because `actions/setup-python@v5` cannot fetch `riscv64` Python binaries by default (`actions/setup-python#1288`), the `Install Python` step must be skipped on `ubuntu-24.04-riscv` (which ships Python 3.12) or replaced with `pypa/cibuildwheel`.\n- Release graph and fork guards: `build_wheels` has no fork guard (only `[skip ci]`) and uploads `cffsubr-dist-${{ matrix.os }}`; the tag-only `publish` job downloads `cffsubr-dist-*` and uploads all wheels to PyPI via `twine`, so `riscv64` wheels will automatically be included in the next tagged release.\n- Risks: Upstream repository maintainers will need the RISE RISC-V GitHub App (`ubuntu-24.04-riscv` runners) enabled on `adobe-type-tools/cffsubr` when merging upstream, which `@anthrotype` is already familiar with from `fonttools/fonttools#4071`.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/build_wheels.yml`.",
+        "Skip `actions/setup-python@v5` on `ubuntu-24.04-riscv` (using the runner's Python 3.12 via `python3` / `GITHUB_PATH`) or use `pypa/cibuildwheel` so the host step succeeds on `riscv64`.",
+        "Replace `mkpath(..., verbose=self.verbose, dry_run=self.dry_run)` and `copy_file(..., verbose=self.verbose, dry_run=self.dry_run)` in `setup.py` with `self.mkpath(os.path.dirname(dest_path))` and `self.copy_file(exe_fullpath, dest_path)` for `setuptools>=81` compatibility."
+      ],
+      "why": [
+        "PyPI `cffsubr` `0.4.0` lacks `riscv64` wheels, while RISE's downstream `cibuildwheel` recipe already builds and tests `0.4.0` unmodified on `ubuntu-24.04-riscv`.",
+        "All build, runtime, and test dependencies (`cmake`, `ninja`, `scikit-build`, `fontTools`, `pytest`) have `riscv64` or `py3-none-any` wheels on public PyPI.",
+        "`.github/workflows/build_wheels.yml` already uses a native per-architecture runner topology (`ubuntu-24.04-arm`), so adding `ubuntu-24.04-riscv` is a small, bounded change.",
+        "Fixing `setup.py` to use `self.mkpath`/`self.copy_file` resolves the `setuptools>=81` `dry_run` failure that otherwise breaks wheel builds on all runners."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web for official Adobe Type / Typekit / CJK Type blog posts and community font engineering blogs mentioning `cffsubr` or `riscv64`."
+        },
+        "findings": "`cffsubr` has no dedicated project blog; related Adobe Type and font-engineering blog posts cover CFF/CFF2 subroutinization algorithms only and contain no `riscv64` platform policy.",
+        "justification": "Verified via web search that `cffsubr` maintains no official blog and related Adobe Type blog posts do not discuss `cffsubr` packaging or `riscv64`.",
+        "queries": [
+          "pi-web-access web_search: '\"cffsubr\" blog post OR announcement'",
+          "pi-web-access web_search: 'adobe-type-tools mailing list OR blog OR website'"
+        ],
+        "sources": [
+          {
+            "finding": "2017 Adobe CJK Type blog post discusses AFDKO `tx` CFF subroutinizer improvements prior to `cffsubr` creation; no architecture or `riscv64` discussion.",
+            "url": "https://ccjktype.fonts.adobe.com/2017/03/cff-subroutinization-improvements.html"
+          },
+          {
+            "finding": "2024Q4 Fonts Hangout notes discuss CFF2 subroutinization file-size trade-offs with no `riscv64` packaging discussion.",
+            "url": "https://behdad.org/doc/fonts-hangout-2024-q4"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full `.github/workflows/build_wheels.yml`, git history of `build_wheels.yml` through `4ebd0ce`, all retained GitHub Actions runs on `adobe-type-tools/cffsubr`, and recent runs of `riseproject-dev/python-wheels` `build-cffsubr.yml`."
+        },
+        "findings": "`adobe-type-tools/cffsubr` has one workflow, `.github/workflows/build_wheels.yml`, with two jobs: `build_wheels` (native per-OS/per-arch matrix, no fork guard) and `publish` (tag-only PyPI upload using `actions/download-artifact@v4` with `pattern: cffsubr-dist-*`).\n\n- Architecture topology: dedicated native runner per Linux architecture (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64), not QEMU emulation on a shared runner.\n- Host Python setup: `build_wheels.yml` uses `actions/setup-python@v5` (`python-version: '3.12'`), which fails on `ubuntu-24.04-riscv` unless skipped for `ubuntu-24.04-riscv` (which ships Python 3.12) or replaced.\n- `setuptools>=81` regression: both `riseproject-dev/python-wheels` `build-cffsubr.yml` and Actions run `45044288355` show that `setup.py`'s `dry_run=self.dry_run` argument to `distutils` `mkpath`/`copy_file` breaks under `setuptools>=81` (`84.2.1` is current on PyPI).",
+        "queries": [
+          "git -C fork log -n 20 --oneline and git -C fork show 7a5c238 c64587b",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=adobe-type-tools, repo=cffsubr, perPage=15)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=riseproject-dev, repo=python-wheels, resource_id=build-cffsubr.yml, perPage=5)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `build_wheels.yml` runs `build_wheels` on `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]` with no fork guard (only `[skip ci]` check), and `publish` on `refs/tags` pushes downloading `cffsubr-dist-*` and uploading to PyPI via `twine`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/blob/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Latest Actions run on `cffsubr` (`2026-11-22`, external PR commit `44e12cd1`, status `action_required`) documents that `setuptools` 81 removed the `dry_run` keyword from `distutils` `mkpath`/`copy_file` used in `setup.py`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/actions/runs/45044288355"
+          },
+          {
+            "finding": "Reusable RISE workflow runs `pypa/cibuildwheel` on `ubuntu-24.04-riscv` (`CIBW_ARCHS=riscv64`), confirming `cffsubr` 0.4.0 builds and passes `pytest` on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/_build-cibuildwheel.yml"
+          },
+          {
+            "finding": "`actions/setup-python` added custom `mirror` support in PR `actions/setup-python#1302` (`v7.1.0`), but `actions/setup-python@v5` cannot fetch `riscv64` Python binaries by default.",
+            "url": "https://github.com/actions/setup-python/issues/1288"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, license, and build configuration file in `adobe-type-tools/cffsubr` at `4ebd0ce` and verified no `docs/` or `CONTRIBUTING*` files exist."
+        },
+        "findings": "Documentation in `adobe-type-tools/cffsubr` is minimal: a 5-line `README.md`, `LICENSE` (Apache 2.0), `NOTICE`, and inline comments in `setup.py`, `_custom_build/backend.py`, and `.github/workflows/build_wheels.yml`. There is no `docs/` directory, no platform support matrix in `README.md`, and no `CONTRIBUTING.md`, `CODEOWNERS`, or PR template.",
+        "highlights": [
+          "`README.md` is 5 lines with no platform matrix, so adding `riscv64` requires no documentation edits.",
+          "Build metadata in `pyproject.toml` and `_custom_build/backend.py` needs no changes; `setup.py` needs a `setuptools>=81` fix for `mkpath`/`copy_file`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists in `cffsubr` or `adobe-type-tools/.github`."
+        ],
+        "queries": [
+          "Inspect all documentation and metadata files in fork checkout: README.md, LICENSE, NOTICE, pyproject.toml, setup.py, tox.ini, _custom_build/backend.py",
+          "Check .github directory listing via github-authenticated get_file_contents"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 5-line README containing only the Build wheels badge and a one-sentence description linking to `adobe-type-tools/afdko`; no platform matrix or contributing docs.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/blob/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c/README.md"
+          },
+          {
+            "finding": "Declares `setuptools` and `setuptools_scm` with custom backend `_custom_build/backend.py`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/blob/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c/pyproject.toml"
+          },
+          {
+            "finding": "Adds `setuptools-git-ls-files` for sdist builds and `cmake`, `ninja`, `scikit-build` for wheel builds.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/blob/4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c/_custom_build/backend.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `cffsubr`, `afdko`, and `adobe-type-tools`."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `adobe-type-tools/cffsubr` or its `afdko` submodule.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml` with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml) searched for cffsubr, afdko, adobe-type-tools"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no report for `cffsubr`, `afdko`, or `adobe-type-tools` (only `freetype.md` among font libraries).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of all 6,572 lines of `projects.yml` returned 0 matches for `cffsubr`, `afdko`, or `adobe-type-tools`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and repository docs for any mailing list, Google Group, Discourse forum, or chat channel for `cffsubr` or `adobe-type-tools`."
+        },
+        "findings": "Neither `adobe-type-tools/cffsubr` nor `adobe-type-tools` operates a mailing list; project discussion is conducted exclusively on GitHub Issues and Pull Requests.",
+        "justification": "Confirmed from `cffsubr` repo files, parent `afdko` README, and web search that no mailing list exists for `cffsubr`.",
+        "queries": [
+          "pi-web-access web_search: '\"adobe-type-tools\" \"cffsubr\" mailing list OR forum OR discussion'",
+          "pi-web-access web_search: 'adobe-type-tools mailing list OR blog OR website'"
+        ],
+        "sources": [
+          {
+            "finding": "Repository README and metadata list no mailing list or forum; all project discussions take place on GitHub Issues and PRs.",
+            "url": "https://github.com/adobe-type-tools/cffsubr"
+          },
+          {
+            "finding": "Parent `afdko` repository links a Gitter chat (`gitter.im/adobe-type-tools/afdko`) and GitHub Issues, with no mailing list.",
+            "url": "https://github.com/adobe-type-tools/afdko"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every review, inline review thread, and PR comment on recent and platform-related `cffsubr` PRs plus `@anthrotype`'s own RISE RISC-V runner PR `fonttools/fonttools#4071`."
+        },
+        "findings": "Cosimo Lupo (`@anthrotype`) is the primary maintainer and release owner of `cffsubr` (42 of the last 50 commits and all 11 releases). His reviews show strong preference for minimal, clean CI changes, preserving existing platform targets (such as `win32` in `#26`), avoiding unnecessary version pins, and green CI before merge (`#20`). Crucially, in `fonttools/fonttools#4071`, `@anthrotype` personally authored a PR using `ubuntu-24.04-riscv` (RISE RISC-V native runners) and noted he only hesitated when building 12 Cython wheels took over 2 hours; `cffsubr` builds only a single `py3-none` wheel and skips `musllinux`, directly addressing his CI-time constraint.",
+        "highlights": [
+          "Cosimo Lupo (`@anthrotype`) is the sole active release owner and reviews all CI and packaging PRs.",
+          "In `fonttools/fonttools#4071`, `@anthrotype` himself used `ubuntu-24.04-riscv` via RISE runners, only objecting to multi-hour CI times (not an issue for `cffsubr`'s single `py3-none` wheel).",
+          "Keep the diff minimal, preserve all existing platforms (`win32`, `manylinux_2_28` for x86_64/aarch64), and ensure all CI jobs pass cleanly."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews/get_review_comments/get_comments) on cffsubr PRs #17, #18, #19, #20, #23, #24, #25, #26, #28, #32, #34",
+          "github-authenticated pull_request_read(get/get_comments/get_diff) on fonttools/fonttools#4071"
+        ],
+        "sources": [
+          {
+            "finding": "`@anthrotype` asked why `win32` was skipped in `build_wheels.yml` and requested keeping existing supported platforms intact and avoiding unnecessary version pins.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/26#discussion_r1454960595"
+          },
+          {
+            "finding": "`@anthrotype` welcomed macOS universal2 wheel support from `@simoncozens` and merged as soon as CI turned green.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/20#pullrequestreview-815879493"
+          },
+          {
+            "finding": "`@anthrotype` added native `ubuntu-24.04-arm` wheel builds and Python 3.10-3.14 testing in `build_wheels.yml`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/32"
+          },
+          {
+            "finding": "In `fonttools/fonttools#4071`, `@anthrotype` himself opened a PR adding `ubuntu-24.04-riscv` via RISE RISC-V native runners (`https://github.com/apps/rise-risc-v-runners`), skipping `actions/setup-python` on `riscv64`; his only concern there was 2h43m build time for 12 Cython wheels, which does not apply to `cffsubr`'s single `py3-none` wheel.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071#issuecomment-4112407103"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON metadata for `cffsubr` and every direct build, runtime, and test dependency, checked `pypi.riseproject.dev`, GitHub Releases, and downstream Linux/conda distribution channels."
+        },
+        "findings": "Official `cffsubr` releases are published solely from `.github/workflows/build_wheels.yml` to PyPI (`cffsubr` `0.4.0`) with no separate release repository. PyPI `0.4.0` has no `riscv64` wheel, while downstream RISE (`pypi.riseproject.dev`), Alpine (`py3-cffsubr`), and Debian (`cffsubr` `0.4.0-1`) already ship `riscv64` binaries. Every build (`cmake`, `ninja`, `scikit-build`, `setuptools`, `setuptools-scm`), runtime (`fonttools`), and test (`pytest`) dependency is available on public PyPI as `riscv64` or `py3-none-any` wheels, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/{cffsubr,fonttools,cmake,ninja,scikit-build,setuptools,setuptools-scm,setuptools-git-ls-files,pytest,cibuildwheel}/json",
+          "Fetch https://pypi.riseproject.dev/simple/{cffsubr,fonttools,cmake,ninja,...}/ and riseproject-dev/python-wheels docs/packages/cffsubr.yaml",
+          "pi-web-access web_search: '\"cffsubr\" debian OR fedora OR conda-forge' and 'cffsubr riscv64 OR risc-v'"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `cffsubr` `0.4.0` ships `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_universal2`, `win32`, `win_amd64`, and `.tar.gz` sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/project/cffsubr/0.4.0/#files"
+          },
+          {
+            "finding": "Public PyPI `cmake==4.5.1` ships `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/project/cmake/4.5.1/#files"
+          },
+          {
+            "finding": "Public PyPI `ninja==1.13.2` ships `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/project/ninja/1.13.2/#files"
+          },
+          {
+            "finding": "Public PyPI `fonttools==4.69.1` ships `fonttools-4.69.1-py3-none-any.whl`; `scikit-build==1.0.1`, `setuptools==84.2.1`, `setuptools-scm==10.3.4`, `pytest==9.2.0`, and `cibuildwheel==4.4.0` are all `py3-none-any`.",
+            "url": "https://pypi.org/project/fonttools/4.69.1/#files"
+          },
+          {
+            "finding": "RISE downstream index publishes `cffsubr-0.4.0-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` covering Python 3.10-3.15.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cffsubr.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history (4 conversation items, 0 plans, 0 timeline entries), and verified 0 comments on `riseproject-dev/porting-agent#102`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#102` was filed by `@luhenry` (`authority: true`) with no follow-up comments, prior plans, or worker attempts. It identifies `adobe-type-tools/cffsubr` (`0.4.0`) as a Level-0 candidate that can build and test `riscv64` wheels on public PyPI alone, and links the working downstream `cibuildwheel` recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=102)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting upstreaming of `adobe-type-tools/cffsubr` (`cffsubr` 0.4.0) as a Level-0 riscv64 candidate whose build, runtime, and test dependencies are on pypi.org without needing `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/102"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cffsubr` `0.4.0` `py3-none-manylinux_riscv64` on `ubuntu-24.04-riscv` via `pypa/cibuildwheel` with `dnf install -y libuuid-devel`, `FORCE_BUILD_LIBXML2=ON`, and `setuptools<81` constraint due to `setup.py` passing `dry_run` to `copy_file`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffsubr.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 16 issues (open and closed) in `adobe-type-tools/cffsubr` (`hasNextPage: false`), searched `cffsubr` and `afdko` for riscv/riscv64, and read issues `#1`, `#29`, `#30`, `#31`, `#33`, and `#35` in full."
+        },
+        "findings": "The entire 16-issue corpus of `adobe-type-tools/cffsubr` contains zero `riscv64` issues and no objections to additional Linux architectures. The closest platform precedent is `#31` (ARM Linux support), which `@anthrotype` resolved in December 2025 by adding native `ubuntu-24.04-arm` wheels (`#32`). Open issue `#35` highlights sdist-build fragility with newer `setuptools-scm` and `scikit-build`, and `#33` notes a future plan to switch PyPI publishing to Trusted Publishing.",
+        "queries": [
+          "github-authenticated list_issues(owner=adobe-type-tools, repo=cffsubr, perPage=100) [all 16 issues, hasNextPage=false]",
+          "github-authenticated search_issues(owner=adobe-type-tools, repo=cffsubr, query='riscv riscv64 rv64 architecture platform wheel')",
+          "github-authenticated search_issues(owner=adobe-type-tools, repo=afdko, query='riscv riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "All 16 issues in `adobe-type-tools/cffsubr` were enumerated; none request or object to `riscv64` support.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/issues"
+          },
+          {
+            "finding": "Issue `#31` reported ARM Linux wheel build failure on Ubuntu 24.04 ARM due to CMake < 3.5 removal; closed by `@anthrotype` via `#32` adding `ubuntu-24.04-arm` and AFDKO 4.0.3.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/issues/31"
+          },
+          {
+            "finding": "Open issue `#33` by `@anthrotype` proposes migrating PyPI uploads from encrypted API token to Trusted Publishing.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/issues/33"
+          },
+          {
+            "finding": "Open issue `#35` reports pip sdist installation failure on Alpine Linux due to `setuptools-scm` failing to infer version for `external/afdko` under `scikit-build`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/issues/35"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 19 PRs (open, merged, and closed) in `adobe-type-tools/cffsubr`, read PR descriptions, diffs, comments, and reviews for `#17`, `#18`, `#19`, `#20`, `#23`, `#24`, `#25`, `#26`, `#28`, `#32`, and `#34`, and searched `adobe-type-tools/afdko` PRs."
+        },
+        "findings": "Across all 19 PRs in `adobe-type-tools/cffsubr`, there have been no `riscv64` pull requests. Architecture additions follow a clear pattern: `#20` added macOS `universal2` and `#32` added Linux `aarch64` via a dedicated native runner (`ubuntu-24.04-arm`) in `.github/workflows/build_wheels.yml`. No PR has been rejected on platform-scope grounds.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=adobe-type-tools, repo=cffsubr, state=all, perPage=100) [all 19 PRs]",
+          "github-authenticated search_pull_requests(owner=adobe-type-tools, repo=cffsubr, query='riscv OR riscv64 OR rv64 OR arm64 OR aarch64')",
+          "github-authenticated search_pull_requests(owner=adobe-type-tools, repo=afdko, query='riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#32` by `@anthrotype` added native `ubuntu-24.04-arm` to `matrix.os`, switched to `manylinux_2_28` with `dnf install -y libuuid-devel`, updated `external/afdko` to 4.0.3, and bumped Python to 3.10-3.14.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/32"
+          },
+          {
+            "finding": "Merged PR `#28` by `@anthrotype` introduced `_custom_build/backend.py`, updated AFDKO to 4.0.1, enabled `FORCE_BUILD_LIBXML2=ON`, and incorporated changes from `#23`, `#24`, and `#25`.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/28"
+          },
+          {
+            "finding": "Merged PR `#20` by `@simoncozens` added macOS `universal2` wheel builds; `@anthrotype` reviewed and merged once CI turned green.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/20"
+          },
+          {
+            "finding": "Open PR `#34` by `@khaledhosny` disables `tx` optimization flags; unrelated to architecture support or CI.",
+            "url": "https://github.com/adobe-type-tools/cffsubr/pull/34"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI project URLs, `setup.py` metadata, GitHub repo metadata, web search, and parent AFDKO site `https://adobe-type-tools.github.io/afdko/`."
+        },
+        "findings": "`cffsubr` has no standalone project website; its official homepage is the GitHub repository itself, and the parent AFDKO GitHub Pages site does not cover `cffsubr` or `riscv64`.",
+        "justification": "Verified via PyPI metadata, `setup.py`, GitHub repo settings, and web search that `cffsubr` has no standalone website outside GitHub.",
+        "queries": [
+          "pi-web-access web_search: 'adobe-type-tools cffsubr', 'adobe-type-tools mailing list OR blog OR website'",
+          "pi-web-access fetch_content: https://adobe-type-tools.github.io/afdko/"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI metadata lists `https://github.com/adobe-type-tools/cffsubr` as the sole Homepage and Project URL; no standalone website exists.",
+            "url": "https://pypi.org/project/cffsubr/"
+          },
+          {
+            "finding": "Parent AFDKO documentation site covers AFDKO tools (`makeotf`, `otfautohint`, CFF2, v5.0 changes) and has no `cffsubr` or `riscv64` documentation.",
+            "url": "https://adobe-type-tools.github.io/afdko/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`adobe-type-tools/cffsubr` packages the AFDKO `tx` C/C++ binary inside a Python wheel tagged `py3-none-<platform>` and wraps it with `fontTools` to subroutinize and desubroutinize OpenType CFF/CFF2 fonts. Release `0.4.0` (December 2025) added native Linux arm64 wheels using `ubuntu-24.04-arm` in `.github/workflows/build_wheels.yml` (`#32`), but does not yet build or publish Linux `riscv64` wheels on PyPI.\n\nDownstream verification in `riseproject-dev/python-wheels` already builds and tests `cffsubr` `0.4.0` on `ubuntu-24.04-riscv` using `cibuildwheel` with zero source patches to `cffsubr` or its `external/afdko` 4.0.3 submodule. Every build, runtime, and test dependency (`setuptools`, `setuptools_scm`, `scikit-build`, `cmake`, `ninja`, `fontTools`, `pytest`, `cibuildwheel`) is available on public PyPI as `riscv64` or `py3-none-any` wheels, so no extra index is needed. Because `cffsubr` compiles a single Python-ABI-independent `tx` binary into a `py3-none` wheel and tests it across Python 3.10-3.14, adding `ubuntu-24.04-riscv` to `.github/workflows/build_wheels.yml` is fast and follows the exact native-runner precedent of `ubuntu-24.04-arm`. In addition, `setup.py` calls `distutils` `mkpath`/`copy_file` with `dry_run=self.dry_run`, which fails under `setuptools>=81` (currently `84.2.1` on PyPI), so `setup.py` should switch to `self.mkpath` and `self.copy_file`.",
+    "tracking_issue_description_digest": "5d6abe8a617365f02034ce94e17ab409a24e3dc6ceab49dc6bfc5a1b40da9a94"
+  },
+  "digests": {
+    "artifact": "sha256:3f84bdbcada99aee1307c8d3a690f27590f98358a074ab79360acfa626d54849"
+  },
+  "evidence_id": "plan-adobe-type-tools--cffsubr--102-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `adobe-type-tools/cffsubr` (`0.4.0`). PyPI `0.4.0` lacks `riscv64` wheels, while all build/runtime/test dependencies (`cmake`, `ninja`, `scikit-build`, `fontTools`, `pytest`) have `riscv64` or `py3-none-any` wheels on public PyPI and RISE's downstream `cibuildwheel` recipe already builds and tests `0.4.0` unmodified on `ubuntu-24.04-riscv`. Scoped `.github/workflows/build_wheels.yml` (add native `ubuntu-24.04-riscv` matching `ubuntu-24.04-arm` and guard `actions/setup-python@v5` on `riscv64`) and `setup.py` (replace removed `dry_run` kwarg on `distutils` `mkpath`/`copy_file` with `self.mkpath`/`self.copy_file` for `setuptools>=81` compatibility)."
+}

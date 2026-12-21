@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T18:21:18.421745+00:00",
+  "cause": {
+    "id": "review-1500622685-1-6445867636",
+    "type": "observation"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "evidence_id": "review-1500622685-1-6445867636",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 17
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50867670335
+  },
+  "schema_version": 1,
+  "sequence": 53,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 18
+  }
+}

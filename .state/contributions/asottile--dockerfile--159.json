@@ -1,10 +1,10 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +33,13 @@
     "dockerfile"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "9d5354646df958b6987147d41a9075f3aa1dc319",
+    "name": "riseproject-upstreaming/dockerfile",
+    "pr_number": null,
+    "repository_id": 1505835506
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -45,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream `asottile-archive/dockerfile` was deprecated and archived read-only on 2025-01-20; no PRs can be merged and no new releases will be published.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17455771075
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "asottile--dockerfile",
@@ -79,7 +87,7 @@
     "number": 159,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/159"
   },
-  "updated_at": "2026-12-21T14:11:01.076933+00:00",
+  "updated_at": "2026-12-21T16:15:02.490766+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9d5354646df958b6987147d41a9075f3aa1dc319",

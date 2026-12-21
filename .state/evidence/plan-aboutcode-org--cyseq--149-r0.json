@@ -1,0 +1,853 @@
+{
+  "collected_at": "2026-12-21T15:15:08.248525+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "                include:\n                    - os: ubuntu-latest\n                      arch: auto64\n                      type: manylinux2014\n                      build: \"cp{310,311,312,313,314,315}-*\"\n                      CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014\n\n                    - os: ubuntu-24.04-arm\n                      arch: aarch64\n                      build: \"cp{310,311,312,313,314,315}-*\"\n                      CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014",
+          "origin": "hand_written",
+          "path": ".github/workflows/test-and-build.yml",
+          "proposed_change": "--- a/.github/workflows/test-and-build.yml\n+++ b/.github/workflows/test-and-build.yml\n@@ -52,6 +52,10 @@ jobs:\n                       build: \"cp{310,311,312,313,314,315}-*\"\n                       CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n \n+                    - os: ubuntu-24.04-riscv\n+                      arch: riscv64\n+                      build: \"cp{310,311,312,313,314,315}-*\"\n+\n                     - os: macos-latest\n                       arch: universal2\n                       build: \"cp{310,311,312,313,314,315}-*\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel",
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "sha": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+              "version": "v3.0.4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "              include:\n                  - os: ubuntu-latest\n                    arch: auto64\n                    type: manylinux2014\n                    build: \"cp{310,311,312,313,314,315}-*\"\n                    CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014\n\n                  - os: ubuntu-24.04-arm\n                    arch: aarch64\n                    build: \"cp{310,311,312,313,314,315}-*\"\n                    CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014",
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi-release.yml",
+          "proposed_change": "--- a/.github/workflows/pypi-release.yml\n+++ b/.github/workflows/pypi-release.yml\n@@ -45,6 +45,10 @@ jobs:\n                     build: \"cp{310,311,312,313,314,315}-*\"\n                     CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n \n+                  - os: ubuntu-24.04-riscv\n+                    arch: riscv64\n+                    build: \"cp{310,311,312,313,314,315}-*\"\n+\n                   - os: macos-latest\n                     arch: universal2\n                     build: \"cp{310,311,312,313,314,315}-*\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Test linux arm support",
+          "Add python3.15 support and bump version to v0.1.4",
+          "Fix github actions permissions",
+          "Use updated cibuildwheel",
+          "Also release linux python 3.10 wheels"
+        ],
+        "observations": "All 72 non-merge commits on `main` follow AboutCode's commit message guide closely: short imperative subjects (median 27 chars, max 50 chars), capitalized first word, no conventional-commit prefix, no trailing period, and `Signed-off-by:` trailer on 71 of 72 commits (100% of recent PR commits). Only 5 of 72 commits include a body beyond the `Signed-off-by:` trailer. PRs are usually merged via merge commits (1-3 commits per PR) rather than squashed, except `#12`.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": true,
+          "title_capitalization": "upper",
+          "title_max_length": 50,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 72,
+          "range": "f454310..3debf34"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 72 non-merge commits on `main` (`f454310..3debf34`): 72/72 start uppercase, 0/72 end with a period, 71/72 include `Signed-off-by:`, max title length is exactly 50 characters.",
+            "url": "https://github.com/aboutcode-org/cyseq/commits/main"
+          },
+          {
+            "finding": "Explicitly documents 50-char subject limit, uppercase imperative subject, no trailing period, 72-char body wrap, and mandatory `Signed-off-by:`.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html"
+          }
+        ],
+        "title_lengths": {
+          "max": 50,
+          "median": 27,
+          "p90": 42
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "https://aboutcode.readthedocs.io/en/latest/contributing.html",
+            "summary": "Organization-wide AboutCode contributing hub directing contributors to commit message guidelines, testing docs, doc contribution rules, and Gitter/Slack.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing.html"
+          },
+          {
+            "path": "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html",
+            "summary": "Commit message standard: <=50 char capitalized imperative subject without trailing period, 72-char wrapped body explaining what and why, and mandatory DCO `Signed-off-by:` line.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html"
+          },
+          {
+            "path": "docs/source/contribute/contrib_doc.rst",
+            "summary": "Documentation style and CI checks (`sphinx-build` HTML + linkcheck and `doc8` with 100-char line limit) inherited from `aboutcode-org/skeleton`.",
+            "url": "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/docs/source/contribute/contrib_doc.rst"
+          }
+        ],
+        "instructions": [
+          "Include a `Signed-off-by: Name <email>` DCO trailer at the end of every commit message, preceded by a blank line.",
+          "Keep commit subject lines at most 50 characters, capitalized, in imperative mood, and without a trailing period.",
+          "Wrap commit message bodies at 72 characters using spaces only, explaining what and why.",
+          "Fill out the AboutCode organization PR template (`## What's changed?`, `## Related issue`, `## Checklist`).",
+          "Verify CI checks succeed before requesting review; run `make doc8` and `make docs-check` if touching `.rst` files."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/source/contribute/contrib_doc.rst",
+          "aboutcode-org/.github:profile/README.md",
+          "https://aboutcode.readthedocs.io/en/latest/contributing.html",
+          "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html",
+          "aboutcode-org/aboutcode:docs/source/contributing/testing.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Org-level contributing guide linking commit message rules, testing guide, documentation contribution guide, and community chat.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing.html"
+          },
+          {
+            "finding": "Specifies 50-char capitalized imperative subject without trailing period, 72-char wrapped body explaining what/why, and mandatory `Signed-off-by:` trailer.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html"
+          },
+          {
+            "finding": "Repository documentation guide requiring `make doc8` and `make docs-check` when changing documentation.",
+            "url": "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/docs/source/contribute/contrib_doc.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "aboutcode-org/.github:.github/PULL_REQUEST_TEMPLATE/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Organization-wide PR template inherited by `aboutcode-org/cyseq` because the repository has no local PR template.",
+            "url": "https://github.com/aboutcode-org/.github/blob/7181b79e9825f35abbc4768bb4ef62562e8da661/.github/PULL_REQUEST_TEMPLATE/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I understand the problem and implemented the solution using appropriate functions.",
+              "I added or updated tests to cover my changes.",
+              "I verified my changes by running linting, ensuring all local tests pass, and confirming that CI checks succeed."
+            ],
+            "content": "## What's changed?\n[Describe your changes here, including the why.]\n\n## Related issue\nFixes #(issue_number)\n\n## Checklist\n\n- [ ] I understand the problem and implemented the solution using appropriate functions.  \n  ***(Please do not submit AI-generated code “vibe coding” without full comprehension.)***\n\n- [ ] I added or updated tests to cover my changes.  \n\n- [ ] I verified my changes by running linting, ensuring all local tests pass, and confirming that CI checks succeed.",
+            "path": "aboutcode-org/.github:.github/PULL_REQUEST_TEMPLATE/pull_request_template.md",
+            "required_sections": [
+              "## What's changed?",
+              "## Related issue",
+              "## Checklist"
+            ],
+            "url": "https://github.com/aboutcode-org/.github/blob/7181b79e9825f35abbc4768bb4ef62562e8da661/.github/PULL_REQUEST_TEMPLATE/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/test-and-build.yml` (`build_wheels`) and `.github/workflows/pypi-release.yml` (`build-wheels`) matrices synchronized.",
+          "Preserve 40-char SHA pins with release URL comments and top-level `permissions: {}` on all workflows.",
+          "Sign off every commit with `Signed-off-by:` and keep subject lines <=50 characters, capitalized, imperative, with no trailing period.",
+          "Do not bump `setup.cfg` version or add a dated release entry to `CHANGELOG.rst` in a non-release PR."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test-and-build.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep GitHub Actions SHA-pinned with release URL comments, preserve top-level `permissions: {}`, keep `test-and-build.yml` and `pypi-release.yml` wheel matrices synchronized, and verify CI passes.",
+                "login": "AyanSinhaMahapatra",
+                "review_urls": [
+                  "https://github.com/aboutcode-org/cyseq/pull/14",
+                  "https://github.com/aboutcode-org/cyseq/pull/16"
+                ],
+                "role": "Maintainer (authored and merged #8, #9, #10, #13, #14, #15, #16)"
+              },
+              {
+                "expectations": "Use up-to-date `cibuildwheel` to build and test wheels cleanly across all supported Python versions.",
+                "login": "JonoYang",
+                "review_urls": [
+                  "https://github.com/aboutcode-org/cyseq/pull/11",
+                  "https://github.com/aboutcode-org/cyseq/issues/7#issuecomment-3465330065"
+                ],
+                "role": "Primary author and maintainer (authored and merged #1-#5, #11, #12)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pypi-release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `build-wheels` matrix identical to `test-and-build.yml`, preserve `cyseq-*` artifact naming for `merge` and `twine check --strict`, and keep job-level `permissions` minimal.",
+                "login": "AyanSinhaMahapatra",
+                "review_urls": [
+                  "https://github.com/aboutcode-org/cyseq/pull/14",
+                  "https://github.com/aboutcode-org/cyseq/pull/15",
+                  "https://github.com/aboutcode-org/cyseq/pull/16"
+                ],
+                "role": "Maintainer (authored and merged #8, #9, #10, #13, #14, #15, #16)"
+              },
+              {
+                "expectations": "Ensure release workflow produces valid PyPI-checkable wheels that upload cleanly via `gh-action-pypi-publish`.",
+                "login": "JonoYang",
+                "review_urls": [
+                  "https://github.com/aboutcode-org/cyseq/pull/11",
+                  "https://github.com/aboutcode-org/cyseq/pull/12"
+                ],
+                "role": "Primary author and maintainer (authored and merged #4, #5, #11, #12)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/",
+          "PRs #1-#5, #8-#16 on aboutcode-org/cyseq"
+        ],
+        "sources": [
+          {
+            "finding": "`@AyanSinhaMahapatra` authored and merged Linux arm64 wheel support across `.github/workflows/test-and-build.yml` and `.github/workflows/pypi-release.yml`.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/14"
+          },
+          {
+            "finding": "`@AyanSinhaMahapatra` authored and merged Python 3.15 and `cibuildwheel` v4.3.5 updates across both workflow files.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/16"
+          },
+          {
+            "finding": "`@JonoYang` authored and merged `cibuildwheel` workflow updates across both workflow files.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/11"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aboutcode-org--cyseq/149",
+    "dependency_graph": {
+      "assessment": "`cyseq` 0.1.4 has zero runtime dependencies, four pure-Python PEP 517 build dependencies, and one reverse dependent (`scancode-toolkit` 33.0.0).\n\nComparing `project_graph_query` with the checkout reveals two expected metadata distinctions:\n- `project_graph_query` reports 12 `directlyDependsOn` edges (`aboutcode-toolkit`, `doc8`, `pytest`, `pytest-xdist`, `ruff`, `sphinx`, `sphinx-autobuild`, `sphinx-copybutton`, `sphinx-reredirects`, `sphinx-rtd-dark-mode`, `sphinx-rtd-theme`, `twine`). Inspecting `setup.cfg` and PyPI `Requires-Dist` confirms all 12 are optional `extra == \"dev\"` dependencies; `install_requires` is empty.\n- `project_graph_query` omits PEP 517 build-system dependencies from `pyproject.toml` (`setuptools >= 50`, `wheel`, `setuptools_scm[toml] >= 6`, `Cython`). Auditing all four build dependencies and the wheel-test dependency (`pytest` and its transitive deps `pluggy`, `iniconfig`, `packaging`, `pygments`) confirms every one has a `py3-none-any.whl` on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyseq",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?ver ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cyseq/0.1.4> core:directlyDependsOn ?dep . BIND(\"0.1.4\" AS ?ver) OPTIONAL { ?dep core:packageName ?depName } } ORDER BY ?dep",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName ?ver WHERE { { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cyseq> } UNION { ?rev core:directlyDependsOn ?v . ?v core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cyseq> } OPTIONAL { ?rev core:packageName ?revName } OPTIONAL { ?rev core:hasVersion ?ver } } ORDER BY ?rev LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aboutcode-toolkit",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/doc8",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-xdist",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ruff",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-autobuild",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-copybutton",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-reredirects",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-rtd-dark-mode",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-rtd-theme",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/twine"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "scancode-toolkit",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/scancode-toolkit/33.0.0",
+            "version": "33.0.0"
+          }
+        ],
+        "version": "0.1.4"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cyseq` is a Cython/C++11 sequence-matching extension for `scancode-toolkit` with zero runtime dependencies.",
+      "PyPI v0.1.4 ships wheels for x86_64, aarch64, macOS and Windows across CPython 3.10-3.15, with no riscv64 wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding a native `ubuntu-24.04-riscv` row to both wheel workflows.",
+      "All build and test dependencies are pure-Python wheels on PyPI; Docker verification on `linux/riscv64` built and passed `pytest`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Ayan Sinha Mahapatra (`@AyanSinhaMahapatra`)",
+        "role": "Active maintainer who authored and merged arm64 support (`#14`), release permission fix (`#15`), and Python 3.15 / `cibuildwheel` v4.3.5 upgrade (`#16`).",
+        "sources": [
+          "https://github.com/aboutcode-org/cyseq/pull/14",
+          "https://github.com/aboutcode-org/cyseq/pull/15",
+          "https://github.com/aboutcode-org/cyseq/pull/16"
+        ]
+      },
+      {
+        "name": "Jono Yang (`@JonoYang`)",
+        "role": "Primary author (66 commits, listed in `AUTHORS.rst`) who created the repository, initial CI workflows (`#1`-`#5`), and `cibuildwheel` updates (`#11`, `#12`).",
+        "sources": [
+          "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/AUTHORS.rst",
+          "https://github.com/aboutcode-org/cyseq/pull/11",
+          "https://github.com/aboutcode-org/cyseq/issues/7#issuecomment-3465330065"
+        ]
+      },
+      {
+        "name": "Philippe Ombredanne (`@pombredanne`)",
+        "role": "AboutCode project lead (nexB) overseeing license provenance and repository standards (`#6`).",
+        "sources": [
+          "https://github.com/aboutcode-org/cyseq/issues/6",
+          "https://github.com/aboutcode-org/cyseq/issues/6#issuecomment-3171908211"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheel building and testing in CI use `pypa/cibuildwheel` v4.3.5 (`CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest -vvs {project}/tests`) in `.github/workflows/test-and-build.yml` (`build_wheels`) and `.github/workflows/pypi-release.yml` (`build-wheels`).\n\n- Local and POSIX CI builds run `make dev && make test` (which invokes `./configure --dev` and `venv/bin/pytest -vvs`).\n- Source distributions are built in `build_sdist` with `python setup.py sdist` and checked with `twine check dist/*`.\n- Documentation is checked in `.github/workflows/docs-ci.yml` via `make docs-check` and `make doc8`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.1.4 (published 2026-11-11) contains 43 files: 1 sdist (`cyseq-0.1.4.tar.gz`) and 42 wheels across cp310-cp315 for `manylinux2014_x86_64`, `musllinux_1_2_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_aarch64`, `macosx_11_0_arm64`, `macosx_10_*_universal2`, and `win_amd64`. Zero riscv64 wheels exist in any release.",
+          "kind": "pypi",
+          "name": "cyseq",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cyseq/"
+        },
+        {
+          "evidence": "Created by `create-gh-release` in `.github/workflows/pypi-release.yml` from the same merged `cyseq-build` artifact uploaded to PyPI; v0.1.4 contains no riscv64 wheels.",
+          "kind": "github_release",
+          "name": "aboutcode-org/cyseq GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/aboutcode-org/cyseq/releases/tag/v0.1.4"
+        },
+        {
+          "evidence": "AboutCode mirrors selected wheels (including v0.1.2 x86_64/macOS/Windows and v0.1.3 aarch64) from PyPI for ScanCode deployments; no riscv64 wheels are mirrored.",
+          "kind": "other",
+          "name": "AboutCode Thirdparty PyPI Mirror",
+          "riscv64": "absent",
+          "url": "https://thirdparty.aboutcode.org/pypi/simple/cyseq/"
+        }
+      ],
+      "riscv64_toolchain": "`pypa/cibuildwheel` v4.3.5 (already pinned in both workflows at `f9b966cfadf4109556cadc5bb39ddb72d0ce664e`) provides official pinned `riscv64` container images by default: `manylinux_2_39` (`quay.io/pypa/manylinux_2_39_riscv64`) and `musllinux_1_2` (`quay.io/pypa/musllinux_1_2_riscv64`).\n\n- Compiler: standard GCC/G++ with `-std=c++11` (verified with `g++ 13.3.0` on `ubuntu-24.04-riscv`).\n- Build dependencies (`Cython==3.3.2`, `setuptools==84.2.1`, `setuptools-scm==10.3.4`, `wheel==0.48.0`) and test dependencies (`pytest==9.2.0`, `pluggy==1.7.0`, `iniconfig==2.3.1`, `packaging==26.4`, `pygments==2.21.0`) all ship `py3-none-any.whl` on public PyPI.\n- Docker verification on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `cyseq-0.1.4-cp312-cp312-linux_riscv64.whl` and passed `pytest -vvs tests` (1 passed in 0.88s)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/test-and-build.yml",
+        ".github/workflows/pypi-release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 3-line matrix addition to `.github/workflows/test-and-build.yml` and `.github/workflows/pypi-release.yml` on the fork with a `Signed-off-by:` commit following AboutCode's <=50-char imperative title rule.",
+        "Verify that `test-and-build.yml` builds and tests both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels across CPython 3.10-3.15 on `ubuntu-24.04-riscv`.",
+        "Open the upstream PR using the AboutCode organization PR template."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Both workflows run `pypa/cibuildwheel` v4.3.5 with identical `include` matrices and need the `ubuntu-24.04-riscv` (`arch: riscv64`) entry added. `build_sdist` is architecture-independent.",
+          "paths": [
+            ".github/workflows/test-and-build.yml",
+            ".github/workflows/pypi-release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `build_wheels` job in `test-and-build.yml` tests every built wheel inside the `cibuildwheel` container via `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest -vvs {project}/tests`. `test_on_posix_oses` and `azure-pipelines.yml` are not modified because `actions/setup-python` lacks riscv64 Python 3.10-3.15 binaries and Azure Pipelines has no riscv64 VMs.",
+          "paths": [
+            ".github/workflows/test-and-build.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Adding the `ubuntu-24.04-riscv` row to `build-wheels` in `pypi-release.yml` automatically feeds the resulting `cyseq-wheels-ubuntu-24.04-riscv-*` artifacts into `merge` (`pattern: cyseq-*`), `check-dist` (`twine check --strict`), `create-gh-release`, and `create-pypi-release`.",
+          "paths": [
+            ".github/workflows/pypi-release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.cfg`, and `setup.py` are architecture-independent (`extra_compile_args=[\"-std=c++11\"]`, `python_requires >= 3.10`, no platform restrictions) and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/` do not document a platform or architecture support matrix, and `CHANGELOG.rst` is updated by maintainers at release time; no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/cyseq/_seq.pyx` uses only portable Cython and C++11 STL (`std::sort`, `std::unordered_map`, `std::vector`) with no assembly or architecture-specific code; verified building and passing `pytest -vvs tests` on `linux/riscv64` in Docker.",
+          "paths": []
+        }
+      ],
+      "rationale": "`aboutcode-org/cyseq` is a clean `configuration_integration` candidate for official `linux/riscv64` wheel support:\n\n- **Release coverage**: PyPI v0.1.4 (and GitHub Release `v0.1.4`) ships 42 wheels across CPython 3.10-3.15 for Linux `x86_64` and `aarch64` (`manylinux2014` and `musllinux_1_2`), macOS (`arm64`, `universal2`), and Windows (`win_amd64`), plus 1 sdist, with no `riscv64` wheels.\n- **Build and dependency readiness**: `src/cyseq/_seq.pyx` is portable Cython + C++11 STL with zero architecture-specific code and zero runtime dependencies. Every build dependency (`Cython`, `setuptools`, `setuptools_scm`, `wheel`) and test dependency (`pytest` and its transitive deps) ships pure-Python `py3-none-any.whl` on public PyPI, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required. Local verification in the `linux/riscv64` Docker image built `cyseq-0.1.4-cp312-cp312-linux_riscv64.whl` and passed `pytest -vvs tests`.\n- **Architecture precedent**: PR `#14` established a native-per-architecture Linux runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) in both `.github/workflows/test-and-build.yml` and `.github/workflows/pypi-release.yml`. Following this precedent, `riscv64` should be added as a dedicated `os: ubuntu-24.04-riscv`, `arch: riscv64`, `build: \"cp{310,311,312,313,314,315}-*\"` row.\n- **Toolchain defaults**: Both workflows already pin `pypa/cibuildwheel` v4.3.5 (`f9b966cfadf4109556cadc5bb39ddb72d0ce664e`), which defaults `CIBW_MANYLINUX_RISCV64_IMAGE` to `manylinux_2_39` and `CIBW_MUSLLINUX_RISCV64_IMAGE` to `musllinux_1_2`. No image override or action version change is needed.\n- **Release graph and fork guards**: `test-and-build.yml` has no fork guards and runs `cibuildwheel` plus `pytest -vvs {project}/tests` on every push and PR. In `pypi-release.yml`, the new `build-wheels` row uploads `cyseq-wheels-${{ matrix.os }}-${{ strategy.job-index }}`, which automatically flows through `merge` (`pattern: cyseq-*`), `check-dist` (`twine check --strict`), `create-gh-release`, and `create-pypi-release`.\n- **Why `test_on_posix_oses` is not modified**: `test_on_posix_oses` relies on `actions/setup-python` for CPython 3.10-3.15 (unavailable for `linux/riscv64`) and `make dev` (which installs `ruff`, `aboutcode-toolkit`, `Sphinx`, etc.), whereas `build_wheels` already tests every built wheel across CPython 3.10-3.15 on `ubuntu-24.04-riscv`.\n- **Risks**: Low. If any specific CPython version (such as `cp315`) is absent from `manylinux_2_39_riscv64` or `musllinux_1_2_riscv64` in `cibuildwheel` v4.3.5, `cibuildwheel` skips unavailable builds or CI will surface it immediately on the fork.",
+      "required_changes": [
+        "Add an `ubuntu-24.04-riscv` (`arch: riscv64`, `build: \"cp{310,311,312,313,314,315}-*\"`) matrix include entry to `build_wheels` in `.github/workflows/test-and-build.yml`.",
+        "Add the matching `ubuntu-24.04-riscv` (`arch: riscv64`, `build: \"cp{310,311,312,313,314,315}-*\"`) matrix include entry to `build-wheels` in `.github/workflows/pypi-release.yml`."
+      ],
+      "why": [
+        "`cyseq` v0.1.4 on PyPI has zero riscv64 wheels, while its Cython/C++11 source already builds and passes `pytest` on `linux/riscv64`.",
+        "Both wheel workflows already use `pypa/cibuildwheel` v4.3.5 with a native-per-architecture Linux runner topology (`ubuntu-24.04-arm` in `#14`).",
+        "Adding a 3-line `ubuntu-24.04-riscv` (`arch: riscv64`) matrix row to `test-and-build.yml` and `pypi-release.yml` builds, tests, and publishes riscv64 wheels using only public PyPI dependencies."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://aboutcode.org/blog/ and searched all posts under aboutcode.org/blog for riscv, riscv64, cyseq, or wheel build discussions."
+        },
+        "findings": "The official AboutCode blog at `https://aboutcode.org/blog/` contains no posts mentioning `cyseq`, wheel architecture matrices, or `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://aboutcode.org/blog/",
+          "pi-web-access web_search 'site:aboutcode.org/blog riscv OR riscv64 OR cyseq OR wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Official AboutCode blog covers SCA, project health metrics, and dependency resolution; no posts discuss `cyseq` or `riscv64`.",
+            "url": "https://aboutcode.org/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 GitHub Actions workflows, azure-pipelines.yml, the latest 30 workflow runs (including v0.1.3 and v0.1.4 releases), and cibuildwheel v4.3.5 default riscv64 image pins."
+        },
+        "findings": "CI uses GitHub Actions for wheel building, testing, docs, and PyPI/GitHub releases, plus a legacy `azure-pipelines.yml` (x86_64 only, untouched by arm64 PR `#14`).\n\n- Both wheel workflows use a native-per-architecture runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`), with every action pinned to a 40-char commit SHA and release URL comment.\n- `cibuildwheel` v4.3.5 already defaults to `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, so a 3-line matrix row (`os: ubuntu-24.04-riscv`, `arch: riscv64`, `build: \"cp{310,311,312,313,314,315}-*\"`) is sufficient without custom image overrides.\n- `test_on_posix_oses` should not add `ubuntu-24.04-riscv` because `actions/setup-python` does not provide prebuilt Python 3.10-3.15 binaries for `riscv64` and `make dev` installs dev/doc tools (`ruff`, `aboutcode-toolkit`, `Sphinx`) unnecessary for wheel validation, whereas `build_wheels` already runs `pytest -vvs {project}/tests` on every built wheel.",
+        "queries": [
+          "github-authenticated actions_list list_workflows and list_workflow_runs aboutcode-org/cyseq",
+          "Inspect fork/.github/workflows/test-and-build.yml, pypi-release.yml, docs-ci.yml, and azure-pipelines.yml",
+          "github-authenticated get_file_contents pypa/cibuildwheel v4.3.5 defaults.toml and pinned_docker_images.cfg"
+        ],
+        "sources": [
+          {
+            "finding": "Runs on `[push, pull_request, workflow_dispatch]` with no fork guards. `build_wheels` uses `pypa/cibuildwheel` v4.3.5 with native `ubuntu-latest` (`x86_64`) and `ubuntu-24.04-arm` (`aarch64`) rows, testing each wheel with `pytest -vvs {project}/tests`. `test_on_posix_oses` uses `actions/setup-python` v7.1.0 and `make dev && make test`.",
+            "url": "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/.github/workflows/test-and-build.yml"
+          },
+          {
+            "finding": "Runs on `workflow_dispatch` and `v*.*.*` tags. `build-wheels` mirrors `test-and-build.yml` and uploads `cyseq-wheels-${{ matrix.os }}-${{ strategy.job-index }}`; `merge` collects `cyseq-*`, `check-dist` runs `twine check --strict`, `create-gh-release` drafts a GitHub release, and `create-pypi-release` publishes via OIDC trusted publishing.",
+            "url": "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/.github/workflows/pypi-release.yml"
+          },
+          {
+            "finding": "Confirms `cibuildwheel` v4.3.5 defaults `manylinux-riscv64-image = \"manylinux_2_39\"` and `musllinux-riscv64-image = \"musllinux_1_2\"`, both pinned in `pinned_docker_images.cfg`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/defaults.toml"
+          },
+          {
+            "finding": "Recent workflow runs for `test-and-build.yml`, `docs-ci.yml`, and `pypi-release.yml` succeed across all platforms after `#15` fixed `contents: write` permissions.",
+            "url": "https://github.com/aboutcode-org/cyseq/actions/runs/24996293141"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation files, org-level .github files, and AboutCode ReadTheDocs contribution and commit-message guides."
+        },
+        "findings": "Repository documentation is minimal (derived from `aboutcode-org/skeleton`) and does not enumerate supported architectures or platforms, so no documentation edits are needed for riscv64. Organization-level documentation at `aboutcode.readthedocs.io` and `aboutcode-org/.github` defines strict commit message rules (<=50 char imperative capitalized subject, no trailing period, `Signed-off-by:` trailer) and an org-wide pull request template.",
+        "highlights": [
+          "Repo docs (`README.rst`, `docs/`) do not list supported architectures, so no doc changes are needed.",
+          "AboutCode org docs require `Signed-off-by:` trailers and <=50-character capitalized imperative commit subjects without trailing periods.",
+          "Org-level PR template in `aboutcode-org/.github` requires `What's changed?`, `Related issue`, and a 3-item verification checklist."
+        ],
+        "queries": [
+          "Read fork/README.rst, CHANGELOG.rst, AUTHORS.rst, CODE_OF_CONDUCT.rst, docs/source/index.rst, docs/source/contribute/contrib_doc.rst",
+          "github-authenticated get_file_contents aboutcode-org/.github profile/README.md and .github/PULL_REQUEST_TEMPLATE/pull_request_template.md",
+          "pi-web-access fetch_content https://aboutcode.readthedocs.io/en/latest/contributing.html and writing_good_commit_messages.html"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 4-line README describing `cyseq` as a Cython version of `scancode-toolkit`'s `licensedcode.seq`; lists no platform/architecture matrix.",
+            "url": "https://github.com/aboutcode-org/cyseq/blob/b40e0f1c657065f16b7044e485887922f9f4c458/README.rst"
+          },
+          {
+            "finding": "Org-level contributing guide pointing to commit message guidelines, testing docs, doc contribution guidelines, Gitter, and Slack.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing.html"
+          },
+          {
+            "finding": "Requires <=50 char capitalized imperative subject without trailing period, 72-char body wrap, and a `Signed-off-by:` DCO trailer separated by a blank line.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing/writing_good_commit_messages.html"
+          },
+          {
+            "finding": "Org-wide PR template requiring `## What's changed?`, `## Related issue`, and a 3-item `## Checklist` covering comprehension, tests, and linting/CI verification.",
+            "url": "https://github.com/aboutcode-org/.github/blob/7181b79e9825f35abbc4768bb4ef62562e8da661/.github/PULL_REQUEST_TEMPLATE/pull_request_template.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml for 'cyseq', 'aboutcode', and 'scancode'."
+        },
+        "findings": "No ecosystem report exists for `aboutcode-org/cyseq` in `riseproject-dev/sw-ecosystem` (verified against all 584 entries in `project-reports/` and all 6572 lines of `projects.yml`).",
+        "justification": "Verified by inspecting the full directory listing of riseproject-dev/sw-ecosystem/project-reports (584 files) and all 6572 lines of projects.yml that no report or entry exists for cyseq or aboutcode-org/cyseq.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `cyseq`, `aboutcode`, or `scancode`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6572-line `projects.yml` contains zero occurrences of `cyseq` or `aboutcode`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked AboutCode contributing docs, org profile, website, and web search for any mailing list or Google Group."
+        },
+        "findings": "AboutCode does not operate a project mailing list. Official community channels documented on `aboutcode.readthedocs.io` and `aboutcode.org` are GitHub Issues, Gitter, Slack, and weekly Jitsi meetings.",
+        "justification": "Verified via the official AboutCode contributing documentation, website, and web search that AboutCode has no mailing list and uses GitHub Issues, Gitter, Slack, and Jitsi meetings instead.",
+        "queries": [
+          "pi-web-access web_search '\"aboutcode\" \"mailing list\" OR \"google groups\" OR \"lists.\"'",
+          "pi-web-access fetch_content https://aboutcode.readthedocs.io/en/latest/contributing.html"
+        ],
+        "sources": [
+          {
+            "finding": "Directs contributors to GitHub issues, Gitter (`gitter.im/aboutcode-org/discuss`), and Slack (`aboutcode-org`); lists no mailing list.",
+            "url": "https://aboutcode.readthedocs.io/en/latest/contributing.html"
+          },
+          {
+            "finding": "Lists Jitsi video meetings for community discussion; no mailing list archive exists.",
+            "url": "https://aboutcode.org/docs/about/meetings/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 14 pull requests in aboutcode-org/cyseq for reviews, comments, and review threads, plus checked for CODEOWNERS and read all issue comments (#6, #7)."
+        },
+        "findings": "No `CODEOWNERS` file exists, and none of the 14 historical PRs had formal GitHub review threads because the two active maintainers (`@AyanSinhaMahapatra` and `@JonoYang`) merged their own PRs directly. Their commits and issue discussions establish clear technical expectations: keep `test-and-build.yml` and `pypi-release.yml` wheel matrices synchronized, preserve SHA-pinned actions with release URL comments and least-privilege `permissions: {}`, sign off commits (`Signed-off-by:`), and do not bump release version/changelog in feature PRs unless cutting a release.",
+        "highlights": [
+          "`@AyanSinhaMahapatra` and `@JonoYang` maintain `cyseq` CI and releases; `@pombredanne` oversees licensing and provenance.",
+          "Keep `test-and-build.yml` and `pypi-release.yml` wheel matrices identical and preserve SHA-pinned actions with `permissions: {}`.",
+          "Include `Signed-off-by:` DCO trailers on every commit and follow the org PR template checklist."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews and get_comments on all 14 PRs (#1-#5, #8-#16) in aboutcode-org/cyseq",
+          "github-authenticated pull_request_read get_review_comments on #14 and #16",
+          "github-authenticated get_file_contents aboutcode-org/cyseq .github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "Authored and merged by `@AyanSinhaMahapatra`; introduced top-level `permissions: {}`, SHA-pinned all GitHub Actions, and added `ubuntu-24.04-arm` (`arch: aarch64`) to both `test-and-build.yml` and `pypi-release.yml`.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/14"
+          },
+          {
+            "finding": "Authored and merged by `@AyanSinhaMahapatra`; upgraded all actions (including `pypa/cibuildwheel` v4.3.5) with explicit `# https://github.com/.../releases/tag/vX.Y.Z` and `# vX.Y.Z` comments, and kept `test-and-build.yml` and `pypi-release.yml` wheel matrices identical.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/16"
+          },
+          {
+            "finding": "`@JonoYang` and `@AyanSinhaMahapatra` collaborate directly on `cyseq` releases and `cibuildwheel` updates to unblock `scancode-toolkit`.",
+            "url": "https://github.com/aboutcode-org/cyseq/issues/7#issuecomment-3465330065"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI cyseq v0.1.4 (and all prior releases), GitHub Releases, AboutCode thirdparty mirror, and all 11 direct/transitive build and test dependencies across public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`cyseq` releases directly from `aboutcode-org/cyseq` via `.github/workflows/pypi-release.yml` (no separate release repository) to PyPI and GitHub Releases, and AboutCode later mirrors wheels to `thirdparty.aboutcode.org`.\n\n- Latest PyPI release `0.1.4` has 42 wheels across CPython 3.10-3.15 for Linux `x86_64`/`aarch64` (`manylinux2014` and `musllinux_1_2`), macOS (`arm64` and `universal2`), and Windows (`win_amd64`), plus 1 sdist, with zero `riscv64` wheels.\n- Every build and test dependency (`Cython`, `setuptools`, `setuptools_scm`, `wheel`, `pytest`, `pluggy`, `iniconfig`, `packaging`, `pygments`, `exceptiongroup`, `tomli`) has a `py3-none-any.whl` on public PyPI; neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/cyseq/json and inspect all 43 files of v0.1.4 and all prior releases",
+          "Audit build and test dependencies (Cython, setuptools, setuptools-scm, wheel, pytest, pluggy, iniconfig, packaging, pygments, exceptiongroup, tomli) on pypi.org and pypi.riseproject.dev/simple",
+          "github-authenticated list_releases aboutcode-org/cyseq",
+          "pi-web-access fetch_content https://thirdparty.aboutcode.org/pypi/simple/cyseq/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `0.1.4` (`requires_python: >=3.10`, `home_page: https://github.com/aboutcode-org/cyseq`, 0 runtime deps). Ships 42 wheels (cp310-cp315 for x86_64/aarch64 manylinux2014 & musllinux_1_2, macOS arm64 & universal2, win_amd64) plus 1 sdist. No riscv64 wheels exist.",
+            "url": "https://pypi.org/pypi/cyseq/json"
+          },
+          {
+            "finding": "GitHub Release v0.1.4 published 2026-11-11 by `pypi-release.yml`; mirrors the PyPI wheel set with no riscv64 artifacts.",
+            "url": "https://github.com/aboutcode-org/cyseq/releases/tag/v0.1.4"
+          },
+          {
+            "finding": "Public PyPI ships `cython-3.3.2-py3-none-any.whl` (pure-Python wheel), along with pure-Python wheels for `setuptools==84.2.1`, `setuptools_scm==10.3.4`, `wheel==0.48.0`, `pytest==9.2.0`, `pluggy==1.7.0`, `iniconfig==2.3.1`, `packaging==26.4`, and `pygments==2.21.0`.",
+            "url": "https://pypi.org/simple/cython/"
+          },
+          {
+            "finding": "RISE PyPI index does not host `cyseq` or `pytest`, and is not needed because all build and test dependencies resolve to pure-Python wheels on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json (2 conversation items, 0 prior plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#149 (0 comments), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#149` (authority: `@luhenry`) requests upstream riscv64 support for `aboutcode-org/cyseq` (`cyseq`). There are no prior plans, worker reports, or follow-up comments. The linked downstream recipe in `riseproject-dev/python-wheels` confirms `cyseq` builds and passes `pytest -vvs tests` under `cibuildwheel` for both `manylinux` and `musllinux` riscv64 without `pypi.riseproject.dev`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#149",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#149",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cyseq.yml and docs/packages/cyseq.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `aboutcode-org/cyseq` (`cyseq` package). Notes it is a Level-0 candidate whose build/test deps are all available on public PyPI without `pypi.riseproject.dev`. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/149"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cyseq` via `cibuildwheel` with `cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64`, `cibw-test-requires: pytest`, and `cibw-test-command: pytest -vvs tests`, without needing RISE extra index.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cyseq.yml"
+          },
+          {
+            "finding": "Downstream manifest targets `cyseq` 0.1.3 for CPython 3.10-3.14 on both `manylinux` and `musllinux` riscv64; upstream has since released v0.1.4 with CPython 3.15.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyseq.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 2 issues ever filed in aboutcode-org/cyseq (hasNextPage=false) and read all comments on both issues; also searched parent project aboutcode-org/scancode-toolkit for riscv64/architecture issues."
+        },
+        "findings": "The entire issue corpus of `aboutcode-org/cyseq` consists of two issues (`#6` and `#7`), neither of which mentions RISC-V or `riscv64`. Issue `#7` confirms that `cyseq` wheel availability is driven by `scancode-toolkit` platform and Python version needs, and that maintainers actively maintain `cibuildwheel` matrices when new targets are requested.",
+        "queries": [
+          "github-authenticated list_issues aboutcode-org/cyseq (all states, perPage=100)",
+          "github-authenticated search_issues aboutcode-org/cyseq 'riscv64 risc-v rv64 architecture platform'",
+          "github-authenticated search_issues aboutcode-org/scancode-toolkit 'riscv64 risc-v rv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue by `@AyanSinhaMahapatra` tracking Python 3.14 wheel support for `scancode-toolkit`; resolved by `@JonoYang` and `@AyanSinhaMahapatra` updating `cibuildwheel` and releasing v0.1.1/v0.1.2.",
+            "url": "https://github.com/aboutcode-org/cyseq/issues/7"
+          },
+          {
+            "finding": "Open issue by `@pombredanne` discussing README credits and ABOUT license provenance for `src/cyseq/_seq.pyx` (derived from Python `difflib.py` and `CyDifflib`). Unrelated to architecture support.",
+            "url": "https://github.com/aboutcode-org/cyseq/issues/6"
+          },
+          {
+            "finding": "Open issue by `@JonoYang` in `scancode-toolkit` for Linux `arm64/aarch64` support; no riscv64 issues exist in `cyseq` or `scancode-toolkit`.",
+            "url": "https://github.com/aboutcode-org/scancode-toolkit/issues/3958"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 14 pull requests ever opened in aboutcode-org/cyseq (#1-#5, #8-#16), inspected diffs of key workflow PRs (#14, #15, #16), and checked org-wide PRs for riscv64."
+        },
+        "findings": "No RISC-V or `riscv64` pull requests exist in `aboutcode-org/cyseq` or anywhere in `aboutcode-org`. All 14 historical PRs in `cyseq` were authored and merged by `@JonoYang` and `@AyanSinhaMahapatra`. PR `#14` provides a direct precedent for adding a new Linux architecture using a dedicated native runner (`ubuntu-24.04-arm`) in both `test-and-build.yml` and `pypi-release.yml`, and PR `#16` already upgraded `cibuildwheel` to v4.3.5, which natively supports `riscv64`.",
+        "queries": [
+          "github-authenticated list_pull_requests aboutcode-org/cyseq state=all perPage=100",
+          "github-authenticated search_pull_requests aboutcode-org/cyseq 'riscv OR riscv64 OR arm OR aarch64'",
+          "github-authenticated search_pull_requests 'org:aboutcode-org riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@AyanSinhaMahapatra` ('Test linux arm support') establishing the exact Linux architecture precedent: added `ubuntu-24.04-arm` (`arch: aarch64`) to `build_wheels` in `test-and-build.yml` and `build-wheels` in `pypi-release.yml`, and SHA-pinned all GitHub Actions.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/14"
+          },
+          {
+            "finding": "Merged PR by `@AyanSinhaMahapatra` adding `permissions: contents: write` to `create-gh-release` in `pypi-release.yml` after top-level `permissions: {}` was introduced in `#14`.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/15"
+          },
+          {
+            "finding": "Merged PR by `@AyanSinhaMahapatra` ('Add python3.15 support and bump version to v0.1.4') upgrading `pypa/cibuildwheel` to `v4.3.5` (SHA `f9b966cfadf4109556cadc5bb39ddb72d0ce664e`), adding `cp315`, and formatting action pins with release URL comments.",
+            "url": "https://github.com/aboutcode-org/cyseq/pull/16"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched aboutcode.org homepage and searched all aboutcode.org subdomains (including docs and thirdparty.aboutcode.org) for riscv, riscv64, and cyseq."
+        },
+        "findings": "The official website (`aboutcode.org`) covers the broader AboutCode ecosystem and community meetings without any `riscv64` support policy or objections. `thirdparty.aboutcode.org` mirrors `cyseq` wheels from PyPI, including `aarch64` wheels after `#14`.",
+        "queries": [
+          "pi-web-access fetch_content https://aboutcode.org",
+          "pi-web-access web_search 'site:aboutcode.org riscv OR riscv64 OR cyseq'",
+          "pi-web-access web_search 'aboutcode.org blog OR mailing list OR community OR matrix OR gitter'"
+        ],
+        "sources": [
+          {
+            "finding": "Official AboutCode website presenting the modular SCA stack (ScanCode, PurlDB, VulnerableCode, LicenseDB); no architecture support matrix or riscv64 discussion.",
+            "url": "https://aboutcode.org"
+          },
+          {
+            "finding": "Documents weekly AboutCode community meetings on Jitsi (Mondays 15:00 UTC) and project-specific meetings.",
+            "url": "https://aboutcode.org/docs/about/meetings/"
+          },
+          {
+            "finding": "AboutCode's thirdparty wheel mirror lists `cyseq` wheels mirrored from PyPI (including v0.1.3 `aarch64` wheels), confirming wheels published to PyPI flow into AboutCode's ecosystem.",
+            "url": "https://thirdparty.aboutcode.org/pypi/simple/cyseq/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aboutcode-org/cyseq` is a small Cython and C++11 Python extension module providing sequence alignment (`licensedcode.seq`) for `aboutcode-org/scancode-toolkit`. It has no runtime dependencies, uses portable C++11 STL (`std::sort`, `std::unordered_map`, `std::vector`) in `src/cyseq/_seq.pyx`, and publishes wheels for CPython 3.10 through 3.15 to PyPI and GitHub Releases via `pypa/cibuildwheel` v4.3.5.\n\nUpstream already follows a native-per-architecture Linux runner topology (`ubuntu-latest` for `x86_64` and `ubuntu-24.04-arm` for `aarch64`, added in `#14`). Every build and test dependency (`Cython`, `setuptools`, `setuptools_scm`, `wheel`, `pytest`, and transitive test packages) ships pure-Python `py3-none-any` wheels on public PyPI, so no RISE index fallback is needed. Local verification in the `linux/riscv64` Docker image confirmed that `cyseq` compiles cleanly with `g++ -std=c++11` and passes `pytest -vvs tests`. Adding a 3-line `ubuntu-24.04-riscv` (`arch: riscv64`) matrix entry to `.github/workflows/test-and-build.yml` and `.github/workflows/pypi-release.yml` enables building, testing, and releasing `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels using `cibuildwheel` v4.3.5 defaults.",
+    "tracking_issue_description_digest": "232d76e131c8d4a25720bcf6510b6e7a75dbc290cfd5a38a3defcf16a632e53c"
+  },
+  "digests": {
+    "artifact": "sha256:14aa6d61bbb1ca1aaa12984c271f32641b98eb20aa08cc42642dcc05eb5d16ae"
+  },
+  "evidence_id": "plan-aboutcode-org--cyseq--149-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration development for aboutcode-org/cyseq: PyPI v0.1.4 lacks riscv64 wheels, all build/test dependencies are pure-Python wheels on public PyPI, Docker verification on linux/riscv64 built and passed pytest, and both wheel workflows already use cibuildwheel v4.3.5 with a native-per-architecture runner topology (ubuntu-24.04-arm precedent in #14). Adding a 3-line ubuntu-24.04-riscv (arch: riscv64) matrix row to .github/workflows/test-and-build.yml and .github/workflows/pypi-release.yml enables riscv64 wheel builds, tests, and releases."
+}

@@ -1,0 +1,166 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "artifact": {
+      "artifact_id": 17445201969,
+      "run_id": "50815864043"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "34329c7e859e6e1948e133b0f227e6b4f3c3af99",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "34329c7e859e6e1948e133b0f227e6b4f3c3af99"
+      },
+      "series": {
+        "bytes": 3616,
+        "sha256": "1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641",
+        "text": "From a27ac1649c5a3e86b5e71b7d013d5000062c60ba Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 12:42:28 +0000\nSubject: [PATCH 1/2] CI: Upgrade actions/upload-artifact to v4 in Linux job.\n\nactions/upload-artifact@v3 is deprecated and rejected by GitHub Actions,\nso Linux wheel jobs (including the new riscv64 builds) require v4.\nAppend strategy.job-index to the artifact name because v4 rejects\nduplicate artifact names across matrix jobs sharing matrix.image.\n---\n .github/workflows/ci.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex c947bbc..9db8f12 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -148,9 +148,9 @@ jobs:\n         files: dist/*.whl\n \n     - name: Archive Wheels\n-      uses: actions/upload-artifact@v3\n+      uses: actions/upload-artifact@v4\n       with:\n-        name: wheels-${{ matrix.image }}\n+        name: wheels-${{ matrix.image }}-${{ strategy.job-index }}\n         path: dist/*.whl\n         if-no-files-found: ignore\n \n-- \n2.56.1\n\n\nFrom 28753dbd710c77c801514e12d38ef6d859ba82cc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 12:42:41 +0000\nSubject: [PATCH 2/2] CI: Add Linux riscv64 wheel builds.\n\nAdd manylinux_2_39_riscv64 wheel builds for CPython 3.10-3.13 to the\nLinux workflow matrix following the existing shared ubuntu-latest + QEMU\naarch64 pattern.\n\nUpdate Makefile to include manylinux_2_39_riscv64 in MANYLINUX_IMAGES,\nswitch qemu-user-static from hypriot/qemu-register (which lacks riscv64\nbinfmt) to tonistiigi/binfmt --install all, and omit -mtune=generic from\nCFLAGS on riscv64 where GCC rejects it.\n---\n .github/workflows/ci.yml | 8 ++++++++\n Makefile                 | 5 +++--\n 2 files changed, 11 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 9db8f12..115e1b7 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -119,6 +119,14 @@ jobs:\n             pyversion: \"cp312*\"\n           - image: manylinux_2_28_aarch64\n             pyversion: \"cp313*\"\n+          - image: manylinux_2_39_riscv64\n+            pyversion: \"cp310*\"\n+          - image: manylinux_2_39_riscv64\n+            pyversion: \"cp311*\"\n+          - image: manylinux_2_39_riscv64\n+            pyversion: \"cp312*\"\n+          - image: manylinux_2_39_riscv64\n+            pyversion: \"cp313*\"\n \n     runs-on: ubuntu-latest\n \ndiff --git a/Makefile b/Makefile\nindex d2c6945..fd262e8 100644\n--- a/Makefile\n+++ b/Makefile\n@@ -12,6 +12,7 @@ MANYLINUX_IMAGES= \\\n     manylinux_2_24_aarch64 \\\n     manylinux_2_28_x86_64 \\\n     manylinux_2_28_aarch64 \\\n+    manylinux_2_39_riscv64 \\\n     musllinux_1_1_x86_64\n \n all:    local\n@@ -33,7 +34,7 @@ dist/$(PROJECT)-$(VERSION).tar.gz:\n \t${PYTHON} setup.py sdist\n \n qemu-user-static:\n-\tdocker run --rm --privileged hypriot/qemu-register\n+\tdocker run --rm --privileged tonistiigi/binfmt --install all\n \n wheel:\n \t$(PYTHON) setup.py bdist_wheel\n@@ -45,7 +46,7 @@ wheel_%: dist/$(PROJECT)-$(VERSION).tar.gz\n \t@echo \"Building wheels for $(PROJECT) $(VERSION)\"\n \ttime docker run --rm -t \\\n \t\t-v $(shell pwd):/io \\\n-\t\t-e CFLAGS=\"-O3 -g0 -mtune=generic -pipe -fPIC\" \\\n+\t\t-e CFLAGS=\"-O3 -g0 $(if $(findstring riscv64,$@),,-mtune=generic )-pipe -fPIC\" \\\n \t\t-e LDFLAGS=\"$(LDFLAGS) -fPIC\" \\\n \t\t-e WHEELHOUSE=wheelhouse$(subst wheel_manylinux,,$@) \\\n \t\tquay.io/pypa/$(subst wheel_,,$@) \\\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 6260e123527bb82b39ac9738986bd311fe55e377, cherry-picked non-debug commits 66bbe7e4565e908693f3d2a328f0c8efa18c6299 and d843f735ffe560831eaeb902df9cd4b325149e54 in order, omitted both {debug} commits, and wrapped commit message bodies to <=72 chars.",
+          "evidence": "Tree SHAs verified identical: 57d5c57c00c777e1f63386f49c0729eb75c2c110 and 362fb8f085bdbb75d3b68176e5355fff8b40f217; patches.mbox sha256 1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641; approved by reviewers across rounds 1 and 2.",
+          "lesson": "Keeping the upload-artifact@v4 upgrade separate from the riscv64 commit preserves Rule 9 and clean upstream history while matching scoder's CI: commit style.",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick rewrite on branch rewrite"
+        },
+        {
+          "description": "Updated /tmp/gh-aw/agent/review-loop/text.md to qualify the passing manylinux_2_24_aarch64 Python versions (cp39*-cp311*), mention wheel-install test.py verification on linux/riscv64, replace the POSIX sh verification bullet with make -n dry-run evidence, and drop internal 'shared' phrasing.",
+          "evidence": "Round 2 reviewers confirmed all 4 Round 1 findings resolved and returned OK / OK with notes; text_digest 08685c435d5b3c69f698aa171e6748506e42507d4c2f98b9ff7d273eee099dee.",
+          "lesson": "Scoping CI verification claims to the exact active matrix rows prevents overstatement when pre-existing legacy rows were disabled on the fork.",
+          "outcome": "adopted",
+          "title": "Refine PR description verification details after Round 1 review"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha and align commit messages with scoder/acora conventions.",
+          "why": "Strip fork-only {debug} commits, preserve exact commit trees and order from the approved series, and wrap commit bodies cleanly while keeping upstream CI: subject conventions."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify against project guidelines and reviewer expectations.",
+          "why": "Provide an accurate, concise upstream PR for scoder/acora (no PR template or CONTRIBUTING file exists) covering all changes and verification evidence."
+        }
+      ],
+      "contribution_id": "scoder--acora/59",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "10bbb145bef1e72e190ac433dc683a7541d205873b63551348dafabcd99cc21f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed existing manylinux_2_24 aarch64 jobs passed without qualifying that only cp39*-cp311* ran (cp37*/cp38* were disabled due to pre-existing Cython>=3.0.11 bitrot).",
+            "resolution": "Qualified manylinux_2_24 aarch64 as cp39*-cp311* in text.md; confirmed fixed by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated manylinux_2_24_aarch64 CI pass scope in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not mention that built manylinux_2_39_riscv64 wheels were installed and verified with test.py (83/83 tests) on linux/riscv64.",
+            "resolution": "Added built manylinux_2_39_riscv64 wheel verification with test.py (83/83 tests, compiled Cython extensions) to text.md; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Missing wheel-install test.py verification mention in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md listed POSIX sh compatibility under Verification rather than citing the make -n dry-run evidence recorded in history.json.",
+            "resolution": "Replaced the bullet with factual make -n dry-run verification in text.md; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "POSIX sh preservation bullet under Verification lacked dedicated test evidence"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 3 said 'shared ubuntu-latest' echoing internal planning phrasing.",
+            "resolution": "Removed 'shared' from text.md line 3; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Internal runner-selection phrasing ('shared ubuntu-latest') in PR description"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 18 groups 'manylinux_2_28 x86_64/aarch64 cp312*-cp313*' although x86_64 uses cp*.",
+            "resolution": "Optional minor wording note deferred; no factual block to upstream review.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording ambiguity on manylinux_2_28_x86_64 pyversion scope"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 20 says x86_64 and aarch64 targets remain unchanged, though aarch64 depends on qemu-user-static whose docker image changed.",
+            "resolution": "Optional minor wording note deferred; CFLAGS for x86_64/aarch64 are unchanged and qemu-user-static change is explicitly noted above.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording imprecision on aarch64 make -n dry-run output"
+          }
+        ],
+        "round_digests": [
+          "1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641",
+          "1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of independent read-only review on series.mbox (sha256 1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641) and text.md. Round 1 (3 reviewers) found zero issues in series.mbox and raised 1 P1 and 3 P2 wording/verification findings on text.md. All 4 were fixed before Round 2. Round 2 (2 reviewers) verified all 4 fixes and series fidelity, leaving only 2 optional P2 wording notes (deferred).",
+        "text_digest": "08685c435d5b3c69f698aa171e6748506e42507d4c2f98b9ff7d273eee099dee"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for scoder/acora from approved head 34329c7e859e6e1948e133b0f227e6b4f3c3af99 on base 6260e123527bb82b39ac9738986bd311fe55e377: rebuilt the 2 non-debug commits on branch rewrite with wrapped commit messages matching upstream CI: conventions, dropped both {debug} commits, drafted the upstream PR title and description, and completed 2 independent review rounds with zero P0/P1 findings remaining.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Commit tree identity against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 66bbe7e^{tree} (57d5c57c00c777e1f63386f49c0729eb75c2c110) and HEAD^{tree} == d843f73^{tree} (362fb8f085bdbb75d3b68176e5355fff8b40f217).",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING, and PR history inspection",
+          "evidence": "Checked fork tree and scoder/acora PRs #3, #11, #19, #21 via github-authenticated; confirmed no PR template or CONTRIBUTING file exists.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (2 rounds)",
+          "evidence": "Round 1 (3 reviewers) raised 1 P1 + 3 P2s on text.md; all fixed; Round 2 (2 reviewers) verified all fixes and returned OK / OK with notes (2 optional P2s deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:40:47.408814+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "50815864043"
+    }
+  },
+  "digests": {
+    "report": "052106a7cd1a860f10df8a7bfcf145ca2eb015cc5d4a49f9a4cb202109cc62d1"
+  },
+  "evidence_id": "report-scoder--acora--59-r8-50815864043",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for scoder/acora from approved head 34329c7e859e6e1948e133b0f227e6b4f3c3af99 on base 6260e123527bb82b39ac9738986bd311fe55e377: rebuilt the 2 non-debug commits on branch rewrite with wrapped commit messages matching upstream CI: conventions, dropped both {debug} commits, drafted the upstream PR title and description, and completed 2 independent review rounds with zero P0/P1 findings remaining."
+}

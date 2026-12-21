@@ -1,0 +1,707 @@
+{
+  "collected_at": "2026-12-21T17:43:01.600364+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "version": "v2"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "svenstaro/upload-release-action",
+              "version": "v2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "ncipollo/release-action",
+              "version": "v1"
+            }
+          ],
+          "matrix_change_lines": 11,
+          "matrix_excerpt": "        config:\n          - {\n              os: \"ubuntu-latest\",\n              arch: \"amd64\",\n              maturin_target: \"x86_64\",\n              wasiSDK: \"x86_64-linux\",\n              extension: \"\",\n              buildArgs: \"\",\n              target: \"\",\n              targetDir: \"target/release\",\n            }\n          - {\n              os: \"ubuntu-latest\",\n              arch: \"aarch64\",\n              maturin_target: \"aarch64\",\n              wasiSDK: \"x86_64-linux\",\n              extension: \"\",\n              buildArgs: \"--target aarch64-unknown-linux-gnu\",\n              target: \"aarch64-unknown-linux-gnu\",\n              targetDir: \"target/aarch64-unknown-linux-gnu/release\",\n            }",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yaml",
+          "proposed_change": "--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -43,6 +43,17 @@ jobs:\n               target: \"aarch64-unknown-linux-gnu\",\n               targetDir: \"target/aarch64-unknown-linux-gnu/release\",\n             }\n+          - {\n+              os: \"ubuntu-latest\",\n+              arch: \"riscv64\",\n+              maturin_target: \"riscv64\",\n+              manylinux: \"2_39\",\n+              wasiSDK: \"x86_64-linux\",\n+              extension: \"\",\n+              buildArgs: \"--target riscv64gc-unknown-linux-gnu\",\n+              target: \"riscv64gc-unknown-linux-gnu\",\n+              targetDir: \"target/riscv64gc-unknown-linux-gnu/release\",\n+            }\n@@ -112,7 +123,7 @@ jobs:\n         uses: PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.config.maturin_target }}\n           args: --release --out dist --features pyo3\n-          manylinux: 2_28\n+          manylinux: ${{ matrix.config.manylinux || '2_28' }}\n@@ -127,6 +138,14 @@ jobs:\n           echo '[target.aarch64-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n           echo 'linker = \"aarch64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml\n \n+      - name: Set up cross-compiled linux riscv64 build\n+        if: matrix.config.target == 'riscv64gc-unknown-linux-gnu'\n+        run: |\n+          sudo apt update\n+          sudo apt install gcc-riscv64-linux-gnu g++-riscv64-linux-gnu\n+          echo '[target.riscv64gc-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n+          echo 'linker = \"riscv64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "dtolnay/rust-toolchain@stable",
+            "PyO3/maturin-action@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update to WASI-SDK 35 (#270)",
+          "include wasm32-wasip3 target in release CI (#263)",
+          "use synchronous `init` function for WASIp2 target (#267)",
+          "update `crates.io` publish process to match recent `build.rs` changes (#269)",
+          "Avoid WASI 0.2 imports on wasm32-wasip3 target (#260)"
+        ],
+        "observations": "Pull requests are squash-merged onto `main` with `(#N)` appended to the subject line. Most titles use concise imperative mood without a conventional-commit prefix (`feat:` appeared only 3 times and `fix:` 2 times in 120 commits). Almost all commits (110/120) include a descriptive body or PR summary explaining the motivation and testing. `Signed-off-by:` is not enforced (55/120 commits carry it, mostly from external contributors).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 76,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "1ea43c57..d9acde8c (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured from the last 120 non-merge commits (`1ea43c57..d9acde8c`): median title length 44 chars, p90 63 chars, max 76 chars; zero trailing periods; lowercase starts are most common (92/120) though capitalized titles are also accepted (28/120); no prefix is required; `Signed-off-by:` is optional (55/120).",
+            "url": "https://github.com/bytecodealliance/componentize-py/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 76,
+          "median": 44,
+          "p90": 63
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "File issues and PRs on GitHub (open an issue first for large changes). Build and test with Rust stable 1.100+, `wasm32-wasip2` and `wasm32-wasip3` targets, and `cargo test --release`. `build.rs` downloads pre-built WASI-SDK 35 and CPython 3.15.2 binaries by default.",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Open pull requests against `main` on `bytecodealliance/componentize-py`.",
+          "Ensure Rust stable 1.100+ with `wasm32-wasip2` and `wasm32-wasip3` targets is used.",
+          "Run `bash .github/workflows/lint.sh` (`cargo fmt --all -- --check` and `cargo clippy --all-targets --all-features` in both root and `runtime/`).",
+          "Run `cargo test --release` (CI uses `COMPONENTIZE_PY_TEST_COUNT=20 PROPTEST_MAX_SHRINK_ITERS=0 cargo test --release`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Covers issue/PR filing on GitHub, SIG Guest Languages meetings/Zulip, Rust 1.100+ and WASI target prerequisites, `cargo test --release`, and manual release publishing.",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/` (`lint.sh`, `release.yaml`, `test.yaml`) and no pull request template; root and `docs/` also have no PR template.",
+            "url": "https://github.com/bytecodealliance/componentize-py/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and aligned with the existing `aarch64` cross-compilation pattern in `.github/workflows/release.yaml`.",
+          "Ensure `bash .github/workflows/lint.sh` (`cargo fmt` and `cargo clippy` with `#![deny(warnings)]` in `build.rs`) passes cleanly.",
+          "Verify the `riscv64` release job builds both the Python wheel (`cp39-abi3` `manylinux_*_riscv64`) and the standalone CLI tarball without breaking existing targets."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, clean workflow changes consistent with existing matrix conventions, verified by passing CI runs.",
+                "login": "dicej",
+                "review_urls": [
+                  "https://github.com/bytecodealliance/componentize-py/pull/169#pullrequestreview-3299762847",
+                  "https://github.com/bytecodealliance/componentize-py/pull/117#pullrequestreview-2404921264"
+                ],
+                "role": "Primary maintainer and release workflow owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "build.rs",
+            "reviewers": [
+              {
+                "expectations": "Expects `build.rs` to stay clean with `#![deny(warnings)]`, pass `lint.sh` (`cargo fmt` and `cargo clippy`), and avoid dead code or unnecessary complexity.",
+                "login": "dicej",
+                "review_urls": [
+                  "https://github.com/bytecodealliance/componentize-py/pull/188#pullrequestreview-3594216624",
+                  "https://github.com/bytecodealliance/componentize-py/pull/270#pullrequestreview-6397566989"
+                ],
+                "role": "Primary maintainer and reviewer of `build.rs`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/release.yaml and build.rs"
+        ],
+        "sources": [
+          {
+            "finding": "`@dicej` reviewed `build.rs` WASI-SDK auto-download changes in `#188`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/188#pullrequestreview-3594216624"
+          },
+          {
+            "finding": "`@dicej` reviewed and approved `build.rs` WASI-SDK 35 changes in `#270`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/270#pullrequestreview-6397566989"
+          },
+          {
+            "finding": "`@dicej` reviewed and approved `.github/workflows/release.yaml` changes in `#169`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/169#pullrequestreview-3299762847"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "bytecodealliance--componentize-py/130",
+    "dependency_graph": {
+      "assessment": "`componentize-py` is not indexed in the project graph database, so direct/transitive and reverse dependency edges were verified from the checkout (`pyproject.toml`, `Cargo.toml`, `Cargo.lock`) and PyPI.\n\n- Python build dependency: `maturin>=1.0,<2.0` (indexed in project graph; publishes `manylinux_2_39_riscv64` wheels on public PyPI).\n- Python runtime dependencies: none (`pyproject.toml` declares no `dependencies`).\n- Python test dependencies: none (tests run via `cargo test --release` with `wasmtime-cli@51.0.1`).\n- Rust native dependencies (`Cargo.lock`): `wasmtime` / `wasmtime-wasi` `51.0.1`, `pyo3` `0.30.1`, `zstd-sys` `2.1.2+zstd.1.5.7`, `ring` `0.17.14`, `aws-lc-sys` `0.47.0`, `wit-bindgen-core` `0.61.1`/`0.64.1`; all compile for `riscv64gc-unknown-linux-gnu`.",
+      "canonical_project": "bytecodealliance/componentize-py",
+      "query": {
+        "build_dep_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?s ?name ?repo WHERE { ?s core:packageName ?name . FILTER(LCASE(STR(?name)) = \"maturin\") OPTIONAL { ?s core:repository ?repo } } LIMIT 20",
+        "package_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?name ?repo WHERE { ?s core:packageName ?name . FILTER(LCASE(STR(?name)) = \"componentize-py\" || LCASE(STR(?name)) = \"componentize_py\") OPTIONAL { ?s core:repository ?repo } } LIMIT 50",
+        "repo_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX vcs: <https://purl.org/packagegraph/ontology/vcs#> SELECT DISTINCT ?s ?p ?o WHERE { { ?s core:repository ?o . FILTER(CONTAINS(LCASE(STR(?o)), \"componentize\")) } UNION { ?s core:upstreamRepository ?o . FILTER(CONTAINS(LCASE(STR(?o)), \"componentize\")) } UNION { ?s vcs:repositoryURL ?o . FILTER(CONTAINS(LCASE(STR(?o)), \"componentize\")) } UNION { ?s core:upstreamPackageName ?o . FILTER(CONTAINS(LCASE(STR(?o)), \"componentize\")) } } LIMIT 50"
+      },
+      "result": {
+        "build_dependency_maturin_versions_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/maturin/1.7.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/maturin/1.11.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/maturin/1.14.0"
+        ],
+        "componentize_py_packages": [],
+        "componentize_repos_found": [
+          "https://github.com/bytecodealliance/componentize-js",
+          "https://github.com/andreiltd/componentize-qjs"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`componentize-py` is a Rust/Python Bytecode Alliance tool that packages Python apps as WebAssembly components.",
+      "PyPI 0.26.0 and GitHub Releases ship Linux `x86_64` and `aarch64` only; no upstream `riscv64` wheel or binary exists yet.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` cross-compilation to `.github/workflows/release.yaml` and WASI-SDK support to `build.rs`.",
+      "Upstream already cross-compiles `aarch64` on `ubuntu-latest` with `PyO3/maturin-action@v1`, which natively supports `riscv64` via `manylinux_2_39`/`2_31`.",
+      "All build and runtime dependencies work on `riscv64`; RISE already builds `componentize-py` 0.25.1 wheels downstream without extra PyPI indexes."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Joel Dice (`@dicej`)",
+        "role": "Primary maintainer, author, and reviewer of `componentize-py` (Bytecode Alliance SIG Guest Languages Python co-lead); reviews and merges nearly all PRs and cuts releases.",
+        "sources": [
+          "https://github.com/bytecodealliance/componentize-py/pull/270#pullrequestreview-6400222406",
+          "https://github.com/bytecodealliance/componentize-py/pull/188#pullrequestreview-3594216624",
+          "https://github.com/bytecodealliance/meetings/blob/main/SIG-Guest-Languages/Python/README.md"
+        ]
+      },
+      {
+        "name": "Alex Crichton (`@alexcrichton`)",
+        "role": "Bytecode Alliance collaborator who contributes WASI-SDK and Wasmtime/wasm-tools dependency upgrades (`#200`, `#235`, `#236`).",
+        "sources": [
+          "https://github.com/bytecodealliance/componentize-py/commits/main/.github/workflows/release.yaml",
+          "https://github.com/bytecodealliance/componentize-py/commits/main/build.rs"
+        ]
+      },
+      {
+        "name": "Ben Brandt (`@benbrandt`)",
+        "role": "Bytecode Alliance member who expanded CI and release workflow coverage (`#112`, `#114`, `#116`, `#117`).",
+        "sources": [
+          "https://github.com/bytecodealliance/componentize-py/pull/112",
+          "https://github.com/bytecodealliance/componentize-py/pull/117"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The project is a Cargo workspace (`Cargo.toml`, `runtime/Cargo.toml`, `test-generator/Cargo.toml`) with a PEP 517 Python build backend configured in `pyproject.toml` (`maturin>=1.0,<2.0`, `features = [\"pyo3/extension-module\"]`).\n\n- Lint (`.github/workflows/lint.sh`): `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features`, and `cargo fmt` + `cargo clippy` in `runtime/`.\n- Test (`.github/workflows/test.yaml`): `COMPONENTIZE_PY_TEST_COUNT=20 PROPTEST_MAX_SHRINK_ITERS=0 cargo test --release` with `wasmtime-cli@51.0.1` and Python 3.15 on `ubuntu-latest`, `macos-latest`, and `windows-latest`.\n- Release (`.github/workflows/release.yaml`): builds `cp39-abi3` Python wheels via `PyO3/maturin-action@v1` (`--release --out dist --features pyo3`), standalone CLI tarballs via `cargo build --release`, an sdist via `PyO3/maturin-action@v1` (`command: sdist`), and SHA-256 checksums.",
+      "build_systems": [
+        "cargo",
+        "maturin"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release `0.26.0` (verified at https://pypi.org/simple/componentize-py/) publishes `componentize_py-0.26.0.tar.gz` and 5 `cp39-abi3` wheels (`macosx_10_12_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `win_amd64`), with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "componentize-py",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/componentize-py/"
+        },
+        {
+          "evidence": "`.github/workflows/release.yaml` builds and uploads standalone CLI tarballs for `linux-amd64`, `linux-aarch64`, `macos-amd64`, `macos-aarch64`, and `windows-amd64` to tagged releases (`v0.26.0`) and `canary` (plus wheels/sdist to `canary`); no `riscv64` asset is built.",
+          "kind": "github_release",
+          "name": "bytecodealliance/componentize-py releases",
+          "riscv64": "absent",
+          "url": "https://github.com/bytecodealliance/componentize-py/releases"
+        },
+        {
+          "evidence": "Published as a source crate (`0.26.0` via `stage.sh` and `alt-build.rs`) bundling architecture-independent WASI `.zst` artifacts; `crates.io` does not distribute per-architecture binaries.",
+          "kind": "crates_io",
+          "name": "componentize-py",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/componentize-py"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools in Rust stable (`1.100+` required by `CONTRIBUTING.md`). All key Rust dependencies in `Cargo.lock` support `riscv64gc-unknown-linux-gnu`: `wasmtime` / `wasmtime-wasi` `51.0.1` (Cranelift has Tier-2 `riscv64gc` backend support), `pyo3` `0.30.1` (`abi3-py39`), `zstd-sys` `2.1.2+zstd.1.5.7`, `ring` `0.17.14`, and `aws-lc-sys` `0.47.0`.\n\nFor Python wheel builds, `maturin>=1.0,<2.0` publishes official `manylinux_2_39_riscv64` wheels on public PyPI (since `maturin` 1.9.3), and `PyO3/maturin-action@v1` provides `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `x64` host cross-compilation. For native `linux/riscv64` builds, `WebAssembly/wasi-sdk` publishes `wasi-sdk-35.0-riscv64-linux.tar.gz`, which `build.rs` can download automatically once `(\"riscv64\", \"linux\")` is added to `find_wasi_sdk`. RISE has already verified `componentize-py` `0.25.1` builds cleanly on `linux/riscv64` downstream in `riseproject-dev/python-wheels`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yaml",
+        "build.rs"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `.github/workflows/release.yaml` and `build.rs` changes on the `riscv64-dev` fork branch.",
+        "Run `bash .github/workflows/lint.sh` and trigger `.github/workflows/release.yaml` via `workflow_dispatch` on the fork to verify both the `manylinux_*_riscv64` wheel and the `linux-riscv64` standalone tarball build cleanly.",
+        "Smoke-test the produced `riscv64` wheel and binary on `linux/riscv64` (checking module import and `componentize-py --help`), then prepare the clean upstream PR."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`build.rs` (`find_wasi_sdk`, lines 131-135) restricts automatic WASI-SDK downloads to `x86_64` and `aarch64`; adding `(\"riscv64\", \"linux\")` enables automatic download of `wasi-sdk-35.0-riscv64-linux.tar.gz` on native `linux/riscv64` builds.",
+          "paths": [
+            "build.rs"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yaml` runs on `ubuntu-latest`, `macos-latest`, and `windows-latest` only (with no Linux `aarch64` job). Following upstream's `aarch64` precedent, no `test.yaml` change is needed.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yaml` builds all PyPI wheels (`canary`) and GitHub Release tarballs (`v*` and `canary`). Adding the `riscv64` cross-compile matrix row, per-row `manylinux` parameterization, and `gcc-riscv64-linux-gnu` setup step covers both release channels.",
+          "paths": [
+            ".github/workflows/release.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `Cargo.toml`, `alt-build.rs`, and `stage.sh` are host-architecture-neutral (`pyo3` uses `abi3-py39`, and bundled `.zst` artifacts target `wasm32-wasip2`/`wasm32-wasip3`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `CONTRIBUTING.md` do not enumerate supported host CPU architectures, so no documentation edits are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Searched all of `src/`, `runtime/src/`, `tests/`, `test-generator/src/`, `alt-build.rs`, and `.cargo/config.toml`; no host CPU architecture conditionals, assembly, or intrinsics exist outside `build.rs` (covered under `build`).",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, self-contained `configuration_integration` patch can add official `linux/riscv64` Python wheels and standalone CLI binaries to `bytecodealliance/componentize-py`.\n\n- **Release coverage**: PyPI `0.26.0` ships `cp39-abi3` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, and `win_amd64`, plus sdist. GitHub Releases (`v0.26.0`, `canary`) ship standalone CLI tarballs for the same five targets. Neither ships `riscv64`.\n- **Build system and dependencies**: `componentize-py` uses `cargo` and `maturin>=1.0,<2.0` (`pyproject.toml`) with zero Python runtime dependencies and `pyo3` `abi3-py39`. Public PyPI already ships `maturin` `manylinux_2_39_riscv64` wheels, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed. RISE's downstream recipe (`riseproject-dev/python-wheels`) already builds `componentize-py` `0.25.1` on `riscv64`.\n- **Release graph**: `.github/workflows/release.yaml` triggers on pushes to `main` (updating the `canary` GitHub Release with wheels, sdist, tarballs, and checksums), pushes of `v*` tags (uploading tarballs and checksums to the tag release), and `workflow_dispatch`. Maintainers then download wheels from `canary` and upload them to PyPI via `twine`.\n- **Existing architecture precedent**: Linux `aarch64` is cross-compiled on the shared `ubuntu-latest` (`x86_64`) runner via `PyO3/maturin-action@v1` (`target: aarch64`) and `gcc-aarch64-linux-gnu` + `cargo build --release --target aarch64-unknown-linux-gnu`. Adding `riscv64` should follow this exact shared `ubuntu-latest` cross-compilation pattern rather than introducing `ubuntu-24.04-riscv`. Because `PyO3/maturin-action@v1` (`src/containers.ts`) provides `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (`2_39`) and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`2_31`/`auto`) but no `2_28` image for `riscv64`, the `manylinux` input must be parameterized per matrix row (`${{ matrix.config.manylinux || '2_28' }}`), using `2_39` (the official PyPA `manylinux_2_39_riscv64` standard) or `2_31` if broader glibc compatibility is preferred and verified.\n- **Native build script support**: `build.rs` (`find_wasi_sdk`) currently bails on `riscv64` Linux hosts even though `WebAssembly/wasi-sdk` publishes `wasi-sdk-35.0-riscv64-linux.tar.gz`. Adding `pair @ (\"riscv64\", \"linux\") => pair` enables native `cargo test` and sdist builds on `linux/riscv64`.\n- **Fork guards and contribution rules**: Neither workflow has fork guards, so `release.yaml` can be verified directly via `workflow_dispatch` on the fork. No CLA or DCO (`Signed-off-by:`) is required; `lint.sh` (`cargo fmt` + `cargo clippy`) must pass.\n- **Risks**: Cross-compiling C/C++ crates (`zstd-sys`, `ring`, `aws-lc-sys`) inside `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` or via `gcc-riscv64-linux-gnu` on `ubuntu-latest` could require setting `CC_riscv64gc_unknown_linux_gnu` or verifying `cmake`/`gcc` versions in the cross container; running `release.yaml` on the fork will surface and resolve any linker/compiler env detail immediately.",
+      "required_changes": [
+        "Add a `riscv64` matrix entry to `.github/workflows/release.yaml` on `ubuntu-latest` (`maturin_target: \"riscv64\"`, `manylinux: \"2_39\"`, `target: \"riscv64gc-unknown-linux-gnu\"`) mirroring the `aarch64` row.",
+        "Parameterize `manylinux: ${{ matrix.config.manylinux || '2_28' }}` in the `PyO3/maturin-action@v1` step of `.github/workflows/release.yaml`.",
+        "Add a `Set up cross-compiled linux riscv64 build` step installing `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu` and configuring the Cargo linker for `riscv64gc-unknown-linux-gnu`.",
+        "Add `pair @ (\"riscv64\", \"linux\") => pair` to `find_wasi_sdk` in `build.rs` so native `linux/riscv64` builds download `wasi-sdk-35.0-riscv64-linux.tar.gz` automatically."
+      ],
+      "why": [
+        "`componentize-py` `0.26.0` lacks `riscv64` wheels on PyPI and `riscv64` binaries on GitHub Releases.",
+        "Upstream already cross-compiles Linux `aarch64` on `ubuntu-latest` in `.github/workflows/release.yaml`, and `PyO3/maturin-action@v1` natively supports `riscv64` cross-compilation.",
+        "Adding `(\"riscv64\", \"linux\")` to `find_wasi_sdk` in `build.rs` also enables out-of-the-box native `linux/riscv64` builds using `WebAssembly/wasi-sdk`'s `wasi-sdk-35.0-riscv64-linux.tar.gz`.",
+        "All build and runtime dependencies (`maturin`, Rust `riscv64gc-unknown-linux-gnu`, `wasmtime` 51, `pyo3` 0.30) work on `riscv64` with zero extra PyPI indexes."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Bytecode Alliance articles index and public announcements/talks for componentize-py and RISC-V."
+        },
+        "findings": "Bytecode Alliance blog articles and Joel Dice's WasmCon introduction describe `componentize-py` as a Guest Languages SIG project focused on targeting WASI/Component Model guests; no blog post mentions RISC-V support or policy constraints.",
+        "queries": [
+          "pi-web-access web_search: '\"componentize-py\" blog announcement bytecodealliance'",
+          "pi-web-access fetch_content: https://bytecodealliance.org/articles"
+        ],
+        "sources": [
+          {
+            "finding": "Bytecode Alliance roadmap article highlights Joel Dice's `componentize-py` under the Guest Languages SIG with no host architecture restrictions.",
+            "url": "https://bytecodealliance.org/articles/webassembly-the-updated-roadmap-for-developers"
+          },
+          {
+            "finding": "Bytecode Alliance articles index contains no `componentize-py` RISC-V announcements or platform deprecations.",
+            "url": "https://bytecodealliance.org/articles"
+          },
+          {
+            "finding": "WasmCon 2023 talk by Joel Dice introducing `componentize-py` architecture (CPython WASI + Rust runtime + PyO3/maturin).",
+            "url": "https://static.sched.com/hosted_files/wasmcon2023/38/Introducing%20Componentize-Py-1.pdf"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows, commit history of release.yaml (28 commits) and build.rs (15 recent commits), and the 10 most recent runs of both release.yaml and test.yaml."
+        },
+        "findings": "`.github/workflows/release.yaml` has been green on recent `main` pushes and uses a shared `ubuntu-latest` host to cross-compile Linux `aarch64` wheels (`PyO3/maturin-action@v1`) and standalone CLI tarballs (`gcc-aarch64-linux-gnu` + `cargo build --release --target ...`).\n\nBecause `release.yaml` currently hardcodes `manylinux: 2_28` and `PyO3/maturin-action@v1` only provides `2_31` (`auto`) and `2_39` cross containers for `riscv64gc-unknown-linux-gnu`, `manylinux` must be parameterized per matrix row (e.g. `${{ matrix.config.manylinux || '2_28' }}`). Neither `release.yaml` nor `test.yaml` has repository fork guards.",
+        "queries": [
+          "github-authenticated actions_list list_workflows, list_workflow_runs for release.yaml and test.yaml",
+          "github-authenticated list_commits for .github/workflows/release.yaml and build.rs",
+          "read fork/.github/workflows/release.yaml, fork/.github/workflows/test.yaml, fork/.github/workflows/lint.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Cross-compiles Linux `aarch64` on `ubuntu-latest` using `PyO3/maturin-action@v1` (`manylinux: 2_28`) and `gcc-aarch64-linux-gnu`; no fork guards block running on forks; supports `workflow_dispatch`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/.github/workflows/release.yaml"
+          },
+          {
+            "finding": "Runs lint (`lint.sh`) and `cargo test --release` with `wasmtime-cli@51.0.1` and Python 3.15 on `ubuntu-latest`, `macos-latest`, and `windows-latest` (no Linux `aarch64` job).",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/.github/workflows/test.yaml"
+          },
+          {
+            "finding": "Recent `Release` workflow runs on `main` and `v0.26.0` succeed cleanly (~26-32 min wall time).",
+            "url": "https://github.com/bytecodealliance/componentize-py/actions/runs/48348233604"
+          },
+          {
+            "finding": "`PyO3/maturin-action@v1` maps `riscv64` to `riscv64gc-unknown-linux-gnu` and provides cross-compile containers `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (`2_39`) and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`2_31`/`auto`), but has no `2_28` image for `riscv64`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation files and Bytecode Alliance governance/SIG documentation."
+        },
+        "findings": "`README.md` and `CONTRIBUTING.md` document no host architecture restrictions. `CONTRIBUTING.md` explains that maintainers manually download `componentize_py-<version>-*.whl` from the `canary` GitHub Release and upload them to PyPI with `twine upload dist/*`, so adding a `riscv64` wheel to `release.yaml` automatically includes it in the `canary` release and subsequent PyPI releases.",
+        "highlights": [
+          "Neither `README.md` nor `CONTRIBUTING.md` lists host CPU architecture restrictions, so no doc updates are required.",
+          "`CONTRIBUTING.md` states maintainers upload all `componentize_py-*.whl` files from the `canary` release to PyPI via `twine`.",
+          "Building from source requires Rust stable 1.100+ with `wasm32-wasip2` and `wasm32-wasip3` targets; `build.rs` auto-downloads WASI-SDK 35."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CONTRIBUTING.md, fork/pyproject.toml, fork/Cargo.toml, fork/build.rs, fork/alt-build.rs, fork/stage.sh",
+          "check bytecodealliance/governance projects listing and bytecodealliance/meetings SIG-Guest-Languages/Python"
+        ],
+        "sources": [
+          {
+            "finding": "Describes installation via `pip install componentize-py` (Python 3.10+) and usage with `wasmtime`; does not restrict or list host CPU architectures.",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/README.md"
+          },
+          {
+            "finding": "Documents prerequisites (Rust stable 1.100+, `wasm32-wasip2` and `wasm32-wasip3` targets), `cargo test --release`, automatic WASI-SDK/CPython download, and the manual `twine upload` / `cargo publish` release process from `canary` artifacts.",
+            "url": "https://github.com/bytecodealliance/componentize-py/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists monthly Python SIG Guest Languages meetings coordinated by Joel Dice and Kevin Smith.",
+            "url": "https://github.com/bytecodealliance/meetings/blob/main/SIG-Guest-Languages/Python/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file for componentize-py, componentize, and bytecodealliance."
+        },
+        "findings": "No ecosystem report exists for `bytecodealliance/componentize-py` in `riseproject-dev/sw-ecosystem` (`project-reports/` has 584 entries including `componentize-js.md` and `wasmtime.md`, and `projects.yml` has no entry for `componentize-py`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all of `projects.yml`; no report exists for `componentize-py` or any synonym.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem projects.yml (searched for componentize and bytecodealliance)"
+        ],
+        "sources": [
+          {
+            "finding": "Listing of all 584 report files contains `componentize-js.md` and `wasmtime.md`, but no `componentize-py.md` or equivalent report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` returned zero matches for `componentize-py` or `bytecodealliance/componentize-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official discussion channels named in CONTRIBUTING.md: Bytecode Alliance Zulip SIG-Guest-Languages stream archive and SIG-Guest-Languages/Python meeting notes."
+        },
+        "findings": "`CONTRIBUTING.md` specifies GitHub, SIG Guest Languages Python meetings, and the Bytecode Alliance Zulip `SIG-Guest-Languages` stream as the project's discussion channels (no separate mailing list). The Zulip stream archive contains five `componentize-py` topics and zero RISC-V discussions.",
+        "queries": [
+          "pi-web-access web_search: '\"componentize-py\" riscv64 OR \"riscv\"'",
+          "pi-web-access fetch_content (raw): https://bytecodealliance.github.io/zulip-archive/stream/394175-SIG-Guest-Languages/index.html",
+          "github-authenticated get_file_contents: bytecodealliance/meetings SIG-Guest-Languages/Python"
+        ],
+        "sources": [
+          {
+            "finding": "Zulip archive for `SIG-Guest-Languages` has five `componentize-py` topics (Python 3.13, cpython-wasi-build, binary packages, WIT deps, wasi:http), none discussing `riscv64`.",
+            "url": "https://bytecodealliance.github.io/zulip-archive/stream/394175-SIG-Guest-Languages/index.html"
+          },
+          {
+            "finding": "Official Python SIG meeting archive linked from `CONTRIBUTING.md`; no traditional mailing list is used.",
+            "url": "https://github.com/bytecodealliance/meetings/tree/main/SIG-Guest-Languages/Python"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review verdicts, review bodies, and inline review threads across recent PRs touching build.rs, workflows, and runtime."
+        },
+        "findings": "Joel Dice (`@dicej`) is the primary maintainer and reviewer of `componentize-py`, reviewing nearly all external PRs (with occasional dependency/SDK PRs from `@alexcrichton` and earlier CI PRs from `@benbrandt`).\n\nHis reviews are concise, responsive, and pragmatic: he values clean, minimal changes that avoid dead code or unnecessary build complexity, and expects `lint.sh` and `cargo test --release` to pass.",
+        "highlights": [
+          "Joel Dice (`@dicej`) is the primary maintainer and reviews almost all PRs touching `build.rs` and `.github/workflows/`.",
+          "Reviews favor tidy, minimal changes with no dead code or unnecessary build complexity (`#188`, `#266`, `#270`).",
+          "Contributors are expected to pass `.github/workflows/lint.sh` (`cargo fmt` + `cargo clippy`) and `cargo test --release`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_review_comments on PRs #112, #117, #169, #188, #260, #262, #266, #270",
+          "github-authenticated list_commits on .github/workflows/release.yaml and build.rs"
+        ],
+        "sources": [
+          {
+            "finding": "`@dicej` reviewed `build.rs` WASI-SDK auto-download (`#188`), asking for a sensible default version matching the known-working SDK.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/188#pullrequestreview-3594216624"
+          },
+          {
+            "finding": "`@dicej` reviewed `build.rs` WASI-SDK 35 upgrade (`#270`), requesting clean removal of dead code and approving promptly once addressed.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/270#pullrequestreview-6397566989"
+          },
+          {
+            "finding": "`@dicej` gave concise, constructive feedback on `#260` (suggesting cleanup of obsolete WASIp1 adapter and doc comment updates).",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/260#pullrequestreview-6116043141"
+          },
+          {
+            "finding": "`@dicej` prefers the tidiest, minimal design without unnecessary build complexity.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/266#issuecomment-7526751738"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected public PyPI and RISE PyPI wheel filenames for componentize-py and maturin, crates.io metadata, GitHub Releases, and WebAssembly/wasi-sdk wasi-sdk-35 CI/release configuration."
+        },
+        "findings": "Public PyPI (`0.26.0`) and GitHub Releases (`v0.26.0`, `canary`) lack `riscv64` artifacts, while `pypi.riseproject.dev` hosts a downstream `0.25.1` `manylinux_2_39_riscv64` wheel.\n\nEvery Python build dependency (`maturin>=1.0,<2.0`) has official `manylinux_2_39_riscv64` wheels on public PyPI, and `componentize-py` has zero Python runtime dependencies (`pyproject.toml`), so upstream builds and installs on `riscv64` require no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` overrides.",
+        "queries": [
+          "pi-web-access fetch_content (raw): https://pypi.org/simple/componentize-py/",
+          "pi-web-access fetch_content (raw): https://pypi.riseproject.dev/simple/componentize-py/",
+          "pi-web-access fetch_content (raw): https://pypi.org/simple/maturin/ and https://pypi.riseproject.dev/simple/maturin/",
+          "pi-web-access fetch_content (raw): https://crates.io/api/v1/crates/componentize-py",
+          "github-authenticated list_releases on bytecodealliance/componentize-py and get_release_by_tag on WebAssembly/wasi-sdk wasi-sdk-35"
+        ],
+        "sources": [
+          {
+            "finding": "Latest version `0.26.0` ships `componentize_py-0.26.0.tar.gz` and 5 `cp39-abi3` wheels (`macosx_10_12_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `win_amd64`); no `riscv64` wheel on public PyPI.",
+            "url": "https://pypi.org/simple/componentize-py/"
+          },
+          {
+            "finding": "RISE PyPI hosts `componentize_py-0.25.1-cp39-abi3-manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/componentize-py/"
+          },
+          {
+            "finding": "Build dependency `maturin>=1.0,<2.0` publishes `py3-none-manylinux_2_39_riscv64.whl` on public PyPI (e.g. `maturin-1.9.3-py3-none-manylinux_2_39_riscv64.whl` and later), so no `PIP_EXTRA_INDEX_URL` is needed.",
+            "url": "https://pypi.org/simple/maturin/"
+          },
+          {
+            "finding": "Latest `crates.io` release is `0.26.0` (2026-12-09), linking `https://github.com/bytecodealliance/componentize-py`.",
+            "url": "https://crates.io/api/v1/crates/componentize-py"
+          },
+          {
+            "finding": "`WebAssembly/wasi-sdk` builds and publishes the `riscv64-linux` host artifact (`wasi-sdk-35.0-riscv64-linux.tar.gz`) using `riscv64gc-unknown-linux-gnu`.",
+            "url": "https://github.com/WebAssembly/wasi-sdk/blob/main/.github/workflows/main.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), complete history.json, and the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#130` is a fresh generation-0, revision-0 planning request by `@luhenry` with no prior plans, attempts, or comments.\n\nThe linked downstream workflow in `riseproject-dev/python-wheels` confirms that `componentize-py` builds cleanly for `linux/riscv64` as a `cp39-abi3` wheel (`componentize_py-0.25.1-cp39-abi3-manylinux_2_39_riscv64.whl` on `pypi.riseproject.dev`) and highlights the `build.rs` WASI-SDK host download gap on native `riscv64` hosts.",
+        "queries": [
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#130",
+          "read /tmp/gh-aw/agent/history.json (4 conversation items, 0 plans, 0 timeline entries)",
+          "fetch riseproject-dev/python-wheels .github/workflows/build-componentize-py.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting upstreaming of `componentize-py` as a Level-0 riscv64 candidate whose build (`maturin<2.0,>=1.0`), runtime (none), and test dependencies are available on public PyPI without `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/130"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `componentize-py` on `riscv64` with `cibuildwheel` and `MATURIN_PEP517_ARGS=\"--features pyo3\"`, noting that `WebAssembly/wasi-sdk` publishes `riscv64-linux` host builds from `wasi-sdk-33` onward and that `build.rs` only auto-downloads `x86_64`/`arm64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-componentize-py.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched via multiple queries and listed every single issue in bytecodealliance/componentize-py (97 total issues, hasNextPage=false), reading relevant CI and build issues in full."
+        },
+        "findings": "Across all 97 issues ever filed on `bytecodealliance/componentize-py`, there are no RISC-V or `riscv64` requests, bug reports, or rejections.\n\nRelated build and CI issues (`#15`, `#180`, `#214`) show that `@dicej` prioritizes broad platform support and frictionless `build.rs` WASI-SDK bootstrapping.",
+        "queries": [
+          "github-authenticated search_issues: 'riscv riscv64 rv64' in bytecodealliance/componentize-py",
+          "github-authenticated search_issues: 'aarch64 arm64 s390x ppc64le architecture platform linux' in bytecodealliance/componentize-py",
+          "github-authenticated search_issues: 'wheel manylinux maturin pypi release' in bytecodealliance/componentize-py",
+          "github-authenticated list_issues (all states, perPage=100, complete single page of all 97 issues)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 97 issues (open and closed) confirms zero issues mention RISC-V, `riscv64`, or `rv64`, and no maintainer objections to additional Linux architectures exist.",
+            "url": "https://github.com/bytecodealliance/componentize-py/issues"
+          },
+          {
+            "finding": "`@dicej` requested expanding CI test coverage beyond Linux to macOS and Windows plus testing examples (closed after `#117`).",
+            "url": "https://github.com/bytecodealliance/componentize-py/issues/15"
+          },
+          {
+            "finding": "`@dicej` opened a good-first-issue to download WASI-SDK automatically in `build.rs` during build (resolved by `#188`), showing direct maintainer support for smooth out-of-the-box source builds.",
+            "url": "https://github.com/bytecodealliance/componentize-py/issues/180"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs for RISC-V, architecture, manylinux, maturin, and release changes, and inspected recent PRs and review threads (#112, #114, #116, #117, #169, #188, #242, #260, #262, #263, #266, #267, #270)."
+        },
+        "findings": "No RISC-V or `riscv64` pull requests have ever been opened in `bytecodealliance/componentize-py`.\n\nThe release workflow and `build.rs` are actively maintained (latest merged PR `#270` on 2026-12-17 upgraded to `wasi-sdk-35` and Wasmtime `51.0.1`, and `#263` updated `release.yaml` on 2026-11-30). Linux `aarch64` cross-compilation on `ubuntu-latest` is the established pattern in `.github/workflows/release.yaml`.",
+        "queries": [
+          "github-authenticated search_pull_requests: 'riscv OR riscv64 OR rv64' in bytecodealliance/componentize-py",
+          "github-authenticated search_pull_requests: 'aarch64 OR arm64 OR s390x OR ppc64le OR manylinux OR maturin' in bytecodealliance/componentize-py",
+          "github-authenticated search_pull_requests: 'release OR workflow OR wheel OR target' in bytecodealliance/componentize-py",
+          "github-authenticated list_pull_requests (state=all, sort=updated, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#112` by `@benbrandt` expanded `.github/workflows/release.yaml` and `.github/workflows/test.yaml` coverage across OSes and architectures.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/112"
+          },
+          {
+            "finding": "PR `#188` added automatic WASI-SDK download to `build.rs` (`find_wasi_sdk`), reviewed and merged by `@dicej`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/188"
+          },
+          {
+            "finding": "PR `#263` by `@dicej` updated `.github/workflows/release.yaml` to install `wasm32-wasip3` inside `PyO3/maturin-action@v1`'s `before-script-linux`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/263"
+          },
+          {
+            "finding": "PR `#270` by `@ricochet` (reviewed and approved by `@dicej`) upgraded `build.rs` to upstream `WebAssembly/wasi-sdk` release `wasi-sdk-35` and Wasmtime `51.0.1`.",
+            "url": "https://github.com/bytecodealliance/componentize-py/pull/270"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official Bytecode Alliance website projects directory and the WebAssembly Component Model Python tooling guide."
+        },
+        "findings": "The Bytecode Alliance website lists `componentize-py` as a Hosted project, and the official Component Model Python documentation covers `pip install componentize-py` usage without any host architecture restrictions or RISC-V discussion.",
+        "queries": [
+          "pi-web-access web_search: 'site:bytecodealliance.org componentize-py'",
+          "pi-web-access fetch_content: https://bytecodealliance.org/projects",
+          "pi-web-access fetch_content: https://component-model.bytecodealliance.org/language-support/building-a-simple-component/python.html"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `componentize-py` as a Bytecode Alliance Hosted project pointing to `https://github.com/bytecodealliance/componentize-py`.",
+            "url": "https://bytecodealliance.org/projects"
+          },
+          {
+            "finding": "Official Component Model Python tutorial instructs installing `componentize-py` via `pip install componentize-py` with no platform or RISC-V caveats.",
+            "url": "https://component-model.bytecodealliance.org/language-support/building-a-simple-component/python.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`bytecodealliance/componentize-py` is a Bytecode Alliance Hosted project written in Rust (built as a Python abi3 extension via `maturin` and `pyo3`, and as a standalone CLI binary via `cargo`) that packages Python applications into WebAssembly components embedding CPython 3.15.2 and WASI-SDK 35 runtime libraries.\n\nIts latest release `v0.26.0` publishes Python wheels on PyPI (`cp39-abi3` for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`), standalone tarballs on GitHub Releases (`linux-amd64`, `linux-aarch64`, `macos-amd64`, `macos-aarch64`, `windows-amd64`), and source crates on `crates.io`. No upstream `riscv64` wheel or binary exists, and no prior upstream `riscv64` issues or pull requests were found across all 97 issues and PR history.\n\nUpstream already cross-compiles Linux `aarch64` on `ubuntu-latest` in `.github/workflows/release.yaml` using `PyO3/maturin-action@v1` and `gcc-aarch64-linux-gnu`. `PyO3/maturin-action@v1` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` with `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (`2_39`) and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`2_31`/`auto`), and `WebAssembly/wasi-sdk` release `wasi-sdk-35` publishes a `riscv64-linux` host build. Adding a `riscv64` matrix entry and cross-linker setup in `.github/workflows/release.yaml` (with per-row `manylinux` parameterization) plus adding `(\"riscv64\", \"linux\")` to `find_wasi_sdk` in `build.rs` is a clean, bounded `configuration_integration` contribution.",
+    "tracking_issue_description_digest": "c73d80180e1f240542150963bac980a02bc8b69c9791e188391e824973da64a4"
+  },
+  "digests": {
+    "artifact": "sha256:0aa7a8290707e497fb5d29078773fbc127a74c10407e3570977ebee41f0d95e7"
+  },
+  "evidence_id": "plan-bytecodealliance--componentize-py--130-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a `configuration_integration` contribution for `bytecodealliance/componentize-py`: add Linux `riscv64` cross-compilation (`riscv64gc-unknown-linux-gnu` wheel via `PyO3/maturin-action@v1` with `manylinux: 2_39` and standalone CLI tarball via `gcc-riscv64-linux-gnu`) to `.github/workflows/release.yaml` following the existing `aarch64` precedent on `ubuntu-latest`, and add `(\"riscv64\", \"linux\")` WASI-SDK auto-download support to `build.rs`."
+}

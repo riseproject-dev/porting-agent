@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T16:31:15.464838+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "approved_head": "8cd565da46de295877c3207d8ffa06b502457c00",
+    "artifact": {
+      "artifact_id": 17455652205,
+      "expires_at": "2027-01-20T16:14:50Z",
+      "run_id": "50840188088"
+    },
+    "base_sha": "39cec01898a4a44ac988a40e98fd8d8cbbcaacd9",
+    "body": "This pull request adds Linux `riscv64` wheel builds to `.github/workflows/ci.yml`, following the existing `ubuntu-latest` + QEMU pattern used for `aarch64`.\n\n### Summary of changes\n- Add an `ubuntu-latest` matrix entry with `cibw_archs_linux: \"riscv64\"` to the `build_wheels` job in `.github/workflows/ci.yml`.\n- Update the `Set up QEMU` step (`docker/setup-qemu-action@v4`) to enable QEMU emulation for non-`x86_64` Linux targets, selecting `arm64` for `aarch64` and `riscv64` for `riscv64`.\n- Add a `version 1.1.1-dev` entry to `CHANGELOG.rst` noting that wheels are now built for Linux `riscv64` architectures.\n\n### Validation\n- All `riscv64` wheels run the full `CIBW_TEST_COMMAND_LINUX` suite (`test_zlib_compliance.py`, `test_gzip_compliance.py`, and `test_gzip_ng.py`) without `CIBW_TEST_SKIP`.\n- Verified in fork CI (`build_wheels (ubuntu-latest, riscv64)`, `lint`, `package-checks (docs)`, `package-checks (twine_check)`, and test jobs all passed): https://github.com/riseproject-upstreaming/python-zlib-ng/actions/runs/50799204872\n- Verified wheel build, compliance tests (`199 passed, 2 skipped`), and strict Sphinx docs build (`sphinx-build -a -W -n`) in a `linux/riscv64` container.\n\n### Checklist\n- [x] Pull request details were added to CHANGELOG.rst\n- [ ] Documentation was updated (if needed) (not needed: `README.rst` and `docs/index.rst` do not maintain a list of supported wheel architectures; `docs/index.rst` includes `CHANGELOG.rst` automatically, and `package-checks (docs)` passes)",
+    "candidate_tree": "004ba021d0766bd775b6e234734cba875d1cc0de",
+    "clean_tree": "fccae924bf8454feaadca3a3ff32d53c82572863",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd an ubuntu-latest matrix entry with cibw_archs_linux set to riscv64\nin the build_wheels job and configure docker/setup-qemu-action to\nenable riscv64 emulation alongside aarch64.",
+        "tree": "868ad00b7d48dbe37564c08d00c8ebf706f47dc2"
+      },
+      {
+        "message": "Add Linux riscv64 wheel builds to CHANGELOG.rst\n\nAdd a version 1.1.1-dev section noting that wheels are now built for\nLinux riscv64 architectures.",
+        "tree": "fccae924bf8454feaadca3a3ff32d53c82572863"
+      }
+    ],
+    "head": "958c2e14fd0505995e615aa7d9b3544d34fe026b",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c",
+    "text_digest": "5aaeb1f8234676df8e5df0c07b638fea51651eddcfbf81abe7f8d91e9363352a",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c"
+  },
+  "evidence_id": "submission-rewrite-pycompression--python-zlib-ng--58-r8-50840188088",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

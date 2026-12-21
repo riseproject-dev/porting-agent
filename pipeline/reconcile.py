@@ -2299,6 +2299,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     upstream_pr_observations = {item["contribution"]: item["upstream_pr"]
                                 for item in out.report.get("observation") or []
                                 if isinstance(item.get("upstream_pr"), dict)}
+    upstream_branch_pulls = {item["contribution"]: item["upstream_branch_pulls"]
+                             for item in out.report.get("observation") or []
+                             if isinstance(item.get("upstream_branch_pulls"), list)}
     observed_dev_heads = {item["contribution"]: item["observed_head"]
                           for item in out.report.get("observation") or []
                           if item.get("development") is True
@@ -2311,6 +2314,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                           inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
                                                    handoff_observations=handoff_observations,
                                                    upstream_pr_observations=upstream_pr_observations,
+                                                   upstream_branch_pulls=upstream_branch_pulls,
                                                    observed_dev_heads=observed_dev_heads,
                                                    pushed_heads=pushed_heads,
                                                    tracking_issues=tracking_issues or {},

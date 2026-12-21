@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T17:43:01.600364+00:00",
+  "cause": {
+    "id": "50853600515",
+    "type": "result"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-bytecodealliance--componentize-py--130-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50860470390
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

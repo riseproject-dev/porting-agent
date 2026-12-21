@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T14:59:24.915994+00:00",
+  "cause": {
+    "id": "50822094636",
+    "type": "result"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-explosion--cymem--21-r6",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 6
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50828066677
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 7
+  }
+}

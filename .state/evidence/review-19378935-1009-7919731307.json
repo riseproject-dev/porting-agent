@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T16:48:43.361584+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7919731307
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks @Legrandin, that's a fair concern. I've switched the riscv64 jobs to QEMU on GitHub-hosted runners, so no app needs to be installed ([54eb6b3](https://github.com/Legrandin/pycryptodome/pull/1009/commits/54eb6b33c2730af11d0e5f47abeaa78266f7b819)):\n\n- `wheels.yml` builds and tests the riscv64 wheels with cibuildwheel under QEMU, keeping `--skip-slow-tests`.\n- `test_c_linux_riscv` cross-compiles the C tests with `gcc-riscv64-linux-gnu` and runs them under `qemu-user`; it passes on this PR.\n- `build_linux_riscv` is dropped, as the full `Crypto.SelfTest` would be too slow under emulation, and README.rst no longer lists RISC-V among the tested platforms.\n\nSince `wheels.yml` only runs on tags, the QEMU wheel build hasn't run on this PR yet.",
+        "commit_id": "54eb6b33c2730af11d0e5f47abeaa78266f7b819",
+        "created_at": "2026-12-21T16:52:40Z",
+        "id": 7919731307,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7919731307",
+        "version": "2026-12-21T16:52:40Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "54eb6b33c2730af11d0e5f47abeaa78266f7b819"
+  },
+  "evidence_id": "review-19378935-1009-7919731307",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks @Legrandin, that's a fair concern. I've switched the riscv64 jobs to QEMU on GitHub-hosted runners, so no app needs to be installed ([54eb6b3](https://github.com/Legrandin/pycryptodome/pull/1009/commits/54eb6b33c2730af11d0e5f47abeaa78266f7b819)):\n\n- `wheels.yml` builds and tests the riscv64 wheels with cibuildwheel under QEMU, keeping `--skip-slow-tests`.\n- `test_c_linux_riscv` cross-compiles the C tests with `gcc-riscv64-linux-gnu` and runs them under `qemu-user`; it passes on this PR.\n- `build_linux_riscv` is dropped, as the full `Crypto.SelfTest` would be too slow under emulation, and README.rst no longer lists RISC-V among the tested platforms.\n\nSince `wheels.yml` only runs on tags, the QEMU wheel build hasn't run on this PR yet."
+}

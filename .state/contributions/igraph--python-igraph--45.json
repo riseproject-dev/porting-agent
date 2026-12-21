@@ -4,7 +4,7 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 6,
+    "attempts_used": 7,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -80,21 +80,23 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [
-    "review-28992184-915-7813726549"
+    "review-28992184-915-7919883155"
   ],
   "pending_human_action": {
     "counter": null,
     "escalated_at": null,
     "kind": "answer_reviewer",
     "reminded_at": null,
-    "requested_at": "2026-12-21T12:04:32.231604+00:00"
+    "requested_at": "2026-12-21T18:01:25.039136+00:00"
   },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-igraph--python-igraph--45-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [
-    7813726549
+    7813726549,
+    7822986587,
+    7919883155
   ],
   "processed_results": [
     17066657416,
@@ -102,7 +104,8 @@
     17088960861,
     17108866489,
     17141777205,
-    17433969062
+    17433969062,
+    17463842174
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -110,7 +113,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 5,
+  "revision": 7,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -129,7 +132,7 @@
     "number": 45,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/45"
   },
-  "updated_at": "2026-12-21T12:04:32.231604+00:00",
+  "updated_at": "2026-12-21T18:01:25.039136+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8d282488551ac3f0adbce763813fc4cdc13d0809",

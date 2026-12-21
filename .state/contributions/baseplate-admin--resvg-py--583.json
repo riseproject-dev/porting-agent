@@ -4,7 +4,7 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 11,
+    "attempts_used": 12,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -84,9 +84,9 @@
   "pending_human_action": {
     "counter": null,
     "escalated_at": null,
-    "kind": "answer_question",
+    "kind": "answer_reviewer",
     "reminded_at": null,
-    "requested_at": "2026-12-21T12:45:10.386314+00:00"
+    "requested_at": "2026-12-21T18:01:25.039136+00:00"
   },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-baseplate-admin--resvg-py--583-r0",
@@ -109,7 +109,8 @@
     17218844155,
     17270725674,
     17435689940,
-    17436629494
+    17436629494,
+    17464880595
   ],
   "processed_review_comment_ids": [
     4977974288,
@@ -120,9 +121,10 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 13,
+  "revision": 14,
   "schema_version": 1,
   "scope_coverage_complete": true,
+  "scope_grant": null,
   "scope_paths": [
     ".github/workflows/CI.yaml",
     "docs/installation.rst"
@@ -138,7 +140,7 @@
     "number": 583,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/583"
   },
-  "updated_at": "2026-12-21T12:45:10.386314+00:00",
+  "updated_at": "2026-12-21T18:01:25.039136+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",

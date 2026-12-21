@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T18:01:25.039136+00:00",
+  "cause": {
+    "id": "50860572128",
+    "type": "result"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No branch or code changes are required for https://github.com/igraph/python-igraph/pull/915 (head a4c825e0705f35d589fa5bd5f61dc7532210ab54).\n\nChecklist of reason constraints:\n- [x] `review-28992184-915-7919883155`: Both relayed conversation comments on https://github.com/igraph/python-igraph/pull/915 were written by the porting owner (`@luhenry`, `authority: true`), not by an upstream maintainer requesting a code change:\n  1. Comment `7822986587` (https://github.com/igraph/python-igraph/pull/915",
+    "report_evidence_id": "report-igraph--python-igraph--45-r7-50860572128",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50863890810
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

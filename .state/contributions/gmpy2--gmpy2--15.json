@@ -4,7 +4,7 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 11,
+    "attempts_used": 12,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -85,9 +85,9 @@
   "pending_human_action": {
     "counter": null,
     "escalated_at": null,
-    "kind": "answer_question",
+    "kind": "answer_reviewer",
     "reminded_at": null,
-    "requested_at": "2026-12-20T01:09:10.531420+00:00"
+    "requested_at": "2026-12-21T17:43:01.600364+00:00"
   },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-gmpy2--gmpy2--15-r0",
@@ -107,7 +107,8 @@
     17012755116,
     17044096154,
     17084895875,
-    17339648125
+    17339648125,
+    17462841838
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -115,9 +116,10 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 10,
+  "revision": 11,
   "schema_version": 1,
   "scope_coverage_complete": true,
+  "scope_grant": null,
   "scope_paths": [
     ".github/workflows/wheels.yml",
     "pyproject.toml",
@@ -134,7 +136,7 @@
     "number": 15,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/15"
   },
-  "updated_at": "2026-12-20T01:09:10.531420+00:00",
+  "updated_at": "2026-12-21T17:43:01.600364+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",

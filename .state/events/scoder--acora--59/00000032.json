@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T15:15:08.248525+00:00",
+  "cause": {
+    "id": "package-comment-7916868593",
+    "type": "tick"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7916868593",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50831219843
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

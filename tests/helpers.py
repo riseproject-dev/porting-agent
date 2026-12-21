@@ -300,7 +300,7 @@ def resolve_command(record: dict, cmd, **kwargs) -> tuple[str | None, str | None
 
 
 def apply_command(record, cmd, *, command_id="c", actor=OWNER, now=NOW, policy_=None,
-                  operations=None, upstream_pr=None):
+                  operations=None, upstream_pr=None, branch_pulls=None):
     """A command applied as the controller applies it: through the engine
     where the table defines it, through the compatibility layer otherwise."""
     from pipeline.steps import decide as controller
@@ -308,7 +308,8 @@ def apply_command(record, cmd, *, command_id="c", actor=OWNER, now=NOW, policy_=
     receipt = {"command_id": command_id, "actor": dict(actor)}
     return taken(record, controller.apply_command(record, cmd, receipt,
                                                   policy=policy_ or policy(), now=now,
-                                                  upstream_pr=upstream_pr))
+                                                  upstream_pr=upstream_pr,
+                                                  branch_pulls=branch_pulls))
 
 
 def runner_loss(lost=(), cancels=None):

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T15:45:12.748616+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "fork": "riseproject-upstreaming/biscuit-python",
+    "from_state": "queued.provisioning",
+    "head": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50836035369
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

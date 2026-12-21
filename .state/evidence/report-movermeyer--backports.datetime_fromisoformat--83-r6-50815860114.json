@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "artifact": {
+      "artifact_id": 17446207581,
+      "run_id": "50815860114"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "18e25f1ae185a683052bc613379f7287523da833",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "18e25f1ae185a683052bc613379f7287523da833"
+      },
+      "series": {
+        "bytes": 2801,
+        "sha256": "b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314",
+        "text": "From 9479b74a0212c543466778bc9e01f2f7ddbce4d8 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 02:37:20 +0000\nSubject: [PATCH] Add support for riscv64 wheel builds\n\nAdd Linux riscv64 to [tool.cibuildwheel.linux] in pyproject.toml,\nupgrade pypa/cibuildwheel from v2.22.0 to v3.4.1 with\nCIBW_ENABLE: pypy pypy-eol in .github/workflows/publish.yml to\npreserve existing CPython 3.8-3.12 and PyPy 3.8-3.10 wheel targets,\nupdate the QEMU step comment, and record the change in CHANGELOG.md.\n---\n .github/workflows/publish.yml | 10 +++++-----\n CHANGELOG.md                  |  2 +-\n pyproject.toml                |  2 +-\n 3 files changed, 7 insertions(+), 7 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex bb80c41..beec3d1 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -112,16 +112,16 @@ jobs:\n         run: |\n           awk '{sub(/^version = \".*?\"$/,\"version = \\\"${{ env.version_to_use }}\\\"\"); print}' pyproject.toml > temp && mv temp pyproject.toml\n \n-      - name: Set up QEMU # Needed to build aarch64 wheels, https://cibuildwheel.pypa.io/en/stable/faq/#emulation\n+      - name: Set up QEMU # Needed to build aarch64 and riscv64 wheels, https://cibuildwheel.pypa.io/en/stable/faq/#emulation\n         if: runner.os == 'Linux'\n         uses: docker/setup-qemu-action@v3\n         with:\n           platforms: all\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.22.0\n+        uses: pypa/cibuildwheel@v3.4.1\n         env:\n-          CIBW_ENABLE: pypy\n+          CIBW_ENABLE: pypy pypy-eol\n \n       - uses: actions/upload-artifact@v4\n         with:\n@@ -152,9 +152,9 @@ jobs:\n         run: (Get-Content -path \"pyproject.toml\") | % { $_ -Replace '^version = \".*?\"$', \"version = `\"$env:version_to_use`\"\" } |  Out-File \"pyproject.toml\"\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.22.0\n+        uses: pypa/cibuildwheel@v3.4.1\n         env:\n-          CIBW_ENABLE: pypy\n+          CIBW_ENABLE: pypy pypy-eol\n \n       - uses: actions/upload-artifact@v4\n         with:\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 6afb955..f69edb7 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -25,7 +25,7 @@ However, starting in version 2, `backports.datetime_fromisoformat` will apply it\n \n ## Unreleased\n \n-* Nil\n+* Add support for riscv64 wheels\n \n ## Version 2.0.3\n \ndiff --git a/pyproject.toml b/pyproject.toml\nindex b162cee..59d4914 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -46,7 +46,7 @@ build = [\n ]\n \n [tool.cibuildwheel.linux]\n-archs = [\"x86_64\", \"aarch64\"]\n+archs = [\"x86_64\", \"aarch64\", \"riscv64\"]\n \n [tool.cibuildwheel.macos]\n archs = [\"x86_64\", \"universal2\", \"arm64\"]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the single non-debug commit 5806fc0996d796d592939bb6af9364823884f355 onto base_sha on branch rewrite (commit 9479b74a0212c543466778bc9e01f2f7ddbce4d8) with a 72-column wrapped body, dropped {debug} commits 06f0b4372c8f984538695d4dfaa7fabac462ee0f and 18e25f1ae185a683052bc613379f7287523da833, and filled all 5 sections of .github/pull_request_template.md with CI run 50804439820, linux/riscv64 test results, and the manylinux_2_28 baseline note.",
+          "evidence": "Tree SHA matches verbatim (a8fc76afcff303caeacb757da5a9484a2bdbd539); patches.mbox sha256 b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314; text_digest 50c6bee602186d1e29248e53b2bb6e37cc873a9d1d7446bda3e9df1fbaa766e4; 3 parallel reviewers all returned OK with 0 findings.",
+          "lesson": "Keeping the single-commit shape from #48 and disclosing the cibuildwheel v3 manylinux_2_28 baseline shift directly in the PR template satisfies all upstream expectations cleanly.",
+          "outcome": "adopted",
+          "title": "Single-commit rewrite preserving exact non-debug tree and full PR template"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json (contribution_guidelines), history.json, fork git history, .github/pull_request_template.md, and upstream PRs #48, #64, and #69.",
+          "why": "Verify upstream commit conventions, PR template headings, reviewer expectations, and prior open_items before reshaping the series."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 13305acee0f82578679c12a1e4bf50999b148619, cherry-picked non-debug commit 5806fc0996d796d592939bb6af9364823884f355, wrapped its commit body, and dropped both {debug} commits.",
+          "why": "Produce an upstream-ready single-commit series matching #48 with an identical non-debug tree and zero code changes."
+        },
+        {
+          "what": "Drafted PR title and body in /tmp/gh-aw/agent/review-loop/text.md following all 5 headings of .github/pull_request_template.md and ran a 1-round 3-reviewer parallel review loop.",
+          "why": "Ensure complete template compliance, factual accuracy, explicit disclosure of the manylinux2014 to manylinux_2_28 baseline change, and independent review before delivery."
+        }
+      ],
+      "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "35b3c37f5747cabbd05f3fbde218f9eb186f57ee3b3b8950b417b4863e0fe431",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers on series.mbox (sha256 b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314) and text.md (sha256 50c6bee602186d1e29248e53b2bb6e37cc873a9d1d7446bda3e9df1fbaa766e4) covering commit conventions/attribution/tree equivalence, PR template/reviewer expectations/factual accuracy, and scope/simplicity/security/regressions. All 3 reviewers returned OK with 0 findings (0 P0, 0 P1, 0 P2).",
+        "text_digest": "50c6bee602186d1e29248e53b2bb6e37cc873a9d1d7446bda3e9df1fbaa766e4"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite on branch rewrite from base_sha 13305acee0f82578679c12a1e4bf50999b148619: dropped both {debug} commits, preserved the exact tree (a8fc76afcff303caeacb757da5a9484a2bdbd539) of non-debug commit 5806fc0996d796d592939bb6af9364823884f355 with a cleanly wrapped commit message, authored the PR title and description matching .github/pull_request_template.md, and passed a 1-round 3-reviewer review loop with 0 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and non-debug approved commit 5806fc0996d796d592939bb6af9364823884f355",
+          "evidence": "git rev-parse confirmed both trees equal a8fc76afcff303caeacb757da5a9484a2bdbd539; no {debug} workflow files remain.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 ran 3 parallel reviewers (commit conventions/attribution/tree, PR template/expectations/accuracy, scope/simplicity/security/regressions); verdicts: OK, OK, OK (0 P0, 0 P1, 0 P2).",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json well under 32768 bytes.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "movermeyer--backports.datetime_fromisoformat/83@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:40:47.408814+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "50815860114"
+    }
+  },
+  "digests": {
+    "report": "d6cbafcbd1bd234cb2226d2a3064da5515e97385d75de557457b3aa303cb82dd"
+  },
+  "evidence_id": "report-movermeyer--backports.datetime_fromisoformat--83-r6-50815860114",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite on branch rewrite from base_sha 13305acee0f82578679c12a1e4bf50999b148619: dropped both {debug} commits, preserved the exact tree (a8fc76afcff303caeacb757da5a9484a2bdbd539) of non-debug commit 5806fc0996d796d592939bb6af9364823884f355 with a cleanly wrapped commit message, authored the PR title and description matching .github/pull_request_template.md, and passed a 1-round 3-reviewer review loop with 0 findings."
+}

@@ -1,0 +1,822 @@
+{
+  "collected_at": "2026-12-21T17:07:03.515198+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "08c6903cd8c0fde910a37f88322edcfb5dd907a8",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "e797f83bcb11b83ae66e0230d6156d7c80228e7c",
+              "version": "v5"
+            },
+            {
+              "name": "pre-commit/action",
+              "sha": "2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd",
+              "version": "v3.0.1"
+            },
+            {
+              "name": "wagoid/commitlint-github-action",
+              "sha": "b948419dd99f3fd78a6548d48f94e3df7f6bf3ed",
+              "version": "v6.2.1"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "5a1091511ad55cbe89839c7260b706298ca349f7",
+              "version": "v5"
+            },
+            {
+              "name": "CodSpeedHQ/action",
+              "sha": "653fdc30e6c40ffd9739e40c8a0576f4f4523ca1",
+              "version": "v3"
+            },
+            {
+              "name": "python-semantic-release/python-semantic-release",
+              "sha": "4d4cb0ab842247caea1963132c242c62aab1e4d5",
+              "version": "v10.4.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+              "version": "release/v1"
+            },
+            {
+              "name": "python-semantic-release/upload-to-gh-release",
+              "sha": "0a92b5d7ebfc15a84f9801ebd1bf706343d43711",
+              "version": "main"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "29109295f81e9208d7d86ff1c6c12d2833863392",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "7c619efba910c04005a835b110b057fc28fd6e93",
+              "version": "v3.2.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 44,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os:\n          [\n            windows-latest,\n            ubuntu-24.04-arm,\n            ubuntu-latest,\n            macos-13,\n            macos-latest,\n          ]\n        qemu: [\"\"]\n        musl: [\"\"]\n        pyver: [\"\"]\n        include:\n          - os: ubuntu-latest\n            musl: \"musllinux\"\n          - os: ubuntu-24.04-arm\n            musl: \"musllinux\"\n          # qemu is slow, make a single\n          # runner per Python version\n          - os: ubuntu-latest\n            qemu: armv7l\n            musl: \"musllinux\"\n            pyver: cp311",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -234,6 +234,50 @@ jobs:\n             qemu: armv7l\n             musl: \"\"\n             pyver: cp314t\n+          # qemu is slow, make a single\n+          # runner per Python version\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp311\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp312\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp313\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp314\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp314t\n+          # qemu is slow, make a single\n+          # runner per Python version\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp311\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp312\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp313\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp314\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp314t\n     steps:",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-13"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "pipx install poetry",
+            "pypa/cibuildwheel"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: scope release env and OIDC permissions to main (#81)",
+          "feat: update poetry to v2 (#62)",
+          "chore: configure Dependabot for GitHub Actions (#64)",
+          "feat: add aarch64 wheels (#18)",
+          "fix: rebuild wheels (#19)"
+        ],
+        "observations": "PRs are squash-merged on GitHub with `(#N)` appended to the title. The `commitlint` CI job strictly enforces `@commitlint/config-conventional` (lowercase imperative subject, no trailing period, valid type prefix). Note that `python-semantic-release` in `pyproject.toml` excludes `chore*` and `ci*` commits from `CHANGELOG.md` and does not cut a release for them; `#18` (`feat: add aarch64 wheels`) and `Bluetooth-Devices/dbus-fast#620` (`feat: introduce riscv64 to linux and musllinux builds`) used `feat:` to trigger a release with the new wheels, whereas `#81` (`ci: scope release env and OIDC permissions to main`) used `ci:`. No CLA or DCO `Signed-off-by:` trailer is required (only 5/95 commits, all Dependabot, include it).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "ci:",
+            "chore:",
+            "docs:",
+            "chore(deps):",
+            "chore(deps-dev):",
+            "chore(deps-ci):",
+            "chore(pre-commit.ci):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 95,
+          "range": "950a594a95d4..1c1227f6b3ba (all 95 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 95 non-merge commits on `main` (`950a594a95d4..1c1227f6b3ba`): median title length 49, p90 59, max 94; 0 trailing periods; 81/82 prefixed commits start lowercase.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/commits/main"
+          },
+          {
+            "finding": "Enforces `@commitlint/config-conventional` with `header-max-length`, `body-max-line-length`, and `footer-max-line-length` disabled.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/commitlint.config.mjs"
+          }
+        ],
+        "title_lengths": {
+          "max": 94,
+          "median": 49,
+          "p90": 59
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains bug/feature reporting via GitHub Issues, local setup using Poetry (`poetry install`), running tests (`poetry run pytest`), running pre-commit hooks (`pre-commit run -a`), writing Conventional Commits checked by `commitlint`, and automated semantic releases.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Install dependencies with Poetry (`poetry install`) and run unit tests with `poetry run pytest`.",
+          "Run `pre-commit run -a` (including `prettier --tab-width 2`, `check-yaml`, `ruff`, `codespell`, and `mypy`) before submitting.",
+          "Write commit messages following Conventional Commits (validated by `commitlint` in CI and `commitizen` in pre-commit).",
+          "Include tests for feature or bug fixes and update documentation for significant features (mark N/A in PR checklist when inapplicable).",
+          "Keep PR scope narrow and ensure all CI checks pass."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines local setup with Poetry, testing with `poetry run pytest`, linting with `pre-commit run -a`, Conventional Commits validated by `commitlint`, and automated releases via `python-semantic-release`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Includes `../CONTRIBUTING.md` verbatim.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/docs/contributing.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found single pull request template at `.github/PULL_REQUEST_TEMPLATE.md` with `### Description of change` and `### Pull-Request Checklist`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Code is up-to-date with the `main` branch",
+              "This pull request follows the contributing guidelines.",
+              "This pull request links relevant issues as `Fixes #0000`",
+              "There are new or updated unit tests validating the change",
+              "Documentation has been updated to reflect this change",
+              "The new commits follow conventions outlined in the conventional commit spec, such as \"fix(api): prevent racing of requests\"."
+            ],
+            "content": "### Description of change\n\n(Explain what the change is intended to do, why it is needed, how it was verified, and link relevant issues with `Fixes #0000`.)\n\n### Pull-Request Checklist\n\n- [ ] Code is up-to-date with the `main` branch\n- [ ] This pull request follows the contributing guidelines.\n- [ ] This pull request links relevant issues as `Fixes #0000`\n- [ ] There are new or updated unit tests validating the change\n- [ ] Documentation has been updated to reflect this change\n- [ ] The new commits follow conventions outlined in the conventional commit spec, such as \"fix(api): prevent racing of requests\".\n\n(Inapplicable items may be marked `N/A`.)",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "### Description of change",
+              "### Pull-Request Checklist"
+            ],
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Use QEMU on `ubuntu-latest` rather than `ubuntu-24.04-riscv` or external third-party runners.",
+          "Add one matrix row per Python version (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`) for both `musllinux` and `manylinux`, matching the existing `armv7l` rows.",
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs and format YAML to pass `prettier --tab-width 2` and `check-yaml`.",
+          "Follow Conventional Commits (`commitlint` enforced in CI)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Use QEMU on `ubuntu-latest` (not external third-party `riscv64` runners), split QEMU builds one row per Python version across `musllinux` and `manylinux` including `cp314t`, keep GitHub Actions SHA-pinned, and pass `commitlint` and `pre-commit` (`prettier --tab-width 2`).",
+                "login": "bdraco",
+                "review_urls": [
+                  "https://github.com/Bluetooth-Devices/convertertools/pull/62#pullrequestreview-3302039046",
+                  "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#pullrequestreview-4305886893",
+                  "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153#issuecomment-6174529083"
+                ],
+                "role": "Repository maintainer and primary reviewer for CI and wheel builds"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR history for .github/workflows/ci.yml in Bluetooth-Devices/convertertools",
+          "PR reviews for .github/workflows/ci.yml in Bluetooth-Devices/dbus-fast and Bluetooth-Devices/fnv-hash-fast"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@bdraco` authored or merged all 12 commits to `.github/workflows/ci.yml`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/commits/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "`@bdraco` explicitly requested QEMU on `ubuntu-latest` instead of RISE native runners.",
+            "url": "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153#issuecomment-6174529083"
+          },
+          {
+            "finding": "`@bdraco` approved and merged QEMU `riscv64` wheel-build rows (including `cp314t`) on `ubuntu-latest`.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#pullrequestreview-4305886893"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "bluetooth-devices--convertertools/133",
+    "dependency_graph": {
+      "assessment": "`convertertools` `1.1.0` has zero runtime dependencies and one recorded reverse dependency (`uiprotect` `25.9.2`).\n\nComparison with `pyproject.toml`: the graph accurately reflects `[tool.poetry.dependencies]` (only `python = \">=3.10\"`, zero runtime packages). As expected for PyPI runtime metadata, the graph omits build-system dependencies (`setuptools>=77.0`, `Cython`, `poetry-core>=2.1.0`) and dev/test dependencies (`pytest`, `pytest-cov`, `pytest-codspeed`), all of which were independently audited against public PyPI and confirmed to publish `py3-none-any` wheels. No conflicts exist between the graph and the repository checkout.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/convertertools",
+      "query": {
+        "dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?s ?p ?dep ?depName WHERE {\n  { ?s core:packageName \"convertertools\" } UNION { ?s core:identityName \"convertertools\" }\n  ?s ?p ?dep .\n  FILTER(?p IN (core:directlyDependsOn, core:hasDependency, <https://purl.org/packagegraph/ontology/deb#debDepends>))\n  OPTIONAL { ?dep core:packageName ?depName }\n  OPTIONAL { ?dep core:identityName ?depName }\n} LIMIT 100",
+        "identity_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?s ?type ?p ?o WHERE {\n  { ?s core:packageName \"convertertools\" } UNION { ?s core:identityName \"convertertools\" } UNION { ?s rdfs:label \"convertertools\" }\n  OPTIONAL { ?s a ?type }\n  ?s ?p ?o .\n  FILTER(?p != <https://purl.org/packagegraph/ontology/core#hasPackage> && ?p != <https://purl.org/packagegraph/ontology/core#producedBinary>)\n} LIMIT 100",
+        "reverse_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev ?revName ?p ?target WHERE {\n  { ?target core:packageName \"convertertools\" } UNION { ?target core:identityName \"convertertools\" }\n  ?rev ?p ?target .\n  FILTER(?p IN (core:directlyDependsOn, core:hasDependency, <https://purl.org/packagegraph/ontology/deb#debDepends>))\n  OPTIONAL { ?rev core:packageName ?revName }\n  OPTIONAL { ?rev core:identityName ?revName }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/convertertools/1.1.0",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/convertertools",
+        "requires_python": ">=3.10",
+        "reverse_dependencies": [
+          {
+            "name": "uiprotect",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/uiprotect/25.9.2",
+            "predicate": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`convertertools` is a small Python library with an optional Cython extension (`impl.py`) and zero runtime dependencies.",
+      "PyPI `1.1.0` ships 51 wheels for x86_64, aarch64, armv7l, macOS, and Windows, but zero `riscv64` wheels.",
+      "All build and test dependencies (`Cython`, `poetry-core`, `setuptools`, `pytest`) ship `py3-none-any` wheels on public PyPI.",
+      "Decision: `develop` (`configuration_integration`) to add 10 `riscv64` QEMU wheel-build rows to `.github/workflows/ci.yml`.",
+      "Maintainer `@bdraco` already merged QEMU `riscv64` wheel builds in `Bluetooth-Devices/dbus-fast#620` and prefers QEMU over external runners."
+    ],
+    "history": [
+      {
+        "decision": "Sibling `Bluetooth-Devices` repository PR (`feat: introduce riscv64 to linux and musllinux builds`). Initially proposed `ubuntu-24.04-riscv`, then switched to QEMU on `ubuntu-latest` with one row per Python version (`cp310`-`cp314t`) for both `musllinux` and `manylinux`. Approved and merged by `@bdraco` on 2026-05-17, who confirmed `cp314t` works on `riscv64` and does not need to be gated.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#pullrequestreview-4196628279",
+          "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#pullrequestreview-4305886893",
+          "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#issuecomment-4472144777"
+        ],
+        "reviewers": [
+          "@bdraco"
+        ],
+        "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/620"
+      },
+      {
+        "decision": "Sibling `Bluetooth-Devices` repository PR (`ci: build and test riscv64 wheels`). Initially proposed RISE native `riscv64` runners; `@bdraco` asked to switch to QEMU (`Qemu would be a faster review since I don't have to vet and external service I don't know`). Contributor updated the PR to QEMU on `ubuntu-latest` (`cp311`-`cp314`, `musllinux` and `manylinux`); awaiting merge.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153#issuecomment-6174529083"
+        ],
+        "reviewers": [
+          "@bdraco"
+        ],
+        "url": "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153"
+      },
+      {
+        "decision": "Sibling `Bluetooth-Devices` repository PR (`Subject: [PATCH] ci: build and test riscv64 wheels`) proposing QEMU `riscv64` wheel builds on `ubuntu-latest` (`cp311`-`cp314`, `musllinux` and `manylinux`). No maintainer review yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/Bluetooth-Devices/ulid-transform/pull/247"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "J. Nick Koston (`@bdraco`)",
+        "role": "Primary author and maintainer of `convertertools` and `Bluetooth-Devices`; authored 7 of 9 human PRs, approved and merged `#62`, and sets CI/wheel-build policy across `Bluetooth-Devices`.",
+        "sources": [
+          "https://github.com/Bluetooth-Devices/convertertools/blob/main/pyproject.toml",
+          "https://github.com/Bluetooth-Devices/convertertools/pull/62#pullrequestreview-3302039046",
+          "https://github.com/Bluetooth-Devices/convertertools/pull/81",
+          "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153#issuecomment-6174529083"
+        ]
+      },
+      {
+        "name": "Marc Mueller (`@cdce8p`)",
+        "role": "External contributor who authored Poetry v2 (`#62`) and Python 3.14 wheel (`#61`) updates for `convertertools`.",
+        "sources": [
+          "https://github.com/Bluetooth-Devices/convertertools/pull/62",
+          "https://github.com/Bluetooth-Devices/convertertools/pull/61"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses Poetry (`poetry install`, `poetry run pytest`). CI (`.github/workflows/ci.yml`) runs:\n\n- `lint`: `pre-commit/action` on `ubuntu-latest` with Python 3.13 (`commitizen`, `pre-commit-hooks`, `poetry-check`, `prettier`, `ruff`, `ruff-format`, `codespell`, `mypy`).\n- `commitlint`: `wagoid/commitlint-github-action` enforcing `@commitlint/config-conventional`.\n- `test`: matrix across `ubuntu-latest`, `macOS-latest`, `windows-latest`, Python `3.11`-`3.14t`, and both `SKIP_CYTHON=1` and `REQUIRE_CYTHON=1`, running `poetry run pytest --cov-report=xml`.\n- `benchmark`: `CodSpeedHQ/action` running `poetry run pytest --no-cov -vvvvv --codspeed tests/benchmarks`.\n- `release-dry-run` (PRs) and `release` (`main` only): `python-semantic-release` `v10.4.1` running `pip install poetry && poetry build` and publishing the sdist to PyPI and GitHub Releases.\n- `build_wheels` (post-release only, gated on `needs.release.outputs.released == 'true'`): `pypa/cibuildwheel` `v3.2.0` with `REQUIRE_CYTHON=1` building `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` wheels.\n- `upload_pypi`: `pypa/gh-action-pypi-publish` via OIDC uploading all `wheels-*` artifacts.",
+      "build_systems": [
+        "poetry-core",
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `1.1.0` (2025-10-04) has 52 files: 51 wheels for `cp311`-`cp314t` on Linux (`x86_64`, `aarch64`, `armv7l` manylinux/musllinux), macOS, and Windows, plus `convertertools-1.1.0.tar.gz`. Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "convertertools",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/convertertools/"
+        },
+        {
+          "evidence": "Latest GitHub Release `v1.1.0` (2025-10-04) is created by `python-semantic-release` and holds only the source distribution and release notes; binary wheels are uploaded directly to PyPI by `upload_pypi`.",
+          "kind": "github_release",
+          "name": "Bluetooth-Devices/convertertools Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Bluetooth-Devices/convertertools/releases"
+        },
+        {
+          "evidence": "Tracking issue `riseproject-dev/porting-agent#133` notes Ubuntu 26.04 provides `python3-convertertools` on `riscv64`, and Repology tracks `python:convertertools` `1.1.0`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-convertertools",
+          "riscv64": "published",
+          "url": "https://repology.org/project/python%3Aconvertertools/information"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`) and GCC in `pypa/cibuildwheel` `v3.2.0` fully support `linux/riscv64`. Verified directly in `pypa/cibuildwheel` `v3.2.0`: `cibuildwheel/architecture.py` defines `Architecture.riscv64`, `cibuildwheel/resources/pinned_docker_images.cfg` pins `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64:2025.09.19-1` and `musllinux_1_2 = quay.io/pypa/musllinux_1_2_riscv64:2025.09.19-1`, and `cibuildwheel/resources/build-platforms.toml` includes `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` for both `manylinux_riscv64` and `musllinux_riscv64`.\n\nEvery build and test dependency (`Cython` `3.3.2`, `poetry-core` `2.5.0`, `setuptools` `84.2.1`, `pytest` `9.2.0`, `pytest-cov` `7.1.0`, `pytest-codspeed` `5.1.0`) publishes a `py3-none-any` wheel on public PyPI, and `coverage` `7.18.0` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI. No RISE extra index (`PIP_EXTRA_INDEX_URL`) is required. Note that `build_ext.py` wraps `super().build_extensions()` in `contextlib.suppress(Exception)`, so a C compile error would silently produce a pure-Python wheel unless verified; RISE's downstream recipe (`riseproject-dev/python-wheels`) checks `convertertools.impl.__file__.endswith('.so')` after building."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 10-row `riscv64` QEMU matrix addition to `.github/workflows/ci.yml` on the development branch.",
+        "Verify `lint`, `commitlint`, `test`, and `release-dry-run` pass on the fork PR, and verify that `cibuildwheel` produces valid `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels containing compiled `impl.*.so` extensions that pass `pytest`.",
+        "Submit the clean single-commit PR upstream following `.github/PULL_REQUEST_TEMPLATE.md` and `CONTRIBUTING.md`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add 10 `riscv64` QEMU rows (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t` for both `musllinux` and `manylinux`) to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/ci.yml`, reusing the existing `docker/setup-qemu-action`, `CIBW_ARCHS_LINUX`, `CIBW_BUILD`, and `pypa/cibuildwheel` `v3.2.0` steps.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`tests/test_impl.py` is pure Python and architecture-independent. Any optional wheel smoke test (`CIBW_TEST_COMMAND`) or CI validation adjustment belongs in `.github/workflows/ci.yml`; no changes to `tests/` are required.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.upload_pypi` in `.github/workflows/ci.yml` downloads `pattern: wheels-*` with `merge-multiple: true` and publishes to PyPI via OIDC, so the new `wheels-ubuntu-latest-*-riscv64` artifacts are picked up automatically with no separate release workflow or repository.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`poetry-core>=2.1.0`, `setuptools>=77.0`, `Cython`, `requires-python = \">=3.10\"`, zero runtime dependencies) and `build_ext.py` have no architecture-specific conditionals or restrictions and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `docs/installation.md`, and `docs/index.md` do not list supported architectures or wheel matrices, and `CHANGELOG.md` is generated automatically by `python-semantic-release`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/convertertools/impl.py` contains 38 lines of pure Python compiled via Cython (`language_level = \"3\"`) with no C intrinsics, inline assembly, or architecture-specific code.",
+          "paths": []
+        }
+      ],
+      "rationale": "`Bluetooth-Devices/convertertools` is a clean, bounded `configuration_integration` candidate.\n\n- **Release coverage**: PyPI `1.1.0` ships 51 wheels (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`) for `x86_64`, `aarch64`, and `armv7l` (`manylinux` and `musllinux`), macOS, and Windows, plus an sdist, with zero `riscv64` wheels.\n- **Dependencies and toolchain**: `convertertools` has zero runtime dependencies. Every build and test dependency (`Cython` `3.3.2`, `poetry-core` `2.5.0`, `setuptools` `84.2.1`, `pytest` `9.2.0`, `pytest-cov` `7.1.0`, `pytest-codspeed` `5.1.0`) publishes a `py3-none-any` wheel on public PyPI, so no RISE extra index is needed. `pypa/cibuildwheel` `v3.2.0` (already pinned in `.github/workflows/ci.yml`) includes `Architecture.riscv64`, pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images, and `cp311`-`cp314t` build targets.\n- **Architecture precedent and runner topology**: `convertertools` uses native runners for `x86_64` (`ubuntu-latest`) and `aarch64` (`ubuntu-24.04-arm`, added in `#18`), and uses QEMU on `ubuntu-latest` with one matrix row per Python version for `armv7l`. Across `Bluetooth-Devices`, `@bdraco` explicitly requested QEMU on `ubuntu-latest` over external RISE runners (`Bluetooth-Devices/fnv-hash-fast#153`), confirmed `riscv64` stays on `ubuntu-latest` (`Bluetooth-Devices/dbus-fast#686`), and merged per-Python-version `riscv64` QEMU rows including `cp314t` (`Bluetooth-Devices/dbus-fast#620`). Adding 10 matching `riscv64` rows (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t` x `musllinux` and `manylinux`) to `build_wheels` in `.github/workflows/ci.yml` follows the exact established precedent.\n- **Release graph and validation**: `build_wheels` only runs post-release (`if: needs.release.outputs.released == 'true'`), and `upload_pypi` automatically merges all `wheels-*` artifacts. Because `build_ext.py` suppresses compile errors in `BuildExt.build_extensions`, the worker must verify on `linux/riscv64` (via fork workflow or cibuildwheel) that the built wheel actually contains a compiled `convertertools/impl.*.so` extension and passes `pytest`.\n- **Commit prefix note**: `feat:` triggers a release via `python-semantic-release` (matching `#18` and `Bluetooth-Devices/dbus-fast#620`), while `ci:` updates the workflow without triggering a release (`#81`); both pass `commitlint`.",
+      "required_changes": [
+        "Add 10 `riscv64` QEMU entries (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t` for both `musl: \"musllinux\"` and `musl: \"\"`) to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/ci.yml`, matching the existing `armv7l` rows.",
+        "Ensure `.github/workflows/ci.yml` passes `pre-commit` (`prettier --tab-width 2`, `check-yaml`) and commit messages pass `commitlint`."
+      ],
+      "why": [
+        "PyPI `1.1.0` lacks `riscv64` wheels while already shipping `x86_64`, `aarch64`, and `armv7l` Linux wheels.",
+        "`.github/workflows/ci.yml` already has `cibuildwheel` `v3.2.0` (`riscv64`-capable) and a QEMU per-Python-version matrix for `armv7l`.",
+        "All build and test dependencies are `py3-none-any` wheels on public PyPI with zero runtime dependencies.",
+        "Maintainer `@bdraco` already merged QEMU `riscv64` wheel builds in `Bluetooth-Devices/dbus-fast#620` and prefers QEMU over external runners."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository metadata for any project blog, announcement feed, or release blog posts mentioning convertertools."
+        },
+        "findings": "No official blog or announcement site exists for `convertertools`; releases are communicated solely through GitHub Releases and `CHANGELOG.md`.",
+        "justification": "Discovery across `pyproject.toml`, PyPI metadata, GitHub Releases, and web search confirms `convertertools` has no project blog.",
+        "queries": [
+          "pi-web-access: web_search(queries=['\"convertertools\" bluetooth-devices', '\"convertertools\" riscv64 OR \"mailing list\" OR blog'])"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published exclusively as automated GitHub Releases and `CHANGELOG.md` entries, with no external blog.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/releases"
+          },
+          {
+            "finding": "PyPI metadata links only to the GitHub repository, ReadTheDocs, Bug Tracker, and Changelog; no blog URL is listed.",
+            "url": "https://pypi.org/project/convertertools/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflow files in .github/workflows/, all 12 commits in the full history of .github/workflows/ci.yml, recent workflow runs, cibuildwheel v3.2.0 riscv64 image/platform definitions, and ran a local riscv64 Docker verification."
+        },
+        "findings": "The repository has three workflows: `ci.yml` (main CI and release), `issue-manager.yml` (scheduled stale/issue management), and `poetry-upgrade.yml` (manual poetry lock refresh). All build, test, and wheel publication logic lives in `.github/workflows/ci.yml`.\n\nIn `ci.yml`, `build_wheels` already implements the exact QEMU pattern needed for `riscv64`: `docker/setup-qemu-action` (`tonistiigi/binfmt:qemu-v8.1.5`), `CIBW_ARCHS_LINUX=${{ matrix.qemu }}`, `CIBW_BUILD=${{ matrix.pyver }}*`, and per-Python-version `include:` rows on `ubuntu-latest` for `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` across both `musllinux` and `manylinux` (`musl: \"\"`). The pinned `pypa/cibuildwheel` `v3.2.0` already supports `riscv64` for both `manylinux_2_39` and `musllinux_1_2` across `cp311`-`cp314t`. `upload_pypi` merges all `wheels-*` artifacts, so new `riscv64` artifacts publish automatically.\n\nFork-guard analysis: `lint`, `commitlint`, `test`, `benchmark`, and `release-dry-run` have no `github.repository` guard and run on forks. `release` is gated by `if: github.ref_name == 'main'` and `environment: release`, and `build_wheels` is gated by `if: needs.release.outputs.released == 'true'`, so `build_wheels` does not execute on PRs.\n\nLocal Docker check (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, `Python 3.12.3` on `riscv64`): `pip install` succeeded for `poetry-core` `2.5.0`, `setuptools` `84.2.1`, `Cython` `3.3.2`, and `pytest` `9.2.0` exclusively from public PyPI `py3-none-any` wheels, and `pip` prepared `pyproject.toml` metadata cleanly; wheel compilation timed out at 240s under QEMU emulation and therefore did not complete (not counted as a passing build check).",
+        "queries": [
+          "read fork/.github/workflows/ci.yml",
+          "github-authenticated: list_commits(owner=Bluetooth-Devices, repo=convertertools, path=.github/workflows/ci.yml, perPage=30)",
+          "github-authenticated: actions_list(owner=Bluetooth-Devices, repo=convertertools, method=list_workflow_runs, resource_id=ci.yml, perPage=20)",
+          "github-authenticated: get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/pinned_docker_images.cfg, ref=refs/tags/v3.2.0)",
+          "github-authenticated: get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/build-platforms.toml, ref=refs/tags/v3.2.0)",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v $PWD/fork:/workspace:ro <reproduction-image> (dependency install + build check)"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `lint`, `commitlint`, `test`, `benchmark`, `release-dry-run`, `release`, `build_wheels` (`pypa/cibuildwheel` `v3.2.0`, `docker/setup-qemu-action` with `tonistiigi/binfmt:qemu-v8.1.5`), and `upload_pypi`. Already has 10 `armv7l` QEMU rows (`cp311`-`cp314t` x `musllinux`/`manylinux`).",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Most recent change to `ci.yml` (`#81`, 2026-06-22): split `release-dry-run` from `release` so PRs run without release credentials; `build_wheels` remains gated on `needs.release.outputs.released == 'true'`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/commit/a6b7c1f3974f9bb81f01017e155c38968dc34502"
+          },
+          {
+            "finding": "Confirms `cibuildwheel` `v3.2.0` already pins `[riscv64]` images `quay.io/pypa/manylinux_2_39_riscv64:2025.09.19-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.09.19-1`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.0/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `cibuildwheel` `v3.2.0` defines `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.0/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "Sibling `Bluetooth-Devices` workflow running `riscv64` QEMU rows on `ubuntu-latest` with one runner per Python version (`cp311`-`cp315t`) for both `musllinux` and `manylinux`.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/blob/main/.github/workflows/ci.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, contribution, packaging, linting, and commit-policy file in the repository checkout."
+        },
+        "findings": "Documentation is minimal and generated from the `browniebroke/pypackage-template` Copier template. `README.md` and `docs/installation.md` cover `pip install convertertools` and API usage without enumerating supported architectures, so no documentation changes are required for `riscv64` wheels.\n\n`CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `commitlint.config.mjs`, and `.pre-commit-config.yaml` define clear contribution requirements: Conventional Commits validated by `commitlint`, YAML formatting validated by `prettier --tab-width 2` and `check-yaml` via `pre-commit`, and automated releases via `python-semantic-release` (`pyproject.toml` excludes `chore*` and `ci*` commits from `CHANGELOG.md`).",
+        "highlights": [
+          "Conventional Commits are enforced in CI by `commitlint` (`@commitlint/config-conventional`, no line-length cap).",
+          "`pre-commit` runs `prettier --tab-width 2` and `check-yaml` on `.github/workflows/ci.yml`.",
+          "No docs enumerate supported architectures, and `CHANGELOG.md` is managed automatically by `python-semantic-release`."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CONTRIBUTING.md, fork/.github/PULL_REQUEST_TEMPLATE.md, fork/docs/installation.md, fork/docs/contributing.md, fork/pyproject.toml, fork/commitlint.config.mjs, fork/.pre-commit-config.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Requires Conventional Commits (enforced by `commitlint` in CI and `commitizen` in pre-commit), `poetry run pytest` for tests, and `pre-commit run -a` (including `prettier --tab-width 2` on YAML).",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Contains `### Description of change` and `### Pull-Request Checklist` (6 items; inapplicable items may be marked `N/A`).",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Extends `@commitlint/config-conventional` with `header-max-length`, `body-max-line-length`, and `footer-max-line-length` disabled.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/commitlint.config.mjs"
+          },
+          {
+            "finding": "Runs `commitizen`, `pre-commit-hooks` (`check-yaml`, `end-of-file-fixer`, `trailing-whitespace`), `poetry-check`, `prettier` (`--tab-width 2`), `ruff`, `codespell`, and `mypy`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "Describes `convertertools` installation (`pip install convertertools`) and usage; does not list supported CPU architectures or wheel matrices.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire 182 KB projects.yml for convertertools and bluetooth-devices."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `convertertools` in either `project-reports/` (584 files checked) or `projects.yml`.",
+        "justification": "Verified by full directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 entries) and full-text search of `projects.yml` that no report exists for `convertertools`.",
+        "queries": [
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 report files; none match `convertertools` or any `Bluetooth-Devices` repository (only unrelated `perf_data_converter.md` matched `convert`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains no entry for `convertertools` or `Bluetooth-Devices/convertertools`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked CONTRIBUTING.md, README.md, pyproject.toml, and ran web searches for any mailing list or forum associated with convertertools or Bluetooth-Devices."
+        },
+        "findings": "Neither `CONTRIBUTING.md`, `pyproject.toml`, `README.md`, nor web search reveals any mailing list for `convertertools` or the `Bluetooth-Devices` organization. All project communication occurs on GitHub.",
+        "justification": "`convertertools` has no mailing list; `CONTRIBUTING.md` and `pyproject.toml` confirm GitHub Issues is the sole feedback and discussion channel.",
+        "queries": [
+          "pi-web-access: web_search(queries=['\"convertertools\" riscv64 OR \"mailing list\" OR blog', '\"bluetooth-devices\" \"mailing list\" OR blog OR discourse'])"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly directs all bug reports and feedback to GitHub Issues (`https://github.com/bluetooth-devices/convertertools/issues`) and lists no mailing list.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "`[project.urls]` lists only Repository, Documentation, Bug Tracker, and Changelog, with no mailing list or forum.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews and human comments on every non-bot PR in Bluetooth-Devices/convertertools and on the sibling Bluetooth-Devices riscv64 PRs reviewed by @bdraco."
+        },
+        "findings": "J. Nick Koston (`@bdraco`) is the sole active maintainer and author of `convertertools` (author in `pyproject.toml`, merged 8 of 9 human PRs, and approved `#62`). Across `convertertools` and sibling `Bluetooth-Devices` repositories, `@bdraco`'s expectations for `riscv64` wheel-build PRs are explicit and consistent:\n\n- Use QEMU on `ubuntu-latest` rather than external third-party `riscv64` runners (`Bluetooth-Devices/fnv-hash-fast#153`, `Bluetooth-Devices/dbus-fast#686`).\n- Split QEMU builds into one matrix row per Python version for both `musllinux` and `manylinux`, matching the existing `armv7l` rows in `convertertools` and `Bluetooth-Devices/dbus-fast#620`.\n- Include `cp314t` alongside `cp311`-`cp314` (`Bluetooth-Devices/dbus-fast#620`).\n- Keep all GitHub Actions pinned to full commit SHAs and pass `lint` (`pre-commit` / `prettier`) and `commitlint`.",
+        "highlights": [
+          "`@bdraco` explicitly prefers QEMU on `ubuntu-latest` over external `riscv64` runners (`Bluetooth-Devices/fnv-hash-fast#153`).",
+          "`@bdraco` merged per-Python-version `riscv64` QEMU builds including `cp314t` in `Bluetooth-Devices/dbus-fast#620`.",
+          "PRs must keep GitHub Actions SHA-pinned and pass `commitlint` and `pre-commit` (`prettier --tab-width 2`)."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(method=get_reviews/get_comments) on Bluetooth-Devices/convertertools #18, #61, #62, #81",
+          "github-authenticated: pull_request_read(method=get_reviews/get_comments) on Bluetooth-Devices/dbus-fast #620, #686 and Bluetooth-Devices/fnv-hash-fast #153"
+        ],
+        "sources": [
+          {
+            "finding": "`@bdraco` approved and merged `@cdce8p`'s Poetry v2 PR (`#62`) after CI checks passed.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/pull/62#pullrequestreview-3302039046"
+          },
+          {
+            "finding": "`@bdraco` explicitly requested QEMU over RISE native runners: `Qemu would be a faster review since I don't have to vet and external service I don't know`.",
+            "url": "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153#issuecomment-6174529083"
+          },
+          {
+            "finding": "`@bdraco` approved and merged `riscv64` QEMU wheel builds on `ubuntu-latest` for both `manylinux` and `musllinux` across all supported Python versions.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#pullrequestreview-4305886893"
+          },
+          {
+            "finding": "`@bdraco` confirmed `cp314t` should be included on `riscv64`: `wheels work on zeroconf, already proven. no need to gate 3.14t`.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/620#issuecomment-4472144777"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited every release file of convertertools 1.1.0 on PyPI, every direct build and test dependency on public PyPI and pypi.riseproject.dev/simple/, and all 13 GitHub Releases."
+        },
+        "findings": "PyPI `convertertools` `1.1.0` (published 2025-10-04) ships 51 binary wheels covering `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` across `x86_64`, `aarch64`, and `armv7l` (`manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`), plus `convertertools-1.1.0.tar.gz`, with zero `riscv64` wheels. There is no separate release repository: `.github/workflows/ci.yml` publishes directly to PyPI and GitHub Releases.\n\nDependency audit on public PyPI confirms every direct build and test dependency ships a `py3-none-any` wheel (`Cython` `3.3.2`, `poetry-core` `2.5.0`, `setuptools` `84.2.1`, `pytest` `9.2.0`, `pytest-cov` `7.1.0`, `pytest-codspeed` `5.1.0`), and transitive test dependency `coverage` `7.18.0` ships `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels. Therefore, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are not required.",
+        "queries": [
+          "https://pypi.org/pypi/convertertools/json",
+          "https://pypi.org/pypi/{Cython,poetry-core,setuptools,pytest,pytest-cov,pytest-codspeed}/json",
+          "pi-web-access: fetch_content(url='https://pypi.riseproject.dev/simple/')",
+          "pi-web-access: fetch_content(url='https://pypi.riseproject.dev/simple/convertertools/')",
+          "github-authenticated: list_releases(owner=Bluetooth-Devices, repo=convertertools, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "`convertertools` `1.1.0` publishes 52 files: 51 wheels (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t` across `x86_64`, `aarch64`, `armv7l` manylinux/musllinux, macOS, and Windows) plus `convertertools-1.1.0.tar.gz`; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/convertertools/json"
+          },
+          {
+            "finding": "`Cython` `3.3.2` publishes `cython-3.3.2-py3-none-any.whl` on public PyPI (usable on `riscv64` without source builds).",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "`poetry-core` `2.5.0` publishes `poetry_core-2.5.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/poetry-core/json"
+          },
+          {
+            "finding": "`setuptools` `84.2.1` publishes `setuptools-84.2.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/json"
+          },
+          {
+            "finding": "`pytest` `9.2.0` publishes `pytest-9.2.0-py3-none-any.whl` on public PyPI (and `pytest-cov` `7.1.0` / `pytest-codspeed` `5.1.0` also publish `py3-none-any` wheels).",
+            "url": "https://pypi.org/pypi/pytest/json"
+          },
+          {
+            "finding": "RISE simple index does not currently list `convertertools` (`/simple/convertertools/` returns HTTP 404); `cython` is listed, but public PyPI already provides `py3-none-any` wheels for every build and test dependency.",
+            "url": "https://pypi.riseproject.dev/simple/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, the complete task history (4 conversation items, 0 prior plans, 0 prior attempts), live comments on riseproject-dev/porting-agent#133, and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#133` is a fresh Level-0 upstreaming request (`generation: 0`, `revision: 0`, no prior plans or worker attempts in `/tmp/gh-aw/agent/history.json`). Owner `@luhenry` requested upstreaming `riscv64` support for `Bluetooth-Devices/convertertools` (`convertertools` `1.1.0`), noting that all build (`Cython`, `poetry-core>=2.1.0`, `setuptools>=77.0`) and test (`pytest`) dependencies are available on public PyPI without requiring `pypi.riseproject.dev`. The linked downstream recipe in `riseproject-dev/python-wheels` already builds and tests all 10 `riscv64` wheel targets (`3.11`-`3.14t` for `manylinux` and `musllinux`) and flags an important caveat: `build_ext.py` suppresses compile errors, so verifying that `convertertools.impl` loads as a `.so` extension is essential during validation.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated: issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=133, method=get_comments)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-convertertools.yml)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/convertertools.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` on 2026-11-30 and labeled `upstreaming-request` on 2026-12-21; identifies `convertertools` `1.1.0` as a Level-0 riscv64 upstreaming candidate with zero runtime dependencies and all build/test dependencies on public PyPI; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/133"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `convertertools` `v1.1.0` via `cibuildwheel` with `REQUIRE_CYTHON=1`, verifies `convertertools.impl.__file__.endswith('.so')` (because `build_ext.py` suppresses compile exceptions), and runs `python -m pytest tests --ignore=tests/benchmarks`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-convertertools.yml"
+          },
+          {
+            "finding": "Lists `convertertools` `1.1.0` with 10 riscv64 targets: Python `3.11`, `3.12`, `3.13`, `3.14`, and `3.14t` for both `manylinux` and `musllinux`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/convertertools.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire issue corpus (both open and closed) of Bluetooth-Devices/convertertools via github-authenticated; totalCount is 0 with hasNextPage false."
+        },
+        "findings": "`Bluetooth-Devices/convertertools` has zero issues (both open and closed). No prior RISC-V issue, feature request, or maintainer objection has been filed on this repository.",
+        "queries": [
+          "github-authenticated: list_issues(owner=Bluetooth-Devices, repo=convertertools, perPage=100)",
+          "github-authenticated: search_issues(query='org:Bluetooth-Devices riscv riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues (open or closed), confirming no prior riscv64 issue or objection exists in `Bluetooth-Devices/convertertools`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 92 pull requests (open, closed, merged) in Bluetooth-Devices/convertertools on a single page, read every relevant human PR, and searched all pull requests across the Bluetooth-Devices organization for riscv/riscv64."
+        },
+        "findings": "All 92 PRs in `Bluetooth-Devices/convertertools` were inspected: 52 from `dependabot[bot]`, 31 from `pre-commit-ci[bot]`, 7 from `@bdraco` (`#15`, `#18`, `#19`, `#30`, `#40`, `#64`, `#81`), and 2 from `@cdce8p` (`#61`, `#62`). Zero `riscv64` PRs exist in `convertertools`.\n\nSearching across the `Bluetooth-Devices` organization revealed decisive `riscv64` precedent from the same maintainer (`@bdraco`): `Bluetooth-Devices/dbus-fast#620` was approved and merged using QEMU on `ubuntu-latest` with one matrix row per Python version (including `cp314t`) for both `musllinux` and `manylinux`. In `Bluetooth-Devices/fnv-hash-fast#153`, `@bdraco` explicitly asked the contributor to switch from RISE native runners to QEMU, and in `Bluetooth-Devices/dbus-fast#686` confirmed that `riscv64` stays on `ubuntu-latest`.",
+        "queries": [
+          "github-authenticated: list_pull_requests(owner=Bluetooth-Devices, repo=convertertools, state=all, perPage=100)",
+          "github-authenticated: search_pull_requests(query='org:Bluetooth-Devices riscv OR riscv64', perPage=30)",
+          "github-authenticated: pull_request_read on Bluetooth-Devices/convertertools #18, #19, #61, #62, #81, #89",
+          "github-authenticated: pull_request_read on Bluetooth-Devices/dbus-fast #620, #686; Bluetooth-Devices/fnv-hash-fast #153; Bluetooth-Devices/ulid-transform #247"
+        ],
+        "sources": [
+          {
+            "finding": "Merged by `@bdraco` (`feat: add aarch64 wheels`); introduced `ubuntu-24.04-arm`, `musllinux`, and post-release `build_wheels` gating in `.github/workflows/ci.yml`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/pull/18"
+          },
+          {
+            "finding": "Authored by `@cdce8p`, approved and merged by `@bdraco` (`feat: update poetry to v2`); triggered `v1.1.0` release via `python-semantic-release`.",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/pull/62"
+          },
+          {
+            "finding": "Merged by `@bdraco` (`ci: scope release env and OIDC permissions to main`); split `release-dry-run` (PRs) from `release` (`main` only).",
+            "url": "https://github.com/Bluetooth-Devices/convertertools/pull/81"
+          },
+          {
+            "finding": "Merged by `@bdraco` on 2026-05-17 (`feat: introduce riscv64 to linux and musllinux builds`); added 12 `riscv64` QEMU rows (`cp310`-`cp314t`, `manylinux` and `musllinux`) on `ubuntu-latest` after switching away from `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/620"
+          },
+          {
+            "finding": "Open PR (`ci: build and test riscv64 wheels`) by `@justeph`; `@bdraco` commented that QEMU on `ubuntu-latest` is preferred over external RISE runners to avoid vetting an external service.",
+            "url": "https://github.com/Bluetooth-Devices/fnv-hash-fast/pull/153"
+          },
+          {
+            "finding": "Open PR (`Subject: [PATCH] ci: build and test riscv64 wheels`) by `@justeph` adding `riscv64` QEMU rows on `ubuntu-latest` for `cp311`-`cp314`.",
+            "url": "https://github.com/Bluetooth-Devices/ulid-transform/pull/247"
+          },
+          {
+            "finding": "PR by `@bdraco` explicitly stating `riscv64 stays on ubuntu-latest since there is no native GH hosted runner for it`.",
+            "url": "https://github.com/Bluetooth-Devices/dbus-fast/pull/686"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the Documentation URL in pyproject.toml and README.md (convertertools.readthedocs.io), Repology metadata, and the Open Home Foundation site linked from README.md."
+        },
+        "findings": "The only project website URL listed in `pyproject.toml` and `README.md` (`https://convertertools.readthedocs.io`) returns HTTP 404 and is marked dead by Repology. The Open Home Foundation website has no `convertertools`-specific content.",
+        "justification": "The configured ReadTheDocs website (`https://convertertools.readthedocs.io`) returns HTTP 404 and no other official project website exists for `convertertools`.",
+        "queries": [
+          "pi-web-access: fetch_content(url='https://convertertools.readthedocs.io/en/latest/')",
+          "pi-web-access: web_search(queries=['site:convertertools.readthedocs.io', 'site:openhomefoundation.org bluetooth-devices OR convertertools'])",
+          "pi-web-access: fetch_content(url='https://www.openhomefoundation.org/')"
+        ],
+        "sources": [
+          {
+            "finding": "Returned HTTP 404; the ReadTheDocs site referenced in `pyproject.toml` and `README.md` is not live.",
+            "url": "https://convertertools.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Independently flags `https://convertertools.readthedocs.io/` as dead.",
+            "url": "https://repology.org/project/python%3Aconvertertools/information"
+          },
+          {
+            "finding": "General foundation homepage linked from the `Bluetooth-Devices` avatar in `README.md`; contains no `convertertools` documentation or architecture support policy.",
+            "url": "https://www.openhomefoundation.org/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Bluetooth-Devices/convertertools` is a small Python utility library (`v1.1.0`, MIT licensed) maintained by J. Nick Koston (`@bdraco`) under the `Bluetooth-Devices` organization. It provides five dictionary-manipulation helpers in `src/convertertools/impl.py` compiled as an optional Cython C extension via `poetry-core` and `build_ext.py`, with zero runtime dependencies.\n\nPyPI currently publishes 51 binary wheels for `1.1.0` across `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` on Linux (`x86_64`, `aarch64`, `armv7l` for both `manylinux` and `musllinux`), macOS, and Windows, plus a source distribution, with no `riscv64` wheels. The existing `.github/workflows/ci.yml` already uses `pypa/cibuildwheel` `v3.2.0` (which includes pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images and `cp311`-`cp314t` configurations) and already defines a QEMU per-Python-version matrix pattern for `armv7l` on `ubuntu-latest`.\n\nAcross sibling `Bluetooth-Devices` repositories, `@bdraco` explicitly requested QEMU on `ubuntu-latest` over external third-party runners (`Bluetooth-Devices/fnv-hash-fast#153`) and merged a matching QEMU `riscv64` wheel-build matrix including `cp314t` in `Bluetooth-Devices/dbus-fast#620`. All build and test dependencies (`Cython`, `poetry-core`, `setuptools`, `pytest`, `pytest-cov`, `pytest-codspeed`) publish `py3-none-any` wheels on public PyPI, so no RISE extra index is needed. The recommended decision is `develop` under `configuration_integration` scoped to `.github/workflows/ci.yml`.",
+    "tracking_issue_description_digest": "4e809c65bbe8f77ed267da907f7924d5cbf2fb586f9400007be98637102d2c28"
+  },
+  "digests": {
+    "artifact": "sha256:956f37ad0022dda782dbd65140e4db4d477dfb58dee9bd30a3dda824b74d982c"
+  },
+  "evidence_id": "plan-bluetooth-devices--convertertools--133-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `Bluetooth-Devices/convertertools` (`1.1.0`) scoped to `.github/workflows/ci.yml`: PyPI lacks `riscv64` wheels, all build/test dependencies are `py3-none-any` wheels on public PyPI with zero runtime dependencies, the pinned `pypa/cibuildwheel` `v3.2.0` already supports `riscv64` (`manylinux_2_39` and `musllinux_1_2`, `cp311`-`cp314t`), and maintainer `@bdraco` already merged matching per-Python-version QEMU `riscv64` wheel rows on `ubuntu-latest` in `Bluetooth-Devices/dbus-fast#620` while explicitly preferring QEMU over external runners in `Bluetooth-Devices/fnv-hash-fast#153`."
+}

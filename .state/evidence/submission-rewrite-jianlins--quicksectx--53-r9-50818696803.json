@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "approved_head": "0aa855975e5412cabdccb4ffacc5eb6afd1fe297",
+    "artifact": {
+      "artifact_id": 17445597717,
+      "expires_at": "2027-01-20T14:21:48Z",
+      "run_id": "50818696803"
+    },
+    "base_sha": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "body": "This PR adds Linux `riscv64` (`manylinux_riscv64`) wheel builds for Python 3.11 and 3.12 to `.github/workflows/build_test.yml` and `.github/workflows/build_publish.yml` using [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n\n## Changes\n\n- **Pin `ubuntu-24.04` for Python 3.8/3.9 Linux jobs**: `ubuntu-latest` resolves to Ubuntu 26.04, which does not have `actions/python-versions` builds for Python 3.8 or 3.9 on x64. Pinning `build_wheels`, `build_sdist`, and `publish_to_pypi_N_release` to `ubuntu-24.04` keeps existing Python 3.8 and 3.9 builds working (`cleanup_artifacts` remains on `ubuntu-latest`).\n- **Upgrade `actions/setup-python` to `v7.1.0`**: Updates `actions/setup-python` from `v5` to `v7.1.0` in both workflows for `riscv64` runner support.\n- **Add `ubuntu-24.04-riscv` to `build_wheels`**:\n  - Adds `[ubuntu-24.04-riscv, manylinux_riscv64]` to the `build_wheels` matrix in both `build_test.yml` and `build_publish.yml`, excluding `cp38`, `cp39`, and `cp310` on `riscv64`.\n  - Installs `cibuildwheel==4.3.0` (which adds `manylinux_riscv64` support and requires Python >= 3.11) on `ubuntu-24.04-riscv` while keeping `cibuildwheel==2.21.3` on existing platforms so Python 3.8 builds remain unaffected.\n  - Omits `-mtune=generic` from `CFLAGS` on `ubuntu-24.04-riscv` via `case(...)` because GCC on `riscv64` rejects `-mtune=generic`.\n  - Preserves the existing `wheels-${{ matrix.python.py_ver }}-${{ matrix.buildplat[1] }}` artifact naming in `build_publish.yml`, so `publish_to_pypi_N_release` collects and publishes the `riscv64` wheels to PyPI and GitHub Releases alongside existing platforms.\n\n## Verification\n\n- Verified in `.github/workflows/build_test.yml` that `cp311-manylinux_riscv64` and `cp312-manylinux_riscv64` wheels build and pass `pytest {project}/tests` on `ubuntu-24.04-riscv`, alongside existing `manylinux_x86_64`, `win_amd64`, and `build_sdist` jobs.",
+    "candidate_tree": "29d48e48b5f835d6c4c2e4a0395d4cc253b8f3a3",
+    "clean_tree": "7940e1b7de9c21a32f862a88c00edea9c52632b3",
+    "commits": [
+      {
+        "message": "pin ubuntu-24.04 runner for python 3.8 and 3.9 jobs\n\nubuntu-latest now resolves to Ubuntu 26.04, for which\nactions/python-versions does not publish Python 3.8 or 3.9 x64 builds.\nPin the Linux jobs that set up Python 3.8/3.9 in build_test.yml and\nbuild_publish.yml (build_wheels, build_sdist, and\npublish_to_pypi_N_release) to ubuntu-24.04 so existing Python 3.8 and\n3.9 builds continue to work. Leave cleanup_artifacts on ubuntu-latest\nsince it does not use Python.",
+        "tree": "945fcf0236927b8f0a1c00be834cf68c76a94576"
+      },
+      {
+        "message": "upgrade actions/setup-python to v7.1.0\n\nUpgrade actions/setup-python from v5 to v7.1.0 in build_test.yml and\nbuild_publish.yml to use the current release with riscv64 runner\nsupport.",
+        "tree": "b965e90310d17a051154ed46ab27e7cc1f4d10a2"
+      },
+      {
+        "message": "add linux riscv64 wheel builds to build_wheels\n\nAdd [ubuntu-24.04-riscv, manylinux_riscv64] to the build_wheels matrix\nin build_test.yml and build_publish.yml using RISC-V GitHub Runners [1],\nexcluding Python 3.8, 3.9, and 3.10 on riscv64.\n\nOn ubuntu-24.04-riscv, keep python-version as matrix.python.py_version\n(preinstalled on the runner for Python 3.11 and 3.12), install\ncibuildwheel==4.3.0 (which requires Python >=3.11) while keeping\ncibuildwheel==2.21.3 for existing cp38-cp312 platforms, and omit\n-mtune=generic from CFLAGS (unsupported by GCC on riscv64) using case().\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "7940e1b7de9c21a32f862a88c00edea9c52632b3"
+      }
+    ],
+    "head": "4384e81c5abcbcb68baeabdbfc92b5f479169a27",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8",
+    "text_digest": "61edc9183b5c94e0450f9f8ac8abcbafd89ca35abf966aac5fd7f82c70503dc5",
+    "title": "Add Linux riscv64 wheel builds to CI and release workflows",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8"
+  },
+  "evidence_id": "submission-rewrite-jianlins--quicksectx--53-r9-50818696803",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T15:15:08.248525+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: On G-Research/ahocorasick_rs#198, `@itamarst` asked why the `ubuntu-24.04-riscv` jobs are not starting (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018). Should we ask `G-Research` to install the RISE RISC-V Runners GitHub App and keep the native `ubuntu-24.04-riscv` row, or switch the PR to cross-compile `riscv64` wheels on `ubuntu-latest`?\n\nIn https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230, all 28 non-riscv jobs passed in ~2 minutes, while all 7 `ubuntu-24.04-riscv` jobs have stayed `queued` since `2026-12-21T12:31:50Z`. Unlike `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` is not a standard GitHub-hosted runner; it is provided by the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners). On the fork (https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211), those jobs ran in runner group `rise risc-v runners`, whereas `G-Research` appears not to have the app installed.\n\nOptions:\n1. Reply to `@itamarst` on G-Research/ahocorasick_rs#198 explaining that `ubuntu-24.04-riscv` requires installing https://github.com/apps/rise-risc-v-runners on `G-Research`, and keep the current native runner patch if they are willing to install it.\n2. Replace `ubuntu-24.04-riscv` with a `cross` job on `ubuntu-latest` using `pyo3/maturin-action` (`target: riscv64gc-unknown-linux-gnu`, supported by `v1.51.0` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), matching the pre-ARM cross job removed in https://github.com/G-Research/ahocorasick_rs/commit/381ef4274e41810d285518b621251f4604655ed9. Needs no GitHub App on `G-Research`, but builds wheels without native riscv64 `pytest`.\n\nRecommendation: Option 1 first (preserves native riscv64 testing and matches the verified plan); fall back to Option 2 if `G-Research` cannot install the app.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r5:upstream_revision",
+      "generation": 0,
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "50828067034"
+    }
+  },
+  "evidence_id": "question-g-research--ahocorasick_rs--64-r5-50828067034",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: On G-Research/ahocorasick_rs#198, `@itamarst` asked why the `ubuntu-24.04-riscv` jobs are not starting (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018). Should we ask `G-Research` to install the RISE RISC-V Runners GitHub App and keep the native `ubuntu-24.04-riscv` row, or switch the PR to cross-compile `riscv64` wheels on `ubuntu-latest`?\n\nIn https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230, all 28 non-riscv jobs passed in ~2 minutes, while all 7 `ubuntu-24.04-riscv` jobs have stayed `queued` since `2026-12-21T12:31:50Z`. Unlike `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` is not a standard GitHub-hosted runner; it is provided by the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners). On the fork (https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211), those jobs ran in runner group `rise risc-v runners`, whereas `G-Research` appears not to have the app installed.\n\nOptions:\n1. Reply to `@itamarst` on G-Research/ahocorasick_rs#198 explaining that `ubuntu-24.04-riscv` requires installing https://github.com/apps/rise-risc-v-runners on `G-Research`, and keep the current native runner patch if they are willing to install it.\n2. Replace `ubuntu-24.04-riscv` with a `cross` job on `ubuntu-latest` using `pyo3/maturin-action` (`target: riscv64gc-unknown-linux-gnu`, supported by `v1.51.0` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), matching the pre-ARM cross job removed in https://github.com/G-Research/ahocorasick_rs/commit/381ef4274e41810d285518b621251f4604655ed9. Needs no GitHub App on `G-Research`, but builds wheels without native riscv64 `pytest`.\n\nRecommendation: Option 1 first (preserves native riscv64 testing and matches the verified plan); fall back to Option 2 if `G-Research` cannot install the app."
+}

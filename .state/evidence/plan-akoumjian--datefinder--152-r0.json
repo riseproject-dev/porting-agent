@@ -1,0 +1,826 @@
+{
+  "collected_at": "2026-12-21T15:59:40.446959+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "        include:\n          # Linux (glibc)\n          - runner: ubuntu-latest\n            target: x86_64-unknown-linux-gnu\n            manylinux: manylinux2014\n          - runner: ubuntu-latest\n            target: aarch64-unknown-linux-gnu\n            manylinux: manylinux2014\n          # Linux (musl / Alpine)\n          - runner: ubuntu-latest\n            target: x86_64-unknown-linux-musl\n            manylinux: musllinux_1_2\n          - runner: ubuntu-latest\n            target: aarch64-unknown-linux-musl\n            manylinux: musllinux_1_2",
+          "origin": "hand_written",
+          "path": ".github/workflows/python-build-artifacts.yml",
+          "proposed_change": "--- a/.github/workflows/python-build-artifacts.yml\n+++ b/.github/workflows/python-build-artifacts.yml\n@@ -29,12 +29,18 @@ jobs:\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-gnu\n             manylinux: manylinux2014\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-gnu\n+            manylinux: manylinux_2_31\n           # Linux (musl / Alpine)\n           - runner: ubuntu-latest\n             target: x86_64-unknown-linux-musl\n             manylinux: musllinux_1_2\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-musl\n             manylinux: musllinux_1_2\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-musl\n+            manylinux: musllinux_1_2\n@@ -92,8 +98,8 @@ jobs:\n-      - name: Set up QEMU for Linux aarch64 smoke\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') && contains(matrix.target, 'aarch64') }}\n+      - name: Set up QEMU for non-x86_64 Linux smoke\n+        if: ${{ startsWith(matrix.runner, 'ubuntu') && (contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')) }}\n         uses: docker/setup-qemu-action@v3\n@@ -102,6 +108,8 @@ jobs:\n             manylinux2014-x86_64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_x86_64\" ;;\n             manylinux2014-aarch64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_aarch64\" ;;\n+            manylinux_2_31-riscv64gc-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux_2_39_riscv64\" ;;\n             musllinux_1_2-x86_64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_x86_64\" ;;\n             musllinux_1_2-aarch64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_aarch64\" ;;\n+            musllinux_1_2-riscv64gc-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_riscv64\" ;;",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "PyO3/maturin-action@v1",
+            "dtolnay/rust-toolchain@stable"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "        include:\n          - runner: ubuntu-latest\n            target: x86_64-unknown-linux-gnu\n            manylinux: manylinux2014\n          - runner: ubuntu-latest\n            target: aarch64-unknown-linux-gnu\n            manylinux: manylinux2014\n          - runner: ubuntu-latest\n            target: x86_64-unknown-linux-musl\n            manylinux: musllinux_1_2\n          - runner: ubuntu-latest\n            target: aarch64-unknown-linux-musl\n            manylinux: musllinux_1_2",
+          "origin": "hand_written",
+          "path": ".github/workflows/release-candidate-validation.yml",
+          "proposed_change": "--- a/.github/workflows/release-candidate-validation.yml\n+++ b/.github/workflows/release-candidate-validation.yml\n@@ -103,6 +103,12 @@ jobs:\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-musl\n             manylinux: musllinux_1_2\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-gnu\n+            manylinux: manylinux_2_31\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-musl\n+            manylinux: musllinux_1_2\n@@ -155,8 +161,8 @@ jobs:\n-      - name: Set up QEMU for Linux aarch64 smoke\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') && contains(matrix.target, 'aarch64') }}\n+      - name: Set up QEMU for non-x86_64 Linux smoke\n+        if: ${{ startsWith(matrix.runner, 'ubuntu') && (contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')) }}\n         uses: docker/setup-qemu-action@v3\n@@ -165,6 +171,8 @@ jobs:\n             manylinux2014-x86_64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_x86_64\" ;;\n             manylinux2014-aarch64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_aarch64\" ;;\n+            manylinux_2_31-riscv64gc-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux_2_39_riscv64\" ;;\n             musllinux_1_2-x86_64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_x86_64\" ;;\n             musllinux_1_2-aarch64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_aarch64\" ;;\n+            musllinux_1_2-riscv64gc-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_riscv64\" ;;",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-13"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "dtolnay/rust-toolchain@stable",
+            "PyO3/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "27b31702a0e7fc50959f5ad993c78deac1bdfc29"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix sdist smoke install mode for 1.0.0 build workflows",
+          "Cut 1.0.0 final release metadata and docs",
+          "Include LICENSE in maturin sdist payload",
+          "Split release flow into build-once and promote workflows",
+          "Use macos-14 for both macOS wheel targets"
+        ],
+        "observations": "Recent commits on `master` (all `1.0.0` and workflow commits) use concise, capitalized imperative subjects (30-58 chars), no conventional-commit prefix (only 1 of 100 commits used a prefix), no trailing period (99 of 100), no `Signed-off-by:` trailer (99 of 100), and usually no body (92 of 100). Keep commit titles concise, capitalized, imperative, and without a trailing period.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "b6d7b7bf6752..e4777a04fce8"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`b6d7b7bf6752..e4777a04fce8`); recent `1.0.0` commits by `@akoumjian` consistently use short, capitalized imperative sentences without prefixes or trailing periods.",
+            "url": "https://github.com/akoumjian/datefinder/commits/e4777a04fce8677aa816f6fc016f2848fe8ccaf5"
+          }
+        ],
+        "title_lengths": {
+          "max": 82,
+          "median": 37,
+          "p90": 58
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers local Python/Rust setup with `maturin`, unit testing with `pytest -q` and `tox -q`, conformance corpus generation (`scripts/build_conformance_corpus.py`, `scripts/diff_legacy_v2.py`), and benchmarking (`bench/bench_core.py`, `bench/bench_gate.py`).",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/CONTRIBUTING.md"
+          },
+          {
+            "path": "RELEASE.md",
+            "summary": "Release checklist for `v1.0.0`, including pre-release validation, `maturin` wheel/sdist build commands, TestPyPI preflight, wheel target matrix, and `Release Candidate Validation` workflow dispatch.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/RELEASE.md"
+          }
+        ],
+        "instructions": [
+          "Install Rust toolchain and `maturin` to build and test the package locally (`python -m pip install -e .` or `maturin develop --release --manifest-path rust/datefinder-kernel/Cargo.toml`).",
+          "Run `pytest -q` to validate unit tests.",
+          "Run `python scripts/build_conformance_corpus.py` and `python scripts/diff_legacy_v2.py` when parser behavior changes.",
+          "No CLA, DCO `Signed-off-by:` trailer, or per-PR `CHANGELOG.md` entry is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "RELEASE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents virtualenv setup, Rust toolchain installation, `maturin develop`, test commands (`pytest -q`, `tox -q`), conformance corpus scripts, and optional Duckling benchmark gate.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents the release checklist, target wheel matrix, wheel dependency inspection (`auditwheel`/`delocate`/`delvewheel`), and Linux container runtime smoke validation.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/RELEASE.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `FUNDING.yml` and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/akoumjian/datefinder/tree/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/.github"
+          },
+          {
+            "finding": "`docs/` contains Sphinx files and `releases/`; no pull request template exists in root or `docs/`.",
+            "url": "https://github.com/akoumjian/datefinder/tree/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/python-build-artifacts.yml` and `.github/workflows/release-candidate-validation.yml` Linux target matrices and QEMU container smoke checks in sync.",
+          "Update the documented wheel target lists in `README.rst` and `RELEASE.md` to match the workflow matrix.",
+          "Ensure PR checks (`Python package` and `Release Candidate Validation`) pass without breaking existing x86_64/aarch64/macOS/Windows jobs."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python-build-artifacts.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep wheel targets verified with Linux container runtime smoke tests (using QEMU for non-x86_64 targets) and ensure `bundle-dist` checksums and uploads all wheels cleanly.",
+                "login": "akoumjian",
+                "review_urls": [
+                  "https://github.com/akoumjian/datefinder/commit/ea71dc509feca052866200cd2d8dc7d562124af2",
+                  "https://github.com/akoumjian/datefinder/commit/e4777a04fce8677aa816f6fc016f2848fe8ccaf5"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release-candidate-validation.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `wheel-target-validation` matrix aligned with `python-build-artifacts.yml`, with wheel inspection and Linux container runtime smoke tests passing.",
+                "login": "akoumjian",
+                "review_urls": [
+                  "https://github.com/akoumjian/datefinder/pull/205",
+                  "https://github.com/akoumjian/datefinder/commit/e4777a04fce8677aa816f6fc016f2848fe8ccaf5"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.rst",
+            "reviewers": [
+              {
+                "expectations": "Keep the `Rust Portability` wheel target list accurate to the actual release workflow matrix.",
+                "login": "akoumjian",
+                "review_urls": [
+                  "https://github.com/akoumjian/datefinder/pull/205",
+                  "https://github.com/akoumjian/datefinder/commit/d31a7336f2340686a9b54eefd52e76c1f616bdf0"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "RELEASE.md",
+            "reviewers": [
+              {
+                "expectations": "Keep Section 7 (`Publish`) target matrix and QEMU smoke check notes aligned with `python-build-artifacts.yml` and `release-candidate-validation.yml`.",
+                "login": "akoumjian",
+                "review_urls": [
+                  "https://github.com/akoumjian/datefinder/pull/205",
+                  "https://github.com/akoumjian/datefinder/commit/d31a7336f2340686a9b54eefd52e76c1f616bdf0"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and GitHub PRs touching .github/workflows/python-build-artifacts.yml, .github/workflows/release-candidate-validation.yml, README.rst, and RELEASE.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@akoumjian` authored and merged `#205`, introducing `.github/workflows/release-candidate-validation.yml`, `RELEASE.md`, and updated `README.rst`.",
+            "url": "https://github.com/akoumjian/datefinder/pull/205"
+          },
+          {
+            "finding": "`@akoumjian` authored `.github/workflows/python-build-artifacts.yml` and all subsequent edits to it.",
+            "url": "https://github.com/akoumjian/datefinder/commit/ea71dc509feca052866200cd2d8dc7d562124af2"
+          },
+          {
+            "finding": "Review by `@akoumjian` showing direct ownership of merges and preference for maintainable, well-scoped changes.",
+            "url": "https://github.com/akoumjian/datefinder/pull/159#pullrequestreview-1056544014"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "akoumjian--datefinder/152",
+    "dependency_graph": {
+      "assessment": "All 5 PyPI dependencies recorded in the project graph (`regex`, `python-dateutil`, `pytz`, `pytest`, `pylint`) are available on public PyPI for `riscv64`, and 1 reverse dependency (`pycti 7.261215.0`) depends on `datefinder`.\n\nComparison with `./fork/pyproject.toml` and `./fork/rust/datefinder-kernel/Cargo.toml`:\n- Runtime dependencies match exactly: `regex>=2017.02.08`, `python-dateutil>=2.4.2`, `pytz`.\n- Optional `dev`/`test` dependencies match: `pytest>=7.0` (`test`, `dev`) and `pylint==2.1.1` (`dev`).\n- Omission in the graph: PEP 517 build dependency `maturin>=1.8,<1.12` and Cargo crates (`aho-corasick 1.1`, `chrono 0.4.42`, `pyo3 0.22.6`, `regex 1.11.3`) are not modeled as `core:directlyDependsOn` edges on the PyPI package node, and `directlyDependsOn+` does not traverse from `PackageIdentity` nodes to versioned nodes (so `six`/`tzdata` under `python-dateutil` are not expanded by the graph query). All omitted build and transitive dependencies were audited directly against PyPI and Cargo and are fully supported on `linux/riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/datefinder",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/datefinder/1.0.0> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:packageName ?depName } } ORDER BY ?dep",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/datefinder> . OPTIONAL { ?rev core:packageName ?revName } } ORDER BY ?rev LIMIT 100",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/datefinder/1.0.0> core:directlyDependsOn+ ?dep . OPTIONAL { ?dep core:packageName ?depName } } ORDER BY ?dep LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pylint",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytz",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/regex"
+        ],
+        "published_binaries_1_0_0": [
+          "datefinder-1.0.0-cp39-abi3-macosx_10_12_x86_64.whl",
+          "datefinder-1.0.0-cp39-abi3-macosx_11_0_arm64.whl",
+          "datefinder-1.0.0-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "datefinder-1.0.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "datefinder-1.0.0-cp39-abi3-musllinux_1_2_aarch64.whl",
+          "datefinder-1.0.0-cp39-abi3-musllinux_1_2_x86_64.whl",
+          "datefinder-1.0.0-cp39-abi3-win_amd64.whl"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "pycti",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycti/7.261215.0"
+          }
+        ],
+        "transitive_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pylint",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytz",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/regex"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`datefinder` is a Python library with a mandatory Rust/PyO3 (`abi3-py39`) kernel built by `maturin`.",
+      "Release `1.0.0` on PyPI ships Linux `x86_64` and `aarch64` wheels (`manylinux2014` and `musllinux_1_2`), with no `riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` Linux wheel targets to the build and validation workflows and release docs.",
+      "All build, runtime and test dependencies have `riscv64` or pure-Python wheels on public PyPI; no RISE extra index is required.",
+      "`PyO3/maturin-action@v1` cross-compiles `riscv64` `manylinux_2_31` and `musllinux_1_2` wheels on `ubuntu-latest` without QEMU."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Alec Koumjian (`@akoumjian`)",
+        "role": "Repository owner, sole active maintainer, reviewer, and release owner",
+        "sources": [
+          "https://github.com/akoumjian/datefinder/releases/tag/v1.0.0",
+          "https://github.com/akoumjian/datefinder/pull/205",
+          "https://github.com/akoumjian/datefinder/pull/159#pullrequestreview-1056544014"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development and CI build the Rust extension and install the package via `maturin` (`python -m pip install -e .` or `maturin develop --release --manifest-path rust/datefinder-kernel/Cargo.toml`) and build release artifacts with `PyO3/maturin-action@v1` (wheels) and `maturin sdist --out dist` (sdist).\n\nTests and checks run in `.github/workflows/python-package.yml` (`flake8`, `pytest`, `python scripts/build_conformance_corpus.py`, `python scripts/diff_legacy_v2.py --min-v2-legacy-ratio 1.0`, and `bench/bench_gate.py` against a Duckling service container) and in `.github/workflows/release-candidate-validation.yml` (`python -m build`, `auditwheel`/`delocate`/`delvewheel` inspection, wheel/sdist install smoke tests, and `workflow_dispatch` `wheel-target-validation` with Linux container runtime smoke tests).",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.0.0 publishes 7 cp39-abi3 wheels (manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macosx x86_64/arm64, win_amd64) and 1 sdist; no riscv64 wheel is published.",
+          "kind": "pypi",
+          "name": "datefinder",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/datefinder/"
+        },
+        {
+          "evidence": "GitHub Releases publish source tags only (`v1.0.0` released 2026-03-25); binary wheels are published solely to PyPI via `.github/workflows/python-publish.yml`.",
+          "kind": "github_release",
+          "name": "akoumjian/datefinder releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/akoumjian/datefinder/releases/tag/v1.0.0"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools and `riscv64gc-unknown-linux-musl` is a Tier 2 cross-compilation target on stable `rustc`. `PyO3/maturin-action@v1` (`v1.51.0`, commit `e83996d129638aa358a18fbd1dfb82f0b0fb5d3b`) natively cross-compiles both targets on `ubuntu-latest` (`x86_64`) without QEMU using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (for `manylinux: manylinux_2_31`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (for `manylinux: musllinux_1_2`). `pyo3 0.22.6` with `abi3-py39` builds a single `cp39-abi3` wheel covering CPython 3.9+, and `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` are official PyPA containers available for QEMU runtime smoke tests."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/python-build-artifacts.yml",
+        ".github/workflows/release-candidate-validation.yml",
+        "README.rst",
+        "RELEASE.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the workflow and documentation edits on the fork development branch `riscv64-dev`.",
+        "Run `python-build-artifacts.yml` and `release-candidate-validation.yml` via `workflow_dispatch` on the fork and confirm both `riscv64` wheels build and pass container runtime smoke tests.",
+        "Verify `Python package` and `Release Candidate Validation` PR checks pass cleanly before proposing upstream."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/python-build-artifacts.yml` defines the `build-wheels` matrix using `PyO3/maturin-action@v1` on `ubuntu-latest` and needs `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) rows plus QEMU smoke entries.",
+          "paths": [
+            ".github/workflows/python-build-artifacts.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/release-candidate-validation.yml` (`wheel-target-validation` job) mirrors the Linux wheel build and QEMU container runtime smoke matrix and needs the matching `riscv64` rows and container cases; `.github/workflows/python-package.yml` runs x86_64 unit/conformance/benchmark checks and needs no change.",
+          "paths": [
+            ".github/workflows/release-candidate-validation.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/python-build-artifacts.yml` (`bundle-dist` job) bundles all wheel artifacts and `SHA256SUMS`, while `.github/workflows/python-publish.yml` and `.github/workflows/python-publish-testpypi.yml` are architecture-agnostic and automatically publish every non-PyPy wheel from the bundle.",
+          "paths": [
+            ".github/workflows/python-build-artifacts.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `Cargo.toml`, `rust/datefinder-kernel/Cargo.toml`, and `MANIFEST.in` contain no architecture restrictions or platform-specific metadata; `maturin>=1.8,<1.12` and `pyo3 0.22.6` (`abi3-py39`) support `riscv64` without changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` (`Rust Portability`) and `RELEASE.md` (Section 7 `Publish`) explicitly list the supported Linux wheel architectures and should be updated to include `riscv64`; `docs/releases/1.0.0.md` and `CHANGELOG.md` are historical release records.",
+          "paths": [
+            "README.rst",
+            "RELEASE.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The entire Rust kernel lives in `rust/datefinder-kernel/src/lib.rs` and contains only pure safe Rust (`aho-corasick`, `chrono`, `pyo3`, `regex`) with zero `cfg(...)`, `target_arch`, `unsafe`, `asm!`, or SIMD code.",
+          "paths": []
+        }
+      ],
+      "rationale": "`datefinder 1.0.0` requires a compiled Rust kernel (`pyo3 0.22.6`, `abi3-py39`, `maturin>=1.8,<1.12`) and currently publishes `cp39-abi3` wheels for Linux `x86_64` and `aarch64` (`manylinux2014` and `musllinux_1_2`), macOS, and Windows, omitting `riscv64`. The Rust kernel (`rust/datefinder-kernel/src/lib.rs`) is pure safe Rust with no platform-specific code, and every direct and transitive dependency (`maturin`, `regex`, `python-dateutil`, `six`, `tzdata`, `pytz`, `pytest`, `flake8`) is already available on public PyPI for `linux/riscv64` (so no RISE extra index is required).\n\nUpstream's existing Linux wheel topology in `.github/workflows/python-build-artifacts.yml` and `.github/workflows/release-candidate-validation.yml` shares `ubuntu-latest` across all Linux architectures using `PyO3/maturin-action@v1` cross-compilation containers, followed by QEMU container runtime smoke tests via `docker/setup-qemu-action@v3` for non-x86_64 targets (`aarch64`). Following this established shared-runner precedent:\n- Add `runner: ubuntu-latest`, `target: riscv64gc-unknown-linux-gnu`, `manylinux: manylinux_2_31` (which in `PyO3/maturin-action@v1` (`v1.51.0`) cross-compiles natively on x86_64 via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` without QEMU, avoiding `PyO3/maturin-action#481` where `2_39` on `v1.51.0` pulls a native riscv64 container, while producing wheels compatible with glibc 2.31+ including Ubuntu 20.04/22.04/24.04 and Debian 11/12/13).\n- Add `runner: ubuntu-latest`, `target: riscv64gc-unknown-linux-musl`, `manylinux: musllinux_1_2` (which cross-compiles via `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` without QEMU).\n- Broaden the QEMU setup condition from `contains(matrix.target, 'aarch64')` to `contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')` and add `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` cases to the Linux container runtime smoke step in both workflows.\n- Update the wheel target lists in `README.rst` and `RELEASE.md` (mirroring community PR `#209`).\n\nBecause `.github/workflows/python-publish.yml` and `.github/workflows/python-publish-testpypi.yml` upload all non-PyPy wheels bundled by `python-build-artifacts.yml`, no publish-workflow changes are needed. Risks to verify during development: (1) in `release-candidate-validation.yml`, `auditwheel show` currently runs on all `ubuntu` rows (unlike `python-build-artifacts.yml` which restricts it to `x86_64-unknown-linux-gnu`), and PR `#209` noted `auditwheel` fails on `musllinux` targets on a glibc host; (2) `wheel-target-validation` and `python-build-artifacts.yml` are `workflow_dispatch`-only, so CI verification on the fork will dispatch them explicitly; (3) maintainer review latency may be slow given `#209` has waited since 2026-09-30.",
+      "required_changes": [
+        "Add `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) matrix rows to `.github/workflows/python-build-artifacts.yml` and `.github/workflows/release-candidate-validation.yml`.",
+        "Extend the QEMU setup condition and Linux container runtime smoke `case` statement in both workflows to test `riscv64` wheels in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`.",
+        "Ensure `auditwheel show` in `.github/workflows/release-candidate-validation.yml` does not fail on cross-arch or `musllinux` `riscv64` wheels if triggered.",
+        "Document the new `riscv64` Linux wheel targets in `README.rst` (`Rust Portability`) and `RELEASE.md` (Section 7 `Publish`)."
+      ],
+      "why": [
+        "PyPI `datefinder 1.0.0` ships Linux `x86_64` and `aarch64` `cp39-abi3` wheels (`manylinux2014` and `musllinux_1_2`) but no `riscv64` wheel.",
+        "All build, runtime, and test dependencies are already on public PyPI for `linux/riscv64`, and the Rust kernel has no architecture-specific code.",
+        "`PyO3/maturin-action@v1` already supports cross-compiling `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) on `ubuntu-latest`.",
+        "A bounded configuration and documentation patch adds `riscv64` wheels to the release and RC validation workflows with QEMU runtime smoke tests."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for project and author blog posts and read the top third-party blog article about datefinder."
+        },
+        "findings": "No official project blog exists; announcements are published as GitHub Releases and `docs/releases/*.md`. Web search found only older third-party tutorials (such as the 2016 Mouse Vs Python post), with no discussion of `riscv64` or wheel architectures.",
+        "queries": [
+          "pi-web-access web_search: '\"akoumjian\" \"datefinder\" documentation OR website OR blog'",
+          "pi-web-access fetch_content: https://blog.pythonlibrary.org/2016/02/04/python-the-datefinder-package/"
+        ],
+        "sources": [
+          {
+            "finding": "2016 third-party tutorial introducing `datefinder` API usage; no maintainer statements on architecture or packaging.",
+            "url": "https://blog.pythonlibrary.org/2016/02/04/python-the-datefinder-package/"
+          },
+          {
+            "finding": "Official `v1.0.0` release announcement on GitHub (2026-03-25); no separate project blog exists.",
+            "url": "https://github.com/akoumjian/datefinder/releases/tag/v1.0.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all 6 workflow files in ./fork/.github/workflows/, inspected Actions workflow list and recent runs, inspected git history of .github/workflows/, and verified PyO3/maturin-action@v1 container mapping at tag v1 (v1.51.0)."
+        },
+        "findings": "The release graph splits into two `workflow_dispatch` workflows: `.github/workflows/python-build-artifacts.yml` builds wheels and sdist into a checksummed `python-dist` artifact bundle, and `.github/workflows/python-publish.yml` (and `python-publish-testpypi.yml`) downloads that bundle and uploads all non-PyPy wheels to PyPI. `.github/workflows/release-candidate-validation.yml` mirrors the `build-wheels` matrix in its `workflow_dispatch` `wheel-target-validation` job. None of these workflows have fork guards.\n\nAll Linux targets (`x86_64` and `aarch64`, both glibc and musl) share `ubuntu-latest` via `PyO3/maturin-action@v1` cross-compilation containers, followed by QEMU container smoke tests (`docker/setup-qemu-action@v3`). Inspecting `PyO3/maturin-action` at tag `v1` (`v1.51.0`) showed that `manylinux: manylinux_2_31` uses `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (native x86_64 cross-compile, no QEMU needed for compilation), whereas `manylinux: manylinux_2_39` on `v1.51.0` pulls the native `quay.io/pypa/manylinux_2_39_riscv64:latest` image (which fails on `ubuntu-latest` without QEMU; `PyO3/maturin-action#481`). Similarly, `musllinux_1_2` for `riscv64gc-unknown-linux-musl` uses `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` with no QEMU needed for compilation.\n\nWe also ran `docker run --rm --platform linux/riscv64` with the reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) on `./fork`: `pip` resolved and downloaded all build, runtime, and test dependencies as prebuilt `riscv64` or pure-Python wheels from public PyPI (`regex-2026.12.19-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, `python_dateutil-4.0.0-py3-none-any.whl`, `pytz-2026.6-py2.py3-none-any.whl`, `tzdata-2026.6-py2.py3-none-any.whl`, `maturin`, `pytest`), before emulated `cargo` release compilation hit the 300s command timeout (reinforcing why cross-compilation on `ubuntu-latest` is preferable to QEMU-emulated compilation).",
+        "queries": [
+          "github-authenticated actions_list list_workflows and list_workflow_runs on akoumjian/datefinder",
+          "github-authenticated list_commits path:.github/workflows on akoumjian/datefinder",
+          "github-authenticated get_file_contents on PyO3/maturin-action src/index.ts (ref v1), src/containers.ts (main), and README.md",
+          "docker run --rm --platform linux/riscv64 dependency resolution and build check on ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Release wheel builder (`workflow_dispatch`) using `PyO3/maturin-action@v1` on `ubuntu-latest` for Linux `x86_64` and `aarch64` (`manylinux2014` and `musllinux_1_2`), with QEMU container smoke tests (`docker/setup-qemu-action@v3`) and `bundle-dist` artifact packaging. No fork guards.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/.github/workflows/python-build-artifacts.yml"
+          },
+          {
+            "finding": "Validation workflow running `package-install-smoke` on PR/push and `wheel-target-validation` on `workflow_dispatch` with the same Linux `maturin-action` matrix and QEMU smoke tests. No fork guards.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/.github/workflows/release-candidate-validation.yml"
+          },
+          {
+            "finding": "PyPI promotion workflow (`workflow_dispatch`) downloading the bundled `dist` artifact from `python-build-artifacts.yml`, filtering `datefinder-*-pp*.whl`, checking `SHA256SUMS` and `twine check`, and uploading all remaining wheels via `pypa/gh-action-pypi-publish`.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/.github/workflows/python-publish.yml"
+          },
+          {
+            "finding": "At `v1` (`v1.51.0`, commit `e83996d129638aa358a18fbd1dfb82f0b0fb5d3b`), `x64` host cross-compile defaults map `riscv64gc-unknown-linux-gnu` with `2_31` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (no QEMU) and `2_39` to `quay.io/pypa/manylinux_2_39_riscv64:latest` (requires QEMU on x64), and `riscv64gc-unknown-linux-musl` with `musllinux_1_2` to `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (no QEMU).",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1/src/index.ts"
+          },
+          {
+            "finding": "Documents that on `v1.51.0`, `manylinux: 2_39` on x86_64 fails without QEMU because it pulls the native riscv64 image; fixed on `main` in `PyO3/maturin-action#482` (not yet tagged into `v1`).",
+            "url": "https://github.com/PyO3/maturin-action/issues/481"
+          },
+          {
+            "finding": "Confirms official PyPA runtime containers `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` exist for `riscv64`.",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root and docs/ documentation, packaging, and release files in the upstream checkout at e4777a04fce8677aa816f6fc016f2848fe8ccaf5."
+        },
+        "findings": "`README.rst` (`Rust Portability` section) and `RELEASE.md` (Section 7 `Publish` wheel target matrix and QEMU smoke bullet) both explicitly enumerate the supported Linux wheel architectures (`x86_64` and `aarch64`) and should be updated alongside the workflows. `CONTRIBUTING.md` specifies standard Python + Rust development setup and test commands (`pytest -q`, `tox -q`, conformance scripts) and states no CLA, DCO, or per-PR changelog requirement. `docs/releases/1.0.0.md` and `CHANGELOG.md` are historical release records.",
+        "highlights": [
+          "`README.rst` and `RELEASE.md` both list the release wheel target matrix and should be updated to include `riscv64`.",
+          "`CONTRIBUTING.md` requires no CLA, DCO sign-off, or per-PR changelog entry."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/CONTRIBUTING.md, fork/RELEASE.md, fork/CHANGELOG.md, fork/docs/releases/1.0.0.md, fork/pyproject.toml, fork/rust/datefinder-kernel/Cargo.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`Rust Portability` section explicitly enumerates release wheel targets: Linux glibc `x86_64` and `aarch64` (`manylinux2014`), Linux musl `x86_64` and `aarch64` (`musllinux_1_2`), macOS `x86_64` and `arm64`, Windows `x86_64`.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/README.rst"
+          },
+          {
+            "finding": "Section 7 (`Publish`) explicitly lists the rust wheel artifact build target matrix (`manylinux2014`, `musllinux_1_2`, macOS, Windows) and QEMU runtime smoke check for Linux `aarch64`.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/RELEASE.md"
+          },
+          {
+            "finding": "Documents local dev setup (`maturin`, `pytest`, `tox`, Rust toolchain) and validation commands (`pytest -q`, conformance scripts, benchmark scripts). No CLA or DCO requirement.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Historical release notes for `1.0.0` (2026-03-25); lists the `1.0.0` PyPI wheel set and should not be edited retroactively.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/docs/releases/1.0.0.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full projects.yml and all 584 entries in project-reports/ at riseproject-dev/sw-ecosystem commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `datefinder` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (verified against both `projects.yml` and the complete 584-entry `project-reports/` directory listing).",
+        "justification": "Verified that neither `projects.yml` nor `project-reports/` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` contains a report for `akoumjian/datefinder` or `datefinder`.",
+        "queries": [
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:projects.yml",
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:project-reports (584 entries checked)",
+          "github-authenticated list_commits owner:riseproject-dev repo:sw-ecosystem perPage:1"
+        ],
+        "sources": [
+          {
+            "finding": "Searched full `projects.yml` for `datefinder`; zero matching entries found.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Listed all 584 files in `project-reports/`; no report matching `datefinder` exists.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, pyproject.toml project URLs, and web search for any project mailing list, Discourse, Google Group, or Matrix/Discord channel."
+        },
+        "findings": "No project mailing list or official forum exists for `akoumjian/datefinder`; GitHub issues and pull requests are the sole communication channels.",
+        "justification": "Authoritative project sources (`pyproject.toml`, `README.rst`, `CONTRIBUTING.md`) and web search confirm that `akoumjian/datefinder` does not maintain a mailing list, forum, or separate discussion group.",
+        "queries": [
+          "pi-web-access web_search: '\"datefinder\" python mailing list OR forum OR discussion'",
+          "Inspected fork/README.rst, fork/CONTRIBUTING.md, fork/pyproject.toml, and GitHub repo links"
+        ],
+        "sources": [
+          {
+            "finding": "Only project URL is `Homepage = \"https://github.com/akoumjian/datefinder\"`; no mailing list or forum is listed.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/pyproject.toml"
+          },
+          {
+            "finding": "Lists no mailing list, discussion forum, or chat channel; all collaboration happens on GitHub issues and PRs.",
+            "url": "https://github.com/akoumjian/datefinder/blob/e4777a04fce8677aa816f6fc016f2848fe8ccaf5/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed PR reviews, comments, and commit history across recent merged PRs (#205, #185, #159, #157, #130, #123, #109) and open PR #209."
+        },
+        "findings": "Alec Koumjian (`@akoumjian`) is the sole active maintainer, reviewer, and release owner (`OWNER`, author of all `1.0.0` release commits and GitHub Releases). Historical PR reviews (`#109`, `#123`, `#159`) are brief and pragmatic, and `1.0.0` CI commits show strong emphasis on deterministic artifact validation (wheel inspection, container runtime smoke tests, and checksum verification). Note that community PR `#209` (opened 2026-09-30) has not yet been reviewed, indicating maintainer review cadence can be slow.",
+        "highlights": [
+          "Alec Koumjian (`@akoumjian`) is the sole active maintainer, reviewer, and release owner.",
+          "Release workflow commits prioritize deterministic container runtime smoke checks and checksum validation.",
+          "Open community PR `#209` (Windows ARM64) has awaited review since 2026-09-30, so review turnaround may be slow."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews and get_comments on PRs #209, #205, #185, #159, #157, #130, #123, #109",
+          "github-authenticated list_commits on akoumjian/datefinder (.github/workflows, RELEASE.md, README.rst)"
+        ],
+        "sources": [
+          {
+            "finding": "Approval review by `@akoumjian` (`OWNER`), showing concise pragmatic reviews focused on maintainability and scope.",
+            "url": "https://github.com/akoumjian/datefinder/pull/159#pullrequestreview-1056544014"
+          },
+          {
+            "finding": "Approval review by `@akoumjian` (`OWNER`), confirming `@akoumjian` is the sole active maintainer and release owner.",
+            "url": "https://github.com/akoumjian/datefinder/pull/123#pullrequestreview-373883601"
+          },
+          {
+            "finding": "Commented review by `@akoumjian` (`OWNER`) prior to merging `#109`.",
+            "url": "https://github.com/akoumjian/datefinder/pull/109#pullrequestreview-536022958"
+          },
+          {
+            "finding": "Commit by `@akoumjian` splitting the release flow into `python-build-artifacts.yml` and promotion workflows, demonstrating maintainer ownership of the CI/release pipeline.",
+            "url": "https://github.com/akoumjian/datefinder/commit/ea71dc509feca052866200cd2d8dc7d562124af2"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 1.0.0 files for datefinder, every direct and transitive build/runtime/test dependency on public PyPI, and the RISE simple index."
+        },
+        "findings": "Upstream releases `datefinder` solely to PyPI from `akoumjian/datefinder` (no separate release repository; `README.rst` explicitly states conda-forge is not published by the author). PyPI `datefinder 1.0.0` has no `riscv64` wheel.\n\nEvery direct and transitive build, runtime, and test dependency is available on public PyPI for `linux/riscv64` (both `manylinux` and `musllinux`):\n- `maturin>=1.8,<1.12`: `maturin-1.11.5-py3-none-manylinux_2_31_riscv64.whl`\n- `regex>=2017.02.08`: `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels\n- `python-dateutil>=2.4.2`, `six`, `tzdata`, `pytz`, `pytest`, `flake8`: pure-Python (`py3-none-any` / `py2.py3-none-any`) wheels.\n\nNo `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` configuration is needed.",
+        "queries": [
+          "pi-web-access fetch_content: https://pypi.org/pypi/datefinder/1.0.0/json",
+          "pi-web-access fetch_content: https://pypi.org/simple/regex/, https://pypi.org/simple/maturin/, https://pypi.org/pypi/python-dateutil/2.9.0.post0/json, https://pypi.org/pypi/pytz/2025.2/json, https://pypi.org/pypi/pytest/9.0.2/json, https://pypi.org/pypi/flake8/7.3.0/json, https://pypi.org/simple/six/",
+          "pi-web-access fetch_content: https://pypi.riseproject.dev/simple/ and https://pypi.riseproject.dev/simple/datefinder/ and https://pypi.riseproject.dev/simple/maturin/"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `datefinder 1.0.0` publishes 7 `cp39-abi3` wheels (`manylinux_2_17_x86_64`/`aarch64`, `musllinux_1_2_x86_64`/`aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`) and `datefinder-1.0.0.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/datefinder/1.0.0/json"
+          },
+          {
+            "finding": "Public PyPI ships `maturin-1.11.5-py3-none-manylinux_2_31_riscv64.whl` (and `maturin-1.9.3-py3-none-manylinux_2_39_riscv64.whl`), satisfying `maturin>=1.8,<1.12`.",
+            "url": "https://pypi.org/simple/maturin/"
+          },
+          {
+            "finding": "Public PyPI ships `riscv64` wheels for both glibc and musl (e.g. `regex-2026.1.15-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, `regex-2026.1.15-cp310-cp310-musllinux_1_2_riscv64.whl`, and `regex-2026.12.19-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`).",
+            "url": "https://pypi.org/simple/regex/"
+          },
+          {
+            "finding": "Pure-Python wheel (`python_dateutil-2.9.0.post0-py2.py3-none-any.whl`; latest `4.0.0` is also `py3-none-any`); transitive deps `six` (`six-1.17.0-py2.py3-none-any.whl`) and `tzdata` (`py2.py3-none-any`) are pure Python.",
+            "url": "https://pypi.org/pypi/python-dateutil/2.9.0.post0/json"
+          },
+          {
+            "finding": "Pure-Python wheel (`pytz-2025.2-py2.py3-none-any.whl`; latest `2026.6` is also `py2.py3-none-any`).",
+            "url": "https://pypi.org/pypi/pytz/2025.2/json"
+          },
+          {
+            "finding": "Pure-Python wheel (`pytest-9.0.2-py3-none-any.whl`) with pure-Python runtime dependencies; `flake8` (`flake8-7.3.0-py2.py3-none-any.whl`) is also pure Python.",
+            "url": "https://pypi.org/pypi/pytest/9.0.2/json"
+          },
+          {
+            "finding": "RISE downstream index hosts `datefinder-1.0.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, proving `datefinder 1.0.0` builds and passes tests on `riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/datefinder/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, timeline events in history.json (4 items, 0 earlier plans or attempts), and live comment check on riseproject-dev/porting-agent#152."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#152` was opened by `@luhenry` with no follow-up comments and no prior planning or development attempts in `history.json`. It identifies `akoumjian/datefinder` (`datefinder 1.0.0`) as a Level-0 candidate whose runtime (`python-dateutil>=2.4.2`, `pytz`, `regex>=2017.2.8`), build (`maturin<1.12,>=1.8`), and test (`pytest`) dependencies are all on public PyPI, and links the downstream `riseproject-dev/python-wheels` build workflow.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/history.json and task.context.tracking_issue",
+          "github-authenticated issue_read get and get_comments on riseproject-dev/porting-agent#152"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `akoumjian/datefinder` (`datefinder`), noting it is a Level-0 candidate whose build/runtime/test dependencies are all on public PyPI.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/152"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `datefinder 1.0.0` (`cp39-abi3-manylinux_riscv64`) with `cibuildwheel` and runs `pytest -v tests` with no source patches; notes `pyo3 0.22` predates free-threading (`cp314t`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-datefinder.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in akoumjian/datefinder via multiple queries and inspected the 100 most recently updated issues (including #206 and #207)."
+        },
+        "findings": "No upstream issue in `akoumjian/datefinder` discusses `riscv64` or RISC-V wheel support, nor is there any maintainer objection to adding wheel architectures. Recent issue activity centers on the `1.0.0` Rust-kernel transition (`#206`) and parser behavior (`#207`).",
+        "queries": [
+          "github-authenticated search_issues owner:akoumjian repo:datefinder query:'riscv riscv64 rv64 architecture wheel platform arm64 aarch64'",
+          "github-authenticated search_issues owner:akoumjian repo:datefinder query:'wheel rust maturin install build'",
+          "github-authenticated list_issues owner:akoumjian repo:datefinder perPage:100 orderBy:UPDATED_AT direction:DESC"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues mention RISC-V, riscv64, rv64, or Linux wheel architecture requests across open and closed issues.",
+            "url": "https://github.com/akoumjian/datefinder/issues"
+          },
+          {
+            "finding": "Maintainer triage tracker opened after `1.0.0rc1` by `@akoumjian`, recording RC3 publication from build run `23443437430` and remaining enhancement backlog.",
+            "url": "https://github.com/akoumjian/datefinder/issues/206"
+          },
+          {
+            "finding": "Most recent user issue (timezone regression in `1.0.0`); unrelated to packaging or architecture support.",
+            "url": "https://github.com/akoumjian/datefinder/issues/207"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 49 pull requests (every PR ever opened in the repository, open and closed) and inspected PR #205 and PR #209 in full including diffs, comments, and reviews."
+        },
+        "findings": "All 49 pull requests in `akoumjian/datefinder` were listed and checked; zero mention `riscv64` or RISC-V.\n\nTwo non-RISC-V PRs establish the packaging precedent:\n- `#205` (merged by `@akoumjian` on 2026-03-19) introduced the Rust kernel and the `PyO3/maturin-action@v1` wheel matrix.\n- `#209` (open community PR by `@ndabas` on 2026-09-30) adds Windows ARM64 by editing `.github/workflows/python-build-artifacts.yml`, `.github/workflows/release-candidate-validation.yml`, and `RELEASE.md`, and notes that `auditwheel` in `release-candidate-validation.yml` fails for `musllinux` targets on a glibc host. It has received no maintainer review yet.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:akoumjian repo:datefinder query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner:akoumjian repo:datefinder query:'wheel OR maturin OR aarch64 OR arm64'",
+          "github-authenticated list_pull_requests owner:akoumjian repo:datefinder state:all perPage:100"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@akoumjian` introducing the Rust kernel (`maturin` backend), wheel build/publish workflows, and release validation workflows for `1.0.0rc1`.",
+            "url": "https://github.com/akoumjian/datefinder/pull/205"
+          },
+          {
+            "finding": "Open community PR by `@ndabas` (`Add Windows ARM64 build`, 2026-09-30) adding `aarch64-pc-windows-msvc` to `.github/workflows/python-build-artifacts.yml`, `.github/workflows/release-candidate-validation.yml`, and `RELEASE.md`, plus noting `auditwheel` fails on `musllinux` targets on a glibc host and `macos-13` is retired.",
+            "url": "https://github.com/akoumjian/datefinder/pull/209"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered and read the Read the Docs site linked from the GitHub repository homepage metadata and verified project URLs in pyproject.toml and PyPI."
+        },
+        "findings": "The project has a legacy Read the Docs site (`https://datefinder.readthedocs.io/en/latest/`) linked from the GitHub repo metadata, but it has not been rebuilt in over 9 years (still showing `0.0.1dev2` and Travis CI). Current documentation lives in `README.rst`, `CONTRIBUTING.md`, and `RELEASE.md` in the GitHub repository, which `pyproject.toml` sets as the official Homepage.",
+        "queries": [
+          "pi-web-access web_search: '\"akoumjian\" \"datefinder\" documentation OR website OR blog'",
+          "pi-web-access web_search: 'datefinder.readthedocs.io OR \"akoumjian.github.io/datefinder\"'",
+          "pi-web-access fetch_content: https://datefinder.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Legacy Sphinx documentation site (last built over 9 years ago for 0.0.1dev2, referencing Travis CI and `dateparser`); contains no `1.0.0` or architecture/packaging information.",
+            "url": "https://datefinder.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Read the Docs project dashboard confirms `datefinder` docs have not been rebuilt since 2017; `pyproject.toml` now sets Homepage directly to `https://github.com/akoumjian/datefinder`.",
+            "url": "https://app.readthedocs.org/projects/datefinder/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`akoumjian/datefinder` is a Python package for extracting datetime objects from natural-language text. Starting with `1.0.0` (released 2026-03-25), its default v2 engine requires a compiled Rust kernel (`rust/datefinder-kernel`, built with `maturin>=1.8,<1.12` and `pyo3 0.22.6` using `abi3-py39`). The project publishes `cp39-abi3` wheels to PyPI for Linux (`x86_64`, `aarch64` on both `manylinux2014` and `musllinux_1_2`), macOS (`x86_64`, `arm64`), and Windows (`x86_64`), but publishes no `riscv64` wheels.\n\nNo upstream issue or pull request has discussed `riscv64` support yet. All direct and transitive build, runtime, and test dependencies (`maturin`, `regex`, `python-dateutil`, `six`, `tzdata`, `pytz`, `pytest`, `flake8`) are available on public PyPI as `riscv64` or pure-Python wheels, and the Rust kernel contains only pure safe Rust with no architecture-specific code. Downstream `riseproject-dev/python-wheels` already builds and tests `datefinder 1.0.0` for `linux/riscv64` with zero patches.\n\nWe recommend `develop` under `configuration_integration`: add `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) rows to the existing `ubuntu-latest` cross-compilation matrices in `.github/workflows/python-build-artifacts.yml` and `.github/workflows/release-candidate-validation.yml`, extend their QEMU runtime smoke steps to cover `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, and update the documented wheel target lists in `README.rst` and `RELEASE.md`.",
+    "tracking_issue_description_digest": "89c0960d45d9b2db0da10260fab3dc61d92200ba705b6fbc203afc1ac411d6a7"
+  },
+  "digests": {
+    "artifact": "sha256:a2f31205fcc90a28475e8e85ab716321db5fa1792249959976571c8f188445cf"
+  },
+  "evidence_id": "plan-akoumjian--datefinder--152-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for akoumjian/datefinder (decision: develop, admission_class: configuration_integration). PyPI datefinder 1.0.0 publishes cp39-abi3 wheels for Linux x86_64/aarch64 (manylinux2014 and musllinux_1_2) but no riscv64 wheel. All build, runtime, and test dependencies are available on public PyPI for linux/riscv64, the Rust kernel has no arch-specific code, and PyO3/maturin-action@v1 cross-compiles riscv64gc-unknown-linux-gnu (manylinux_2_31) and riscv64gc-unknown-linux-musl (musllinux_1_2) on ubuntu-latest with QEMU container runtime smoke tests."
+}

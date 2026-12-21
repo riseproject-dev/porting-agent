@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "artifact": {
+      "artifact_id": 17445597717,
+      "run_id": "50818696803"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "0aa855975e5412cabdccb4ffacc5eb6afd1fe297",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "0aa855975e5412cabdccb4ffacc5eb6afd1fe297"
+      },
+      "series": {
+        "bytes": 9815,
+        "sha256": "05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8",
+        "text": "From 86be30e2c0f9ed55cc7d6517050b7515a1f28989 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Fri, 18 Dec 2026 22:05:51 +0000\nSubject: [PATCH 1/3] pin ubuntu-24.04 runner for python 3.8 and 3.9 jobs\n\nubuntu-latest now resolves to Ubuntu 26.04, for which\nactions/python-versions does not publish Python 3.8 or 3.9 x64 builds.\nPin the Linux jobs that set up Python 3.8/3.9 in build_test.yml and\nbuild_publish.yml (build_wheels, build_sdist, and\npublish_to_pypi_N_release) to ubuntu-24.04 so existing Python 3.8 and\n3.9 builds continue to work. Leave cleanup_artifacts on ubuntu-latest\nsince it does not use Python.\n---\n .github/workflows/build_publish.yml | 6 +++---\n .github/workflows/build_test.yml    | 4 ++--\n 2 files changed, 5 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/build_publish.yml b/.github/workflows/build_publish.yml\nindex 69f86d9..6937c1d 100644\n--- a/.github/workflows/build_publish.yml\n+++ b/.github/workflows/build_publish.yml\n@@ -16,7 +16,7 @@ jobs:\n       fail-fast: false\n       matrix:\n         buildplat:\n-          - [ubuntu-latest, manylinux_x86_64]\n+          - [ubuntu-24.04, manylinux_x86_64]\n           - [macos-latest, macosx_universal2]\n           - [windows-latest, win_amd64]\n         python:\n@@ -65,7 +65,7 @@ jobs:\n \n   build_sdist:\n     name: Build Source Distribution\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     steps:\n       - name: Checkout\n         uses: actions/checkout@v4\n@@ -92,7 +92,7 @@ jobs:\n     needs:\n       - build_wheels\n       - build_sdist\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     steps:\n       - name: Checkout\n         uses: actions/checkout@v4\ndiff --git a/.github/workflows/build_test.yml b/.github/workflows/build_test.yml\nindex 9c4dedd..8c66425 100644\n--- a/.github/workflows/build_test.yml\n+++ b/.github/workflows/build_test.yml\n@@ -13,7 +13,7 @@ jobs:\n       fail-fast: false\n       matrix:\n         buildplat:\n-          - [ubuntu-latest, manylinux_x86_64]\n+          - [ubuntu-24.04, manylinux_x86_64]\n           - [macos-latest, macosx_universal2]\n           - [windows-latest, win_amd64]\n         python:\n@@ -56,7 +56,7 @@ jobs:\n \n   build_sdist:\n     name: Build Source Distribution\n-    runs-on: ubuntu-latest\n+    runs-on: ubuntu-24.04\n     steps:\n       - name: Checkout\n         uses: actions/checkout@v4\n-- \n2.56.1\n\n\nFrom fb8d8a4c9e861ddc6f186807d45d7a0bb3bfc32f Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 12:39:57 +0000\nSubject: [PATCH 2/3] upgrade actions/setup-python to v7.1.0\n\nUpgrade actions/setup-python from v5 to v7.1.0 in build_test.yml and\nbuild_publish.yml to use the current release with riscv64 runner\nsupport.\n---\n .github/workflows/build_publish.yml | 8 ++++----\n .github/workflows/build_test.yml    | 4 ++--\n 2 files changed, 6 insertions(+), 6 deletions(-)\n\ndiff --git a/.github/workflows/build_publish.yml b/.github/workflows/build_publish.yml\nindex 6937c1d..f28930b 100644\n--- a/.github/workflows/build_publish.yml\n+++ b/.github/workflows/build_publish.yml\n@@ -30,7 +30,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Set up Python ${{ matrix.python.py_version }}\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: ${{ matrix.python.py_version }}\n           check-latest: true\n@@ -71,7 +71,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Set up Python\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: '3.8'\n           check-latest: true       \n@@ -98,7 +98,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Set up Python\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: '3.8'\n           check-latest: true\n@@ -124,7 +124,7 @@ jobs:\n           ls -R\n \n       - name: Set up Python\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: '3.8'\n           check-latest: true\ndiff --git a/.github/workflows/build_test.yml b/.github/workflows/build_test.yml\nindex 8c66425..7d7aef9 100644\n--- a/.github/workflows/build_test.yml\n+++ b/.github/workflows/build_test.yml\n@@ -28,7 +28,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Set up Python ${{ matrix.python.py_version }}\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: ${{ matrix.python.py_version }}\n           check-latest: true\n@@ -62,7 +62,7 @@ jobs:\n         uses: actions/checkout@v4\n \n       - name: Set up Python\n-        uses: actions/setup-python@v5\n+        uses: actions/setup-python@v7.1.0\n         with:\n           python-version: '3.8'\n           check-latest: true\n-- \n2.56.1\n\n\nFrom 0063405ce206b6241bc649ae5d357da039a98343 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 12:40:27 +0000\nSubject: [PATCH 3/3] add linux riscv64 wheel builds to build_wheels\n\nAdd [ubuntu-24.04-riscv, manylinux_riscv64] to the build_wheels matrix\nin build_test.yml and build_publish.yml using RISC-V GitHub Runners [1],\nexcluding Python 3.8, 3.9, and 3.10 on riscv64.\n\nOn ubuntu-24.04-riscv, keep python-version as matrix.python.py_version\n(preinstalled on the runner for Python 3.11 and 3.12), install\ncibuildwheel==4.3.0 (which requires Python >=3.11) while keeping\ncibuildwheel==2.21.3 for existing cp38-cp312 platforms, and omit\n-mtune=generic from CFLAGS (unsupported by GCC on riscv64) using case().\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build_publish.yml | 14 +++++++++++---\n .github/workflows/build_test.yml    | 12 ++++++++++--\n 2 files changed, 21 insertions(+), 5 deletions(-)\n\ndiff --git a/.github/workflows/build_publish.yml b/.github/workflows/build_publish.yml\nindex f28930b..a6f0249 100644\n--- a/.github/workflows/build_publish.yml\n+++ b/.github/workflows/build_publish.yml\n@@ -17,6 +17,7 @@ jobs:\n       matrix:\n         buildplat:\n           - [ubuntu-24.04, manylinux_x86_64]\n+          - [ubuntu-24.04-riscv, manylinux_riscv64]\n           - [macos-latest, macosx_universal2]\n           - [windows-latest, win_amd64]\n         python:\n@@ -25,6 +26,13 @@ jobs:\n           - { py_ver: cp310, py_version: '3.10' }\n           - { py_ver: cp311, py_version: '3.11' }\n           - { py_ver: cp312, py_version: '3.12' }\n+        exclude:\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp38, py_version: '3.8' }\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp39, py_version: '3.9' }\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp310, py_version: '3.10' }\n     steps:\n       - name: Checkout\n         uses: actions/checkout@v4\n@@ -40,7 +48,7 @@ jobs:\n       - name: Install cibuildwheel\n         run: |\n           python -m pip install --upgrade pip\n-          python -m pip install cibuildwheel==2.21.3\n+          python -m pip install ${{ matrix.buildplat[0] == 'ubuntu-24.04-riscv' && 'cibuildwheel==4.3.0' || 'cibuildwheel==2.21.3' }}\n \n       - name: Build wheels\n         run: python -m cibuildwheel --output-dir wheelhouse\n@@ -51,8 +59,8 @@ jobs:\n           CIBW_TEST_REQUIRES: pytest\n           CIBW_TEST_COMMAND: pytest {project}/tests\n           CIBW_ENVIRONMENT: |\n-            CFLAGS='-O3 -g0 -mtune=generic -pipe -fPIC'\n-            LDFLAGS='-fPIC'    \n+            CFLAGS='-O3 -g0 -pipe -fPIC ${{ case(matrix.buildplat[0] != 'ubuntu-24.04-riscv', '-mtune=generic', '') }}'\n+            LDFLAGS='-fPIC'\n \n       - name: check build\n         run:  ls -l wheelhouse\ndiff --git a/.github/workflows/build_test.yml b/.github/workflows/build_test.yml\nindex 7d7aef9..c44a150 100644\n--- a/.github/workflows/build_test.yml\n+++ b/.github/workflows/build_test.yml\n@@ -14,6 +14,7 @@ jobs:\n       matrix:\n         buildplat:\n           - [ubuntu-24.04, manylinux_x86_64]\n+          - [ubuntu-24.04-riscv, manylinux_riscv64]\n           - [macos-latest, macosx_universal2]\n           - [windows-latest, win_amd64]\n         python:\n@@ -22,6 +23,13 @@ jobs:\n           - { py_ver: cp310, py_version: '3.10' }\n           - { py_ver: cp311, py_version: '3.11' }\n           - { py_ver: cp312, py_version: '3.12' }\n+        exclude:\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp38, py_version: '3.8' }\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp39, py_version: '3.9' }\n+          - buildplat: [ubuntu-24.04-riscv, manylinux_riscv64]\n+            python: { py_ver: cp310, py_version: '3.10' }\n \n     steps:\n       - name: Checkout\n@@ -36,7 +44,7 @@ jobs:\n       - name: Install cibuildwheel\n         run: |\n           python -m pip install --upgrade pip\n-          python -m pip install cibuildwheel==2.21.3\n+          python -m pip install ${{ matrix.buildplat[0] == 'ubuntu-24.04-riscv' && 'cibuildwheel==4.3.0' || 'cibuildwheel==2.21.3' }}\n \n       - name: Build wheels\n         run: python -m cibuildwheel --output-dir wheelhouse\n@@ -47,7 +55,7 @@ jobs:\n           CIBW_TEST_REQUIRES: pytest\n           CIBW_TEST_COMMAND: pytest {project}/tests\n           CIBW_ENVIRONMENT: |\n-            CFLAGS='-O3 -g0 -mtune=generic -pipe -fPIC'\n+            CFLAGS='-O3 -g0 -pipe -fPIC ${{ case(matrix.buildplat[0] != 'ubuntu-24.04-riscv', '-mtune=generic', '') }}'\n             LDFLAGS='-fPIC'\n \n       - name: Check build\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked de00cd41 (ubuntu-24.04 pin), 53d81f1c (actions/setup-python v7.1.0), and e3ffa6f2 (riscv64 wheel builds) onto base_sha on branch rewrite, dropping {debug} commit 0aa85597, and wrapped commit message bodies while keeping lowercase subjects and the RISC-V GitHub Runners [1] footer.",
+          "evidence": "All 3 commit trees match the approved non-debug commits identically (945fcf02, b965e903, 7940e1b7); series.mbox sha256 05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8; 3 reviewers returned OK, OK with notes, OK.",
+          "lesson": "Keeping the runner pin, action upgrade, and riscv64 addition as 3 clean commits satisfies both Rule 9 and commit_rules with no squash required by upstream.",
+          "outcome": "adopted",
+          "title": "Keep 3 non-debug commits unsquashed on rewrite branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, fork git history, README.rst, and upstream PR #2 and #7 via github-authenticated.",
+          "why": "Verify commit conventions, absence of PR template and CONTRIBUTING docs, reviewer expectations, and exact non-debug commits to include."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 93ebc15b05037836fa1ae48d1088e57269d23c0e, cherry-picked the 3 non-debug commits (dropping {debug} 0aa85597), wrapped commit bodies cleanly, and verified exact tree equality for every commit.",
+          "why": "Produce an upstream-ready series with zero code changes whose final and intermediate trees match the approved non-debug series."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and generated /tmp/gh-aw/agent/review-loop/series.mbox.",
+          "why": "Provide clear, accurate submission text aligned with reviewer expectations and the CI history."
+        },
+        {
+          "what": "Ran Round 1 of the review loop with 3 parallel reviewer subagents covering commit conventions/trees, PR text/accuracy, and scope/security.",
+          "why": "Independently verify the rewritten series and PR text before producing porting-out artifacts."
+        }
+      ],
+      "contribution_id": "jianlins--quicksectx/53",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "663f05f6b93c4c6e886d290a33cc5bd0f663033ca72425a98f12fd60f829d82b",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 11 says cibuildwheel==4.3.0 adds manylinux_riscv64 support (relative to 2.21.3), whereas cibuildwheel first introduced riscv64 support in v3.1.0/v3.1.2.",
+            "resolution": "Deferred as optional wording note; accurate in context relative to the existing 2.21.3 pin and does not affect correctness.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Phrasing on cibuildwheel 4.3.0 manylinux_riscv64 support in PR body"
+          }
+        ],
+        "round_digests": [
+          "05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series.mbox (05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8) and text.md across 3 independent reviewers (commit conventions/trees, PR text/accuracy, scope/security). Verdicts: OK, OK with notes, OK (0 P0, 0 P1, 1 deferred P2 phrasing note).",
+        "text_digest": "61edc9183b5c94e0450f9f8ac8abcbafd89ca35abf966aac5fd7f82c70503dc5"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for jianlins/quicksectx on branch rewrite from base 93ebc15b05037836fa1ae48d1088e57269d23c0e. Dropped the fork-only {debug} commit, kept the 3 approved non-debug commits with wrapped messages conforming to commit_rules and Rule 8, drafted the PR title and body, and passed Round 1 of the 3-reviewer loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of every rewrite commit against approved non-debug commits",
+          "evidence": "git rev-parse ^{tree} matched identically for all 3 commits (945fcf0236927b8f0a1c00be834cf68c76a94576, b965e90310d17a051154ed46ab27e7cc1f4d10a2, 7940e1b7de9c21a32f862a88c00edea9c52632b3).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and Rule 8 compliance on rewrite series",
+          "evidence": "All 3 subjects are lowercase, <= 51 chars, no trailing period, no unwanted trailers; commit 3 cites RISC-V GitHub Runners [1] and ends with [1]: https://ci.riseproject.dev/.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 on series sha256 05e92e4c4cdee594114168d7b67e445ea1ab1408834719e02fa0b1a15e79bfa8 returned OK, OK with notes, OK (0 P0, 0 P1, 1 deferred P2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r9:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:55:59.383227+00:00",
+      "revision": 9,
+      "task": "submission_rewrite",
+      "worker_run_id": "50818696803"
+    }
+  },
+  "digests": {
+    "report": "6961acb8cda07e4d09d2361bad9c290622bfb2fe37c9cabf290cd4afb90862f1"
+  },
+  "evidence_id": "report-jianlins--quicksectx--53-r9-50818696803",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for jianlins/quicksectx on branch rewrite from base 93ebc15b05037836fa1ae48d1088e57269d23c0e. Dropped the fork-only {debug} commit, kept the 3 approved non-debug commits with wrapped messages conforming to commit_rules and Rule 8, drafted the PR title and body, and passed Round 1 of the 3-reviewer loop."
+}

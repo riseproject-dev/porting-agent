@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-21T18:01:25.039136+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "artifact": {
+      "artifact_id": 17463901578,
+      "run_id": "50853595715"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "head_before": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",
+    "patch": {
+      "base": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",
+      "head": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cached-ipaddress"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added cp310, cp311, cp312, cp313, cp314, and cp314t rows for both musl: \"musllinux\" and musl: \"\" with os: ubuntu-latest and qemu: riscv64, relying on existing docker/setup-qemu-action@v4, CIBW_ARCHS_LINUX, CIBW_BUILD, pypa/cibuildwheel@v3.4.1, and artifact upload/download wiring. Kept a single Conventional Commit (ci: add riscv64 wheels) with no {debug} commit.",
+          "evidence": "Commit 1a40208adb9469be3cd26468a6b8aa7c7c12bdac (+52 lines in .github/workflows/ci.yml); yaml.safe_load passed (12 riscv64 rows); prettier@3.5.1 --tab-width 2 --check passed; linux/riscv64 Docker build+test passed 85/85 tests (log sha256 5fa45de54a0faedabcf7e2da6542d54f99db9da587411d94cb07b2c5be8882a1); 3-reviewer loop returned OK / OK with notes.",
+          "lesson": "Matching the existing armv7l QEMU matrix keeps the diff minimal, passes commitlint and prettier without fork-only {debug} commits, and requires no extra PyPI index because all dependencies are on public PyPI.",
+          "outcome": "adopted",
+          "title": "Add 12 ubuntu-latest QEMU riscv64 rows to build_wheels in .github/workflows/ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add 12 QEMU riscv64 matrix rows to jobs.build_wheels.strategy.matrix.include in .github/workflows/ci.yml",
+          "why": "Follow the verified plan (plan-bluetooth-devices--cached-ipaddress--96-r0), existing armv7l QEMU matrix precedent (#54, #89, #119), and merged sibling PR Bluetooth-Devices/dbus-fast#620 so releases publish riscv64 manylinux and musllinux wheels to PyPI."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "ac50617b3ee7678f4b8d76f9700f750ee0fc9b109910ff5c649137513303a160",
+      "open_items": [
+        "Pre-existing build_wheels step `echo \"CIBW_BUILD=${{ matrix.pyver }}*\" >> $GITHUB_ENV` matches both cp314-* and cp314t-* on the pyver: cp314 row (inherited from armv7l; left untouched to keep the patch minimal).",
+        "build_wheels is gated on release (main only), so PR CI validates lint, commitlint, test, codspeed_benchmark, and release-dry-run rather than executing build_wheels directly."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "At .github/workflows/ci.yml:328, CIBW_BUILD=${{ matrix.pyver }}* lacks a trailing hyphen, so pyver: cp314 matches both cp314-* and cp314t-* in cibuildwheel, duplicating cp314t builds before upload_pypi merges artifacts.",
+            "resolution": "Deferred: pre-existing behavior inherited from armv7l rows; left untouched to keep the riscv64 change minimal and aligned with the verified plan and sibling dbus-fast#620.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing CIBW_BUILD=${{ matrix.pyver }}* glob matches cp314t on cp314 rows"
+          }
+        ],
+        "round_digests": [
+          "6d36f529cd56c052ab92f5dead023e915ab8b7b3eea716c417780b6a2b4d5745"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel independent read-only reviewers (correctness/regressions, tests/CI/validation, simplicity/scope/security) on series.mbox (sha256 6d36f529cd56c052ab92f5dead023e915ab8b7b3eea716c417780b6a2b4d5745). Verdicts: OK with notes, OK with notes, OK. Zero P0 and zero P1 findings; one pre-existing P2 note deferred to keep the patch minimal."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added 12 QEMU riscv64 wheel build matrix rows (cp310..cp314t for manylinux and musllinux) to .github/workflows/ci.yml matching the existing armv7l layout and sibling Bluetooth-Devices/dbus-fast#620. Verified Cython extension wheel build and 85/85 pytest tests on linux/riscv64 in Docker, Prettier formatting, and a 3-reviewer independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build (REQUIRE_CYTHON=1), .so import check, and pytest suite",
+          "evidence": "exit 0, built cached_ipaddress-1.1.2-cp312-cp312-linux_riscv64.whl, imported ipaddress.cpython-312-riscv64-linux-gnu.so, 85 passed in 26.45s (log sha256 5fa45de54a0faedabcf7e2da6542d54f99db9da587411d94cb07b2c5be8882a1)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix row count via python3 yaml.safe_load",
+          "evidence": "exit 0, 26 total include rows, 12 qemu: riscv64 rows",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check (npx --yes prettier@3.5.1 --tab-width 2 --check fork/.github/workflows/ci.yml)",
+          "evidence": "exit 0, All matched files use Prettier code style!",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end build_wheels execution on GitHub Actions",
+          "evidence": "build_wheels is gated on needs.release.outputs.released == 'true' (main only) and does not run on PRs.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bluetooth-devices--cached-ipaddress/96@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T16:48:43.361584+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50853595715"
+    }
+  },
+  "digests": {
+    "report": "e927e2cf7a9427a4c4441b9494db1ec51fad70921550c87cea1d7d8329f7ecf4"
+  },
+  "evidence_id": "report-bluetooth-devices--cached-ipaddress--96-r1-50853595715",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added 12 QEMU riscv64 wheel build matrix rows (cp310..cp314t for manylinux and musllinux) to .github/workflows/ci.yml matching the existing armv7l layout and sibling Bluetooth-Devices/dbus-fast#620. Verified Cython extension wheel build and 85/85 pytest tests on linux/riscv64 in Docker, Prettier formatting, and a 3-reviewer independent review loop."
+}

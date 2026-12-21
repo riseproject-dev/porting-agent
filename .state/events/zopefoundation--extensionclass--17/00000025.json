@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T16:15:02.490766+00:00",
+  "cause": {
+    "id": "ci-1499432973-50832231152-1",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "revision": 8,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50843087094
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

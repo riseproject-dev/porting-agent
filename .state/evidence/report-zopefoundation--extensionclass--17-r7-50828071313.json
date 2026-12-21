@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-21T15:29:37.657169+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17451935492,
+      "run_id": "50828071313"
+    },
+    "changed_files": [],
+    "head_after": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "head_before": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+    "patch": {
+      "base": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+      "head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ExtensionClass"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset fork to base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2, cherry-picked a04c8114ecc8fe14b7e03dd73e672007dd268d08 and 6da589d4b92bc17a97de1f08f9b2995764f9f669 together into commit 7a5f1da7965bf7bbe306eb41113161a4ad908db7 with an updated commit body (dnf/yum instead of apt-get), and cherry-picked 33e138e88e3ac5bbf79d058546ad1232bedc5c2a on top as 89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3.",
+          "evidence": "git diff 6da589d4b92bc17a97de1f08f9b2995764f9f669 HEAD is empty (tree 3664274454b5b29c42391d75886ec1f9aa768d4a); bash -n exit 0; linux/riscv64 wheel build and 47/47 tests passed in PURE_PYTHON=0 and 1 (exit 0, log sha256 f7ce8a9b5355aff0f6cff7cd376841bd3e22e8b4c52d0ec83280bf315fcfe00c); 3/3 reviewers returned OK on series sha256 c227de7e0636bee8a5f232241da90c35899b136ce62fb8e08e8eb5ed3952e309.",
+          "lesson": "Using rewrite operation with cherry-pick --no-commit cleanly folds a fixup commit into an earlier non-debug commit while keeping the {debug} commit isolated on top.",
+          "outcome": "adopted",
+          "title": "Rewrite branch from base_sha folding 6da589d4 into a04c8114 and replaying {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the 3-commit branch into 2 commits on base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2: amended main commit 7a5f1da7965bf7bbe306eb41113161a4ad908db7 followed by {debug} commit 89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3.",
+          "why": "Owner review 6442222622 requested amending 6da589d4b92bc17a97de1f08f9b2995764f9f669 into a04c8114ecc8fe14b7e03dd73e672007dd268d08."
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "b20abd8c33e6df2adc2f93a1e1554e6631e22359dc923b78a7cd6dca14c65ddb",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c227de7e0636bee8a5f232241da90c35899b136ce62fb8e08e8eb5ed3952e309"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/commit conventions. All 3 returned OK with 0 findings on series sha256 c227de7e0636bee8a5f232241da90c35899b136ce62fb8e08e8eb5ed3952e309."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2 to amend 6da589d4b92bc17a97de1f08f9b2995764f9f669 into a04c8114ecc8fe14b7e03dd73e672007dd268d08 as requested in review 6442222622, preserving the fork-only {debug} macOS commit on top with an identical final tree.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Tree equivalence against expected_head 6da589d4b92bc17a97de1f08f9b2995764f9f669",
+          "evidence": "git diff --stat 6da589d4b92bc17a97de1f08f9b2995764f9f669 HEAD empty; both trees equal 3664274454b5b29c42391d75886ec1f9aa768d4a",
+          "result": "passed"
+        },
+        {
+          "check": "Shell syntax check: bash -n fork/.manylinux-install.sh",
+          "evidence": "Exit status 0",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and zope-testrunner (PURE_PYTHON=0 and PURE_PYTHON=1)",
+          "evidence": "Exit status 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 47/47 tests passed in both modes; log sha256 f7ce8a9b5355aff0f6cff7cd376841bd3e22e8b4c52d0ec83280bf315fcfe00c",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI on rewritten head 89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+          "evidence": "Will run after push; identical tree already passed run 50797828844",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T14:43:13.226899+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50828071313"
+    }
+  },
+  "digests": {
+    "report": "5685882b18a030bf37b5066a82a77bc396e8441abf115b28aa0beef29fc4d1ce"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r7-50828071313",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha 4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2 to amend 6da589d4b92bc17a97de1f08f9b2995764f9f669 into a04c8114ecc8fe14b7e03dd73e672007dd268d08 as requested in review 6442222622, preserving the fork-only {debug} macOS commit on top with an identical final tree."
+}

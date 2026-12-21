@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
@@ -63,7 +63,12 @@
     "revision": 33
   },
   "last_ci_evidence_id": null,
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-483227586-93-cf604a6526bb",
+    "merge_sha": "cf604a6526bbbc0c93fe23b5565b81d42853101a",
+    "merged_at": "2026-12-21T15:19:48Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -78,14 +83,8 @@
   "pending_feedback_evidence_ids": [
     "review-483227586-93-7910829292"
   ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T13:26:57.747516+00:00"
-  },
-  "phase": "upstream_review",
+  "pending_human_action": null,
+  "phase": "release_wait",
   "plan_evidence_id": "plan-linka-cloud--d2vm--7-r26",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -156,7 +155,7 @@
     "number": 7,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/7"
   },
-  "updated_at": "2026-12-21T13:26:57.747516+00:00",
+  "updated_at": "2026-12-21T15:29:37.657169+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",

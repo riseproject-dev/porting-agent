@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "provisioning",
-  "admission_class": null,
+  "activity": "waiting_ci",
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
-    "failed_tasks": 0,
+    "attempts_used": 2,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -16,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -33,7 +33,13 @@
     "cached-ipaddress"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "name": "riseproject-upstreaming/cached-ipaddress",
+    "pr_number": 1,
+    "repository_id": 1505872634
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,22 +58,27 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-bluetooth-devices--cached-ipaddress--96-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17459405423,
+    17463901578
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "bluetooth-devices--cached-ipaddress",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 2,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/ci.yml"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -79,7 +90,7 @@
     "number": 96,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/96"
   },
-  "updated_at": "2026-12-21T14:11:01.076933+00:00",
+  "updated_at": "2026-12-21T18:01:25.039136+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",

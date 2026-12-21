@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -49,7 +49,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "the changed workflow cannot run safely on the fork",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -62,10 +62,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-21T13:40:47.408814+00:00"
   },
-  "phase": "development",
+  "phase": "parked",
   "plan_evidence_id": "plan-pyca--infra--630-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "development",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17272928695,
@@ -104,7 +104,7 @@
     "number": 630,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
   },
-  "updated_at": "2026-12-21T13:40:47.408814+00:00",
+  "updated_at": "2026-12-21T17:24:34.526094+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aaac3e365ed9be0dcbc9cf015a4143b90ca28341",

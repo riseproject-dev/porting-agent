@@ -4,8 +4,8 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 6,
-    "failed_tasks": 1,
+    "attempts_used": 8,
+    "failed_tasks": 2,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -16,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": "df2e7d836eec30ece0581fbdf786c31d7e10ad56"
+      "head_sha": "882d88e8db45a902cd91c04c9e500d6f54143f49"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -35,13 +35,25 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+    "head_sha": "882d88e8db45a902cd91c04c9e500d6f54143f49",
     "name": "riseproject-upstreaming/tvm-ffi",
     "pr_number": 1,
     "repository_id": 1499384209
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-7918913339",
+    "evidence_ids": [
+      "ci-1499384209-50806433441-1",
+      "plan-apache--tvm-ffi--19-r1"
+    ],
+    "head": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+    "revision": 8
+  },
   "handoff_request": null,
   "last_ci_evidence_id": null,
   "merge": null,
@@ -69,7 +81,9 @@
     17058497266,
     17070899949,
     17128101753,
-    17440213096
+    17440213096,
+    17460187160,
+    17463651601
   ],
   "processed_review_comment_ids": [
     4957624963,
@@ -80,7 +94,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 8,
+  "revision": 10,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -102,7 +116,7 @@
     "number": 19,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/19"
   },
-  "updated_at": "2026-12-21T13:11:01.046438+00:00",
+  "updated_at": "2026-12-21T17:43:01.600364+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",

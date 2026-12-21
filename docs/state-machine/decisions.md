@@ -1669,6 +1669,27 @@ flowchart TB
     queued_idle ==>|begin_provisioning| queued_provisioning
 ```
 
+### O51. A refresh leaves the handoff wait
+
+How does a person leave `handoff.waiting_human` when the submission cannot go on from the approved series?
+
+**Decision.** A clean head whose tree no CI ran on (a debug commit changed more than workflow files) and whose required workflow cannot be dispatched waits with `clean_head_ci_missing`, and a resume asks again at once. The only way out was a park and a refresh, a whole new generation. `/upstreaming refresh` now takes `refresh_planning` there too, as in the other handoff states: the exact revision, no requested task (the table leaves none in this wait), and a recorded development PR and head, whatever the pending action, also while paused. It needs no exact head, since a clean head may not be recorded. The upstream branch is left as it is, so the controller reads the open pull requests from it, upstream and in the fork, while the contribution waits, and the refresh is refused while one is open or when the read failed: a person may be submitting from it. Every refresh now clears everything the handoff recorded, the dispatch of CI on the clean head, the start of its wait and a recorded rerun included.
+
+```mermaid
+flowchart TB
+    subgraph handoff["handoff"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_human["handoff.waiting_human"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+
+    handoff_preparing -->|require_clean_head_ci| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_waiting_human ==>|refresh_planning<br/>/upstreaming refresh| queued_idle
+```
+
 ## Further settled changes
 
 ### Planning runs again only by command

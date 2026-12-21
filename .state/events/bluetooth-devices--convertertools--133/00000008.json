@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T18:21:18.421745+00:00",
+  "cause": {
+    "id": "branch:a953065c6a68",
+    "type": "observation"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50867670335
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

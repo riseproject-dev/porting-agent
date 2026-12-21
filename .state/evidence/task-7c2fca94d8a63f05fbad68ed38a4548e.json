@@ -1,0 +1,142 @@
+{
+  "collected_at": "2026-12-21T15:45:12.748616+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build_wheels.yml",
+      "setup.py"
+    ],
+    "base_ref": "master",
+    "base_sha": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-7c2fca94d8a63f05fbad68ed38a4548e",
+        "path": ".state/evidence/history-7c2fca94d8a63f05fbad68ed38a4548e.json",
+        "sha256": "a0b63184cdff4e91bbe4d2990429867c720585105283023ff5c6befc1c2aacd7"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Minimal dependency graph with only `fonttools` (runtime) and `pytest` (test extra), plus `ufo2ft` as a reverse dependency.\n\n`project-graph` accurately records `cffsubr` `0.4.0`'s five PyPI wheels (confirming no `riscv64` wheel), its runtime dependency (`fonttools`), its optional `testing` extra (`pytest`), its reverse dependency (`ufo2ft` `3.11.0`), and the Debian `resolute` source package (`0.4.0-1`). As expected for PyPI metadata graphs, it omits PEP 517 build-time dependencies from `pyproject.toml` and `_custom_build/backend.py` (`setuptools`, `setuptools_scm`, `setuptools-git-ls-files`, `cmake`, `ninja`, `scikit-build`) as well as the `external/afdko` C/C++ submodule and native `libuuid-devel` / static `libxml2` build dependencies. Every build, runtime, and test dependency is verified available for `linux/riscv64` on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build_wheels.yml",
+                "setup.py"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build_wheels.yml` needs `ubuntu-24.04-riscv` added to `matrix.os` and host Python setup adjusted so `actions/setup-python@v5` does not fail on `riscv64`; `setup.py` needs `self.mkpath`/`self.copy_file` in `ExecutableBuildExt.build_extension` to work with `setuptools>=81`.",
+                  "paths": [
+                    ".github/workflows/build_wheels.yml",
+                    "setup.py"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in `.github/workflows/build_wheels.yml` run the full test suite (`tests/cffsubr_test.py`) against the built `py3-none-manylinux_*_riscv64` wheel across Python 3.10-3.14; no test code changes are needed.",
+                  "paths": [
+                    ".github/workflows/build_wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/build_wheels.yml` downloads all `cffsubr-dist-*` artifacts and uploads them to PyPI via `twine`; adding `ubuntu-24.04-riscv` to `build_wheels` automatically wires `riscv64` wheels into tag releases.",
+                  "paths": [
+                    ".github/workflows/build_wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `_custom_build/backend.py` require no changes because all declared build dependencies have `riscv64` or `py3-none-any` wheels on PyPI; `setup.py` requires replacing the removed `dry_run` kwarg on `distutils` `mkpath`/`copy_file` with `Command.mkpath`/`Command.copy_file`.",
+                  "paths": [
+                    "setup.py"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 5-line file with only the CI badge and a one-sentence description, and no `docs/` directory or supported-architecture table exists, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`cffsubr` has no native source files of its own; it compiles `tx` from the `external/afdko` 4.0.3 submodule (`6050248c`), which builds and passes all `cffsubr` tests unmodified on `linux/riscv64` as verified by `riseproject-dev/python-wheels` and Alpine/Debian `riscv64` packages.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-adobe-type-tools--cffsubr--102-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-adobe-type-tools--cffsubr--102-r0.json",
+            "sha256": "da5659d48ce131b6f4cce73cb714e0349a483ac80975eef1376ca792308fbc95"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `adobe-type-tools/cffsubr` (`0.4.0`). PyPI `0.4.0` lacks `riscv64` wheels, while all build/runtime/test dependencies (`cmake`, `ninja`, `scikit-build`, `fontTools`, `pytest`) have `riscv64` or `py3-none-any` wheels on public PyPI and RISE's downstream `cibuildwheel` recipe already builds and tests `0.4.0` unmodified on `ubuntu-24.04-riscv`. Scoped `.github/workflows/build_wheels.yml` (add native `ubuntu-24.04-riscv` matching `ubuntu-24.04-arm` and guard `actions/setup-python@v5` on `riscv64`) and `setup.py` (replace removed `dry_run` kwarg on `distutils` `mkpath`/`copy_file` with `self.mkpath`/`self.copy_file` for `setuptools>=81` compatibility)."
+        }
+      ],
+      "requested_at": "2026-12-21T15:45:12.748616+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/adobe-type-tools/cffsubr\n\n### Packages\n\ncffsubr\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffsubr.yml (cibuildwheel)\n- version analysed: 0.4.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `setuptools_scm`\n- runtime dependencies: `fontTools>=4.10.2`\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "5d6abe8a617365f02034ce94e17ab409a24e3dc6ceab49dc6bfc5a1b40da9a94",
+        "id": 6703687199,
+        "number": 102,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/102"
+      }
+    },
+    "contribution_id": "adobe-type-tools--cffsubr/102",
+    "dedupe_key": "adobe-type-tools--cffsubr/102@g0.r1:development_patch",
+    "distributions": [
+      "cffsubr"
+    ],
+    "expected_head": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cffsubr",
+    "fork_name": "cffsubr",
+    "fork_repository_id": 1505777238,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-adobe-type-tools--cffsubr--102-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 102,
+    "upstream": "adobe-type-tools/cffsubr",
+    "upstream_facing": false,
+    "upstream_repository_id": 265371400
+  },
+  "digests": {
+    "task_id": "7c2fca94d8a63f05fbad68ed38a4548e5c9ba039870e0396df5903495f2fc8c3"
+  },
+  "evidence_id": "task-7c2fca94d8a63f05fbad68ed38a4548e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "run_id": "50840179498",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task adobe-type-tools--cffsubr/102@g0.r1:development_patch"
+}

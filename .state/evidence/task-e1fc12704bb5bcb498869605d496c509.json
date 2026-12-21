@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-21T18:01:25.039136+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/test-and-build.yml",
+      ".github/workflows/pypi-release.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "b40e0f1c657065f16b7044e485887922f9f4c458",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": true,
+        "title_capitalization": "upper",
+        "title_max_length": 50,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-e1fc12704bb5bcb498869605d496c509",
+        "path": ".state/evidence/history-e1fc12704bb5bcb498869605d496c509.json",
+        "sha256": "d590527aecd9b4e20da5ad835a8a99800e93a8895cde598a3bc7d7e6e577b3e0"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1505758542-50837714638-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build unicode wheels  auto64 on macos-latest' did not execute (cancelled)",
+            "job 'Build unicode wheels  universal2 on macos-latest' did not execute (cancelled)",
+            "job 'Run tests 3.10 on macos-26' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/docs-ci.yml run 50837714638 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cyseq` 0.1.4 has zero runtime dependencies, four pure-Python PEP 517 build dependencies, and one reverse dependent (`scancode-toolkit` 33.0.0).\n\nComparing `project_graph_query` with the checkout reveals two expected metadata distinctions:\n- `project_graph_query` reports 12 `directlyDependsOn` edges (`aboutcode-toolkit`, `doc8`, `pytest`, `pytest-xdist`, `ruff`, `sphinx`, `sphinx-autobuild`, `sphinx-copybutton`, `sphinx-reredirects`, `sphinx-rtd-dark-mode`, `sphinx-rtd-theme`, `twine`). Inspecting `setup.cfg` and PyPI `Requires-Dist` confirms all 12 are optional `extra == \"dev\"` dependencies; `install_requires` is empty.\n- `project_graph_query` omits PEP 517 build-system dependencies from `pyproject.toml` (`setuptools >= 50`, `wheel`, `setuptools_scm[toml] >= 6`, `Cython`). Auditing all four build dependencies and the wheel-test dependency (`pytest` and its transitive deps `pluggy`, `iniconfig`, `packaging`, `pygments`) confirms every one has a `py3-none-any.whl` on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/test-and-build.yml",
+                ".github/workflows/pypi-release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Both workflows run `pypa/cibuildwheel` v4.3.5 with identical `include` matrices and need the `ubuntu-24.04-riscv` (`arch: riscv64`) entry added. `build_sdist` is architecture-independent.",
+                  "paths": [
+                    ".github/workflows/test-and-build.yml",
+                    ".github/workflows/pypi-release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `build_wheels` job in `test-and-build.yml` tests every built wheel inside the `cibuildwheel` container via `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest -vvs {project}/tests`. `test_on_posix_oses` and `azure-pipelines.yml` are not modified because `actions/setup-python` lacks riscv64 Python 3.10-3.15 binaries and Azure Pipelines has no riscv64 VMs.",
+                  "paths": [
+                    ".github/workflows/test-and-build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Adding the `ubuntu-24.04-riscv` row to `build-wheels` in `pypi-release.yml` automatically feeds the resulting `cyseq-wheels-ubuntu-24.04-riscv-*` artifacts into `merge` (`pattern: cyseq-*`), `check-dist` (`twine check --strict`), `create-gh-release`, and `create-pypi-release`.",
+                  "paths": [
+                    ".github/workflows/pypi-release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.cfg`, and `setup.py` are architecture-independent (`extra_compile_args=[\"-std=c++11\"]`, `python_requires >= 3.10`, no platform restrictions) and require no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/` do not document a platform or architecture support matrix, and `CHANGELOG.rst` is updated by maintainers at release time; no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/cyseq/_seq.pyx` uses only portable Cython and C++11 STL (`std::sort`, `std::unordered_map`, `std::vector`) with no assembly or architecture-specific code; verified building and passing `pytest -vvs tests` on `linux/riscv64` in Docker.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-aboutcode-org--cyseq--149-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-aboutcode-org--cyseq--149-r0.json",
+            "sha256": "ed804c067fbc10082baaeb0239155dd9aad119154afce4a03bf8ad5e7d969236"
+          },
+          "summary": "Planned configuration_integration development for aboutcode-org/cyseq: PyPI v0.1.4 lacks riscv64 wheels, all build/test dependencies are pure-Python wheels on public PyPI, Docker verification on linux/riscv64 built and passed pytest, and both wheel workflows already use cibuildwheel v4.3.5 with a native-per-architecture runner topology (ubuntu-24.04-arm precedent in #14). Adding a 3-line ubuntu-24.04-riscv (arch: riscv64) matrix row to .github/workflows/test-and-build.yml and .github/workflows/pypi-release.yml enables riscv64 wheel builds, tests, and releases."
+        }
+      ],
+      "requested_at": "2026-12-21T18:01:25.039136+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/aboutcode-org/cyseq\n\n### Packages\n\ncyseq\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cyseq.yml (cibuildwheel)\n- version analysed: 0.1.3 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython`, `setuptools>=50`, `setuptools_scm[toml]>=6`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "232d76e131c8d4a25720bcf6510b6e7a75dbc290cfd5a38a3defcf16a632e53c",
+        "id": 6703820675,
+        "number": 149,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/149"
+      }
+    },
+    "contribution_id": "aboutcode-org--cyseq/149",
+    "dedupe_key": "aboutcode-org--cyseq/149@g0.r2:development_repair",
+    "distributions": [
+      "cyseq"
+    ],
+    "expected_head": "460a242926374b9028e2242601fd22c548fd9e03",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cyseq",
+    "fork_name": "cyseq",
+    "fork_repository_id": 1505758542,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1505758542-50837714638-1",
+      "plan-aboutcode-org--cyseq--149-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 149,
+    "upstream": "aboutcode-org/cyseq",
+    "upstream_facing": false,
+    "upstream_repository_id": 1029825910
+  },
+  "digests": {
+    "task_id": "e1fc12704bb5bcb498869605d496c5093dc5ecf152bb1317e44172fcbf57194a"
+  },
+  "evidence_id": "task-e1fc12704bb5bcb498869605d496c509",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "run_id": "50867741084",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task aboutcode-org--cyseq/149@g0.r2:development_repair"
+}

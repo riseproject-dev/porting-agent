@@ -4,7 +4,7 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 8,
+    "attempts_used": 9,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -85,9 +85,9 @@
   "pending_human_action": {
     "counter": null,
     "escalated_at": null,
-    "kind": "answer_question",
+    "kind": "answer_reviewer",
     "reminded_at": null,
-    "requested_at": "2026-12-21T13:26:57.747516+00:00"
+    "requested_at": "2026-12-21T18:01:25.039136+00:00"
   },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-124c41p--betterproto-rust-codec--88-r1",
@@ -104,7 +104,8 @@
     17148083307,
     17182231344,
     17268902276,
-    17442015141
+    17442015141,
+    17464408765
   ],
   "processed_review_comment_ids": [
     4957638408
@@ -114,7 +115,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 9,
+  "revision": 10,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_grant": {
@@ -147,7 +148,7 @@
     "number": 88,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/88"
   },
-  "updated_at": "2026-12-21T13:26:57.747516+00:00",
+  "updated_at": "2026-12-21T18:01:25.039136+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",

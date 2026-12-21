@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T17:43:01.600364+00:00",
+  "cause": {
+    "id": "50853604582",
+    "type": "result"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints and owner steering:\n- review-32288304-739-7877566835 (https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7877566835): `@skirpichev` listed test dependency status (`numpy/numpy#30216`, `cython/cython#7646`, `HypothesisWorks/hypothesis#4815`) and asked `@mkoeppe` whether to wait for NumPy to remove the PyPI extra-index override. In response to the revision 10 question, owner `@luhenry` chose Option 1 (https://github.com/riseproject-dev/porting-agent/issues/15#issuec",
+    "report_evidence_id": "report-gmpy2--gmpy2--15-r11-50853604582",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50860470390
+  },
+  "schema_version": 1,
+  "sequence": 47,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
