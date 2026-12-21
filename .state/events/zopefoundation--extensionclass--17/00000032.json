@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T18:56:25.186640+00:00",
+  "cause": {
+    "id": "upstream-pr-5958791618",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "pr_number": 101,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/zopefoundation/ExtensionClass/pull/101",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50874250165
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

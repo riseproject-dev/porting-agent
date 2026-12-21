@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T18:56:25.186640+00:00",
+  "cause": {
+    "id": "50867745452",
+    "type": "result"
+  },
+  "contribution_id": "agronholm--cbor2/100",
+  "details": {
+    "branch_head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "previous_head": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+    "report_evidence_id": "report-agronholm--cbor2--100-r2-50867745452",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50874250165
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "collected_at": "2026-12-21T18:56:25.186640+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/distribute.yml",
+      ".github/workflows/test.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "chore:",
+          "feat:",
+          "fix:",
+          "doc:",
+          "docs:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-b4d37e9194003e2ab829db3253509860",
+        "path": ".state/evidence/history-b4d37e9194003e2ab829db3253509860.json",
+        "sha256": "d7bb24c044cf76b4aa13739c689b68fc7d531ecbe7c0ef37f0e3a4fbf49432fe"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1505854849-50872039192-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'macos (macos-latest, aarch64)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/distribute.yml run 50872039192 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`biscuit-python` is a leaf PyPI package with zero Python runtime dependencies and zero recorded reverse dependencies in the graph, and lacks `riscv64` binaries in both `0.4.0` and `0.5.0rc1`.\n\nThe graph's architecture sets for `0.4.0` and `0.5.0rc1` (`aarch64`, `armv7l`, `i686`, `ppc64le`, `s390x`, `x86_64`) match the live PyPI JSON metadata and `.github/workflows/distribute.yml` exactly. Build-time (`maturin>=1.0,<2.0`) and dev/test dependencies (`pytest`, `mypy`, `sphinx`, `sphinx-rtd-theme`) from `pyproject.toml`, `requirements-dev.txt`, and `.github/workflows/test.yml` are not represented as runtime edges in the PyPI graph and were audited separately against public PyPI: all have `riscv64` or pure-Python wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/distribute.yml",
+                ".github/workflows/test.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/distribute.yml` defines the `linux` (`manylinux: auto`) and `musllinux` (`manylinux: musllinux_1_2`) wheel-build matrices on `ubuntu-22.04` via `PyO3/maturin-action@v1`; adding `target: riscv64` there builds `manylinux_2_31_riscv64` (and `musllinux_1_2_riscv64`) wheels. `pyproject.toml` is included in case `[tool.maturin.generate-ci.github]` is used to preserve `riscv64` across future `maturin generate-ci github` regenerations.",
+                  "paths": [
+                    ".github/workflows/distribute.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs `pytest`, `mypy.stubtest`, `sphinx` doctests, and `mypy` on `ubuntu-24.04` (`x86_64`). Existing non-x86 targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) are built in `distribute.yml` without separate test jobs, so `test.yml` likely needs no edits, but is included in scope if riscv64 wheel smoke-testing is needed.",
+                  "paths": [
+                    ".github/workflows/test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/distribute.yml` depends on `[linux, musllinux, windows, macos, sdist]` and attests/publishes `'wheels-*/*'` via `uv publish` on tag pushes, so new `wheels-linux-riscv64` (and `wheels-musllinux-riscv64`) artifacts are automatically included in PyPI releases.",
+                  "paths": [
+                    ".github/workflows/distribute.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares `maturin>=1.0,<2.0` as the build backend with no Python runtime dependencies and no architecture restrictions; it only needs modification if `[tool.maturin.generate-ci.github]` is added to keep `distribute.yml` regenerable.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `docs/installation.rst`, and `https://python.biscuitsec.org` only document `pip install biscuit-python` and do not list supported CPU architectures, so no documentation changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs`, `src/errors.rs`, and `src/limits.rs` contain pure Rust PyO3 bindings with no `target_arch`, `asm!`, or architecture-specific `cfg(...)` code, and `Cargo.lock` contains no Linux C `-sys` crates; `0.4.0` already compiles and passes tests on `linux/riscv64` downstream.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-biscuit-auth--biscuit-python--89-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-biscuit-auth--biscuit-python--89-r0.json",
+            "sha256": "223907cf4a2d188f6838fcf926fda798a494dce3609d46129f91f4df96a1aaff"
+          },
+          "summary": "Researched eclipse-biscuit/biscuit-python (formerly biscuit-auth/biscuit-python) across all 16 issues, all 55 PRs, CI workflows, PyPI releases (0.4.0 and 0.5.0rc1), project_graph_query, Eclipse governance/mailing list/blog, and RISE sw-ecosystem reports. Recommend develop (configuration_integration): PyO3/maturin-action@v1 already supports target: riscv64 on ubuntu-22.04 for both manylinux: auto and musllinux_1_2, matching the existing aarch64/armv7/s390x/ppc64le cross-compilation matrix in .github/workflows/distribute.yml. All build/test dependencies are available on public PyPI without pypi.riseproject.dev, and no native source changes are required. Upstream submission requires Eclipse Contributor Agreement (ECA) sign-off."
+        }
+      ],
+      "requested_at": "2026-12-21T18:56:25.186640+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/biscuit-auth/biscuit-python\n\n### Packages\n\nbiscuit-python\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-biscuit-python.yml (cibuildwheel)\n- version analysed: 0.4.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `sphinx`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "aa596e04250c86657c281b34766f8a029d9b7420869249248e85d47ab3badb48",
+        "id": 6703651326,
+        "number": 89,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/89"
+      }
+    },
+    "contribution_id": "biscuit-auth--biscuit-python/89",
+    "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r2:development_repair",
+    "distributions": [
+      "biscuit-python"
+    ],
+    "expected_head": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/biscuit-python",
+    "fork_name": "biscuit-python",
+    "fork_repository_id": 1505854849,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1505854849-50872039192-1",
+      "plan-biscuit-auth--biscuit-python--89-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 89,
+    "upstream": "eclipse-biscuit/biscuit-python",
+    "upstream_facing": false,
+    "upstream_repository_id": 633956952
+  },
+  "digests": {
+    "task_id": "b4d37e9194003e2ab829db3253509860afcff66d1def33c849c4b062ca5c3fc9"
+  },
+  "evidence_id": "task-b4d37e9194003e2ab829db3253509860",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task biscuit-auth--biscuit-python/89@g0.r2:development_repair"
+}

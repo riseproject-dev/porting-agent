@@ -1,0 +1,576 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e0c88c6027a3e1f5ebcedc515dc1f49bc77a8f5e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a6c50c20dd6966829cd6013f174f966efe592c6b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691260,
+        "name": "Prettier",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691373,
+        "name": "Unit Tests (windows-latest, 3.12, --allowlist wheel/stubtest.allowlist.3-12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691531,
+        "name": "security_audit",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691744,
+        "name": "clippy",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691767,
+        "name": "Unit Tests (windows-latest, 3.11, --allowlist wheel/stubtest.allowlist.3-11 --allowlist wheel/stu...",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691819,
+        "name": "Unit Tests (ubuntu-latest, 3.12, --allowlist wheel/stubtest.allowlist.3-12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691870,
+        "name": "Unit Tests (windows-latest, 3.13, --allowlist wheel/stubtest.allowlist.3-13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691875,
+        "name": "Unit Tests (ubuntu-latest, 3.11, --allowlist wheel/stubtest.allowlist.3-11 --allowlist wheel/stub...",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691901,
+        "name": "Unit Tests (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 156751691909,
+        "name": "Wheel - Ubuntu 3.14 riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691935,
+        "name": "Unit Tests Linux release Cargo cov",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691954,
+        "name": "Unit Tests (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751691979,
+        "name": "Unit Tests (ubuntu-latest, 3.13, --allowlist wheel/stubtest.allowlist.3-13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 156751691983,
+        "name": "Wheel - Ubuntu 3.11 riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751691989,
+        "name": "Wheel - macOS 3.11 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692030,
+        "name": "sdist - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692084,
+        "name": "Unit Tests Windows dev Cargo",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692090,
+        "name": "Unit Tests macOS release Cargo",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692093,
+        "name": "cargo fmt",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692129,
+        "name": "actionlint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692159,
+        "name": "Check chia_rs.pyi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692181,
+        "name": "Unit Tests Linux dev Cargo cov",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692201,
+        "name": "Unit Tests Linux release pytest cov",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 156751692230,
+        "name": "Wheel - Ubuntu 3.13 riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692247,
+        "name": "Unit Tests Windows release Cargo",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 156751692321,
+        "name": "Wheel - Ubuntu 3.12 riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692334,
+        "name": "Wheel - macOS 3.14 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692372,
+        "name": "Wheel - Ubuntu 3.12 ARM",
+        "runner_labels": [
+          "Linux",
+          "ARM64"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692388,
+        "name": "Wheel - macOS 3.12 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692406,
+        "name": "Wheel - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692432,
+        "name": "Wheel - Ubuntu 3.11 ARM",
+        "runner_labels": [
+          "Linux",
+          "ARM64"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692450,
+        "name": "Wheel - Ubuntu 3.11 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692455,
+        "name": "Wheel - macOS 3.12 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692469,
+        "name": "Wheel - macOS 3.11 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692521,
+        "name": "Wheel - macOS 3.14 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692567,
+        "name": "Wheel - Ubuntu 3.13 ARM",
+        "runner_labels": [
+          "Linux",
+          "ARM64"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692604,
+        "name": "Wheel - macOS 3.13 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692607,
+        "name": "Wheel - Windows 3.14 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692620,
+        "name": "Wheel - Ubuntu 3.13 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692632,
+        "name": "Wheel - Ubuntu 3.14 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692642,
+        "name": "Wheel - Windows 3.13 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692701,
+        "name": "Wheel - Windows 3.11 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692708,
+        "name": "Wheel - macOS 3.13 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692743,
+        "name": "Unit Tests macOS dev Cargo",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 156751692768,
+        "name": "Wheel - Ubuntu 3.14 ARM",
+        "runner_labels": [
+          "Linux",
+          "ARM64"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156751692853,
+        "name": "Wheel - Windows 3.12 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156751693585,
+        "name": "rust benchmarks",
+        "runner_labels": [
+          "benchmark"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156751693839,
+        "name": "Generator performance",
+        "runner_labels": [
+          "benchmark"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156751693869,
+        "name": "dependency-review",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156751749852,
+        "name": "Check commit signing",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156785662369,
+        "name": "Unit Tests - Done",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/chia_rs",
+    "repository_id": 1499392622,
+    "run_attempt": 1,
+    "run_id": 50794173741,
+    "test_merge_sha": null,
+    "workflow_id": 456668432,
+    "workflow_path": ".github/workflows/dependency-review.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T18:56:25.186640+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "debug_present": false,
+  "evidence_id": "ci-1499392622-50794173741-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Wheel - Ubuntu 3.14 riscv64' failed (failure)",
+    "job 'Wheel - Ubuntu 3.11 riscv64' failed (failure)",
+    "job 'Wheel - Ubuntu 3.13 riscv64' failed (failure)",
+    "job 'Wheel - Ubuntu 3.12 riscv64' failed (failure)",
+    "job 'Wheel - macOS 3.11 ARM' did not execute (cancelled)",
+    "job 'Unit Tests macOS release Cargo' did not execute (cancelled)",
+    "job 'Wheel - Ubuntu 3.12 ARM' did not execute (cancelled)",
+    "job 'Wheel - Ubuntu 3.11 ARM' did not execute (cancelled)",
+    "job 'Wheel - Ubuntu 3.13 ARM' did not execute (cancelled)",
+    "job 'Wheel - macOS 3.13 ARM' did not execute (cancelled)",
+    "job 'Unit Tests macOS dev Cargo' did not execute (cancelled)",
+    "job 'Wheel - Ubuntu 3.14 ARM' did not execute (cancelled)",
+    "job 'Wheel - Ubuntu 3.12 ARM' queued on runner labels ['ARM64'] no runner of the fork serves",
+    "job 'Wheel - Ubuntu 3.11 ARM' queued on runner labels ['ARM64'] no runner of the fork serves",
+    "job 'Wheel - Ubuntu 3.13 ARM' queued on runner labels ['ARM64'] no runner of the fork serves",
+    "job 'Wheel - Ubuntu 3.14 ARM' queued on runner labels ['ARM64'] no runner of the fork serves"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/dependency-review.yml run 50794173741 attempt 1: failed"
+}

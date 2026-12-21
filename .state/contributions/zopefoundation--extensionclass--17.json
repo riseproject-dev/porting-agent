@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T18:41:14.384673+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-zopefoundation--extensionclass--17-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -131,12 +125,24 @@
     "number": 17,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
   },
-  "updated_at": "2026-12-21T18:41:14.384673+00:00",
+  "updated_at": "2026-12-21T18:56:25.186640+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
     "full_name": "zopefoundation/ExtensionClass",
     "repository_id": 8411798
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499432973,
+    "head_sha": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "id": 5958791618,
+    "number": 101,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/zopefoundation/ExtensionClass/pull/101"
+  }
 }
