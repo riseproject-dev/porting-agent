@@ -1,0 +1,1141 @@
+{
+  "collected_at": "2026-12-21T12:04:32.231604+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [],
+          "matrix_change_lines": 25,
+          "matrix_excerpt": "  cmake:\n    strategy:\n      matrix:\n        config:\n          - name: Linux GCC/libstdc++\n            os: ubuntu-24.04\n            container_image: gcr.io/google.com/absl-177019/oss-linux-latest@sha256:84505366948db3ea97c71d0aa384a920e73f6994bb4194d7f80ee77979fd9d58\n          - name: Windows MSVC 2022\n            os: windows-2022-8-core",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "Fork-only `{debug}` commit (dropped automatically at submission rewrite): remove `container_image` GAR references and private Alpine container row, replace `windows-2022-8-core` with public `windows-2022`, and run bounded public-runner CMake and Bazel builds on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-latest`, and `windows-2022`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "windows-2022-8-core"
+            }
+          ],
+          "toolchain_setup": [
+            "Google Artifact Registry containers (`oss-linux-toolchain-latest`, `oss-linux-latest`, `alpine`)",
+            "reusable workflows `./.github/workflows/bazel.yml` and `./.github/workflows/cmake.yml`"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+              "version": "7.0.0"
+            },
+            {
+              "name": "bazel-contrib/setup-bazel",
+              "sha": "c5acdfb288317d0b5c0bbd7a396a3dc868bb0f86",
+              "version": "0.19.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/bazel.yml",
+          "proposed_change": "Fork-only `{debug}` commit (dropped at submission rewrite): remove `container:` block (line 67 `password: ${{ secrets.GAR_SERVICE_ACCOUNT }}` fails template validation when empty on forks), omit `google-credentials` and `--config=${{ inputs.remote_config }}` / `@docker_toolchain` configs, and run host-toolchain `bazel test` on public runners.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "${{ inputs.os }}"
+            }
+          ],
+          "toolchain_setup": [
+            "bazel-contrib/setup-bazel (Bazel 9.x with Google RBE via `secrets.GAR_SERVICE_ACCOUNT`)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+              "version": "7.0.0"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "sha": "0b201ec74fa43914dc39ae48a89fd1d8cb592756",
+              "version": "v1.13.0"
+            },
+            {
+              "name": "google-github-actions/auth",
+              "sha": "7c6bc770dae815cd3e89ee6cdf493a5fab2cc093",
+              "version": "v3.0.0"
+            },
+            {
+              "name": "mozilla-actions/sccache-action",
+              "sha": "9e7fa8a12102821edf02ca5dbea1acd0f89a2696",
+              "version": "v0.0.10"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cmake.yml",
+          "proposed_change": "Fork-only `{debug}` commit (dropped at submission rewrite): remove `container:` block (line 59 `password: ${{ secrets.GAR_SERVICE_ACCOUNT }}`), `google-github-actions/auth`, `sccache`, `reclient`/`rewrapper`/`rbe_test_launcher`, and `RBE_*` env vars; install `ninja-build` if needed and run local CMake + Ninja + CTest directly on public host runners.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "${{ inputs.os }}"
+            }
+          ],
+          "toolchain_setup": [
+            "GCC/g++ inside `oss-linux-latest` container with Ninja and Google RBE (`rewrapper`)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Validate signal-context frame pointers in RISC-V stack unwinding.",
+          "Remove SwissTable blocked elements and align inline overflow thresholds at 256.",
+          "Use hybrid SwissTable growth and unify size-returning allocations.",
+          "Avoid heap allocation and atomic contention for empty `absl::crc_internal::CrcCordState`."
+        ],
+        "observations": "Upstream commits are exported from Google's internal Piper repository by Copybara (`PiperOrigin-RevId:` trailer added automatically; external PRs must not forge it). Titles use imperative mood starting with a capital letter, no mandatory prefix, and descriptive multi-paragraph bodies for non-trivial performance or architecture changes.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "120 non-merge commits on master ending at c1a7cf5ee684dcfadc50084053579325d513c6d8"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits ending at `c1a7cf5`: median title length 68 chars, p90 100 chars, max 155 chars; 118/120 start capitalized, 78/120 end with a period, 0/120 use `Signed-off-by:`, 120/120 carry `PiperOrigin-RevId:` added by Copybara on export.",
+            "url": "https://github.com/abseil/abseil-cpp/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 155,
+          "median": 68,
+          "p90": 100
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires signing the Google CLA, adhering to the Google C++ Style Guide (`git clang-format` on modified lines only), submitting small single-concern PRs with clear descriptions and clean commit history, keeping branches up to date with `upstream/master`, and ensuring all unit tests pass (`bazel test --test_tag_filters=\"-benchmark\" ...`).",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Google Contributor License Agreement (CLA) at https://cla.developers.google.com/.",
+          "Follow the Google C++ Style Guide and format only modified lines with `git clang-format`.",
+          "Create small PRs narrowly focused on a single concern with a clear description of what changed and why.",
+          "Maintain clean commit history with meaningful commit messages and keep the branch rebased onto `upstream/master`.",
+          "Ensure all unit tests pass (`bazel test --test_tag_filters=\"-benchmark\" ...` and CMake/CTest)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root `CONTRIBUTING.md` specifies CLA requirement, Google C++ Style Guide, small single-concern PRs, clean commit history, keeping up to date with `upstream/master`, and Bazel/Docker test commands.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md`; no root or `docs/` templates exist. Directs contributors to `CONTRIBUTING.md` and instructs Googlers to use Piper CLs.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "Thank you for your contribution to Abseil!\n\nBefore submitting this PR, please be sure to read our [contributing\nguidelines](https://github.com/abseil/abseil-cpp/blob/master/CONTRIBUTING.md).\n\nIf you are a Googler, please also note that it is required that you send us a\nPiper CL instead of using the GitHub pull-request process. The code propagation\nprocess will deliver the change to GitHub.",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Compile cleanly with `-Werror` under both GCC and Clang across Bazel and CMake (`static`, `shared`, and `monolithic-shared` via `CMake/AbseilDll.cmake`).",
+          "Preserve baseline `rv64gc` portability: never emit optional ISA extensions without compile-time macro guards or `riscv_hwprobe` runtime dispatch, and never use per-file `-march` flags that downgrade richer baselines.",
+          "Provide clear unit test and benchmark evidence covering both extension-enabled (VLEN 128 and VLEN 256) and fallback paths to address `#1986`'s hardware-verification bottleneck.",
+          "Keep `.github/workflows/*` changes strictly in a fork-only `{debug}` commit that is dropped automatically before upstream submission."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Upstream `.github/workflows/*` is tied to Google's private GAR/RBE infrastructure; any public-runner swap must be a fork-only `{debug}` commit dropped automatically during submission rewrite.",
+                "login": "mkruskal-google",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/2197",
+                  "https://github.com/abseil/abseil-cpp/pull/2229",
+                  "https://github.com/abseil/abseil-cpp/pull/2400"
+                ],
+                "role": "GitHub Actions CI author (exported via Copybara)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/base/internal/*",
+            "reviewers": [
+              {
+                "expectations": "Keep per-architecture CPU detection cleanly separated with deterministic unit tests in `cpu_detect_test.cc` and safe fallback on unsupported kernels.",
+                "login": "laramiel",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7742350090"
+                ],
+                "role": "Abseil engineer maintaining cpu_detect"
+              },
+              {
+                "expectations": "Preserve baseline ISA compatibility without regressing builds targeting older compilers or CPUs.",
+                "login": "ckennelly",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/2213#issuecomment-6633217293"
+                ],
+                "role": "Google performance engineer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/base/BUILD.bazel",
+            "reviewers": [
+              {
+                "expectations": "Keep Bazel targets aligned with CMakeLists.txt and AbseilDll.cmake.",
+                "login": "laramiel",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7742350090"
+                ],
+                "role": "Abseil engineer maintaining cpu_detect"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/base/CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Register every new source file in CMakeLists.txt, BUILD.bazel, and CMake/AbseilDll.cmake and compile cleanly with `-Werror`.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/copts/*",
+            "reviewers": [
+              {
+                "expectations": "Avoid per-file `-march` flags that downgrade richer baselines; prefer function-level target attributes.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/random/internal/*",
+            "reviewers": [
+              {
+                "expectations": "Preserve bit-identical Randen output across ISAs verified against fixed golden vectors and runtime-dispatch cleanly.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/random/CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Keep CMake build options warning-free and compatible with static, shared, and monolithic-shared builds.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/crc/internal/*",
+            "reviewers": [
+              {
+                "expectations": "Credit `#1986`, use runtime dispatch for optional Zvbc/Zbc extensions, pass all CRC32C and crc_memcpy tests, and provide benchmark evidence.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/crc/BUILD.bazel",
+            "reviewers": [
+              {
+                "expectations": "Register all new RISC-V CRC sources in Bazel targets matching CMake.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/crc/CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Register all new RISC-V CRC sources in CMake without breaking baseline or `-Werror` builds.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/crc/crc32c_test.cc",
+            "reviewers": [
+              {
+                "expectations": "Cover short, unaligned, multi-KiB, and zero-extension edge cases on both accelerated and fallback paths.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/container/internal/*",
+            "reviewers": [
+              {
+                "expectations": "Preserve SwissTable invariants, exact BitMask semantics, and compile-time gating with thorough unit test coverage.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/2432#issuecomment-6641557538"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/hash/internal/*",
+            "reviewers": [
+              {
+                "expectations": "Pass all hash quality, avalanche, unaligned-load, and golden-vector tests with zero regressions on other architectures.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/hash/BUILD.bazel",
+            "reviewers": [
+              {
+                "expectations": "Keep Bazel targets aligned with CMakeLists.txt.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "absl/hash/CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Keep CMake targets warning-free across all link modes.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CMake/AbseilDll.cmake",
+            "reviewers": [
+              {
+                "expectations": "List every new `.cc` and `.h` file in `ABSL_INTERNAL_DLL_FILES` so `monolithic-shared` CMake builds pass.",
+                "login": "derekmauro",
+                "review_urls": [
+                  "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+                ],
+                "role": "Abseil core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent PRs and commits touching absl/base, absl/crc, absl/random, absl/container, absl/hash, absl/copts, CMake/AbseilDll.cmake, and .github/workflows"
+        ],
+        "sources": [
+          {
+            "finding": "`@derekmauro` reviews external PRs across Abseil and imports them into Piper for internal verification.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+          },
+          {
+            "finding": "`@laramiel` reviews and maintains `absl/base/internal/cpu_detect*`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7742350090"
+          },
+          {
+            "finding": "`@ckennelly` reviews low-level `absl/base/` performance and ISA-portability changes.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2213#issuecomment-6633217293"
+          },
+          {
+            "finding": "Mike Kruskal (`@mkruskal-google`, via `copybara-service[bot]`) authored and maintains `.github/workflows/{ci,cmake,bazel}.yml`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2229"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "abseil--abseil-cpp/625",
+    "dependency_graph": {
+      "assessment": "Abseil is self-contained on `linux/riscv64` with zero external runtime library blockers and 37 direct `riscv64` reverse dependencies in Ubuntu 26.04 (`resolute`).\n\n- Runtime dependencies (`libc6`, `libgcc-s1`, `libstdc++`) and build/test dependencies (`cmake`, `libgmock-dev`/`libgtest-dev`, `ninja-build`) are all available natively on `riscv64`.\n- This matches the checkout (`CMakeLists.txt`, `MODULE.bazel`): Abseil implements CRC32C, Randen, SwissTable, and `absl::Hash` internally with no external crypto or SIMD libraries, and depends only on `googletest` for tests.",
+      "canonical_project": "https://packagegraph.github.io/d/src/debian/resolute/abseil/20260107.0-4",
+      "query": {
+        "direct_and_transitive_deps_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkgName ?dep1Name ?dep2Name WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libabsl-dev/20260107.0-4> <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libabsl20260107/20260107.0-4> } ?pkg core:packageName ?pkgName ; core:directlyDependsOn ?dep1 . BIND(REPLACE(STR(?dep1), '^.*/', '') AS ?dep1Name) OPTIONAL { ?dep1Ver core:packageName ?dep1Name ; core:directlyDependsOn ?dep2 . FILTER(CONTAINS(STR(?dep1Ver), '/debian/resolute/riscv64/')) BIND(REPLACE(STR(?dep2), '^.*/', '') AS ?dep2Name) } } LIMIT 60",
+        "reverse_deps_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?targetName (COUNT(DISTINCT ?rdep) AS ?count) WHERE { VALUES (?target ?targetName) { (<https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libabsl-dev> 'libabsl-dev') (<https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libabsl20260107> 'libabsl20260107') } ?rdep core:directlyDependsOn ?target . } GROUP BY ?targetName"
+      },
+      "result": {
+        "direct_dependencies": {
+          "libabsl-dev": [
+            "cmake",
+            "libabsl20260107",
+            "libgmock-dev"
+          ],
+          "libabsl20260107": [
+            "libc6",
+            "libgcc-s1",
+            "libstdc++"
+          ]
+        },
+        "reverse_dependencies_count": {
+          "libabsl-dev": 6,
+          "libabsl20260107": 37
+        },
+        "transitive_dependencies_sample": [
+          "gcc-16-base",
+          "libgtest-dev",
+          "ninja-build",
+          "make",
+          "zlib1g",
+          "libcurl4t64",
+          "libarchive13t64"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/abseil/abseil-cpp/blob/master/.github/workflows/ci.yml",
+        "https://github.com/abseil/abseil-cpp/blob/master/absl/base/internal/cpu_detect.h",
+        "https://github.com/abseil/abseil-cpp/pull/1986",
+        "https://github.com/abseil/abseil-cpp/pull/2674",
+        "https://github.com/abseil/abseil-cpp/pull/2770"
+      ],
+      "revision": "eb6a3be8cfe5a13fa48d0b5e25efdc04f6b20ddf",
+      "riscv64_status": "Readiness is yellow (clean Ubuntu 26.04 distro build `libabsl-dev` `20260107.0-4`), with functional baseline `riscv64` builds but no upstream `riscv64` CI and no hardware-accelerated SIMD/crypto backends.\n\n- Corroborated on `master` (`0421b82f`): no `ABSL_ARCH_RISCV` macro, no `riscv_hwprobe` CPU detection, no Randen `Zvkned` path, no merged CRC32C acceleration (`#1986` still open), and source-only GitHub releases.\n- Superseded since 2026-09-30: upstream added GitHub Actions workflows (`.github/workflows/ci.yml`, `bazel.yml`, `cmake.yml`) in October 2026 (still without `riscv64`), refactored CPU detection into `absl/base/internal/cpu_detect.h` plus per-architecture `.cc` files, and merged `#2770` (RISC-V stack-unwinding validation) on 2026-12-18.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/eb6a3be8cfe5a13fa48d0b5e25efdc04f6b20ddf/project-reports/abseil-cpp.md",
+      "used_findings": {
+        "dependencies": "Used the report's dependency audit confirming Abseil is self-contained (GCC/Clang, CMake/Bazel, glibc, optional googletest for tests) and feeds major downstream `riscv64` consumers (`protobuf`, `grpc`, `envoy`, `sentencepiece`).",
+        "prior_work_and_blockers": "Used the report's full RISC-V timeline (`#621`, `#1550`, `#1631`, `#1644`, `#1684`, `#1702`, `#1783`, `#1788`, `#1929`, `#1986`, `#2002`), Google's Copybara internal-review process, and the hardware-verification blocker on `#1986`.",
+        "support_status": "Used the report's confirmation that Abseil ships source-only LTS releases, has clean Ubuntu 26.04 `riscv64` packages (`libabsl-dev` `20260107.0-4`), lacks upstream `riscv64` CI, and has no policy objection to RISC-V."
+      }
+    },
+    "expected_revision": 12,
+    "highlights": [
+      "Abseil (`abseil/abseil-cpp`) already builds on `linux/riscv64`, and this refresh continues `optimized_backend` work on four measured hot paths.",
+      "Prior work on `riseproject-upstreaming/abseil-cpp#1` (`a1a62d5c`) delivered `riscv_hwprobe`, Randen `Zvkned`, `Zvbc`/`Zbc` CRC32C, and `Zvkned` AES hash.",
+      "Decision: `develop` (`optimized_backend`) with `.github/workflows/*` added to `allowed_paths` for a fork-only `{debug}` CI swap authorized by `@luhenry`.",
+      "Next: rebase onto `master` (`0421b82f`), restore Zbb `Group::Match` with GCC `<= 16` inline `orc.b` asm, and run green public-runner fork CI."
+    ],
+    "history": [
+      {
+        "decision": "Open PR adding scalar `Zbc`/`Zbkc` CRC32C acceleration (`absl/crc/internal/crc_riscv.cc`) and raw `riscv_hwprobe` detection in the old `absl/crc/internal/cpu_detect.cc`. Converted to an internal Google CL by `@derekmauro` on 2026-01-05 while seeking RISC-V hardware for verification; rebased onto `absl/base/internal/cpu_detect` and extended with `Zvbc` vector folding in our series.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+        ],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1986"
+      },
+      {
+        "decision": "Merged via Copybara on 2026-12-18 (`0421b82f`): validates signal-context frame pointers in `stacktrace_riscv-inl.inc` to prevent `SIGSEGV` when `x8`/`s0` holds a non-pointer value during profiling signals.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "copybara-service[bot]"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/2770"
+      },
+      {
+        "decision": "Merged via Copybara (2026-12-04): added `ABSL_ATTRIBUTE_NOINLINE` to `UnwindImpl` in `stacktrace_riscv-inl.inc` to fix frame-skipping in optimized builds.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "copybara-service[bot]"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/2674"
+      },
+      {
+        "decision": "Fixed `-Wshorten-64-to-32` warning in `stacktrace_riscv-inl.inc` for Chromium RISC-V builds; adopted internally and closed on same day (2025-09-02).",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1929"
+      },
+      {
+        "decision": "Fixed `-Wsign-conversion` warning in RISC-V stack unwinding; adopted internally and exported (2024-12-03).",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1788"
+      },
+      {
+        "decision": "Fixed signed/unsigned and precision-loss warnings in RISC-V debugging inlines for V8 RISC-V builds; adopted internally and exported (2024-11-06).",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1783"
+      },
+      {
+        "decision": "Removed RISC-V `UnscaledCycleClock` support because Linux `>= 6.6` traps `rdcycle` in user mode and `rdcycle` is not synchronized across cores; accepted by `@derekmauro` (2024-03-22). Out of scope to re-add.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/abseil/abseil-cpp/pull/1644#issuecomment-2015240268"
+        ],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1644"
+      },
+      {
+        "decision": "Proposed switching RISC-V `UnscaledCycleClock` from `rdcycle` to `rdtime`; closed by author `@aurel32` in favor of `#1644`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/abseil/abseil-cpp/pull/1631#issuecomment-2008108614"
+        ],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1631"
+      },
+      {
+        "decision": "Earlier attempt to replace `rdcycle` with `rdtime` on RISC-V; `@derekmauro` noted `ABSL_INTERNAL_UNSCALED_CYCLECLOCK_FREQUENCY_IS_CPU_FREQUENCY` issue and closed it after `#1644` landed.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/abseil/abseil-cpp/pull/1550#issuecomment-1773305876",
+          "https://github.com/abseil/abseil-cpp/pull/1550#issuecomment-2042881603"
+        ],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/1550"
+      },
+      {
+        "decision": "Initial RISC-V support adding `GetProgramCounter()` signal context reading; merged by `@derekmauro` (2020-02-21).",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "derekmauro"
+        ],
+        "url": "https://github.com/abseil/abseil-cpp/pull/621"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Derek Mauro (`@derekmauro`)",
+        "role": "Abseil core maintainer and release manager (Google); reviews external PRs, converts them to internal Piper CLs, and handled `#1986`, `#1644`, `#1783`, `#2071`, `#2173`, and `#2432`.",
+        "sources": [
+          "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449",
+          "https://github.com/abseil/abseil-cpp/pull/1644#issuecomment-2015240268",
+          "https://abseil.io/blog/20201001-platforms"
+        ]
+      },
+      {
+        "name": "Laramie Leavitt (`@laramiel`)",
+        "role": "Abseil engineer (Google) actively maintaining `absl/base/internal/cpu_detect*` and `absl/random/`; reviewed and folded `#2735` into internal `cpu_features` changes.",
+        "sources": [
+          "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7712624054",
+          "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7742350090"
+        ]
+      },
+      {
+        "name": "Chris Kennelly (`@ckennelly`)",
+        "role": "Google performance engineer reviewing low-level architecture and memory/prefetch changes in `absl/base/` (`#2213`).",
+        "sources": [
+          "https://github.com/abseil/abseil-cpp/pull/2213#issuecomment-6545829268",
+          "https://github.com/abseil/abseil-cpp/pull/2213#issuecomment-6633217293"
+        ]
+      },
+      {
+        "name": "Mike Kruskal (`@mkruskal-google`)",
+        "role": "Google engineer who authored the GitHub Actions Bazel and CMake workflow migration (`#2197`, `#2229`, `#2400`) exported via `copybara-service[bot]`.",
+        "sources": [
+          "https://github.com/abseil/abseil-cpp/pull/2197",
+          "https://github.com/abseil/abseil-cpp/pull/2229",
+          "https://github.com/abseil/abseil-cpp/pull/2400"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Abseil officially supports Bazel (`>= 8 LTS`, CI uses Bazel `9.x`) and CMake (`>= 3.22`, Ninja generator in CI) with C++17 or newer (`-std=c++17`, `c++20`, `c++23`), GCC `>= 11.2`, and Clang `>= 14.0.0`.\n\n- Bazel tests: `bazel test --test_tag_filters=\"-benchmark\" //...` (upstream CI runs `.github/workflows/bazel.yml` across Linux x86_64 Clang/GCC, Linux ARM64 Clang, macOS Xcode, and Windows MSVC/ClangCL).\n- CMake tests: `cmake -B build -DABSL_BUILD_TESTING=ON -DCMAKE_CXX_STANDARD=17 ... && cmake --build build && ctest --test-dir build` (upstream CI runs `.github/workflows/cmake.yml` across `static`, `shared`, and `monolithic-shared` link modes, plus `CMake/install_test_project/test.sh`).\n- Target component tests for this work: `cpu_detect_test`, `randen_test`, `randen_hwaes_test`, `randen_slow_test`, `crc32c_test`, `crc_memcpy_test`, `hashtable_control_bytes_test`, `raw_hash_set_test`, `hash_test`, and `low_level_hash_test`, plus `randen_benchmarks`, `crc32c_benchmark`, `raw_hash_set_benchmark`, and `hash_benchmark`.",
+      "build_systems": [
+        "Bazel",
+        "CMake"
+      ],
+      "languages": [
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Abseil explicitly distributes source-only LTS tarballs (latest `20260817.0`, `20260526.0`, `20260107.1`) and offers no prebuilt binary assets for any architecture.",
+          "kind": "github_release",
+          "name": "abseil/abseil-cpp LTS source releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/abseil/abseil-cpp/releases"
+        },
+        {
+          "evidence": "Source-only Bazel module (`abseil-cpp` `20260817.0`); built from source on target platforms.",
+          "kind": "other",
+          "name": "Bazel Central Registry (abseil-cpp)",
+          "riscv64": "not_applicable",
+          "url": "https://registry.bazel.build/modules/abseil-cpp/"
+        },
+        {
+          "evidence": "Confirmed in both `project_graph_query` and the RISE ecosystem report: `libabsl-dev` and `libabsl20260107` (`20260107.0-4`) are published for `riscv64`, `arm64`, and `amd64`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 resolute (libabsl-dev / libabsl20260107)",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/search?keywords=libabsl&suite=resolute&searchon=names&section=all"
+        },
+        {
+          "evidence": "C++ package managers ship build recipes (`abseil/20260526.0` on ConanCenter, `abseil` `20260107.1#3` on vcpkg) compiled from source via CMake.",
+          "kind": "other",
+          "name": "ConanCenter (abseil) and vcpkg (abseil)",
+          "riscv64": "not_applicable",
+          "url": "https://conan.io/center/recipes/abseil"
+        }
+      ],
+      "riscv64_toolchain": "Linux `riscv64` is supported by GCC (`>= 11.2`, with `Zbb`/`Zbc` in GCC 12+, `<riscv_bitmanip.h>` and vector crypto intrinsics plus `[[gnu::target]]` in GCC 14+) and Clang (`>= 14.0.0`, with `<riscv_bitmanip.h>` in Clang 18+, scalar clmul target attributes in Clang 19+, and vector crypto target attributes in Clang 20+).\n\n- Verified in prior worker runs inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` (`g++-13` 13.3.0, `g++-14` 14.2.0, `clang++-18` 18.1.3, `cmake` 3.28.3, glibc 2.39; `bazel` absent): `<sys/hwprobe.h>` is absent on glibc 2.39 (added in glibc 2.41), so `cpu_detect_riscv.cc` guards `<sys/hwprobe.h>` with `__has_include` and falls back to raw `syscall(__NR_riscv_hwprobe, ...)`.\n- GCC 14+ and Clang 20+ support function-level `[[gnu::target(\"arch=+v,+zvbc\")]]` and `[[gnu::target(\"arch=+v,+zvkned\")]]` without per-file `-march` flags that would downgrade RVA23 baselines. On GCC 13 and Clang 18, runtime-dispatched target-attribute paths fall back cleanly to portable code.\n- GCC 15 and 16 treat `__riscv_orc_b_64` as a call that may write memory and throw (fixed in GCC trunk `8f606245e96`, absent in 15/16 release branches), so `GroupRiscvZbbImpl::Match` must emit single-instruction inline assembly `orc.b` with no memory clobber under GCC `<= 16` (not Clang) and use `__riscv_orc_b_64` everywhere else."
+    },
+    "proposal": {
+      "admission_class": "optimized_backend",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "absl/base/internal/*",
+        "absl/base/BUILD.bazel",
+        "absl/base/CMakeLists.txt",
+        "absl/copts/*",
+        "absl/random/internal/*",
+        "absl/random/CMakeLists.txt",
+        "absl/crc/internal/*",
+        "absl/crc/BUILD.bazel",
+        "absl/crc/CMakeLists.txt",
+        "absl/crc/crc32c_test.cc",
+        "absl/container/internal/*",
+        "absl/hash/internal/*",
+        "absl/hash/BUILD.bazel",
+        "absl/hash/CMakeLists.txt",
+        "CMake/AbseilDll.cmake"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Rebase `riscv64-dev` onto `0421b82f`, restore Zbb `Group::Match` with the GCC `<= 16` inline `orc.b` guard, and add the fork-only `{debug}` CI swap commit.",
+        "Validate all touched component tests under QEMU user-mode at VLEN 128 and VLEN 256 (extension-enabled and portable fallback) with GCC and Clang (`-Werror`, static and `AbseilDll.cmake` monolithic-shared).",
+        "Confirm green fork CI on `riseproject-upstreaming/abseil-cpp#1` before submission rewrite (which drops the `{debug}` CI commit)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All new RISC-V source and header files (`cpu_detect_riscv.cc`, `crc_riscv.cc`, `crc_riscv_internal.h`, `crc_riscv_zbc.cc`, `crc_riscv_zvbc.cc`) must stay registered in Bazel (`BUILD.bazel`), CMake (`CMakeLists.txt`), and monolithic shared CMake (`CMake/AbseilDll.cmake`), using function-level `[[gnu::target]]` rather than per-file `-march` flags.",
+          "paths": [
+            "absl/base/BUILD.bazel",
+            "absl/base/CMakeLists.txt",
+            "absl/copts/*",
+            "absl/random/internal/*",
+            "absl/random/CMakeLists.txt",
+            "absl/crc/BUILD.bazel",
+            "absl/crc/CMakeLists.txt",
+            "absl/hash/BUILD.bazel",
+            "absl/hash/CMakeLists.txt",
+            "CMake/AbseilDll.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Covers unit tests for all five components (`cpu_detect_test.cc`, `randen_hwaes_test.cc`, `crc32c_test.cc`, `hashtable_control_bytes_test.cc`, `low_level_hash_test.cc`) plus `.github/workflows/*` strictly for the owner-authorized fork-only `{debug}` CI swap to public host runners (dropped automatically during submission rewrite).",
+          "paths": [
+            ".github/workflows/*",
+            "absl/base/internal/*",
+            "absl/random/internal/*",
+            "absl/crc/internal/*",
+            "absl/crc/crc32c_test.cc",
+            "absl/container/internal/*",
+            "absl/hash/internal/*"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Abseil distributes source-only LTS releases (`create_lts.py`) and has no binary release workflows to modify.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes to `MODULE.bazel`, `conanfile.py`, or downstream distro packaging metadata are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Internal architecture backends do not alter public APIs or require user-facing documentation updates; the GCC `<= 16` `orc.b` inline-asm rationale belongs in a one-line code comment in `hashtable_control_bytes.h`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Covers `cpu_detect_riscv.cc` (`riscv_hwprobe`), Randen `Zvkned` (`randen_hwaes.cc`, `platform.h`), CRC32C `Zvbc`/`Zbc` (`crc_riscv*.cc`, `crc.cc`), restored SwissTable Zbb `Group::Match` (`hashtable_control_bytes.h`), and long-input `Zvkned` AES hash (`hash.cc`).",
+          "paths": [
+            "absl/base/internal/*",
+            "absl/random/internal/*",
+            "absl/crc/internal/*",
+            "absl/container/internal/*",
+            "absl/hash/internal/*"
+          ]
+        }
+      ],
+      "rationale": "Continue `optimized_backend` development on `riseproject-upstreaming/abseil-cpp#1` (current head `a1a62d5c`) under this refreshed scope, incorporating the three owner decisions (`authority: true`) from 2026-12-20 and 2026-12-21:\n\n- **Fork-only `{debug}` CI swap (`.github/workflows/*`):** Fork CI run `50479440316` failed all 71 jobs before Checkout solely because upstream `.github/workflows/{ci,cmake,bazel}.yml` require `secrets.GAR_SERVICE_ACCOUNT`, private `gcr.io/google.com/absl-177019/...` images, Google RBE, and `windows-2022-8-core` runners. Adding `.github/workflows/*` to `allowed_paths` allows a single fork-only `{debug}` commit replacing those jobs with public host-runner CMake and Bazel builds (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-latest`, `windows-2022`). Submission rewrite drops `{debug}` commits automatically, leaving upstream `.github/workflows/` untouched.\n- **Rebase onto current `master` (`0421b82fcd8b16d3a581785f9e140188ab8a3197`):** `abseil/abseil-cpp` `master` is 27 commits ahead of `c1a7cf5`, including merged RISC-V stack-unwinding validation (`#2770`), SwissTable hybrid growth (`09cf8293`), and `std::string_view` migrations across `absl/{base,crc,random,container,hash}`. Rebasing eliminates the apparent `numbers-2`/`substitute` benchmark delta noted by `@christian-herber-qcom`.\n- **Restore Zbb `Group::Match` (`absl/container/internal/hashtable_control_bytes.h`):** Round 2 reverted `GroupRiscvZbbImpl::Match` because GCC 15/16 showed +0.5% instructions with `__riscv_orc_b_64`. `@christian-herber-qcom`'s 2026-12-20 addendum proved the cause is GCC 15/16 modeling `__riscv_orc_b_64` as a memory-writing, potentially-throwing call (fixed in GCC trunk `8f606245e96`, absent in 15/16). Emitting single-instruction inline assembly `orc.b` with no memory clobber under GCC `<= 16` (not Clang) and `__riscv_orc_b_64` everywhere else beats `GroupPortableImpl` across all `raw_hash_set` runs on both GCC and Clang while keeping `NullifyBitsOnIteration=false` (`~orc.b(x) & kMsbs8Bytes`) and `GroupPortableImpl` for `GroupFullEmptyOrDeleted`.\n- **Preserve verified Round 1/2 implementations:** Keep `cpu_detect_riscv.cc` (`riscv_hwprobe` with syscall fallback), Randen `Zvkned` intrinsics + `[[gnu::target]]`, VLEN-agnostic `e64m4` `vlseg2e64` `Zvbc` + 4-stream `Zbc` + `Zvbc`+`Zbkc` scalar-clmul dispatch + 8-byte strict alignment + accelerated `ExtendByZeroes`/`UnextendByZeroes`, and batched `e64`/`e32` `Zvkned` AES hash with `__riscv_misaligned_fast` `vle64` guard. Do not repeat abandoned approaches (no GNU `vector_size(16)` with `vr`, no per-file `-march` flags, no `0xff` `NullifyBitsOnIteration=true` mask, no GCC `<= 16` `__riscv_orc_b_64` builtin).",
+      "required_changes": [
+        "Rebase the `riscv64-dev` series (`a1a62d5c`) onto current `abseil/abseil-cpp` `master` (`0421b82fcd8b16d3a581785f9e140188ab8a3197`), resolving any `std::string_view` migration overlaps.",
+        "Restore `GroupRiscvZbbImpl::Match` in `absl/container/internal/hashtable_control_bytes.h` (keeping `GroupPortableImpl` for `GroupFullEmptyOrDeleted`) returning `BitMaskType(~orc_b(x) & kMsbs8Bytes)` with `NullifyBitsOnIteration=false`, using single-instruction inline assembly `orc.b` with no memory clobber when compiling with GCC `<= 16` (not Clang) with a one-line explanatory comment, and `__riscv_orc_b_64` everywhere else, plus unit test coverage in `hashtable_control_bytes_test.cc`.",
+        "Add a fork-only `{debug}` commit modifying `.github/workflows/{ci,cmake,bazel}.yml` to replace GAR/RBE container jobs (`secrets.GAR_SERVICE_ACCOUNT`) and `windows-2022-8-core` rows with public host-runner CMake and Bazel builds so fork CI runs and turns green (dropped automatically during submission rewrite).",
+        "Preserve the verified `cpu_detect_riscv.cc`, Randen `Zvkned`, VLEN-agnostic `Zvbc`/`Zbc`/`Zvbc+Zbkc` CRC32C, and batched `e64`/`e32` `Zvkned` AES hash implementations already on `a1a62d5c`."
+      ],
+      "why": [
+        "Owner `@luhenry` authorized a fork-only `{debug}` CI swap in `.github/workflows/*` so fork CI runs on public runners without Google-private GAR/RBE secrets.",
+        "Owner `@christian-herber-qcom` instructed restoring Zbb `Group::Match` using inline `orc.b` asm on GCC `<= 16` to avoid GCC's builtin ECF-flags bug.",
+        "Rebasing `riscv64-dev` (`a1a62d5c`) onto current `master` (`0421b82f`) picks up 27 upstream commits (`#2770`, `std::string_view` migrations) and removes stale benchmark noise.",
+        "All four hot-path backends plus `riscv_hwprobe` are already implemented and verified on `a1a62d5c`, with 3x to 26x CRC32C and ~3x Randen cycle gains."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched abseil.io/blog for RISC-V, platform support, SwissTable, Randen, and CRC32C posts."
+        },
+        "findings": "Abseil's official blog documents the design rationale for SwissTable `Group::Match`, `absl::Hash`, and Randen hardware AES, and confirms no RISC-V-specific blog restrictions exist.",
+        "queries": [
+          "pi-web-access web_search('site:abseil.io/blog riscv OR risc-v OR crc32 OR randen OR swisstable')"
+        ],
+        "sources": [
+          {
+            "finding": "Platform support update by `@derekmauro` describing Abseil's 5-year support policy and willingness to leverage modern platform capabilities for performance.",
+            "url": "https://abseil.io/blog/20201001-platforms"
+          },
+          {
+            "finding": "Swiss Tables and `absl::Hash` announcement explaining control-byte probing and why fast `Group::Match` is central to SwissTable performance.",
+            "url": "https://abseil.io/blog/20180927-swisstables"
+          },
+          {
+            "finding": "Abseil Random announcement describing Randen as Abseil's default PRNG backed by hardware AES where available.",
+            "url": "https://abseil.io/blog/20191121-random"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all three GitHub Actions workflow files, .bazelrc, workflow commit history (15 commits), and fork CI failure run 50479440316."
+        },
+        "findings": "Upstream GitHub Actions CI (`.github/workflows/{ci,bazel,cmake}.yml`, authored primarily by Mike Kruskal via Copybara in Oct-Nov 2026) depends unconditionally on Google-private infrastructure unavailable on external forks:\n\n- `cmake.yml:59` and `bazel.yml:67` require `secrets.GAR_SERVICE_ACCOUNT` for `gcr.io/google.com/absl-177019/...` images, Google RBE (`rewrapper`, `rbe_test_launcher`, `--config=remote*`), and GCS `sccache`.\n- Windows jobs request `windows-2022-8-core` (added in `#2400`), which cancels as `unsupported_runner` on the fork.\n- Per `@luhenry`'s Option 1 authorization (`authority: true`), this refresh admits `.github/workflows/*` strictly for a fork-only `{debug}` commit that replaces GAR/RBE container jobs and `windows-2022-8-core` rows with public host-runner CMake and Bazel builds (dropped automatically during submission rewrite so upstream `.github/workflows/` stays untouched). No edits to `.bazelrc` are needed because `bazel.yml` can invoke host toolchains directly without `--config=remote*` or `@docker_toolchain`.",
+        "queries": [
+          "github-authenticated list_commits(owner=abseil, repo=abseil-cpp, path='.github/workflows')",
+          "github-authenticated search_pull_requests(owner=abseil, repo=abseil-cpp, query='workflow OR \"github actions\" OR ci.yml OR cmake.yml OR bazel.yml')",
+          "read ./fork/.github/workflows/{ci,cmake,bazel}.yml and ./fork/.bazelrc"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub Actions orchestrator added in Oct 2026 running Bazel (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-latest`, `windows-2022-8-core`) and CMake (`ubuntu-24.04`, Alpine musl, install test, macOS, Windows) with private GAR container images. No `riscv64` job exists.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Reusable Bazel workflow using `container.credentials.password: ${{ secrets.GAR_SERVICE_ACCOUNT }}` (line 67) and Google RBE configs (`--config=remote*`, `@docker_toolchain`), which fail template validation on credentialless forks.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/workflows/bazel.yml"
+          },
+          {
+            "finding": "Reusable CMake workflow compiling with `-Werror` across `static`, `shared`, and `monolithic-shared` (`AbseilDll.cmake`) modes; uses `secrets.GAR_SERVICE_ACCOUNT` (line 59), `rewrapper`, `rbe_test_launcher`, and GCS `sccache`.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/workflows/cmake.yml"
+          },
+          {
+            "finding": "Fork CI run on `a1a62d5c`: 62 Linux/Alpine/macOS jobs failed template validation on empty `secrets.GAR_SERVICE_ACCOUNT` and 9 Windows jobs cancelled (`unsupported_runner` for `windows-2022-8-core`), motivating `@luhenry`'s authorization of a fork-only `{debug}` CI swap.",
+            "url": "https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository contribution and PR template documents in ./fork and cross-checked Google's Foundational C++ Support Matrix."
+        },
+        "findings": "Abseil's documentation requires Google CLA, Google C++ Style Guide formatting, clean single-concern commits rebased onto `upstream/master`, and compatibility with Google's Foundational C++ Support Matrix (`C++17`, `GCC >= 11.2`, `Clang >= 14.0.0`, `glibc >= 2.34`, `musl >= 1.2.5`, `CMake >= 3.22`, `Bazel >= 8 LTS`). Because `glibc >= 2.34` and `musl >= 1.2.5` do not guarantee `<sys/hwprobe.h>`, `cpu_detect_riscv.cc` must keep its raw `riscv_hwprobe` syscall fallback, and all optional extension paths must remain guarded so baseline GCC 11.2 / Clang 14 builds succeed cleanly.",
+        "highlights": [
+          "Contributions require Google CLA, Google C++ Style Guide formatting (`git clang-format`), small single-concern PRs, and passing Bazel and CMake tests.",
+          "Foundational C++ Support Matrix sets minimum floors of `C++17`, `GCC >= 11.2`, `Clang >= 14.0.0`, `glibc >= 2.34`, `musl >= 1.2.5`, `CMake >= 3.22`, and `Bazel >= 8 LTS`.",
+          "Only Abseil team members have commit rights; external PRs are imported into Google's internal Piper repo and re-exported via Copybara."
+        ],
+        "queries": [
+          "read ./fork/CONTRIBUTING.md and ./fork/.github/PULL_REQUEST_TEMPLATE.md",
+          "cross-check google/oss-policies-info/foundational-cxx-support-matrix.md"
+        ],
+        "sources": [
+          {
+            "finding": "Requires Google CLA, Google C++ Style Guide (`git clang-format`), small focused PRs addressing a single concern, clean commit history, keeping up to date with `upstream/master`, and passing tests (`bazel test --test_tag_filters=\"-benchmark\" ...`).",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Short template reminding contributors to read `CONTRIBUTING.md` and noting that Googlers must submit Piper CLs instead of GitHub PRs.",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Defines Abseil's minimum supported versions: C++17, CMake `>= 3.22`, Bazel `>= 8 LTS`, GCC `>= 11.2`, Clang `>= 14.0.0`, glibc `>= 2.34`, musl `>= 1.2.5`; lists no explicit CPU architecture restrictions.",
+            "url": "https://github.com/google/oss-policies-info/blob/main/foundational-cxx-support-matrix.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified latest commit of project-reports/abseil-cpp.md (eb6a3be8cfe5a13fa48d0b5e25efdc04f6b20ddf, 2026-09-30), read its contents, and cross-checked against master (0421b82f)."
+        },
+        "findings": "The RISE `sw-ecosystem` report (`project-reports/abseil-cpp.md`, revision `eb6a3be8cfe5a13fa48d0b5e25efdc04f6b20ddf`, 2026-09-30, readiness `yellow`) remains unchanged and corroborates the performance gaps targeted by `riseproject-dev/porting-agent#625` (missing `riscv_hwprobe` CPU detection, missing Randen `Zvkned`, stalled `#1986`). Two details are superseded on `master` (`0421b82f`): upstream added `.github/workflows/{ci,bazel,cmake}.yml` in October 2026, and consolidated CPU detection into `absl/base/internal/cpu_detect.h` with per-architecture `.cc` files.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports/abseil-cpp.md)",
+          "github-authenticated list_commits(riseproject-dev/sw-ecosystem, path=project-reports/abseil-cpp.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Rates Abseil readiness yellow (clean Ubuntu 26.04 `libabsl-dev` `20260107.0-4`), documents `#1986` CRC32C hardware-verification stall, missing `ABSL_ARCH_RISCV` / Randen `Zvkned` / `riscv_hwprobe` CPU detection, and Google's Copybara governance model.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/eb6a3be8cfe5a13fa48d0b5e25efdc04f6b20ddf/project-reports/abseil-cpp.md"
+          },
+          {
+            "finding": "Supersedes the 2026-09-30 report's claim that `.github/workflows/` does not exist: GitHub Actions Bazel and CMake workflows were added in October 2026 (still without `riscv64`).",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Supersedes the report's reference to `absl/base/internal/cpu_detect.cc`: CPU detection is now in `cpu_detect.h`, `cpu_detect_internal.{h,cc}`, and per-arch files (`cpu_detect_x86.cc`, `cpu_detect_arm.cc`, `cpu_detect_ppc.cc`, `cpu_detect_other.cc`).",
+            "url": "https://github.com/abseil/abseil-cpp/blob/master/absl/base/internal/cpu_detect.h"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Google Groups archive for abseil-io regarding RISC-V and architecture support discussions."
+        },
+        "findings": "Abseil's public mailing list (`groups.google.com/g/abseil-io`) contains no RISC-V policy restrictions or performance-backend discussions; upstream technical decisions happen on GitHub PRs and internal Piper reviews.",
+        "queries": [
+          "pi-web-access web_search('\"abseil-io\" \"google groups\" riscv OR risc-v OR architecture')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Abseil Google Group (`abseil-io`), low-traffic community forum with no RISC-V policy restrictions or objections.",
+            "url": "https://groups.google.com/g/abseil-io"
+          },
+          {
+            "finding": "Confirms `abseil-io` handles general platform build questions while architecture and code review decisions occur on GitHub PRs and internal Piper CLs.",
+            "url": "https://groups.google.com/g/abseil-io/c/vw3sK7ZJowQ"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed maintainer comments and commit authorship across RISC-V PRs, CPU detection, CRC/Randen/SwissTable, and GitHub Actions workflow files."
+        },
+        "findings": "Active maintainers for these paths are `@derekmauro` (overall maintainer and release owner), `@laramiel` (`absl/base/internal/cpu_detect*`), `@ckennelly` (low-level `absl/base/` performance), and Mike Kruskal (`mkruskal`, via `copybara-service[bot]`, `.github/workflows/*`).\n\n- Maintainers convert accepted external PRs into internal Piper CLs and verify them internally before Copybara export.\n- For RISC-V hardware-accelerated code, providing thorough verification (unit tests on both extension-enabled and fallback paths plus benchmark data) directly resolves the verification bottleneck `@derekmauro` cited on `#1986`.\n- Upstream `.github/workflows/*` is tied to Google's private GAR/RBE infrastructure; our `{debug}` workflow edits remain strictly fork-only and are dropped automatically during submission rewrite.",
+        "highlights": [
+          "`@derekmauro` adopted `#1986` internally in Jan 2026 but noted verification was blocked on RISC-V hardware; strong test and benchmark evidence is essential.",
+          "`@laramiel` actively maintains `absl/base/internal/cpu_detect*` (`#2735`), where `cpu_detect_riscv.cc` and unit tests live.",
+          "Mike Kruskal (`mkruskal`, via `copybara-service[bot]`) owns `.github/workflows/*` (`#2197`, `#2229`, `#2400`), which we only modify in a fork-only `{debug}` commit dropped before upstream submission."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get, get_comments) on #1986, #1644, #2770, #2229, #2400, #2197",
+          "github-authenticated list_commits(owner=abseil, repo=abseil-cpp, path='.github/workflows')"
+        ],
+        "sources": [
+          {
+            "finding": "`@derekmauro` converted `#1986` (RISC-V CRC32C) to an internal Google CL and noted it is awaiting RISC-V hardware verification.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1986#issuecomment-3712230449"
+          },
+          {
+            "finding": "`@laramiel` actively owns `absl/base/internal/cpu_detect*`, reviewed the PPC `cpu_detect_test` fix promptly, and folded it into an internal `cpu_features` CL.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2735#issuecomment-7742350090"
+          },
+          {
+            "finding": "`@derekmauro` accepted removing RISC-V `UnscaledCycleClock` while retaining an internal-only patch for Google callers.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1644#issuecomment-2015240268"
+          },
+          {
+            "finding": "`@ckennelly` reviewed low-level architecture/prefetch changes in `absl/base/`, weighing ISA baseline compatibility vs. performance.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2213#issuecomment-6633217293"
+          },
+          {
+            "finding": "Mike Kruskal (`mkruskal`, via `copybara-service[bot]`) authored the GitHub Actions CMake/Bazel workflow migration (`#2197`, `#2229`, `#2400`).",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2229"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified latest GitHub releases (20260817.0, 20260526.0, 20260107.1), Bazel Central Registry, ConanCenter, vcpkg, and Ubuntu 26.04 packages."
+        },
+        "findings": "Abseil publishes source-only LTS releases on GitHub and Bazel Central Registry (`20260817.0`), with downstream packaging in Ubuntu/Debian (`libabsl-dev`), ConanCenter, and vcpkg. There is no separate binary release repository and no PyPI distribution. Because this request is an `optimized_backend` performance contribution, `develop` is the required decision.",
+        "queries": [
+          "github-authenticated list_releases(owner=abseil, repo=abseil-cpp)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest LTS release (`20260817.0`, 2026-08-18); distributes source archives only.",
+            "url": "https://github.com/abseil/abseil-cpp/releases/tag/20260817.0"
+          },
+          {
+            "finding": "Bazel Central Registry publishes `abseil-cpp` `20260817.0` as a source module.",
+            "url": "https://registry.bazel.build/modules/abseil-cpp/"
+          },
+          {
+            "finding": "ConanCenter publishes CMake-based recipes for `abseil` (`20260526.0`).",
+            "url": "https://conan.io/center/recipes/abseil"
+          },
+          {
+            "finding": "vcpkg publishes CMake-based port `abseil` (`20260107.1#3`).",
+            "url": "https://vcpkg.io/en/package/abseil"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, all 59 conversation items across tracking_issue and development_pr, the prior plan, and all worker reports and CI failure evidence in history.json."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#625` and the full conversation history establish three binding owner decisions (`authority: true`) for this refresh:\n\n- **Earlier attempts and lessons learned (do not repeat):**\n  - Initial attempt (`1482193`, r2) used inline RVV asm, per-file `-march` flags (which downgrade RVA23 baselines), fixed `vl=4` strided `vlse64` Zvbc CRC32C, and a `0xff` Zbb `BitMask` with `NullifyBitsOnIteration=true` (which regressed `raw_hash_set-1` by +51% cycles). All were superseded in r8 (`23ce75c`) and r10 (`a1a62d5c`).\n  - Round 2 (`a1a62d5c`, r10) reverted Zbb `Group::Match` to `GroupPortableImpl` because GCC 15/16 showed +0.5% instructions with `__riscv_orc_b_64`.\n- **New evidence and owner steering for this refresh:**\n  - `@christian-herber-qcom` (2026-12-20 addendum on `riseproject-upstreaming/abseil-cpp#1`) traced the GCC regression to GCC 15/16 modeling `__riscv_orc_b_64` as a memory-writing, potentially-throwing call (fixed in GCC trunk `8f606245e96`, absent in 15/16). Using single-instruction inline assembly `orc.b` with no memory clobber under GCC `<= 16` (not Clang) and `__riscv_orc_b_64` elsewhere beats portable on all three `raw_hash_set` runs for both GCC and Clang. Restore `GroupRiscvZbbImpl::Match` (keeping `GroupPortableImpl` for `GroupFullEmptyOrDeleted`) with a one-line comment at the guard.\n  - `@luhenry` (2026-12-21 on `riseproject-dev/porting-agent#625`) authorized Option 1: add a fork-only `{debug}` commit replacing GAR/RBE container jobs and `windows-2022-8-core` rows in `.github/workflows/{ci,cmake,bazel}.yml` with public-runner CMake/Bazel builds (dropped automatically at submission rewrite), rebase onto current `master` (`0421b82f`), and restore Zbb `Group::Match`.",
+        "queries": [
+          "read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json (59 conversation items, 1 prior plan, 16 timeline entries)",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#625 and pull_request_read(get) on riseproject-upstreaming/abseil-cpp#1",
+          "read full worker reports report-abseil--abseil-cpp--625-r{2,8,10,11} and prior plan plan-abseil--abseil-cpp--625-r1"
+        ],
+        "sources": [
+          {
+            "finding": "Requests `optimized_backend` RISC-V performance optimizations (not a build port): Randen (`Zvkned`), CRC32C (`Zvbc` + `Zbc` rebasing `#1986` onto `absl/base/internal/cpu_detect`), SwissTable `Group::Match` (`Zbb`), AES hash (`Zvkned`), and shared `riscv_hwprobe` CPU detection. Explicitly excludes `UnscaledCycleClock`, glibc `mem*`, and compiler codegen gaps.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/625"
+          },
+          {
+            "finding": "Development PR at head `a1a62d5c` (13 commits above `c1a7cf5`). Round 1 (`1482193`) and Round 2 (`23ce75c`) feedback from `@christian-herber-qcom` drove intrinsics + `[[gnu::target]]`, VLEN-agnostic `vlseg2e64` `Zvbc` CRC32C (3x to 26x fewer cycles), batched `e64`/`e32` AES hash, and scalar-clmul `Zvbc`+`Zbkc` dispatch. On 2026-12-20, `@christian-herber-qcom` posted an addendum instructing restoration of Zbb `Group::Match` using inline `orc.b` asm on GCC `<= 16` (working around GCC builtin ECF-flags bug fixed in trunk `8f606245e96`) and `__riscv_orc_b_64` elsewhere.",
+            "url": "https://github.com/riseproject-upstreaming/abseil-cpp/pull/1"
+          },
+          {
+            "finding": "Fork CI run on `a1a62d5c` failed all 71 jobs before Checkout due to empty `secrets.GAR_SERVICE_ACCOUNT` (`cmake.yml:59`, `bazel.yml:67`), private GAR/RBE infrastructure, and unavailable `windows-2022-8-core` runners. In response, `@luhenry` (`authority: true`) authorized Option 1: a fork-only `{debug}` commit swapping GAR/RBE and `windows-2022-8-core` for public host-runner CMake/Bazel builds, plus rebasing onto current `master` and restoring Zbb `Group::Match`.",
+            "url": "https://github.com/riseproject-upstreaming/abseil-cpp/actions/runs/50479440316"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Re-searched all open and closed issues in abseil/abseil-cpp for RISC-V and vector/crypto extension keywords; 7 total issues matched, 0 new since 2026-12-16."
+        },
+        "findings": "All RISC-V issues in `abseil/abseil-cpp` are build, linking, or unwinding bugs (`#1236`, `#1561`, `#1684`, `#1702`, `#2002`). No upstream issue opposes RISC-V hardware acceleration or performance backends, and no new RISC-V issues were opened since `c1a7cf5`.",
+        "queries": [
+          "github-authenticated search_issues(owner=abseil, repo=abseil-cpp, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=abseil, repo=abseil-cpp, query='rvv zvbc zvkned zbb zbc hwprobe performance')"
+        ],
+        "sources": [
+          {
+            "finding": "Open bug filed by `@doko42` (2026-02-03): `absl_hashtablez_sampler_test` and `absl_cordz_sample_token_test` segfault on Debian unstable `riscv64` (GCC 15.2), not reproducible on Ubuntu `riscv64`. Unrelated to SIMD backends.",
+            "url": "https://github.com/abseil/abseil-cpp/issues/2002"
+          },
+          {
+            "finding": "Open bug filed by `@Mizux` (2024-07-05): shared-library link failure (`__atomic_exchange_1`/`__atomic_compare_exchange_1`) on Bootlin GCC 11.3 `riscv64` cross-toolchain due to missing `-latomic`.",
+            "url": "https://github.com/abseil/abseil-cpp/issues/1702"
+          },
+          {
+            "finding": "Closed bug (2024-06-10): `NegativeNaN` formatting test failed on `riscv64` due to RISC-V NaN canonicalization; resolved upstream.",
+            "url": "https://github.com/abseil/abseil-cpp/issues/1684"
+          },
+          {
+            "finding": "Open bug (2022-07-29) by `@compnerd`: RISC-V ILP32E embedded ABI does not mandate 16-byte stack alignment; unrelated to 64-bit LP64D.",
+            "url": "https://github.com/abseil/abseil-cpp/issues/1236"
+          },
+          {
+            "finding": "Closed bug (2023-11-09): Protobuf `riscv64` build failure traced to Abseil's `-latomic` linking behavior.",
+            "url": "https://github.com/abseil/abseil-cpp/issues/1561"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Re-searched all open, closed, and merged PRs in abseil/abseil-cpp for RISC-V and vector/crypto keywords (13 matches), and checked current status of #1986 and #2770."
+        },
+        "findings": "Upstream continues to accept clean, warning-free RISC-V patches via Google's internal CL/Copybara pipeline (`#621`, `#1644`, `#1783`, `#1788`, `#1929`, `#2674`, and newly merged `#2770` on 2026-12-18).\n\n- `#1986` remains the sole prior RISC-V performance PR and is still stalled since 2026-01-05 awaiting hardware verification; rebasing its approach onto `absl/base/internal/cpu_detect_riscv.cc` with `Zvbc` vector folding and comprehensive test/benchmark evidence remains the right strategy.\n- Between `c1a7cf5` and current `master` (`0421b82f`, 27 commits), upstream landed `std::string_view` migrations touching `absl/{base,crc,random,container,hash}` and SwissTable hybrid growth (`09cf8293`); rebasing onto `0421b82f` will cleanly align the series and eliminate the apparent `numbers-2`/`substitute` benchmark delta noted by `@christian-herber-qcom`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=abseil, repo=abseil-cpp, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=abseil, repo=abseil-cpp, query='rvv OR zvbc OR zvkned OR zbb OR zbc OR hwprobe')",
+          "github-authenticated pull_request_read(get, get_comments) on #1986, #2770, #2674, #1644"
+        ],
+        "sources": [
+          {
+            "finding": "Still open (no activity since 2026-01-05): scalar `Zbc`/`Zbkc` CRC32C folding by `@PeterPtroc` targeting the removed `absl/crc/internal/cpu_detect.cc`. Converted to an internal Google CL by `@derekmauro` while seeking hardware verification; our series rebases its idea onto `absl/base/internal/cpu_detect_riscv.cc` and extends it with VLEN-agnostic `Zvbc`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1986"
+          },
+          {
+            "finding": "Merged on 2026-12-18 (`0421b82fcd8b16d3a581785f9e140188ab8a3197`, Copybara): validates signal-context frame pointers in `stacktrace_riscv-inl.inc`, confirming active Google-internal RISC-V maintenance.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2770"
+          },
+          {
+            "finding": "Merged via Copybara (2026-12-04): adds `ABSL_ATTRIBUTE_NOINLINE` to `UnwindImpl` in `stacktrace_riscv-inl.inc`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/2674"
+          },
+          {
+            "finding": "Merged PR by `@aurel32` (2024-03-22) removing RISC-V `UnscaledCycleClock` (`rdcycle` traps on Linux `>= 6.6`); accepted by `@derekmauro` after declining `#1550` and `#1631`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1644"
+          },
+          {
+            "finding": "Accepted PR by `@kxxt` (2025-09-02) fixing `-Wshorten-64-to-32` warning in `stacktrace_riscv-inl.inc`.",
+            "url": "https://github.com/abseil/abseil-cpp/pull/1929"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched abseil.io for RISC-V, platform support, release management, and macro documentation."
+        },
+        "findings": "The official `abseil.io` website confirms Abseil's source-only release policy, its delegation of platform floors to Google's Foundational C++ Support Policy, and its preprocessor-macro conventions. No website page restricts or objects to RISC-V.",
+        "queries": [
+          "pi-web-access web_search('site:abseil.io riscv OR risc-v OR platforms OR support')"
+        ],
+        "sources": [
+          {
+            "finding": "Delegates platform floors to Google's Foundational C++ Support Policy with no architecture exclusion for RISC-V.",
+            "url": "https://abseil.io/docs/cpp/platforms/platforms"
+          },
+          {
+            "finding": "Confirms Abseil provides source code only (Live at Head or LTS branches) and does not ship binary releases.",
+            "url": "https://abseil.io/about/releases"
+          },
+          {
+            "finding": "Documents pre-defined compiler macros used by Abseil for conditional compilation across architectures.",
+            "url": "https://abseil.io/docs/cpp/platforms/macros"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "This is a complete refreshed plan for `abseil/abseil-cpp` (`riseproject-dev/porting-agent#625`), continuing `optimized_backend` RISC-V performance work on `riseproject-upstreaming/abseil-cpp#1` (current head `a1a62d5c`, 13 commits above `c1a7cf5`).\n\nEarlier development rounds implemented Linux `riscv_hwprobe` CPU detection (`absl/base/internal/cpu_detect_riscv.cc`) and hardware-accelerated RISC-V backends for Randen (`Zvkned`), CRC32C (VLEN-agnostic `e64m4` `vlseg2e64` `Zvbc` + 4-stream `Zbc` + `Zvbc`+`Zbkc` scalar-clmul dispatch + 8-byte strict alignment + accelerated `ExtendByZeroes`/`UnextendByZeroes`), and long-input AES hash (batched `e64`/`e32` `Zvkned` with `__riscv_misaligned_fast` `vle64` guard). Benchmarks reported by `@christian-herber-qcom` confirmed 3x to 26x cycle reductions on CRC32C and ~3x on Randen.\n\nThree owner-directed actions drive this refresh (`@luhenry` and `@christian-herber-qcom`, `authority: true`):\n\n- Add `.github/workflows/*` to `allowed_paths` so the worker can add a fork-only `{debug}` commit replacing Google-private GAR/RBE container jobs (`secrets.GAR_SERVICE_ACCOUNT`) and unavailable `windows-2022-8-core` rows with public host-runner CMake and Bazel builds (dropped automatically during submission rewrite).\n- Rebase the series onto current `abseil/abseil-cpp` `master` (`0421b82fcd8b16d3a581785f9e140188ab8a3197`, 27 commits ahead of `c1a7cf5`, including `#2770` RISC-V stack-unwinding validation and `std::string_view` migrations).\n- Restore `GroupRiscvZbbImpl::Match` in `absl/container/internal/hashtable_control_bytes.h` (keeping `GroupPortableImpl` for `GroupFullEmptyOrDeleted`), using a single-instruction inline assembly `orc.b` with no memory clobber on GCC `<= 16` (not Clang) to work around GCC's builtin ECF-flags bug (fixed in GCC trunk `8f606245e96`), and `__riscv_orc_b_64` everywhere else.",
+    "tracking_issue_description_digest": "e6c94671d502ceed89751f124204343e55134ce1c03459def68a961b055ff660"
+  },
+  "digests": {
+    "artifact": "sha256:fffdbc92b5afd6305ae97f6fd5a82917aa616125e31f26fcc848f40802617417"
+  },
+  "evidence_id": "plan-abseil--abseil-cpp--625-r12",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Refreshed plan for abseil/abseil-cpp (#625) continuing optimized_backend development on riscv64-dev (head a1a62d5c): adds .github/workflows/* to allowed_paths for the owner-authorized fork-only {debug} public-runner CI swap (dropped at submission rewrite), rebases onto current master (0421b82f), and restores Zbb Group::Match with GCC <= 16 inline orc.b assembly while preserving the verified cpu_detect, Randen Zvkned, VLEN-agnostic Zvbc/Zbc CRC32C, and batched Zvkned AES hash backends."
+}

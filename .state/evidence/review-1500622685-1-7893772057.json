@@ -1,0 +1,76 @@
+{
+  "collected_at": "2026-12-21T12:04:32.231604+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "comment_ids": [
+      4994428477
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "ok",
+        "commit_id": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+        "id": 4994428477,
+        "intent": "repair",
+        "line": 173,
+        "path": "absl/crc/internal/crc.cc",
+        "review_id": 6431836664,
+        "reviewer": "christian-herber-qcom",
+        "reviewer_id": 101172126,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#discussion_r4994428477",
+        "version": "2026-12-20T18:38:52Z"
+      }
+    ],
+    "conversation_comment_ids": [
+      7893445556,
+      7893772057
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "# Addendum to round 3: restore the Zbb Group::Match\n\nRound 3 said \"Group::Match: now the portable implementation\" and \"no action needed\". We looked\nat the generated code more closely, and we take that back: the Zbb `Match` (orc.b) is the better\nimplementation, and the PR should bring it back.\n\n**What we found**\n\n- With Clang 22, the orc.b `Match` runs fewer instructions than the portable one in every\n  raw_hash_set run (about 34-50 million fewer per run).\n- With GCC 15, the orc.b version was slightly worse in raw_hash_set-1 (+0.5% instructions). The\n  cause is not orc.b but how GCC models the orc.b builtin: it treats the builtin as a call that\n  may write memory and may throw. The same happens with GCC 16.1. So loads after `Match`, such\n  as the table's control pointer and capacity, cannot be reused. For example, in `erase(it)` the\n  slot index is recomputed from reloaded table fields, with an extra small-table check, instead\n  of reusing the offset already known. That adds about 3 instructions per iteration in\n  BM_EraseEmplace.\n- Writing the orc.b as a one-instruction inline assembly statement with no memory effect avoids\n  this. GCC then beats the portable code in all three runs, and Clang's code is unchanged:\n\n| GCC, instructions vs portable | raw_hash_set-1 | raw_hash_set-2 | raw_hash_set-3 |\n|---|---|---|---|\n| orc.b builtin | 1.0047 | 0.9928 | 0.9969 |\n| orc.b inline assembly | 0.9942 | 0.9903 | 0.9968 |\n\n  Per function: BM_Group_Match runs 7 instructions per iteration instead of 8, and the string\n  `find` path goes from 28 to 38 million fewer instructions than portable.\n\n**Proposed change**\n\nRestore the Zbb `Match` for `Group` (keep the portable implementation for\n`GroupFullEmptyOrDeleted`), using inline assembly for orc.b under GCC, or the builtin under\nClang and inline assembly under GCC. A short comment that the builtin pessimises GCC's\noptimisation would help whoever later switches back to the builtin. We will report the builtin\nmodelling to GCC separately.\n\nAs said in round 3, the gem5 cycle swings in raw_hash_set at equal instruction counts are code\nplacement, so they say nothing either way about this change.",
+        "commit_id": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+        "created_at": "2026-12-20T19:53:31Z",
+        "id": 7893445556,
+        "intent": "repair",
+        "reviewer": "christian-herber-qcom",
+        "reviewer_id": 101172126,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#issuecomment-7893445556",
+        "version": "2026-12-20T19:53:31Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "> # Addendum to round 3: restore the Zbb Group::Match\n> Round 3 said \"Group::Match: now the portable implementation\" and \"no action needed\". We looked at the generated code more closely, and we take that back: the Zbb `Match` (orc.b) is the better implementation, and the PR should bring it back.\n> \n> **What we found**\n> \n> * With Clang 22, the orc.b `Match` runs fewer instructions than the portable one in every\n>   raw_hash_set run (about 34-50 million fewer per run).\n> * With GCC 15, the orc.b version was slightly worse in raw_hash_set-1 (+0.5% instructions). The\n>   cause is not orc.b but how GCC models the orc.b builtin: it treats the builtin as a call that\n>   may write memory and may throw. The same happens with GCC 16.1. So loads after `Match`, such\n>   as the table's control pointer and capacity, cannot be reused. For example, in `erase(it)` the\n>   slot index is recomputed from reloaded table fields, with an extra small-table check, instead\n>   of reusing the offset already known. That adds about 3 instructions per iteration in\n>   BM_EraseEmplace.\n> * Writing the orc.b as a one-instruction inline assembly statement with no memory effect avoids\n>   this. GCC then beats the portable code in all three runs, and Clang's code is unchanged:\n> \n> GCC, instructions vs portable\traw_hash_set-1\traw_hash_set-2\traw_hash_set-3\n> orc.b builtin\t1.0047\t0.9928\t0.9969\n> orc.b inline assembly\t0.9942\t0.9903\t0.9968\n> Per function: BM_Group_Match runs 7 instructions per iteration instead of 8, and the string `find` path goes from 28 to 38 million fewer instructions than portable.\n> \n> **Proposed change**\n> \n> Restore the Zbb `Match` for `Group` (keep the portable implementation for `GroupFullEmptyOrDeleted`), using inline assembly for orc.b under GCC, or the builtin under Clang and inline assembly under GCC. A short comment that the builtin pessimises GCC's optimisation would help whoever later switches back to the builtin. We will report the builtin modelling to GCC separately.\n> \n> As said in round 3, the gem5 cycle swings in raw_hash_set at equal instruction counts are code placement, so they say nothing either way about this change.\n\nBackground: the earlier regression was not caused by orc.b. GCC 15 and 16 treat the orc.b builtin as a call that may write memory and throw, so loads after Match (control pointer, capacity) cannot be reused. In erase(iterator), for example, the slot index is recomputed from reloaded fields. GCC trunk fixes this in commit 8f606245e96 (\"[RiscV] Add ECF flags to builtins\"), which isn't in the 15 or 16 release branches.\n\nImplementation: when compiling with GCC major version 16 or older (not Clang), emit orc.b as a single-instruction inline assembly statement with no memory clobber. Everywhere else, use the __riscv_orc_b_64 intrinsic. Add a one-line comment at the guard explaining why, so it can be dropped once GCC 16 is no longer supported.\n\nExpected effect (QEMU instruction counts against the portable Match): with GCC and the inline assembly, raw_hash_set-1/2/3 run 0.6%, 1.0% and 0.3% fewer instructions. With Clang, the intrinsic is already better in all three. gem5 cycle differences in raw_hash_set at equal instruction counts are code placement and should not be read as an effect of this change.",
+        "commit_id": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+        "created_at": "2026-12-20T20:14:58Z",
+        "id": 7893772057,
+        "intent": "repair",
+        "reviewer": "christian-herber-qcom",
+        "reviewer_id": 101172126,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/abseil-cpp/pull/1#issuecomment-7893772057",
+        "version": "2026-12-20T20:14:58Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729"
+  },
+  "evidence_id": "review-1500622685-1-7893772057",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "ok\n\n# Addendum to round 3: restore the Zbb Group::Match\n\nRound 3 said \"Group::Match: now the portable implementation\" and \"no action needed\". We looked\nat the generated code more closely, and we take that back: the Zbb `Match` (orc.b) is the better\nimplementation, and the PR should bring it back.\n\n**What we found**\n\n- With Clang 22, the orc.b `Match` runs fewer instructions than the portable one in every\n  raw_hash_set run (about 34-50 million fewer per run).\n- With GCC 15, the orc.b version was slightly worse in raw_hash_set-1 (+0.5% instructions). The\n  cause is not orc.b but how GCC models the orc.b builtin: it treats the builtin as a call that\n  may write memory and may throw. The same happens with GCC 16.1. So loads after `Match`, such\n  as the table's control pointer and capacity, cannot be reused. For example, in `erase(it)` the\n  slot index is recomputed from reloaded table fields, with an extra small-table check, instead\n  of reusing the offset already known. That adds about 3 instructions per iteration in\n  BM_EraseEmplace.\n- Writing the orc.b as a one-instruction inline assembly statement with no memory effect avoids\n  this. GCC then beats the portable code in all three runs, and Clang's code is unchanged:\n\n| GCC, instructions vs portable | raw_hash_set-1 | raw_hash_set-2 | raw_hash_set-3 |\n|---|---|---|---|\n| orc.b builtin | 1.0047 | 0.9928 | 0.9969 |\n| orc.b inline assembly | 0.9942 | 0.9903 | 0.9968 |\n\n  Per function: BM_Group_Match runs 7 instructions per iteration instead of 8, and the string\n  `find` path goes from 28 to 38 million fewer instructions than portable.\n\n**Proposed change**\n\nRestore the Zbb `Match` for `Group` (keep the portable implementation for\n`GroupFullEmptyOrDeleted`), using inline assembly for orc.b under GCC, or the builtin under\nClang and inline assembly under GCC. A short comment that the builtin pessimises GCC's\noptimisation would help whoever later switches back to the builtin. We will report the builtin\nmodelling to GCC separately.\n\nAs said in round 3, the gem5 cycle swings in raw_hash_set at equal instruction counts are code\nplacement, so they say nothing either way about this change.\n\n> # Addendum to round 3: restore the Zbb Group::Match\n> Round 3 said \"Group::Match: now the portable implementation\" and \"no action needed\". We looked at the generated code more closely, and we take that back: the Zbb `Match` (orc.b) is the better implementation, and the PR should bring it back.\n> \n> **What we found**\n> \n> * With Clang 22, the orc.b `Match` runs fewer instructions than the portable one in every\n>   raw_hash_set run (about 34-50 million fewer per run).\n> * With GCC 15, the orc.b version was slightly worse in raw_hash_set-1 (+0.5% instructions). The\n>   cause is not orc.b but how GCC models the orc.b builtin: it treats the builtin as a call that\n>   may write memory and may throw. The same happens with GCC 16.1. So loads after `Match`, such\n>   as the table's control pointer and capacity, cannot be reused. For example, in `erase(it)` the\n>   slot index is recomputed from reloaded table fields, with an extra small-table check, instead\n>   of reusing the offset already known. That adds about 3 instructions per iteration in\n>   BM_EraseEmplace.\n> * Writing the orc.b as a one-instruction inline assembly statement with no memory effect avoids\n>   this. GCC then beats the portable code in all three runs, and Clang's code is unchanged:\n> \n> GCC, instructions vs portable\traw_hash_set-1\traw_hash_set-2\traw_hash_set-3\n> orc.b builtin\t1.0047\t0.9928\t0.9969\n> orc.b inline assembly\t0.9942\t0.9903\t0.9968\n> Per function: BM_Group_Match runs 7 instructions per iteration instead of 8, and the string `find` path goes from 28 to 38 million fewer instructions than portable.\n> \n> **Proposed change**\n> \n> Restore the Zbb `Match` for `Group` (keep the portable implementation for `GroupFullEmptyOrDeleted`), using inline assembly for orc.b under GCC, or the builtin under Clang and inline assembly under GCC. A short comment that the builtin pessimises GCC's optimisation would help whoever later switches back to the builtin. We will report the builtin modelling to GCC separately.\n> \n> As said in round 3, the gem5 cycle swings in raw_hash_set at equal instruction counts are code placement, so they say nothing either way about this change.\n\nBackground: the earlier regression was not caused by orc.b. GCC 15 and 16 treat the orc.b builtin as a call that may write memory and throw, so loads after Match (control pointer, capacity) cannot be reused. In erase(iterator), for example, the slot index is recomputed from reloaded fields. GCC trunk fixes this in commit 8f606245e96 (\"[RiscV] Add ECF flags to builtins\"), which isn't in the 15 or 16 release branches.\n\nImplementation: when compiling with GCC major version 16 or older (not Clang), emit orc.b as a single-instruction inline assembly statement with no memory clobber. Everywhere else, use the __riscv_orc_b_64 intrinsic. Add a one-line comment at the guard explaining why, so it can be dropped once GCC 16 is no longer supported.\n\nExpected effect (QEMU instruction counts against the portable Match): with GCC and the inline assembly, raw_hash_set-1/2/3 run 0.6%, 1.0% and 0.3% fewer instructions. With Clang, the intrinsic is already better in all three. gem5 cycle differences in raw_hash_set at equal instruction counts are code placement and should not be read as an effect of this change."
+}

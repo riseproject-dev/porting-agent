@@ -1,0 +1,131 @@
+{
+  "collected_at": "2026-12-21T12:04:32.231604+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "data": {
+    "artifact": {
+      "artifact_id": 17434244690,
+      "run_id": "50791776334"
+    },
+    "changed_files": [],
+    "head_after": "a6c50c20dd6966829cd6013f174f966efe592c6b",
+    "head_before": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+    "patch": {
+      "base": "bcafdecd70e897e0dd86aa17f5a79c217f08ac93",
+      "head": "a6c50c20dd6966829cd6013f174f966efe592c6b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chia_rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially added if: false to check-commit-signing, generator-benchmarks, and benchmarks.",
+          "evidence": "actionlint v1.7.12 exited 1 (log sha256 b7e3b91fe262ab33dad945f818d9dde5cd1e1fbee89f5c7dbcab22e655eaab9d) with [if-cond] constant expression \"false\" in condition on all three jobs.",
+          "lesson": "Chia-Network/chia_rs runs actionlint in build-wheels.yml; use a non-constant repository guard (github.repository == 'Chia-Network/chia_rs') instead of if: false.",
+          "outcome": "abandoned",
+          "title": "Constant if: false job guards"
+        },
+        {
+          "description": "Appended two {debug} commits (3d2264518980fa23f122129c4586609931129553 and a6c50c20dd6966829cd6013f174f966efe592c6b) guarding check-commit-signing, generator-benchmarks, and benchmarks with if: github.repository == 'Chia-Network/chia_rs' and removing macos-latest from benchmark.yml tests.strategy.matrix.os.",
+          "evidence": "actionlint v1.7.12 exit 0 (sha256 9d34cdaec053c6005199c08f2bac628bd8c087303faa26fd8ab58c3e22216ff5); prettier@3.9.10 exit 0 (sha256 17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20); riscv64 container check exit 0 (sha256 20483e1be5a85b093eef0ceb9f2dde41124fc64f19d0a50290f48c4305192183).",
+          "lesson": "Guarding fork-disabled jobs with github.repository == '<upstream>' skips them on the fork while keeping both actionlint and Prettier green.",
+          "outcome": "adopted",
+          "title": "Repository-guarded {debug} commits for check-commit-signing.yml and benchmark.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable check-commit-signing in .github/workflows/check-commit-signing.yml via a {debug} commit",
+          "why": "Check commit signing failed on unsigned development commit bcafdecd70e897e0dd86aa17f5a79c217f08ac93 (run 49869064585); owner authorized Option 1 in riseproject-dev/porting-agent#32."
+        },
+        {
+          "what": "Remove macos-latest from tests matrix and disable self-hosted benchmark jobs in .github/workflows/benchmark.yml via a {debug} commit",
+          "why": "Run 49869064641 cancelled 4 macos-latest jobs (no_runner) and 3 self-hosted benchmark runner jobs (unknown); owner authorized Option 1 in riseproject-dev/porting-agent#32."
+        },
+        {
+          "what": "Validate workflow edits with actionlint v1.7.12, Prettier 3.9.10, riscv64 container check, and 3-reviewer review loop",
+          "why": "Ensure fork CI (including prettier.yml and build-wheels.yml's actionlint job) passes cleanly."
+        }
+      ],
+      "contribution_id": "chia-network--chia_rs/32",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "actionlint v1.7.12 exit 1 (log sha256 b7e3b91fe262ab33dad945f818d9dde5cd1e1fbee89f5c7dbcab22e655eaab9d); resolved by switching to if: github.repository == 'Chia-Network/chia_rs'.",
+          "what": "actionlint rejected initial if: false guards with [if-cond]"
+        }
+      ],
+      "history_digest": "9eeccd8d34b2af3af466a5713fcf351032bd40ca5285154d4625a4aad6ac8cec",
+      "open_items": [
+        "Workflow .github/workflows/build-wheels.yml (ID 456668427) is still disabled_manually on riseproject-upstreaming/chia_rs and must be enabled on the fork for build-wheels-riscv64 to run in fork CI.",
+        "Once build-wheels.yml is enabled on the fork, its macos-latest / macos-15 / [Linux, ARM64] matrix entries may cancel as unavailable fork runners and need a follow-up {debug} commit."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/build-wheels.yml has macos-15, macos-15-intel, [Linux, ARM64], and macos-latest matrix entries that will likely cancel on the fork once workflow 456668427 is enabled.",
+            "resolution": "Deferred because build-wheels.yml is currently disabled_manually on the fork and produced no cancelled jobs in ci-1499392622-49869064789-1; tracked in open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Unavailable non-riscv64 runners in build-wheels.yml will cancel once enabled"
+          }
+        ],
+        "round_digests": [
+          "92da333777da6929447b537e3991385c478022be20db63beb73c1873c66d1fbb"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series 92da333777da6929447b537e3991385c478022be20db63beb73c1873c66d1fbb. Verdicts: OK, OK with notes, OK (0 P0, 0 P1, 1 optional P2 deferred)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two {debug} commits on riscv64-dev per owner Option 1 steering (riseproject-dev/porting-agent#32) to disable check-commit-signing.yml and the macos-latest and self-hosted benchmark jobs in benchmark.yml on the fork using actionlint-clean repository guards; verified with actionlint, Prettier, riscv64 container check, and a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container workflow verification (uname -m == riscv64 and YAML guard/matrix assertions)",
+          "evidence": "exit 0 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702, log sha256 20483e1be5a85b093eef0ceb9f2dde41124fc64f19d0a50290f48c4305192183",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint v1.7.12 -color -shellcheck shellcheck across ./fork",
+          "evidence": "exit 0, log sha256 9d34cdaec053c6005199c08f2bac628bd8c087303faa26fd8ab58c3e22216ff5",
+          "result": "passed"
+        },
+        {
+          "check": "prettier@3.9.10 --config fork/.prettierrc.yml --check on modified workflows",
+          "evidence": "exit 0, log sha256 17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+          "result": "passed"
+        },
+        {
+          "check": "Fork workflow state check via github-authenticated actions_list",
+          "evidence": "Confirmed build-wheels.yml (456668427) remains disabled_manually on riseproject-upstreaming/chia_rs while check-commit-signing.yml, benchmark.yml, prettier.yml, audit-check.yml, and dependency-review.yml are active.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chia_rs/32@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:23:40.581268+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50791776334"
+    }
+  },
+  "digests": {
+    "report": "37abf31a5df0cd5d5d65ec1386a164f36f189ed9bd07659f694359eb790a8b06"
+  },
+  "evidence_id": "report-chia-network--chia_rs--32-r3-50791776334",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two {debug} commits on riscv64-dev per owner Option 1 steering (riseproject-dev/porting-agent#32) to disable check-commit-signing.yml and the macos-latest and self-hosted benchmark jobs in benchmark.yml on the fork using actionlint-clean repository guards; verified with actionlint, Prettier, riscv64 container check, and a 3-reviewer review loop."
+}

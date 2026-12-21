@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-21T12:04:32.231604+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435256125,
+      "run_id": "50787454704"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "714bc596513a370b0e58f6b0d3cce4a43c80e4d2",
+    "head_before": "9da4adffced88688d054f7d1d959130cb24a5c55",
+    "patch": {
+      "base": "9da4adffced88688d054f7d1d959130cb24a5c55",
+      "head": "714bc596513a370b0e58f6b0d3cce4a43c80e4d2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zstd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false to jobs.build_wheels in all 13 failing PR legacy workflows, removed macos-15-intel and macos-latest from strategy.matrix.os in .github/workflows/build-wheels.yml, and added 13 matrix.exclude entries for os.matrix=linux on cp27-*, cp35-*..cp311-*, and pp37-*..pp311-*.",
+          "evidence": "linux/riscv64 Docker YAML and matrix check exited 0 (28 active jobs: 3 riscv64/x86_64/aarch64 Linux rows, 3 PyPy Linux rows, 22 Windows rows, 0 macOS, 0 failing i686; log SHA-256 4e8d69806be2c6d5cf1101a1c684c8bff86d8a22500b09dfe66ea3d4d31175f9). All 3 reviewers returned Verdict: OK.",
+          "lesson": "Using matrix.exclude scoped to os.matrix=linux disables the 13 failing Linux i686 rows without disturbing passing Windows/Windows-arm64 rows, and {debug}-only edits keep legacy workflows out of upstream scope.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling failing legacy workflows and macOS/i686 build-wheels rows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json (owner decision seq 24 authorizing Option 1), plan.json, and all 86 fork workflow runs on head 9da4adffced88688d054f7d1d959130cb24a5c55",
+          "why": "Confirm the exact 13 failing PR legacy workflows, the cancelled macos-latest jobs, and the 13 failing Linux i686 rows in build-wheels.yml run 50129391923"
+        },
+        {
+          "what": "Appended a single fork-only {debug} commit setting if: false on jobs.build_wheels in the 13 failing legacy workflows, removing macos-* from build-wheels.yml matrix.os, and excluding the 13 failing Linux i686 rows",
+          "why": "Implement Option 1 so fork PR CI can turn green while keeping cp312-*/cp313-*/cp314-* (x86_64, aarch64, riscv64) and Windows jobs active"
+        },
+        {
+          "what": "Validated all 43 workflow YAML files and build-wheels.yml matrix in the linux/riscv64 Docker image and ran Round 1 of the independent review loop (3 fresh reviewers)",
+          "why": "Verify workflow syntax, matrix coverage, scope compliance, and security before delivering the patch"
+        }
+      ],
+      "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "apt-get for external libzstd-dev failed 403 on ports.ubuntu.com (egress policy) and bundled libzstd -O3 build timed out at 600s on zstd_lazy.c; no C/Python sources changed and all 3 riscv64 wheel jobs already passed on fork CI in run 50129391923.",
+          "what": "Optional full bundled libzstd 1.5.7 C compilation in QEMU riscv64 container"
+        }
+      ],
+      "history_digest": "0ed6c37694d6c144351a8c7ea85ab450394f49744f99a278e7b59a1e8b97bda5",
+      "open_items": [
+        "Observe fork PR #1 CI on head 714bc596513a370b0e58f6b0d3cce4a43c80e4d2 to confirm all active workflows (including build-wheels.yml riscv64, x86_64, aarch64, and Windows jobs) pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "58ac9e6d007ab423850925425fd0b393b3cf06bfa22fe0a315bdb47dd43f5b8d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series.mbox (SHA-256 58ac9e6d007ab423850925425fd0b393b3cf06bfa22fe0a315bdb47dd43f5b8d). All 3 reviewers returned Verdict: OK with zero findings, confirming valid YAML and matrix exclusions, exact match to the 13 failing legacy workflows and macOS/i686 rows authorized by Option 1, intact riscv64/x86_64/aarch64/Windows coverage, and no security or scope issues."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-sergey-dryabzhinsky--python-zstd--25-r4-50187697881 (abandoned approach: Rule 3 {debug} commit to disable failing untouched workflows/jobs)",
+          "new_evidence": "Owner @luhenry (authority: true) explicitly authorized Option 1 in history conversation seq 24 on https://github.com/riseproject-dev/porting-agent/issues/25 (2026-12-21T10:55:25Z), approving a fork-only {debug} commit disabling the 13 failing legacy workflows plus macos-* and untouched i686 rows in .github/workflows/build-wheels.yml."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit 714bc596513a370b0e58f6b0d3cce4a43c80e4d2 disabling the 13 failing legacy workflows plus macos-* and the 13 failing untouched Linux i686 rows in .github/workflows/build-wheels.yml per Option 1 authorized by @luhenry on riseproject-dev/porting-agent#25, keeping riscv64/x86_64/aarch64 and Windows jobs active.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker YAML and build-wheels.yml matrix verification",
+          "evidence": "exit 0, uname -m=riscv64, all 43 workflow YAML files valid, 28 active build-wheels.yml jobs (3 riscv64 rows, 0 macOS, 0 failing i686), log SHA-256 4e8d69806be2c6d5cf1101a1c684c8bff86d8a22500b09dfe66ea3d4d31175f9",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop Round 1 (3 fresh read-only reviewers)",
+          "evidence": "All 3 reviewers returned Verdict: OK with 0 findings on series.mbox SHA-256 58ac9e6d007ab423850925425fd0b393b3cf06bfa22fe0a315bdb47dd43f5b8d",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T10:58:41.711008+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50787454704"
+    }
+  },
+  "digests": {
+    "report": "9e1464e4bed9d566d7ea3579bf885e3cab5e18b2a448fe50ca7ad3bd530c8a8b"
+  },
+  "evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r5-50787454704",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit 714bc596513a370b0e58f6b0d3cce4a43c80e4d2 disabling the 13 failing legacy workflows plus macos-* and the 13 failing untouched Linux i686 rows in .github/workflows/build-wheels.yml per Option 1 authorized by @luhenry on riseproject-dev/porting-agent#25, keeping riscv64/x86_64/aarch64 and Windows jobs active."
+}

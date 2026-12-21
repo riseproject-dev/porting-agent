@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T12:04:32.231604+00:00",
+  "cause": {
+    "id": "50793885431",
+    "type": "result"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No branch or code changes are required for https://github.com/igraph/python-igraph/pull/915 (head a4c825e0705f35d589fa5bd5f61dc7532210ab54).\n\nChecklist of reason constraints:\n- [x] `review-28992184-915-7813726549`: Upstream maintainer `@szhorvat` commented on https://github.com/igraph/python-igraph/pull/915#issuecomment-7813726549 asking to check the copyright assignment box at the end of the PR description. After the prior worker escalated this in revision 4 (`report-igraph--python-igraph--45-r",
+    "report_evidence_id": "report-igraph--python-igraph--45-r5-50793885431",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50796245772
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

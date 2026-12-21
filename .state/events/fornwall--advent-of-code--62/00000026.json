@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T12:04:32.231604+00:00",
+  "cause": {
+    "id": "50791780107",
+    "type": "result"
+  },
+  "contribution_id": "fornwall--advent-of-code/62",
+  "details": {
+    "branch_head": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "previous_head": "2b639ae21f34bd0f9bb4320d6f08ddbcd771259b",
+    "report_evidence_id": "report-fornwall--advent-of-code--62-r7-50791780107",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50796245772
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

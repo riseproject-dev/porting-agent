@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-21T12:04:32.231604+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435212519,
+      "run_id": "50791780107"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "head_before": "2b639ae21f34bd0f9bb4320d6f08ddbcd771259b",
+    "patch": {
+      "base": "2b639ae21f34bd0f9bb4320d6f08ddbcd771259b",
+      "head": "510474e14a55a5f8aec80366a0750c755849d6c1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/advent-of-code"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: github.repository == 'fornwall/advent-of-code' to jobs.test-wasm in .github/workflows/ci.yml and kept node-version: [ '20.x', 'latest' ] intact, amending 2b639ae2 -> 510474e1 via rewrite from base_sha b5d0e717.",
+          "evidence": "PyYAML exit 0; actionlint v1.7.12 exit 0; linux/riscv64 env check exit 0 (log sha256 707ea92bc5316874f7ebd3555ca872112867cad298685467aeb4a0a69fe86316); linux/riscv64 make test-python exit 0 (log sha256 c319dc64863d2303100f6265f98a6c2f3b6b610e63884355df06735c74bbb3da); review loop round 1 returned 3x OK.",
+          "lesson": "Using if: github.repository == 'fornwall/advent-of-code' on a matrix job skips all matrix rows on the fork while passing actionlint without empty-matrix or constant-expression [if-cond] errors.",
+          "outcome": "adopted",
+          "title": "Gate jobs.test-wasm with repository condition in existing {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI run 50104602488 on head 2b639ae21f34bd0f9bb4320d6f08ddbcd771259b, owner steering comment 7910191308 on riseproject-dev/porting-agent#62, and upstream CI runs on fornwall/advent-of-code.",
+          "why": "Confirm test-wasm (latest) was the sole failing job (Node.js v27 WebAssembly.Module() CompileError unrelated to riscv64) and verify how to disable it cleanly in the existing {debug} commit without breaking actionlint or dependent jobs."
+        },
+        {
+          "what": "Amended existing {debug} commit 2b639ae2 -> 510474e1 on top of c5f130ab (delivered via rewrite from base_sha b5d0e717) adding if: github.repository == 'fornwall/advent-of-code' to jobs.test-wasm and restoring node-version: [ '20.x', 'latest' ].",
+          "why": "Follow owner steering to disable test-wasm (latest) in the existing {debug} commit while avoiding actionlint empty-matrix or [if-cond] constant-expression errors and leaving non-{debug} commit 3ea81461 untouched."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "03870f85a3ed427b11a51738e2f9543d557b3ce01841bcef8eb9b34b5eeb5960",
+      "open_items": [
+        "Observe fork PR CI on riseproject-upstreaming/advent-of-code#1 after push to confirm test-wasm is skipped and all remaining jobs including test-python-wheels-riscv64 and actionlint pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8ab049b0d262092c6f69829709fa939050aadd8744a09ae1ee6b7c985cde06b2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions). All 3 returned OK with zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Amended the existing fork-only {debug} commit (2b639ae2 -> 510474e1) via rewrite from base_sha to disable test-wasm (both 20.x and latest) on the fork using if: github.repository == 'fornwall/advent-of-code' per owner steering on issue #62 (comment 7910191308), resolving the sole failing job test-wasm (latest) in fork CI run 50104602488. Verified with PyYAML, actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (3x OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML syntax check on fork/.github/workflows/*.yml",
+          "evidence": "exit 0 across ci.yml, codeql.yml, release.yml, tag-release.yml",
+          "result": "passed"
+        },
+        {
+          "check": "actionlint v1.7.12 on fork/.github/workflows/",
+          "evidence": "exit 0, zero lint errors or warnings",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 environment check (uname -m, python3, RUSTUP_TOOLCHAIN=stable rustc)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, rustc 1.100.1, log sha256 707ea92bc5316874f7ebd3555ca872112867cad298685467aeb4a0a69fe86316",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312-cp312-linux_riscv64 wheel and passed tests, log sha256 c319dc64863d2303100f6265f98a6c2f3b6b610e63884355df06735c74bbb3da",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on GitHub Actions",
+          "evidence": "Executes automatically after push to riseproject-upstreaming/advent-of-code riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:23:40.581268+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50791780107"
+    }
+  },
+  "digests": {
+    "report": "7950f167ad68aabe480741a4fee82c1214fb0512c0237339eb73fae54cf121e0"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r7-50791780107",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Amended the existing fork-only {debug} commit (2b639ae2 -> 510474e1) via rewrite from base_sha to disable test-wasm (both 20.x and latest) on the fork using if: github.repository == 'fornwall/advent-of-code' per owner steering on issue #62 (comment 7910191308), resolving the sole failing job test-wasm (latest) in fork CI run 50104602488. Verified with PyYAML, actionlint v1.7.12, linux/riscv64 make test-python, and 1 review round (3x OK)."
+}
