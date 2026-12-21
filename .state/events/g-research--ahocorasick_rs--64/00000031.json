@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T17:07:03.515198+00:00",
+  "cause": {
+    "id": "50843315011",
+    "type": "result"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code change is required on `riscv64` (`922c70fe75ef3087e96df6b617560ae743b1cbd8`).\n\nChecklist:\n- `review-358014052-198-7915993018` (`@itamarst` comment on https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018 asking \"Doesn't seem like there are many risc v runners?\"): This was a question about why the 7 `ubuntu-24.04-riscv` jobs remained queued in upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 (while all 28 non-riscv jobs passed).",
+    "report_evidence_id": "report-g-research--ahocorasick_rs--64-r6-50843315011",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50853619646
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

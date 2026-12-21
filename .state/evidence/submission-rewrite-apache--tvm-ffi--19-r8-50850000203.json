@@ -1,0 +1,26 @@
+{
+  "collected_at": "2026-12-21T17:07:03.515198+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "approved_head": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+    "artifact": {
+      "artifact_id": 17460187160,
+      "expires_at": "2027-01-20T16:58:34Z",
+      "run_id": "50850000203"
+    },
+    "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+    "reasons": [
+      "check: the title 'Enable Linux riscv64 wheels and tests' starts with none of the prefixes ['[CI]', '[BUILD]', '[FIX]', '[FEAT]', '[DOC]', 'ci:', 'fix(packaging):', 'chore(ci):']"
+    ],
+    "verdict": "fail"
+  },
+  "digests": {
+    "series": "169c2d16cc70a6434891645e4e3a2a99bfcf702f91038c974a982ad99178d7ef"
+  },
+  "evidence_id": "submission-rewrite-apache--tvm-ffi--19-r8-50850000203",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite did not pass:\n- check: the title 'Enable Linux riscv64 wheels and tests' starts with none of the prefixes ['[CI]', '[BUILD]', '[FIX]', '[FEAT]', '[DOC]', 'ci:', 'fix(packaging):', 'chore(ci):']"
+}

@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-21T17:07:03.515198+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17461270763,
+      "run_id": "50843315011"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code change is required on `riscv64` (`922c70fe75ef3087e96df6b617560ae743b1cbd8`).\n\nChecklist:\n- `review-358014052-198-7915993018` (`@itamarst` comment on https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018 asking \"Doesn't seem like there are many risc v runners?\"): This was a question about why the 7 `ubuntu-24.04-riscv` jobs remained queued in upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 (while all 28 non-riscv jobs passed). Following the r5 `needs_clarification` escalation, the owner `@luhenry` answered `@itamarst` directly on the upstream PR (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914) explaining how to install the RISC-V GitHub Runners App on `G-Research`, and resumed the task on https://github.com/riseproject-dev/porting-agent/issues/64#issuecomment-7918001987 (\"I have answered on the upstream PR myself\"). No newer review comments or change requests exist on PR #198.\n- `ci-1499915738-50133500211-1`: Fork CI run https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211 passed across all 7 `ubuntu-24.04-riscv` matrix legs (`3.11` through `3.15t`) on the approved native runner topology.\n- `plan-g-research--ahocorasick_rs--64-r0`: Commit `922c70fe75ef3087e96df6b617560ae743b1cbd8` matches the verified plan and `.github/workflows/main.yml` history (native `ubuntu-24.04-arm` precedent from #121). Local `linux/riscv64` reproduction in the pinned image confirmed `ahocorasick_rs-1.0.4` builds, passes `flake8`, `mypy --strict`, `black --check`, and passes all 69 `pytest` tests.",
+        "expected_head": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "prerequisite_resolved",
+        "validation_not_performed": [
+          "Did not run gh act (not needed because no workflow file was modified).",
+          "Upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 ubuntu-24.04-riscv jobs remain queued until G-Research installs the RISE RISC-V Runners GitHub App."
+        ],
+        "validation_performed": [
+          "Verified upstream PR https://github.com/G-Research/ahocorasick_rs/pull/198 comments, reviews, inline review threads, and check runs via github-authenticated: confirmed @luhenry replied to @itamarst in comment 7917969914 and no new review comments or change requests exist.",
+          "Verified fork branch `riscv64` is clean at `922c70fe75ef3087e96df6b617560ae743b1cbd8` (`Add Linux riscv64 runner to CI`).",
+          "Executed direct linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: uname -m reported riscv64, built ahocorasick_rs-1.0.4-cp312-cp312-linux_riscv64.whl, flake8/mypy --strict/black --check clean, and 69/69 pytest tests passed (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that @itamarst's only comment (7915993018) was a question about riscv64 runner availability, that @luhenry answered it directly on G-Research/ahocorasick_rs#198 (comment 7917969914) and resumed revision 5 noting the reply, and that no other review feedback or code change request exists.",
+          "evidence": "https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914, https://github.com/riseproject-dev/porting-agent/issues/64#issuecomment-7918001987, and passing linux/riscv64 Docker reproduction (log sha256 7ca21390007d5f5a0e2b0e7ab8ad721338273d3ef68abfa9a871047813fb3573).",
+          "lesson": "When the owner answers an upstream maintainer's question directly on the upstream PR and resumes without requesting a topology change, keep the approved native runner series unchanged and return no_change.",
+          "outcome": "adopted",
+          "title": "Return no_change because owner answered maintainer question upstream"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, tracking issue #64, and live upstream PR G-Research/ahocorasick_rs#198 comments, reviews, inline threads, and check runs",
+          "why": "Confirm the owner's resolution to the r5 clarification question and check whether any new maintainer feedback requires a code change."
+        },
+        {
+          "what": "Ran direct linux/riscv64 build, lint, and pytest validation of unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 in the pinned reproduction image",
+          "why": "Satisfy mandatory riscv64 reproduction verification for a no_change upstream_revision Result."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "0b9e0497c8e54e8b6e3e5f9a1c56f1e9a60bda47a28a420633d9fcebca8747bc",
+      "open_items": [
+        "Await @itamarst / G-Research response on G-Research/ahocorasick_rs#198 on installing https://github.com/apps/rise-risc-v-runners so the 7 queued ubuntu-24.04-riscv jobs in run 50780839230 can execute."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change for upstream_revision on G-Research/ahocorasick_rs#198: the owner (@luhenry) already answered @itamarst's question about riscv64 runner availability directly on the upstream PR (comment 7917969914) and resumed the contribution without requesting a code change. Verified the unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 builds and passes all 69 pytest tests and linters in the pinned linux/riscv64 image.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #198 comments, reviews, inline threads, and check runs",
+          "evidence": "2 conversation comments (7915993018 by @itamarst, 7917969914 by @luhenry), 0 reviews, 0 review threads; 28/35 check runs succeeded and 7 ubuntu-24.04-riscv jobs queued.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 build, flake8, mypy --strict, black --check, and pytest in pinned image",
+          "evidence": "exit 0, built ahocorasick_rs-1.0.4-cp312-cp312-linux_riscv64.whl, 5 source files clean in flake8/mypy/black, 69/69 pytest passed in 60.61s, log sha256 7ca21390007d5f5a0e2b0e7ab8ad721338273d3ef68abfa9a871047813fb3573.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:59:40.446959+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "50843315011"
+    }
+  },
+  "digests": {
+    "report": "72eb3e459bbff85a232744effd76813518fbe74903d54e6675b29d76ef0954da"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r6-50843315011",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change for upstream_revision on G-Research/ahocorasick_rs#198: the owner (@luhenry) already answered @itamarst's question about riscv64 runner availability directly on the upstream PR (comment 7917969914) and resumed the contribution without requesting a code change. Verified the unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 builds and passes all 69 pytest tests and linters in the pinned linux/riscv64 image."
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -79,16 +79,8 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-193168427-85-7913583375"
-  ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T14:28:33.364852+00:00"
-  },
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "plan-aiortc--pylsqpack--48-r0",
   "prerequisite_ids": [],
@@ -115,7 +107,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 9,
+  "revision": 10,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -132,7 +124,7 @@
     "number": 48,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/48"
   },
-  "updated_at": "2026-12-21T14:28:33.364852+00:00",
+  "updated_at": "2026-12-21T17:07:03.515198+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",

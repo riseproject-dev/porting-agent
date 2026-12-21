@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -79,16 +79,8 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-138597567-162-7853303665"
-  ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T12:32:14.339946+00:00"
-  },
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "plan-marcelm--dnaio--41-r0",
   "prerequisite_ids": [],
@@ -116,7 +108,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 8,
+  "revision": 9,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -134,7 +126,7 @@
     "number": 41,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/41"
   },
-  "updated_at": "2026-12-21T12:32:14.339946+00:00",
+  "updated_at": "2026-12-21T17:07:03.515198+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",
