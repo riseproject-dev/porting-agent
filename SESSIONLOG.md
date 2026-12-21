@@ -438,3 +438,4 @@ One bullet per commit, oldest first: what changed and how.
 - `prompts/triage-tracking-issues.md` is a reusable prompt for reviewing the open tracking issues with the operator one at a time, checking the ledger on `origin/main` against GitHub before asking what to do.
 - `handoff.preparing` now has the project status `In Development` instead of `In Review`, through an entry in `issue_status.BOARD_STATE_NAMES`, since the submission is still being prepared and nothing is in review upstream; the issue status still follows the phase.
 - Fork provisioning refuses a request with `branch_conflict` whenever another live contribution develops on its fork, also while that branch is still at the base commit, instead of only when the branch would have to be moved.
+- The tick computes twelve tracking issues at once instead of four (`tick.ISSUE_THREADS`), to shorten the reconcile of every contribution.

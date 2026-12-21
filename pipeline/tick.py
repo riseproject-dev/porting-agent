@@ -2147,7 +2147,7 @@ def merge_report(into: dict, part: dict) -> None:
 
 
 # The tracking issues a tick computes at once (``_tick``).
-ISSUE_THREADS = 4
+ISSUE_THREADS = 12
 
 
 def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
