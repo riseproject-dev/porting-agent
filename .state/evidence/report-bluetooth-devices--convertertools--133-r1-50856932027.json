@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-21T18:21:18.421745+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "artifact": {
+      "artifact_id": 17463827864,
+      "run_id": "50856932027"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "head_before": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",
+    "patch": {
+      "base": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",
+      "head": "a953065c6a68b002f6e03adbc0356392e573261b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/convertertools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added 10 riscv64 QEMU rows (cp311, cp312, cp313, cp314, cp314t for musllinux and manylinux) on ubuntu-latest in .github/workflows/ci.yml and updated CIBW_BUILD to ${{ matrix.pyver }}-*. Omitted any {debug} commit because pull_request CI already runs on forks and build_wheels is intentionally post-release only.",
+          "evidence": "Commit a953065c6a68b002f6e03adbc0356392e573261b; riscv64 Docker build log sha256 a80ae0095b14ad2116b0fb0ff9a8945b7d5c321db3170d0306a6b55a083a4949 (exit 0, impl.cpython-312-riscv64-linux-gnu.so verified, 9/9 pytest passed); Round 2 review OK.",
+          "lesson": "Using CIBW_BUILD=${{ matrix.pyver }}-* prevents cp314 rows from also matching cp314t under QEMU; all build/test deps resolve as py3-none-any wheels from public PyPI.",
+          "outcome": "adopted",
+          "title": "QEMU per-Python-version riscv64 matrix rows with hyphenated CIBW_BUILD"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream convertertools git history, CI runs, and Bluetooth-Devices riscv64 precedent, then added 10 riscv64 QEMU rows to jobs.build_wheels in .github/workflows/ci.yml.",
+          "why": "Plan plan-bluetooth-devices--convertertools--133-r0 and maintainer @bdraco's precedent (Bluetooth-Devices/dbus-fast#620, fnv-hash-fast#153) require per-Python-version QEMU rows on ubuntu-latest matching armv7l."
+        },
+        {
+          "what": "Built convertertools with REQUIRE_CYTHON=1 and ran pytest inside the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Mandatory riscv64 reproduction and verification that build_ext.py produces a compiled impl.*.so extension rather than silently falling back to pure Python."
+        },
+        {
+          "what": "Ran 2-round independent review loop and amended the commit to fix CIBW_BUILD=${{ matrix.pyver }}-*.",
+          "why": "Round 1 caught that CIBW_BUILD=cp314* also matched cp314t-*, duplicating slow QEMU builds and causing artifact filename collisions."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--convertertools/133",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "repro-build-test.log sha256 b64dc19b735f255e8c1f8eae70f585fbcc33f2cf02b4a9b904a24822ae6b556f; resolved in rerun by installing pytest-cov 7.1.0 and passing -o pythonpath= -o addopts='-v -Wdefault' (exit 0).",
+          "what": "Initial riscv64 pytest invocation exited 4 because pyproject.toml addopts passes --cov=convertertools without pytest-cov installed."
+        }
+      ],
+      "history_digest": "e7d127fb4cbd5dfc2c95bcb8efae09aeed8756811799377c5dcc460ed875242b",
+      "open_items": [
+        "Pre-existing upstream behavior: REQUIRE_CYTHON: 1 in build_wheels is not forwarded via CIBW_ENVIRONMENT_PASS_LINUX and build_ext.py suppresses compile errors; out of scope for this PR (build_ext.py outside allowed_paths) and verified not to occur on linux/riscv64."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers flagged that build_wheels is gated on needs.release.outputs.released == 'true' so no riscv64 wheel job runs on fork PRs without a {debug} commit.",
+            "resolution": "Withdrawn in Round 2: pull_request CI already runs without repo guards, Rule 3 forbids adding push: riscv64-dev, altering release gating, or disabling upload_pypi, and a {debug} prefix fails commitlint.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Missing {debug} commit to un-gate post-release build_wheels on fork"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Without a trailing hyphen, CIBW_BUILD=cp314* matches both cp314-* and cp314t-*, duplicating slow QEMU builds and causing artifact filename collisions in upload_pypi.",
+            "resolution": "Changed CIBW_BUILD to ${{ matrix.pyver }}-* in .github/workflows/ci.yml (commit a953065c6a68b002f6e03adbc0356392e573261b) and verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "CIBW_BUILD=${{ matrix.pyver }}* causes cp314 rows to also match cp314t"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "REQUIRE_CYTHON: 1 is not passed into Linux containers via CIBW_ENVIRONMENT_PASS_LINUX and build_ext.py suppresses BuildExt exceptions across all Linux architectures.",
+            "resolution": "Deferred as pre-existing upstream behavior outside allowed_paths; local riscv64 Docker build verified impl.cpython-312-riscv64-linux-gnu.so compiles and loads cleanly.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing REQUIRE_CYTHON forwarding and build_ext.py error suppression"
+          }
+        ],
+        "round_digests": [
+          "06a080eb9bd3bc2b9f94a10128326e5137c68bd00d37ad7e6792e6c06e38f56d",
+          "22f49779ee5dfa0ae2005e4ad93633eecd88259ed202aed7811de81a998384bc"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 raised a P0 on omitting a {debug} commit, a P1 on CIBW_BUILD=cp314* matching cp314t, and a pre-existing P2 note. Fixed the P1 by changing CIBW_BUILD to ${{ matrix.pyver }}-* and re-reviewed in Round 2; all 3 reviewers confirmed the P1 fix, withdrew the P0 under Rule 3 and commitlint constraints, and returned OK / OK with notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added 10 riscv64 QEMU wheel-build matrix rows (cp311-cp314t for manylinux and musllinux on ubuntu-latest) and fixed CIBW_BUILD to include a trailing hyphen in .github/workflows/ci.yml; verified compiled Cython impl.*.so wheel build and 9/9 pytest pass on linux/riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix row counts for .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exited 0; 22 include rows total, 10 riscv64 rows.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build with REQUIRE_CYTHON=1 and .so extension verification",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 a80ae0095b14ad2116b0fb0ff9a8945b7d5c321db3170d0306a6b55a083a4949); built convertertools-1.1.0-cp312-cp312-linux_riscv64.whl containing convertertools/impl.cpython-312-riscv64-linux-gnu.so.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 unit tests against installed compiled wheel",
+          "evidence": "pytest 9.2.0 + pytest-cov 7.1.0 loaded impl.cpython-312-riscv64-linux-gnu.so and passed 9/9 tests in tests/test_impl.py in 0.32s.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel v3.2.0 10-target QEMU run and fork PR CI",
+          "evidence": "build_wheels is post-release only; lint, commitlint, test, benchmark, and release-dry-run will execute on the fork development PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bluetooth-devices--convertertools/133@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T17:07:03.515198+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50856932027"
+    }
+  },
+  "digests": {
+    "report": "b943a05a1b4cac7ce637c3d4b07497011f9e1bd2605a85ed4ac0ce82a6b48d58"
+  },
+  "evidence_id": "report-bluetooth-devices--convertertools--133-r1-50856932027",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added 10 riscv64 QEMU wheel-build matrix rows (cp311-cp314t for manylinux and musllinux on ubuntu-latest) and fixed CIBW_BUILD to include a trailing hyphen in .github/workflows/ci.yml; verified compiled Cython impl.*.so wheel build and 9/9 pytest pass on linux/riscv64."
+}

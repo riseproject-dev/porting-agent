@@ -1,0 +1,662 @@
+{
+  "collected_at": "2026-12-21T18:21:18.421745+00:00",
+  "contribution_id": "cher-nov--cryptg/141",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ ubuntu-22.04, windows-2022, macos-15 ]\n        arch: [ auto ]\n        rust_target: [ '' ]\n        include:\n          - os: ubuntu-22.04\n            arch: aarch64\n            rust_target: ''\n          - os: windows-11-arm\n            arch: ARM64\n            rust_target: 'aarch64-pc-windows-msvc'\n          - os: macos-15\n            arch: arm64\n            rust_target: 'aarch64-apple-darwin'",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "@@ -29,6 +29,9 @@ jobs:\n         include:\n           - os: ubuntu-22.04\n             arch: aarch64\n             rust_target: ''\n+          - os: ubuntu-22.04\n+            arch: riscv64\n+            rust_target: ''\n           - os: windows-11-arm\n             arch: ARM64\n             rust_target: 'aarch64-pc-windows-msvc'\n@@ -40,7 +43,7 @@ jobs:\n       - name: Enable zram\n         # prevent OOM killer from killing cargo (especially aarch64)\n         # PERCENTAGE=100 is safe: https://fedoraproject.org/wiki/Changes/Scale_ZRAM_to_full_memory_size\n-        if: ${{ matrix.os == 'ubuntu-22.04' && matrix.arch == 'aarch64' }}\n+        if: ${{ matrix.os == 'ubuntu-22.04' && (matrix.arch == 'aarch64' || matrix.arch == 'riscv64') }}\n         run: |\n           sudo apt-get update -yq\n@@ -51,7 +54,7 @@ jobs:\n       - uses: actions/checkout@v4\n       - uses: docker/setup-qemu-action@v3\n-        if: ${{ matrix.arch == 'aarch64' }}\n+        if: ${{ matrix.arch == 'aarch64' || matrix.arch == 'riscv64' }}\n         name: Set up QEMU",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "rustup stable installed via curl in CIBW_BEFORE_ALL_LINUX",
+            "actions/setup-python@v4 (build_sdist job only)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: enable Windows ARM64 wheel builds on windows-11-arm",
+          "ci: upload the wheels to pypi too, not just the sdist",
+          "Upgrade pyo3 to add support for free-thread builds (#51)",
+          "Fix ZRAM kmod not installed in CI (#34)",
+          "Build wheels for macOS arm64 (#27)",
+          "Add linux aarch64 wheel build support (#12)"
+        ],
+        "observations": "Commit messages are short, imperative, single-line subjects without trailing periods (67/69 have no trailing period; 53/69 have no body; only 4/69 include `Signed-off-by:`). Recent CI PRs (`#57`, `#58`, and earlier zram commits) use a lowercase `ci: ` prefix followed by a lowercase imperative summary (for example `ci: enable Windows ARM64 wheel builds on windows-11-arm`), while older commits use capitalized imperative subjects without a prefix. PRs are typically squash-merged or merged as 1-2 clean commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 69,
+          "range": "313e95e4..b6c5ecf8 (all 69 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 69 non-merge commits on `master` (`313e95e4..b6c5ecf8`), including the 26 commits touching `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/cher-nov/cryptg/commits/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4"
+          }
+        ],
+        "title_lengths": {
+          "max": 247,
+          "median": 33,
+          "p90": 56
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no CONTRIBUTING.md, CONTRIBUTING.rst, DEVELOPMENT.md, or docs/ directory exists.",
+            "url": "https://github.com/cher-nov/cryptg/tree/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4"
+          },
+          {
+            "finding": "`.github/` directory listing contains only `workflows/` and no contributing documents.",
+            "url": "https://github.com/cher-nov/cryptg/tree/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no PULL_REQUEST_TEMPLATE.md, pull_request_template.md, or docs/ directory exists.",
+            "url": "https://github.com/cher-nov/cryptg/tree/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4"
+          },
+          {
+            "finding": "`.github/` directory listing contains only `workflows/` and no pull request template files.",
+            "url": "https://github.com/cher-nov/cryptg/tree/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the change minimal and strictly scoped to `.github/workflows/wheels.yml`.",
+          "Ensure every job in the `Build` workflow passes on GitHub Actions before requesting merge.",
+          "Preserve the `artifact-${{matrix.os}}-${{matrix.arch}}` naming convention so `upload_pypi` automatically picks up the new wheels via `pattern: artifact*`.",
+          "Use accurate `pypa/cibuildwheel@v4.3.5` options without deprecated flags."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, accurate changes to `.github/workflows/wheels.yml` aligned with the pinned `cibuildwheel` v4.3.5 options, verified by a green GitHub Actions run.",
+                "login": "cher-nov",
+                "review_urls": [
+                  "https://github.com/cher-nov/cryptg/pull/55#discussion_r4462604113",
+                  "https://github.com/cher-nov/cryptg/pull/58#pullrequestreview-5821607215"
+                ],
+                "role": "Repository owner and primary reviewer of recent workflow PRs"
+              },
+              {
+                "expectations": "Expects CI to pass cleanly across all platforms without breaking existing artifact naming (`artifact-${{matrix.os}}-${{matrix.arch}}`) consumed by `upload_pypi`.",
+                "login": "Lonami",
+                "review_urls": [
+                  "https://github.com/cher-nov/cryptg/pull/47#issuecomment-3109804351",
+                  "https://github.com/cher-nov/cryptg/pull/57#issuecomment-6669179596"
+                ],
+                "role": "Collaborator and release maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/wheels.yml (#58, #57, #55, #51, #47, #34, #27, #12)"
+        ],
+        "sources": [
+          {
+            "finding": "`@cher-nov` reviewed `.github/workflows/wheels.yml` in `#55`, verifying `cibuildwheel` v4.3.5 option compatibility.",
+            "url": "https://github.com/cher-nov/cryptg/pull/55#discussion_r4462604113"
+          },
+          {
+            "finding": "`@cher-nov` reviewed and approved the Windows ARM64 matrix addition in `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/cher-nov/cryptg/pull/58#pullrequestreview-5821607215"
+          },
+          {
+            "finding": "`@Lonami` reviewed CI changes in `.github/workflows/wheels.yml` and required the full workflow to pass before merging.",
+            "url": "https://github.com/cher-nov/cryptg/pull/47#issuecomment-3109804351"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cher-nov--cryptg/141",
+    "dependency_graph": {
+      "assessment": "`cryptg` has zero runtime Python dependencies and one indexed reverse dependent (`telethon` 1.46.0). This matches `setup.py` and PyPI 0.6.1 metadata (`requires_dist: null`). The graph does not model PEP 517 build-system requirements or Cargo crates; comparing against the checkout's `pyproject.toml` and `Cargo.lock` adds three pure-Python build dependencies (`setuptools-rust>=1.7.0`, `setuptools[core]>=68.0.0`, `wheel>=0.42.0`) and 36 pure-Rust crates (`pyo3` 0.30.1, `grammers-crypto` 0.7.0, and their transitive Rust dependencies), none of which block `linux/riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cryptg",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?dep ?depName ?spec WHERE {\n  ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cryptg> .\n  ?pkg core:directlyDependsOn ?dep .\n  OPTIONAL { ?dep core:identityName ?depName }\n} LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev ?revName ?revVer WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cryptg> .\n  OPTIONAL { ?rev core:isVersionOf ?revId . ?revId core:identityName ?revName }\n  OPTIONAL { ?rev core:hasVersion ?revVer }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          {
+            "rev": "https://packagegraph.github.io/d/pkg/pypi/index/any/telethon/1.46.0",
+            "revName": "telethon",
+            "revVer": "https://packagegraph.github.io/d/ver/pypi/index/telethon/1.46.0"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cryptg` is a small Rust/PyO3 Python extension providing AES-IGE and prime factorization for Telegram clients such as Telethon.",
+      "PyPI 0.6.1 ships 53 wheels across x86_64, aarch64, macOS arm64, and Windows, with no `riscv64` wheels and no prior upstream RISC-V issues or PRs.",
+      "Decision: `develop` (`configuration_integration`) scoped solely to `.github/workflows/wheels.yml`.",
+      "Next: add a `riscv64` row on `ubuntu-22.04` with QEMU and zram matching the existing `aarch64` precedent in `pypa/cibuildwheel@v4.3.5`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Dmitry D. Chernov (`@cher-nov`)",
+        "role": "Repository owner, co-author in setup.py, active PR reviewer and merger (approved #53, #55, #58).",
+        "sources": [
+          "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/setup.py",
+          "https://github.com/cher-nov/cryptg/pull/55#discussion_r4462604113",
+          "https://github.com/cher-nov/cryptg/pull/58#pullrequestreview-5821607215"
+        ]
+      },
+      {
+        "name": "Lonami Exo (`@Lonami`)",
+        "role": "Collaborator, original author in Cargo.toml and setup.py, release manager who publishes PyPI wheels and merges CI/feature PRs (#12, #27, #47, #51, #55, #57).",
+        "sources": [
+          "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/Cargo.toml",
+          "https://github.com/cher-nov/cryptg/pull/57#issuecomment-6669179596",
+          "https://github.com/cher-nov/cryptg/issues/42#issuecomment-2415809919"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The project uses PEP 517 (`pyproject.toml` with `build-backend = \"setuptools.build_meta\"` and `requires = [\"setuptools-rust>=1.7.0\", \"setuptools[core]>=68.0.0\", \"wheel>=0.42.0\"]`) and `setup.py` declaring `RustExtension(\"cryptg.cryptg\")` (`python_requires=\">=3.11\"`, version `0.6.1`). Wheels are built in `.github/workflows/wheels.yml` via `pypa/cibuildwheel@v4.3.5` with `CIBW_BEFORE_ALL_LINUX` installing the stable Rust toolchain via `rustup`, `CIBW_SKIP: '*musllinux*'`, and `CIBW_ENABLE: 'pypy'`. The source distribution is built in the `build_sdist` job (`python -m pip install -r requirements.txt && python setup.py sdist`), and `upload_pypi` publishes all `artifact*` outputs to PyPI on `v*` tags or manual `workflow_dispatch` with `publish: true`. Upstream has no automated test suite in the repository or in `wheels.yml`; downstream `riseproject-dev/python-wheels` runs a Python smoke test exercising `cryptg.encrypt_ige`, `cryptg.decrypt_ige`, and `cryptg.factorize_pq_pair`.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-rust",
+        "cargo",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for cryptg 0.6.1 lists 54 files: 53 wheels across manylinux_2_28_x86_64, manylinux_2_28_aarch64, macosx_11_0_arm64, win_amd64, and win32 (for cp39-cp315, cp314t, cp315t, pp311, pp312) plus cryptg-0.6.1.tar.gz, and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cryptg",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cryptg/"
+        },
+        {
+          "evidence": "GitHub Releases list four tagged releases (0.2, v0.3, v0.4, v0.5) containing release notes and source archives only; binary wheels are published exclusively to PyPI via upload_pypi in .github/workflows/wheels.yml.",
+          "kind": "github_release",
+          "name": "cher-nov/cryptg",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/cher-nov/cryptg/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as a Tier 2 target with host tools, installed directly inside Linux `cibuildwheel` containers by `CIBW_BEFORE_ALL_LINUX` (`curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain stable -y`). `pypa/cibuildwheel@v4.3.5` natively supports `CIBW_ARCHS: riscv64` using `manylinux_2_39_riscv64` images. `Cargo.lock` pins 36 pure-Rust crates (`pyo3` 0.30.1, `grammers-crypto` 0.7.0, `aes` 0.8.4, `sha1` 0.10.7, `sha2` 0.10.9, `num-bigint` 0.4.8, `libc` 0.2.191, etc.) with no C libraries, `-sys` crates, or non-portable assembly. All Python build dependencies (`setuptools-rust` 1.14.0, `setuptools` 84.2.1, `wheel` 0.48.0, `semantic-version` 2.10.0, `packaging` 26.4, `more-itertools` 11.2.1, `jaraco.text` 4.3.0, `jaraco.functools` 4.6.0) ship pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 5-line matrix and step-condition update to `.github/workflows/wheels.yml` on the fork branch.",
+        "Run the `Build` workflow on the fork and verify that `Build wheels on riscv64 for ubuntu-22.04` completes within runner limits and produces `manylinux_*_riscv64.whl` artifacts.",
+        "Verify that `CIBW_ENABLE: 'pypy'` does not fail the `riscv64` job and that existing platform jobs remain green.",
+        "If QEMU emulation on `ubuntu-22.04` hits a timeout or technical incompatibility, evaluate a native `ubuntu-24.04-riscv` runner row with documented CI evidence."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All wheel builds are configured in `.github/workflows/wheels.yml` via `pypa/cibuildwheel@v4.3.5`. Adding a `riscv64` matrix include row on `ubuntu-22.04` and extending the `Enable zram` and `Set up QEMU` step conditions to include `riscv64` enables `manylinux_2_39_riscv64` wheel builds.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Upstream has no test directory or test suite; any wheel import/smoke verification (if needed) lives in `.github/workflows/wheels.yml` via `CIBW_TEST_COMMAND`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload_pypi` job in `.github/workflows/wheels.yml` already downloads `pattern: artifact*` with `merge-multiple: true`, so `artifact-ubuntu-22.04-riscv64` will be published to PyPI automatically on `v*` tags and manual `publish: true` dispatches without changing `upload_pypi`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `MANIFEST.in`, `requirements.txt`, `Cargo.toml`, and `Cargo.lock` contain no architecture-specific settings and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` is a 12-line overview with no platform or architecture support table, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` is 55 lines of portable Rust wrapping `grammers-crypto` 0.7.0 and `pyo3` 0.30.1, and `Cargo.lock` has no C libraries, `-sys` crates, or architecture-specific assembly.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch to `.github/workflows/wheels.yml` can add official Linux `riscv64` wheel builds and automatic PyPI publication for `cher-nov/cryptg`.\n\n- **Release coverage**: PyPI `0.6.1` publishes 53 wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `win_amd64`, `win32`) plus an sdist, with no `riscv64` wheels.\n- **Dependencies and buildability**: `cryptg` has zero runtime Python dependencies, all PEP 517 build dependencies (`setuptools-rust`, `setuptools`, `wheel`, and transitive deps) are pure-Python wheels on public PyPI (no `PIP_EXTRA_INDEX_URL` needed), and all 36 Rust crates in `Cargo.lock` (`pyo3` 0.30.1, `grammers-crypto` 0.7.0) are pure Rust. Downstream `riseproject-dev/python-wheels` already builds and smoke-tests `cryptg` 0.6.0 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels with `cibuildwheel`.\n- **Architecture precedent and runner topology**: For Linux non-native architectures, `.github/workflows/wheels.yml` does not use native per-architecture Linux runners; instead, it uses a dedicated `ubuntu-22.04` matrix `include` row (`arch: aarch64`, `rust_target: ''`) paired with `Enable zram` and `docker/setup-qemu-action@v3`. Adding a matching `include` row (`os: ubuntu-22.04`, `arch: riscv64`, `rust_target: ''`) and extending the `if:` guards on `Enable zram` and `Set up QEMU` to include `matrix.arch == 'riscv64'` follows the exact established Linux precedent.\n- **Release graph and fork guards**: `build_wheels` uploads `./wheelhouse/*.whl` as `artifact-${{matrix.os}}-${{matrix.arch}}`, and `upload_pypi` downloads `pattern: artifact*` with `merge-multiple: true` on `v*` tags or `workflow_dispatch` with `publish: true`. There are no fork guards blocking `build_wheels` or `build_sdist` on forks.\n- **Risks**: Emulated Rust compilation under QEMU on `ubuntu-22.04` is slow (`aarch64` took 31.5 minutes in run `42561060927`, and our local 360-second Docker riscv64 check timed out mid-compilation). `Enable zram` mitigates OOM risk; if the worker observes QEMU timeouts or `cibuildwheel` incompatibilities on fork CI, switching only the `riscv64` row to a native `ubuntu-24.04-riscv` runner (analogous to `#58` using native `windows-11-arm`) is a documented fallback. Also verify that `CIBW_ENABLE: 'pypy'` does not error on `riscv64` in `cibuildwheel@v4.3.5` (cibuildwheel should skip PyPy where no riscv64 manylinux PyPy interpreter exists).",
+      "required_changes": [
+        "Add `{ os: ubuntu-22.04, arch: riscv64, rust_target: '' }` to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/wheels.yml`.",
+        "Update the `if:` conditions on `Enable zram` and `Set up QEMU` in `.github/workflows/wheels.yml` to trigger for `matrix.arch == 'riscv64'` as well as `aarch64`."
+      ],
+      "why": [
+        "PyPI 0.6.1 ships 53 wheels across other architectures but zero `riscv64` wheels, while `cryptg` is pure Rust with pure-Python build dependencies.",
+        "`.github/workflows/wheels.yml` already uses `pypa/cibuildwheel@v4.3.5` with an `ubuntu-22.04` QEMU + zram `aarch64` row and wildcard `artifact*` PyPI upload.",
+        "Maintainers `@cher-nov` and `@Lonami` have a consistent record of accepting small CI PRs that add wheel targets (`#12`, `#27`, `#58`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository files, PyPI project_urls, GitHub releases, and web search results for any official project blog."
+        },
+        "findings": "No official project blog exists for `cher-nov/cryptg`; release announcements are limited to GitHub Releases and PyPI.",
+        "justification": "Discovery across repository files, PyPI metadata, GitHub Releases, and web search confirms `cher-nov/cryptg` has no official blog.",
+        "queries": [
+          "Inspected README.rst, PyPI metadata, and GitHub releases for any blog or announcement channel",
+          "pi-web-access web_search for '\"cryptg\" mailing list OR forum OR discussion telegram'"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published directly on GitHub Releases with no external blog or announcement feed linked.",
+            "url": "https://github.com/cher-nov/cryptg/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflows, recent 20 workflow runs, all 8 jobs of the latest master run 42561060927, the complete 26-commit history of .github/workflows/wheels.yml, and ran a local Docker riscv64 build check."
+        },
+        "findings": "`.github/workflows/wheels.yml` is the repository's only custom workflow (the other two are GitHub-managed Dependabot workflows). It triggers on all branch pushes, `v*` tags, PRs (ignoring `README*` and `logo.*`), and `workflow_dispatch`, with no `github.repository` fork guards, so fork CI runs the full wheel matrix automatically. For Linux, the established precedent is `ubuntu-22.04` with `arch: auto` for native x86_64 and a separate `include` row (`os: ubuntu-22.04`, `arch: aarch64`, `rust_target: ''`) using `docker/setup-qemu-action@v3` and `Enable zram` (which completed in 31.5 minutes in run `42561060927`).\n\nLocal Docker check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp <reproduction-image>` executing `pip wheel --no-build-isolation --no-deps -v -w /tmp/wheelhouse .` against `master` (`0.6.1`, `pyo3` 0.30.1). All 36 crates downloaded and early dependencies (`libc`, `typenum`, `generic-array`, `pyo3-build-config`, `proc-macro2`, `digest`, `getrandom`, `num-traits`) compiled cleanly on `riscv64gc-unknown-linux-gnu` (`rustc 1.100.1`), but the command timed out after 360 seconds under QEMU emulation before finishing compilation. Because this check did not complete, it is not treated as proof of a full `0.6.1` build; it does confirm that QEMU Rust compilation is slow and reinforces enabling zram and monitoring CI runtime.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on cher-nov/cryptg",
+          "github-authenticated list_commits(path=.github/workflows/wheels.yml) on cher-nov/cryptg",
+          "Docker linux/riscv64 reproduction build check with ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Single active CI workflow `Build` with `build_wheels`, `build_sdist`, and `upload_pypi`. No fork guards on `build_wheels` or `build_sdist`; `upload_pypi` is gated by `startsWith(github.ref, 'refs/tags/v') || inputs.publish`.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Latest master run succeeded on all 7 build jobs: `ubuntu-22.04` `auto` took ~3 min, `ubuntu-22.04` `aarch64` (QEMU + zram) took ~31.5 min, `windows-11-arm` took ~8 min, `macos-15` `arm64` took ~5.5 min, and `upload_pypi` was skipped.",
+            "url": "https://github.com/cher-nov/cryptg/actions/runs/42561060927"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected every documentation and packaging file in the repository checkout (17 files total; no docs/ directory, no CONTRIBUTING.md, no CODEOWNERS)."
+        },
+        "findings": "The repository contains minimal documentation (`README.rst`, `LICENSE.txt`, and `LICENSES/` for `grammers-crypto` and `pyo3`) and no `docs/` directory, contribution guide, or architecture support matrix. Packaging metadata in `pyproject.toml`, `setup.py`, `MANIFEST.in`, and `Cargo.toml` is completely architecture-independent.",
+        "highlights": [
+          "`README.rst` is 12 lines with no architecture matrix, so adding `riscv64` wheels requires no documentation edits.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists anywhere in the repository."
+        ],
+        "queries": [
+          "Read ./fork/README.rst, ./fork/setup.py, ./fork/pyproject.toml, ./fork/Cargo.toml, ./fork/MANIFEST.in, ./fork/publish.py",
+          "github-authenticated get_file_contents on repository root and .github/ directory"
+        ],
+        "sources": [
+          {
+            "finding": "Brief 12-line description stating `cryptg` is a small native extension for Python 3 providing AES-IGE for Telegram API libraries under CC0, with no platform or architecture list.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/README.rst"
+          },
+          {
+            "finding": "Declares `cryptg` 0.6.1, `python_requires=\">=3.11\"`, `RustExtension(\"cryptg.cryptg\")`, CC0 license, and homepage `https://github.com/cher-nov/cryptg`.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/setup.py"
+          },
+          {
+            "finding": "Declares PEP 517 `build-backend = \"setuptools.build_meta\"` with `setuptools-rust>=1.7.0`, `setuptools[core]>=68.0.0`, and `wheel>=0.42.0`.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 584 entries in riseproject-dev/sw-ecosystem/project-reports, searched projects.yml, and ran repository-wide code search at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report for `cryptg` exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (verified across all 584 files in `project-reports/`, `projects.yml`, and repository-wide code search).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, inspecting `projects.yml`, and running code search at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `cryptg`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/projects.yml",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/project-reports (584 entries)",
+          "github-authenticated search_code('cryptg repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "HEAD of `riseproject-dev/sw-ecosystem` has 584 reports under `project-reports/` and no entry for `cryptg` in `projects.yml` or `project-reports/`; `cryptg` appears only in `project-graph-mcp/pypi-packages.txt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/commit/87dbb7c2da5f7416d9332c687c028270e06ae3d1"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, GitHub issues, and web search results for any mailing list associated with cryptg."
+        },
+        "findings": "No mailing list exists for `cher-nov/cryptg`; all maintenance and contributor communication happens on GitHub issues and pull requests.",
+        "justification": "Discovery across `README.rst`, PyPI metadata, GitHub issues, and web search confirms `cher-nov/cryptg` does not operate a mailing list.",
+        "queries": [
+          "Inspected README.rst, setup.py, and GitHub issues for any mailing list or forum",
+          "pi-web-access web_search for '\"cryptg\" mailing list OR forum OR discussion telegram'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or external discussion channel; all project discussion occurs on GitHub issues and PRs.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every review, inline review thread, and conversation comment from maintainers across all recent and architecture-related PRs and issues."
+        },
+        "findings": "Two active maintainers govern `cher-nov/cryptg`: repository owner Dmitry D. Chernov (`@cher-nov`) and collaborator Lonami Exo (`@Lonami`). Both are receptive to community CI contributions that expand wheel coverage: `@Lonami` explicitly invited PRs for additional wheel targets in `#42` and `#44` and merged `#12` (`aarch64`), `#27` (macOS `arm64`), `#47`, `#51`, `#55`, and `#57`, while `@cher-nov` reviewed and approved `#53`, `#55`, and `#58` (Windows `ARM64`). Reviews are concise, pragmatic, and focused on green CI and accurate `cibuildwheel` v4.3.5 configuration.",
+        "highlights": [
+          "Both `@cher-nov` (owner) and `@Lonami` (collaborator) actively review and merge small, green CI PRs adding wheel targets (`#12`, `#27`, `#58`).",
+          "`@cher-nov` checks `cibuildwheel` option accuracy closely (as in `#55`), and `@Lonami` expects all CI jobs to pass cleanly before merge."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) on #12, #27, #34, #47, #51, #53, #55, #57, #58",
+          "github-authenticated issue_read(get_comments) on #11, #42, #43, #44"
+        ],
+        "sources": [
+          {
+            "finding": "`@cher-nov` reviewed `.github/workflows/wheels.yml`, citing exact `cibuildwheel` release notes (`v3.4.1`, `v4.0.0`, `v4.3.5`) to remove deprecated `cpython-freethreading` from `CIBW_ENABLE`.",
+            "url": "https://github.com/cher-nov/cryptg/pull/55#discussion_r4462604113"
+          },
+          {
+            "finding": "`@cher-nov` approved and merged the Windows ARM64 CI PR within 11 hours after green CI.",
+            "url": "https://github.com/cher-nov/cryptg/pull/58#pullrequestreview-5821607215"
+          },
+          {
+            "finding": "`@Lonami` welcomed CI fixes and explicitly asked that CI pass cleanly before merging.",
+            "url": "https://github.com/cher-nov/cryptg/pull/47#issuecomment-3120013086"
+          },
+          {
+            "finding": "`@Lonami` stated he would happily merge a working CI PR for additional wheel platforms and upload artifacts to PyPI.",
+            "url": "https://github.com/cher-nov/cryptg/issues/42#issuecomment-2415809919"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 0.6.1 release files, all direct and transitive Python build dependencies on public PyPI, downstream RISE index wheels for cryptg 0.6.0, and GitHub Releases."
+        },
+        "findings": "Upstream releases `cryptg` exclusively to PyPI (`0.6.1` is current; GitHub Releases stops at `v0.5` with no binary assets). PyPI `0.6.1` ships 53 wheels across Linux x86_64/aarch64 (`manylinux_2_28`), macOS `arm64`, and Windows `x86`/`x64`, but zero `riscv64` wheels. Every direct and transitive Python build dependency (`setuptools-rust`, `setuptools`, `wheel`, `semantic-version`, `packaging`, `more-itertools`, `jaraco.text`, `jaraco.functools`) is a pure-Python `py3-none-any` or `py2.py3-none-any` wheel on public PyPI, and `cryptg` has zero runtime or test Python dependencies. No RISE extra index (`PIP_EXTRA_INDEX_URL`) is needed.",
+        "queries": [
+          "Fetched https://pypi.org/pypi/cryptg/0.6.1/json",
+          "Fetched https://pypi.org/pypi/{setuptools-rust,setuptools,wheel,semantic-version,packaging,more-itertools,jaraco.text,jaraco.functools}/json",
+          "Fetched https://pypi.riseproject.dev/simple/cryptg/",
+          "github-authenticated list_releases on cher-nov/cryptg"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 0.6.1 has 54 files (53 wheels for x86_64, aarch64, macOS arm64, win_amd64, win32 across cp39-cp315, cp314t, cp315t, pp311, pp312, plus sdist) and zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/cryptg/0.6.1/json"
+          },
+          {
+            "finding": "Latest `setuptools-rust` 1.14.0 publishes `setuptools_rust-1.14.0-py3-none-any.whl`; its dependencies (`setuptools` 84.2.1, `semantic-version` 2.10.0, `wheel` 0.48.0, `packaging` 26.4, `more-itertools` 11.2.1, `jaraco.text` 4.3.0, `jaraco.functools` 4.6.0) are all pure-Python wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools-rust/json"
+          },
+          {
+            "finding": "RISE PyPI index hosts downstream `cryptg` 0.6.0 wheels (`cp312`, `cp313`, `cp314`, `cp314t` `manylinux_2_34_riscv64.manylinux_2_39_riscv64`) built by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/cryptg/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete work history (4 conversation items, 0 earlier plans, 0 earlier timeline entries), live issue comments (0 comments), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#141` is a fresh generation-0 planning request (`@luhenry`, authority) with no prior plans, worker attempts, or comments. It identifies `cher-nov/cryptg` as a Level-0 upstreaming candidate whose build dependencies are all pure-Python wheels on public PyPI. The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `cryptg` 0.6.0 builds cleanly on `linux/riscv64` with `cibuildwheel` and `rustup` and passes functional smoke tests for AES-IGE encryption/decryption and `factorize_pq_pair`.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#141",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#141",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-cryptg.yml and docs/packages/cryptg.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (authority) as a Level-0 riscv64 upstreaming candidate for `cher-nov/cryptg` (distribution `cryptg`), noting all build/runtime/test dependencies are available on pypi.org without pypi.riseproject.dev and linking the downstream cibuildwheel recipe. No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/141"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `cryptg` on riscv64 using rustup in `cibw-before-all-linux` and verifies `encrypt_ige`, `decrypt_ige`, and `factorize_pq_pair` in `cibw-test-command`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptg.yml"
+          },
+          {
+            "finding": "Records published downstream riscv64 wheels for `cryptg` 0.6.0 across CPython 3.12, 3.13, 3.14, and 3.14t (`manylinux_2_34_riscv64.manylinux_2_39_riscv64`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cryptg.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 32 issues in cher-nov/cryptg across open and closed states (hasNextPage: false), ran semantic RISC-V search (0 results), and read all comments on architecture and wheel-packaging issues #11, #42, #43, and #44."
+        },
+        "findings": "Across the entire 32-issue history of `cher-nov/cryptg` (1 open, 31 closed), there are zero issues mentioning RISC-V, `riscv64`, `rv64`, or RVV. Past architecture and packaging issues (`#11`, `#42`, `#43`, `#44`) show that `@Lonami` welcomes community CI PRs that add wheel targets via `cibuildwheel`, while noting in `#43` that QEMU-emulated Linux Rust builds (`aarch64`) have historically experienced timeouts during `pyo3-macros` compilation.",
+        "queries": [
+          "github-authenticated list_issues(owner=cher-nov, repo=cryptg, perPage=100) [all states, full corpus]",
+          "github-authenticated search_issues(owner=cher-nov, repo=cryptg, query='riscv riscv64 rv64 RVV')",
+          "github-authenticated issue_read(get_comments) on #11, #42, #43, #44"
+        ],
+        "sources": [
+          {
+            "finding": "Request for aarch64 wheels; resolved after `#12` was merged and `@Lonami` uploaded the aarch64 wheels to PyPI.",
+            "url": "https://github.com/cher-nov/cryptg/issues/11"
+          },
+          {
+            "finding": "Request for musllinux wheels; `@Lonami` stated he would happily merge a working CI PR and upload the resulting artifacts to PyPI.",
+            "url": "https://github.com/cher-nov/cryptg/issues/42"
+          },
+          {
+            "finding": "Reported missing aarch64 wheels on PyPI for v0.5.0 due to QEMU compilation timeouts on `pyo3-macros`; resolved with v0.5.0.post0.",
+            "url": "https://github.com/cher-nov/cryptg/issues/43"
+          },
+          {
+            "finding": "ARM install issue; `@Lonami` confirmed the project relies on `pypa/cibuildwheel` and welcomed PRs if additional platform builds are needed.",
+            "url": "https://github.com/cher-nov/cryptg/issues/44"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 26 pull requests in cher-nov/cryptg (all states), ran RISC-V PR search (0 results), and read full descriptions, reviews, comments, and review threads on all architecture, build-system, and CI PRs."
+        },
+        "findings": "Across all 26 pull requests in `cher-nov/cryptg`, none mention RISC-V or `riscv64`. Architecture support PRs follow a clean pattern in `.github/workflows/wheels.yml`: `#12` added Linux `aarch64` via an `ubuntu` matrix include row with `docker/setup-qemu-action` (later paired with zram in `#34`), `#27` added macOS `arm64`, and `#58` enabled Windows `ARM64` on `windows-11-arm`. Recent PRs `#55` (upgrading to `pypa/cibuildwheel@v4.3.5` and `pyo3` 0.30.0) and `#57` (fixing `upload_pypi` artifact download pattern) leave the workflow ready to build and publish `riscv64` wheels with minimal changes.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=cher-nov, repo=cryptg, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=cher-nov, repo=cryptg, query='riscv OR riscv64 OR rv64 OR RVV')",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments) on #12, #27, #34, #47, #51, #53, #55, #57, #58"
+        ],
+        "sources": [
+          {
+            "finding": "Added Linux `aarch64` wheel builds on `ubuntu` using `docker/setup-qemu-action` and `cibuildwheel`; merged by `@Lonami`.",
+            "url": "https://github.com/cher-nov/cryptg/pull/12"
+          },
+          {
+            "finding": "Added macOS `arm64` wheel builds via a matrix include row with `rust_target: aarch64-apple-darwin`; merged by `@Lonami`.",
+            "url": "https://github.com/cher-nov/cryptg/pull/27"
+          },
+          {
+            "finding": "Fixed zram kernel module version mismatch in the `aarch64` CI step to prevent OOM/hangs during QEMU Rust builds.",
+            "url": "https://github.com/cher-nov/cryptg/pull/34"
+          },
+          {
+            "finding": "Bumped `pypa/cibuildwheel` to `v4.3.5` and `pyo3` to `0.30.0` for Python 3.15 support; `@cher-nov` reviewed and requested removal of deprecated `cpython-freethreading` option.",
+            "url": "https://github.com/cher-nov/cryptg/pull/55"
+          },
+          {
+            "finding": "Fixed `upload_pypi` to use `pattern: artifact*` and `merge-multiple: true` so all platform wheels (not only the sdist) upload to PyPI automatically.",
+            "url": "https://github.com/cher-nov/cryptg/pull/57"
+          },
+          {
+            "finding": "Enabled Windows ARM64 wheel builds using native `windows-11-arm` runner; approved and merged by `@cher-nov` on 2026-11-09.",
+            "url": "https://github.com/cher-nov/cryptg/pull/58"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project metadata (setup.py, README.rst, PyPI JSON, GitHub repo homepage) and web search results for any dedicated project website."
+        },
+        "findings": "`cher-nov/cryptg` has no standalone project website; all authoritative links point solely to its GitHub repository and PyPI project page.",
+        "justification": "Authoritative metadata in `setup.py`, `README.rst`, PyPI JSON, and GitHub confirms that `cher-nov/cryptg` has no standalone website beyond GitHub and PyPI.",
+        "queries": [
+          "Inspected setup.py url, PyPI project_urls, README.rst, and GitHub repository metadata",
+          "pi-web-access web_search for '\"cryptg\" mailing list OR forum OR discussion telegram'"
+        ],
+        "sources": [
+          {
+            "finding": "Sets `url` to `https://github.com/cher-nov/cryptg` and `download_url` to `https://github.com/cher-nov/cryptg/releases`.",
+            "url": "https://github.com/cher-nov/cryptg/blob/b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4/setup.py"
+          },
+          {
+            "finding": "PyPI metadata lists only `Homepage: https://github.com/cher-nov/cryptg` and `Download: https://github.com/cher-nov/cryptg/releases`; no separate website exists.",
+            "url": "https://pypi.org/project/cryptg/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cher-nov/cryptg` is a small Python native extension written in Rust (`src/lib.rs`, 55 lines) using `pyo3` 0.30.1 and `grammers-crypto` 0.7.0, built with `setuptools` and `setuptools-rust` and packaged for PyPI via `pypa/cibuildwheel@v4.3.5` in `.github/workflows/wheels.yml`. PyPI release `0.6.1` publishes 53 wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `win_amd64`, and `win32`) plus an sdist, with no `riscv64` wheels. There are no upstream RISC-V issues or pull requests, and maintainers Dmitry D. Chernov (`@cher-nov`) and Lonami Exo (`@Lonami`) have a clear record of accepting CI PRs that add wheel targets (`#12`, `#27`, `#58`). All Python build dependencies (`setuptools-rust`, `setuptools`, `wheel`, and their transitive dependencies) are pure-Python wheels on public PyPI, and all Rust crate dependencies in `Cargo.lock` are pure Rust with no C or `-sys` crates. Downstream `riseproject-dev/python-wheels` already builds and smoke-tests `cryptg` 0.6.0 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels with `cibuildwheel`. Because `.github/workflows/wheels.yml` already uses `pypa/cibuildwheel@v4.3.5` with `ubuntu-22.04`, `docker/setup-qemu-action@v3`, and zram for `aarch64`, and `upload_pypi` already downloads `artifact*`, a bounded `configuration_integration` patch to `.github/workflows/wheels.yml` can add official `riscv64` Linux wheel builds and releases.",
+    "tracking_issue_description_digest": "aca1421ed2a53fec34d11381782c1177b183dbefdef4f5b99b4cff0243c36758"
+  },
+  "digests": {
+    "artifact": "sha256:7b6523ddbb876b6c17b56557d85a8c8596a0cbdc6c4d8c9972e9e85795048fa2"
+  },
+  "evidence_id": "plan-cher-nov--cryptg--141-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration contribution for cher-nov/cryptg scoped to .github/workflows/wheels.yml: add a linux/riscv64 wheel build row on ubuntu-22.04 with QEMU and zram matching the existing aarch64 precedent in pypa/cibuildwheel@v4.3.5. PyPI 0.6.1 has 53 wheels and zero riscv64 wheels; all build deps are pure-Python on public PyPI and all Rust crates are pure Rust."
+}
