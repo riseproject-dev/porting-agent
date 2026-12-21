@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T13:26:57.747516+00:00",
+  "cause": {
+    "id": "50805543798",
+    "type": "result"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: Running `maturin generate-ci github` with `[tool.maturin.generate-ci.github.linux]` breaks CI on `pyo3 0.21.0` and fails the pipeline workflow gate. How should we proceed on https://github.com/124C41p/betterproto-rust-codec/pull/5?\n\nTesting `maturin 1.13.0` and `1.16.0` (all releases supporting `[tool.maturin.generate-ci]`) found three blockers:\n- **Drops Windows/macOS**: setting only `[tool.maturin.generate-ci.github.linux]` omits `windows` and `macos` unless both tables are also declared.\n- **Free-threaded `python3.14t` breaks `pyo3 0.21.0`**: `maturin` unconditionally emits `Build free-threaded wheels` (`-i python3.14t`, `src/ci/github/render.rs:229`) with no flag to disable it. `Cargo.toml`/`Cargo.lock` (out of scope) pin `pyo3 0.21.0`, which rejects Python > 3.12 and lacks free-threaded support.\n- **Forbidden workflow changes**: `maturin 1.16.0` emits `contents: write` in `jobs.release.permissions` (removed only on unreleased `main` in https://github.com/PyO3/maturin/pull/3384) and replaces `secrets.PYPI_TOKEN` with `secrets.PYPI_API_TOKEN` (unless `trusted-publishing = true`, needing PyPI OIDC setup). Both fail the workflow gate.\n\nOptions:\n1. Reply on https://github.com/124C41p/betterproto-rust-codec/pull/5 explaining these blockers and ask whether the maintainer prefers the current minimal `.github/workflows/CI.yml` PR or a hybrid patch.\n2. Add `[tool.maturin.generate-ci.github]` (`linux`, `windows`, `macos`, `skip-attestation = true`) to `pyproject.toml`, regenerate `.github/workflows/CI.yml` with `maturin 1.16.0`, and trim `Build free-threaded wheels`, `contents: write`, and `PYPI_API_TOKEN` -> `PYPI_TOKEN`.\n3. Park (`/upstreaming park`) or widen scope to upgrade `pyo3` and wait for a `maturin` release with https://github.com/PyO3/maturin/pull/3384.\n\nRecommendation: Option 1, as `maturin generate-ci github` cannot currently emit a working, gate-compliant workflow for `pyo3 0.21.0`.",
+    "question_evidence_id": "question-124c41p--betterproto-rust-codec--88-r9-50805543798",
+    "reason": "QUESTION FOR A HUMAN: Running `maturin generate-ci github` with `[tool.maturin.generate-ci.github.linux]` breaks CI on `pyo3 0.21.0` and fails the pipeline workflow gate. How should we proceed on https://github.com/124C41p/betterproto-rust-codec/pull/5?\n\nTesting `maturin 1.13.0` and `1.16.0` (all releases supporting `[tool.maturin.generate-ci]`) found three blockers:\n- **Drops Windows/macOS**: setting only `[tool.maturin.generate-ci.github.linux]` omits `windows` and `macos` unless both tables a",
+    "report_evidence_id": "report-124c41p--betterproto-rust-codec--88-r9-50805543798",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50810577178
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

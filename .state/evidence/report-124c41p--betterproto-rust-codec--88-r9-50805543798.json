@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-21T13:26:57.747516+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "artifact": {
+      "artifact_id": 17442015141,
+      "run_id": "50805543798"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Running `maturin generate-ci github` with `[tool.maturin.generate-ci.github.linux]` breaks CI on `pyo3 0.21.0` and fails the pipeline workflow gate. How should we proceed on https://github.com/124C41p/betterproto-rust-codec/pull/5?\n\nTesting `maturin 1.13.0` and `1.16.0` (all releases supporting `[tool.maturin.generate-ci]`) found three blockers:\n- **Drops Windows/macOS**: setting only `[tool.maturin.generate-ci.github.linux]` omits `windows` and `macos` unless both tables are also declared.\n- **Free-threaded `python3.14t` breaks `pyo3 0.21.0`**: `maturin` unconditionally emits `Build free-threaded wheels` (`-i python3.14t`, `src/ci/github/render.rs:229`) with no flag to disable it. `Cargo.toml`/`Cargo.lock` (out of scope) pin `pyo3 0.21.0`, which rejects Python > 3.12 and lacks free-threaded support.\n- **Forbidden workflow changes**: `maturin 1.16.0` emits `contents: write` in `jobs.release.permissions` (removed only on unreleased `main` in https://github.com/PyO3/maturin/pull/3384) and replaces `secrets.PYPI_TOKEN` with `secrets.PYPI_API_TOKEN` (unless `trusted-publishing = true`, needing PyPI OIDC setup). Both fail the workflow gate.\n\nOptions:\n1. Reply on https://github.com/124C41p/betterproto-rust-codec/pull/5 explaining these blockers and ask whether the maintainer prefers the current minimal `.github/workflows/CI.yml` PR or a hybrid patch.\n2. Add `[tool.maturin.generate-ci.github]` (`linux`, `windows`, `macos`, `skip-attestation = true`) to `pyproject.toml`, regenerate `.github/workflows/CI.yml` with `maturin 1.16.0`, and trim `Build free-threaded wheels`, `contents: write`, and `PYPI_API_TOKEN` -> `PYPI_TOKEN`.\n3. Park (`/upstreaming park`) or widen scope to upgrade `pyo3` and wait for a `maturin` release with https://github.com/PyO3/maturin/pull/3384.\n\nRecommendation: Option 1, as `maturin generate-ci github` cannot currently emit a working, gate-compliant workflow for `pyo3 0.21.0`.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "e682e66e0ef0baf6db145194c2812e9964075617",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "maturin generate-ci github (v1.13.0-v1.16.0) unconditionally emits a free-threaded python3.14t wheel step incompatible with Cargo.toml's pyo3 0.21.0 (out of allowed_paths), unconditionally emits contents: write in jobs.release.permissions (forbidden repository-mutating permission; fixed only on unreleased PyO3/maturin main in PR #3384), and replaces secrets.PYPI_TOKEN with secrets.PYPI_API_TOKEN (new secret rejected by the workflow gate unless switched to trusted-publishing)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Running `maturin generate-ci github` with `[tool.maturin.generate-ci.github.linux]` breaks CI on `pyo3 0.21.0` and fails the pipeline workflow gate. How should we proceed on https://github.com/124C41p/betterproto-rust-codec/pull/5?\n\nTesting `maturin 1.13.0` and `1.16.0` (all releases supporting `[tool.maturin.generate-ci]`) found three blockers:\n- **Drops Windows/macOS**: setting only `[tool.maturin.generate-ci.github.linux]` omits `windows` and `macos` unless both tables are also declared.\n- **Free-threaded `python3.14t` breaks `pyo3 0.21.0`**: `maturin` unconditionally emits `Build free-threaded wheels` (`-i python3.14t`, `src/ci/github/render.rs:229`) with no flag to disable it. `Cargo.toml`/`Cargo.lock` (out of scope) pin `pyo3 0.21.0`, which rejects Python > 3.12 and lacks free-threaded support.\n- **Forbidden workflow changes**: `maturin 1.16.0` emits `contents: write` in `jobs.release.permissions` (removed only on unreleased `main` in https://github.com/PyO3/maturin/pull/3384) and replaces `secrets.PYPI_TOKEN` with `secrets.PYPI_API_TOKEN` (unless `trusted-publishing = true`, needing PyPI OIDC setup). Both fail the workflow gate.\n\nOptions:\n1. Reply on https://github.com/124C41p/betterproto-rust-codec/pull/5 explaining these blockers and ask whether the maintainer prefers the current minimal `.github/workflows/CI.yml` PR or a hybrid patch.\n2. Add `[tool.maturin.generate-ci.github]` (`linux`, `windows`, `macos`, `skip-attestation = true`) to `pyproject.toml`, regenerate `.github/workflows/CI.yml` with `maturin 1.16.0`, and trim `Build free-threaded wheels`, `contents: write`, and `PYPI_API_TOKEN` -> `PYPI_TOKEN`.\n3. Park (`/upstreaming park`) or widen scope to upgrade `pyo3` and wait for a `maturin` release with https://github.com/PyO3/maturin/pull/3384.\n\nRecommendation: Option 1, as `maturin generate-ci github` cannot currently emit a working, gate-compliant workflow for `pyo3 0.21.0`.",
+        "expected_head": "e682e66e0ef0baf6db145194c2812e9964075617",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch commit, riscv64 wheel rebuild, or review loop was run because verbatim maturin generate-ci github output breaks CI on pyo3 0.21.0 and violates the pipeline workflow security gate, requiring human direction first."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json (plan-124c41p--betterproto-rust-codec--88-r1), and /tmp/gh-aw/agent/history.json (1fcf85bbb7e09e093df875e0d6a1caa09857f9fb04e2014362abbd0d50136286).",
+          "Researched git history of pyproject.toml and .github/workflows/CI.yml, upstream issues/PRs on 124C41p/betterproto-rust-codec, and PyO3/maturin src/ci_config.rs and src/ci/github/render.rs.",
+          "Ran maturin 1.16.0 and maturin 1.13.0 generate-ci github against a temporary copy of fork/ with [tool.maturin.generate-ci.github.linux] (and with windows, macos, skip-attestation, trusted-publishing) and verified the generated YAML.",
+          "Verified pyo3-ffi 0.21.0/build.rs and pyo3-build-config 0.21.0/src/impl_.rs enforce ABI3_MAX_MINOR = 12 and lack free-threaded Python support.",
+          "Verified riscv64 container environment (uname -m = riscv64, Python 3.12.3, cargo/rustc 1.100.1) in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702."
+        ]
+      }
+    },
+    "question_evidence_id": "question-124c41p--betterproto-rust-codec--88-r9-50805543798",
+    "report": {
+      "approaches": [
+        {
+          "description": "Add [tool.maturin.generate-ci.github.linux] (and windows/macos, skip-attestation, trusted-publishing) to pyproject.toml and run maturin 1.16.0 or 1.13.0 generate-ci github.",
+          "evidence": "maturin 1.13.0 and 1.16.0 both unconditionally emit Build free-threaded wheels (-i python3.14t, src/ci/github/render.rs:229) which pyo3 0.21.0 rejects (ABI3_MAX_MINOR = 12, no free-threaded support), emit contents: write in jobs.release.permissions (only removed on unreleased main in PyO3/maturin#3384), and emit secrets.PYPI_API_TOKEN instead of secrets.PYPI_TOKEN unless trusted-publishing = true. Setting only linux also drops windows and macos.",
+          "lesson": "Cannot deliver verbatim maturin generate-ci github output without either hand-editing the generated CI.yml or upgrading pyo3 and waiting for a newer maturin release.",
+          "outcome": "failed",
+          "title": "Regenerate .github/workflows/CI.yml verbatim via maturin generate-ci github"
+        },
+        {
+          "description": "Deliver outcome=needs_clarification with operation=none presenting the three verified blockers and three concrete options (ask maintainer, hybrid trimmed CI.yml, or park/upgrade pyo3).",
+          "evidence": "Verified with maturin 1.16.0, maturin 1.13.0, PyO3/maturin source, and pyo3-ffi 0.21.0 source; fork/ kept clean at e682e66e0ef0baf6db145194c2812e9964075617.",
+          "lesson": "Human and upstream maintainer must decide whether to accept the minimal CI.yml PR or a hybrid pyproject.toml + manually trimmed CI.yml.",
+          "outcome": "adopted",
+          "title": "Escalate concrete incompatibilities to human via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Tested maturin generate-ci github (v1.16.0 and v1.13.0) with [tool.maturin.generate-ci.github.linux] on a temporary copy of fork/.",
+          "why": "Upstream maintainer 124C41p on PR #5 and owner luhenry's resume command asked to configure pyproject.toml and regenerate .github/workflows/CI.yml with maturin generate-ci github."
+        },
+        {
+          "what": "Inspected PyO3/maturin src/ci_config.rs and src/ci/github/render.rs plus pyo3-ffi 0.21.0/build.rs and pyo3-build-config 0.21.0/src/impl_.rs.",
+          "why": "Determine whether any maturin config option or version avoids the free-threaded python3.14t step, contents: write permission, and PYPI_API_TOKEN secret."
+        }
+      ],
+      "contribution_id": "124c41p--betterproto-rust-codec/88",
+      "expected_revision": 9,
+      "failures": [
+        {
+          "evidence": "maturin 1.13.0 and 1.16.0 emit -i python3.14t (incompatible with pyo3-ffi 0.21.0/build.rs max Python 3.12 and no GIL-disabled support), contents: write in jobs.release.permissions, and secrets.PYPI_API_TOKEN (replacing secrets.PYPI_TOKEN).",
+          "what": "Verbatim maturin generate-ci github output is incompatible with pyo3 0.21.0 and the pipeline security gate"
+        }
+      ],
+      "history_digest": "1fcf85bbb7e09e093df875e0d6a1caa09857f9fb04e2014362abbd0d50136286",
+      "open_items": [
+        "Human decision needed on https://github.com/riseproject-dev/porting-agent/issues/88: whether to explain the maturin generate-ci incompatibilities on 124C41p/betterproto-rust-codec#5, ship a hybrid pyproject.toml + manually trimmed CI.yml, or park/upgrade pyo3."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Escalated via needs_clarification after testing maturin generate-ci github (v1.13.0 and v1.16.0) on fork/: verbatim regeneration breaks CI on pyo3 0.21.0 (unconditional -i python3.14t step) and violates the pipeline security gate (contents: write and new secret PYPI_API_TOKEN), and setting only [tool.maturin.generate-ci.github.linux] drops windows and macos.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "maturin 1.16.0 and 1.13.0 generate-ci github output inspection",
+          "evidence": "Confirmed windows/macos drop with linux-only config, unconditional -i python3.14t step, contents: write permission, and secrets.PYPI_API_TOKEN.",
+          "result": "passed"
+        },
+        {
+          "check": "PyO3 0.21.0 compatibility check",
+          "evidence": "Inspected pyo3-ffi-0.21.0/build.rs and pyo3-build-config-0.21.0/src/impl_.rs: ABI3_MAX_MINOR = 12, no free-threaded support.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image environment check",
+          "evidence": "docker run --platform linux/riscv64 exit 0; uname -m = riscv64, Python 3.12.3, cargo/rustc 1.100.1; log sha256 e732e4f3a98beb61d8068373e261c1d57781bbae2bfed4eccbdd6fa08af86a3f.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r9:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T12:45:10.386314+00:00",
+      "revision": 9,
+      "task": "upstream_revision",
+      "worker_run_id": "50805543798"
+    }
+  },
+  "digests": {
+    "report": "46c1d38ab3f36052651b07730a9ddb92c63e6615dab184b28dd275e35aba384e"
+  },
+  "evidence_id": "report-124c41p--betterproto-rust-codec--88-r9-50805543798",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Escalated via needs_clarification after testing maturin generate-ci github (v1.13.0 and v1.16.0) on fork/: verbatim regeneration breaks CI on pyo3 0.21.0 (unconditional -i python3.14t step) and violates the pipeline security gate (contents: write and new secret PYPI_API_TOKEN), and setting only [tool.maturin.generate-ci.github.linux] drops windows and macos."
+}

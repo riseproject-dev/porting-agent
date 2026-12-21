@@ -1,0 +1,558 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+    "event": "push",
+    "expected_wheels": [],
+    "head_sha": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764074827,
+        "name": "manylinux (ubuntu-latest, manylinux2014_x86_64, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075204,
+        "name": "build-package (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075332,
+        "name": "manylinux (ubuntu-latest, manylinux_2_39_riscv64, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075350,
+        "name": "manylinux (ubuntu-latest, manylinux2014_i686, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075398,
+        "name": "build-package (3.15t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075409,
+        "name": "build-package (3.15t, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075493,
+        "name": "build-package (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075500,
+        "name": "manylinux (ubuntu-24.04-arm, manylinux2014_aarch64, 3.13)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075509,
+        "name": "build-package (3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075536,
+        "name": "build-package (3.15, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075714,
+        "name": "build-package (3.15, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075737,
+        "name": "build-package (3.15t, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075924,
+        "name": "build-package (3.13, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764075928,
+        "name": "build-package (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076004,
+        "name": "build-package (3.11, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076041,
+        "name": "build-package (pypy-3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076051,
+        "name": "build-package (3.14t, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076052,
+        "name": "build-package (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076059,
+        "name": "build-package (3.12, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076082,
+        "name": "build-package (3.12, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076129,
+        "name": "build-package (pypy-3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076130,
+        "name": "build-package (3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076180,
+        "name": "build-package (3.14t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076229,
+        "name": "build-package (3.13, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076235,
+        "name": "build-package (3.14t, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076251,
+        "name": "build-package (3.14, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156764076331,
+        "name": "build-package (3.14, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789468924,
+        "name": "release-check (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469300,
+        "name": "test (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469319,
+        "name": "test (3.13, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469326,
+        "name": "test (pypy-3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469353,
+        "name": "test (3.14, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469374,
+        "name": "test (pypy-3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469385,
+        "name": "test (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469389,
+        "name": "test (3.14t, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469401,
+        "name": "test (3.11, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469467,
+        "name": "test (3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469476,
+        "name": "test (3.12, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469486,
+        "name": "test (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469487,
+        "name": "test (3.12, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469543,
+        "name": "test (3.14t, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469556,
+        "name": "test (3.15t, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469559,
+        "name": "test (3.15, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469591,
+        "name": "test (3.13, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469596,
+        "name": "test (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469597,
+        "name": "test (3.15t, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469643,
+        "name": "test (3.14t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469652,
+        "name": "test (3.15, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469668,
+        "name": "test (3.15t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469761,
+        "name": "test (3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156789469863,
+        "name": "test (3.14, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156803793219,
+        "name": "coveralls_finish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156810658493,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/ExtensionClass",
+    "repository_id": 1499432973,
+    "run_attempt": 1,
+    "run_id": 50797828844,
+    "test_merge_sha": null,
+    "workflow_id": 456709851,
+    "workflow_path": ".github/workflows/tests.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T13:26:57.747516+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "debug_present": false,
+  "evidence_id": "ci-1499432973-50797828844-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yml run 50797828844 attempt 1: passed"
+}

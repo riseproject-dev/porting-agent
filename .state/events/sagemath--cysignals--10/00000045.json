@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-21T13:26:57.747516+00:00",
+  "cause": {
+    "id": "50803328186",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "branch_head": "b842ca9738ea98b0cfd64df9e9552985efff4498",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "8dae099ead0d: merge or root commits are not permitted; b7a8b13f22c4: merge or root commits are not permitted; uv.lock: outside the approved patch surface",
+    "check_stage": "scope",
+    "from_state": "upstream_review.agent_running",
+    "head": "b842ca9738ea98b0cfd64df9e9552985efff4498",
+    "previous_head": "0f06612633f0901d456ee98c0e430538e600ba27",
+    "report_evidence_id": "report-sagemath--cysignals--10-r16-50803328186",
+    "result_status": "pushed",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "reject_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 16
+  },
+  "kind": "reject_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50810577178
+  },
+  "schema_version": 1,
+  "sequence": 45,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 17
+  }
+}

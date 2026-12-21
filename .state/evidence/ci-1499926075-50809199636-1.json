@@ -1,0 +1,158 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "0aa855975e5412cabdccb4ffacc5eb6afd1fe297",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802641846,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642341,
+        "name": "Build cp310-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642491,
+        "name": "Build cp38-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642594,
+        "name": "Build cp38-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642632,
+        "name": "Build cp312-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642659,
+        "name": "Build cp312-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642662,
+        "name": "Build cp311-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642722,
+        "name": "Build cp39-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642804,
+        "name": "Build cp39-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642840,
+        "name": "Build cp311-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642853,
+        "name": "Build cp310-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642860,
+        "name": "Build cp312-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156802642907,
+        "name": "Build cp311-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/quicksectx",
+    "repository_id": 1499926075,
+    "run_attempt": 1,
+    "run_id": 50809199636,
+    "test_merge_sha": null,
+    "workflow_id": 457221837,
+    "workflow_path": ".github/workflows/build_test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T13:26:57.747516+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "debug_present": false,
+  "evidence_id": "ci-1499926075-50809199636-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build_test.yml run 50809199636 attempt 1: passed"
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T13:26:57.747516+00:00",
+  "cause": {
+    "id": "50796249761",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of constraints:\n- [review-483227586-93-7910829292] Conversation comment 7910829292 on https://github.com/linka-cloud/d2vm/pull/93 (https://github.com/linka-cloud/d2vm/pull/93#issuecomment-7910829292) is not a request for a code change: it is PR author `@luhenry` sending a gentle ping to upstream maintainer `@Adphi` noting that the commit is now signed (Verified) and CI is green, asking if anything else is needed. Verified via github-authenticated MCP that PR #93 has 0 reviews, 0 inline",
+    "report_evidence_id": "report-linka-cloud--d2vm--7-r38-50796249761",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50810577178
+  },
+  "schema_version": 1,
+  "sequence": 105,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
