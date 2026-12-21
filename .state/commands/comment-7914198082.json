@@ -1,0 +1,22 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "reason": "The {debug} commit a03cc44 adds the riscv64 pytest override to pyproject.toml, so the clean head differs from the candidate in more than workflow files and tests.yml cannot be dispatched on it. Re-plan so the override goes in a real commit and {debug} commits only touch workflow files.",
+    "revision": "5"
+  },
+  "command_id": "comment-7914198082",
+  "command_version": 1,
+  "comment_id": 7914198082,
+  "content_digest": "74c3882fe61df6acaf1e98c3dc2e1c17ec59553dd48cdb8dbaa3fd8f74203e6b",
+  "contribution_id": "explosion--cymem/21",
+  "issue_number": 21,
+  "reason": null,
+  "received_at": "2026-12-21T13:55:59.383227+00:00",
+  "result": "accepted",
+  "revision": 5,
+  "schema_version": 1,
+  "verb": "refresh"
+}

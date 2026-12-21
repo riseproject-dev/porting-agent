@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T13:55:59.383227+00:00",
+  "cause": {
+    "id": "50813146570",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should the pipeline handle the stale `base_sha` on `sagemath/cysignals#273` after the manual rebase onto `main`, now that commit `b842ca9738ea` fixed the CI YAML error?\n\nIn r16, the worker pushed https://github.com/riseproject-upstreaming/cysignals/commit/b842ca9738ea98b0cfd64df9e9552985efff4498 to `sagemath/cysignals#273`, fixing `.github/workflows/ci.yml`. Both workflows parse cleanly, and runs https://github.com/sagemath/cysignals/actions/runs/50808281387 and https://github.com/sagemath/cysignals/actions/runs/50808281414 are awaiting maintainer approval (`action_required`). No new comments exist.\n\nThe post-push `scope` check rejected r16 only because ledger `base_sha` is still https://github.com/sagemath/cysignals/commit/a845dc60f82336f6ffcda51170c6fa6adc0da503, while `sagemath/cysignals#273` was rebased onto `main` (https://github.com/sagemath/cysignals/commit/b7a8b13f22c49bb8a702ed28996bb9a21ed814c3) per https://github.com/sagemath/cysignals/pull/273#issuecomment-7823574071. That put two upstream `main` merge commits into `base_sha..HEAD`: https://github.com/sagemath/cysignals/commit/8dae099ead0d95b14f8654b2a73627b2c20f4764 (`uv.lock`) and `b7a8b13f22c4`. With `allowed_operations: [\"append\"]`, no commit can clear them, and no code change is needed.\n\nOptions:\n1. Keep `b842ca9738ea` on `sagemath/cysignals#273`, advance or bypass the stale `base_sha` check, and wait for maintainer approval of the pending CI runs and re-review.\n2. Re-anchor the contribution on `main` (`b7a8b13f22c4`) if further automated pushes are needed.\n\nRecommendation: Option 1. The diff against `main` touches only `.github/workflows/ci.yml` and `.github/workflows/dist.yml`.",
+    "question_evidence_id": "question-sagemath--cysignals--10-r17-50813146570",
+    "reason": "QUESTION FOR A HUMAN: How should the pipeline handle the stale `base_sha` on `sagemath/cysignals#273` after the manual rebase onto `main`, now that commit `b842ca9738ea` fixed the CI YAML error?\n\nIn r16, the worker pushed https://github.com/riseproject-upstreaming/cysignals/commit/b842ca9738ea98b0cfd64df9e9552985efff4498 to `sagemath/cysignals#273`, fixing `.github/workflows/ci.yml`. Both workflows parse cleanly, and runs https://github.com/sagemath/cysignals/actions/runs/50808281387 and https:/",
+    "report_evidence_id": "report-sagemath--cysignals--10-r17-50813146570",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50815787708
+  },
+  "schema_version": 1,
+  "sequence": 47,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-21T13:55:59.383227+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17442633904,
+      "run_id": "50813143025"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "worker proposal lacks reproduction evidence",
+      "stage": "validation"
+    },
+    "head_after": null,
+    "head_before": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "### Checklist of constraints\n\n- **`review-193168427-85-7913583375`** (`@jlaine` comment on https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7913583375): Asked whether `ubuntu-26.04` RISC-V runner images exist so the project would not need a follow-up migration, and noted that `aioquic` is now pure Python. No code change was requested.\n  - **Action taken:** No code change (`operation: none`, `outcome: no_change`). Researched RISE RISC-V Runners (`riseproject-dev/riscv-runner` at commit https://github.com/riseproject-dev/riscv-runner/commit/e51d85a8d3cf582b2d6c62026624e080725375ff and https://ci.riseproject.dev/docs/getting-started/labels) and recorded a factual answer in `feedback_responses` for comment `7913583375`. Because this is an `upstream_revision`, nothing is posted automatically; a human should answer `@jlaine` on https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7913583375.\n  - **Verification:** Confirmed in https://github.com/riseproject-dev/riscv-runner/blob/e51d85a8d3cf582b2d6c62026624e080725375ff/website/docs/getting-started/labels.md that `ubuntu-24.04-riscv` is Generally available (and explicitly recommended: \"Use `ubuntu-24.04-riscv` for any RISC-V CI workload\") while `ubuntu-26.04-riscv` is Early Access with board/provider listed as TBD, even though the image target (`runner/ubuntu-26.04:prod`) exists in `runner/images/docker-bake.hcl`, `.github/workflows/deploy-runner.yml`, and `control-plane/internal/constants.go` (and `deploy-runner.yml` smoke-tests only the `ubuntu-24.04` image). Confirmed `.github/workflows/build.yml` on `aiortc/pylsqpack` `main` (https://github.com/aiortc/pylsqpack/commit/625076077bb9fd6a698535e8fd4f2fabf5c9c84c) also uses `ubuntu-24.04-arm` for `aarch64`, and `cibuildwheel` builds inside `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers.\n- **`ci-1499825794-50182191607-1`** (fork CI `.github/workflows/tests.yml` run 50182191607 attempt 1): Passed; no CI failure to repair.\n- **`plan-aiortc--pylsqpac [truncated: 888 more characters]",
+        "expected_head": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Docker linux/riscv64 reproduction and review loop were not run because every feedback item is a question and no code change was made (operation: none)."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json, and /tmp/gh-aw/agent/history.json.",
+          "Inspected ./fork git status and HEAD commit f7fc5922409fecfaece2d8ac4533d2e479753b0d on branch riscv64.",
+          "Inspected upstream PR https://github.com/aiortc/pylsqpack/pull/85, its comment 7913583375, its check runs, and current main .github/workflows/build.yml.",
+          "Verified ubuntu-24.04-riscv vs ubuntu-26.04-riscv availability and status in https://ci.riseproject.dev/docs/getting-started/labels and riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff (website/docs/getting-started/labels.md, runner/images/docker-bake.hcl, control-plane/internal/constants.go, .github/workflows/deploy-runner.yml)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified the status of ubuntu-26.04-riscv vs ubuntu-24.04-riscv in riseproject-dev/riscv-runner and ci.riseproject.dev, and recorded a concise factual answer in feedback_responses while leaving head f7fc5922409fecfaece2d8ac4533d2e479753b0d unchanged.",
+          "evidence": "https://ci.riseproject.dev/docs/getting-started/labels and riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff show ubuntu-24.04-riscv is Generally available and recommended, whereas ubuntu-26.04-riscv is Early Access (hardware/provider TBD).",
+          "lesson": "When upstream review feedback is purely a question and the current GA runner label remains the right choice, deliver no_change with the researched factual answer.",
+          "outcome": "adopted",
+          "title": "Answer maintainer question with no_change"
+        },
+        {
+          "description": "Considered changing os: ubuntu-24.04-riscv to ubuntu-26.04-riscv in .github/workflows/build.yml.",
+          "evidence": "website/docs/getting-started/labels.md lists ubuntu-26.04-riscv as Early Access (TBD) and directs users to ubuntu-24.04-riscv; deploy-runner.yml only smoke-tests ubuntu-24.04; and @jlaine only asked a question rather than requesting a switch.",
+          "lesson": "Do not migrate a PR to an Early Access runner label unasked when the GA runner label is recommended and cibuildwheel builds inside manylinux/musllinux containers.",
+          "outcome": "abandoned",
+          "title": "Switch build.yml to ubuntu-26.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Classified upstream maintainer feedback review-193168427-85-7913583375 and researched RISE RISC-V Runners support for ubuntu-26.04-riscv.",
+          "why": "Comment 7913583375 on aiortc/pylsqpack#85 asked whether ubuntu-26.04 images exist to avoid a follow-up migration, without requesting a code change."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "4ebf07240e6d901583765197bc9483c25015a7e99e92f224207671fb79b9da5d",
+      "open_items": [
+        "Because this is an upstream_revision, no comment is posted automatically; a human should reply to @jlaine on https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7913583375 using the facts in feedback_responses.",
+        "Check run package / package-wheel (ubuntu-24.04-riscv, riscv64) on https://github.com/aiortc/pylsqpack/actions/runs/50780799726/job/156807391193 is still queued (likely awaiting RISE RISC-V Runners GitHub App installation on aiortc)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Researched upstream maintainer @jlaine's question on aiortc/pylsqpack#85 about ubuntu-26.04-riscv runner images and delivered a no_change response with a factual answer in feedback_responses, keeping the branch on ubuntu-24.04-riscv.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Verify upstream PR #85 comments and check runs",
+          "evidence": "pull_request_read on aiortc/pylsqpack#85: 1 comment (7913583375, question only), 35/36 checks passed, riscv64 wheel job queued.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify ubuntu-26.04-riscv status in riseproject-dev/riscv-runner and ci.riseproject.dev",
+          "evidence": "riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff: ubuntu-24.04-riscv is GA/recommended; ubuntu-26.04-riscv is Early Access with image built in docker-bake.hcl and routed in constants.go.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify fork branch HEAD matches expected_head",
+          "evidence": "git -C fork show HEAD is f7fc5922409fecfaece2d8ac4533d2e479753b0d on branch riscv64, working tree clean.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:26:57.747516+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "50813143025"
+    }
+  },
+  "digests": {
+    "report": "79f34f64eb48b1fc0cbc6fe38887aceec3829dbf62288d23a33fc40b577159b8"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r8-50813143025",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched upstream maintainer @jlaine's question on aiortc/pylsqpack#85 about ubuntu-26.04-riscv runner images and delivered a no_change response with a factual answer in feedback_responses, keeping the branch on ubuntu-24.04-riscv."
+}

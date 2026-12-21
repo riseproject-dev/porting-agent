@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-21T13:55:59.383227+00:00",
+  "cause": {
+    "id": "tick-r6",
+    "type": "tick"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50815787708
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "provisioning"
+  }
+}

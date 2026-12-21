@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-21T13:55:59.383227+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "artifact": {
+      "artifact_id": 17442838285,
+      "run_id": "50810650329"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Transient GitHub-hosted ubuntu-latest runner environment flake in fuzz-afl (on-demand CPU frequency scaling governor caused AFL++ check_cpu_governor abort in run 50796456368 job 156759470537); unrelated to the riscv64 patch."
+        ],
+        "diagnosis": "Checklist:\n- [x] CI failure ci-1499912061-50796456368-1 (`fuzz-afl` in https://github.com/riseproject-upstreaming/advent-of-code/actions/runs/50796456368, job https://github.com/riseproject-upstreaming/advent-of-code/actions/runs/50796456368/job/156759470537): Diagnosed as a transient GitHub-hosted runner environment flake unrelated to the riscv64 series; no code or workflow change is needed (trusted code should rerun the failed job).\n\nCausal evidence:\n1. In fork CI run https://github.com/riseproject-upstreaming/advent-of-code/actions/runs/50796456368 on head `510474e14a55a5f8aec80366a0750c755849d6c1`, 17 of 21 jobs succeeded (including `test-python-wheels-riscv64` and `actionlint`), 3 were skipped as expected (`test-wasm`, `gist-mapping`, `deploy-cloudflare-worker`), and only `fuzz-afl` failed.\n2. `fuzz-afl` failed in step `Fuzz with AFL` (`AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 AFL_BENCH_UNTIL_CRASH=1 make fuzz-afl`) with `PROGRAM ABORT : Suboptimal CPU scaling governor` at `check_cpu_governor(), src/afl-fuzz-init.c:3203`, because the ephemeral `ubuntu-latest` VM exposed an on-demand CPU frequency scaling governor (781 to 2734 MHz). Upstream `.github/workflows/ci.yml` does not set `AFL_SKIP_CPUFREQ=1` and marks `fuzz-afl` with `continue-on-error: true`.\n3. Neither the non-debug commit (`3ea81461d8bf257456fe5d23dbab0b51771c6ae5`) nor any `{debug}` commit modifies `fuzz-afl`, `Makefile`, or `crates/fuzzing-afl/`.\n4. `fuzz-afl` passed on the exact same job definition and code in all three previous fork CI runs (`50062871334`, `50084222389`, `50104602488`) and in upstream `fornwall/advent-of-code` CI runs https://github.com/fornwall/advent-of-code/actions/runs/28685848838 (newest push on `main`, job `85078302060`) and https://github.com/fornwall/advent-of-code/actions/runs/33056869209 (newest completed run, job `98465733521`).\n5. Because `fuzz-afl` passes upstream and runs against `main`, Rule 3 does not permit disabling it in a `{debug}` commit, and Rule 5 requires  [truncated: 328 more characters]",
+        "expected_head": "510474e14a55a5f8aec80366a0750c755849d6c1",
+        "failure_cluster": "ci_runner_env_flake_afl_cpufreq",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Rerunning fork CI run 50796456368 (workers do not rerun CI; trusted code reruns failed jobs upon accepting no_change)"
+        ],
+        "validation_performed": [
+          "Audited fork CI run 50796456368 (job 156759470537) and prior fork CI runs 50062871334, 50084222389, and 50104602488 in .state/evidence/",
+          "Audited upstream fornwall/advent-of-code CI runs 28685848838 (main) and 33056869209 via github-authenticated actions_list; confirmed fuzz-afl passed in both",
+          "Verified git history and diff of b5d0e717..510474e1 in ./fork: no commit touches fuzz-afl, Makefile, or crates/fuzzing-afl/",
+          "Verified linux/riscv64 environment check (uname -m=riscv64, Python 3.12.3, rustc 1.100.1) in pinned reproduction image (exit 0)",
+          "Verified RUSTUP_TOOLCHAIN=stable make test-python in pinned linux/riscv64 reproduction image (exit 0)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Classified fuzz-afl failure (AFL++ check_cpu_governor abort due to on-demand CPU scaling 781-2734 MHz on the ephemeral ubuntu-latest VM) as unrelated to the riscv64 series and not an upstream-failing job, delivering outcome=no_change with operation=none.",
+          "evidence": "Run 50796456368 job 156759470537 failed at src/afl-fuzz-init.c:3203 while 17 other jobs (including test-python-wheels-riscv64 and actionlint) passed; fuzz-afl passed in fork runs 50062871334, 50084222389, 50104602488 and upstream runs 28685848838 and 33056869209; riscv64 make test-python exit 0 (log sha256 541097ace769481d0f0776632422f9bf11b7f18ef3052041cfe5e3583663bbd4).",
+          "lesson": "When a GitHub-hosted ubuntu-latest VM exposes an on-demand CPU scaling governor to AFL++ on a job that passes upstream and on prior fork runs, deliver no_change rather than modifying or disabling the unrelated job.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to trigger trusted CI rerun of transient fuzz-afl flake"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI run 50796456368 (job 156759470537), prior fork CI runs 50062871334, 50084222389, and 50104602488, and upstream fornwall/advent-of-code CI runs 28685848838 and 33056869209.",
+          "why": "Determine whether the fuzz-afl failure on head 510474e1 was caused by the series, was a persistent upstream failure eligible for a Rule 3 {debug} disable, or was a transient runner-host flake."
+        },
+        {
+          "what": "Verified git diff of b5d0e717..510474e1 and re-ran linux/riscv64 environment check and make test-python in the pinned reproduction image.",
+          "why": "Confirm the series does not touch fuzz-afl or fuzzing sources and satisfy mandatory linux/riscv64 reproduction evidence for a no_change Result."
+        }
+      ],
+      "contribution_id": "fornwall--advent-of-code/62",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "Step 'Fuzz with AFL' aborted with 'PROGRAM ABORT : Suboptimal CPU scaling governor' at check_cpu_governor(), src/afl-fuzz-init.c:3203 (on-demand scaling 781-2734 MHz); exit code 2.",
+          "what": "Fork CI job fuzz-afl failed in run 50796456368 (job 156759470537) on head 510474e14a55a5f8aec80366a0750c755849d6c1."
+        }
+      ],
+      "history_digest": "d561bdffe5dae34c459ce8f62e5f8362bcfa272dd266c2eff62a22f5d177ec2f",
+      "open_items": [
+        "Trusted code should rerun the failed fuzz-afl job on fork CI run 50796456368 (head 510474e14a55a5f8aec80366a0750c755849d6c1) and observe CI completion."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job (fuzz-afl) in fork CI run 50796456368 on head 510474e14a55a5f8aec80366a0750c755849d6c1 as a transient GitHub-hosted runner CPU frequency scaling flake unrelated to the riscv64 patch. Confirmed fuzz-afl passes in upstream runs 28685848838 and 33056869209 and all three prior fork runs, re-verified linux/riscv64 make test-python (exit 0), and delivered no_change so trusted code reruns the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream and fork CI audit for fuzz-afl",
+          "evidence": "fuzz-afl succeeded in upstream runs 28685848838 (main) and 33056869209 and fork runs 50062871334, 50084222389, 50104602488",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 environment check in pinned reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, rustc 1.100.1, log sha256 5bbab62ccacb874af0ddb09cb7e89d178349b19ca3bce315f478eeb874430c30",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build and test (RUSTUP_TOOLCHAIN=stable make test-python)",
+          "evidence": "exit 0, built cp312-cp312-linux_riscv64 wheel and passed tests, log sha256 541097ace769481d0f0776632422f9bf11b7f18ef3052041cfe5e3583663bbd4",
+          "result": "passed"
+        },
+        {
+          "check": "Rerun of fork CI run 50796456368",
+          "evidence": "Trusted code reruns failed jobs upon accepting no_change",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "fornwall--advent-of-code/62@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:11:01.046438+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "50810650329"
+    }
+  },
+  "digests": {
+    "report": "f91d550aba7d11e955bc07fe10066f6b633a79aeb5ae77c1b1e167443fd7b6b9"
+  },
+  "evidence_id": "report-fornwall--advent-of-code--62-r8-50810650329",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job (fuzz-afl) in fork CI run 50796456368 on head 510474e14a55a5f8aec80366a0750c755849d6c1 as a transient GitHub-hosted runner CPU frequency scaling flake unrelated to the riscv64 patch. Confirmed fuzz-afl passes in upstream runs 28685848838 and 33056869209 and all three prior fork runs, re-verified linux/riscv64 make test-python (exit 0), and delivered no_change so trusted code reruns the failed job."
+}

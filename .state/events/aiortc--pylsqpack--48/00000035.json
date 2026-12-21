@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-21T13:55:59.383227+00:00",
+  "cause": {
+    "id": "50813143025",
+    "type": "result"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "failure_class": "validation",
+    "from_state": "upstream_review.agent_running",
+    "reason": "worker proposal lacks reproduction evidence",
+    "report_evidence_id": "report-aiortc--pylsqpack--48-r8-50813143025",
+    "result_status": "rejected",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 8
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50815787708
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 9
+  }
+}
