@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "approved_head": "34329c7e859e6e1948e133b0f227e6b4f3c3af99",
+    "artifact": {
+      "artifact_id": 17445201969,
+      "expires_at": "2027-01-20T14:11:46Z",
+      "run_id": "50815864043"
+    },
+    "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",
+    "body": "This PR adds `manylinux_2_39_riscv64` Linux wheel builds for CPython 3.10 through 3.13 to `.github/workflows/ci.yml` and `Makefile`, following the existing `ubuntu-latest` + QEMU `aarch64` setup. No source code changes or new files are required.\n\n### Summary of changes\n\n1. **Upgrade `actions/upload-artifact` to `v4` in the `Linux` job** (`.github/workflows/ci.yml`):\n   - `actions/upload-artifact@v3` is deprecated and rejected by GitHub Actions.\n   - Appends `-${{ strategy.job-index }}` to the artifact name because `v4` rejects duplicate artifact names across matrix jobs sharing `matrix.image`.\n2. **Add Linux `riscv64` wheel builds** (`.github/workflows/ci.yml`, `Makefile`):\n   - Adds `manylinux_2_39_riscv64` matrix rows for `cp310*`, `cp311*`, `cp312*`, and `cp313*` in the `Linux` job.\n   - Adds `manylinux_2_39_riscv64` to `MANYLINUX_IMAGES` in `Makefile`.\n   - Switches `qemu-user-static` from `hypriot/qemu-register` (which lacks `riscv64` binfmt registration) to `tonistiigi/binfmt --install all`.\n   - Omits `-mtune=generic` from `CFLAGS` on `riscv64` targets, where `riscv64` GCC rejects it, while leaving flags and existing `Makefile` targets unchanged for all other architectures.\n\n### Verification\n\n- Fork GitHub Actions CI built and passed all 4 `manylinux_2_39_riscv64` wheel jobs (`cp310*`, `cp311*`, `cp312*`, `cp313*`) as well as the existing Python 3.9+ Linux wheel jobs (`manylinux_2_24` `x86_64`/`i686` and `aarch64` `cp39*`-`cp311*`, `manylinux_2_28` `x86_64`/`aarch64` `cp312*`-`cp313*`, and `musllinux_1_1` `x86_64`).\n- Built `manylinux_2_39_riscv64` wheels (`cp310`-`cp313`) as well as in-place `make local` / `make test` builds were verified on `linux/riscv64`, passing all 83 tests in `test.py` with the compiled Cython extensions loaded.\n- `make -n` dry-runs confirmed `wheel_manylinux_2_39_riscv64` omits `-mtune=generic` while `x86_64` and `aarch64` targets remain unchanged.",
+    "candidate_tree": "6443f1b601bd8b3973c04149876c4c5828e2aa97",
+    "clean_tree": "362fb8f085bdbb75d3b68176e5355fff8b40f217",
+    "commits": [
+      {
+        "message": "CI: Upgrade actions/upload-artifact to v4 in Linux job.\n\nactions/upload-artifact@v3 is deprecated and rejected by GitHub Actions,\nso Linux wheel jobs (including the new riscv64 builds) require v4.\nAppend strategy.job-index to the artifact name because v4 rejects\nduplicate artifact names across matrix jobs sharing matrix.image.",
+        "tree": "57d5c57c00c777e1f63386f49c0729eb75c2c110"
+      },
+      {
+        "message": "CI: Add Linux riscv64 wheel builds.\n\nAdd manylinux_2_39_riscv64 wheel builds for CPython 3.10-3.13 to the\nLinux workflow matrix following the existing shared ubuntu-latest + QEMU\naarch64 pattern.\n\nUpdate Makefile to include manylinux_2_39_riscv64 in MANYLINUX_IMAGES,\nswitch qemu-user-static from hypriot/qemu-register (which lacks riscv64\nbinfmt) to tonistiigi/binfmt --install all, and omit -mtune=generic from\nCFLAGS on riscv64 where GCC rejects it.",
+        "tree": "362fb8f085bdbb75d3b68176e5355fff8b40f217"
+      }
+    ],
+    "head": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641",
+    "text_digest": "08685c435d5b3c69f698aa171e6748506e42507d4c2f98b9ff7d273eee099dee",
+    "title": "CI: Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1bd3076f61695614ffb4d396279c956f3ea08dd44a8df78d70c8cb540be02641"
+  },
+  "evidence_id": "submission-rewrite-scoder--acora--59-r8-50815864043",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

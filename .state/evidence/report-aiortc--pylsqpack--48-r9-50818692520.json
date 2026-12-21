@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17445908191,
+      "run_id": "50818692520"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "### Checklist of constraints\n\n- **`review-193168427-85-7913583375`** (`@jlaine` comment on https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7913583375): Asked whether `ubuntu-26.04` RISC-V runner images exist to avoid a follow-up migration, and noted that `aioquic` is now pure Python. At `2026-12-21T14:01:22Z`, `@jlaine` edited the comment to add \"EDIT: answering myself, only Ubuntu 26.04 is mentioned on https://ci.riseproject.dev/\" (likely a typo for Ubuntu 24.04, as https://ci.riseproject.dev/ lists only `ubuntu-24.04-riscv` under Available runners). No code change was requested.\n  - **Action taken:** No code change (`operation: none`, `outcome: no_change`). Verified in https://ci.riseproject.dev/ and https://github.com/riseproject-dev/riscv-runner/blob/e51d85a8d3cf582b2d6c62026624e080725375ff/website/docs/getting-started/labels.md that `ubuntu-24.04-riscv` is the only Generally Available and recommended label (`scaleway-em-rv1`), whereas `ubuntu-26.04-riscv` is Early Access with board/provider TBD. Recorded the factual answer in `feedback_responses` for a human to post on the upstream PR.\n  - **Verification:** Confirmed `fork/` `HEAD` is `f7fc5922409fecfaece2d8ac4533d2e479753b0d` (`Build riscv64 wheels natively`, touching only `.github/workflows/build.yml`) with a clean working tree, and verified PR #85 check runs (35/36 passed; `package / package-wheel (ubuntu-24.04-riscv, riscv64)` at https://github.com/aiortc/pylsqpack/actions/runs/50780799726/job/156807391193 is queued).\n- **`ci-1499825794-50182191607-1`** (fork CI run on `.github/workflows/tests.yml` run 50182191607 attempt 1): Passed; no CI failure to repair.\n- **`plan-aiortc--pylsqpack--48-r0`**: Verified current series remains strictly within `.github/workflows/build.yml` and matches the project's native-per-architecture `cibuildwheel` topology (`ubuntu-24.04-arm` precedent in `aiortc/pylsqpack#33`).\n- **Previous attempt (`report-aiortc--pylsqpack--48-r8-50813143025`)**: Rejected at validation sol [truncated: 280 more characters]",
+        "expected_head": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Review loop was not run because no code change was made (operation: none, outcome: no_change).",
+          "gh act was not run because no workflow change was made.",
+          "Reply comment was not posted automatically because this is an upstream_revision; a human replies on https://github.com/aiortc/pylsqpack/pull/85."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json, and /tmp/gh-aw/agent/history.json.",
+          "Inspected ./fork git status and HEAD commit f7fc5922409fecfaece2d8ac4533d2e479753b0d on branch riscv64.",
+          "Inspected upstream PR https://github.com/aiortc/pylsqpack/pull/85, comment 7913583375 (including edit at 2026-12-21T14:01:22Z), check runs, and upstream main .github/workflows/build.yml.",
+          "Verified ubuntu-24.04-riscv vs ubuntu-26.04-riscv availability on https://ci.riseproject.dev/ and riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff (website/docs/getting-started/labels.md).",
+          "Ran direct linux/riscv64 Docker build and unittest suite in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: built pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl and passed 44/44 tests in 0.134s (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept branch riscv64 at expected_head f7fc5922409fecfaece2d8ac4533d2e479753b0d, verified ubuntu-24.04-riscv is the only GA runner label, recorded the factual answer in feedback_responses, and ran direct linux/riscv64 Docker build and unittest verification.",
+          "evidence": "https://ci.riseproject.dev/ and riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff list ubuntu-24.04-riscv as GA/recommended and ubuntu-26.04-riscv as Early Access (TBD); @jlaine also edited comment 7913583375 answering himself; Docker linux/riscv64 build + 44/44 unit tests passed (exit 0, log SHA-256 875a9527658ab775101c487974c1c76d893a728c3b1599fbc2ccbfa147e1bb5a).",
+          "lesson": "For an upstream_revision no_change result, include direct linux/riscv64 Docker reproduction evidence so the worker validation gate accepts it.",
+          "outcome": "adopted",
+          "title": "Deliver no_change with factual answer and riscv64 Docker reproduction"
+        },
+        {
+          "description": "Considered switching os: ubuntu-24.04-riscv to ubuntu-26.04-riscv in .github/workflows/build.yml.",
+          "evidence": "website/docs/getting-started/labels.md lists ubuntu-26.04-riscv as Early Access (board/provider TBD) and recommends ubuntu-24.04-riscv; @jlaine asked a question and then edited his comment answering himself without requesting a change.",
+          "lesson": "Do not switch to an Early Access runner label when the maintainer only asked a question and the GA label is recommended.",
+          "outcome": "abandoned",
+          "title": "Switch build.yml to ubuntu-26.04-riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reviewed history.json (including rejected attempt r8 and new edit to comment 7913583375), upstream PR #85, and RISE runner documentation.",
+          "why": "Comment 7913583375 on aiortc/pylsqpack#85 asked about ubuntu-26.04-riscv runner availability without requesting a code change, and attempt r8 was rejected solely for omitting reproduction evidence."
+        },
+        {
+          "what": "Ran direct linux/riscv64 build and unittest verification of HEAD f7fc5922409fecfaece2d8ac4533d2e479753b0d in the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Satisfy the worker validation gate's reproduction requirement for a no_change upstream_revision result."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 9,
+      "failures": [],
+      "history_digest": "f996208f6aa0e98af7cbc53f691c7027fe2e8f9ff9b5d2f5ff0ad2acb003c4ad",
+      "open_items": [
+        "Because this is an upstream_revision, no comment is posted automatically; a human may reply to @jlaine on https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7913583375 using the facts in feedback_responses.",
+        "Check run package / package-wheel (ubuntu-24.04-riscv, riscv64) at https://github.com/aiortc/pylsqpack/actions/runs/50780799726/job/156807391193 is still queued (likely awaiting RISE RISC-V Runners GitHub App installation on aiortc)."
+      ],
+      "revisited": [
+        {
+          "history_entry": "report-aiortc--pylsqpack--48-r8-50813143025",
+          "new_evidence": "Revision 8 delivered no_change without reproduction evidence and was rejected by the validation gate. Since then, @jlaine edited comment 7913583375 at 2026-12-21T14:01:22Z answering his own question (confirming no code change is wanted), and we ran direct linux/riscv64 Docker reproduction (exit 0, 44/44 tests passed, log SHA-256 875a9527658ab775101c487974c1c76d893a728c3b1599fbc2ccbfa147e1bb5a)."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Verified upstream maintainer @jlaine's question (and self-answering edit) on aiortc/pylsqpack#85 about ubuntu-26.04-riscv runner images, confirmed no code change is needed, ran direct linux/riscv64 Docker build and unit test verification (44/44 passed), and delivered no_change with a factual answer in feedback_responses.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Verify upstream PR #85 comments and check runs",
+          "evidence": "pull_request_read on aiortc/pylsqpack#85: 1 comment (7913583375, question + self-answering edit at 2026-12-21T14:01:22Z), 35/36 checks passed, riscv64 wheel job queued.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify ubuntu-24.04-riscv vs ubuntu-26.04-riscv status",
+          "evidence": "https://ci.riseproject.dev/ and riseproject-dev/riscv-runner@e51d85a8d3cf582b2d6c62026624e080725375ff: ubuntu-24.04-riscv is GA/recommended; ubuntu-26.04-riscv is Early Access (TBD).",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 Docker build and unittest run",
+          "evidence": "Built pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl on riscv64 (Python 3.12.3, GCC 13.3.0) and passed 44/44 tests in 0.134s (exit 0, log SHA-256 875a9527658ab775101c487974c1c76d893a728c3b1599fbc2ccbfa147e1bb5a).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r9:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:55:59.383227+00:00",
+      "revision": 9,
+      "task": "upstream_revision",
+      "worker_run_id": "50818692520"
+    }
+  },
+  "digests": {
+    "report": "82488ce9202fd82dd5f2fb1da380fb44defcbed6cfa62f499c1b1b178ee98776"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r9-50818692520",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Verified upstream maintainer @jlaine's question (and self-answering edit) on aiortc/pylsqpack#85 about ubuntu-26.04-riscv runner images, confirmed no code change is needed, ran direct linux/riscv64 Docker build and unit test verification (44/44 passed), and delivered no_change with a factual answer in feedback_responses."
+}

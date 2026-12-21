@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "approved_head": "714bc596513a370b0e58f6b0d3cce4a43c80e4d2",
+    "artifact": {
+      "artifact_id": 17445957818,
+      "expires_at": "2027-01-20T14:16:00Z",
+      "run_id": "50815868291"
+    },
+    "base_sha": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "body": "Closes #88\n\nAdd Linux `riscv64` wheel builds and tests (`manylinux_2_39` and `musllinux_1_2`) for CPython 3.12, 3.13, and 3.14 in `.github/workflows/build-wheels.yml`:\n\n- Switch `cp312-*` and `cp313-*` from `cibuildwheel` `v2` (`v2.23.3`) to `v3` (`v3.2.1`), keeping `manylinux_2_28` and `musllinux_1_2` unchanged. `cibuildwheel` `v3` is required for `riscv64` support.\n- Add `riscv64` to `docker/setup-qemu-action` `platforms` (`arm64,riscv64`) and to `archs.linux` for `cp312-*`, `cp313-*`, and `cp314-*`.\n\nAll existing architectures (`i686`, `x86_64`, `aarch64`, macOS, Windows) and `manylinux_2_24` settings for Python <=3.11 are preserved unchanged, and no source or submodule files are modified.\n\n### Verification\n\n- Verified on fork CI (`build-wheels.yml`, https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923):\n  - `cp312-*`, `cp313-*`, and `cp314-*` `Ubuntu 24.04` jobs (`x86_64`, `aarch64`, and `riscv64` `manylinux_2_39`/`musllinux_1_2` wheel builds and `unittest` suites) passed.\n  - All `Windows`, `Windows (arm64)`, and `macOS old` (`macos-15-intel`) jobs (including `cp312-*` and `cp313-*` on `cibuildwheel` `v3`) passed.\n  - Note: `macos-latest` jobs were cancelled on the fork due to runner unavailability, and the remaining failures in that run are on untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`).",
+    "candidate_tree": "ad44aee81d7649f60916fcd4cad69ad799a06098",
+    "clean_tree": "5f6734566ee192661512d57bc495541ae3b558b4",
+    "commits": [
+      {
+        "message": "Use cibuildwheel v3 for CPython 3.12 and 3.13\n\nSwitch cp312-* and cp313-* in .github/workflows/build-wheels.yml from\ncibuildwheel v2 (v2.23.3) to v3 (v3.2.1), keeping manylinux_2_28 and\nmusllinux_1_2 unchanged. Linux riscv64 wheel support (manylinux_2_39\nand musllinux_1_2) requires cibuildwheel v3.",
+        "tree": "564ae3ace2194a1a32d86e425c2734aae397f0fe"
+      },
+      {
+        "message": "Add Linux riscv64 wheel support for CPython 3.12-3.14\n\nEnable Linux riscv64 wheel builds and tests (manylinux_2_39 and\nmusllinux_1_2) for CPython 3.12, 3.13, and 3.14 in\n.github/workflows/build-wheels.yml using cibuildwheel v3.2.1 and QEMU.",
+        "tree": "5f6734566ee192661512d57bc495541ae3b558b4"
+      }
+    ],
+    "head": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c65796a3812a69b1360b47c620b9d0c00e9f90fbcf18f60527eebf8cd1a6764b",
+    "text_digest": "b65f15127cefc8ffa330e4bc231d7000576438bd7885950545c1be4226433de3",
+    "title": "Add Linux riscv64 wheel support for CPython 3.12-3.14",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c65796a3812a69b1360b47c620b9d0c00e9f90fbcf18f60527eebf8cd1a6764b"
+  },
+  "evidence_id": "submission-rewrite-sergey-dryabzhinsky--python-zstd--25-r6-50815868291",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

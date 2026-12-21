@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T14:28:33.364852+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "approved_head": "18e25f1ae185a683052bc613379f7287523da833",
+    "artifact": {
+      "artifact_id": 17446207581,
+      "expires_at": "2027-01-20T14:24:35Z",
+      "run_id": "50815860114"
+    },
+    "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",
+    "body": "### What are you trying to accomplish?\n\nAdd Linux `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) wheel builds to the release pipeline so users on RISC-V Linux can install prebuilt wheels from PyPI without needing a C compiler and Python development headers.\n\n### What approach did you choose and why?\n\nFollowing the existing `aarch64` wheel build setup from #48, this keeps Linux wheel builds on the shared `ubuntu-latest` runner with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel`:\n\n- Added `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` in `pyproject.toml`.\n- Upgraded `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` in `.github/workflows/publish.yml` (`build_wheels` and `build_wheels_windows`), because `v2.22.0` predates `riscv64` support and `v3.4.1` supports both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` while retaining CPython 3.8 support (which `cibuildwheel` v4.x drops).\n- Updated `CIBW_ENABLE` from `pypy` to `pypy pypy-eol` in `.github/workflows/publish.yml` so existing PyPy 3.8-3.10 wheel builds remain enabled under `cibuildwheel` v3.x.\n- Updated the QEMU setup comment in `.github/workflows/publish.yml` and added a changelog entry under `## Unreleased` in `CHANGELOG.md`.\n\n### What should reviewers focus on?\n\n- The `pypa/cibuildwheel` upgrade from `v2.22.0` to `v3.4.1` and `CIBW_ENABLE: pypy pypy-eol` in `.github/workflows/publish.yml`, confirming the target Python versions (`cp38`-`cp312`, `pp38`-`pp310`) and the glibc baseline change noted below are acceptable.\n- The `[tool.cibuildwheel.linux] archs` addition in `pyproject.toml` and the `CHANGELOG.md` entry.\n\n### The impact of these changes\n\n- Adds Linux `riscv64` (`manylinux` and `musllinux`) wheels to release artifacts produced by `.github/workflows/publish.yml` for CPython 3.8-3.12; both `publish_to_test_pypi` and `publish` already merge all `dist_*` artifacts automatically.\n- Upgrading `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` raises the default `x86_64` and `aarch64` Linux manylinux image from `manylinux2014` (glibc 2.17) to `manylinux_2_28` (glibc 2.28).\n- No runtime source code or dependency changes; existing `x86_64`, `aarch64`, macOS, Windows, and PyPy 3.8-3.10 targets are preserved.\n\n### Testing\n\n- Built and tested Linux `riscv64` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, CPython 3.8-3.12) via `pypa/cibuildwheel@v3.4.1` under QEMU on `ubuntu-latest` with `pytest` and `pytz`: https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/actions/runs/50804439820\n- Verified C extension compilation with `STRICT_WARNINGS=1` (`-Werror`) and full test suite (`pytest tests`: 21 passed, 635 subtests) inside a `linux/riscv64` Ubuntu 24.04 container on Python 3.12.3.\n- Reviewers can exercise the release workflow against TestPyPI via `workflow_dispatch` on `.github/workflows/publish.yml` as documented in `docs/RELEASING.md`.",
+    "candidate_tree": "643f016961c64d5b37eb8f15ffa829d042cbd41b",
+    "clean_tree": "a8fc76afcff303caeacb757da5a9484a2bdbd539",
+    "commits": [
+      {
+        "message": "Add support for riscv64 wheel builds\n\nAdd Linux riscv64 to [tool.cibuildwheel.linux] in pyproject.toml,\nupgrade pypa/cibuildwheel from v2.22.0 to v3.4.1 with\nCIBW_ENABLE: pypy pypy-eol in .github/workflows/publish.yml to\npreserve existing CPython 3.8-3.12 and PyPy 3.8-3.10 wheel targets,\nupdate the QEMU step comment, and record the change in CHANGELOG.md.",
+        "tree": "a8fc76afcff303caeacb757da5a9484a2bdbd539"
+      }
+    ],
+    "head": "16ce5cdbf4532c3ad4dc0cfcc13cddb48dcf56bf",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314",
+    "text_digest": "50c6bee602186d1e29248e53b2bb6e37cc873a9d1d7446bda3e9df1fbaa766e4",
+    "title": "Add support for riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "b7f0e9ee479e8cdd9266bbfcddd8d4fed9ed3caf2474952e68d17a5e9da97314"
+  },
+  "evidence_id": "submission-rewrite-movermeyer--backports.datetime_fromisoformat--83-r6-50815860114",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
