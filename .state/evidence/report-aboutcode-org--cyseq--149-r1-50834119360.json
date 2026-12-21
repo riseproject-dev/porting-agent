@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-21T15:59:40.446959+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "artifact": {
+      "artifact_id": 17453677578,
+      "run_id": "50834119360"
+    },
+    "changed_files": [
+      ".github/workflows/pypi-release.yml",
+      ".github/workflows/test-and-build.yml"
+    ],
+    "head_after": "460a242926374b9028e2242601fd22c548fd9e03",
+    "head_before": "b40e0f1c657065f16b7044e485887922f9f4c458",
+    "patch": {
+      "base": "b40e0f1c657065f16b7044e485887922f9f4c458",
+      "head": "460a242926374b9028e2242601fd22c548fd9e03",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cyseq"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added os: ubuntu-24.04-riscv, arch: riscv64, build: \"cp{310,311,312,313,314,315}-*\" to build_wheels in .github/workflows/test-and-build.yml and build-wheels in .github/workflows/pypi-release.yml, relying on cibuildwheel v4.3.5 default manylinux_2_39 and musllinux_1_2 riscv64 images and public PyPI wheels.",
+          "evidence": "Docker linux/riscv64 build and pytest exited 0 (log sha256 73e13bd5be1195257e6e560b731f952eec7e445320e373f0d56a111650b5895b); PyYAML safe_load passed on both workflows; 3 independent reviewers returned OK on commit 460a242926374b9028e2242601fd22c548fd9e03.",
+          "lesson": "Both workflows already pin cibuildwheel v4.3.5 and have no fork guards, so a synchronized 3-line matrix addition suffices with no debug commit or RISE PyPI index.",
+          "outcome": "adopted",
+          "title": "Add native ubuntu-24.04-riscv cibuildwheel matrix row to both wheel workflows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduce cyseq wheel build and pytest suite on linux/riscv64 in Docker",
+          "why": "Verify native Cython/C++11 compilation, pure-Python dependency resolution on public PyPI, and test passage before editing workflows."
+        },
+        {
+          "what": "Add ubuntu-24.04-riscv (arch: riscv64) matrix entry to test-and-build.yml and pypi-release.yml",
+          "why": "Follow verified plan plan-aboutcode-org--cyseq--149-r0 and PR #14 native-per-architecture Linux runner precedent to build, test, and release riscv64 wheels."
+        }
+      ],
+      "contribution_id": "aboutcode-org--cyseq/149",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "e930e289e001725922eee487afac181b453a19fb62e1a9856ce1255125a33d54",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "dc1f533cf57815db6d541213a68bbba0b34ef097eea49d966ea0692674d96d2c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series dc1f533cf57815db6d541213a68bbba0b34ef097eea49d966ea0692674d96d2c covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All three returned OK with no P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a 3-line ubuntu-24.04-riscv (arch: riscv64) matrix row to .github/workflows/test-and-build.yml and .github/workflows/pypi-release.yml, verified the wheel build and pytest suite in linux/riscv64 Docker, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest",
+          "evidence": "exit 0; built cyseq-0.1.4-cp312-cp312-linux_riscv64.whl and passed 1/1 pytest test in 1.47s; log sha256 73e13bd5be1195257e6e560b731f952eec7e445320e373f0d56a111650b5895b",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "PyYAML safe_load parsed .github/workflows/test-and-build.yml and .github/workflows/pypi-release.yml cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (round 1, 3 reviewers)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned OK with 0 findings on series sha256 dc1f533cf57815db6d541213a68bbba0b34ef097eea49d966ea0692674d96d2c",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aboutcode-org--cyseq/149@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:15:08.248525+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50834119360"
+    }
+  },
+  "digests": {
+    "report": "7ecd165a67a376b2c715e8b3f7e7c9403c5e5a62e90e5b42246124b1d30d618e"
+  },
+  "evidence_id": "report-aboutcode-org--cyseq--149-r1-50834119360",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a 3-line ubuntu-24.04-riscv (arch: riscv64) matrix row to .github/workflows/test-and-build.yml and .github/workflows/pypi-release.yml, verified the wheel build and pytest suite in linux/riscv64 Docker, and passed 1 round of 3-reviewer independent review cleanly."
+}
