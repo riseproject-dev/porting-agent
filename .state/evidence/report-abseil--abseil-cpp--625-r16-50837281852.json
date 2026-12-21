@@ -1,0 +1,173 @@
+{
+  "collected_at": "2026-12-21T16:48:43.361584+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17457922038,
+      "run_id": "50837281852"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "49576b955b13739a4fd6d7ecbd769299d83ce05c",
+    "head_before": "388df6c1d0729607515d887889d64d1c56d1a25b",
+    "patch": {
+      "base": "388df6c1d0729607515d887889d64d1c56d1a25b",
+      "head": "49576b955b13739a4fd6d7ecbd769299d83ce05c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated jobs.linux.strategy.matrix.config[Clang/libstdc++].os in .github/workflows/ci.yml from ubuntu-24.04 (Clang 18.1.3) to ubuntu-26.04 (Clang 21.1.8 per actions/runner-images Ubuntu2604-Readme.md) while keeping --per_file_copt for chunked_queue_test.cc.",
+          "evidence": "Verified llvm/llvm-project#79086 merged 2024-02-04 (Clang 19+); verified cpu_detect_test.cc + cpu_detect_*.cc compiles and links with exit 0 under x86_64 Clang 21.1.8 + ABSL_LLVM_TEST_FLAGS -Werror.",
+          "lesson": "Using ubuntu-26.04 matches upstream's Clang 21 container without modifying unrelated upstream x86 test code.",
+          "outcome": "adopted",
+          "title": "Switch Linux Clang/libstdc++ Bazel to ubuntu-26.04 (Clang 21.1.8)"
+        },
+        {
+          "description": "Removed macOS Xcode row from jobs.cmake.strategy.matrix.config and kept if: false on jobs.macos in .github/workflows/ci.yml in commit 49576b9.",
+          "evidence": "PyYAML yaml.safe_load passed; all-blocking-tests only fails on cancelled or failure; Round 3 reviewers confirmed Rule 3 compliance.",
+          "lesson": "Disabling all macos-latest matrix entries and standalone macos jobs in one dedicated {debug} commit prevents recurring no_runner cancellations on the fork.",
+          "outcome": "adopted",
+          "title": "Disable both no_runner macOS jobs in dedicated {debug} commit"
+        },
+        {
+          "description": "Rebuilt c1a7cf5..HEAD as 6 feature commits (cpu_detect, Randen Zvkned, CRC32C Zbc/Zbkc + dispatch, CRC32C Zvbc + zero-extension, SwissTable Zbb Group::Match, Zvkned AES hash) with exact tree parity against fb12126, plus 2 {debug} CI commits.",
+          "evidence": "All 6 commits built with -Werror and passed component tests under both g++-14 (RVA23+extensions) and clang++-18 (baseline rv64gc) in linux/riscv64 image (log sha256 cbd6bc48c5f8a8b269f9f629b41f211006dcc3d51fce9779f7545dbab841cb34).",
+          "lesson": "Splitting CRC32C into Zbc/Zbkc + dispatch first and Zvbc + Zvbc+Zbkc second keeps every intermediate commit self-contained across Bazel, CMake, and AbseilDll.cmake.",
+          "outcome": "adopted",
+          "title": "Rewrite into 6 clean feature commits verified per-commit on linux/riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose and fix //absl/base:cpu_detect_test build failure in Linux Clang/libstdc++ Bazel (run 50826256788)",
+          "why": "252/253 Bazel tests passed; cpu_detect_test.cc:192 calls __builtin_cpu_supports(\"vaes\") under __clang_major__ >= 12, which ubuntu-24.04 Clang 18.1.3 rejects (added in Clang 19 / llvm/llvm-project#79086)."
+        },
+        {
+          "what": "Disable no_runner-cancelled macOS Xcode CMake job alongside macOS Xcode Bazel in a dedicated {debug} commit",
+          "why": "Fork CI run 50826256788 cancelled macOS Xcode CMake / (Debug, static) with cause no_runner on macos-latest; Rule 3 requires disabling all macos-* entries in a standalone {debug} commit."
+        },
+        {
+          "what": "Rewrite c1a7cf5..HEAD into the owner-requested 6 self-contained feature commits plus 2 {debug} workflow commits",
+          "why": "Owner comment 7915368311 (new_since_previous_task, authority: true) requested folding all review fixups into 6 clean feature commits in dependency order, verified per-commit with GCC and Clang."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 16,
+      "failures": [],
+      "history_digest": "66851458d3542b0e98ef3552d91c707d1b0cc498dea678e38a254ebb6c69a802",
+      "open_items": [
+        "Rebasing riscv64-dev onto current abseil/abseil-cpp master (bc9af6a2) requires a controller base_sha refresh because task.base_sha is pinned to c1a7cf5.",
+        "Creating a separate comparison branch (e.g. riscv64-dev-round4) on riseproject-upstreaming/abseil-cpp is outside worker capabilities; the previous head remains reachable on GitHub at 388df6c1d0729607515d887889d64d1c56d1a25b (pre-debug fb12126)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Commit 1/8 claimed Linux Clang Bazel / fork CI passed cpu_detect_test, Commit 5/8 claimed absl_raw_hash_set_test ran under QEMU, and Commit 6/8 claimed absl_hash_test ran under QEMU.",
+            "resolution": "Reworded Testing sections in commits 1/8, 5/8, and 6/8 to report only tests actually run; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate Testing claims in commits 1/8, 5/8, and 6/8"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit 2/8 abbreviated CMake test target names; Commits 3/8 and 5/8 omitted explicit GCC >= 12 / Clang >= 18 floors.",
+            "resolution": "Updated Commit 2/8 to absl_random_internal_randen{_hwaes,}_test and added explicit GCC >= 12 and Clang >= 18 floors to Commits 3/8 and 5/8; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Exact CMake target names in Commit 2/8 and explicit minimum GCC/Clang versions in Commits 3/8 and 5/8"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Prior fork CI runs used ubuntu-24.04; ubuntu-26.04 is documented in actions/runner-images Ubuntu2604-Readme.md with Clang 21.1.8 preinstalled.",
+            "resolution": "Deferred; fork CI will verify ubuntu-26.04 directly on push.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Unverified ubuntu-26.04 runner availability on fork"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Comments in crc_internal.h and crc32c_test.cc mention Zvbc/vector folding before Commit 4/8 introduces Zvbc.",
+            "resolution": "Deferred to keep Commit 3/8 minimal and byte-identical to the verified tree.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Forward-reference comments to Zvbc in Commit 3/8"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "repro_per_commit.log ran default QEMU CPU profiles with GCC 14 RVA23+ext and Clang 18 rv64gc, not explicit VLEN 256 or runtime-disabled extension switches on the rewritten intrinsic kernels.",
+            "resolution": "Narrowed Testing bullets in Commits 2/8, 4/8, and 6/8 to report only the exact GCC 14 and Clang 18 configurations executed; confirmed fixed in Round 3.",
+            "round": 2,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unrecorded VLEN 128/256 and disabled-extension QEMU profile claims in Commits 2/8, 4/8, and 6/8"
+          }
+        ],
+        "round_digests": [
+          "92ebe8ad0f8c6d879d3079ad37ba26ebff633bd60fc79f4658df84e3279785b4",
+          "cea1cd23fe9525d1f5a601ce56f57bbc6d73a7e70ec99e7f44bd1bba9a658477",
+          "940ac50e449e260fc5395da8e65176de01f93695eb76bdc2526233585faa9295"
+        ],
+        "rounds": 3,
+        "stopped_because": "clean",
+        "summary": "3 review rounds with fresh read-only reviewers (3 in Round 1, 2 in Round 2, 2 in Round 3). Round 1 raised 1 P1 (inaccurate Testing claims in commits 1/5/6) and 4 P2 notes; Round 2 closed Round 1's P1 and raised 1 P1 (unrecorded VLEN 128/256 QEMU claims in commits 2/4/6); Round 3 reviewed final series sha256 940ac50e449e260fc5395da8e65176de01f93695eb76bdc2526233585faa9295 and returned Verdict: OK from both reviewers with 0 open P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired both fork CI failures from run 50826256788 (switched Linux Clang/libstdc++ Bazel to ubuntu-26.04 Clang 21 for upstream cpu_detect_test __builtin_cpu_supports(\"vaes\"), and disabled the no_runner-cancelled macOS Xcode CMake job alongside macOS Xcode Bazel in a dedicated {debug} commit) and rewrote the branch into the 6 clean feature commits requested by the owner in comment 7915368311, verified per-commit on linux/riscv64.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Per-commit linux/riscv64 CMake+Ninja (-Werror) build and ctest for all 6 feature commits under g++-14 (RVA23+extensions) and clang++-18 (baseline rv64gc)",
+          "evidence": "exit 0 (log sha256 cbd6bc48c5f8a8b269f9f629b41f211006dcc3d51fce9779f7545dbab841cb34); 6/6 commits passed on both compilers.",
+          "result": "passed"
+        },
+        {
+          "check": "x86_64 Clang 21.1.8 compile and link of cpu_detect_test.cc + cpu_detect_*.cc with ABSL_LLVM_TEST_FLAGS -Werror",
+          "evidence": "exit 0; confirms __builtin_cpu_supports(\"vaes\") compiles cleanly on Clang 21.",
+          "result": "passed"
+        },
+        {
+          "check": "Tree parity check against pre-rewrite non-debug head fb12126 and workflow YAML/bash syntax validation",
+          "evidence": "git diff fb12126 HEAD~2 empty; net diff vs 388df6c1d touches only .github/workflows/ci.yml; yaml.safe_load and bash -n exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Local Bazel test execution in sandbox",
+          "evidence": "bazelisk cannot reach www.googleapis.com through sandbox egress proxy; full Bazel suite runs on fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r16:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:29:37.657169+00:00",
+      "revision": 16,
+      "task": "development_repair",
+      "worker_run_id": "50837281852"
+    }
+  },
+  "digests": {
+    "report": "4aa11c0a41d99d5253556b283f0100f16cb38bbf9c0dc6befeb80a0d0329670f"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r16-50837281852",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired both fork CI failures from run 50826256788 (switched Linux Clang/libstdc++ Bazel to ubuntu-26.04 Clang 21 for upstream cpu_detect_test __builtin_cpu_supports(\"vaes\"), and disabled the no_runner-cancelled macOS Xcode CMake job alongside macOS Xcode Bazel in a dedicated {debug} commit) and rewrote the branch into the 6 clean feature commits requested by the owner in comment 7915368311, verified per-commit on linux/riscv64."
+}
