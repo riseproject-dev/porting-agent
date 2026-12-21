@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T15:15:08.248525+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-jianlins--quicksectx--53-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -137,12 +131,24 @@
     "number": 53,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/53"
   },
-  "updated_at": "2026-12-21T15:15:08.248525+00:00",
+  "updated_at": "2026-12-21T15:29:37.657169+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
     "full_name": "jianlins/quicksectx",
     "repository_id": 229869454
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499926075,
+    "head_sha": "4384e81c5abcbcb68baeabdbfc92b5f479169a27",
+    "id": 5955184703,
+    "number": 30,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/jianlins/quicksectx/pull/30"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T15:15:08.248525+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-movermeyer--backports.datetime_fromisoformat--83-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -128,12 +122,24 @@
     "number": 83,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/83"
   },
-  "updated_at": "2026-12-21T15:15:08.248525+00:00",
+  "updated_at": "2026-12-21T15:29:37.657169+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",
     "full_name": "movermeyer/backports.datetime_fromisoformat",
     "repository_id": 139175281
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499965004,
+    "head_sha": "16ce5cdbf4532c3ad4dc0cfcc13cddb48dcf56bf",
+    "id": 5955167909,
+    "number": 70,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/movermeyer/backports.datetime_fromisoformat/pull/70"
+  }
 }

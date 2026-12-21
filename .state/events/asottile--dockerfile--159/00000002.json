@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T15:29:37.657169+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "asottile--dockerfile/159",
+  "details": {
+    "fork": "riseproject-upstreaming/dockerfile",
+    "from_state": "queued.provisioning",
+    "head": "9d5354646df958b6987147d41a9075f3aa1dc319",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50834182214
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

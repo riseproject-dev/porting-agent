@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T15:29:37.657169+00:00",
+  "cause": {
+    "id": "50828071313",
+    "type": "result"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "branch_head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "previous_head": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+    "report_evidence_id": "report-zopefoundation--extensionclass--17-r7-50828071313",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50834182214
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

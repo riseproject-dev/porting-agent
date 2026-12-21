@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T15:29:37.657169+00:00",
+  "cause": {
+    "id": "merge-483227586-93-cf604a6526bb",
+    "type": "observation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "evidence_id": "merge-483227586-93-cf604a6526bb",
+    "from_state": "upstream_review.waiting_human",
+    "merge_sha": "cf604a6526bbbc0c93fe23b5565b81d42853101a",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50834182214
+  },
+  "schema_version": 1,
+  "sequence": 106,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T15:15:08.248525+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-scoder--acora--59-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -128,12 +122,24 @@
     "number": 59,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/59"
   },
-  "updated_at": "2026-12-21T15:15:08.248525+00:00",
+  "updated_at": "2026-12-21T15:29:37.657169+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",
     "full_name": "scoder/acora",
     "repository_id": 2095839
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499995749,
+    "head_sha": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
+    "id": 5955160090,
+    "number": 26,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/scoder/acora/pull/26"
+  }
 }

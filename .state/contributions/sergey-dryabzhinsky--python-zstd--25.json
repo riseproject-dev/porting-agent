@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T15:15:08.248525+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-sergey-dryabzhinsky--python-zstd--25-r2",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 25,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/25"
   },
-  "updated_at": "2026-12-21T15:15:08.248525+00:00",
+  "updated_at": "2026-12-21T15:29:37.657169+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
     "full_name": "sergey-dryabzhinsky/python-zstd",
     "repository_id": 32665798
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499428384,
+    "head_sha": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "id": 5955172485,
+    "number": 326,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/sergey-dryabzhinsky/python-zstd/pull/326"
+  }
 }
