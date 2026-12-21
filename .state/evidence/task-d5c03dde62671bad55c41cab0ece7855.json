@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/python-build-artifacts.yml",
+      ".github/workflows/release-candidate-validation.yml",
+      "README.rst",
+      "RELEASE.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-d5c03dde62671bad55c41cab0ece7855",
+        "path": ".state/evidence/history-d5c03dde62671bad55c41cab0ece7855.json",
+        "sha256": "fc96b0dc1c6ad4e1f08e6fe53aa5f5ac717d0c10fb8f66aeaec80429aabbbac2"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All 5 PyPI dependencies recorded in the project graph (`regex`, `python-dateutil`, `pytz`, `pytest`, `pylint`) are available on public PyPI for `riscv64`, and 1 reverse dependency (`pycti 7.261215.0`) depends on `datefinder`.\n\nComparison with `./fork/pyproject.toml` and `./fork/rust/datefinder-kernel/Cargo.toml`:\n- Runtime dependencies match exactly: `regex>=2017.02.08`, `python-dateutil>=2.4.2`, `pytz`.\n- Optional `dev`/`test` dependencies match: `pytest>=7.0` (`test`, `dev`) and `pylint==2.1.1` (`dev`).\n- Omission in the graph: PEP 517 build dependency `maturin>=1.8,<1.12` and Cargo crates (`aho-corasick 1.1`, `chrono 0.4.42`, `pyo3 0.22.6`, `regex 1.11.3`) are not modeled as `core:directlyDependsOn` edges on the PyPI package node, and `directlyDependsOn+` does not traverse from `PackageIdentity` nodes to versioned nodes (so `six`/`tzdata` under `python-dateutil` are not expanded by the graph query). All omitted build and transitive dependencies were audited directly against PyPI and Cargo and are fully supported on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python-build-artifacts.yml",
+                ".github/workflows/release-candidate-validation.yml",
+                "README.rst",
+                "RELEASE.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/python-build-artifacts.yml` defines the `build-wheels` matrix using `PyO3/maturin-action@v1` on `ubuntu-latest` and needs `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) rows plus QEMU smoke entries.",
+                  "paths": [
+                    ".github/workflows/python-build-artifacts.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/release-candidate-validation.yml` (`wheel-target-validation` job) mirrors the Linux wheel build and QEMU container runtime smoke matrix and needs the matching `riscv64` rows and container cases; `.github/workflows/python-package.yml` runs x86_64 unit/conformance/benchmark checks and needs no change.",
+                  "paths": [
+                    ".github/workflows/release-candidate-validation.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/python-build-artifacts.yml` (`bundle-dist` job) bundles all wheel artifacts and `SHA256SUMS`, while `.github/workflows/python-publish.yml` and `.github/workflows/python-publish-testpypi.yml` are architecture-agnostic and automatically publish every non-PyPy wheel from the bundle.",
+                  "paths": [
+                    ".github/workflows/python-build-artifacts.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `Cargo.toml`, `rust/datefinder-kernel/Cargo.toml`, and `MANIFEST.in` contain no architecture restrictions or platform-specific metadata; `maturin>=1.8,<1.12` and `pyo3 0.22.6` (`abi3-py39`) support `riscv64` without changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` (`Rust Portability`) and `RELEASE.md` (Section 7 `Publish`) explicitly list the supported Linux wheel architectures and should be updated to include `riscv64`; `docs/releases/1.0.0.md` and `CHANGELOG.md` are historical release records.",
+                  "paths": [
+                    "README.rst",
+                    "RELEASE.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The entire Rust kernel lives in `rust/datefinder-kernel/src/lib.rs` and contains only pure safe Rust (`aho-corasick`, `chrono`, `pyo3`, `regex`) with zero `cfg(...)`, `target_arch`, `unsafe`, `asm!`, or SIMD code.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-akoumjian--datefinder--152-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-akoumjian--datefinder--152-r0.json",
+            "sha256": "d3e9f7b235244ebfdd8d6d292d459afa4316f5855b463db6c21d173f8b41fb2a"
+          },
+          "summary": "Planned riscv64 wheel support for akoumjian/datefinder (decision: develop, admission_class: configuration_integration). PyPI datefinder 1.0.0 publishes cp39-abi3 wheels for Linux x86_64/aarch64 (manylinux2014 and musllinux_1_2) but no riscv64 wheel. All build, runtime, and test dependencies are available on public PyPI for linux/riscv64, the Rust kernel has no arch-specific code, and PyO3/maturin-action@v1 cross-compiles riscv64gc-unknown-linux-gnu (manylinux_2_31) and riscv64gc-unknown-linux-musl (musllinux_1_2) on ubuntu-latest with QEMU container runtime smoke tests."
+        },
+        {
+          "evidence_id": "ci-1505817540-50917226375-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/python-package.yml run 50917226375 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-21T23:18:28.277401+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/akoumjian/datefinder\n\n### Packages\n\ndatefinder\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-datefinder.yml (cibuildwheel)\n- version analysed: 1.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<1.12,>=1.8`\n- runtime dependencies: `python-dateutil>=2.4.2`, `pytz`, `regex>=2017.2.8`\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "89c0960d45d9b2db0da10260fab3dc61d92200ba705b6fbc203afc1ac411d6a7",
+        "id": 6703828844,
+        "number": 152,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/152"
+      }
+    },
+    "contribution_id": "akoumjian--datefinder/152",
+    "dedupe_key": "akoumjian--datefinder/152@g0.r4:submission_rewrite",
+    "distributions": [
+      "datefinder"
+    ],
+    "expected_head": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/datefinder",
+    "fork_name": "datefinder",
+    "fork_repository_id": 1505817540,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-akoumjian--datefinder--152-r0",
+      "ci-1505817540-50917226375-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 4,
+    "task": "submission_rewrite",
+    "tracking_issue": 152,
+    "upstream": "akoumjian/datefinder",
+    "upstream_facing": false,
+    "upstream_repository_id": 48925865
+  },
+  "digests": {
+    "task_id": "d5c03dde62671bad55c41cab0ece78556273d4b8ef65199a6ba27a9235ec10a9"
+  },
+  "evidence_id": "task-d5c03dde62671bad55c41cab0ece7855",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task akoumjian--datefinder/152@g0.r4:submission_rewrite"
+}

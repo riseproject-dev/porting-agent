@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gmp/119",
+  "data": {
+    "artifact": {
+      "artifact_id": 17487919587,
+      "run_id": "50916624555"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "71fa19664d94a69c1014292d460092d67c196cfb",
+    "head_before": "6003331dbe9d90b0f54af4bd46a7755138e02868",
+    "patch": {
+      "base": "6003331dbe9d90b0f54af4bd46a7755138e02868",
+      "head": "71fa19664d94a69c1014292d460092d67c196cfb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-gmp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `\"ubuntu-24.04-riscv\"` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os`, set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, and set `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}` on `actions/setup-python@v7` (verified `v7` == `v7.1.0` commit `6d4fd22b`).",
+          "evidence": "Single commit `71fa19664d94a69c1014292d460092d67c196cfb`; repro exit 0 (log sha256 `fa761a3cd339738764fb5ea3e1804ef8d8ef83bec5f0e2c6ffa7cc488e0df5a2`); `cibuildwheel` selected `cp313-manylinux_riscv64`; all 3 reviewers returned OK.",
+          "lesson": "`actions/setup-python@v7` already resolves to `v7.1.0`, so no action version bump commit is needed and the entire change fits in 1 commit matching `max_commits: 1`.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with manylinux_2_39_riscv64 and setup-python mirror"
+        },
+        {
+          "description": "Attempted `CMEEL_LOG_LEVEL=DEBUG python -m build --wheel --no-isolation` in the `linux/riscv64` reproduction image after applying the workflow's `homepages.laas.fr` mirror rewrite.",
+          "evidence": "Exit 1 (log sha256 `671d9c0d84c626ea3b85ace62781ec512ade8b24b7b51563603ba99a1dc851ad`): CMake configured with GNU 13.3.0 on riscv64, then `ExternalProject_Add` download failed with `SSL: certificate subject name 'awf-sni-guard.invalid'` because `homepages.laas.fr` is blocked by sandbox egress.",
+          "lesson": "Sandbox egress blocks `homepages.laas.fr` and `gmplib.org`, so full GMP tarball download and wheel build must be confirmed in live fork CI.",
+          "outcome": "inconclusive",
+          "title": "Local full wheel compilation of GMP 6.3.0 inside reproduction container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add `ubuntu-24.04-riscv` to `jobs.wheel` and `jobs.test-wheel` matrices, pin `CIBW_MANYLINUX_RISCV64_IMAGE`, and configure `actions/setup-python@v7` `mirror` for `ubuntu-24.04-riscv` in `.github/workflows/release.yml`.",
+          "why": "Follow the verified plan (`plan-cmake-wheel--cmeel-gmp--119-r0`), the project's native per-architecture runner topology (PR #13), and Rule 10 for CPython 3.13 on `ubuntu-24.04-riscv`."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gmp/119",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "6ee10a7161f9bc7bc17fea905f62fd6107424a26db74d8bcf4c9b4caafd8617a",
+      "open_items": [
+        "Confirm live fork CI passes `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, all existing Linux/macOS jobs, `sdist`, `Test sdist`, and `check-macos-linux`."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c30b0a5e4a8675172dab7fc9b73c94ca72fd33168371b4df3c91824d0026720c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel across correctness/regressions, tests/CI/security, and simplicity/scope/conventions against series digest c30b0a5e4a8675172dab7fc9b73c94ca72fd33168371b4df3c91824d0026720c. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native `ubuntu-24.04-riscv` wheel build and test rows to `.github/workflows/release.yml`, pinned `CIBW_MANYLINUX_RISCV64_IMAGE` to `quay.io/pypa/manylinux_2_39_riscv64`, and configured `actions/setup-python@v7` with the RISE `python-versions` mirror on `ubuntu-24.04-riscv`. Validated dependencies, sdist build, `cibuildwheel` identifier selection, and YAML formatting on `linux/riscv64`, and completed 1 clean review round.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Workflow YAML, TOML, and pre-commit formatting checks in riscv64 container",
+          "evidence": "Exit 0 in `ubuntu-24.04-riscv` container (log sha256 `fa761a3cd339738764fb5ea3e1804ef8d8ef83bec5f0e2c6ffa7cc488e0df5a2`).",
+          "result": "passed"
+        },
+        {
+          "check": "Public PyPI riscv64 dependency resolution, sdist build, and cibuildwheel identifier selection",
+          "evidence": "All packages (`build`, `cmeel[build]`, `cmake` 4.5.1, `wheel`, `simple503`, `cibuildwheel` 4.4.0) installed as wheels from PyPI; built `cmeel_gmp-6.3.0.tar.gz`; `cibuildwheel --print-build-identifiers` returned `cp313-manylinux_riscv64`.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GMP 6.3.0 wheel compilation in riscv64 container",
+          "evidence": "Blocked by sandbox egress (`homepages.laas.fr` and `gmplib.org` intercepted by `awf-sni-guard.invalid`, log sha256 `671d9c0d84c626ea3b85ace62781ec512ade8b24b7b51563603ba99a1dc851ad`); deferred to live fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gmp/119@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916624555"
+    }
+  },
+  "digests": {
+    "report": "695d63583cae44a60f250e3cf154dcb327695325a654973b4a40b099a83179de"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gmp--119-r1-50916624555",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native `ubuntu-24.04-riscv` wheel build and test rows to `.github/workflows/release.yml`, pinned `CIBW_MANYLINUX_RISCV64_IMAGE` to `quay.io/pypa/manylinux_2_39_riscv64`, and configured `actions/setup-python@v7` with the RISE `python-versions` mirror on `ubuntu-24.04-riscv`. Validated dependencies, sdist build, `cibuildwheel` identifier selection, and YAML formatting on `linux/riscv64`, and completed 1 clean review round."
+}

@@ -1,0 +1,155 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489477024,
+      "run_id": "50916693702"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "8098006c254b049a940946e847d6255acb6482f8",
+    "head_before": "f91239d8f04835292188d0755b84512372ba38ac",
+    "patch": {
+      "base": "f91239d8f04835292188d0755b84512372ba38ac",
+      "head": "8098006c254b049a940946e847d6255acb6482f8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CyDifflib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded pypa/cibuildwheel from v2.23.2 to v3.4.1 for all build_wheels_linux jobs in Commit 1, then added riscv64 in Commit 2.",
+          "evidence": "Round 1 reviewer (task-1) flagged P0/P1 regressions, verified against pypa/cibuildwheel@v3.4.1 docs/changelog.md: v3.0.0 disabled PyPy by default (requiring CIBW_ENABLE), removed auto32 (i686) from auto, and changed default manylinux from manylinux2014 to manylinux_2_28.",
+          "lesson": "Do not upgrade cibuildwheel from v2.x to v3.x across existing Linux jobs that rely on default PyPy, auto32/i686, and manylinux2014 behavior without opting back in or scoping the v3.x step to riscv64.",
+          "outcome": "abandoned",
+          "title": "Global cibuildwheel v3.4.1 upgrade in build_wheels_linux"
+        },
+        {
+          "description": "Added riscv64 to build_wheels_linux matrix arch, excluded pp39-*/pp310-*/pp311-* for riscv64, added riscv64 to CIBW_TEST_SKIP, and split the Build wheel step into if: matrix.arch != 'riscv64' (v2.23.2) and if: matrix.arch == 'riscv64' (v3.4.1).",
+          "evidence": "Commit 8098006c254b049a940946e847d6255acb6482f8 (mbox sha256 414c1055342059fc44d143b36e7a2e46b5156db97938ebba07a7d51b6556cea2); YAML validated (exit 0); Round 2 review passed across all 3 fresh reviewers (OK with notes / OK / OK) with Round 1 P0 and P1 closed.",
+          "lesson": "Scoping cibuildwheel@v3.4.1 to matrix.arch == 'riscv64' enables riscv64 wheels cleanly with zero regression risk to existing architectures.",
+          "outcome": "adopted",
+          "title": "Scoped pypa/cibuildwheel@v3.4.1 step for riscv64 in build_wheels_linux"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced sdist generation, C++17 wheel compilation, and pytest suite in the pinned linux/riscv64 Ubuntu 24.04 container.",
+          "why": "Confirm cydifflib builds and passes tests cleanly on linux/riscv64 using only public PyPI pure-Python build/test dependencies."
+        },
+        {
+          "what": "Initially split into two commits upgrading build_wheels_linux globally to pypa/cibuildwheel@v3.4.1 and adding riscv64.",
+          "why": "Follow the plan's proposed change and Rule 9 commit separation."
+        },
+        {
+          "what": "Revised to a single commit adding riscv64 with pypa/cibuildwheel@v3.4.1 gated on matrix.arch == 'riscv64' and pypa/cibuildwheel@v2.23.2 kept for matrix.arch != 'riscv64'.",
+          "why": "Fix Round 1 review P0/P1 regressions where upgrading cibuildwheel globally to v3.x breaks PyPy jobs (disabled by default without CIBW_ENABLE), drops i686 from auto, and shifts existing manylinux2014 wheels to manylinux_2_28."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "fcdad38253772bc8f5f40f6a14cdef16ada197dcf6e3c600b8bc8b4cb2d9f7b7",
+      "open_items": [
+        "Confirm in fork GitHub Actions CI after push that build_sdist passes and that (riscv64, cp39-*) builds wheels cleanly under pypa/cibuildwheel@v3.4.1 (exclude cp39-* for riscv64 if unavailable in the riscv64 container images)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "cibuildwheel v3.0.0+ disables PyPy by default unless CIBW_ENABLE is set, causing all 6 Linux PyPy jobs (auto/aarch64 for pp39-*, pp310-*, pp311-*) to fail with no build identifiers selected.",
+            "resolution": "Kept pypa/cibuildwheel@v2.23.2 for if: matrix.arch != 'riscv64' and scoped pypa/cibuildwheel@v3.4.1 to if: matrix.arch == 'riscv64'. Confirmed closed by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Global cibuildwheel v3.4.1 upgrade breaks Linux PyPy matrix jobs"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "cibuildwheel v3.0.0+ changed arch: auto to 64-bit only (removing auto32/i686), silently dropping Linux i686 wheels.",
+            "resolution": "Resolved by keeping matrix.arch != 'riscv64' on pypa/cibuildwheel@v2.23.2. Confirmed closed by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Global cibuildwheel v3.4.1 upgrade drops Linux i686 wheels under arch: auto"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Upgrading all of build_wheels_linux to v3.4.1 raised the default glibc baseline for x86_64, aarch64, ppc64le, and s390x from manylinux2014 to manylinux_2_28.",
+            "resolution": "Resolved by keeping matrix.arch != 'riscv64' on pypa/cibuildwheel@v2.23.2. Confirmed closed by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Global cibuildwheel v3.4.1 upgrade shifts existing architectures from manylinux2014 to manylinux_2_28"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "build-platforms.toml in v3.4.1 lists cp39-manylinux_riscv64 and cp39-musllinux_riscv64, but actual wheel production on riscv64 cp39-* can only be confirmed when fork CI runs.",
+            "resolution": "Deferred to fork CI verification after push; if cp39-* is unavailable in the riscv64 images, exclude cp39-* for riscv64 in a follow-up repair.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Verify cp39-* availability on riscv64 under pypa/cibuildwheel@v3.4.1 in fork CI"
+          }
+        ],
+        "round_digests": [
+          "73c1c562762fb760e9c2d3e8d1690a5383095bea4ec682996055f09494b04a7a",
+          "414c1055342059fc44d143b36e7a2e46b5156db97938ebba07a7d51b6556cea2"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds completed (3 fresh reviewers per round). Round 1 flagged P0 (PyPy disabled by default in cibuildwheel v3.x), P1 (i686 dropped from arch: auto in v3.x), and P2 (manylinux2014->manylinux_2_28 shift + cp39-* CI verification). Fix pass scoped pypa/cibuildwheel@v3.4.1 to matrix.arch == 'riscv64' while keeping v2.23.2 for existing architectures. Round 2 confirmed P0, P1, and P2 manylinux shift closed; only the optional P2 note to verify cp39-* in fork CI remains."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to .github/workflows/build.yml (build_wheels_linux) using the shared ubuntu-latest + QEMU topology, excluding PyPy tags and skipping emulated tests on riscv64, while scoping pypa/cibuildwheel@v3.4.1 to riscv64 so existing PyPy, i686, and manylinux2014 builds remain untouched. Verified sdist generation, riscv64 wheel build, and all 29 pytest tests in the pinned ubuntu-24.04-riscv container.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction environment check (uname -m, Python, GCC, CMake, Ninja)",
+          "evidence": "exit 0, log sha256 e419c1d08af25cb61ba711e215999040a40d9f9fedac13211c2f3cedb38fdc18 (riscv64, Python 3.12.3, g++ 13.3.0, CMake 3.28.3, Ninja 1.13.2)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 sdist build, wheel compilation, and pytest suite",
+          "evidence": "exit 0, log sha256 cdd5b36b4db69aafd85257eabff166c4376eaac810098d76e2e051980250a498 (built cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl, 29 passed in 5.49s)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load exit 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions workflow run",
+          "evidence": "Runs automatically after trusted code pushes series.bundle to riseproject-upstreaming/CyDifflib",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916693702"
+    }
+  },
+  "digests": {
+    "report": "3a48131411fc211957719800b19c3033c21b2aebc6756fd9dc9e5d4d956335c6"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r1-50916693702",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to .github/workflows/build.yml (build_wheels_linux) using the shared ubuntu-latest + QEMU topology, excluding PyPy tags and skipping emulated tests on riscv64, while scoping pypa/cibuildwheel@v3.4.1 to riscv64 so existing PyPy, i686, and manylinux2014 builds remain untouched. Verified sdist generation, riscv64 wheel build, and all 29 pytest tests in the pinned ubuntu-24.04-riscv container."
+}

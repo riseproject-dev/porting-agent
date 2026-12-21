@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "cmake-wheel--cmeel-m4/122",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490141697,
+      "run_id": "50916634792"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "c4f857b8e61568b89d5121c06ee9cd96394f0ccb",
+    "head_before": "ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9",
+    "patch": {
+      "base": "ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9",
+      "head": "c4f857b8e61568b89d5121c06ee9cd96394f0ccb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-m4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to wheel and test-wheel os matrices, set CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64, and upgraded actions/setup-python to v7 in test-wheel with mirror pointing to https://raw.githubusercontent.com/riseproject-dev/python-versions/main only on ubuntu-24.04-riscv.",
+          "evidence": "Commit c4f857b8e61568b89d5121c06ee9cd96394f0ccb; linux/riscv64 Docker reproduction exit 0 (log sha256 b2449c4c5ab041e4709b0e39ccd3579fad23adfc30a4f2d6ca52e444de928900); YAML/hygiene checks passed; 3/3 reviewers returned OK.",
+          "lesson": "All cmeel-m4 build and test dependencies resolve as wheels on public PyPI for linux/riscv64; avoid installing extra non-project sdist packages like pyyaml inside QEMU riscv64 containers.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with setup-python@v7 mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel in .github/workflows/release.yml with CIBW_MANYLINUX_RISCV64_IMAGE and actions/setup-python@v7 mirror for riscv64",
+          "why": "Implement plan-cmake-wheel--cmeel-m4--122-r0 following the existing native per-architecture runner topology (ubuntu-24.04, ubuntu-24.04-arm) and commit_rules (max_commits: 1)."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-m4/122",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "06e48a10088b38fb73701d778af775157b80bd6a37989c5fc7c56e25ccc12465",
+      "open_items": [
+        "Verify live GitHub Actions execution of Build cp313 ubuntu-24.04-riscv, Test cp313 ubuntu-24.04-riscv, and check-macos-linux on the fork development PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "898481160b26094c3d1e733d5fe5eea6a8dc46d637a9d0f89512b0afed9a9283"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 898481160b26094c3d1e733d5fe5eea6a8dc46d637a9d0f89512b0afed9a9283 with 3 parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions). All 3 returned OK with no P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel build and test matrix entries to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and actions/setup-python@v7 with the RISE python-versions mirror on riscv64. Validated in linux/riscv64 Docker and passed 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker dependency install, sdist build, and CMake configure",
+          "evidence": "docker run --platform linux/riscv64 exit 0; uname -m=riscv64; cmake 4.5.1 wheel installed from PyPI; cmeel_m4-1.4.20.tar.gz built; CMake configured with GNU 13.3.0; log sha256 b2449c4c5ab041e4709b0e39ccd3579fad23adfc30a4f2d6ca52e444de928900.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml hygiene on .github/workflows/release.yml",
+          "evidence": "yaml.safe_load passed; LF line endings, final newline, no trailing whitespace, expected matrix/env/mirror values verified.",
+          "result": "passed"
+        },
+        {
+          "check": "CPython 3.13 riscv64 manifest and actions/setup-python@v7 mirror input",
+          "evidence": "riseproject-dev/python-versions versions-manifest.json lists 3.13.0..3.13.18 linux/riscv64; actions/setup-python@v7 action.yml defines mirror input.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GNU M4 1.4.20 download and cibuildwheel execution on ubuntu-24.04-riscv",
+          "evidence": "ftpmirror.gnu.org is blocked by sandbox egress allowlist; validated by fork development PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-m4/122@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916634792"
+    }
+  },
+  "digests": {
+    "report": "a7b7dd1812214f908b5091760c78d844e30344faeafde9edbfbc99febf229acd"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-m4--122-r1-50916634792",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel build and test matrix entries to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and actions/setup-python@v7 with the RISE python-versions mirror on riscv64. Validated in linux/riscv64 Docker and passed 3-reviewer review loop cleanly."
+}

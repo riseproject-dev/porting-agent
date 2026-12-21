@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:18:28.277401+00:00",
+  "cause": {
+    "id": "branch:f6bca545fe17",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50923191176
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

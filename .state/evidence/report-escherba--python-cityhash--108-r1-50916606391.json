@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "escherba--python-cityhash/108",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489387264,
+      "run_id": "50916606391"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "README.md"
+    ],
+    "head_after": "8120ccfc213223d1539a1ebb49964beb716aae13",
+    "head_before": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",
+    "patch": {
+      "base": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",
+      "head": "8120ccfc213223d1539a1ebb49964beb716aae13",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-cityhash"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Bumped host Python to 3.11, upgraded pypa/cibuildwheel to v3.4.1, added riscv64 to docker/setup-qemu-action platforms, CIBW_ARCHS_LINUX, and CIBW_BUILD (cp38-cp314), updated README.md, and isolated fork PR trigger in a {debug} commit.",
+          "evidence": "Verified pypa/cibuildwheel@v3.4.1 build-platforms.toml and pinned_docker_images.cfg; linux/riscv64 Docker build and wheel tests exited 0 (37 passed, 4 skipped; log sha256 bc03514b... and 6e356a76...); 3/3 review-loop subagents returned OK / OK with notes.",
+          "lesson": "All build/test deps resolve as py3-none-any wheels from public PyPI, so no RISE extra index is needed; keeping publish gated to workflow_dispatch in {debug} enables safe fork PR validation.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-24.04 QEMU cibuildwheel@v3.4.1 upgrade + manylinux_riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified linux/riscv64 source build, wheel packaging, and pytest suite in the reproduction container",
+          "why": "Confirm no native source, setup.py, or RISE PyPI index changes are needed before modifying CI."
+        },
+        {
+          "what": "Updated .github/workflows/publish.yml and README.md in a single non-debug commit (deae03fa)",
+          "why": "Enable manylinux_riscv64 wheel builds and tests following the plan, shared QEMU precedent, and commit_rules (max_commits: 1)."
+        },
+        {
+          "what": "Added a {debug} commit (8120ccfc) enabling pull_request on .github/workflows/publish.yml with publish gated to workflow_dispatch",
+          "why": "Upstream publish.yml is workflow_dispatch-only; fork PR CI needs a pull_request trigger to validate build_wheels and build_sdist without running PyPI upload."
+        }
+      ],
+      "contribution_id": "escherba--python-cityhash/108",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "4ed2101f8613a321fc575311acbfb181d093f7b089e64f5880f8bef59d1688dc",
+      "open_items": [
+        "Observe fork PR CI for .github/workflows/publish.yml; pre-existing macOS-13 matrix entry may be cancelled as unsupported_runner by GitHub Actions and would be handled via a Rule 3 {debug} commit in repair if so.",
+        "Note in the upstream PR description that upgrading cibuildwheel v2.23.3 -> v3.4.1 drops EOL cp36/cp37, enables cp314, and shifts default x86_64 manylinux baseline to manylinux_2_28."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Upgrading pypa/cibuildwheel from v2.23.3 to v3.4.1 changes default CIBW_MANYLINUX_X86_64_IMAGE from manylinux2014 to manylinux_2_28 while CIBW_MANYLINUX_AARCH64_IMAGE stays explicitly set to manylinux2014.",
+            "resolution": "Deferred as informational note; standard cibuildwheel v3 behavior, to be mentioned in the upstream PR description alongside the cp36/cp37 drop.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "x86_64 manylinux baseline shifts to manylinux_2_28 under cibuildwheel v3"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upstream publish.yml still lists macOS-13 in build_wheels matrix, which GitHub retired; adding pull_request in {debug} will attempt to schedule it on fork PR CI.",
+            "resolution": "Deferred; keep non-debug commit minimal and handle macOS-13 via Rule 3 {debug} only if GitHub cancels it as unsupported_runner on the fork CI run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing macOS-13 runner exercised on fork PR by {debug} trigger"
+          }
+        ],
+        "round_digests": [
+          "7a7284901accf954a7309088e50fe3f4e75a2ffe2a14906ca5117df420caf2d6"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewer subagents (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series 7a7284901accf954a7309088e50fe3f4e75a2ffe2a14906ca5117df420caf2d6. Verdicts: OK with notes, OK, OK. Zero P0 or P1 findings; 2 P2 informational notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds (cp38-cp314, manylinux_2_39_riscv64) to .github/workflows/publish.yml via pypa/cibuildwheel@v3.4.1 on the existing shared ubuntu-24.04 QEMU job, documented linux-riscv64 in README.md, and added a {debug} commit to run build_wheels and build_sdist on fork pull_request CI. Verified build, wheel creation, and 37/37 applicable pytest tests on linux/riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker in-place build and pytest -v",
+          "evidence": "Exit 0, uname -m=riscv64, Python 3.12.3, g++ 13.3.0, 37 passed, 4 skipped (log sha256 bc03514b85375f1e9bb9bc70dab8e6a23b625080a773879bb69012c519dc604b)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker pip wheel build and clean-venv pytest -s",
+          "evidence": "Exit 0, built cityhash-0.4.10-cp312-cp312-linux_riscv64.whl, 37 passed, 4 skipped (log sha256 6e356a762bfb48ca4e3beb4ecd8aa2b7afc6499c7bc181bb394ec8a7b6fc3501)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/publish.yml",
+          "evidence": "python3 yaml.safe_load exited 0 on both non-debug and {debug} revisions",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (round 1)",
+          "evidence": "0 P0, 0 P1, 2 P2 informational notes; verdicts OK with notes, OK, OK on series sha256 7a7284901accf954a7309088e50fe3f4e75a2ffe2a14906ca5117df420caf2d6",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions publish.yml run on fork PR",
+          "evidence": "Will run automatically on the fork development PR after push via the {debug} pull_request trigger.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "escherba--python-cityhash/108@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916606391"
+    }
+  },
+  "digests": {
+    "report": "ab41306bdb9d908e89e15f5931c204f4edad67d537a1eb5320466872eadef153"
+  },
+  "evidence_id": "report-escherba--python-cityhash--108-r1-50916606391",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds (cp38-cp314, manylinux_2_39_riscv64) to .github/workflows/publish.yml via pypa/cibuildwheel@v3.4.1 on the existing shared ubuntu-24.04 QEMU job, documented linux-riscv64 in README.md, and added a {debug} commit to run build_wheels and build_sdist on fork pull_request CI. Verified build, wheel creation, and 37/37 applicable pytest tests on linux/riscv64."
+}

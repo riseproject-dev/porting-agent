@@ -1,0 +1,171 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "7c554276859a2a1f73e884a150a362899fb1b223",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492327,
+        "name": "test-i686",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492794,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492796,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492800,
+        "name": "test (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492802,
+        "name": "test (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492925,
+        "name": "test-pyodide",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492949,
+        "name": "test (macos-latest, 3.11)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492956,
+        "name": "test (macos-latest, 3.15)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190492959,
+        "name": "test (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190493017,
+        "name": "test (ubuntu-latest, pypy-3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157190493103,
+        "name": "test (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190493112,
+        "name": "test (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157190493292,
+        "name": "test (ubuntu-latest, 3.15t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157197513001,
+        "name": "Finish Coveralls",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "agronholm/cbor2",
+    "repository_id": 60716223,
+    "run_attempt": 1,
+    "run_id": 50921318547,
+    "test_merge_sha": null,
+    "workflow_id": 18936146,
+    "workflow_path": ".github/workflows/test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "debug_present": false,
+  "evidence_id": "ci-60716223-50921318547-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test (windows-latest, 3.11)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yml run 50921318547 attempt 1: failed"
+}

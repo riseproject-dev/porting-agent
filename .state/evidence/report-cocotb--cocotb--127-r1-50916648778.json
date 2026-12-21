@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490352177,
+      "run_id": "50916648778"
+    },
+    "changed_files": [
+      ".github/workflows/build-test-release.yml",
+      "docs/source/newsfragments/+riscv64-wheels.feature.rst",
+      "pyproject.toml"
+    ],
+    "head_after": "9c642385d7e34c090d68c80f29208cc7a63330e4",
+    "head_before": "7a25a1ace5826f730648d42be6310a7acee65e49",
+    "patch": {
+      "base": "7a25a1ace5826f730648d42be6310a7acee65e49",
+      "head": "9c642385d7e34c090d68c80f29208cc7a63330e4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cocotb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Converted build_release matrix to include with separate ubuntu-latest x86_64 and riscv64 (qemu: true) rows, pinned docker/setup-qemu-action@v4.4.0, unique cocotb-dist-<os>-<arch> artifact names, release_build_wheel on riscv64, github.repository guard on test_release_licensed, cibuildwheel override for *-manylinux_riscv64, and orphan +riscv64-wheels.feature.rst newsfragment.",
+          "evidence": "Direct riscv64 Docker build produced cocotb-2.2.0.dev199+r7a25a1ac-cp312-cp312-linux_riscv64.whl and passed 292/292 simulator-agnostic pytests (exit 0, log sha256 46efbe66bce081544855d511985577b553f914dd5b6df3ac9f5efe12eb522f4f). All 3 independent reviewers returned OK.",
+          "lesson": "Using pytest>=8.4 with pexpect in test-requires matches test_common and avoids collection failures in test_ipython_support.py; inline literal ``riscv64`` in the newsfragment avoids Sphinx spelling errors.",
+          "outcome": "adopted",
+          "title": "Parallel ubuntu-latest riscv64 matrix row with QEMU and container smoke tests"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add cp*-manylinux_riscv64 wheel build, libstdc++-static before-all, and simulator-agnostic pytest smoke tests to pyproject.toml and .github/workflows/build-test-release.yml.",
+          "why": "Plan plan-cocotb--cocotb--127-r0 established that cocotb C++20 sources are architecture-neutral, all dependencies resolve from public PyPI on riscv64, and upstream maintainers require smoke tests for every release architecture."
+        },
+        {
+          "what": "Add a {debug} commit triggering .github/workflows/build-test-release.yml on pull_request to master.",
+          "why": "Upstream build-test-release.yml only triggers on push to master/stable/tags and workflow_dispatch, so fork development PR CI would not run it without a temporary trigger."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "7f31a7891341836d333a8aa979b3dc2cbc64807d7c3abc36922d63b58e830b05",
+      "open_items": [
+        "Fork CI run of build-test-release.yml will verify wall-clock time and CPython interpreter coverage of cibuildwheel==4.3.4 in manylinux_2_39_riscv64 under QEMU."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8b558fe38bc8462b18d743d60af34c7187d731d8add524093526da2431880407"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series digest 8b558fe38bc8462b18d743d60af34c7187d731d8add524093526da2431880407. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux_2_39 wheel builds and container smoke tests to cocotb's cibuildwheel release pipeline (pyproject.toml, .github/workflows/build-test-release.yml, docs/source/newsfragments/+riscv64-wheels.feature.rst), plus a separate {debug} commit enabling pull_request runs of build-test-release.yml on the fork. Verified wheel build and 292 passing smoke tests in the ubuntu-24.04-riscv Docker image and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build (-O2 -g -flto) and simulator-agnostic pytest smoke suite in ubuntu-24.04-riscv Docker",
+          "evidence": "Exit 0; built cp312-linux_riscv64 wheel, cocotb-config --version succeeded, 292 passed / 69 deselected in 61.11s (log sha256 46efbe66bce081544855d511985577b553f914dd5b6df3ac9f5efe12eb522f4f).",
+          "result": "passed"
+        },
+        {
+          "check": "pyproject.toml and .github/workflows/build-test-release.yml TOML/YAML parsing on host and in riscv64 container",
+          "evidence": "Exit 0; tomllib and yaml.safe_load parsed both files cleanly (container log sha256 54f12452c404f4cd97c36022a88b0cc66a2e384ff3a40549479039cfc9b2a76d).",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel==4.3.4 manylinux_2_39_riscv64 container build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916648778"
+    }
+  },
+  "digests": {
+    "report": "ed69b07038f832a61747de1d1a8d653bc2fdffc88fd4599c3ac6b1681519e424"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r1-50916648778",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux_2_39 wheel builds and container smoke tests to cocotb's cibuildwheel release pipeline (pyproject.toml, .github/workflows/build-test-release.yml, docs/source/newsfragments/+riscv64-wheels.feature.rst), plus a separate {debug} commit enabling pull_request runs of build-test-release.yml on the fork. Verified wheel build and 292 passing smoke tests in the ubuntu-24.04-riscv Docker image and passed a 3-reviewer review loop cleanly."
+}

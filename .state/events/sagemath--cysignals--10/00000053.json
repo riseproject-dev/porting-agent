@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T23:18:28.277401+00:00",
+  "cause": {
+    "id": "merge-51204639-273-644f709ce954",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "evidence_id": "merge-51204639-273-644f709ce954",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "644f709ce9548868d11fa06c73271f6f788917e2",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50923191176
+  },
+  "schema_version": 1,
+  "sequence": 53,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489814810,
+      "run_id": "50918411904"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "8255ed91a9014642b240221152def61c21209d90",
+    "head_before": "1a0d63804fe6c904adc27b092751e54afd5eeda8",
+    "patch": {
+      "base": "1a0d63804fe6c904adc27b092751e54afd5eeda8",
+      "head": "8255ed91a9014642b240221152def61c21209d90",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-cppad"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml in a single {debug} commit on top of expected_head 1a0d63804fe6c904adc27b092751e54afd5eeda8.",
+          "evidence": "Commit 8255ed91a9014642b240221152def61c21209d90; YAML/pre-commit checks passed; riscv64 build+install exit 0 (log sha256 52c1ee22eff2c29792fe5fcac328d18533be43987387b8a54cad9e36eb465ca6); 3/3 reviewers returned OK.",
+          "lesson": "Rule 3 handles fork-only macos-* no_runner cancellations by disabling all macos-* matrix entries in a separate {debug} commit while keeping the upstream commit untouched.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling macos-* runners on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history, CI run 50913472278 jobs and logs on riseproject-upstreaming/cmeel-cppad, and upstream run 34878659533 on cmake-wheel/cmeel-cppad.",
+          "why": "Confirm the exact cause of check-macos-linux failure and Build cp313 macos-15 cancellation before editing."
+        },
+        {
+          "what": "Built cmeel-cppad wheel and tested installation via simple503 directly in the linux/riscv64 reproduction container.",
+          "why": "Satisfy mandatory riscv64 reproduction and verify wheel build and test-wheel installation flow."
+        },
+        {
+          "what": "Appended {debug} commit 8255ed91a9014642b240221152def61c21209d90 removing macos-* entries from wheel and test-wheel matrices in .github/workflows/release.yml and ran 3-reviewer review loop.",
+          "why": "Follow Rule 3 for GitHub-hosted macos-* no_runner cancellation on the fork so test-wheel (including ubuntu-24.04-riscv) and check-macos-linux can run and pass."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cppad/116",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "77e45da672b792437f46a79ea807ab831beda70138509e16bb34bc7eae43119e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b10c0becd4274a82985a23ff946ae06166da9c12e1681cfd71b0cad86a20eaa6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series.mbox (sha256 b10c0becd4274a82985a23ff946ae06166da9c12e1681cfd71b0cad86a20eaa6). All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one {debug} commit disabling macos-15-intel and macos-15 matrix entries in wheel and test-wheel on the fork after Build cp313 macos-15 was cancelled with no_runner in run 50913472278, verified linux/riscv64 wheel build and simple503 install in the reproduction image, and passed 1 round of 3 independent reviewers cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and simple503 install in reproduction image",
+          "evidence": "Exit 0; built cmeel_cppad-20250000.2-0-py3-none-manylinux_2_39_riscv64.whl and installed via file:///tmp/wheelhouse; log sha256 52c1ee22eff2c29792fe5fcac328d18533be43987387b8a54cad9e36eb465ca6.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting checks on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load, LF line endings, single EOF newline, and no trailing whitespace all passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of Release on GitHub & PyPI",
+          "evidence": "Will run on the fork PR once trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cppad/116@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:30:18.169635+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50918411904"
+    }
+  },
+  "digests": {
+    "report": "2f463bd9ba20f21f0e787eff8f4c69426331c1cf9bf2f301a4cccd08f3343da1"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cppad--116-r2-50918411904",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one {debug} commit disabling macos-15-intel and macos-15 matrix entries in wheel and test-wheel on the fork after Build cp313 macos-15 was cancelled with no_runner in run 50913472278, verified linux/riscv64 wheel build and simple503 install in the reproduction image, and passed 1 round of 3 independent reviewers cleanly."
+}

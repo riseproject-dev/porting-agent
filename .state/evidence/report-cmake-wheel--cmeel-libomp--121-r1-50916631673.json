@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490335868,
+      "run_id": "50916631673"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+    "head_before": "2d4decba1d3129c0503ab1225bcd167b02ca84f3",
+    "patch": {
+      "base": "2d4decba1d3129c0503ab1225bcd167b02ca84f3",
+      "head": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-libomp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel, set CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64, and set mirror on actions/setup-python@v7 conditionally for ubuntu-24.04-riscv to https://raw.githubusercontent.com/riseproject-dev/python-versions/main. No extra PyPI index or {debug} commit needed.",
+          "evidence": "docker run --platform linux/riscv64 build+test exited 0 (log sha256 824303a0f492d7301cb3463e4ada62cdec20c610824c240ab03fbe6cec0968dd); built cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl, installed via simple503, loaded libomp.so (omp_get_num_procs=4). YAML valid. 3 reviewers returned OK.",
+          "lesson": "actions/setup-python@v7 already supports the mirror input, and all cmeel-libomp build/test dependencies resolve as wheels from public PyPI on riscv64.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with manylinux_2_39_riscv64 and conditional setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml with CIBW_MANYLINUX_RISCV64_IMAGE and conditional RISE python-versions mirror",
+          "why": "Follow the plan and repository's native per-architecture runner topology (ubuntu-24.04, ubuntu-24.04-arm) so cmeel-libomp builds, tests, and publishes manylinux_2_39_riscv64 wheels on public PyPI and GitHub Releases."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-libomp/121",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "dfcab817a6df118dab315090f197b0b2a2c3d1f3a241a7f1c623690bf16d360b",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "569e8f5f2f47a8120138b2c356cad5cdba3388beac2a1f637f5e155c7cbdf85f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series.mbox (sha256 569e8f5f2f47a8120138b2c356cad5cdba3388beac2a1f637f5e155c7cbdf85f). All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel build and test coverage to .github/workflows/release.yml using ubuntu-24.04-riscv, manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified full riscv64 wheel build, simple503 local index install, and libomp.so runtime loading in the pinned riscv64 container; 3 independent reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and simple503/ctypes runtime verification in pinned ubuntu-24.04-riscv image",
+          "evidence": "Exit 0, log sha256 824303a0f492d7301cb3463e4ada62cdec20c610824c240ab03fbe6cec0968dd, built cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl, omp_get_num_procs() returned 4",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load succeeded; jobs: wheel, test-wheel, sdist, test-sdist, release, check",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest 569e8f5f2f47a8120138b2c356cad5cdba3388beac2a1f637f5e155c7cbdf85f; all 3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-libomp/121@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916631673"
+    }
+  },
+  "digests": {
+    "report": "49b9101d0cbcac9cb37f5c08d02d21b4801106e351e3db02148b16c25050d047"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-libomp--121-r1-50916631673",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel build and test coverage to .github/workflows/release.yml using ubuntu-24.04-riscv, manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified full riscv64 wheel build, simple503 local index install, and libomp.so runtime loading in the pinned riscv64 container; 3 independent reviewers returned OK."
+}

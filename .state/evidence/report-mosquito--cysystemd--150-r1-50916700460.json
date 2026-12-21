@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-21T23:18:28.277401+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489561599,
+      "run_id": "50916700460"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "0be24ef930b0d907e1fed53b966fd001c8f05d27",
+    "head_before": "58d45c088aa84c0237161daba5c153553b7f1c8b",
+    "patch": {
+      "base": "58d45c088aa84c0237161daba5c153553b7f1c8b",
+      "head": "0be24ef930b0d907e1fed53b966fd001c8f05d27",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cysystemd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added commit 1897aeb adding wheels-riscv64 (ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, dnf install -y systemd-devel, cp39-cp314, isolated wheel import smoke test, GitHub Release upload, pypi.needs) and commit 0be24ef ({debug}) adding pull_request trigger and release-only guards.",
+          "evidence": "Local riscv64 Docker build and smoke test exited 0 (log sha256 f3628f06f96cb81575b1a24a5ad003a371bfda4c54e85ff981a4b8ab54824d57); PyYAML validation passed; 3-reviewer review loop returned 0 P0/P1 findings.",
+          "lesson": "scripts/bump_version.py parses github.ref_name as major.minor.patch, so debug PR runs must guard Set version from tag as well as Upload to GitHub Release and pypi with if: github.event_name == 'release'.",
+          "outcome": "adopted",
+          "title": "Native wheels-riscv64 job in manylinux_2_39_riscv64 with debug PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add wheels-riscv64 job and pypi.needs entry in .github/workflows/publish.yml, mirroring wheels-aarch64.",
+          "why": "Follow the upstream native-per-architecture runner topology and verified plan to build, smoke-test, and publish manylinux_2_39_riscv64 wheels for CPython 3.9-3.14."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request trigger on publish.yml and guarding release-only steps and pypi job with github.event_name == 'release'.",
+          "why": "publish.yml only triggers on release: [published] upstream, so fork PR CI requires a temporary debug trigger and release-step guards to validate all wheel builds."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "f0babc8f466ba1deaf1ffdafad6e64d2a2bcd1155f8d45d5206d3dd415883fe3",
+      "open_items": [
+        "Confirm live fork PR CI green across all six cp39-cp314 matrix entries in quay.io/pypa/manylinux_2_39_riscv64 on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "import cysystemd._daemon, cysystemd._journal, cysystemd.reader loads the three .so modules but under RTLD_LAZY does not call libsystemd symbols or import public wrappers.",
+            "resolution": "Deferred as optional P2 to keep the workflow change minimal and aligned with maintainer style; local riscv64 reproduction already exercised daemon.notify, journal.send, and JournalReader().open().",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Test wheel step only imports raw extension submodules"
+          }
+        ],
+        "round_digests": [
+          "72ee452702cbf2dda8a54290d6801fe36cb6e3a21690f34b708e228103f495d6"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/CI: OK with 1 optional P2 note; simplicity/scope/security/conventions: OK). No P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a native wheels-riscv64 job (ubuntu-24.04-riscv + quay.io/pypa/manylinux_2_39_riscv64, cp39-cp314) and pypi.needs wiring to .github/workflows/publish.yml, plus a {debug} commit to trigger validation on fork PRs; verified riscv64 wheel build and smoke test in the reproduction image and passed a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local riscv64 wheel build and runtime smoke test in ubuntu-24.04-riscv image",
+          "evidence": "Exit 0, built cysystemd-2.0.1-cp312-cp312-linux_riscv64.whl, smoke test passed (log sha256 f3628f06f96cb81575b1a24a5ad003a371bfda4c54e85ff981a4b8ab54824d57).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/publish.yml",
+          "evidence": "python3 yaml.safe_load succeeded after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions run of wheels-riscv64 in quay.io/pypa/manylinux_2_39_riscv64",
+          "evidence": "Deferred to fork PR CI triggered by {debug} commit 0be24ef.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916700460"
+    }
+  },
+  "digests": {
+    "report": "83f99bd30f141b1ee6614eb8cbc5e4b517c8ff409f64d8a6c476edab4ea8d178"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r1-50916700460",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a native wheels-riscv64 job (ubuntu-24.04-riscv + quay.io/pypa/manylinux_2_39_riscv64, cp39-cp314) and pypi.needs wiring to .github/workflows/publish.yml, plus a {debug} commit to trigger validation on fork PRs; verified riscv64 wheel build and smoke test in the reproduction image and passed a 3-reviewer review loop."
+}

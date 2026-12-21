@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 5
   },
   "last_ci_evidence_id": null,
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-51204639-273-644f709ce954",
+    "merge_sha": "644f709ce9548868d11fa06c73271f6f788917e2",
+    "merged_at": "2026-12-21T23:23:50Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -81,7 +86,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "upstream_review",
+  "phase": "release_wait",
   "plan_evidence_id": "plan-sagemath--cysignals--10-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -131,7 +136,7 @@
     "number": 10,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/10"
   },
-  "updated_at": "2026-12-21T21:52:57.334794+00:00",
+  "updated_at": "2026-12-21T23:18:28.277401+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a845dc60f82336f6ffcda51170c6fa6adc0da503",
