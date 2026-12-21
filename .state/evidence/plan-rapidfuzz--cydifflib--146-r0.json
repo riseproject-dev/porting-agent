@@ -1,0 +1,686 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.23.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.12.4"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        arch: [auto, aarch64, ppc64le, s390x]\n        python_tag: [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp312-*\", \"cp313-*\", \"pp39-*\", \"pp310-*\", \"pp311-*\"]\n        exclude:\n          # PyPy builds not available for these platforms\n          - arch: ppc64le\n            python_tag: \"pp39-*\"\n          - arch: ppc64le\n            python_tag: \"pp310-*\"\n          - arch: ppc64le\n            python_tag: \"pp311-*\"\n          - arch: s390x\n            python_tag: \"pp39-*\"\n          - arch: s390x\n            python_tag: \"pp310-*\"\n          - arch: s390x\n            python_tag: \"pp311-*\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "@@ -131,7 +131,7 @@\n     strategy:\n       fail-fast: false\n       matrix:\n-        arch: [auto, aarch64, ppc64le, s390x]\n+        arch: [auto, aarch64, ppc64le, s390x, riscv64]\n         python_tag: [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp312-*\", \"cp313-*\", \"pp39-*\", \"pp310-*\", \"pp311-*\"]\n         exclude:\n           # PyPy builds not available for these platforms\n@@ -146,10 +146,16 @@\n             python_tag: \"pp310-*\"\n           - arch: s390x\n             python_tag: \"pp311-*\"\n+          - arch: riscv64\n+            python_tag: \"pp39-*\"\n+          - arch: riscv64\n+            python_tag: \"pp310-*\"\n+          - arch: riscv64\n+            python_tag: \"pp311-*\"\n     env:\n       CIBW_ARCHS_LINUX: ${{matrix.arch}}\n       CIBW_BUILD: ${{matrix.python_tag}}\n-      CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"\n+      CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x,riscv64},*musllinux_*}\"\n       CIBW_TEST_REQUIRES: pytest\n       CIBW_TEST_COMMAND: pytest {package}/tests\n       CIBW_BUILD_VERBOSITY: 3\n@@ -169,7 +175,7 @@\n         name: Set up QEMU\n \n       - name: Build wheel\n-        uses: pypa/cibuildwheel@v2.23.2\n+        uses: pypa/cibuildwheel@v3.4.1\n         with:\n           package-dir: cydifflib.tar.gz\n           output-dir: wheelhouse",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-13"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "raise cmake limit",
+          "fix ci",
+          "update ci",
+          "upgrade cibuildwheel",
+          "fix exclude",
+          "add python 3.12 support"
+        ],
+        "observations": "Commit messages on `main` are concise, plain-English imperative phrases (25 of 31 start lowercase, 6 uppercase; 0 end with a period; 0 have `Signed-off-by:` trailers; only 1 has a commit body). Workflow commits follow the same style (`update ci`, `fix ci`, `upgrade cibuildwheel`, `fix exclude`). No conventional-commit prefix is required, though `@maxbachmann` also accepted `ci:`-prefixed commits from contributors in `rapidfuzz/RapidFuzz#474`, `#475`, `#482`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 31,
+          "range": "6d57f22..f91239d (all 31 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 31 non-merge commits on `main` (`6d57f22..f91239d`): short, plain imperative subjects (median 18 chars, p90 28 chars, max 38 chars), no prefixes, no trailing periods, no `Signed-off-by:` trailers.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/commits/f91239d8f04835292188d0755b84512372ba38ac"
+          }
+        ],
+        "title_lengths": {
+          "max": 38,
+          "median": 18,
+          "p90": 28
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Brief `## 👍 Contributing` section stating PRs are welcome, any behavioral difference from stdlib `difflib` is a bug, and optimizations should avoid external dependencies and keep external behavior unchanged. No CLA or DCO is required.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/README.md"
+          }
+        ],
+        "instructions": [
+          "Avoid adding external runtime dependencies.",
+          "Preserve external behavior identical to Python stdlib `difflib`.",
+          "Report security issues via `oss@maxbachmann.de` rather than public issues or PRs (`SECURITY.md`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`README.md` contains a `## 👍 Contributing` section welcoming PRs, asking contributors to avoid external dependencies and preserve `difflib`-compatible external behavior.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/README.md"
+          },
+          {
+            "finding": "Repository configures pre-commit hooks for Python/CMake formatting and linting (`ruff`, `cmake-format`, `pre-commit-hooks`).",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no PR template and no `docs/` directory.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/tree/f91239d8f04835292188d0755b84512372ba38ac"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml` and `workflows/build.yml`, with no PR template.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/tree/f91239d8f04835292188d0755b84512372ba38ac/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with the existing `build_wheels_linux` matrix structure.",
+          "Ensure `riscv64` wheel builds complete in reasonable time without wasting CI runner resources (and note that RISE native `ubuntu-24.04-riscv` runners are already installed on the `rapidfuzz` org if `@maxbachmann` prefers them over QEMU).",
+          "Do not introduce external dependencies or break existing Python 3.9-3.13 / PyPy builds."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, self-contained CI changes that do not disrupt existing platforms, keep build times and runner resource usage reasonable, and pass CI cleanly.",
+                "login": "maxbachmann",
+                "review_urls": [
+                  "https://github.com/rapidfuzz/CyDifflib/pull/4#issuecomment-1407691138",
+                  "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4141876412",
+                  "https://github.com/rapidfuzz/RapidFuzz/pull/475#issuecomment-4148149384",
+                  "https://github.com/rapidfuzz/RapidFuzz/pull/482"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/build.yml",
+          "rapidfuzz/CyDifflib PRs #1, #4, #9",
+          "rapidfuzz/RapidFuzz PRs #474, #475, #482"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/tree/f91239d8f04835292188d0755b84512372ba38ac/.github"
+          },
+          {
+            "finding": "`@maxbachmann` is the sole reviewer and merger in `rapidfuzz/CyDifflib`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/pull/4#issuecomment-1407691138"
+          },
+          {
+            "finding": "`@maxbachmann` reviewed `riscv64` wheel builds in `rapidfuzz/RapidFuzz` with focus on build duration and avoiding wasted CI resources under QEMU.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4141876412"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "rapidfuzz--cydifflib/146",
+    "dependency_graph": {
+      "assessment": "`cydifflib` `1.2.0` is a Level-0 package with zero runtime dependencies and one recorded reverse dependent (`hdx-python-utilities` `4.2.8`).\n\nComparison with checkout metadata:\n- `pyproject.toml` confirms zero `[project].dependencies` (matching the empty `direct_runtime_dependencies` in the project graph) and `requires-python = \">= 3.9\"`.\n- Build-time dependencies (`scikit-build-core>=0.11`, `Cython>=3.0.12,<3.1.0`) and CI test dependency (`pytest`) are not represented as runtime edges in the project graph, which tracks PyPI distribution `Requires-Dist` metadata; all of them were independently audited on PyPI and confirmed available as pure-Python `py3-none-any`/`py2.py3-none-any` wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cydifflib",
+      "query": {
+        "direct_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/cydifflib/1.2.0> ?p ?o .\n  FILTER(?p IN (core:directlyDependsOn, core:hasDependency, core:isDirectDependencyOf, core:repository, core:upstreamRepository, core:homepage, core:maintainedBy, core:purl))\n}",
+        "metadata_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?s ?p ?o WHERE {\n  ?s core:packageName \"cydifflib\" .\n  ?s ?p ?o .\n  FILTER(?p != core:producedBinary && ?p != core:hasPackage)\n} LIMIT 100",
+        "reverse_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dependent ?p WHERE {\n  ?dependent ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/cydifflib> .\n  FILTER(?p IN (core:directlyDependsOn, core:hasDependency))\n} LIMIT 50"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/cydifflib/1.2.0",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/cydifflib",
+        "requires_python": ">=3.9",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/hdx-python-utilities/4.2.8"
+        ],
+        "versions": [
+          "1.0.0",
+          "1.0.1",
+          "1.1.0",
+          "1.2.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`rapidfuzz/CyDifflib` is a Cython/C++17 drop-in replacement for Python `difflib` with no runtime dependencies.",
+      "PyPI `cydifflib` `1.2.0` ships 77 wheels across Linux (`x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`), macOS, and Windows, but no `riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` wheel builds in `.github/workflows/build.yml`.",
+      "Upgrade `pypa/cibuildwheel` from `v2.23.2` to `v3.4.1` and add `riscv64` to the shared `ubuntu-latest` + QEMU matrix, following `ppc64le`/`s390x` precedent.",
+      "No RISE wheel index is needed; all build and test dependencies (`scikit-build-core`, `Cython`, `pytest`) install as pure-Python wheels from PyPI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Max Bachmann (`@maxbachmann`)",
+        "role": "Creator, sole maintainer, and release manager of `rapidfuzz/CyDifflib` (author of 30 of 31 non-merge commits, publisher of all 4 releases, and owner of the `rapidfuzz` organization).",
+        "sources": [
+          "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/pyproject.toml",
+          "https://github.com/rapidfuzz/CyDifflib/releases/tag/v1.2.0",
+          "https://github.com/rapidfuzz/CyDifflib/pull/4#issuecomment-1407691138"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI sdist/wheel builds use `scikit-build-core>=0.11` with CMake (`CMakeLists.txt`, `cmake_minimum_required(VERSION 3.15...4.5)`, C++17 via `target_compile_features(_initialize PUBLIC cxx_std_17)` and `CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE`) and Ninja.\n\n- Sdist job (`build_sdist` in `.github/workflows/build.yml`): installs `Cython==3.0.12`, runs `./src/cydifflib/generate.sh` to pre-generate `src/cydifflib/_initialize.cxx`, applies `./tools/sdist.patch` (which drops `Cython` from `[build-system].requires` in `pyproject.toml`), builds the sdist via `python3 -m build --sdist`, and smoke-tests `pip3 install dist/cydifflib-*.tar.gz`.\n- Wheel jobs (`build_wheels_windows`, `build_wheels_macos`, `build_wheels_linux`, `build_wheels_pyodide`): feed the sdist tarball directly to `pypa/cibuildwheel@v2.23.2` and run `CIBW_TEST_COMMAND: pytest {package}/tests` with `CIBW_TEST_REQUIRES: pytest` (skipped on emulated/musl Linux via `CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"`).\n- Downstream verification (`riseproject-dev/python-wheels/.github/workflows/build-cydifflib.yml`): builds `cydifflib` `1.2.0` from the PyPI sdist with `cibuildwheel` and runs `pytest {package}/tests`.",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 1.2.0 (https://pypi.org/simple/cydifflib/) ships 77 wheels across Linux (x86_64, i686, aarch64, ppc64le, s390x for manylinux and musllinux), macOS, and Windows plus cydifflib-1.2.0.tar.gz, with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cydifflib",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cydifflib/"
+        },
+        {
+          "evidence": "GitHub Releases (v1.0.0, v1.0.1, v1.1.0, v1.2.0) publish release notes and source archives only; publishing a GitHub release triggers deploy-wheels in .github/workflows/build.yml to upload wheels to PyPI.",
+          "kind": "github_release",
+          "name": "rapidfuzz/CyDifflib Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/rapidfuzz/CyDifflib/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++17 with GCC on Linux `riscv64` is fully supported in Ubuntu 24.04 (`g++ 13.3.0`) and in official `pypa/manylinux` `manylinux_2_39_riscv64` / `musllinux_1_2_riscv64` container images used by `cibuildwheel` (`v3.1.2+`).\n\n- Cython (`3.0.12`) is installed as a pure-Python wheel (`Cython-3.0.12-py2.py3-none-any.whl`) and only runs in `build_sdist` on `ubuntu-latest` (`x86_64`) to generate `src/cydifflib/_initialize.cxx`.\n- Build backend (`scikit-build-core 1.2.1`, `packaging 26.4`, `pathspec 1.1.1`) and test runner (`pytest 9.2.0`, `pluggy 1.7.0`, `iniconfig 2.3.1`, `pygments 2.21.0`) all install as pure-Python wheels from public PyPI.\n- `cmake` and `ninja` are preinstalled inside `manylinux`/`musllinux` containers (and in the Ubuntu 24.04 `riscv64` reproduction image: CMake 3.28.3, Ninja 1.13.2), so no PyPI binary wheels for `cmake` or `ninja` are required.\n- `src/cydifflib/_initialize.pyx` uses only portable Cython and C++17 STL (`<vector>`, `<algorithm>`, `<unordered_map>`, `<cstdlib>`) with no architecture-specific code."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/build.yml` changes on the fork branch `riscv64-dev` and push to trigger GitHub Actions.",
+        "Verify `build_sdist` succeeds (diagnosing any failure matching upstream run `49905968799`) and confirm all `build_wheels_linux` `riscv64` matrix jobs produce `manylinux`/`musllinux` `riscv64` wheels.",
+        "In the upstream PR description, note that if `@maxbachmann` prefers native `ubuntu-24.04-riscv` runners (already installed on the `rapidfuzz` org per `rapidfuzz/RapidFuzz#474`) over QEMU, the `riscv64` job can be moved to `ubuntu-24.04-riscv`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build.yml` defines `build_sdist` and `build_wheels_linux` (`pypa/cibuildwheel@v2.23.2`, `arch: [auto, aarch64, ppc64le, s390x]`). It must be updated to upgrade `pypa/cibuildwheel` to `v3.4.1` and add `riscv64` (with `pp39-*`/`pp310-*`/`pp311-*` exclusions). `CMakeLists.txt` and `src/cydifflib/CMakeLists.txt` contain no architecture-specific flags or checks and need no changes.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/build.yml` configures `CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest {package}/tests`, and `CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"`. Adding `riscv64` to `CIBW_TEST_SKIP` matches the existing QEMU-emulated architecture policy; `tests/test_cydifflib.py` is pure Python and needs no changes.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`deploy-wheels` in `.github/workflows/build.yml` already depends on `build_wheels_linux` and downloads `pattern: artifact-*` for `pypa/gh-action-pypi-publish@v1.12.4` on `release: [published]`. Wheels uploaded by the new `riscv64` matrix jobs automatically flow into PyPI releases without modifying `deploy-wheels`.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `MANIFEST.in`, and `tools/sdist.patch` contain no `[tool.cibuildwheel]` table and no platform or architecture restrictions. All build and test dependencies are pure-Python wheels on public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` states generically that binary wheels are provided for all common platforms and does not list CPU architectures; `CHANGELOG.md` is maintained at release time by `@maxbachmann`. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/cydifflib/_initialize.pyx` is portable Cython/C++17 using standard library containers (`vector`, `algorithm`, `unordered_map`) with no architecture-specific assembly, intrinsics, or `#ifdef` dispatch. Downstream `riseproject-dev/python-wheels` already compiles it for `riscv64` unmodified.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` change to `.github/workflows/build.yml` can add official `riscv64` Linux wheel builds and PyPI publication for `rapidfuzz/CyDifflib`.\n\n### Architecture precedent and runner topology\nIn `.github/workflows/build.yml`, `build_wheels_linux` uses a **shared `ubuntu-latest` host with `docker/setup-qemu-action@v3` and an `arch` matrix list** (`arch: [auto, aarch64, ppc64le, s390x]`) combined with `python_tag: [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp312-*\", \"cp313-*\", \"pp39-*\", \"pp310-*\", \"pp311-*\"]`, excluding PyPy (`pp39-*`, `pp310-*`, `pp311-*`) on `ppc64le` and `s390x` and skipping emulated/musl tests via `CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"`. Following this established precedent, we recommend adding `riscv64` to the shared `arch` list, excluding `pp39-*`/`pp310-*`/`pp311-*` for `riscv64` (PyPy has no `riscv64` builds), and adding `riscv64` to `CIBW_TEST_SKIP` (consistent with `aarch64`, `ppc64le`, `s390x`, and justified by our `linux/riscv64` QEMU check showing `_initialize.cxx` C++17+LTO compilation is slow under QEMU).\n\nNote on maintainer preference: in sibling repo `rapidfuzz/RapidFuzz`, `@maxbachmann` installed the RISE RISC-V Runners GitHub App (`ubuntu-24.04-riscv`) on the `rapidfuzz` org (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`) after QEMU builds of RapidFuzz took ~6 hours. Because `CyDifflib` compiles a single extension per `(arch, python_tag)` matrix job and its current workflow uses the shared `ubuntu-latest` + QEMU topology, starting with the shared matrix matches `CyDifflib`'s precedent while keeping `ubuntu-24.04-riscv` available as an explicit option if `@maxbachmann` asks for it in review.\n\n### cibuildwheel version and compatibility\n`.github/workflows/build.yml` currently pins `pypa/cibuildwheel@v2.23.2`, which predates `riscv64` support (`cibuildwheel` enabled `riscv64` in `v3.1.2`, `pypa/cibuildwheel#2509`). Upgrading `pypa/cibuildwheel` to `v3.4.1` (the latest 3.x release) enables `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) while preserving `cp39-*` and `pp39-*` support (whereas `v4.x` drops Python 3.9). Note that `cibuildwheel v3.x` builds CPython 3.14 by default only when selected by `CIBW_BUILD`, and `build_wheels_linux` explicitly constrains `CIBW_BUILD: ${{matrix.python_tag}}` to `cp39`..`cp313` and `pp39`..`pp311`.\n\n### Release graph and fork CI\n- `build_sdist` produces `artifact-sdist` (`dist/*.tar.gz`) with pre-generated `_initialize.cxx` and `tools/sdist.patch` applied.\n- `build_wheels_linux` uploads `artifact-${{ github.job }}-${{ strategy.job-index }}` (`./wheelhouse/*.whl`).\n- `deploy-wheels` (triggered on `release: [published]`, `needs: [build_wheels_windows, build_wheels_macos, build_wheels_linux, build_sdist]`) downloads `pattern: artifact-*` and publishes to PyPI via `pypa/gh-action-pypi-publish@v1.12.4`. Thus, adding `riscv64` to `build_wheels_linux` automatically includes `riscv64` wheels in future PyPI releases.\n- There are no fork guards in `.github/workflows/build.yml`.\n\n### Risks to verify during development\n- Latest `main` CI run (`49905968799`, commit `f91239d`) failed in `build_sdist` at step `Build sdist`; the worker must inspect the fork CI run to confirm whether `build_sdist` fails due to a transient/tooling change and ensure `build_sdist` and the new `riscv64` matrix jobs pass.\n- `build_wheels_macos` still references retired `macos-13` (unrelated to `riscv64`, but may cause the overall workflow run on a fork to show a red macOS job).\n- `cibuildwheel v3.4.1` on `cp39` + `riscv64`: verify which `cp39`-`cp313` `manylinux`/`musllinux` tags `cibuildwheel v3.4.1` actually builds on `riscv64` (e.g., if `cp39` is unavailable in `manylinux_2_39_riscv64`, exclude `cp39-*` for `riscv64` rather than failing the matrix job).",
+      "required_changes": [
+        "Upgrade `pypa/cibuildwheel` from `v2.23.2` to `v3.4.1` in `build_wheels_linux` (`.github/workflows/build.yml`) so `riscv64` Linux wheels are supported while keeping `cp39-*` and `pp39-*` compatibility.",
+        "Add `riscv64` to `build_wheels_linux.strategy.matrix.arch` in `.github/workflows/build.yml`.",
+        "Exclude `pp39-*`, `pp310-*`, and `pp311-*` (and any CPython tag unavailable in `cibuildwheel v3.4.1` `riscv64` images, if confirmed in CI) for `arch: riscv64` in `build_wheels_linux.strategy.matrix.exclude`.",
+        "Add `riscv64` to `CIBW_TEST_SKIP` in `build_wheels_linux.env` to match `aarch64`, `ppc64le`, and `s390x` under QEMU."
+      ],
+      "why": [
+        "PyPI `cydifflib` `1.2.0` ships Linux wheels for `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x`, but omits `riscv64`.",
+        "The Cython/C++17 source is portable and already builds `riscv64` wheels cleanly downstream in `riseproject-dev/python-wheels` with zero source patches.",
+        "Upgrading `pypa/cibuildwheel` from `v2.23.2` to `v3.4.1` and adding `riscv64` to the shared `ubuntu-latest` + QEMU matrix in `.github/workflows/build.yml` follows the repo's exact `ppc64le`/`s390x` precedent.",
+        "All build and test dependencies (`scikit-build-core`, `Cython`, `pytest`) are pure-Python wheels on public PyPI, so no extra index is needed."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation/metadata for blog links and searched the web for CyDifflib announcements and release notes."
+        },
+        "findings": "No project blog or external announcement channel exists for `CyDifflib`; release announcements are published exclusively via `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Repository metadata (`README.md`, `pyproject.toml`, `CHANGELOG.md`) and web search confirm that `CyDifflib` has no project blog and publishes release notes only on GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search \"rapidfuzz CyDifflib announcement OR release notes\"",
+          "read ./fork/README.md and ./fork/pyproject.toml for blog or announcement links"
+        ],
+        "sources": [
+          {
+            "finding": "Web search for CyDifflib announcements and release notes returned only GitHub Releases, CHANGELOG.md, and GitHub Tags, with no external project blog.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/releases"
+          },
+          {
+            "finding": "Release notes are maintained solely in `CHANGELOG.md` and GitHub Releases.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/CHANGELOG.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected active workflow .github/workflows/build.yml, all recorded workflow runs and jobs, full git history of .github/ (12 commits), and ran a linux/riscv64 Docker build check."
+        },
+        "findings": "`.github/workflows/build.yml` is the sole workflow in `rapidfuzz/CyDifflib` (consolidated from `branchbuild.yml` and `releasebuild.yml` in commit `b22ea62` on 2025-04-11). It has no fork guards (`deploy-wheels` is gated only on `github.event_name == 'release' && github.event.action == 'published'`).\n\nKey CI findings:\n- Existing Linux architecture precedent in `build_wheels_linux` is a shared `ubuntu-latest` runner with `docker/setup-qemu-action@v3`, `arch: [auto, aarch64, ppc64le, s390x]`, `python_tag: [\"cp39-*\", \"cp310-*\", \"cp311-*\", \"cp312-*\", \"cp313-*\", \"pp39-*\", \"pp310-*\", \"pp311-*\"]`, PyPy exclusions for `ppc64le` and `s390x`, and `CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"`.\n- `pypa/cibuildwheel@v2.23.2` predates `riscv64` support (`v3.1.2` enabled `riscv64` in `pypa/cibuildwheel#2509`). Upgrading to `v3.4.1` adds `riscv64` while keeping `cp39-*`/`pp39-*` working; `v4.x` (`v4.4.0`) drops Python 3.9.\n- `build_wheels_macos` still lists `macos-13` (retired on GitHub Actions; PR `#9` notes replacing it with `macos-15-intel`).\n- Latest `main` run (`49905968799`, `f91239d`) failed in `build_sdist` at step `Build sdist`, skipping all wheel jobs; the worker should verify why `build_sdist` failed on `ubuntu-latest` when running fork CI.\n- Docker check on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): installed `Cython==3.0.12`, `build`, `pytest`, `scikit-build-core 1.2.1`, `packaging 26.4`, `pathspec 1.1.1` as pure-Python wheels from PyPI, ran `./src/cydifflib/generate.sh`, `git apply ./tools/sdist.patch`, `python3 -m build --sdist`, and CMake 3.28.3 configuration cleanly; C++17+LTO compilation of `_initialize.cxx` under QEMU exceeded the 300s command timeout, confirming QEMU compilation is slow and supporting skipping QEMU tests via `CIBW_TEST_SKIP` (matching `aarch64`, `ppc64le`, `s390x`).",
+        "queries": [
+          "github-authenticated actions_list list_workflows rapidfuzz/CyDifflib",
+          "github-authenticated actions_list list_workflow_runs rapidfuzz/CyDifflib perPage=20",
+          "github-authenticated actions_list list_workflow_jobs rapidfuzz/CyDifflib run 49905968799 and 35429120276",
+          "git -C ./fork log --stat -- .github/",
+          "docker run --rm --platform linux/riscv64 reproduction-image build_sdist + pip install verification"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Build` triggers on `push`, `pull_request`, and `release: [published]`, with no fork guards; `build_wheels_linux` uses `ubuntu-latest`, `docker/setup-qemu-action@v3`, `pypa/cibuildwheel@v2.23.2`, and `arch: [auto, aarch64, ppc64le, s390x]`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Latest push run on `main` (`f91239d`, 2026-12-16, \"raise cmake limit\") failed in `Build source distribution` at step `Build sdist`, causing all 5 downstream wheel jobs to be skipped.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799"
+          },
+          {
+            "finding": "Sibling repo release workflow uses `pypa/cibuildwheel@v4.4.0` and native `ubuntu-24.04-riscv` (installing `cibuildwheel==4.4.0` in a venv to avoid system pip hash-checking issues on `ubuntu-24.04-riscv`).",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/blob/main/.github/workflows/releasebuild.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation, packaging, and build files in the repository checkout; confirmed no docs/ directory or separate CONTRIBUTING file exists."
+        },
+        "findings": "`README.md` is the sole user and contributor documentation file (no `docs/` directory or `CONTRIBUTING.md` exists). It states that CyDifflib provides binary wheels for all common platforms, requires only a C++11-compatible compiler for source builds (`CMakeLists.txt` compiles with `cxx_std_17`), and welcomes PRs that avoid external dependencies and preserve `difflib` behavior.\n\nNo documentation file enumerates supported CPU architectures, so no documentation edit is required to add `riscv64` wheels.",
+        "highlights": [
+          "`README.md` is the only documentation file (no `docs/` or `CONTRIBUTING.md`) and does not enumerate CPU architectures.",
+          "Contributing rules in `README.md` welcome PRs while avoiding external dependencies and preserving `difflib` behavior."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/CHANGELOG.md, ./fork/SECURITY.md, ./fork/pyproject.toml, ./fork/CMakeLists.txt",
+          "find ./fork -maxdepth 4 -not -path './fork/.git*'"
+        ],
+        "sources": [
+          {
+            "finding": "States CyDifflib is a drop-in `difflib` replacement with binary wheels for all common platforms, requires only a C++11+ compiler for source builds, and welcomes PRs without external dependencies.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/README.md"
+          },
+          {
+            "finding": "Tracks release changes (`1.1.0`, `1.2.0`); does not list supported CPU architectures.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/CHANGELOG.md"
+          },
+          {
+            "finding": "Declares `scikit-build-core>=0.11` and `Cython>=3.0.12,<3.1.0`, `requires-python = \">= 3.9\"`, MIT license, no runtime dependencies, and no `[tool.cibuildwheel]` table.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full projects.yml and listed all 584 entries in project-reports/ at riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `rapidfuzz/CyDifflib` (`cydifflib`) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (verified against both `projects.yml` and all 584 files in `project-reports/`).",
+        "justification": "Verified both `projects.yml` and the complete directory listing of 584 files in `project-reports/` at `riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `cydifflib` or `rapidfuzz`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Searched `projects.yml` for `cydifflib` and `rapidfuzz`: zero matching entries.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Listed all 584 reports in `project-reports/`: zero reports match `cydifflib` or `rapidfuzz`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, SECURITY.md, pyproject.toml, and GitHub repository metadata for any mailing list, forum, or chat channel."
+        },
+        "findings": "No mailing list or external forum exists for `CyDifflib`. All public communication takes place via GitHub Issues, PRs, and GitHub Discussions (`has_discussions: true`).",
+        "justification": "Authoritative project sources (`README.md`, `SECURITY.md`, `pyproject.toml`, and GitHub repository settings) confirm that `CyDifflib` has no public mailing list and uses GitHub Issues/PRs/Discussions exclusively.",
+        "queries": [
+          "read ./fork/README.md, ./fork/SECURITY.md, ./fork/pyproject.toml",
+          "github-authenticated search_repositories query=\"repo:rapidfuzz/CyDifflib\" minimal_output=false"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all bug reports and contributions to GitHub Issues and PRs; mentions no mailing list.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/README.md"
+          },
+          {
+            "finding": "Lists only `@maxbachmann`'s private security disclosure email (`oss@maxbachmann.de`), with no public mailing list.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/SECURITY.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all PR reviews and comments in rapidfuzz/CyDifflib (#1, #4, #9), maintainer issue comments (#3, #6), and maintainer riscv64 PR reviews/comments in sibling repo rapidfuzz/RapidFuzz (#474, #475, #482)."
+        },
+        "findings": "Max Bachmann (`@maxbachmann`) is the sole author (30 of 31 non-merge commits), release manager, and merger for `rapidfuzz/CyDifflib`.\n\nIn `rapidfuzz/CyDifflib`, reviews are minimal and fast when changes are clean (`#4` merged with \"thanks\"; `#6` fixed within days). However, `CyDifflib` receives lower maintenance attention than `RapidFuzz` (open PR `#9` and issue `#10` from September 2026 have no reply yet).\n\nIn sibling repo `rapidfuzz/RapidFuzz`, `@maxbachmann` explicitly welcomed `riscv64` wheel builds (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`, `rapidfuzz/RapidFuzz#482`), cared strongly about CI build time and resource usage under QEMU, and installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization.",
+        "highlights": [
+          "Max Bachmann (`@maxbachmann`) is the sole maintainer and release owner of `rapidfuzz/CyDifflib`.",
+          "In sibling repo `rapidfuzz/RapidFuzz`, `@maxbachmann` welcomed `riscv64` wheels and installed the RISE RISC-V Runners App on the `rapidfuzz` org (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`).",
+          "Keep the PR minimal and focused on `.github/workflows/build.yml`; `@maxbachmann` cares about QEMU build time and resource usage."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments rapidfuzz/CyDifflib #1, #4, #9",
+          "github-authenticated issue_read get_comments rapidfuzz/CyDifflib #3, #6",
+          "github-authenticated pull_request_read get/get_comments rapidfuzz/RapidFuzz #474, #475, #482"
+        ],
+        "sources": [
+          {
+            "finding": "`@maxbachmann` merged external PR `#4` directly with a brief \"thanks\" comment.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/pull/4#issuecomment-1407691138"
+          },
+          {
+            "finding": "`@maxbachmann` merged `riscv64` QEMU wheel builds in `RapidFuzz`, then noted ~6h QEMU build times were too slow for RapidFuzz and asked for native runners or cross-compiling.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4141876412"
+          },
+          {
+            "finding": "`@maxbachmann` installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization on 2026-03-27.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474#issuecomment-4145865631"
+          },
+          {
+            "finding": "`@maxbachmann` confirmed native RISE `ubuntu-24.04-riscv` runners were acceptable for release wheel builds because they do not waste GitHub-hosted runner resources.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/475#issuecomment-4148149384"
+          },
+          {
+            "finding": "`@maxbachmann` quickly merged follow-up CI maintenance fixes for `riscv64` (`cibuildwheel` action invocation on `ubuntu-24.04-riscv`).",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/482"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI cydifflib 1.2.0 wheel filenames, GitHub Releases, RISE wheel index, and all direct and transitive build/test dependencies on public PyPI."
+        },
+        "findings": "`cydifflib` is published directly from `rapidfuzz/CyDifflib` to PyPI via `deploy-wheels` in `.github/workflows/build.yml` on `release: [published]` (no separate release repository). Latest PyPI release `1.2.0` has zero `riscv64` wheels.\n\nDependency audit for `linux/riscv64`:\n- Runtime dependencies: none.\n- Build dependencies (`pyproject.toml` after `tools/sdist.patch`): `scikit-build-core>=0.11` (`py3-none-any.whl`, transitive deps `packaging` and `pathspec` are also `py3-none-any.whl`). `Cython==3.0.12` (`py2.py3-none-any.whl`) runs only in `build_sdist` on `ubuntu-latest`. `cmake` and `ninja` are preinstalled inside `manylinux`/`musllinux` images (public PyPI `cmake` and `ninja` lack `riscv64` wheels, so container-provided binaries are used).\n- Test dependencies: `pytest` (`py3-none-any.whl`) and its transitive dependencies (`pluggy`, `iniconfig`, `packaging`, `pygments`) are all pure-Python wheels on public PyPI.\n- No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` is needed.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/simple/cydifflib/",
+          "pi-web-access fetch_content https://pypi.org/simple/scikit-build-core/, https://pypi.org/simple/pytest/, https://pypi.org/simple/cython/",
+          "pi-web-access fetch_content https://pypi.org/pypi/{cmake,ninja,packaging,pathspec,pluggy,iniconfig,pygments}/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/cydifflib/",
+          "github-authenticated list_releases owner=rapidfuzz repo=CyDifflib"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.2.0` publishes `cydifflib-1.2.0.tar.gz` and 77 binary wheels (`cp39`-`cp313`, `pp39`-`pp311` across Linux `x86_64`/`i686`/`aarch64`/`ppc64le`/`s390x`, macOS, Windows), with zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/cydifflib/"
+          },
+          {
+            "finding": "RISE downstream index hosts `cydifflib-1.2.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `cydifflib-1.2.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, built from the PyPI sdist.",
+            "url": "https://pypi.riseproject.dev/simple/cydifflib/"
+          },
+          {
+            "finding": "Latest `scikit-build-core` (`1.2.1`) and all `>=0.11` versions ship pure-Python `py3-none-any.whl` wheels; transitive deps `packaging` (`26.4`) and `pathspec` (`1.1.1`) are also `py3-none-any.whl`.",
+            "url": "https://pypi.org/simple/scikit-build-core/"
+          },
+          {
+            "finding": "Latest `pytest` (`9.2.0`) and transitive deps `pluggy` (`1.7.0`), `iniconfig` (`2.3.1`), `packaging` (`26.4`), and `pygments` (`2.21.0`) all ship pure-Python `py3-none-any.whl` wheels on public PyPI.",
+            "url": "https://pypi.org/simple/pytest/"
+          },
+          {
+            "finding": "Releases are published directly from `rapidfuzz/CyDifflib` (`v1.0.0` through `v1.2.0`) using OIDC Trusted Publishing (`pypa/gh-action-pypi-publish@v1.12.4`); no separate release repository exists.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full description, complete history.json conversation (all 4 items), verified zero comments on riseproject-dev/porting-agent#146, and read linked downstream recipe build-cydifflib.yml."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#146` was filed by `@luhenry` (authority) to upstream `riscv64` wheel support for `rapidfuzz/CyDifflib` (`cydifflib`). It has zero comments and no prior planning or worker attempts in `history.json`.\n\nThe linked downstream workflow `riseproject-dev/python-wheels/.github/workflows/build-cydifflib.yml` confirms that `cydifflib` builds and passes `pytest {package}/tests` on `riscv64` directly from the PyPI sdist without source patches or extra package indexes.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json tracking_issue description",
+          "read /tmp/gh-aw/agent/history.json conversation (4 items)",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#146",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-cydifflib.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requested upstreaming riscv64 support for `rapidfuzz/CyDifflib` (`cydifflib`, version analysed `1.2.0`), noting it is a Level-0 candidate with no runtime dependencies and build/test dependencies on PyPI; no comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/146"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cydifflib` `riscv64` wheels directly from the PyPI sdist with `cibuildwheel`, `CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest {package}/tests`, and `timeout-minutes: 90`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cydifflib.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 6 issues in rapidfuzz/CyDifflib across all states (hasNextPage: false) and read every issue body and comment thread."
+        },
+        "findings": "All 6 issues in `rapidfuzz/CyDifflib` (`#3`, `#5`, `#6`, `#8`, `#10`, `#11`) were read in full. None discuss `riscv64`, RISC-V, or architecture policy.\n\nRelevant maintenance context from issues:\n- `#6` prompted the `v1.2.0` switch to `scikit-build-core`.\n- `#8` (2026-08-16) showed `scikit-build-core 1.0.3` warning that `tool.scikit-build.metadata` is deprecated.\n- `#10` (2026-09-27) requests Python 3.14 wheels and remains open without response.",
+        "queries": [
+          "github-authenticated list_issues owner=rapidfuzz repo=CyDifflib perPage=100 (all states)",
+          "github-authenticated issue_read get_comments rapidfuzz/CyDifflib issues #3, #5, #6, #8, #10, #11"
+        ],
+        "sources": [
+          {
+            "finding": "Total of 6 issues across all states (`#3`, `#5`, `#6`, `#8`, `#10`, `#11`); zero issues mention `riscv64`, `riscv`, or `rv64`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/issues"
+          },
+          {
+            "finding": "Closed issue about CMake 4 compatibility on Python 3.13; `@maxbachmann` resolved it in `v1.2.0` by migrating from `scikit-build` to `scikit-build-core`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/issues/6"
+          },
+          {
+            "finding": "Open issue requesting Python 3.14 binary wheels (`@raffaelemancuso`, 2026-09-27), with no maintainer reply yet.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/issues/10"
+          },
+          {
+            "finding": "Open issue reporting `HtmlDiff.make_file()` CSS difference vs CPython 3.12.16 `difflib` (`@ines-besrour`, 2026-12-17).",
+            "url": "https://github.com/rapidfuzz/CyDifflib/issues/11"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 3 PRs in rapidfuzz/CyDifflib across all states (open, closed, merged), read their metadata, comments, reviews, and file lists, and cross-checked sibling repo rapidfuzz/RapidFuzz riscv64 PRs (#474, #475, #482)."
+        },
+        "findings": "There are zero `riscv64` PRs in `rapidfuzz/CyDifflib` (`#1`, `#4`, and `#9` are the only PRs in the repository's history).\n\nTwo key findings affect planning:\n- Open PR `#9` modifies `.github/workflows/build.yml` (upgrading `cibuildwheel` to `4.2.1` and replacing retired `macos-13` with `macos-15-intel`), though it has received no review since 2026-09-19.\n- In sibling repository `rapidfuzz/RapidFuzz`, `@maxbachmann` accepted `riscv64` wheel builds (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`, `rapidfuzz/RapidFuzz#482`) and installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` organization.",
+        "queries": [
+          "github-authenticated list_pull_requests owner=rapidfuzz repo=CyDifflib state=all perPage=100",
+          "github-authenticated pull_request_read get_reviews/get_comments/get_review_comments/get_files rapidfuzz/CyDifflib #1, #4, #9",
+          "github-authenticated search_pull_requests owner=rapidfuzz repo=RapidFuzz query=\"riscv64 OR riscv OR rv64\""
+        ],
+        "sources": [
+          {
+            "finding": "Only 3 PRs exist in `rapidfuzz/CyDifflib`: `#1` (merged, Init by `@maxbachmann`), `#4` (merged, README update by `@ruppde`), and `#9` (open, Python 3.14/3.14t + Cython 3.3 + cibuildwheel 4.2.1 by `@jlevy`). None mention `riscv64`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Open unreviewed PR (`2026-09-19`) proposing Python 3.14/3.14t support, `cibuildwheel` `4.2.1`, and `macos-15-intel` (noting `macos-13` retirement); also touches `.github/workflows/build.yml`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/pull/9"
+          },
+          {
+            "finding": "Sibling repo PR by `@gounthar` adding `riscv64` wheel builds on `ubuntu-latest` + QEMU; merged by `@maxbachmann`, who later noted QEMU took ~6h for RapidFuzz and installed the RISE RISC-V Runners GitHub App on the `rapidfuzz` org.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/474"
+          },
+          {
+            "finding": "Sibling repo PR switching `RapidFuzz` `riscv64` wheel builds to `ubuntu-24.04-riscv`; merged by `@maxbachmann`, who noted native RISE runners are acceptable for release builds.",
+            "url": "https://github.com/rapidfuzz/RapidFuzz/pull/475"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml [project.urls], README.md, and GitHub repository metadata for any external project website."
+        },
+        "findings": "No separate project website exists for `CyDifflib`; `pyproject.toml` and GitHub metadata both point directly to the GitHub repository as the project homepage.",
+        "justification": "Authoritative project metadata (`pyproject.toml` `[project.urls]` and GitHub repository metadata) confirm that `CyDifflib` has no external website, wiki, or hosted documentation site outside its GitHub repository.",
+        "queries": [
+          "read ./fork/pyproject.toml [project.urls] and ./fork/README.md",
+          "github-authenticated search_repositories query=\"repo:rapidfuzz/CyDifflib\" minimal_output=false"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` sets `Homepage` directly to `https://github.com/rapidfuzz/CyDifflib`, with no separate website or ReadTheDocs URL.",
+            "url": "https://github.com/rapidfuzz/CyDifflib/blob/f91239d8f04835292188d0755b84512372ba38ac/pyproject.toml"
+          },
+          {
+            "finding": "GitHub repository metadata lists no external homepage URL and `has_wiki: false`.",
+            "url": "https://github.com/rapidfuzz/CyDifflib"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`rapidfuzz/CyDifflib` (`cydifflib` on PyPI) is a small Cython/C++17 extension module implementing Python's standard library `difflib` algorithms with zero runtime dependencies and a `scikit-build-core` + CMake build backend. Its latest PyPI release (`1.2.0`, published 2025-04-11) publishes wheels for `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x` on Linux (`manylinux` and `musllinux`), macOS, and Windows, but no `riscv64` wheels.\n\nNo upstream `riscv64` issue or PR exists yet in `rapidfuzz/CyDifflib`. The sole maintainer, Max Bachmann (`@maxbachmann`), already builds Linux wheels in `.github/workflows/build.yml` on `ubuntu-latest` using `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v2.23.2` across `arch: [auto, aarch64, ppc64le, s390x]` with no fork guards. Because `pypa/cibuildwheel` enabled `riscv64` in `v3.1.2` (`pypa/cibuildwheel#2509`), upgrading `pypa/cibuildwheel` to `v3.4.1` (the latest 3.x release preserving `cp39-*`/`pp39-*` support) and adding `riscv64` to the shared Linux matrix with PyPy exclusions advances official `riscv64` wheel publishing in a single bounded workflow change.\n\nAll build and test dependencies (`scikit-build-core`, `packaging`, `pathspec`, `Cython`, `pytest`, `pluggy`, `iniconfig`, `pygments`) are pure-Python wheels on public PyPI, and `riseproject-dev/python-wheels` already builds `cydifflib` `1.2.0` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels directly from the PyPI sdist with no source patches. As a maintainer option, `@maxbachmann` has already installed the RISE RISC-V Runners GitHub App (`ubuntu-24.04-riscv`) on the `rapidfuzz` org (`rapidfuzz/RapidFuzz#474`, `rapidfuzz/RapidFuzz#475`) if he prefers native runners over QEMU.",
+    "tracking_issue_description_digest": "795fb2ee627276f9665dff2f80a6b841cd452e31bccaca0c26ecde71851aa8db"
+  },
+  "digests": {
+    "artifact": "sha256:b1236730e39b6d7581e35c47fa94b3dbc55eaed18520d6261bdb2af169dc70bc"
+  },
+  "evidence_id": "plan-rapidfuzz--cydifflib--146-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution for rapidfuzz/CyDifflib (cydifflib) to add riscv64 Linux wheel builds in .github/workflows/build.yml by upgrading pypa/cibuildwheel from v2.23.2 to v3.4.1 and adding riscv64 to the existing shared ubuntu-latest + QEMU matrix (following ppc64le/s390x precedent). All build and test dependencies are pure-Python wheels on public PyPI, no source changes are needed, and the sole maintainer (@maxbachmann) has already welcomed riscv64 wheels in sibling repo rapidfuzz/RapidFuzz."
+}

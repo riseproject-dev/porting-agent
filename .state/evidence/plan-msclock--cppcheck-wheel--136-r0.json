@@ -1,0 +1,896 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-24.04] # renovate: github-runner\n        arch: [aarch64, ppc64le, s390x, armv7l, x86_64, i686]\n        build: [manylinux, musllinux]\n        qemu_arch: [aarch64 ppc64le s390x armv7l]\n        include:\n          - {os: windows-latest, arch: AMD64, build: win}\n          - {os: windows-latest, arch: x86, build: win}\n          - {os: windows-2022, arch: ARM64, build: win}\n          - {os: macos-15-intel, arch: x86_64, build: macos}\n          - {os: macos-15, arch: arm64, build: macos}",
+          "origin": "hand_written",
+          "path": ".github/workflows/reuseable_cibuildwheel.yml",
+          "proposed_change": "--- a/.github/workflows/reuseable_cibuildwheel.yml\n+++ b/.github/workflows/reuseable_cibuildwheel.yml\n@@ -8,7 +8,7 @@ on:\n         required: true\n         type: boolean\n       extra:\n-        description: Build wheels for aarch64 armv7l ppc64le & s390x\n+        description: Build wheels for aarch64 armv7l ppc64le riscv64 & s390x\n         required: true\n         type: boolean\n \n@@ -20,9 +20,9 @@ jobs:\n     strategy:\n       matrix:\n         os: [ubuntu-24.04] # renovate: github-runner\n-        arch: [aarch64, ppc64le, s390x, armv7l, x86_64, i686]\n+        arch: [aarch64, ppc64le, s390x, armv7l, riscv64, x86_64, i686]\n         build: [manylinux, musllinux]\n-        qemu_arch: [aarch64 ppc64le s390x armv7l]\n+        qemu_arch: [aarch64 ppc64le s390x armv7l riscv64]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2 (container Python + pip install cmake==4.4.4 ninja==1.13.2)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cd.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx run build --sdist",
+            "pipx run twine check --strict dist/*"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "pre-commit/action",
+              "version": "v3.0.1"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v5"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            },
+            {
+              "name": "hmarr/auto-approve-action",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/create-github-app-token",
+              "version": "v3"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "stefanzweifel/git-auto-commit-action",
+              "version": "v5"
+            },
+            {
+              "name": "dorny/paths-filter",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ports.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "vcpkg (preinstalled on ubuntu-24.04)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "feat: add armv7l distros (#18)",
+          "perf: support manylinux armv7l dist (#42)",
+          "ci: setup vcpkg env properly (#44)",
+          "perf(no-release): refine dependency pcre for cppcheck (#121)",
+          "chore: fix bootstrap vcpkg script (#196)"
+        ],
+        "observations": "Every commit uses Conventional Commits (`<type>:` or `<type>(<scope>):`) in imperative mood, without a trailing period. Pull requests are squash-merged with `(#N)` appended to the subject. Because `.releaserc.js` triggers a minor release on `feat:` and skips release on `ci:`/`build:`/`chore:`, the PR and commit title for adding riscv64 wheel support should use `feat:` (matching `#18` `feat: add armv7l distros` and `#21` `feat: add arm64 windows build`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "chore:",
+            "ci:",
+            "build:",
+            "docs:",
+            "perf:",
+            "refactor:",
+            "style:",
+            "test:",
+            "revert:",
+            "feat(",
+            "fix(",
+            "chore(",
+            "ci(",
+            "build(",
+            "perf("
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "master~120..09704ce90df950625b2530a133cc941047d37bb8 (non-merge commits)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on `master`: 100% follow Conventional Commits (`<type>:` or `<type>(<scope>):`), median title length 69, p90 88, max 96, 0/120 end with a period, 22/120 have `Signed-off-by:`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/commits/09704ce90df950625b2530a133cc941047d37bb8"
+          },
+          {
+            "finding": "Configures `@semantic-release/commit-analyzer` with Angular preset: `feat` triggers a minor release, `fix`/`perf`/`revert`/`chore(cppcheck)` trigger a patch release, and `ci`/`build`/`chore` do not trigger a release.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.releaserc.js"
+          }
+        ],
+        "title_lengths": {
+          "max": 96,
+          "median": 69,
+          "p90": 88
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8"
+          },
+          {
+            "finding": "`.github/` contains no `CONTRIBUTING` document.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8/.github"
+          },
+          {
+            "finding": "`docs/` contains no `contributing*` pages.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8/docs"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8"
+          },
+          {
+            "finding": "`.github/` contains only `codecov.yml`, `codeql-config.yml`, `matchers/`, and `workflows/`, with no PR template file or directory.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8/.github"
+          },
+          {
+            "finding": "`docs/` contains only `api/index.md`, `conf.py`, and `index.md`, with no PR template.",
+            "url": "https://github.com/msclock/cppcheck-wheel/tree/09704ce90df950625b2530a133cc941047d37bb8/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass all `.pre-commit-config.yaml` hooks (`pretty-format-yaml`, `validate-pyproject`, `check-github-workflows`, `codespell`, `ruff`, `mypy`) and `ports.yml` on PR CI.",
+          "Follow the existing shared `ubuntu-24.04` QEMU matrix pattern in `.github/workflows/reuseable_cibuildwheel.yml` and `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`.",
+          "Use a Conventional Commit title (`feat: ...`) so `semantic-release` automatically cuts a release when merged."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/reuseable_cibuildwheel.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep Linux architectures in the shared `ubuntu-24.04` QEMU matrix (`arch` and `qemu_arch`), keep YAML formatting compliant with `pretty-format-yaml` (`--offset=2`) and `check-github-workflows`, and ensure CI passes.",
+                "login": "msclock",
+                "review_urls": [
+                  "https://github.com/msclock/cppcheck-wheel/pull/42",
+                  "https://github.com/msclock/cppcheck-wheel/pull/193"
+                ],
+                "role": "Repository owner and sole maintainer (`l.feng`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Configure per-architecture cibuildwheel environment variables in `[[tool.cibuildwheel.overrides]]` rather than workflow shell scripts, and pass `validate-pyproject` pre-commit checks.",
+                "login": "msclock",
+                "review_urls": [
+                  "https://github.com/msclock/cppcheck-wheel/pull/44",
+                  "https://github.com/msclock/cppcheck-wheel/pull/193"
+                ],
+                "role": "Repository owner and sole maintainer (`l.feng`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmake/vcpkg/ports/pcre/portfile.cmake",
+            "reviewers": [
+              {
+                "expectations": "Keep overlay port changes minimal and aligned with upstream `microsoft/vcpkg` conventions; ensure `ports.yml` classic-mode vcpkg install continues to pass on `ubuntu-24.04`.",
+                "login": "msclock",
+                "review_urls": [
+                  "https://github.com/msclock/cppcheck-wheel/pull/121"
+                ],
+                "role": "Repository owner and sole maintainer (`l.feng`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmake/vcpkg/ports/cppcheck/portfile.cmake",
+            "reviewers": [
+              {
+                "expectations": "Keep `cppcheck` portfile changes minimal, preserve musl/Alpine compatibility (`NO_UNIX_BACKTRACE_SUPPORT`), and ensure both `ports.yml` and `cibuildwheel` pass.",
+                "login": "msclock",
+                "review_urls": [
+                  "https://github.com/msclock/cppcheck-wheel/pull/191"
+                ],
+                "role": "Repository owner and sole maintainer (`l.feng`)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and merged PRs touching .github/workflows/reuseable_cibuildwheel.yml, pyproject.toml, cmake/vcpkg/ports/pcre/portfile.cmake, cmake/vcpkg/ports/cppcheck/portfile.cmake"
+        ],
+        "sources": [
+          {
+            "finding": "`@msclock` authored and merged `.github/workflows/cd.yml` (later extracted to `reuseable_cibuildwheel.yml`) and `pyproject.toml` changes for `armv7l`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/42"
+          },
+          {
+            "finding": "`@msclock` authored and merged updates to `cmake/vcpkg/ports/pcre/portfile.cmake`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/121"
+          },
+          {
+            "finding": "`@msclock` merged external PR `#191` modifying `cmake/vcpkg/ports/cppcheck/portfile.cmake` once CI passed.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/191"
+          },
+          {
+            "finding": "`@msclock` authored and merged `cibuildwheel` `v4.2` and `pyproject.toml` override updates.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/193"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "msclock--cppcheck-wheel/136",
+    "dependency_graph": {
+      "assessment": "PyPI `cppcheck` is not indexed in the project graph, while Debian `resolute` indexes `cppcheck` 2.19.0-3 on `riscv64` and `scikit-build-core` 1.2.1 is indexed on PyPI. Comparing the graph against the checkout (`pyproject.toml` and `vcpkg.json`): (1) Build dependencies are `scikit-build-core` (pure Python), `cmake==4.4.4` and `ninja==1.13.2` (both have `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI), plus in-tree vcpkg overlay ports `pcre` 8.45#7 and `cppcheck` 2.22.0 and `cmake-modules` 1.6.14 from `msclock/cmake-registry`. (2) Runtime dependencies are `importlib_metadata>=1.4` (pure Python, depends on `zipp`) and `typing-extensions>=3.10.0` for Python < 3.9 (pure Python). (3) Test dependencies are `pytest>=6` and `pytest-cov>=3` (pure Python, pulling `coverage` which ships `manylinux_2_31_riscv64`, `musllinux_1_2_riscv64`, and `py3-none-any` wheels on PyPI). The Debian `resolute` `riscv64` package confirms upstream Cppcheck itself builds and runs on `riscv64`, while the missing PyPI node is an omission in the graph rather than a blocker.",
+      "canonical_project": "pypi:cppcheck (absent from PyPI slice; Debian resolute cppcheck 2.19.0-3 present)",
+      "query": {
+        "sparql_package_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?s ?type ?name ?idName ?repo ?purl WHERE { { ?s core:packageName \"cppcheck\" } UNION { ?s core:identityName \"cppcheck\" } UNION { ?s core:packageName \"cppcheck-wheel\" } UNION { ?s core:repository <https://github.com/msclock/cppcheck-wheel> } OPTIONAL { ?s a ?type } OPTIONAL { ?s core:packageName ?name } OPTIONAL { ?s core:identityName ?idName } OPTIONAL { ?s core:repository ?repo } OPTIONAL { ?s core:purl ?purl } } LIMIT 100",
+        "sparql_pypi_deps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?s ?name ?ver ?purl WHERE { VALUES ?target { \"cppcheck\" \"scikit-build-core\" \"importlib-metadata\" \"importlib_metadata\" } ?s core:packageName ?target . FILTER(CONTAINS(STR(?s), \"/pypi/\")) OPTIONAL { ?s core:versionString ?ver } OPTIONAL { ?s core:purl ?purl } BIND(?target AS ?name) } LIMIT 50",
+        "sparql_rdeps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?rdep ?rdepName ?p WHERE { ?pkg core:packageName \"cppcheck\" . ?rdep ?p ?pkg . OPTIONAL { ?rdep core:packageName ?rdepName } } LIMIT 50"
+      },
+      "result": {
+        "debian_cppcheck_nodes": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/cppcheck/2.19.0-3",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/cppcheck/2.19.0-3",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/cppcheck/2.19.0-3",
+          "https://packagegraph.github.io/d/src/debian/resolute/cppcheck/2.19.0-3"
+        ],
+        "debian_reverse_dependencies": [
+          "cppcheck-gui (builtFromSource / isDirectDependencyOf)"
+        ],
+        "debian_riscv64_direct_dependencies": [
+          "libc6",
+          "libgcc-s1",
+          "libstdc",
+          "libtinyxml2-11",
+          "python3",
+          "python3-pygments",
+          "clang",
+          "clang-tidy",
+          "cppcheck-gui"
+        ],
+        "pypi_build_dep_nodes": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/scikit-build-core/1.2.1"
+        ],
+        "pypi_cppcheck_nodes": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`msclock/cppcheck-wheel` packages Cppcheck 2.22.0 as `py3-none` Python wheels (`cppcheck` on PyPI) via `scikit-build-core`, CMake, vcpkg, and `cibuildwheel`.",
+      "PyPI `cppcheck` 1.5.3 ships 17 wheels across 6 Linux arches (manylinux and musllinux), Windows, and macOS, with no `riscv64` wheels.",
+      "All Python build, test, and runtime deps (including `cmake==4.4.4`, `ninja==1.13.2`, `coverage`) have `riscv64` or `py3-none-any` wheels on PyPI.",
+      "Decision: `develop` (`architecture_correctness`) to disable PCRE JIT on `riscv64`, update `pyproject.toml` overrides, and add `riscv64` to CI/CD.",
+      "Next: patch `cmake/vcpkg/ports/pcre/portfile.cmake`, `pyproject.toml`, and `.github/workflows/reuseable_cibuildwheel.yml`, then verify via `cd.yml` dispatch."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "l.feng (`@msclock`)",
+        "role": "Repository owner and sole maintainer; authors and merges CI, packaging, and vcpkg port updates and reviews external PRs.",
+        "sources": [
+          "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/pyproject.toml",
+          "https://github.com/msclock/cppcheck-wheel/pull/191",
+          "https://github.com/msclock/cppcheck-wheel/pull/193"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built by `scikit-build-core` (configured in `pyproject.toml` with `wheel.py-api = \"py3\"` and `CMAKE_TOOLCHAIN_FILE=cmake/vcpkg/vcpkg.toolchain.cmake`). During configuration, `cmake/vcpkg/bootstrap/` clones and bootstraps `microsoft/vcpkg` at `builtin-baseline` (`19780d9cdf84d0944cf9a318666703b89ab6629c`), loads the host triplet (`riscv64-linux` is already detected in `cmake/vcpkg/bootstrap/vcpkg_load_triplet.cmake`), and installs overlay ports `pcre` (8.45#7) and `cppcheck` (2.22.0 with feature `have-rules`) plus `cmake-modules` (1.6.14 from `msclock/cmake-registry`).\n\nCI and release jobs:\n- `.github/workflows/ci.yml`: runs `pre-commit` (ruff, mypy, pylint, validate-pyproject, check-jsonschema, codespell, markdownlint), `wheels` (`reuseable_cibuildwheel.yml` with `auto: true, extra: false`, building native x86_64/i686/Windows/macOS wheels), `codecov` (`pip install .[test]` + `pytest`), and `check-docs` (`nox -s docs`).\n- `.github/workflows/ports.yml`: validates `vcpkg.json` formatting and tests classic-mode vcpkg install of `cmake/vcpkg/ports/*` on `ubuntu-24.04` for PRs.\n- `.github/workflows/cd.yml`: runs on `workflow_dispatch`, weekly `schedule`, and `release: published`; builds sdist (`pipx run build --sdist`), calls `reuseable_cibuildwheel.yml` with `auto: true, extra: true` (building all 17 platform/arch wheels including QEMU-emulated `aarch64`, `ppc64le`, `s390x`, `armv7l` on `ubuntu-24.04`), validates with `twine check --strict dist/*`, and publishes to PyPI on `release: published`.\n- Tests run inside `cibuildwheel` via `test-command = \"pytest {project}/tests\"` with `test-extras = [\"test\"]` (`tests/test_package.py` checks package version, `get_cppcheck_dir() / \"cppcheck\" --version`, and the `cppcheck --version` CLI entry point).",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "vcpkg",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "CMake",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `cppcheck` 1.5.3 (latest release) lists 18 files: 1 sdist and 17 `py3-none` wheels (manylinux and musllinux for `x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`, `armv7l`; Windows `win_amd64`, `win32`, `win_arm64`; macOS `x86_64`, `arm64`). Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "cppcheck",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cppcheck/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `v1.5.3`, published 2026-10-07 by `msclock-bot[bot]` via `semantic-release.yml`) publish git tags and changelogs only, with no binary release assets attached; binary wheels are published solely to PyPI by `cd.yml`.",
+          "kind": "github_release",
+          "name": "msclock/cppcheck-wheel GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/msclock/cppcheck-wheel/releases"
+        }
+      ],
+      "riscv64_toolchain": "C/C++ and Python toolchain support on `linux/riscv64` is complete for this project:\n- `pypa/cibuildwheel@v4.2` (already pinned in `.github/workflows/reuseable_cibuildwheel.yml`) includes official `riscv64` targets `cp39-manylinux_riscv64` through `cp315-manylinux_riscv64` (`quay.io/pypa/manylinux_2_39_riscv64`) and `cp39-musllinux_riscv64` through `cp315-musllinux_riscv64` (`quay.io/pypa/musllinux_1_2_riscv64`).\n- `cmake==4.4.4` and `ninja==1.13.2` (pinned in `[tool.cibuildwheel.linux]` `before-build`) both publish `py3-none-manylinux_2_31_riscv64.whl` and `py3-none-musllinux_1_2_riscv64.whl` on public PyPI.\n- All Python build, runtime, and test dependencies (`scikit-build-core`, `setuptools-scm`, `importlib-metadata`, `zipp`, `typing-extensions`, `pytest`, `pytest-cov`, `pluggy`, `iniconfig`, `packaging`) are pure-Python (`py3-none-any`) on public PyPI, and `coverage` 7.18.0 publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels plus a `py3-none-any` wheel on public PyPI. No RISE extra index (`PIP_EXTRA_INDEX_URL`) is required.\n- `cmake/vcpkg/bootstrap/vcpkg_load_triplet.cmake` already detects `CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL \"riscv64\"` as `riscv64-linux` (which resolves to vcpkg's community triplet `riscv64-linux.cmake`), and `VCPKG_FORCE_SYSTEM_BINARIES=1` avoids vcpkg downloading x86_64 prebuilts.\n- Known riscv64 build issues: (1) PCRE 8.45's vendored sljit in `cmake/vcpkg/ports/pcre` has no RISC-V backend and fails compilation unless `IS_PCRE_SUPPORT_JIT` is set to `NO` on `riscv64`; (2) on `manylinux_2_39_riscv64`, non-PIE `cppcheck` binaries repaired by `auditwheel`/`patchelf` may require `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` (as used in `riseproject-dev/python-wheels`) so the lowest `PT_LOAD` segment stays above `vm.mmap_min_addr`."
+    },
+    "proposal": {
+      "admission_class": "architecture_correctness",
+      "allowed_paths": [
+        ".github/workflows/reuseable_cibuildwheel.yml",
+        "pyproject.toml",
+        "cmake/vcpkg/ports/pcre/portfile.cmake",
+        "cmake/vcpkg/ports/cppcheck/portfile.cmake"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the bounded changes on the fork branch `riscv64-dev` with a `feat:` Conventional Commit title.",
+        "Verify `ci.yml` (`pre-commit`, `wheels`, `codecov`, `check-docs`) and `ports.yml` pass on the development PR.",
+        "Trigger `cd.yml` via `workflow_dispatch` on the fork branch to verify both `ubuntu-24.04, riscv64, manylinux` and `ubuntu-24.04, riscv64, musllinux` wheel builds, `pytest` execution inside the containers, and `twine check --strict`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`cmake/vcpkg/ports/pcre/portfile.cmake` must disable PCRE 8.45 JIT on `riscv64` (`(loongarch|^s390|riscv64)`). `pyproject.toml` holds `scikit-build-core` and `cibuildwheel` Linux `before-build` and `overrides` (`VCPKG_FORCE_SYSTEM_BINARIES=1` and any riscv64 `LDFLAGS` override). `cmake/vcpkg/ports/cppcheck/portfile.cmake` is included in case `manylinux_riscv64` or `musllinux_riscv64` requires any CMake option or `VCPKG_FIXUP_ELF_RPATH` adjustment. `cmake/vcpkg/bootstrap/vcpkg_load_triplet.cmake` already handles `riscv64`.",
+          "paths": [
+            "cmake/vcpkg/ports/pcre/portfile.cmake",
+            "cmake/vcpkg/ports/cppcheck/portfile.cmake",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`tests/test_package.py` runs `pytest {project}/tests` inside `cibuildwheel` and verifies package version, `get_cppcheck_dir() / \"cppcheck\" --version`, and the `cppcheck --version` CLI entry point; it has no architecture-specific branches and requires no edits.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/cd.yml` calls `.github/workflows/reuseable_cibuildwheel.yml` with `auto: true, extra: true`, downloads all `cibw-*` artifacts, checks them with `twine check --strict dist/*`, and uploads them to PyPI on `release: published`. Adding `riscv64` to `matrix.arch` and `matrix.qemu_arch` in `reuseable_cibuildwheel.yml` automatically wires `manylinux` and `musllinux` riscv64 wheels into `cd.yml` and PyPI publication without changing `cd.yml` or `semantic-release.yml`.",
+          "paths": [
+            ".github/workflows/reuseable_cibuildwheel.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `[[tool.cibuildwheel.overrides]]` (`select = \"*linux_{i686,x86_64,aarch64,armv7l,ppc64le,s390x}\"`) for `VCPKG_FORCE_SYSTEM_BINARIES = \"1\"` and `[tool.cibuildwheel.linux]` `before-build`. `riscv64` must be added to the override selector, and any riscv64-specific `LDFLAGS` (for `auditwheel`/`patchelf` on non-PIE `cppcheck`) or `dnf` package-manager handling belongs here.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `docs/index.md`, and `docs/api/index.md` contain no supported-architecture list or platform matrix, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The repository contains no C/C++ source files of its own (Cppcheck 2.22.0 and PCRE 8.45 are fetched and compiled by vcpkg overlay ports). The only architecture dispatch requiring a fix is `IS_PCRE_SUPPORT_JIT` in `cmake/vcpkg/ports/pcre/portfile.cmake`.",
+          "paths": [
+            "cmake/vcpkg/ports/pcre/portfile.cmake"
+          ]
+        }
+      ],
+      "rationale": "A small, bounded patch can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds and PyPI publication to `msclock/cppcheck-wheel` without any RISE extra index or custom runner:\n\n- **Release coverage**: PyPI `cppcheck` 1.5.3 publishes 17 `py3-none` wheels (6 `manylinux` + 6 `musllinux` + 3 Windows + 2 macOS) and has no `riscv64` wheel.\n- **Dependencies and toolchain**: Every Python build, runtime, and test dependency (`scikit-build-core`, `importlib_metadata`, `typing-extensions`, `pytest`, `pytest-cov`, `coverage`, `cmake==4.4.4`, `ninja==1.13.2`) already ships `py3-none-any` or `manylinux_2_31_riscv64` + `musllinux_1_2_riscv64` wheels on public PyPI. `pypa/cibuildwheel@v4.2` (already in use) supports both `cp39-manylinux_riscv64` (`manylinux_2_39`) and `cp39-musllinux_riscv64` (`musllinux_1_2`), and `cmake/vcpkg/bootstrap/vcpkg_load_triplet.cmake` already detects `riscv64-linux`.\n- **Architecture precedent and topology**: All 6 existing Linux architectures share `ubuntu-24.04`, with non-x86 architectures (`aarch64`, `ppc64le`, `s390x`, `armv7l`) listed in `matrix.arch` and `matrix.qemu_arch` using `docker/setup-qemu-action@v3` when `inputs.extra` is true (`cd.yml`). Adding `riscv64` to that shared QEMU list directly follows `#18` and `#42`.\n- **Required riscv64 fixes**:\n  - Disable PCRE 8.45 JIT on `riscv64` in `cmake/vcpkg/ports/pcre/portfile.cmake` (`(loongarch|^s390|riscv64)`), because PCRE 8.45's vendored sljit lacks a RISC-V backend and fails with `#error Unsupported architecture`.\n  - Add `riscv64` to `[[tool.cibuildwheel.overrides]]` in `pyproject.toml` so `VCPKG_FORCE_SYSTEM_BINARIES = \"1\"` is set on `riscv64`.\n  - Verify during `cd.yml` (`workflow_dispatch`) testing whether `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` (used in `riseproject-dev/python-wheels` to keep non-PIE `cppcheck` above `vm.mmap_min_addr` after `auditwheel`/`patchelf`) or `dnf` package-manager fallback in `before-build` is needed for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, and apply it in `pyproject.toml` if required.\n- **Fork guards and testing**: Neither `ci.yml` nor `cd.yml`'s build/check jobs have fork guards (`upload_all` is gated on `release: published`, and `semantic-release.yml` is gated on `msclock/cppcheck-wheel`). Note that `ci.yml` passes `extra: false`, so QEMU `riscv64` builds must be verified on the fork by dispatching `cd.yml` (which passes `extra: true`) in addition to PR `ci.yml` and `ports.yml`.",
+      "required_changes": [
+        "Add `riscv64` to the `IS_PCRE_SUPPORT_JIT NO` architecture regex in `cmake/vcpkg/ports/pcre/portfile.cmake`.",
+        "Add `riscv64` to the `VCPKG_FORCE_SYSTEM_BINARIES = \"1\"` override selector in `pyproject.toml`, and add `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` (or equivalent PIE/text-segment fix) for `*linux_riscv64` if `auditwheel`/`patchelf` causes `cppcheck` execution failures in `cibuildwheel` tests.",
+        "Add `riscv64` to `matrix.arch` and `matrix.qemu_arch` (and update the `inputs.extra` description) in `.github/workflows/reuseable_cibuildwheel.yml`."
+      ],
+      "risks": [
+        "QEMU emulation of compiling Cppcheck 2.22.0 + PCRE 8.45 + bootstrapping vcpkg on `ubuntu-24.04` may be slow; monitor job runtime against GitHub Actions' 6-hour job limit (vcpkg cache in `reuseable_cibuildwheel.yml` mitigates repeat runs).",
+        "On `manylinux_2_39_riscv64`, `auditwheel`/`patchelf` on a non-PIE `cppcheck` executable can trigger `vm.mmap_min_addr` execution failures unless `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` or PIE flags are set.",
+        "On `musllinux_1_2_riscv64`, verify whether `apk add zip` and `pip install cmake==4.4.4 ninja==1.13.2` plus vcpkg bootstrap succeed cleanly under musl; if `musllinux_riscv64` hits a musl-only blocker, `manylinux_riscv64` can still be shipped via `matrix.exclude`.",
+        "Upstream maintainer `@msclock` is a solo maintainer who has noted occasional slow response times (`#120`, `#191`)."
+      ],
+      "why": [
+        "PyPI `cppcheck` 1.5.3 ships 12 Linux wheels across 6 arches (`manylinux` and `musllinux`) but lacks `riscv64`.",
+        "`pypa/cibuildwheel@v4.2` and all Python build/test/runtime dependencies (`cmake==4.4.4`, `ninja==1.13.2`, `coverage`, pure-Python packages) already support `riscv64` on public PyPI.",
+        "Downstream `riseproject-dev/python-wheels` already builds a working `manylinux_2_39_riscv64` wheel with a 1-line PCRE JIT fix and `VCPKG_FORCE_SYSTEM_BINARIES=1`.",
+        "Adding `riscv64` to the existing shared `ubuntu-24.04` QEMU matrix in `reuseable_cibuildwheel.yml` follows the exact precedent of `aarch64`, `ppc64le`, `s390x`, and `armv7l`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `docs/index.md`, `pyproject.toml`, `https://msclock.github.io/cppcheck-wheel/`, and GitHub Releases (`v1.0.0` through `v1.5.3`) for any project blog or external announcement channel."
+        },
+        "findings": "The project does not maintain a blog or external announcement site; all release notes are automated GitHub Releases generated by `semantic-release`.",
+        "justification": "Inspection of `README.md`, `pyproject.toml`, `https://msclock.github.io/cppcheck-wheel/`, and all 23 GitHub Releases confirms `msclock/cppcheck-wheel` has no official blog or external announcement channel.",
+        "queries": [
+          "inspect README.md, docs/index.md, pyproject.toml, and GitHub releases for blog or announcement links"
+        ],
+        "sources": [
+          {
+            "finding": "All 23 releases (`v1.0.0` through `v1.5.3`) are automated semantic-release changelogs on GitHub with no links to external blog posts.",
+            "url": "https://github.com/msclock/cppcheck-wheel/releases"
+          },
+          {
+            "finding": "Official site hosts only Sphinx overview and API docs with no blog or news section.",
+            "url": "https://msclock.github.io/cppcheck-wheel/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 8 repository workflow files in `.github/workflows/`, listed all 10 Actions workflows, reviewed recent `cd.yml` and `ci.yml` runs, and verified all 20 jobs of the latest scheduled `cd.yml` run `50212882327`."
+        },
+        "findings": "The CI/CD topology is clean and currently green: `cd.yml` run `50212882327` (2026-12-18 on `master` `09704ce9`) passed all 17 wheel builds (`ubuntu-24.04` native + QEMU for `aarch64`, `ppc64le`, `s390x`, `armv7l`, plus Windows and macOS), `Build SDist`, and `Check dist`. All Linux architectures share `ubuntu-24.04` with `docker/setup-qemu-action@v3` for non-x86 architectures; there are no native per-architecture Linux runners. Fork guards exist only on `semantic-release.yml` (`github.repository == 'msclock/cppcheck-wheel'`) and `cd.yml`'s `upload_all` job (`release: published`), so both `ci.yml` and `cd.yml` (`workflow_dispatch`) run cleanly on forks. Note that `ports.yml` also runs on PRs and verifies `cmake/vcpkg/ports/*` in classic mode on `ubuntu-24.04`.",
+        "queries": [
+          "actions_list(list_workflows, msclock/cppcheck-wheel)",
+          "actions_list(list_workflow_runs, cd.yml, perPage=10)",
+          "actions_list(list_workflow_runs, ci.yml, perPage=10)",
+          "actions_list(list_workflow_jobs, run_id=50212882327, perPage=50)",
+          "inspect all files in fork/.github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Builds Linux wheels on `ubuntu-24.04` across `arch: [aarch64, ppc64le, s390x, armv7l, x86_64, i686]` and `build: [manylinux, musllinux]`, using `docker/setup-qemu-action@v3` for `qemu_arch: [aarch64 ppc64le s390x armv7l]` when `inputs.extra` is true, with `pypa/cibuildwheel@v4.2` and `CIBW_BUILD: cp39-${{ matrix.build }}*`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.github/workflows/reuseable_cibuildwheel.yml"
+          },
+          {
+            "finding": "Triggered on `workflow_dispatch`, weekly `schedule`, and `release: published`. Calls `reuseable_cibuildwheel.yml` with `auto: true, extra: true`, runs `twine check --strict dist/*`, and uploads to PyPI only on `release: published`. No fork guard blocks wheel builds on forks.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.github/workflows/cd.yml"
+          },
+          {
+            "finding": "Triggered on `pull_request`, `push` to `master`, and `workflow_dispatch`. Calls `reuseable_cibuildwheel.yml` with `auto: true, extra: false`, so QEMU architectures are skipped on PRs and only run in `cd.yml`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Latest scheduled `cd.yml` run on `master` (`09704ce9`, 2026-12-18): all 17 wheel jobs (including all 8 QEMU `aarch64`/`ppc64le`/`s390x`/`armv7l` manylinux+musllinux jobs), `Build SDist`, and `Check dist` succeeded.",
+            "url": "https://github.com/msclock/cppcheck-wheel/actions/runs/50212882327"
+          },
+          {
+            "finding": "Fork-guarded (`if: github.event.workflow_run.conclusion == 'success' && github.repository == 'msclock/cppcheck-wheel'`). Runs `semantic-release` after CI succeeds on `master`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.github/workflows/semantic-release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and repository configuration files in `./fork` (`README.md`, `docs/`, `noxfile.py`, `.pre-commit-config.yaml`, `.releaserc.js`, `cmake/vcpkg/triplets/README.md`) and verified absence of separate contributing/governance docs."
+        },
+        "findings": "The repository has minimal documentation (`README.md` and `docs/index.md` generated from `serious-scaffold/ss-pybind11` via Copier) and no `CONTRIBUTING.md`, `CODEOWNERS`, or PR template. Neither `README.md` nor `docs/` lists supported architectures, so no documentation edits are needed. Contributors must satisfy `.pre-commit-config.yaml` (notably `pretty-format-yaml`, `validate-pyproject`, `check-github-workflows`, `codespell`) and Conventional Commits rules in `.releaserc.js`.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` and `docs/` have no architecture table to update.",
+          "CI enforces `.pre-commit-config.yaml` hooks including `pretty-format-yaml`, `validate-pyproject`, `check-github-workflows`, and `codespell`.",
+          "`.releaserc.js` uses Conventional Commits where `feat:` triggers a minor release and `fix:` triggers a patch release."
+        ],
+        "queries": [
+          "read fork/README.md, fork/docs/index.md, fork/docs/conf.py, fork/docs/api/index.md",
+          "read fork/.pre-commit-config.yaml, fork/noxfile.py, fork/.releaserc.js, fork/.copier-answers.yml",
+          "find fork for CONTRIBUTING/PULL_REQUEST_TEMPLATE/CODEOWNERS/DEVELOPMENT/SECURITY/GOVERNANCE"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal README with badges, `pip install cppcheck` instruction, and Apache-2.0 license notice; contains no platform or architecture support table.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/README.md"
+          },
+          {
+            "finding": "Sphinx entry page including `README.md` and `api/index.md`; no platform/architecture matrix or contributing guide.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/docs/index.md"
+          },
+          {
+            "finding": "Enforces ruff, mypy, `pretty-format-yaml` (`--offset=2`), `cmake-format` (excluding `cmake/vcpkg/ports/.*`), `validate-pyproject`, `check-github-workflows`, `codespell`, `shellcheck`, and `markdownlint` in CI.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "Uses Angular/Conventional Commits for `@semantic-release/commit-analyzer`: `feat` triggers a minor release, `fix`/`perf`/`revert`/`chore(cppcheck)` trigger a patch release, and `ci`/`build`/`chore` do not trigger a release.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/.releaserc.js"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full `projects.yml` (6572 lines) and complete directory listing of `project-reports/` (584 entries) at `riseproject-dev/sw-ecosystem` commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `cppcheck` and `cppcheck-wheel`."
+        },
+        "findings": "No ecosystem report exists for `msclock/cppcheck-wheel` or `cppcheck` in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified both `projects.yml` (6572 lines, 0 matches) and the full `project-reports/` directory (584 entries, 0 matches) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports', fields=['name','type'])",
+          "list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Case-insensitive search across all 6572 lines of `projects.yml` returned 0 matches for `cppcheck` or `cppcheck-wheel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Listing of all 584 entries in `project-reports/` contains no report matching `cppcheck` or `cppcheck-wheel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml` `[project.urls]`, `README.md`, `docs/`, and GitHub repository metadata (`has_discussions: false`)."
+        },
+        "findings": "No mailing list exists for `msclock/cppcheck-wheel`. Project communication is conducted solely through GitHub Issues and Pull Requests on `msclock/cppcheck-wheel`.",
+        "justification": "Authoritative project metadata (`pyproject.toml` `[project.urls]`, `README.md`, and GitHub repository settings) confirms `msclock/cppcheck-wheel` is a single-maintainer wheel packaging repository with no mailing list or external forum.",
+        "queries": [
+          "inspect pyproject.toml [project.urls], README.md, docs/index.md, and GitHub repo metadata for mailing list links"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only GitHub Homepage, Bug Tracker, Discussions (disabled on GitHub), and Changelog (GitHub Releases); no mailing list exists.",
+            "url": "https://github.com/msclock/cppcheck-wheel/blob/09704ce90df950625b2530a133cc941047d37bb8/pyproject.toml"
+          },
+          {
+            "finding": "Repository metadata shows `has_issues: true`, `has_discussions: false`, and homepage `https://msclock.github.io/cppcheck-wheel/` with no external mailing list.",
+            "url": "https://github.com/msclock/cppcheck-wheel"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked git authorship across the entire commit history (159 commits) and inspected reviews and comments on all significant non-bot PRs plus the sole external contributor PR `#191`."
+        },
+        "findings": "`l.feng` (`@msclock`) is the sole owner and maintainer of `msclock/cppcheck-wheel` (authoring all non-bot commits except external PR `#191` by `@ovaar`). Formal line-by-line review comments are rare; `@msclock` relies heavily on automated CI gates (`ci.yml` pre-commit/lint/wheel/docs checks and `ports.yml` vcpkg verification) and Conventional Commit titles for `semantic-release`. External PR `#191` was merged cleanly once CI passed, though review turnaround can be slow (`@msclock` noted this in `#120`).",
+        "highlights": [
+          "`l.feng` (`@msclock`) is the sole maintainer and merges PRs directly once automated CI checks (`ci.yml` and `ports.yml`) pass.",
+          "Keep changes minimal, follow existing `cibuildwheel` QEMU matrix and `pyproject.toml` override conventions, and satisfy all `.pre-commit-config.yaml` hooks.",
+          "Use a Conventional Commit title (`feat: ...`) so `semantic-release` automatically publishes a new release upon merge."
+        ],
+        "queries": [
+          "pull_request_read(get_reviews, get_comments) on #18, #42, #44, #121, #191, #193, #196, #197",
+          "git -C fork shortlog -sne HEAD"
+        ],
+        "sources": [
+          {
+            "finding": "External PR by `@ovaar` updating Cppcheck to 2.20.0; merged directly by `@msclock` with 0 formal review comments after CI checks passed.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/191"
+          },
+          {
+            "finding": "PR by `@msclock` upgrading `cibuildwheel` to `v4.2` and updating `pyproject.toml` Linux overrides; merged by `@msclock` once `ci.yml` (`pre-commit`, `wheels`, `codecov`, `check-docs`) passed.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/193"
+          },
+          {
+            "finding": "`@msclock` noted occasional slow response times when focused on other repositories, while welcoming practical contributions that fit the existing repository layout.",
+            "url": "https://github.com/msclock/cppcheck-wheel/issues/120"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON metadata for `cppcheck` 1.5.3 and all direct/transitive build, runtime, and test dependencies, verified `https://pypi.riseproject.dev/simple/cppcheck/`, and verified all GitHub Releases."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/cd.yml` in `msclock/cppcheck-wheel` builds all wheels and publishes directly to PyPI (`cppcheck`) via `pypa/gh-action-pypi-publish@release/v1` whenever `semantic-release.yml` publishes a GitHub Release. PyPI `cppcheck` 1.5.3 currently lacks `riscv64` wheels. Every single build, runtime, and test dependency (including `cmake==4.4.4`, `ninja==1.13.2`, and `coverage`) now has compatible `riscv64` or `py3-none-any` wheels on public PyPI, so no RISE index configuration is needed.",
+        "queries": [
+          "GET https://pypi.org/pypi/cppcheck/json",
+          "GET https://pypi.org/pypi/{scikit-build-core,importlib-metadata,typing-extensions,pytest,pytest-cov,coverage,cmake,ninja,setuptools-scm}/json",
+          "GET https://pypi.org/pypi/cmake/4.4.4/json",
+          "fetch_content https://pypi.riseproject.dev/simple/cppcheck/",
+          "list_releases(msclock/cppcheck-wheel, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `cppcheck` 1.5.3 has 18 files (sdist + 17 wheels: manylinux and musllinux for `x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`, `armv7l`, plus Windows and macOS) and zero `riscv64` wheels. Project URLs link directly to `https://github.com/msclock/cppcheck-wheel`.",
+            "url": "https://pypi.org/pypi/cppcheck/json"
+          },
+          {
+            "finding": "`cmake==4.4.4` (pinned in `pyproject.toml` `before-build`) ships both `cmake-4.4.4-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.4.4-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/cmake/4.4.4/json"
+          },
+          {
+            "finding": "`ninja==1.13.2` (pinned in `pyproject.toml` `before-build`) ships both `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/ninja/json"
+          },
+          {
+            "finding": "`coverage` 7.18.0 (transitive dep of `pytest-cov`) ships `manylinux_2_31_riscv64`, `musllinux_1_2_riscv64`, and `py3-none-any` wheels on public PyPI. All other direct/transitive Python deps (`scikit-build-core`, `importlib-metadata`, `zipp`, `typing-extensions`, `pytest`, `pytest-cov`, `pluggy`, `iniconfig`, `packaging`, `setuptools-scm`) are `py3-none-any`.",
+            "url": "https://pypi.org/pypi/coverage/json"
+          },
+          {
+            "finding": "RISE wheel index currently hosts `cppcheck-1.5.3-py3-none-manylinux_2_39_riscv64.whl` built downstream by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/cppcheck/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue `riseproject-dev/porting-agent#136` description, all comments (0 comments), full task history `/tmp/gh-aw/agent/history.json` (4 conversation items, 0 prior plans/attempts), and all linked downstream `riseproject-dev/python-wheels` recipe, patch, and metadata files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#136` (opened by `@luhenry`, authority true, 0 comments, 0 prior plans or attempts) requests upstream riscv64 support for `msclock/cppcheck-wheel` (`cppcheck` on PyPI). The downstream `riseproject-dev/python-wheels` recipe proves `cppcheck` 1.5.3 builds and works on `manylinux_2_39_riscv64` with one small port patch (`cmake/vcpkg/ports/pcre/portfile.cmake`), `VCPKG_FORCE_SYSTEM_BINARIES=1`, and `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` for `auditwheel`/`patchelf` compatibility. Unlike when the downstream recipe was originally written, public PyPI now ships both `cmake==4.4.4` and `ninja==1.13.2` riscv64 wheels (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`), so upstream's existing `pip install cmake==4.4.4` and `pip install ninja==1.13.2` steps can work directly on riscv64.",
+        "queries": [
+          "issue_read(get) riseproject-dev/porting-agent#136",
+          "issue_read(get_comments) riseproject-dev/porting-agent#136",
+          "read /tmp/gh-aw/agent/history.json",
+          "get_file_contents riseproject-dev/python-wheels .github/workflows/build-cppcheck.yml",
+          "get_file_contents riseproject-dev/python-wheels patches/cppcheck/1.5.3/0001-pcre-vcpkg-port-disable-jit-on-riscv64.patch",
+          "get_file_contents riseproject-dev/python-wheels docs/packages/cppcheck.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `msclock/cppcheck-wheel` (PyPI distribution `cppcheck`), noting it is a Level-0 candidate whose dependencies are all on pypi.org, referencing downstream recipe and patch for version 1.5.3. No comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/136"
+          },
+          {
+            "finding": "Downstream workflow builds `cppcheck` 1.5.3 for `cp312-manylinux_riscv64` via cibuildwheel using `VCPKG_FORCE_SYSTEM_BINARIES=1` and `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` (to keep non-PIE binary base above `vm.mmap_min_addr` after `auditwheel`/`patchelf`) and applies 1 patch to disable PCRE JIT on riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cppcheck.yml"
+          },
+          {
+            "finding": "Adds `riscv64` to the `IS_PCRE_SUPPORT_JIT NO` architecture regex `(loongarch|^s390|riscv64)` in `cmake/vcpkg/ports/pcre/portfile.cmake` because PCRE 8.45's vendored sljit predates RISC-V and fails with `#error Unsupported architecture`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/cppcheck/1.5.3/0001-pcre-vcpkg-port-disable-jit-on-riscv64.patch"
+          },
+          {
+            "finding": "Confirms `cppcheck-1.5.3-py3-none-manylinux_2_39_riscv64.whl` was built and published on the RISE index on 2026-11-08 serving Python 3.11 through 3.15.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cppcheck.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 5 issues in `msclock/cppcheck-wheel` (1 open, 4 closed, no further pages) and read all relevant issue bodies and comments."
+        },
+        "findings": "All 5 issues in `msclock/cppcheck-wheel` (1 open, 4 closed) were inspected. Zero issues mention RISC-V, `riscv64`, `rv64`, or RVV. There are no prior rejections or objections to adding Linux architectures; on the contrary, `#17` shows `@msclock` proactively added `armv7l` manylinux/musllinux support alongside `aarch64`, `ppc64le`, and `s390x`.",
+        "queries": [
+          "list_issues(msclock/cppcheck-wheel, state=OPEN, perPage=100)",
+          "list_issues(msclock/cppcheck-wheel, state=CLOSED, perPage=100)",
+          "issue_read(get + get_comments) on #17, #120, #189"
+        ],
+        "sources": [
+          {
+            "finding": "Opened and closed by `@msclock` ('Support manylinux armv7l distros'), resolved by `#18` and `#42` in v1.2.0. Demonstrates maintainer willingness to add additional Linux architectures via the QEMU matrix.",
+            "url": "https://github.com/msclock/cppcheck-wheel/issues/17"
+          },
+          {
+            "finding": "Feature request by `@Freed-Wu` for pre-commit hooks; `@msclock` apologized for slow responses due to working on other repos and implemented the feature in the same repo.",
+            "url": "https://github.com/msclock/cppcheck-wheel/issues/120"
+          },
+          {
+            "finding": "User request by `@shearer12345` for a newer Cppcheck release, closed on 2026-10-06 when v1.5.2/v1.5.3 released Cppcheck 2.20.0/2.22.0.",
+            "url": "https://github.com/msclock/cppcheck-wheel/issues/189"
+          },
+          {
+            "finding": "Renovate Dependency Dashboard (the sole open issue in the repository), showing automated dependency updates via `@msclock-bot`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/issues/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 199 pull requests across pages 1-3 (page 3 returned 0 results), searched all PRs for RISC-V and architecture terms, and read diffs/reviews/comments of all relevant architecture, build, vcpkg, and external-contributor PRs."
+        },
+        "findings": "All 199 pull requests in `msclock/cppcheck-wheel` were enumerated and searched. No PR has ever proposed or discussed `riscv64` support (the only match for `riscv` in PR search was an unrelated Renovate PR body quoting `cmake-python-distributions` release notes). The architecture precedent is clear and consistent: `#18`, `#19`, `#42`, `#44`, and `#193` show that non-x86 Linux architectures (`aarch64`, `ppc64le`, `s390x`, `armv7l`) are added to `matrix.arch` and `matrix.qemu_arch` in `.github/workflows/reuseable_cibuildwheel.yml` (both `manylinux` and `musllinux`) and to the `VCPKG_FORCE_SYSTEM_BINARIES = \"1\"` override in `pyproject.toml`.",
+        "queries": [
+          "list_pull_requests(msclock/cppcheck-wheel, state=all, perPage=100, page=1..3)",
+          "search_pull_requests(msclock/cppcheck-wheel, 'riscv OR riscv64 OR rv64 OR rvv')",
+          "search_pull_requests(msclock/cppcheck-wheel, 'aarch64 OR ppc64le OR s390x OR armv7l OR musllinux OR manylinux')",
+          "pull_request_read(get/diff/reviews/comments) on #18, #19, #42, #44, #121, #191, #193, #196, #197"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@msclock` ('feat: add armv7l distros') refactoring the cibuildwheel matrix to build `aarch64`, `ppc64le`, `s390x`, `x86_64`, `i686`, and `armv7l` on `ubuntu-latest` with QEMU.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/18"
+          },
+          {
+            "finding": "Merged PR by `@msclock` ('perf: support manylinux armv7l dist') adding `armv7l` directly into the shared `arch` and `use_qemu` matrix arrays and adding `apt update && apt install zip -y || true` to `pyproject.toml` `before-build`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/42"
+          },
+          {
+            "finding": "Merged PR by `@msclock` ('ci: setup vcpkg env properly') moving `VCPKG_FORCE_SYSTEM_BINARIES=1` out of workflow shell logic into `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/44"
+          },
+          {
+            "finding": "Merged PR by `@msclock` ('perf(no-release): refine dependency pcre for cppcheck') referencing `microsoft/vcpkg#42460` and updating `cmake/vcpkg/ports/pcre`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/121"
+          },
+          {
+            "finding": "External contributor PR by `@ovaar` ('chore(cppcheck): update cppcheck to 2.20.0'), merged by `@msclock` without review comments once CI passed (6.5 months after opening).",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/191"
+          },
+          {
+            "finding": "Merged PR by `@msclock` updating `pypa/cibuildwheel` to `v4.2`, `ninja` to `1.13.2`, runner OSes to `ubuntu-24.04`/`macos-15`, and extending `[[tool.cibuildwheel.overrides]]` to include `x86_64` and `i686`.",
+            "url": "https://github.com/msclock/cppcheck-wheel/pull/193"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official project website linked from repository metadata and `README.md` (`https://msclock.github.io/cppcheck-wheel/`)."
+        },
+        "findings": "The official website at `https://msclock.github.io/cppcheck-wheel/` is a Sphinx build of `docs/` (`README.md` + API autodoc) deployed via `.github/workflows/pages.yml`. It contains no architecture support matrix, contributor policy, or mention of RISC-V.",
+        "queries": [
+          "fetch_content https://msclock.github.io/cppcheck-wheel/"
+        ],
+        "sources": [
+          {
+            "finding": "Sphinx site deployed by `.github/workflows/pages.yml` mirroring `README.md` and `docs/api/index.md`; contains no architecture list, roadmap, or riscv64 discussion.",
+            "url": "https://msclock.github.io/cppcheck-wheel/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`msclock/cppcheck-wheel` packages upstream `danmar/cppcheck` (currently v2.22.0) into `py3-none` platform wheels published as `cppcheck` on PyPI (latest release `1.5.3`, published 2026-10-07). The project builds Cppcheck and its PCRE 8.45 dependency via in-tree vcpkg overlay ports (`cmake/vcpkg/ports/`) and `scikit-build-core`, orchestrated by `.github/workflows/reuseable_cibuildwheel.yml` using `pypa/cibuildwheel@v4.2`.\n\nToday, PyPI `cppcheck` 1.5.3 publishes 12 Linux wheels (`x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`, `armv7l` for both `manylinux` and `musllinux`), 3 Windows wheels, and 2 macOS wheels, but no `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` already builds and hosts `cppcheck-1.5.3-py3-none-manylinux_2_39_riscv64.whl` using a 1-line fix in `cmake/vcpkg/ports/pcre/portfile.cmake` (disabling PCRE 8.45 JIT on `riscv64` because its vendored sljit lacks a RISC-V backend), `VCPKG_FORCE_SYSTEM_BINARIES=1`, and `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"`.\n\nAll Python build, test, and runtime dependencies (`scikit-build-core`, `importlib_metadata`, `typing-extensions`, `pytest`, `pytest-cov`, `coverage`, `cmake==4.4.4`, `ninja==1.13.2`) are now available on public PyPI as pure-Python or `riscv64` wheels (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`), and `pypa/cibuildwheel@v4.2` already supports `cp39-manylinux_riscv64` (`manylinux_2_39`) and `cp39-musllinux_riscv64` (`musllinux_1_2`). A bounded `develop` patch following the existing QEMU matrix precedent in `.github/workflows/reuseable_cibuildwheel.yml` can add official `riscv64` support upstream.",
+    "tracking_issue_description_digest": "1be4863087b9ad30780e63616674530353d07311e1e07520746dd0f2c1b9a133"
+  },
+  "digests": {
+    "artifact": "sha256:718b95518c0383970d20156a031468157405f11d562b5d11504bc9ff53db313c"
+  },
+  "evidence_id": "plan-msclock--cppcheck-wheel--136-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream research for msclock/cppcheck-wheel (PyPI package cppcheck). PyPI cppcheck 1.5.3 ships 17 py3-none wheels across 6 Linux arches (manylinux and musllinux), Windows, and macOS, with no riscv64 wheel. All Python build, runtime, and test dependencies (including cmake==4.4.4, ninja==1.13.2, and coverage) now publish riscv64 or py3-none-any wheels on public PyPI, and pypa/cibuildwheel@v4.2 already supports cp39-manylinux_riscv64 and cp39-musllinux_riscv64. Recommending decision=develop (architecture_correctness) to disable PCRE 8.45 JIT on riscv64 in cmake/vcpkg/ports/pcre/portfile.cmake, add riscv64 to pyproject.toml cibuildwheel overrides (VCPKG_FORCE_SYSTEM_BINARIES=1 and riscv64 LDFLAGS if needed), and add riscv64 to the existing ubuntu-24.04 QEMU matrix in .github/workflows/reuseable_cibuildwheel.yml."
+}

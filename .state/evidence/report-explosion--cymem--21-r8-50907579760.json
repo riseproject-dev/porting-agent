@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "artifact": {
+      "artifact_id": 17485995250,
+      "run_id": "50907579760"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "6bbe59bc7271cf74b3bda424085319d68353f3db"
+      },
+      "series": {
+        "bytes": 2767,
+        "sha256": "bc6426291554afc69ceb6eeb495c933c64839effc319932e11a7c49d81154462",
+        "text": "From 1b25519331060fd2298ec92896e1ee742e6ad5de Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 15:21:08 +0000\nSubject: [PATCH 1/2] Update gha-cibuildwheel to add os-matrix input\n\nPin explosion/gha-cibuildwheel to\n2ade48ac7d4fed55e9f24f73eddd8f280722a2f8, which adds the os-matrix\ninput (leaving the default runner matrix unchanged) needed to add\nubuntu-24.04-riscv for Linux riscv64 wheel builds.\n---\n .github/workflows/cibuildwheel.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/cibuildwheel.yml b/.github/workflows/cibuildwheel.yml\nindex 63dc56f..89de8e8 100644\n--- a/.github/workflows/cibuildwheel.yml\n+++ b/.github/workflows/cibuildwheel.yml\n@@ -12,7 +12,7 @@ permissions: {}\n \n jobs:\n   build_wheels:\n-    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e25c8b4556ce1122e2adde14e562e5405 # main\n+    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 # main\n     permissions:\n       contents: write\n       actions: read\n-- \n2.56.1\n\n\nFrom c0070e9384b02df0e68deba35c115730b963df25 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 15:21:19 +0000\nSubject: [PATCH 2/2] Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to os-matrix in cibuildwheel.yml to build native\nLinux riscv64 wheels using RISC-V GitHub Runners [1], and enable pytest\nverification for manylinux and musllinux riscv64 wheels in\npyproject.toml.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/cibuildwheel.yml | 1 +\n pyproject.toml                     | 5 ++++-\n 2 files changed, 5 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/cibuildwheel.yml b/.github/workflows/cibuildwheel.yml\nindex 89de8e8..81e3cec 100644\n--- a/.github/workflows/cibuildwheel.yml\n+++ b/.github/workflows/cibuildwheel.yml\n@@ -18,5 +18,6 @@ jobs:\n       actions: read\n     with:\n       wheel-name-pattern: 'cymem-*.whl'\n+      os-matrix: '[\"ubuntu-latest\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"windows-latest\", \"windows-11-arm\", \"macos-15-intel\", \"macos-latest\"]'\n     secrets:\n       gh-token: ${{ secrets.GITHUB_TOKEN }}\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 4ef5c68..3233864 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -56,4 +56,7 @@ repair-wheel-command = \"delocate-wheel --require-archs {delocate_archs} -w {dest\n \n [tool.cibuildwheel.pyodide]\n \n-\n+[[tool.cibuildwheel.overrides]]\n+select = \"*-manylinux_riscv64 *-musllinux_riscv64\"\n+test-requires = [\"pytest\"]\n+test-command = \"python -m pytest --pyargs cymem -Werror\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 06c09c32 (gha-cibuildwheel SHA bump) and ff63a440 (ubuntu-24.04-riscv in os-matrix and pyproject.toml riscv64 pytest override) onto base_sha on branch rewrite, wrapping commit bodies to <=72 chars while preserving Rule 8 reference and identical tree objects.",
+          "evidence": "git rev-parse confirmed commit 1 tree 2e2baab1cfe5363733fbb240f138bb0dfeba95f2 == 06c09c32^{tree} and commit 2 tree 3f0eed76df5d424c70730f938cd38f528e6d174b == ff63a440^{tree}; series.mbox sha256 bc6426291554afc69ceb6eeb495c933c64839effc319932e11a7c49d81154462; 2-round review loop passed 3/3 OK.",
+          "lesson": "Keeping the Rule 9 upgrade split and saving fetched GitHub Actions job metadata alongside text.md enables clean independent reviewer verification.",
+          "outcome": "adopted",
+          "title": "Two-commit submission rewrite preserving Rule 9 split"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the two non-debug commits (06c09c32 and ff63a440) on base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f on branch rewrite with git cherry-pick and line-wrapped commit messages.",
+          "why": "Preserve the Rule 9 split between the gha-cibuildwheel SHA upgrade and the riscv64 wheel build + pytest override commit while dropping all four fork-only {debug} commits and keeping identical commit trees."
+        },
+        {
+          "what": "Wrote the upstream PR title and description following plan-explosion--cymem--21-r6 contribution_guidelines and verified fork CI runs 50835566667 and 50835565501.",
+          "why": "Meet all recorded reviewer expectations (full-SHA pinning, least-privilege permissions, passing fork CI proof, minimal gha-cibuildwheel alignment, cibuildwheel v4.3.3 compatibility) with no PR template present upstream."
+        }
+      ],
+      "contribution_id": "explosion--cymem/21",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "bbb79bf283261afba8d2091db6ccb4798dc49bfa7b0eeae67ab75e0426fcd585",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md cited tests.yml run 50835565501 and job-level details of cibuildwheel.yml run 50835566667 that were not present in history.json or review-loop artifacts, and over-specified wheel-tag details not directly in job metadata.",
+            "resolution": "Fetched job lists for runs 50835566667 and 50835565501 into /tmp/gh-aw/agent/review-loop/ci-evidence.json and tightened text.md verification bullets to match exact job metadata. Confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI run 50835565501 and job details for 50835566667 lacked saved evidence for reviewers"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "plan.json noted mentioning that maintainers could alternatively add ubuntu-24.04-riscv to explosion/gha-cibuildwheel's default os-matrix centrally.",
+            "resolution": "Added one concise bullet in Prerequisites noting the centralized explosion/gha-cibuildwheel default os-matrix alternative without naming any person. Confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Omitted optional explosion/gha-cibuildwheel default os-matrix alternative"
+          }
+        ],
+        "round_digests": [
+          "bc6426291554afc69ceb6eeb495c933c64839effc319932e11a7c49d81154462",
+          "bc6426291554afc69ceb6eeb495c933c64839effc319932e11a7c49d81154462"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 fresh reviewers on series bc642629 and initial text.md) returned 2 OK (commits/conventions, tree/scope) and 1 BLOCK (1 P1 on unverified CI run/job metadata in review artifacts and 1 P2 on optional gha-cibuildwheel default os-matrix note). Saved fetched job metadata for runs 50835566667 and 50835565501 to ci-evidence.json and updated text.md (series.mbox unchanged). Round 2 (3 fresh reviewers on series bc642629 and updated text.md) confirmed both findings resolved and returned 3/3 OK with zero open findings.",
+        "text_digest": "558a3f2324f0fe4d8f9b55868b363af283aa805f832a2e6e42238aec1489e6f4"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for explosion/cymem on branch rewrite from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f, keeping both non-debug commits in order with wrapped commit messages, excluding all four {debug} commits, and writing the upstream PR title and body with verified fork CI links. Passed a 2-round independent review loop (Round 2: 3/3 OK).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Commit tree identity against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 06c09c32^{tree} (2e2baab1cfe5363733fbb240f138bb0dfeba95f2) and HEAD^{tree} == ff63a440^{tree} (3f0eed76df5d424c70730f938cd38f528e6d174b); branch riscv64 unchanged at 6bbe59bc7271cf74b3bda424085319d68353f3db.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream contribution guidelines, PR template, and recent PRs checked",
+          "evidence": "Confirmed no CONTRIBUTING or PR template in explosion/cymem or explosion/.github; reviewed recent PRs #51, #52, #53 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs 50835566667 (cibuildwheel.yml) and 50835565501 (tests.yml) verified",
+          "evidence": "Fetched job lists via github-authenticated: 50835566667 had 7/7 active jobs success including build_wheels / Build wheels on ubuntu-24.04-riscv (create_release skipped); 50835565501 had 18/18 matrix jobs success on head 6bbe59bc.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop on rewrite series and PR text",
+          "evidence": "Round 1: 2 OK, 1 BLOCK (1 P1 on unverified CI job metadata in review-loop artifacts, 1 P2 on optional gha-cibuildwheel default matrix note). Saved ci-evidence.json and updated text.md. Round 2: 3/3 OK.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "explosion--cymem/21@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "50907579760"
+    }
+  },
+  "digests": {
+    "report": "b4a9f81e9f33c4951fb7e7addc211a5d8fcf8756e2f768b456c2e86abf32ec25"
+  },
+  "evidence_id": "report-explosion--cymem--21-r8-50907579760",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for explosion/cymem on branch rewrite from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f, keeping both non-debug commits in order with wrapped commit messages, excluding all four {debug} commits, and writing the upstream PR title and body with verified fork CI links. Passed a 2-round independent review loop (Round 2: 3/3 OK)."
+}

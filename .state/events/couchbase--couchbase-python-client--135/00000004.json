@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T22:18:30.289931+00:00",
+  "cause": {
+    "id": "50907534927",
+    "type": "result"
+  },
+  "contribution_id": "couchbase--couchbase-python-client/135",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-couchbase--couchbase-python-client--135-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50912499906
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Official wheel builds and PyPI publishing run on Couchbase's private internal Jenkins, not in `.github/workflows/` of this repository.",
+    "phase": "parked"
+  }
+}

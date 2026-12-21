@@ -1,0 +1,794 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n            target: x86_64\n          - os: ubuntu-latest\n            target: aarch64\n          - os: macos-15-intel\n            target: x86_64\n          - os: macos-15\n            target: aarch64",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "           - os: ubuntu-latest\n             target: aarch64\n+          - os: ubuntu-latest\n+            target: riscv64\n           - os: macos-15-intel",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "astral-sh/setup-uv@v4",
+            "dtolnay/rust-toolchain@stable",
+            "PyO3/maturin-action@v1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "          - os: ubuntu-latest\n            target: x86_64\n            manylinux: auto\n          - os: ubuntu-latest\n            target: aarch64\n            manylinux: auto\n          - os: ubuntu-latest\n            target: x86_64\n            manylinux: musllinux_1_2\n          - os: ubuntu-latest\n            target: aarch64\n            manylinux: musllinux_1_2",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "           - os: ubuntu-latest\n             target: aarch64\n             manylinux: auto\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: auto\n           - os: ubuntu-latest\n             target: x86_64\n             manylinux: musllinux_1_2\n           - os: ubuntu-latest\n             target: aarch64\n             manylinux: musllinux_1_2\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: musllinux_1_2",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "PyO3/maturin-action@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: follow docket's move to a python/ directory (#14)",
+          "fix(release): retry gate when gh run list returns empty",
+          "Run the docket suite under pytest-xdist on Windows; pin the release toolchain (#7)",
+          "Share sorted set range handling and apply Lua LIMIT during iteration (#15)"
+        ],
+        "observations": "Recent merged PRs are squash-merged into `main` with PR numbers appended (`(#N)`). Both conventional-commit prefixes (such as `ci:`, `fix:`, `chore:`) and plain imperative sentence titles (such as `Run the docket suite under pytest-xdist on Windows; pin the release toolchain (#7)`) are accepted; none of the 150 sampled commits end with a period or include a `Signed-off-by:` trailer. A concise `ci:` prefix with lowercase description and a short explanatory body matches recent workflow PR `#14` (`ci: follow docket's move to a python/ directory (#14)`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "feat:",
+            "docs:",
+            "chore:",
+            "fix(release):",
+            "chore(release):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "dd0c46cebbfe..2680e6cc08b1"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 150 non-merge commits (`dd0c46cebbfe..2680e6cc08b1`) on `main`, plus the 15 most recent commits touching `.github/workflows/`.",
+            "url": "https://github.com/prefectlabs/burner-redis/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 191,
+          "median": 68,
+          "p90": 91
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory; developer build/test commands are documented in `README.md`.",
+            "url": "https://github.com/prefectlabs/burner-redis/tree/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `conda-smoke/` and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/prefectlabs/burner-redis/tree/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/ci.yml` and `.github/workflows/release.yml` Linux build matrices aligned.",
+          "Use the existing `ubuntu-latest` + `PyO3/maturin-action@v1` cross-compilation topology rather than requiring a third-party runner GitHub App.",
+          "Keep the PR focused solely on `riscv64` support without bundling unrelated Python version or free-threading changes.",
+          "Document concrete CI verification results showing the `riscv64` wheel build succeeds."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects check and release wheel matrices to stay aligned across `ci.yml` and `release.yml`, with clean passing CI checks.",
+                "login": "chrisguidry",
+                "review_urls": [
+                  "https://github.com/prefectlabs/burner-redis/pull/15#pullrequestreview-6338790129"
+                ],
+                "role": "Maintainer and reviewer of workflow changes"
+              },
+              {
+                "expectations": "Expects minimal, well-verified workflow changes without unnecessary external dependencies.",
+                "login": "desertaxle",
+                "review_urls": [
+                  "https://github.com/prefectlabs/burner-redis/pull/7#pullrequestreview-4909877016"
+                ],
+                "role": "Primary author and release manager"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `release.yml` build targets to stay consistent with `ci.yml` and keep release publishing automated.",
+                "login": "chrisguidry",
+                "review_urls": [
+                  "https://github.com/prefectlabs/burner-redis/pull/15#pullrequestreview-6338790129"
+                ],
+                "role": "Maintainer and reviewer of release workflow changes"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects `README.md` installation notes to accurately reflect the pre-built wheel platforms published by `release.yml`.",
+                "login": "desertaxle",
+                "review_urls": [
+                  "https://github.com/prefectlabs/burner-redis/pull/7#pullrequestreview-4909877016"
+                ],
+                "role": "Primary author and documentation owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #1-#15 touching .github/workflows/ci.yml, .github/workflows/release.yml, and README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@chrisguidry` approved PR `#15`, which updated `.github/workflows/ci.yml` and `.github/workflows/release.yml`.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/15#pullrequestreview-6338790129"
+          },
+          {
+            "finding": "`@desertaxle` approved PR `#7`, which modified `.github/workflows/ci.yml` and added `rust-toolchain.toml`.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/7#pullrequestreview-4909877016"
+          },
+          {
+            "finding": "`@desertaxle` authored and merged PR `#2`, the most recent PR modifying `README.md`.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/2"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "prefectlabs--burner-redis/95",
+    "dependency_graph": {
+      "assessment": "All four direct Python dependencies recorded in the project graph are optional dev/build packages available for `riscv64` on public PyPI, with zero runtime dependencies. Comparing the graph against `pyproject.toml` confirms that `maturin`, `pytest`, `pytest-asyncio`, and `redis` are exclusively `[project.optional-dependencies].dev` (and `maturin>=1.0,<2.0` is `[build-system].requires`), while runtime `dependencies` is empty. The graph records one reverse dependency (`pydocket` `0.36.2`) and all 8 non-riscv64 wheels of `0.1.7`, matching PyPI exactly. Rust crate dependencies in `Cargo.toml` (`pyo3`, `pyo3-async-runtimes`, `tokio`, `parking_lot`, `bytes`, `thiserror`, `ordered-float`, `mlua` with vendored Lua 5.4, `sha1`, `serde`, `rmp-serde`) are not represented in the PyPI graph and were audited directly from `Cargo.toml` and `Cargo.lock`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/burner-redis",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?rel ?target ?targetName WHERE {\n  VALUES ?pkg {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/burner-redis>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/burner-redis/0.1.7>\n  }\n  {\n    ?pkg ?rel ?target .\n    FILTER(?rel IN (core:directlyDependsOn, core:hasDependency, core:producedBinary, core:upstreamRepository, core:homepage))\n    OPTIONAL { ?target core:packageName ?targetName }\n  }\n  UNION\n  {\n    ?target ?rel ?pkg .\n    FILTER(?rel IN (core:directlyDependsOn, core:hasDependency))\n    OPTIONAL { ?target core:packageName ?targetName }\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "direct_dependencies_0_1_7": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/maturin",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-asyncio",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/redis"
+        ],
+        "produced_binaries_0_1_7": [
+          "burner_redis-0.1.7-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "burner_redis-0.1.7-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "burner_redis-0.1.7-cp310-abi3-musllinux_1_2_x86_64.whl",
+          "burner_redis-0.1.7-cp310-abi3-musllinux_1_2_aarch64.whl",
+          "burner_redis-0.1.7-cp310-abi3-macosx_10_12_x86_64.whl",
+          "burner_redis-0.1.7-cp310-abi3-macosx_11_0_arm64.whl",
+          "burner_redis-0.1.7-cp310-abi3-win_amd64.whl",
+          "burner_redis-0.1.7-cp310-abi3-win_arm64.whl"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "pydocket",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/pydocket/0.36.2",
+            "version": "0.36.2"
+          }
+        ],
+        "versions": [
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4",
+          "0.1.5",
+          "0.1.6",
+          "0.1.7"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`burner-redis` is a Rust/PyO3 embedded Redis library with abi3 Python 3.10+ wheels built via `maturin` and `PyO3/maturin-action@v1`.",
+      "PyPI 0.1.7 ships Linux x86_64 and aarch64 wheels (manylinux and musllinux) but no riscv64 wheels; all build and test deps are on PyPI.",
+      "Open upstream PR `#8` has sat unreviewed since Sep 2026 because it requires a third-party `ubuntu-24.04-riscv` runner app and bundles `3.14t`.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` on shared `ubuntu-latest` via `PyO3/maturin-action@v1` cross-compilation.",
+      "Next: add `riscv64` matrix rows to `.github/workflows/ci.yml` and `.github/workflows/release.yml`, update `README.md`, and verify on fork CI."
+    ],
+    "history": [
+      {
+        "decision": "Opened 2026-09-02 by `@threexc` (`workflows: add threading, riscv64 support`) to add `ubuntu-24.04-riscv` (`riscv64gc-unknown-linux-gnu`, `manylinux_2_39`) to `ci.yml` and `release.yml`, bundle `3.14t` into `ci.yml` and `pydocket-compat.yml`, and rewrite all target rows to full triples. Has 0 reviews, 0 comments, 0 check runs, and `mergeable_state: dirty` due to subsequent changes on `main` (PR `#14`, PR `#15`). It never merged, likely because it required installing a third-party runner GitHub App and mixed in unrelated `3.14t` changes.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/prefectlabs/burner-redis/pull/8"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alex Streed (`@desertaxle`)",
+        "role": "Primary author, release manager (v0.1.0-v0.1.7), reviewer of CI/packaging PRs, and `conda-forge/burner-redis-feedstock` maintainer.",
+        "sources": [
+          "https://github.com/prefectlabs/burner-redis/releases/tag/v0.1.7",
+          "https://github.com/prefectlabs/burner-redis/pull/7#pullrequestreview-4909877016",
+          "https://github.com/conda-forge/burner-redis-feedstock/blob/main/recipe/meta.yaml"
+        ]
+      },
+      {
+        "name": "Chris Guidry (`@chrisguidry`)",
+        "role": "Maintainer, author of `docket`, author of PR `#7` (toolchain pinning and Windows CI), and reviewer/approver of PRs `#9`-`#15` including workflow changes.",
+        "sources": [
+          "https://github.com/prefectlabs/burner-redis/pull/15#pullrequestreview-6338790129",
+          "https://github.com/prefectlabs/burner-redis/pull/14#pullrequestreview-5572955613",
+          "https://github.com/prefectlabs/burner-redis/pull/7"
+        ]
+      },
+      {
+        "name": "Nate Nowack (`@zzstoatzz`)",
+        "role": "Active maintainer who authored and merged PRs `#9`-`#15`, including `.github/workflows/ci.yml` and `.github/workflows/release.yml` updates.",
+        "sources": [
+          "https://github.com/prefectlabs/burner-redis/pull/15",
+          "https://github.com/prefectlabs/burner-redis/pull/14"
+        ]
+      },
+      {
+        "name": "Jake Kaplan (`@jakekaplan`)",
+        "role": "Reviewer who provided inline code review feedback on PR `#4`.",
+        "sources": [
+          "https://github.com/prefectlabs/burner-redis/pull/4#pullrequestreview-4231659810"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses `uv run maturin develop`, `uv run pytest`, and `cargo test`. In CI (`.github/workflows/ci.yml`), the `test` job runs `uv venv .venv`, `uv pip install -e \".[dev]\"`, `maturin develop --release`, and `pytest` across Python 3.10 to 3.14 on `ubuntu-latest`; `integration-test` runs `pytest -m integration` on Python 3.12; `build` builds wheels via `PyO3/maturin-action@v1` (`args: --release --out dist`) for Linux (`x86_64`, `aarch64`) and macOS (`x86_64`, `aarch64`); `sdist` builds the source distribution; and `no-redis-smoke-test` installs the built wheel into a clean virtualenv with no extras and imports `burner_redis`. Additional workflows test `chrisguidry/docket` compatibility on Linux (`.github/workflows/pydocket-compat.yml`) and Windows (`.github/workflows/docket-windows.yml`) and a non-vendored Lua conda build on Windows (`.github/workflows/conda-smoke.yml`).",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API (`https://pypi.org/pypi/burner-redis/json`) for latest version 0.1.7 lists 9 files: `cp310-abi3` wheels for `manylinux_2_17_x86_64`, `manylinux_2_17_aarch64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`, and `burner_redis-0.1.7.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "burner-redis",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/burner-redis/"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` attaches `dist/*` from the same `build` and `sdist` jobs to each GitHub Release via `softprops/action-gh-release@v2`; v0.1.7 contains no `riscv64` wheel.",
+          "kind": "github_release",
+          "name": "prefectlabs/burner-redis releases",
+          "riscv64": "absent",
+          "url": "https://github.com/prefectlabs/burner-redis/releases/tag/v0.1.7"
+        },
+        {
+          "evidence": "`conda-forge/burner-redis-feedstock` (`conda-forge.yml` and `recipe/meta.yaml`) builds conda packages from the PyPI sdist for standard conda-forge platforms (`linux-64`, `osx-64`, `osx-arm64`, `win-64`); conda-forge does not have a `linux-riscv64` platform target in this feedstock.",
+          "kind": "distribution_package",
+          "name": "conda-forge burner-redis",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/conda-forge/burner-redis-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "Rust (`edition = \"2024\"`, `rust-toolchain.toml` pinned to `1.97.1`) provides Tier 2 support with host tools for `riscv64gc-unknown-linux-gnu` and Tier 2 cross-compilation (`rust-std`) for `riscv64gc-unknown-linux-musl`. The crate has zero architecture-specific Rust code (`src/` contains only `#[cfg(test)]` attributes, no `target_arch` checks, and no inline assembly). Its only C dependency is vendored Lua 5.4 via `mlua` (`lua-src` v547.0.0), which is standard ANSI C and already compiles and passes the full Python test suite on `linux/riscv64` (verified by `riseproject-dev/python-wheels` wheel `burner_redis-0.1.7-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `threexc/burner-redis#1`). `PyO3/maturin-action@v1` supports `target: riscv64` on `ubuntu-latest` (`x86_64` host) using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`manylinux: musllinux_1_2`) without QEMU."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the minimal matrix additions to `.github/workflows/ci.yml` and `.github/workflows/release.yml` and update `README.md` on the fork branch.",
+        "Verify on fork CI that `PyO3/maturin-action@v1` builds `cp310-abi3` `manylinux` (and `musllinux_1_2`) `riscv64` wheels cleanly with `rust-toolchain.toml` (`1.97.1`) and vendored Lua 5.4.",
+        "If `musllinux_1_2` cross-compilation fails in `rust-musl-cross:riscv64gc-musl`, inspect the failure and either fix the configuration or keep `manylinux: auto` only for `riscv64` with a clear explanation."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheel builds are defined in the `build` jobs of `.github/workflows/ci.yml` (manylinux) and `.github/workflows/release.yml` (manylinux and musllinux_1_2) using `PyO3/maturin-action@v1` on `ubuntu-latest`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No test workflow changes are required: existing Linux `test`, `integration-test`, `no-redis-smoke-test`, and `pydocket-compat` jobs run on `ubuntu-latest` (`x86_64`) without an `aarch64` test job precedent, and native `riscv64` pytest passes across Python 3.10-3.14 as proven by `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` automatically downloads all `wheels-*` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`) and publishes them to both PyPI and GitHub Releases; adding the `riscv64` rows to its `build` matrix integrates `riscv64` end-to-end.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.0,<2.0`, `pyo3/abi3-py310`) and `Cargo.toml` (`default = [\"vendored-lua\"]`) are already architecture-neutral and require no changes for `riscv64` wheels.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` explicitly lists pre-built wheel platforms as `Linux (x86_64, aarch64)` and should be updated to `Linux (x86_64, aarch64, riscv64)`.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected all files under `src/` and `python/`; the Rust codebase has no `target_arch` conditionals, no inline assembly, and no architecture-specific code, and vendored Lua 5.4 (`mlua/vendored`) already builds and runs cleanly on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`prefectlabs/burner-redis` is a clean, bounded `configuration_integration` candidate:\n\n- **Release coverage**: PyPI and GitHub Release `v0.1.7` publish `cp310-abi3` wheels for Linux `x86_64` and `aarch64` (`manylinux_2_17` and `musllinux_1_2`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), plus an sdist, with no `riscv64` wheels. `conda-forge/burner-redis-feedstock` consumes the PyPI sdist separately.\n- **Build system and dependencies**: `burner-redis` uses `maturin>=1.0,<2.0` and Rust (`rust-toolchain.toml` pinned to `1.97.1`) with vendored Lua 5.4 (`mlua/vendored`) and zero architecture-specific Rust code. It has zero runtime dependencies, `maturin` publishes `riscv64` wheels on public PyPI (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`), and all dev/test dependencies (`pytest`, `pytest-asyncio`, `redis`) are pure-Python `py3-none-any` wheels on public PyPI. No `PIP_EXTRA_INDEX_URL` or RISE wheel index is needed.\n- **Existing architecture precedent**: Both `.github/workflows/ci.yml` and `.github/workflows/release.yml` use a shared `ubuntu-latest` host with `PyO3/maturin-action@v1` for Linux `x86_64` and `aarch64` (they do not use dedicated native Linux ARM runners). Per `PyO3/maturin-action` (`src/containers.ts` and `src/index.ts`), `target: riscv64` on `ubuntu-latest` automatically maps to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`manylinux: musllinux_1_2`), requiring neither QEMU nor an external runner app.\n- **Why this supersedes stale PR `#8`**: Open PR `#8` has sat unreviewed since 2026-09-02 with merge conflicts because it required maintainers to install RISE's third-party `ubuntu-24.04-riscv` GitHub App, bundled unrelated `3.14t` free-threaded Python changes, and rewrote every existing target row to full Rust triples. A minimal `ubuntu-latest` matrix addition removes every barrier to upstream adoption.\n- **Release graph and fork guards**: `.github/workflows/release.yml` triggers on `v*` tags, gates on `ci.yml` and `pydocket-compat.yml`, builds all matrix wheels, and publishes `dist/*` to PyPI (`pypa/gh-action-pypi-publish@release/v1`) and GitHub Releases (`softprops/action-gh-release@v2`). Neither `ci.yml` nor `release.yml` has fork guards.\n- **Target matrix and risks**: Target `manylinux: auto` (`manylinux_2_31_riscv64`) in both `ci.yml` and `release.yml`, plus `musllinux_1_2` (`musllinux_1_2_riscv64`) in `release.yml` to match `x86_64` and `aarch64`. The worker should verify both cross-compilation containers on fork CI (testing `musllinux_1_2` as well if needed, or scoping `release.yml` to `manylinux: auto` if `lua-src` hits a musl cross-compilation issue).",
+      "required_changes": [
+        "Add an `os: ubuntu-latest`, `target: riscv64` row to the `build` job matrix in `.github/workflows/ci.yml`.",
+        "Add `os: ubuntu-latest`, `target: riscv64` rows for `manylinux: auto` and `manylinux: musllinux_1_2` to the `build` job matrix in `.github/workflows/release.yml`.",
+        "Update the Installation section in `README.md` to list `riscv64` alongside `x86_64` and `aarch64` under Linux pre-built wheels."
+      ],
+      "why": [
+        "PyPI `0.1.7` ships Linux `x86_64` and `aarch64` wheels but no `riscv64` wheel, while all build/test deps are on public PyPI.",
+        "Both `ci.yml` and `release.yml` use shared `ubuntu-latest` + `PyO3/maturin-action@v1`, which cross-compiles `target: riscv64` without QEMU or external runners.",
+        "Adding `riscv64` rows to `ci.yml` and `release.yml` avoids stale PR `#8`'s third-party runner app and `3.14t` bundling."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository links for any project blog and fetched the parent organization blog (`https://www.prefect.io/blog`)."
+        },
+        "findings": "`burner-redis` has no dedicated blog, and Prefect's blog at `https://www.prefect.io/blog` publishes general product posts without `burner-redis` platform support decisions.",
+        "justification": "No project blog is linked from `prefectlabs/burner-redis` or PyPI metadata, and `https://www.prefect.io/blog` contains no `burner-redis` platform policy announcements.",
+        "queries": [
+          "pi-web-access fetch_content https://www.prefect.io/blog"
+        ],
+        "sources": [
+          {
+            "finding": "Prefect's company blog focuses on Prefect orchestration, Dagster, and FastMCP releases; `burner-redis` has no dedicated blog and no architecture-support announcements there.",
+            "url": "https://www.prefect.io/blog"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 active workflow files in `./fork/.github/workflows/`, workflow run history for `ci.yml` (122 runs) and `release.yml` (12 runs), git commit history of `.github/workflows/`, and `PyO3/maturin-action` source code (`src/containers.ts`, `src/index.ts`, `README.md`) for `riscv64` support."
+        },
+        "findings": "Linux wheel builds in both `ci.yml` and `release.yml` share `ubuntu-latest` via `PyO3/maturin-action@v1` rather than using dedicated native Linux ARM runners. `PyO3/maturin-action@v1` natively supports `target: riscv64` on `ubuntu-latest` using x86_64 cross-compilation containers (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `manylinux: auto` and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` for `manylinux: musllinux_1_2`), requiring neither QEMU nor an external runner app. `release.yml` automatically merges and publishes every `wheels-*` artifact to PyPI and GitHub Releases. Note: `rust-toolchain.toml` pins Rust `1.97.1`, which `rustup` inside the cross containers will install alongside the `riscv64` `rust-std` target. A local Docker hypothesis check (`docker run --rm --platform linux/riscv64 ... cargo test --locked --lib` in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) compiled `lua-src`, `mlua-sys`, and `pyo3` without error before timing out at 240s under QEMU emulation, so it is not counted as passing evidence; native riscv64 build/test evidence comes from `riseproject-dev/python-wheels` and `threexc/burner-redis#1`.",
+        "queries": [
+          "github-authenticated actions_list(owner='prefectlabs', repo='burner-redis', method='list_workflows')",
+          "github-authenticated actions_list(owner='prefectlabs', repo='burner-redis', method='list_workflow_runs', resource_id='ci.yml|release.yml')",
+          "github-authenticated get_file_contents(owner='PyO3', repo='maturin-action', path='src/containers.ts|src/index.ts|README.md')",
+          "read ./fork/.github/workflows/{ci,release,pydocket-compat,docket-windows,conda-smoke}.yml and git log -- .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "`build` job runs `PyO3/maturin-action@v1` (`manylinux: auto`) on `ubuntu-latest` for `x86_64` and `aarch64` (with `docker/setup-qemu-action@v3` only for `aarch64`) plus `macos-15-intel` and `macos-15`. No fork guards exist.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Triggered on `v*` tags; `verify-version` checks `Cargo.toml` and `Cargo.lock`, `gate` waits for `ci.yml` and `pydocket-compat.yml` on the tagged SHA, `build` uses `PyO3/maturin-action@v1` on `ubuntu-latest` for `x86_64` and `aarch64` (`manylinux: auto` and `musllinux_1_2`) plus macOS and Windows (`x86_64`, `windows-11-arm`), and `release` publishes all artifacts to PyPI and GitHub Releases.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/.github/workflows/release.yml"
+          },
+          {
+            "finding": "`PyO3/maturin-action@v1` defines `TARGET_ALIASES` mapping `riscv64` to `riscv64gc-unknown-linux-gnu` (`manylinux`) and `riscv64gc-unknown-linux-musl` (`musllinux`), and on `x64` (`ubuntu-latest`) hosts uses `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`auto`/`2_31`), `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (`2_39`), and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`musllinux_1_2`) without requiring QEMU.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          },
+          {
+            "finding": "Latest `CI` run on `main` (`2680e6c`, 2026-12-14) completed with `conclusion: success`.",
+            "url": "https://github.com/prefectlabs/burner-redis/actions/runs/49384046884"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level documentation and build/packaging files in `./fork` (`README.md`, `pyproject.toml`, `Cargo.toml`, `rust-toolchain.toml`) and verified the complete directory tree."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no PR template. `README.md` is the primary user and developer documentation and explicitly enumerates the supported pre-built wheel architectures (`Linux (x86_64, aarch64)`), so adding `riscv64` wheels warrants updating that line in `README.md`. `pyproject.toml` and `Cargo.toml` confirm `abi3-py310` single-wheel-per-platform packaging with vendored Lua 5.4 (`default = [\"vendored-lua\"]`) and pinned Rust `1.97.1` in `rust-toolchain.toml`.",
+        "highlights": [
+          "`README.md` explicitly lists pre-built wheel targets (`Linux (x86_64, aarch64)`) and should be updated to include `riscv64`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/`, or PR template exists in the repository.",
+          "`pyproject.toml` and `Cargo.toml` use `maturin` with `pyo3/abi3-py310`, vendored Lua 5.4, and pinned Rust `1.97.1`."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/pyproject.toml, ./fork/Cargo.toml, ./fork/rust-toolchain.toml",
+          "search ./fork for CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, docs/, PULL_REQUEST_TEMPLATE*"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install burner-redis`, Python 3.10+), explicitly lists pre-built wheel platforms (`Linux (x86_64, aarch64), macOS (x86_64, arm64), and Windows (x86_64, arm64)`), development commands (`uv run maturin develop`, `uv run pytest`, `cargo test`), and vendored vs non-vendored Lua packaging notes.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/README.md"
+          },
+          {
+            "finding": "Declares `maturin>=1.0,<2.0` build backend, `requires-python = \">=3.10\"`, `pyo3/abi3-py310` feature, zero runtime dependencies, and `[project.optional-dependencies].dev = [\"pytest\", \"pytest-asyncio\", \"maturin\", \"redis\"]`.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/pyproject.toml"
+          },
+          {
+            "finding": "Pins `[toolchain] channel = \"1.97.1\"` so wheel builds are reproducible across releases.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/rust-toolchain.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searched `riseproject-dev/sw-ecosystem/projects.yml` for `burner`, `burner-redis`, and `prefect`."
+        },
+        "findings": "No ecosystem report exists for `prefectlabs/burner-redis` in `riseproject-dev/sw-ecosystem/project-reports` or `projects.yml`.",
+        "justification": "Verified by inspecting the full 584-entry `project-reports` directory listing and searching `projects.yml` in `riseproject-dev/sw-ecosystem`; no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name','type'])",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no `burner-redis.md` or Prefect report (only unrelated Redis server/module reports: `redis.md`, `redis-operator.md`, `redis_exporter.md`, `redisbloom.md`, `redisearch.md`, `redisjson.md`, `redistimeseries.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` (SHA `696588c47826914210935fdab5ef646dcdc0fce7`) found 0 entries matching `burner` or `prefect`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation and parent organization community portals (`https://www.prefect.io/community`, `https://discourse.prefect.io/`)."
+        },
+        "findings": "Neither `prefectlabs/burner-redis` nor PrefectHQ maintains a mailing list for `burner-redis`; community discussions for Prefect redirect to GitHub Discussions.",
+        "justification": "Confirmed via repository metadata and `https://discourse.prefect.io/` (which redirects to GitHub Discussions) that no mailing list channel exists for `burner-redis`.",
+        "queries": [
+          "inspect README.md and pyproject.toml for mailing list links",
+          "pi-web-access fetch_content https://www.prefect.io/community and https://discourse.prefect.io/"
+        ],
+        "sources": [
+          {
+            "finding": "`discourse.prefect.io` redirects to GitHub Discussions (`https://github.com/PrefectHQ/prefect/discussions`); Prefect does not operate a mailing list for `burner-redis`.",
+            "url": "https://discourse.prefect.io/"
+          },
+          {
+            "finding": "No mailing list archive is referenced for `prefectlabs/burner-redis`.",
+            "url": "https://www.prefect.io/community"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, review comments, and PR comments across all 15 pull requests (`#1` through `#15`) in `prefectlabs/burner-redis`."
+        },
+        "findings": "Reviews on `prefectlabs/burner-redis` are lightweight and pragmatic. `@desertaxle` (primary author and release owner), `@chrisguidry` (Docket author and frequent reviewer), and `@zzstoatzz` (active maintainer) favor focused, well-scoped PRs that keep `ci.yml` and `release.yml` aligned, explain what changed and why with concrete CI evidence, and avoid unnecessary churn or external infrastructure dependencies. In contrast, PR `#8` (which requested installing an external GitHub App and bundled unrelated `3.14t` changes) received no maintainer engagement.",
+        "highlights": [
+          "`@desertaxle`, `@chrisguidry`, and `@zzstoatzz` are the active maintainers and reviewers for workflow changes.",
+          "Maintainers approve focused PRs that keep `ci.yml` and `release.yml` wheel matrices aligned and include concrete CI verification.",
+          "Avoid bundling unrelated changes (such as `3.14t`) or requiring third-party GitHub Apps like stale PR `#8` did."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method='get_reviews|get_review_comments|get_comments') across PRs #1-#15"
+        ],
+        "sources": [
+          {
+            "finding": "`@chrisguidry` approved PR `#15` (authored by `@zzstoatzz`), which included updating `.github/workflows/ci.yml` and `.github/workflows/release.yml` to keep check and release wheel matrices aligned.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/15#pullrequestreview-6338790129"
+          },
+          {
+            "finding": "`@chrisguidry` approved PR `#14` (authored by `@zzstoatzz`), a concise, well-explained CI workflow fix with clear Before/After/How sections.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/14#pullrequestreview-5572955613"
+          },
+          {
+            "finding": "`@desertaxle` approved PR `#7` (authored by `@chrisguidry`), which modified `.github/workflows/ci.yml`, `.github/workflows/docket-windows.yml`, and added `rust-toolchain.toml` with empirical CI verification results.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/7#pullrequestreview-4909877016"
+          },
+          {
+            "finding": "`@jakekaplan` gave focused inline correctness feedback on Redis parity edge cases, and `@desertaxle` approved PR `#4` (`https://github.com/prefectlabs/burner-redis/pull/4#pullrequestreview-4237840710`).",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/4#pullrequestreview-4231659810"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release files and metadata for `burner-redis` and all build/test dependencies (`maturin`, `pytest`, `pytest-asyncio`, `redis`), checked `https://pypi.riseproject.dev/simple/`, inspected GitHub Releases (`v0.1.7`), and inspected the separate `conda-forge/burner-redis-feedstock` repository."
+        },
+        "findings": "Upstream releases `burner-redis` to PyPI and GitHub Releases from `.github/workflows/release.yml`, and `@desertaxle` separately maintains `conda-forge/burner-redis-feedstock` (which consumes the PyPI sdist). PyPI `0.1.7` ships `cp310-abi3` wheels for 8 platform/libc targets including `manylinux` and `musllinux_1_2` on Linux `x86_64` and `aarch64`, but no `riscv64` wheel. All build and test dependencies are available for `riscv64` on public PyPI (`maturin` has a `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheel; `pytest`, `pytest-asyncio`, and `redis` are pure-Python `py3-none-any` wheels), so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.",
+        "queries": [
+          "fetch https://pypi.org/pypi/{burner-redis,maturin,pytest,pytest-asyncio,redis}/json",
+          "fetch https://pypi.riseproject.dev/simple/{burner-redis,maturin,pytest,pytest-asyncio,redis}/",
+          "github-authenticated search_repositories(query='burner-redis-feedstock org:conda-forge') and inspect conda-forge/burner-redis-feedstock"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `0.1.7` (9 files): `cp310-abi3` wheels for Linux `x86_64`/`aarch64` (`manylinux_2_17` and `musllinux_1_2`), macOS `x86_64`/`arm64`, Windows `amd64`/`arm64`, and sdist. Zero `riscv64` wheels. Zero runtime dependencies.",
+            "url": "https://pypi.org/pypi/burner-redis/json"
+          },
+          {
+            "finding": "Latest release `maturin` `1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "`pytest` `9.2.0` (`pytest-9.2.0-py3-none-any.whl`), `pytest-asyncio` `1.5.0` (`pytest_asyncio-1.5.0-py3-none-any.whl`), and `redis` `8.2.1` (`redis-8.2.1-py3-none-any.whl`) are all pure-Python wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          },
+          {
+            "finding": "RISE index currently hosts downstream-built `burner_redis-0.1.7-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/burner-redis/"
+          },
+          {
+            "finding": "Separate conda-forge feedstock maintained by `@desertaxle` builds `burner-redis` `0.1.7` from the PyPI sdist (`recipe/meta.yaml`, `conda-forge.yml`).",
+            "url": "https://github.com/conda-forge/burner-redis-feedstock"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete task history (`/tmp/gh-aw/agent/history.json`, 4 conversation items, 0 earlier plans, 0 timeline entries), all comments on `riseproject-dev/porting-agent#95` (0 comments), and the linked downstream `python-wheels` build workflow."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#95`) was filed by `@luhenry` with no subsequent comments and no prior planning or worker history. It identifies `burner-redis` (`0.1.7`) as a Level-0 upstreaming candidate whose runtime dependencies are empty and whose build (`maturin<2.0,>=1.0`) and test (`pytest`, `pytest-asyncio`, `redis`) dependencies are available on public PyPI without `pypi.riseproject.dev`. The linked downstream workflow in `riseproject-dev/python-wheels` proves that `burner-redis` builds cleanly and passes its full pytest suite on `linux/riscv64` for Python 3.10 through 3.14, and that `cp314t` is intentionally excluded because `pyo3`'s `abi3-py310` mode does not target free-threaded CPython.",
+        "queries": [
+          "read /tmp/gh-aw/agent/history.json and /tmp/gh-aw/agent/task.json",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=95, method='get_comments')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-burner-redis.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting upstream riscv64 support for `prefectlabs/burner-redis` (package `burner-redis`, version analysed `0.1.7`), noting it is a Level-0 candidate with all build/test deps on public PyPI and zero runtime deps. Zero follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/95"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `burner-redis` v0.1.7 on `ubuntu-24.04-riscv` via `cibuildwheel` with Rust stable, producing a `cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheel and passing `pytest tests` across Python 3.10 to 3.14. Notes that native musl hosts lack a `riscv64gc-unknown-linux-musl` host cargo toolchain (whereas cross-compiling from `x86_64` uses `rust-std`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-burner-redis.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the entire upstream issue corpus of `prefectlabs/burner-redis` across both open and closed states (0 issues total; single page, `hasNextPage: false`)."
+        },
+        "findings": "There are zero issues (open or closed) in `prefectlabs/burner-redis`. All upstream discussions, feature work, CI fixes, and platform requests have been conducted directly via pull requests.",
+        "queries": [
+          "github-authenticated list_issues(owner='prefectlabs', repo='burner-redis', perPage=100)",
+          "github-authenticated search_issues(owner='prefectlabs', repo='burner-redis', query='riscv riscv64 rv64 wheel architecture platform')"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has 0 issues (open or closed); all tracked work and discussions have occurred in pull requests (`#1` through `#15`).",
+            "url": "https://github.com/prefectlabs/burner-redis/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 15 pull requests (`#1` through `#15`, open, closed, and merged) in `prefectlabs/burner-redis`, read PR `#8` in full (diff, body, comments, reviews, checks), and read the linked fork test PR `threexc/burner-redis#1` and its check runs."
+        },
+        "findings": "The repository has 15 pull requests total (13 merged, 2 open: `#6` type stubs and `#8` riscv64 + threading). PR `#8` is the only prior riscv64 effort upstream: it has sat open without maintainer response since 2026-09-02 and now has merge conflicts against `main`. Crucially, PR `#8` asked maintainers to install RISE's external `ubuntu-24.04-riscv` GitHub App, mixed in unrelated free-threaded `3.14t` changes (which `abi3-py310` cannot package into a wheel), and rewrote all existing shorthand targets (`x86_64`, `aarch64`) to full Rust triples. By contrast, `PyO3/maturin-action@v1` already cross-compiles `target: riscv64` on `ubuntu-latest` with zero external runner app and a minimal matrix addition.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner='prefectlabs', repo='burner-redis', state='all', perPage=100)",
+          "github-authenticated pull_request_read(owner='prefectlabs', repo='burner-redis', pullNumber=8, method='get|get_diff|get_files|get_comments|get_reviews|get_review_comments|get_check_runs')",
+          "github-authenticated pull_request_read(owner='threexc', repo='burner-redis', pullNumber=1, method='get|get_check_runs')"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR `#8` (`workflows: add threading, riscv64 support`) opened 2026-09-02 by `@threexc` adds `ubuntu-24.04-riscv` (`riscv64gc-unknown-linux-gnu`, `manylinux_2_39`) to `ci.yml` and `release.yml`, requests enabling RISE's GitHub App for native RISC-V runners, bundles `3.14t` into `ci.yml` and `pydocket-compat.yml`, and refactors all existing target rows to full Rust triples. It has 0 reviews, 0 comments, 0 check runs, and `mergeable_state: dirty`.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/8"
+          },
+          {
+            "finding": "Fork test PR referenced by `#8` ran CI on 2026-09-02; job `build (ubuntu-24.04-riscv, riscv64gc-unknown-linux-gnu, riscv64, manylinux_2_39)` succeeded in 13m40s (`https://github.com/threexc/burner-redis/actions/runs/33672308134/job/100388623000`).",
+            "url": "https://github.com/threexc/burner-redis/pull/1"
+          },
+          {
+            "finding": "Most recent merged PR (`#15`, 2026-12-14, authored by `@zzstoatzz`, approved by `@chrisguidry`) updated both `.github/workflows/ci.yml` and `.github/workflows/release.yml` from `macos-14` to `macos-15`, causing conflicts with stale PR `#8`.",
+            "url": "https://github.com/prefectlabs/burner-redis/pull/15"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project metadata (`pyproject.toml` `[project.urls]` and `README.md`) and fetched parent company site `https://www.prefect.io/` and `https://docs.prefect.io/`."
+        },
+        "findings": "`burner-redis` has no standalone project website; its `Homepage` in `pyproject.toml` and PyPI metadata points directly to the GitHub repository.",
+        "justification": "Authoritative project metadata (`pyproject.toml` and PyPI `project_urls`) lists only the GitHub repository as its homepage, and `https://www.prefect.io/` has no dedicated `burner-redis` website.",
+        "queries": [
+          "inspect pyproject.toml [project.urls] and README.md for project website",
+          "pi-web-access fetch_content https://www.prefect.io/ and https://docs.prefect.io/"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` sets `Homepage`, `Repository`, and `Issues` all to GitHub (`https://github.com/PrefectHQ/burner-redis`, which redirects to `prefectlabs/burner-redis`); no standalone website exists.",
+            "url": "https://github.com/prefectlabs/burner-redis/blob/2680e6cc08b1cfc23b8871f9ee81cd0eb2871587/pyproject.toml"
+          },
+          {
+            "finding": "Parent company site covers Prefect, Dagster, and FastMCP with no dedicated `burner-redis` product page or architecture support policy.",
+            "url": "https://www.prefect.io/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`prefectlabs/burner-redis` is a Rust library with PyO3 (`abi3-py310`) Python bindings and a vendored Lua 5.4 interpreter (`mlua/vendored`) that provides an in-process `redis.asyncio.Redis`-compatible store for `pydocket` and Prefect. The latest release (`v0.1.7`) publishes `cp310-abi3` wheels on PyPI and GitHub Releases for Linux `x86_64` and `aarch64` (`manylinux` and `musllinux_1_2`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), plus an sdist, but no `riscv64` wheel. All runtime dependencies are absent (zero runtime deps), the build backend `maturin>=1.0,<2.0` publishes `riscv64` wheels on public PyPI, and all dev/test dependencies (`pytest`, `pytest-asyncio`, `redis`) are pure-Python `py3-none-any` wheels on public PyPI.\n\nUpstream already builds Linux `x86_64` and `aarch64` wheels on shared `ubuntu-latest` runners via `PyO3/maturin-action@v1`. `PyO3/maturin-action@v1` natively maps `target: riscv64` on `ubuntu-latest` (`x86_64` host) to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`manylinux: musllinux_1_2`) without QEMU or a third-party runner GitHub App. An open upstream PR (`#8`) tried to add `riscv64` using RISE's `ubuntu-24.04-riscv` runner app while bundling unrelated `3.14t` changes and refactoring all target rows; it received no reviews and now has merge conflicts. This plan recommends `develop` (`configuration_integration`) to add minimal `riscv64` rows on `ubuntu-latest` in `.github/workflows/ci.yml` and `.github/workflows/release.yml` and document `riscv64` in `README.md`.",
+    "tracking_issue_description_digest": "bbd6d85915574554a84c0e5e53e57ae06d825c3a9dcfe1447d8cc1e57334a5f1"
+  },
+  "digests": {
+    "artifact": "sha256:5c60cc33b74dff594aa581026ab0a0ed06f943aa3961261fc22255a7c19ff56d"
+  },
+  "evidence_id": "plan-prefectlabs--burner-redis--95-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration development for prefectlabs/burner-redis: add riscv64 wheel builds on shared ubuntu-latest via PyO3/maturin-action@v1 cross-compilation in .github/workflows/ci.yml and .github/workflows/release.yml and update README.md, avoiding stale PR #8's third-party runner app and unrelated 3.14t changes."
+}

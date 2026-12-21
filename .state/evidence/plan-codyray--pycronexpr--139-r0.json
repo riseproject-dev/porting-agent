@@ -1,0 +1,657 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.20.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "generator": "cibuildwheel GitHub Actions quickstart template",
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        # macos-13 is an intel runner, macos-14 is apple silicon\n        os: [ubuntu-latest, windows-latest, macos-13, macos-14]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/deploy.yaml",
+          "proposed_change": "--- a/.github/workflows/deploy.yaml\n+++ b/.github/workflows/deploy.yaml\n@@ -19,11 +19,13 @@ jobs:\n       fail-fast: false\n       matrix:\n         # macos-13 is an intel runner, macos-14 is apple silicon\n-        os: [ubuntu-latest, windows-latest, macos-13, macos-14]\n+        os: [ubuntu-latest, ubuntu-24.04-riscv, windows-latest, macos-13, macos-14]\n \n     steps:\n       - uses: actions/checkout@v4\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.20.0\n+        uses: pypa/cibuildwheel@v4.4.0\n+        env:\n+          CIBW_ENVIRONMENT_LINUX: \"CMAKE_POLICY_VERSION_MINIMUM=3.5\"\n \n       - uses: actions/upload-artifact@v4",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-13"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (managed manylinux/musllinux containers)",
+            "pipx run build --sdist (ubuntu-latest host Python)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Set CMAKE_POSITION_INDEPENDENT_CODE",
+          "Disable fail fast",
+          "Add deploy.yaml workflow",
+          "Add readme and documentation",
+          "Create pybind11 wrapper around ccronexpr"
+        ],
+        "observations": "All 5 commits on `main` use concise imperative mood starting with a capital verb (`Create`, `Add`, `Disable`, `Set`), no conventional-commit prefixes, no trailing periods, no bodies, and no trailers. Because the repository is minimal and has no multi-commit PR precedent, a single clean commit is preferred.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 5,
+          "range": "197e5a9f370d5d0f4c39702743b94a49a58cad50..e39f8f550e3f8f130d6f62a3cc2a46609f160b1d (all 5 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "All 5 non-merge commits on `main` (`197e5a9` through `e39f8f5`) use short, imperative, sentence-case subject lines (17 to 40 characters, median 28, p90 40), no prefixes, no trailing periods, no commit bodies, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/CodyRay/pycronexpr/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 40,
+          "median": 28,
+          "p90": 40
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists in the repository root or `.github/`.",
+            "url": "https://github.com/CodyRay/pycronexpr/tree/main"
+          },
+          {
+            "finding": "`README.md` contains no contributor instructions, CLA/DCO requirements, or development process documentation.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains only `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `CMakeLists.txt`, `LICENSE.txt`, `README.md`, `pyproject.toml`, and `src`; no pull request template or `docs/` directory exists.",
+            "url": "https://github.com/CodyRay/pycronexpr/tree/main"
+          },
+          {
+            "finding": "`.github/` contains only the `workflows/` directory; no `PULL_REQUEST_TEMPLATE.md` or `PULL_REQUEST_TEMPLATE/` directory exists.",
+            "url": "https://github.com/CodyRay/pycronexpr/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the workflow change minimal and idiomatic to the stock `cibuildwheel` layout in `.github/workflows/deploy.yaml`.",
+          "Verify that `build_wheels` succeeds for `ubuntu-24.04-riscv` (and does not break `ubuntu-latest`, `windows-latest`, or `macos-14`) and that the produced `riscv64` wheels import and pass `next_fire`/`prev_fire` smoke checks."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/deploy.yaml",
+            "reviewers": []
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": []
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "CodyRay/pycronexpr pull requests (state=all)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/CodyRay/pycronexpr/tree/main"
+          },
+          {
+            "finding": "Zero pull requests exist in `CodyRay/pycronexpr`, so no prior PR reviewers are recorded for `.github/workflows/deploy.yaml` or `pyproject.toml`; `@CodyRay` is the sole committer.",
+            "url": "https://github.com/CodyRay/pycronexpr/pulls"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "codyray--pycronexpr/139",
+    "dependency_graph": {
+      "assessment": "`cronexpr` (`CodyRay/pycronexpr`) is absent from the project-graph database, while checkout inspection confirms zero runtime dependencies and two pure-Python build dependencies (`scikit-build-core`, `pybind11`).\n\nAll SPARQL lookups by PyPI URI, `core:packageName`, `core:identityName`, `rdfs:label`, and `core:repository` returned empty binding sets, so the graph has no recorded direct, transitive, or reverse dependency edges for `cronexpr`. From the checkout (`pyproject.toml` and `CMakeLists.txt`), the complete dependency breakdown is:\n\n- Build requirements: `scikit-build-core` (`py3-none-any` on PyPI) and `pybind11` (`py3-none-any` on PyPI, confirmed present in project-graph), plus transitive `cmake` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` on PyPI) and `ninja` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` on PyPI) when not present on PATH.\n- Build-time C source fetched via `CPM.cmake` v0.40.2: `exander77/supertinycron` at commit `d808e3dc15b7bab574caee02f08fe1fc0182e444` (pure ANSI C static library `ccronexpr`).\n- Runtime dependencies: none.\n- Test dependencies: none (no test suite in repo; downstream smoke test uses only the Python standard library `datetime` and `unittest`).",
+      "canonical_project": "cronexpr",
+      "query": {
+        "build_dependencies_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?p ?o WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/pybind11> <https://packagegraph.github.io/d/pkg/pypi/index/any/scikit-build-core> } ?s ?p ?o . } LIMIT 50",
+        "cronexpr_by_name_and_repo": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?p ?o WHERE { { ?s core:packageName \"cronexpr\" } UNION { ?s core:identityName \"cronexpr\" } UNION { ?s core:identityName \"pycronexpr\" } UNION { ?s core:repository <https://github.com/CodyRay/pycronexpr> } ?s ?p ?o . } LIMIT 100",
+        "cronexpr_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?p ?o WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/cronexpr> <https://packagegraph.github.io/d/pkg/pypi/index/any/cronexpr/0.30.0> } ?s ?p ?o . } LIMIT 50",
+        "cronexpr_reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?p ?s WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/cronexpr> <https://packagegraph.github.io/d/pkg/pypi/index/any/cronexpr/0.30.0> } ?dep ?p ?s . } LIMIT 50"
+      },
+      "result": {
+        "build_dependencies_present": {
+          "pybind11": {
+            "sample_reverse_dependency_count_in_limit_50": 37,
+            "sample_wheels": [
+              "pybind11-3.0.0rc3-py3-none-any.whl",
+              "pybind11-2.13.3-py3-none-any.whl"
+            ],
+            "type": "https://purl.org/packagegraph/ontology/core#PackageIdentity",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pybind11"
+          },
+          "scikit-build-core": {
+            "bindings_in_shared_limit_50": 0,
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/scikit-build-core"
+          }
+        },
+        "cronexpr_by_name_and_repo_bindings": [],
+        "cronexpr_lookup_bindings": [],
+        "cronexpr_reverse_dependencies_bindings": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`CodyRay/pycronexpr` (`cronexpr`) is a small C++/pybind11 Python wrapper around `exander77/supertinycron` built with `scikit-build-core` and CMake.",
+      "PyPI `cronexpr` 0.30.0 ships 63 wheels for x86_64/i686 Linux, macOS, and Windows plus an sdist, with no `riscv64` wheels.",
+      "All build and transitive dependencies (`scikit-build-core`, `pybind11`, `cmake`, `ninja`) are available for `riscv64` on public PyPI; no RISE index is needed.",
+      "Local `linux/riscv64` Docker verification built `cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl` and passed functional smoke tests cleanly.",
+      "Decision: `develop` (`configuration_integration`) to upgrade `cibuildwheel`, add `ubuntu-24.04-riscv`, and set `CMAKE_POLICY_VERSION_MINIMUM=3.5`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Cody Ray Hoeft (`@CodyRay`)",
+        "role": "Sole author, repository owner, and PyPI release publisher of CodyRay/pycronexpr (authored all 5 commits on main and published release v0.30.0).",
+        "sources": [
+          "https://github.com/CodyRay/pycronexpr/commits/main",
+          "https://github.com/CodyRay/pycronexpr/releases/tag/v0.30.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built via `scikit-build-core` (`pyproject.toml`) invoking `CMakeLists.txt`, which downloads `CPM.cmake` v0.40.2 (SHA-256 verified), fetches `exander77/supertinycron` (`d808e3dc15b7bab574caee02f08fe1fc0182e444`), compiles `ccronexpr.c` as a static C library, and builds the `_ccronexpr` C++ extension module with `pybind11`. CI builds wheels in `.github/workflows/deploy.yaml` (`build_wheels` job using `pypa/cibuildwheel`) and builds the sdist in `build_sdist` (`pipx run build --sdist`).\n\nThe repository has no unit test suite. Local `linux/riscv64` verification in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) built `cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl` with `CMAKE_POLICY_VERSION_MINIMUM=3.5` and passed functional smoke tests of `next_fire`, `prev_fire`, and invalid-expression `ValueError` handling.",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.30.0 (2024-09-11) has 64 files (1 sdist + 63 wheels for x86_64/i686 Linux, x86_64/arm64 macOS, and win32/win_amd64 Windows) and zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cronexpr",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cronexpr/"
+        },
+        {
+          "evidence": "Release v0.30.0 is a tag release with no attached binary assets; publishing a GitHub release triggers `.github/workflows/deploy.yaml` to upload wheels and sdist to PyPI.",
+          "kind": "github_release",
+          "name": "CodyRay/pycronexpr releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/CodyRay/pycronexpr/releases"
+        },
+        {
+          "evidence": "Downstream index hosts `cronexpr-0.30.0-cp312-cp312-manylinux_2_39_riscv64.whl` and `cronexpr-0.30.0-cp313-cp313-manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels (downstream index)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cronexpr/"
+        }
+      ],
+      "riscv64_toolchain": "Fully supported on `linux/riscv64`. The C/C++ code (`src/_ccronexpr.cpp` and `exander77/supertinycron`'s `ccronexpr.c`) is portable ANSI C / C++11 with no architecture-specific assembly, intrinsics, or platform switches, and compiles cleanly with GCC 13.3.0 on `linux/riscv64`. All Python build tools (`scikit-build-core` 1.2.1, `pybind11` 3.1.0, `cmake` 4.5.1, `ninja` 1.13.2) ship pure-Python or `manylinux_2_31_riscv64`/`musllinux_1_2_riscv64` wheels on public PyPI. `pypa/cibuildwheel` supports `riscv64` Linux builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) starting in `v3.1.0` (latest `v4.4.0`), and requires `CMAKE_POLICY_VERSION_MINIMUM=3.5` when CMake 4+ builds `supertinycron`'s `cmake_minimum_required(VERSION 3.0)`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/deploy.yaml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/deploy.yaml` update on the `riscv64-dev` fork branch and run CI.",
+        "Confirm `build_wheels` succeeds on `ubuntu-24.04-riscv` (producing `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels) and passes smoke tests without regressing existing runners.",
+        "Prepare a single clean imperative commit matching the repository's commit style for upstream submission to `CodyRay/pycronexpr`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/deploy.yaml` runs `pypa/cibuildwheel@v2.20.0` on `matrix.os: [ubuntu-latest, windows-latest, macos-13, macos-14]`; it must upgrade `cibuildwheel` to a version supporting `riscv64` (e.g., `v4.4.0`), add `ubuntu-24.04-riscv`, and pass `CIBW_ENVIRONMENT_LINUX: \"CMAKE_POLICY_VERSION_MINIMUM=3.5\"` for CMake 4+ compatibility with `supertinycron`. `pyproject.toml` is included in case `[tool.cibuildwheel]` configuration is preferred over workflow environment variables.",
+          "paths": [
+            ".github/workflows/deploy.yaml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The repository has no unit test files. Adding a lightweight `cibuildwheel` smoke test (`CIBW_TEST_COMMAND` or `[tool.cibuildwheel].test-command`) to verify `_ccronexpr`, `next_fire`, `prev_fire`, and `ValueError` on built wheels touches only `.github/workflows/deploy.yaml` or `pyproject.toml`.",
+          "paths": [
+            ".github/workflows/deploy.yaml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`upload_pypi` in `.github/workflows/deploy.yaml` already downloads all artifacts matching `pattern: cibw-*` into `dist/` and publishes them via `pypa/gh-action-pypi-publish@release/v1`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically uploads `cibw-wheels-ubuntu-24.04-riscv-*` into the release publication path.",
+          "paths": [
+            ".github/workflows/deploy.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines package metadata (`cronexpr`, `scikit-build-core`, `pybind11`). No dependency or backend changes are required for `riscv64`, and `pyproject.toml` only needs modification if `[tool.cibuildwheel]` settings are placed there.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not list supported platforms, operating systems, or CPU architectures, and there is no `docs/` directory. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/_ccronexpr.cpp` and CPM-fetched `exander77/supertinycron` (`ccronexpr.c`/`ccronexpr.h`) are portable ANSI C / C++11 with no architecture-specific code. Local Docker verification confirmed the extension builds and passes functional tests on `linux/riscv64` with zero source edits.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage and dependency readiness\n\n`cronexpr` 0.30.0 on PyPI ships an sdist and 63 binary wheels (CPython 3.8-3.13 and PyPy 3.8-3.10 for Linux `x86_64`/`i686`, macOS `x86_64`/`arm64`, and Windows `win32`/`win_amd64`), with no `riscv64` wheels. All direct and transitive build dependencies (`scikit-build-core` 1.2.1, `pybind11` 3.1.0, `cmake` 4.5.1, `ninja` 1.13.2) are published on public PyPI as `py3-none-any` or `manylinux_2_31_riscv64`/`musllinux_1_2_riscv64` wheels, and there are no runtime or test dependencies. Upstream CI therefore requires no `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` fallback.\n\n### Native portability and CMake 4+ requirement\n\n`src/_ccronexpr.cpp` (39 lines) and CPM-fetched `exander77/supertinycron` (`ccronexpr.c`/`ccronexpr.h` at `d808e3dc15b7bab574caee02f08fe1fc0182e444`) are pure ANSI C / C++11 with no architecture-specific code. Local verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl` cleanly and passed `next_fire`, `prev_fire`, and `ValueError` checks. As documented by `riseproject-dev/python-wheels` (`build-cronexpr.yml`) and confirmed by CMake's deprecation warning in our Docker build, `supertinycron`'s `CMakeLists.txt` declares `cmake_minimum_required(VERSION 3.0)`, which CMake 4+ rejects unless `CMAKE_POLICY_VERSION_MINIMUM=3.5` is set in the Linux build environment (`CIBW_ENVIRONMENT_LINUX`).\n\n### Release graph, architecture precedent, and fork guards\n\n`.github/workflows/deploy.yaml` is the sole workflow: `build_wheels` and `build_sdist` run on `pull_request`, `push` to `main`, `workflow_dispatch`, and `release: published` with no fork guards, and `upload_pypi` collects all `cibw-*` artifacts on `release: published`. The workflow uses a native-per-architecture runner topology (`os: [ubuntu-latest, windows-latest, macos-13, macos-14]`, with no QEMU step and no `CIBW_ARCHS_LINUX` list). Adding `ubuntu-24.04-riscv` directly to `matrix.os` follows that exact native-runner precedent.\n\n### Scope, target matrix, and risks\n\nWe recommend `develop` under `configuration_integration` with `allowed_paths: [\".github/workflows/deploy.yaml\", \"pyproject.toml\"]`:\n\n- Upgrade `pypa/cibuildwheel` from `v2.20.0` (which predates `riscv64` support) to `v4.4.0`.\n- Add `ubuntu-24.04-riscv` to `build_wheels.strategy.matrix.os` so `cibuildwheel` builds native `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels and uploads them under `cibw-wheels-ubuntu-24.04-riscv-*`, which `upload_pypi` automatically picks up via `pattern: cibw-*`.\n- Set `CIBW_ENVIRONMENT_LINUX: \"CMAKE_POLICY_VERSION_MINIMUM=3.5\"` (and optionally a lightweight `CIBW_TEST_COMMAND` smoke test in `.github/workflows/deploy.yaml` or `[tool.cibuildwheel]` in `pyproject.toml`).\n\nKey risks to monitor during development:\n\n- Upgrading `cibuildwheel` from `v2.20.0` to `v4.4.0` changes the default Python interpreter matrix (dropping EOL Python 3.8/3.9 and adding 3.14); verify all existing matrix jobs (`ubuntu-latest`, `windows-latest`, `macos-14`) pass cleanly.\n- `macos-13` in the existing matrix was retired by GitHub Actions; if `macos-13` fails to schedule on the fork, note it clearly and evaluate whether to keep the diff strictly focused on `riscv64` or adjust only if CI requires it.\n- `CodyRay/pycronexpr` has had no commits since 2024-09-11, so upstream review latency is uncertain.",
+      "required_changes": [
+        "Upgrade `pypa/cibuildwheel` in `.github/workflows/deploy.yaml` from `v2.20.0` to `v4.4.0` (or a `v3.1+` release with `riscv64` support).",
+        "Add `ubuntu-24.04-riscv` to `build_wheels.strategy.matrix.os` in `.github/workflows/deploy.yaml`.",
+        "Set `CIBW_ENVIRONMENT_LINUX: \"CMAKE_POLICY_VERSION_MINIMUM=3.5\"` so CMake 4+ accepts `supertinycron`'s `cmake_minimum_required(VERSION 3.0)`.",
+        "Optionally configure a `cibuildwheel` smoke test command verifying `cronexpr.next_fire`, `cronexpr.prev_fire`, and invalid-expression `ValueError` handling on the built wheels."
+      ],
+      "why": [
+        "PyPI `cronexpr` 0.30.0 publishes 63 wheels across Linux x86_64/i686, macOS, and Windows, but zero `riscv64` wheels.",
+        "All build dependencies (`scikit-build-core`, `pybind11`, `cmake`, `ninja`) are available for `riscv64` on public PyPI, and local Docker verification built and tested the wheel cleanly with zero source changes.",
+        "`.github/workflows/deploy.yaml` already uses a native-per-architecture runner matrix with `cibuildwheel` and has no fork guards, so a small configuration patch can add `ubuntu-24.04-riscv`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked web search results for CodyRay/pycronexpr and listed all public repositories owned by CodyRay (18 repos) for any project blog or announcement site."
+        },
+        "findings": "No project blog or release announcement blog posts exist for `CodyRay/pycronexpr`.",
+        "justification": "Verified via web search, GitHub release notes (`v0.30.0`), and listing all 18 repositories of `@CodyRay` that there is no active blog covering `pycronexpr`.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['\"CodyRay/pycronexpr\" OR \"pycronexpr\"'])",
+          "mcp__github_authenticated__search_repositories(query='user:CodyRay')"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes for `v0.30.0` contain only 'Initial Release' with no link to any external blog post or announcement.",
+            "url": "https://github.com/CodyRay/pycronexpr/releases/tag/v0.30.0"
+          },
+          {
+            "finding": "Author's personal website repository is archived (last updated 2022-12-02, two years before `pycronexpr` was created in 2024-09).",
+            "url": "https://github.com/CodyRay/haroldhues.github.io"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (1 workflow: .github/workflows/deploy.yaml), listed all retained workflow runs (0 retained; last push was 2024-09-11 so GitHub Actions logs expired), inspected full git commit history (5 commits), checked pypa/cibuildwheel releases for riscv64 support, and verified a native linux/riscv64 build and smoke test in Docker."
+        },
+        "findings": "The repository has a single GitHub Actions workflow, `.github/workflows/deploy.yaml`, added in commit `2a10539` and updated with `fail-fast: false` in `2a15b6b`. It uses a native-per-architecture runner matrix (`os: [ubuntu-latest, windows-latest, macos-13, macos-14]`, commented `# macos-13 is an intel runner, macos-14 is apple silicon`) with no QEMU setup and no `CIBW_ARCHS_*` overrides. Neither `build_wheels` nor `build_sdist` has fork guards; `upload_pypi` is gated solely on `github.event_name == 'release' && github.event.action == 'published'` and collects all artifacts matching `cibw-*`.\n\nNo historical CI runs remain on GitHub Actions because the last push was on 2024-09-11. Three technical findings matter for CI:\n\n- `pypa/cibuildwheel@v2.20.0` does not support `riscv64`; upgrading to `v4.4.0` (or `v3.1.0+`) is required.\n- Inside `cibuildwheel` containers without system `cmake`, `scikit-build-core` installs `cmake` 4.x from PyPI, which rejects `supertinycron`'s `cmake_minimum_required(VERSION 3.0)` unless `CMAKE_POLICY_VERSION_MINIMUM=3.5` is passed.\n- Local Docker verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (`python3 -m build --wheel` with `CMAKE_POLICY_VERSION_MINIMUM=3.5`, GCC 13.3.0, CMake 3.28.3, `scikit-build-core` 1.2.1, `pybind11` 3.1.0) built `cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl` cleanly and passed `next_fire`, `prev_fire`, and `ValueError` assertions (and reproduced the CMake `< 3.5` deprecation warning on `supertinycron`'s `CMakeLists.txt`).",
+        "queries": [
+          "mcp__github_authenticated__actions_list(method='list_workflows', owner='CodyRay', repo='pycronexpr')",
+          "mcp__github_authenticated__actions_list(method='list_workflow_runs', owner='CodyRay', repo='pycronexpr', perPage=30)",
+          "Read ./fork/.github/workflows/deploy.yaml",
+          "git -C ./fork log --no-merges --format='%H %ai %an <%ae> %s'",
+          "mcp__github_authenticated__get_release_by_tag(owner='pypa', repo='cibuildwheel', tag='v3.1.0')",
+          "mcp__github_authenticated__list_releases(owner='pypa', repo='cibuildwheel', perPage=15)",
+          "Docker linux/riscv64 build and smoke test in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Single active workflow `Build and upload to PyPI` triggered on `workflow_dispatch`, `pull_request`, `push` to `main`, and `release: published`. `build_wheels` uses `runs-on: ${{ matrix.os }}` with `os: [ubuntu-latest, windows-latest, macos-13, macos-14]`, `actions/checkout@v4`, `pypa/cibuildwheel@v2.20.0`, and `actions/upload-artifact@v4`. `build_sdist` runs `pipx run build --sdist`. `upload_pypi` downloads `cibw-*` and publishes via `pypa/gh-action-pypi-publish@release/v1` only on `release: published`. No fork guards exist on `build_wheels` or `build_sdist`.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/.github/workflows/deploy.yaml"
+          },
+          {
+            "finding": "GitHub Actions lists 1 active workflow (`.github/workflows/deploy.yaml`) and `total_count: 0` retained workflow runs because the repository has had no pushes since 2024-09-11.",
+            "url": "https://github.com/CodyRay/pycronexpr/actions"
+          },
+          {
+            "finding": "`cibuildwheel` added default `manylinux_2_39_riscv64` image support in `v3.1.0` (2025-07-24); the version pinned in `deploy.yaml` (`v2.20.0`) predates `riscv64` support.",
+            "url": "https://github.com/pypa/cibuildwheel/releases/tag/v3.1.0"
+          },
+          {
+            "finding": "Latest `pypa/cibuildwheel` release (`v4.4.0`, published 2026-12-09) supports `riscv64` Linux builds natively.",
+            "url": "https://github.com/pypa/cibuildwheel/releases/tag/v4.4.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and configuration file in CodyRay/pycronexpr (README.md, pyproject.toml, CMakeLists.txt, LICENSE.txt) and listed root and .github directories to confirm no docs/ directory, CONTRIBUTING, CODEOWNERS, or templates exist."
+        },
+        "findings": "The repository contains only `README.md` for user documentation and has no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request templates. `README.md` covers installation (`pip install cronexpr`), `prev_fire`/`next_fire` usage, and cron syntax without listing supported platforms or architectures.\n\n`pyproject.toml` specifies `scikit-build-core` and `pybind11` as build requirements, `requires-python = \">=3.8\"`, and Apache-2.0 licensing, with no runtime dependencies. `CMakeLists.txt` downloads `CPM.cmake` v0.40.2 and builds `exander77/supertinycron` (`ccronexpr.c`) as a static library linked into `_ccronexpr`.",
+        "highlights": [
+          "`README.md` does not list supported platforms or architectures, so no documentation edits are required for `riscv64` wheel support.",
+          "`pyproject.toml` declares only `scikit-build-core` and `pybind11` as build requirements and zero runtime dependencies.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/`, or PR templates exist in `CodyRay/pycronexpr`."
+        ],
+        "queries": [
+          "Read ./fork/README.md",
+          "Read ./fork/pyproject.toml",
+          "Read ./fork/CMakeLists.txt",
+          "mcp__github_authenticated__get_file_contents(owner='CodyRay', repo='pycronexpr', path='/')",
+          "mcp__github_authenticated__get_file_contents(owner='CodyRay', repo='pycronexpr', path='.github')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install cronexpr`), Python API (`prev_fire`, `next_fire`), and cron expression syntax. Lists no supported platform/architecture matrix and no contribution guidelines.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/README.md"
+          },
+          {
+            "finding": "Declares `name = 'cronexpr'`, `version = '0.30.0'`, `requires-python = '>=3.8'`, `license = Apache-2.0`, `build-system.requires = ['scikit-build-core', 'pybind11']`, `build-backend = 'scikit_build_core.build'`, and project URLs pointing only to `github.com/CodyRay/pycronexpr`.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Uses `cmake_minimum_required(VERSION 3.15...3.26)`, downloads `CPM.cmake` v0.40.2 with SHA-256 verification, fetches `exander77/supertinycron` at commit `d808e3dc15b7bab574caee02f08fe1fc0182e444`, finds `pybind11`, and builds the `_ccronexpr` module.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/CMakeLists.txt"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports, scanned all 6,572 lines of projects.yml for cronexpr/pycronexpr, and ran GitHub code search across the entire sw-ecosystem repository."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `CodyRay/pycronexpr` or `cronexpr` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, scanning all 6,572 lines of `projects.yml`, and running repository-wide code search for `cronexpr OR pycronexpr` with zero matches.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "mcp__github_authenticated__search_code(query='cronexpr OR pycronexpr repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 entries with zero matches for `cronexpr` or `pycronexpr`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line file scan and repository-wide code search returned zero occurrences of `cronexpr` or `pycronexpr`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, pyproject.toml, PyPI metadata, and repository settings for any mailing list, Google Group, Zulip, Discord, or forum."
+        },
+        "findings": "No mailing list or discussion forum exists for `CodyRay/pycronexpr`; bug reports are directed to GitHub Issues in `pyproject.toml`.",
+        "justification": "Verified from `README.md`, `pyproject.toml` (`Bug Tracker` points to GitHub Issues), and repository metadata (`has_discussions: false`) that this single-author project operates without a mailing list.",
+        "queries": [
+          "Read ./fork/README.md and ./fork/pyproject.toml",
+          "mcp__github_authenticated__search_repositories(query='CodyRay/pycronexpr')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing lists, forums, or chat channels; only links to complementary cron libraries and the scikit-build tutorial.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/README.md"
+          },
+          {
+            "finding": "Small single-author personal repository (3 stars, 0 issues, `has_discussions: false`) with no mailing list referenced in metadata or documentation.",
+            "url": "https://github.com/CodyRay/pycronexpr"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all pull requests (0), all releases (1), all commits on main (5), and repository root/.github for CODEOWNERS to identify maintainers and any historical review comments."
+        },
+        "findings": "Cody Ray Hoeft (`@CodyRay`) is the sole author, repository owner, and release publisher of `CodyRay/pycronexpr`, having authored all 5 commits on `main` and published `v0.30.0`.\n\nBecause zero pull requests and zero issues have been opened in the repository, there are no past maintainer review threads or stated objections to `riscv64` or CI changes. The repository has been inactive since 2024-09-11, which represents a maintainer-responsiveness risk for upstream PR review and a future PyPI release.",
+        "highlights": [
+          "Cody Ray Hoeft (`@CodyRay`) is the sole maintainer and author of all 5 commits and release `v0.30.0`.",
+          "Zero prior PRs or review threads exist in `CodyRay/pycronexpr`, so there are no recorded maintainer constraints or objections.",
+          "The repository has had no commits since 2024-09-11, so keep the upstream PR minimal, self-contained, and clearly verified."
+        ],
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner='CodyRay', repo='pycronexpr', state='all', perPage=100)",
+          "mcp__github_authenticated__list_releases(owner='CodyRay', repo='pycronexpr', perPage=100)",
+          "git -C ./fork log --no-merges --format='%H %ai %an <%ae> %s'"
+        ],
+        "sources": [
+          {
+            "finding": "All 5 commits on `main` (2024-09-10) were authored and committed by Cody Ray Hoeft (`@CodyRay`), establishing him as the sole author and maintainer.",
+            "url": "https://github.com/CodyRay/pycronexpr/commits/main"
+          },
+          {
+            "finding": "`@CodyRay` published the sole release `v0.30.0` on 2024-09-11; no other contributors or reviewers appear in the repository.",
+            "url": "https://github.com/CodyRay/pycronexpr/releases/tag/v0.30.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 64 files on pypi.org/simple/cronexpr/, all 2 files on pypi.riseproject.dev/simple/cronexpr/, GitHub releases of CodyRay/pycronexpr, all 18 repositories of CodyRay (confirming no separate release/wheels repo), and public PyPI simple indexes for all direct and transitive build dependencies (scikit-build-core, pybind11, cmake, ninja)."
+        },
+        "findings": "Releases are published directly from `CodyRay/pycronexpr` to PyPI via `.github/workflows/deploy.yaml` (`pypa/gh-action-pypi-publish@release/v1` using OIDC trusted publishing in the `pypi` environment) whenever a GitHub Release is published. There is no separate release or wheel-building repository.\n\nOn public PyPI, `cronexpr` 0.30.0 has 64 files (1 sdist + 63 wheels) covering x86_64/i686 Linux, x86_64/arm64 macOS, and win32/win_amd64 Windows, with zero `riscv64` wheels. Every direct and transitive build dependency is available on public PyPI for `linux/riscv64`:\n\n- `scikit-build-core`: `scikit_build_core-1.2.1-py3-none-any.whl` (pure Python)\n- `pybind11`: `pybind11-3.1.0-py3-none-any.whl` (pure Python)\n- `cmake` (transitive when missing on PATH): `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`\n- `ninja` (transitive when missing on PATH): `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl`\n\nConsequently, upstream CI does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true`.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/cronexpr/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/cronexpr/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/scikit-build-core/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/pybind11/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/cmake/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/ninja/', mode='raw')",
+          "mcp__github_authenticated__list_releases(owner='CodyRay', repo='pycronexpr', perPage=100)",
+          "mcp__github_authenticated__search_repositories(query='user:CodyRay')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 64 files for `cronexpr` 0.30.0: 1 sdist (`cronexpr-0.30.0.tar.gz`) and 63 binary wheels (CPython 3.8-3.13 across `manylinux_2_17_{x86_64,i686}`, `musllinux_1_2_{x86_64,i686}`, `macosx_*_{x86_64,arm64}`, `win32`, `win_amd64`; PyPy 3.8-3.10 across `manylinux_2_17_{x86_64,i686}`, `macosx_*_{x86_64,arm64}`, `win_amd64`). Zero `riscv64` (and zero `aarch64`) Linux wheels exist.",
+            "url": "https://pypi.org/simple/cronexpr/"
+          },
+          {
+            "finding": "Hosts 2 downstream `riscv64` wheels built by `riseproject-dev/python-wheels`: `cronexpr-0.30.0-cp312-cp312-manylinux_2_39_riscv64.whl` and `cronexpr-0.30.0-cp313-cp313-manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/cronexpr/"
+          },
+          {
+            "finding": "Latest release publishes pure-Python wheel `scikit_build_core-1.2.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/scikit-build-core/"
+          },
+          {
+            "finding": "Latest release publishes pure-Python wheel `pybind11-3.1.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/pybind11/"
+          },
+          {
+            "finding": "Latest release publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/cmake/"
+          },
+          {
+            "finding": "Latest release publishes `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/ninja/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), the pinned task history file (4 conversation items, 0 earlier plans, 0 earlier attempts), and both linked downstream recipe files in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#139` was filed by `@luhenry` (command authority) with no follow-up comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. It identifies `CodyRay/pycronexpr` (`cronexpr` 0.30.0) as a Level-0 candidate that can build and test `riscv64` wheels using only public PyPI.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` (`build-cronexpr.yml`) confirms that `cronexpr` builds cleanly on `riscv64` with `cibuildwheel` when `CMAKE_POLICY_VERSION_MINIMUM=3.5` is set to work around CMake 4+ rejecting `supertinycron`'s `cmake_minimum_required(VERSION 3.0)`.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(method='get', owner='riseproject-dev', repo='porting-agent', issue_number=139)",
+          "mcp__github_authenticated__issue_read(method='get_comments', owner='riseproject-dev', repo='porting-agent', issue_number=139)",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-cronexpr.yml')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/cronexpr.yaml')",
+          "Read /tmp/gh-aw/agent/history.json (conversation, plans, timeline)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting upstreaming of riscv64 wheel support for `CodyRay/pycronexpr` (`cronexpr`), identifying it as a Level-0 candidate whose build dependencies (`pybind11`, `scikit-build-core`) are on pypi.org with no runtime or test dependencies. Zero comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/139"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe for `cronexpr` v0.30.0. Crucially documents that `scikit-build-core` fetches `cmake`/`ninja` from PyPI when missing on PATH and CMake 4+ rejects `supertinycron`'s `cmake_minimum_required(VERSION 3.0)`, requiring `CMAKE_POLICY_VERSION_MINIMUM=3.5` in `cibw-environment-linux`, and runs a Python smoke test verifying `_ccronexpr`, `next_fire`, `prev_fire`, and `ValueError`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cronexpr.yml"
+          },
+          {
+            "finding": "Downstream package manifest showing RISE currently publishes `cronexpr-0.30.0-cp312-cp312-manylinux_2_39_riscv64.whl` and `cronexpr-0.30.0-cp313-cp313-manylinux_2_39_riscv64.whl` under release tag `cronexpr-v0.30.0-20260908151415`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cronexpr.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all OPEN and CLOSED issues in CodyRay/pycronexpr (totalCount: 0, hasNextPage: false for both) and ran semantic issue search for riscv64 (total_count: 0)."
+        },
+        "findings": "There are zero open or closed issues in `CodyRay/pycronexpr` and GitHub Discussions is disabled. No prior RISC-V, architecture, or wheel-matrix issue discussions exist upstream.",
+        "queries": [
+          "mcp__github_authenticated__list_issues(owner='CodyRay', repo='pycronexpr', state='OPEN', perPage=100)",
+          "mcp__github_authenticated__list_issues(owner='CodyRay', repo='pycronexpr', state='CLOSED', perPage=100)",
+          "mcp__github_authenticated__search_issues(owner='CodyRay', repo='pycronexpr', query='riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Both OPEN and CLOSED issue listings return `totalCount: 0` (`hasNextPage: false`). No issues have ever been opened in `CodyRay/pycronexpr`, and GitHub Discussions is disabled (`has_discussions: false`).",
+            "url": "https://github.com/CodyRay/pycronexpr/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all pull requests (open, closed, and merged) in CodyRay/pycronexpr (0 total) and searched PRs for riscv/riscv64/arch/wheel (0 total)."
+        },
+        "findings": "Zero pull requests (open, closed, or merged) exist in `CodyRay/pycronexpr`. All 5 commits on `main` were pushed directly by `@CodyRay` on 2024-09-10.",
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner='CodyRay', repo='pycronexpr', state='all', perPage=100)",
+          "mcp__github_authenticated__search_pull_requests(owner='CodyRay', repo='pycronexpr', query='riscv OR riscv64 OR arch OR wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Full PR listing (`state=all`) returns an empty array `[]`, confirming zero pull requests have ever been submitted or merged in `CodyRay/pycronexpr`.",
+            "url": "https://github.com/CodyRay/pycronexpr/pulls"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml project URLs, README.md links, and web search for any dedicated project website outside GitHub and PyPI."
+        },
+        "findings": "No standalone project website exists for `CodyRay/pycronexpr`; `pyproject.toml` and PyPI metadata both point exclusively to the GitHub repository.",
+        "justification": "Verified via `pyproject.toml` `[project.urls]`, `README.md`, PyPI project metadata, and web search that `CodyRay/pycronexpr` has no separate project website; its homepage is the GitHub repository itself.",
+        "queries": [
+          "Read ./fork/pyproject.toml [project.urls]",
+          "mcp__pi_web_access__web_search(queries=['\"CodyRay/pycronexpr\" OR \"pycronexpr\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "Project URLs (`Homepage`, `Bug Tracker`, `Changelog`) point exclusively to `https://github.com/CodyRay/pycronexpr` and its `/issues` and `/releases` tabs; no separate website exists.",
+            "url": "https://github.com/CodyRay/pycronexpr/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI metadata links only to `https://github.com/CodyRay/pycronexpr`, confirming there is no standalone project website.",
+            "url": "https://pypi.org/project/cronexpr/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`CodyRay/pycronexpr` publishes the `cronexpr` Python package (v0.30.0) on PyPI, providing Python bindings via `pybind11` to the portable ANSI C cron expression parser `exander77/supertinycron` (`ccronexpr.c`), fetched at build time with `CPM.cmake` and built via `scikit-build-core` and CMake.\n\nThe latest PyPI release (`0.30.0`, published 2024-09-11) distributes an sdist and 63 binary wheels for Linux (`x86_64`/`i686`, `manylinux` and `musllinux`), macOS (`x86_64`/`arm64`), and Windows (`win32`/`win_amd64`), with no `riscv64` wheels. Upstream has zero issues, zero pull requests, and no prior RISC-V discussions.\n\nAll direct and transitive build dependencies (`scikit-build-core`, `pybind11`, `cmake`, `ninja`) are available on public PyPI as pure-Python or `manylinux_2_31_riscv64`/`musllinux_1_2_riscv64` wheels, and there are no runtime or test dependencies. A local `linux/riscv64` Docker build verified that `cronexpr` compiles cleanly and passes functional tests (`next_fire`, `prev_fire`, and `ValueError` handling) without source changes.\n\nThe recommended decision is `develop` under `configuration_integration`, scoped to `.github/workflows/deploy.yaml` and `pyproject.toml`: upgrade `pypa/cibuildwheel` from `v2.20.0` (which predates `riscv64` support) to `v4.4.0`, add `ubuntu-24.04-riscv` following the workflow's existing native-per-architecture runner matrix, and pass `CMAKE_POLICY_VERSION_MINIMUM=3.5` via `CIBW_ENVIRONMENT_LINUX` so CMake 4+ accepts `supertinycron`'s `cmake_minimum_required(VERSION 3.0)`.",
+    "tracking_issue_description_digest": "5d3b19da8c440550bd7664a8e614fa33668578c5131ac4292b6621595ee30a28"
+  },
+  "digests": {
+    "artifact": "sha256:bb99bec6296f1feaa2987e7437d1f5f8b62300407040955e6079cf8d8a5dd7b6"
+  },
+  "evidence_id": "plan-codyray--pycronexpr--139-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream, PyPI, dependency-graph, and local linux/riscv64 Docker research for CodyRay/pycronexpr (cronexpr 0.30.0). PyPI ships 63 wheels across x86_64/i686 Linux, macOS, and Windows with no riscv64 wheels; all build dependencies (scikit-build-core, pybind11, cmake, ninja) are available for riscv64 on public PyPI with zero runtime dependencies. Local riscv64 Docker verification built cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl and passed functional smoke tests cleanly. Recommending develop (configuration_integration) scoped to .github/workflows/deploy.yaml and pyproject.toml to upgrade pypa/cibuildwheel from v2.20.0 to v4.4.0, add ubuntu-24.04-riscv to the native-per-architecture runner matrix, and set CIBW_ENVIRONMENT_LINUX=CMAKE_POLICY_VERSION_MINIMUM=3.5 for CMake 4+ compatibility with supertinycron."
+}

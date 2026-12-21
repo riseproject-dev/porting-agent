@@ -1,0 +1,699 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "pybox2d--pybox2d/93",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "origin": "hand_written",
+          "path": ".travis.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "travis-linux"
+            },
+            {
+              "custom": false,
+              "label": "travis-osx"
+            }
+          ],
+          "toolchain_setup": [
+            "Miniconda3 (conda-forge python, swig, pytest)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix #119, DestroyBody may trigger EndContact.",
+          "Run build_ext step before build_py",
+          "Release 2.3.10",
+          "Fix sharing of __data among multiple worlds",
+          "Use pytest with --pyargs to run package tests"
+        ],
+        "observations": "Commit messages on `master` are short, informal, imperative or descriptive summaries with no enforced prefix scheme, no DCO/Signed-off-by requirement, and no body requirement. Pull requests are merged with standard merge commits (`Merge pull request #N from ...`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "269719ca4b..9172d95bec (master, 2015-11-15..2021-01-18)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`269719ca4b..9172d95bec`, 2015-11-15 to 2021-01-18): median title length 26, p90 45, max 78; no required prefix (only 1 `fix:` prefix); mixed capitalization (53 upper, 47 lower); 1 trailing period; 4 commits with bodies; 0 `Signed-off-by:` trailers.",
+            "url": "https://github.com/pybox2d/pybox2d/commits/09643321fd363f0850087d1bde8af3f4afd82163"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 26,
+          "p90": 45
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing at base SHA `09643321fd` confirms no `CONTRIBUTING*`, `DEVELOPMENT.md`, `.github/`, or `docs/` files exist.",
+            "url": "https://github.com/pybox2d/pybox2d/tree/09643321fd363f0850087d1bde8af3f4afd82163"
+          },
+          {
+            "finding": "`README.md` contains no contributor guidelines, CLA/DCO requirements, or changelog policy.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing at base SHA `09643321fd` confirms no `PULL_REQUEST_TEMPLATE.md`, no `.github/` directory, and no `docs/` directory exist.",
+            "url": "https://github.com/pybox2d/pybox2d/tree/09643321fd363f0850087d1bde8af3f4afd82163"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and focused; `@kne` has placed `pybox2d/pybox2d` in maintenance-only mode and handles PyPI wheel CI in `pybox2d/pybox2d-wheels`.",
+          "Verify builds with `python -c \"import Box2D\"`, `python -c \"import Box2D.examples\"`, and `pytest -vv --pyargs Box2D.tests`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Historically accepted minimal, focused fixes to `setup.py` and SWIG sources without formal style checklists, but has left `pybox2d/pybox2d` dormant since August 2021 and moved PyPI wheel building to `pybox2d/pybox2d-wheels`.",
+                "login": "kne",
+                "review_urls": [
+                  "https://github.com/pybox2d/pybox2d/pull/120",
+                  "https://github.com/pybox2d/pybox2d/pull/112"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "pybox2d/pybox2d merged PRs #112, #114, #115, #116, #120, #124"
+        ],
+        "sources": [
+          {
+            "finding": "`@kne` merged `#124` (SWIG/C++ contact listener fix) on 2021-08-02.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/124"
+          },
+          {
+            "finding": "`@kne` merged `#120` (`setup.py` build order fix) on 2021-01-16.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/120"
+          },
+          {
+            "finding": "`@kne` reviewed and merged `#112` (`setup.py` Windows compile flag fix) on 2020-03-28.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/112"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pybox2d--pybox2d/93",
+    "dependency_graph": {
+      "assessment": "`Box2D` 2.3.10 has zero runtime dependencies in the package graph and two direct PyPI reverse dependents (`gymnasium` 1.4.0 and `pettingzoo` 1.28.0).\n\n- Runtime dependencies: confirmed empty in both the graph (`directlyDependsOn+` returned 0 bindings) and PyPI `Box2D` 2.3.10 metadata (`requires_dist: null`), matching `setup.py` in `fork/`.\n- Build and test dependencies (not modeled as runtime edges in the PyPI graph): `setup.py` uses `setuptools` (pure-Python `py3-none-any` wheel on PyPI) and `swig` (system package or PyPI `swig`, which lacks a `riscv64` wheel on public PyPI but has `swig-4.3.1-py3-none-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl` on `https://pypi.riseproject.dev/simple/swig/`), and tests use `pytest` (pure-Python `py3-none-any` wheel on PyPI).\n- Optional runtime dependencies: the testbed examples in `Box2D.examples` optionally use `pygame`, `pyglet`, `pyqt4`, or `opencv`, none of which are required to build, import, or run `Box2D.tests`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/box2d/2.3.10",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkg ?pkgName ?ver WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/box2d/2.3.10> core:directlyDependsOn+ ?pkg .\n    BIND(\"depends_on\" AS ?relation)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/box2d> .\n    BIND(\"direct_reverse_dep\" AS ?relation)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/box2d> core:isDirectDependencyOf ?pkg .\n    BIND(\"is_direct_dep_of\" AS ?relation)\n  }\n  OPTIONAL { ?pkg core:packageName ?pkgName }\n  OPTIONAL { ?pkg core:versionString ?ver }\n} LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "pkg",
+            "pkgName",
+            "ver"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/gymnasium/1.4.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "gymnasium"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "direct_reverse_dep"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pettingzoo/1.28.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "pettingzoo"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "direct_reverse_dep"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/gymnasium/1.4.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "gymnasium"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "is_direct_dep_of"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pettingzoo/1.28.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "pettingzoo"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "is_direct_dep_of"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pybox2d/pybox2d` provides SWIG-wrapped Python bindings for the C++ Box2D 2.3 physics library, published as `Box2D` on PyPI and `pybox2d` on conda-forge.",
+      "`Box2D` 2.3.10 on PyPI ships no `riscv64` or `aarch64` Linux wheels, while conda-forge already publishes `linux-riscv64` packages.",
+      "Decision: park `pybox2d/pybox2d`, because official PyPI wheel CI lives in the separate repository `pybox2d/pybox2d-wheels` and `pybox2d/pybox2d` is dormant.",
+      "Next step: open a porting request targeting `pybox2d/pybox2d-wheels` to add `riscv64` manylinux wheel builds to `.github/workflows/wheels.yml`."
+    ],
+    "history": [
+      {
+        "decision": "Automated conda-forge linux-riscv64 migration PR adding `linux_riscv64: linux_64` cross-compilation to `conda-forge.yml` for `pybox2d` 2.3.10; merged on 2026-12-14 by `@traversaro` with green CI, proving `pybox2d` builds and imports cleanly on `linux/riscv64`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/conda-forge/pybox2d-feedstock/pull/21"
+        ],
+        "reviewers": [
+          "traversaro"
+        ],
+        "url": "https://github.com/conda-forge/pybox2d-feedstock/pull/21"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ken Lauer (`@kne`)",
+        "role": "Author, sole active maintainer, and sole PyPI release owner (`sirkne`) of `pybox2d/pybox2d` and `pybox2d/pybox2d-wheels`.",
+        "sources": [
+          "https://github.com/pybox2d/pybox2d/issues/99",
+          "https://github.com/pybox2d/pybox2d/issues/126",
+          "https://github.com/pybox2d/pybox2d-wheels/blob/fae08fd6b2a9e0f63228c1d5a39b34c5a2fbb4d7/.github/workflows/wheels.yml"
+        ]
+      },
+      {
+        "name": "Silvio Traversaro (`@traversaro`)",
+        "role": "Co-maintainer of `conda-forge/pybox2d-feedstock` alongside `@kne`; merged `linux-riscv64` conda-forge support (`conda-forge/pybox2d-feedstock#21`).",
+        "sources": [
+          "https://github.com/conda-forge/pybox2d-feedstock/blob/main/recipe/meta.yaml",
+          "https://github.com/conda-forge/pybox2d-feedstock/pull/21"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "In `pybox2d/pybox2d`, the package is built with `setuptools` (`setup.py`), which invokes `swig` on `Box2D/Box2D.i` to generate C++ wrapper code and `library/Box2D/Box2D.py`, then compiles the vendored Box2D 2.3 C++ sources into `Box2D._Box2D`.\n\n- Historical CI (`.travis.yml`, last updated 2020-03-31) ran `python setup.py build`, `pip install .`, `python -c \"import Box2D\"`, `python -c \"import Box2D.examples\"`, and `pytest -vv --pyargs Box2D.tests`.\n- Official PyPI wheel builds run in `pybox2d/pybox2d-wheels/.github/workflows/wheels.yml` using `cibuildwheel==2.22.0` with `patches/pyproject.toml` (`requires = [\"setuptools<72.2.0\", \"swig\"]`) and `test-command = \"pytest -vv --pyargs Box2D.tests\"`.\n- Note that `library/Box2D/tests/test_joints.py` on `pybox2d/pybox2d` `master` still calls `unittest.TestCase.assertEquals` (removed in Python 3.12); both `pybox2d/pybox2d-wheels` and `riseproject-dev/python-wheels` patch it to `assertEqual` during wheel builds.",
+      "build_systems": [
+        "setuptools",
+        "swig",
+        "cibuildwheel (in pybox2d/pybox2d-wheels)"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "SWIG"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `Box2D` 2.3.10 publishes 53 wheels (Linux `x86_64` and `i686` manylinux/musllinux, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64` for cp27, cp35-cp313, pp37-pp310) and no sdist; zero `riscv64` and zero Linux `aarch64` wheels exist.",
+          "kind": "pypi",
+          "name": "Box2D",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/Box2D/"
+        },
+        {
+          "evidence": "`conda-forge/pybox2d-feedstock#21` (merged 2026-12-14 by `@traversaro`) enabled `linux_riscv64: linux_64` cross-compilation in `conda-forge.yml`, and https://anaconda.org/conda-forge/pybox2d lists `linux-riscv64` as a supported platform for `pybox2d` 2.3.10.",
+          "kind": "distribution_package",
+          "name": "conda-forge: pybox2d",
+          "riscv64": "published",
+          "url": "https://anaconda.org/conda-forge/pybox2d"
+        },
+        {
+          "evidence": "GitHub Releases for `pybox2d/pybox2d` (`2.3.2` on 2016-09-09 and `2.3.10` on 2020-04-02) contain only auto-generated source archives with no binary assets.",
+          "kind": "github_release",
+          "name": "pybox2d/pybox2d GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pybox2d/pybox2d/releases"
+        }
+      ],
+      "riscv64_toolchain": "The vendored Box2D 2.3 C++ library and SWIG bindings in `fork/Box2D/` contain no inline assembly and no architecture-specific preprocessor guards (`__x86_64__`, `__aarch64__`, `__riscv`, `__SSE__`, `__AVX__`), compiling cleanly with standard GCC/G++ and SWIG on `linux/riscv64`.\n\n- Runtime dependencies: none (`requires_dist` is null on PyPI).\n- Test dependencies: `pytest` publishes pure-Python `py3-none-any` wheels on PyPI (verified `pytest-9.0.2-py3-none-any.whl`).\n- Build dependencies: `setuptools` publishes pure-Python `py3-none-any` wheels on PyPI (verified `setuptools-71.1.0-py3-none-any.whl`). However, `pybox2d/pybox2d-wheels/patches/pyproject.toml` declares `requires = [\"setuptools<72.2.0\", \"swig\"]`. Public PyPI `swig` 4.3.1 ships wheels for `x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`, and `armv7l`, but has **no `riscv64` wheel** (only `swig-4.3.1.tar.gz`). Meanwhile, `https://pypi.riseproject.dev/simple/swig/` publishes `swig-4.3.1-py3-none-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl`. Any future `pybox2d/pybox2d-wheels` riscv64 job must either install system `swig` inside the manylinux container (`CIBW_BEFORE_ALL_LINUX`) without requiring the PyPI `swig` wheel, or pass `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_ENVIRONMENT_LINUX`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `pybox2d/pybox2d` parked because it has no wheel CI or release pipeline and needs no riscv64 source changes.",
+        "Open a new upstreaming tracking issue targeting `pybox2d/pybox2d-wheels` to add `linux/riscv64` wheel builds to `.github/workflows/wheels.yml`.",
+        "In that `pybox2d/pybox2d-wheels` contribution, upgrade `cibuildwheel` for `riscv64` support and resolve the `swig` build dependency on `riscv64` (via container OS `swig` or RISE's `pypi.riseproject.dev` index)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`setup.py` and `.travis.yml` in `pybox2d/pybox2d` do not require riscv64 source changes; modern wheel builds are configured in the separate repository `pybox2d/pybox2d-wheels` (`.github/workflows/wheels.yml` and `patches/pyproject.toml`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`library/Box2D/tests/test_joints.py` has an architecture-independent Python 3.12 compatibility bug (`assertEquals`), which `pybox2d/pybox2d-wheels` already patches via `sed` during wheel builds; no riscv64-specific test changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`pybox2d/pybox2d` has no release workflow; official PyPI wheels for `Box2D` 2.3.10 are built in `pybox2d/pybox2d-wheels/.github/workflows/wheels.yml` and uploaded manually by `@kne`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` and `MANIFEST.in` in `pybox2d/pybox2d` are architecture-neutral; `pyproject.toml` and `cibuildwheel` metadata live in `pybox2d/pybox2d-wheels/patches/pyproject.toml`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `INSTALL.md` contain no architecture support table or wheel CI documentation and do not require riscv64 changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspection of `Box2D/` C++ and SWIG sources confirmed zero inline assembly and zero architecture-specific preprocessor guards; `conda-forge/pybox2d-feedstock#21` and `riseproject-dev/python-wheels` confirm clean `linux/riscv64` compilation and test execution.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `pybox2d/pybox2d` is the right decision because a pull request to `pybox2d/pybox2d` cannot advance official `linux/riscv64` PyPI wheel releases.\n\n- **Release coverage**: `Box2D` 2.3.10 on PyPI publishes 53 wheels across Linux (`x86_64`, `i686` manylinux and musllinux), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`), with no sdist, no Linux `aarch64` wheels, and no `linux/riscv64` wheels (`close` is therefore prohibited). Meanwhile, `conda-forge` already publishes `pybox2d` 2.3.10 for `linux-riscv64` (`conda-forge/pybox2d-feedstock#21`, merged 2026-12-14 by `@traversaro`), and `https://pypi.riseproject.dev/simple/box2d/` hosts `cp312`/`cp313` `manylinux_2_39_riscv64` wheels.\n- **Release graph and separate release repository**: `pybox2d/pybox2d` has zero GitHub Actions workflows and only an obsolete `.travis.yml` from March 2020. On 2024-11-29 (`#126`, `#132`), sole maintainer and PyPI owner `@kne` (`sirkne`) built and released all modern `Box2D` 2.3.10 PyPI wheels from the separate repository `pybox2d/pybox2d-wheels` (`.github/workflows/wheels.yml`), which checks out tag `2.3.10` of `pybox2d/pybox2d`, overlays `patches/pyproject.toml` and `patches/setup-2.3.10.py`, patches `assertEquals` to `assertEqual` in `library/Box2D/tests/test_joints.py`, and runs `cibuildwheel==2.22.0`. Adding a workflow to `pybox2d/pybox2d` would bypass the project's actual wheel release repository and sit unreviewed in a repository with no commits since 2021-08-02 (`#124`) and unreviewed community PRs (`#138`, `#140`, `#145`, `#146`).\n- **Build system, native sources, and dependencies**: `fork/Box2D/` contains portable C++ and SWIG interface files with no inline assembly or architecture-specific `#ifdef` guards. Runtime dependencies are empty; `setuptools` and `pytest` ship pure-Python `py3-none-any` wheels on PyPI. However, `pybox2d/pybox2d-wheels/patches/pyproject.toml` lists `requires = [\"setuptools<72.2.0\", \"swig\"]`, and public PyPI `swig` 4.3.1 lacks a `riscv64` wheel (sdist only), whereas `https://pypi.riseproject.dev/simple/swig/` provides `swig-4.3.1-py3-none-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl`.\n- **Architecture precedent and fork guards**: In `pybox2d/pybox2d-wheels/.github/workflows/wheels.yml`, Linux wheels currently run on a single `ubuntu-latest` job using default `cibuildwheel` architectures (`x86_64` and `i686`, with no Linux `aarch64` precedent and no fork guards). A future contribution targeting `pybox2d/pybox2d-wheels` should upgrade `cibuildwheel` (to a version supporting `riscv64`, e.g. `>=3.x`) and either add `riscv64` via `docker/setup-qemu-action` + `CIBW_ARCHS_LINUX` on `ubuntu-latest` or a dedicated `ubuntu-24.04-riscv` job, while handling `swig` via system packages in `CIBW_BEFORE_ALL_LINUX` or `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true`.\n- **Contribution rules**: `pybox2d/pybox2d` has no `CONTRIBUTING.md`, no PR template, no CLA/DCO, and informal commit conventions.",
+      "required_changes": [],
+      "why": [
+        "Official PyPI wheels for `Box2D` are built and released from the separate repository `pybox2d/pybox2d-wheels`, not from `pybox2d/pybox2d`.",
+        "`pybox2d/pybox2d` has no GitHub Actions workflows, no release pipeline, no commits since August 2021, and unreviewed community PRs (`#138`, `#140`, `#145`, `#146`).",
+        "The `pybox2d` C++/SWIG source already builds and runs cleanly on `linux/riscv64`, as proven by `conda-forge/pybox2d-feedstock#21` and `riseproject-dev/python-wheels`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web results and upstream GitHub releases/issues for any official pybox2d blog or external release announcements."
+        },
+        "findings": "`pybox2d` has no official blog; release announcements and wheel updates are posted solely on GitHub releases and GitHub issue comments.",
+        "justification": "Verified via web search and upstream GitHub releases/issues that `pybox2d` maintains no project blog; updates are communicated only through GitHub.",
+        "queries": [
+          "web_search 'pybox2d blog OR release announcement OR riscv64'",
+          "inspect pybox2d/pybox2d releases and issue #126/#132 announcements"
+        ],
+        "sources": [
+          {
+            "finding": "Release history consists only of terse GitHub release tags (`2.3.2`, `2.3.10`) with no linked blog posts.",
+            "url": "https://github.com/pybox2d/pybox2d/releases"
+          },
+          {
+            "finding": "The 2024-11-29 PyPI wheel rebuild announcement was posted directly by `@kne` as a GitHub issue comment rather than on a blog.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/126"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all CI configurations in pybox2d/pybox2d (.travis.yml and GitHub Actions workflow list) and the full commit history and workflow of pybox2d/pybox2d-wheels."
+        },
+        "findings": "`pybox2d/pybox2d` has no GitHub Actions workflows and no automated release pipeline; its only CI file is an obsolete `.travis.yml` from March 2020. All modern wheel CI lives in `pybox2d/pybox2d-wheels/.github/workflows/wheels.yml`, which runs `cibuildwheel==2.22.0` on standard GitHub-hosted runners (`ubuntu-latest`, `windows-latest`, `macos-13`, `macos-latest`) with default architectures (Linux `x86_64` and `i686` only; no Linux `aarch64` or `riscv64` precedent) and no fork guards.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) pybox2d/pybox2d",
+          "read fork/.travis.yml and git log for .travis.yml",
+          "github-authenticated get_file_contents pybox2d/pybox2d-wheels .github/workflows/wheels.yml, patches/pyproject.toml",
+          "github-authenticated list_commits pybox2d/pybox2d-wheels perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Only CI file in `pybox2d/pybox2d`; hand-written Travis CI config last updated 2020-03-31 testing Python 3.5-3.8 on Linux x86_64 and macOS via Miniconda. GitHub Actions workflow count is 0.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/.travis.yml"
+          },
+          {
+            "finding": "Official PyPI wheel workflow updated 2024-11-29 by `@kne`: runs `cibuildwheel==2.22.0` on `[ubuntu-latest, windows-latest, macos-13, macos-latest]` with no `CIBW_ARCHS_LINUX`, no QEMU setup, and no fork guards; uploads wheel artifacts for manual PyPI upload.",
+            "url": "https://github.com/pybox2d/pybox2d-wheels/blob/fae08fd6b2a9e0f63228c1d5a39b34c5a2fbb4d7/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Declares `[build-system] requires = [\"setuptools<72.2.0\", \"swig\"]` and `[tool.cibuildwheel] test-requires = \"pytest\"`, `test-command = \"pytest -vv --pyargs Box2D.tests\"`.",
+            "url": "https://github.com/pybox2d/pybox2d-wheels/blob/fae08fd6b2a9e0f63228c1d5a39b34c5a2fbb4d7/patches/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in pybox2d/pybox2d checkout (README.md, INSTALL.md, setup.py) and verified absence of docs/, .github/, and contributing documentation."
+        },
+        "findings": "Documentation in `pybox2d/pybox2d` consists solely of `README.md`, `INSTALL.md`, and the GitHub wiki manual. Both files were last updated in 2020, recommend conda-forge installation, and contain no architecture support matrix, release process documentation, or contributor guidelines.",
+        "highlights": [
+          "`README.md` and `INSTALL.md` were last updated in 2020, recommend conda-forge installation, and contain no architecture support matrix or wheel release guide.",
+          "`pybox2d/pybox2d` has no `CONTRIBUTING.md`, no `docs/` directory, no `.github/` directory, and no pull request template."
+        ],
+        "queries": [
+          "read fork/README.md, fork/INSTALL.md, fork/setup.py, fork/MANIFEST.in",
+          "check fork root for docs/, .github/, CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `conda-forge` installation (`pybox2d`), testbed examples, and links to GitHub issues and the GitHub wiki manual; mentions no RISC-V or wheel release instructions.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/README.md"
+          },
+          {
+            "finding": "Explicitly notes 'This building from source documentation is likely out-of-date. Please consider using conda and installing via conda-forge.' Documents SWIG 3.0+ and `python setup.py build`.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/INSTALL.md"
+          },
+          {
+            "finding": "Hardcodes `box2d_version = '2.3'`, `release_number = 10`, SWIG options, and GCC/MSVC flags (`-I. -Wno-unused` on non-Windows); links only to GitHub and `http://www.box2d.org`.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports/ directory and searched all of projects.yml in riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for box2d or pybox2d."
+        },
+        "findings": "No ecosystem report for `pybox2d` or `Box2D` exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports/` and searching `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `pybox2d` or `box2d`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report matching `pybox2d` or `box2d`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` (182,680 bytes) returned zero lines matching `box2d` or `pybox2d`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project documentation, setup metadata, and issue #99 for mailing lists, forums, or chat channels."
+        },
+        "findings": "`pybox2d` does not operate an official mailing list, Discourse forum, or Google Group; all user support and maintenance communication occurs on GitHub issues.",
+        "justification": "Verified from `README.md`, `INSTALL.md`, `setup.py`, and `#99` that GitHub issues is the sole official communication channel for `pybox2d`, with no project mailing list.",
+        "queries": [
+          "inspect README.md, INSTALL.md, setup.py, and #99 for communication channels",
+          "web_search 'pybox2d mailing list OR google group OR forum OR discourse'"
+        ],
+        "sources": [
+          {
+            "finding": "Directs users exclusively to the GitHub issue tracker (`https://github.com/pybox2d/pybox2d/issues`) with no mailing list or forum listed.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/README.md"
+          },
+          {
+            "finding": "Documents the project's migration from Google Code to GitHub and uses GitHub issues as the sole community channel.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/99"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all recent merged and unmerged PR reviews/comments in pybox2d/pybox2d, maintainer statements in #99/#126/#132, and conda-forge/pybox2d-feedstock maintainer records."
+        },
+        "findings": "Ken Lauer (`@kne`, PyPI user `sirkne`) is the sole maintainer and release owner of `pybox2d/pybox2d` and `pybox2d/pybox2d-wheels`. He has kept `pybox2d/pybox2d` in maintenance-only dormancy since August 2021 (leaving recent PRs `#138`, `#140`, `#145`, `#146` unreviewed) while using `pybox2d/pybox2d-wheels` in November 2024 to rebuild and publish PyPI wheels. On conda-forge, Silvio Traversaro (`@traversaro`) co-maintains `pybox2d-feedstock` and merged `linux-riscv64` support in December 2026.",
+        "highlights": [
+          "Ken Lauer (`@kne`, PyPI `sirkne`) is the sole upstream maintainer and release owner; he rebuilt PyPI wheels via `pybox2d/pybox2d-wheels` in Nov 2024 while leaving `pybox2d/pybox2d` untouched since Aug 2021.",
+          "Recent community PRs to `pybox2d/pybox2d` (`#138`, `#140`, `#145`, `#146`) have received no maintainer review, whereas `conda-forge/pybox2d-feedstock#21` (`linux-riscv64`) was merged by `@traversaro` in Dec 2026."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews) on #112, #115, #120, #124, #140",
+          "github-authenticated issue_read(get_comments) on #99, #126, #132",
+          "github-authenticated get_file_contents conda-forge/pybox2d-feedstock recipe/meta.yaml",
+          "github-authenticated pull_request_read(get) conda-forge/pybox2d-feedstock#21"
+        ],
+        "sources": [
+          {
+            "finding": "`@kne` merged Windows `-fpermissive` fix after brief 'Thanks!' comment; typical lightweight review style on small fixes.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/112"
+          },
+          {
+            "finding": "`@kne` merged `#124` on 2021-08-02 without formal GitHub review comments; this remains the last merged commit in `pybox2d/pybox2d`.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/124"
+          },
+          {
+            "finding": "`@kne` is sole PyPI owner (`sirkne`) and actively responded in Nov 2024 by updating `pybox2d/pybox2d-wheels` and uploading new PyPI wheels rather than modifying `pybox2d/pybox2d` `master`.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/126"
+          },
+          {
+            "finding": "`@traversaro` (co-maintainer of `conda-forge/pybox2d-feedstock` alongside `@kne`) merged `linux-riscv64` support on 2026-12-14.",
+            "url": "https://github.com/conda-forge/pybox2d-feedstock/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all official and downstream release repositories: PyPI Box2D, pybox2d/pybox2d-wheels, conda-forge/pybox2d-feedstock, anaconda.org conda-forge/pybox2d, and pypi.riseproject.dev."
+        },
+        "findings": "Official PyPI wheel publication for `Box2D` 2.3.10 is driven by the separate repository `pybox2d/pybox2d-wheels`, not `pybox2d/pybox2d`. PyPI currently has 53 wheels for `Box2D` 2.3.10 with no sdist and no `linux/riscv64` (or `linux/aarch64`) wheels. By contrast, `conda-forge/pybox2d-feedstock` already publishes `linux-riscv64` packages, and RISE's `pypi.riseproject.dev` hosts `cp312`/`cp313` `manylinux_2_39_riscv64` wheels built from `pybox2d` 2.3.10.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/Box2D/json and https://pypi.org/simple/box2d/",
+          "fetch_content https://pypi.riseproject.dev/simple/box2d/ and https://pypi.riseproject.dev/simple/swig/",
+          "fetch_content https://pypi.org/pypi/swig/4.3.1/json, setuptools/71.1.0/json, pytest/9.0.2/json",
+          "github-authenticated get_file_contents pybox2d/pybox2d-wheels .github/workflows/wheels.yml, patches/pyproject.toml",
+          "github-authenticated get_file_contents conda-forge/pybox2d-feedstock conda-forge.yml, recipe/meta.yaml",
+          "fetch_content https://anaconda.org/conda-forge/pybox2d"
+        ],
+        "sources": [
+          {
+            "finding": "`Box2D` 2.3.10 has 53 wheels on PyPI (Linux `x86_64`/`i686` manylinux and musllinux, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`), zero sdists, zero Linux `aarch64` wheels, and zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/box2d/"
+          },
+          {
+            "finding": "Separate official wheel release repository owned by `pybox2d` org; builds `Box2D` 2.3.10 wheels with `cibuildwheel==2.22.0` on GitHub Actions.",
+            "url": "https://github.com/pybox2d/pybox2d-wheels/blob/fae08fd6b2a9e0f63228c1d5a39b34c5a2fbb4d7/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Configures `build_platform: linux_riscv64: linux_64` alongside `linux_aarch64`, `linux_ppc64le`, and `osx_arm64`.",
+            "url": "https://github.com/conda-forge/pybox2d-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "Publishes `pybox2d` 2.3.10 packages for `linux-riscv64`, `linux-aarch64`, `linux-ppc64le`, `linux-64`, `osx-64`, `osx-arm64`, and `win-64`.",
+            "url": "https://anaconda.org/conda-forge/pybox2d"
+          },
+          {
+            "finding": "RISE index hosts `box2d-2.3.10-cp312-cp312-manylinux_2_39_riscv64.whl` and `box2d-2.3.10-cp313-cp313-manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/box2d/"
+          },
+          {
+            "finding": "Public PyPI `swig` 4.3.1 has no `riscv64` wheel (only sdist `swig-4.3.1.tar.gz`), while `https://pypi.riseproject.dev/simple/swig/` hosts `swig-4.3.1-py3-none-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/swig/4.3.1/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the frozen issue description, complete history.json conversation (4 items, 0 comments), and the linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#93` was opened by `@luhenry` (authority) for `pybox2d/pybox2d` (`box2d` 2.3.10) with no follow-up comments or prior planning generations. The linked RISE downstream recipe in `riseproject-dev/python-wheels` builds and tests `box2d` 2.3.10 for `cp312` and `cp313` on `manylinux_2_39_riscv64` with no riscv64-specific patches, confirming the C++/SWIG code works on riscv64.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#93",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-box2d.yml, docs/packages/box2d.yaml, patches/box2d/2.3.10/*"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting riscv64 upstreaming for `pybox2d/pybox2d` (package `box2d`, version 2.3.10) as a Level-0 dependency-graph candidate with no comments yet.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/93"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel workflow builds `box2d` 2.3.10 for `manylinux_riscv64` with `patches: true` and tests via `import Box2D`, `import Box2D.examples`, and `pytest -vv --pyargs Box2D.tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-box2d.yml"
+          },
+          {
+            "finding": "Downstream applies 3 patches to tag 2.3.10: `#120` (already on master), `#124` (already on master), and replacing removed `unittest.TestCase.assertEquals` with `assertEqual` in `library/Box2D/tests/test_joints.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/box2d/2.3.10/0003-tests-replace-removed-unittest-assertEquals-alias.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 115 issues (20 open, 95 closed) in pybox2d/pybox2d and all 0 issues in pybox2d/pybox2d-wheels; read full discussions for maintenance, PyPI wheel publishing, SWIG, and Python version support issues."
+        },
+        "findings": "There are zero RISC-V or `riscv64` issues in either `pybox2d/pybox2d` or `pybox2d/pybox2d-wheels`. Issue history clearly documents two critical facts: `pybox2d/pybox2d` is in minimal maintenance-only mode (`#99`, `#126`, `#144`), and `@kne` builds and releases official PyPI wheels through the separate `pybox2d/pybox2d-wheels` repository (`#126`, `#132`).",
+        "queries": [
+          "github-authenticated list_issues pybox2d/pybox2d state=OPEN perPage=100 (all 20 open issues)",
+          "github-authenticated list_issues pybox2d/pybox2d state=CLOSED perPage=100 (all 95 closed issues)",
+          "github-authenticated search_issues pybox2d/pybox2d query='riscv riscv64 rv64'",
+          "github-authenticated search_issues pybox2d/pybox2d query='arm64 aarch64 wheel pypi cibuildwheel'",
+          "github-authenticated issue_read(get, get_comments) on #99, #126, #132, #141, #144",
+          "github-authenticated list_issues pybox2d/pybox2d-wheels (0 issues)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@kne` (2018-01-15, still open): explicitly states he has not kept up with maintaining pybox2d and is looking for maintainers.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/99"
+          },
+          {
+            "finding": "In reply to `@jkterry1` (Gym maintainer), `@kne` noted no significant development in years (2021-08-02), and on 2024-11-29 announced new PyPI wheels for Python 3.6-3.13 built via `https://github.com/pybox2d/pybox2d-wheels` and conda-forge packages.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/126"
+          },
+          {
+            "finding": "On 2024-11-29 `@kne` directed users away from building from source or using third-party `box2d-py`, pointing to the official PyPI wheels built in `pybox2d/pybox2d-wheels` and conda-forge.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/132"
+          },
+          {
+            "finding": "Opened 2026-02-03 by `@dpinol` reporting `Box2D==2.3.10` is unavailable for Python 3.14 on PyPI (no sdist and wheels stop at cp313); no maintainer response.",
+            "url": "https://github.com/pybox2d/pybox2d/issues/144"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 28 pull requests (open, merged, and closed unmerged) in pybox2d/pybox2d and all 0 pull requests in pybox2d/pybox2d-wheels; inspected bodies, comments, and reviews of recent and build-related PRs."
+        },
+        "findings": "No RISC-V pull requests exist in `pybox2d/pybox2d` or `pybox2d/pybox2d-wheels`. No PR has been merged in `pybox2d/pybox2d` since `#124` on 2021-08-02, and subsequent community PRs (`#138`, `#140`, `#145`, `#146`) received no maintainer review. In `#117`, `@kne` explicitly confirmed that multi-platform wheel CI is handled in `pybox2d/pybox2d-wheels` rather than `pybox2d/pybox2d`.",
+        "queries": [
+          "github-authenticated list_pull_requests pybox2d/pybox2d state=all perPage=100 (all 28 PRs)",
+          "github-authenticated search_pull_requests pybox2d/pybox2d query='riscv OR riscv64 OR rv64'",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews) on #112, #115, #117, #120, #124, #140, #145, #146",
+          "github-authenticated list_pull_requests pybox2d/pybox2d-wheels state=all (0 PRs)"
+        ],
+        "sources": [
+          {
+            "finding": "Last merged PR on `pybox2d/pybox2d` (`master`), merged 2021-08-02 by `@kne` (`Fix #119, DestroyBody may trigger EndContact.`).",
+            "url": "https://github.com/pybox2d/pybox2d/pull/124"
+          },
+          {
+            "finding": "Merged 2021-01-16 by `@kne` (`Run build_ext step before build_py`), fixing setuptools wheel/source builds from a clean checkout.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/120"
+          },
+          {
+            "finding": "Draft PR by `@kne` (opened 2020-04-03, updated 2024-11-29) for Box2D v2.4.2; states pybox2d will remain maintenance-only and checks off wheel CI via `github.com/pybox2d/pybox2d-wheels`.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/117"
+          },
+          {
+            "finding": "Opened 2024-06-28 by `@wangweixuan` to add `pyproject.toml` (PEP-518); received zero maintainer comments or reviews and was closed unmerged on 2025-05-13.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/140"
+          },
+          {
+            "finding": "Opened 2026-12-01 by `@M-Colley` (alongside `#146`); both remain open with no maintainer response.",
+            "url": "https://github.com/pybox2d/pybox2d/pull/145"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata (setup.py, README.md) and PyPI Box2D project_urls for any official pybox2d website."
+        },
+        "findings": "`pybox2d` has no standalone project website; its official homepage in `setup.py`, `README.md`, and PyPI metadata is the GitHub repository itself (`https://github.com/pybox2d/pybox2d`). `box2d.org` is the separate upstream C++ Box2D website by Erin Catto.",
+        "justification": "Verified from `setup.py`, `README.md`, and PyPI `Box2D` metadata that `pybox2d` does not maintain a standalone project website outside GitHub (`https://github.com/pybox2d/pybox2d`).",
+        "queries": [
+          "inspect setup.py, README.md, and PyPI Box2D metadata for project homepage",
+          "fetch_content https://box2d.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Sets `url = \"http://github.com/pybox2d/pybox2d\"` and lists `http://www.box2d.org` only as the upstream C++ Box2D homepage.",
+            "url": "https://github.com/pybox2d/pybox2d/blob/09643321fd363f0850087d1bde8af3f4afd82163/setup.py"
+          },
+          {
+            "finding": "PyPI `project_urls.Homepage` points solely to `http://github.com/pybox2d/pybox2d`.",
+            "url": "https://pypi.org/project/Box2D/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "This plan evaluates `pybox2d/pybox2d` (PyPI distribution `Box2D`, latest release `2.3.10`) for upstream `linux/riscv64` support and recommends parking this contribution.\n\nAlthough `Box2D` 2.3.10 on PyPI lacks `linux/riscv64` wheels (publishing 53 wheels across Linux `x86_64`/`i686`, macOS `x86_64`/`arm64`, and Windows `win32`/`win_amd64`, with no sdist and no Linux `aarch64` wheels), `pybox2d/pybox2d` is not where PyPI wheels are built or released. `pybox2d/pybox2d` has zero GitHub Actions workflows, only an unmaintained `.travis.yml` last updated in March 2020, no commits on `master` since August 2021 (`09643321fd`), and no releases since April 2020 (`2.3.10`).\n\nOfficial PyPI wheels for `Box2D` 2.3.10 were rebuilt and uploaded on 2024-11-29 from the separate repository `pybox2d/pybox2d-wheels` (`.github/workflows/wheels.yml`), which checks out tag `2.3.10` of `pybox2d/pybox2d`, overlays `patches/pyproject.toml` and `patches/setup-2.3.10.py`, patches `assertEquals` to `assertEqual` in `library/Box2D/tests/test_joints.py`, and runs `cibuildwheel==2.22.0`. Meanwhile, the `pybox2d` C++/SWIG codebase already builds and passes tests cleanly on `linux/riscv64` without architecture-specific source changes, as proven by both `conda-forge/pybox2d-feedstock#21` (merged 2026-12-14) and RISE's downstream `riseproject-dev/python-wheels` `build-box2d.yml` recipe. Advancing official PyPI `riscv64` wheels therefore requires targeting `pybox2d/pybox2d-wheels`, not `pybox2d/pybox2d`.",
+    "tracking_issue_description_digest": "d166604ece23682d7aed402ad10cd1f655072a647c842366088b763ee2241645"
+  },
+  "digests": {
+    "artifact": "sha256:4e8c004da27008dfc112e0bc7d73f65e73cc1feefa397be59e5daad274ed1ae7"
+  },
+  "evidence_id": "plan-pybox2d--pybox2d--93-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking pybox2d/pybox2d. Official PyPI wheels for Box2D 2.3.10 are built in the separate repository pybox2d/pybox2d-wheels (not pybox2d/pybox2d, which has zero GitHub Actions workflows and has been dormant since August 2021). The pybox2d C++/SWIG codebase already builds and passes tests cleanly on linux/riscv64 (confirmed by conda-forge/pybox2d-feedstock#21 and riseproject-dev/python-wheels). A follow-up request should target pybox2d/pybox2d-wheels to add riscv64 manylinux wheel builds."
+}

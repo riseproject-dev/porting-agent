@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-21T22:18:30.289931+00:00",
+  "cause": {
+    "id": "50877667746",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "branch_head": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "patch adds forbidden workflow content",
+    "check_stage": "worker_gate",
+    "from_state": "development.agent_running",
+    "head": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "previous_head": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "report_evidence_id": "report-chia-network--chialisp--104-r1-50877667746",
+    "result_status": "pushed",
+    "to_state": "development.fix_needed",
+    "verb": "reject_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 1
+  },
+  "kind": "reject_pushed_patch",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50912499906
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 2
+  }
+}

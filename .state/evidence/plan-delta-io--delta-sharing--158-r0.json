@@ -1,0 +1,714 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "11bd71901bbe5b1630ceea73d27597364c9af683",
+              "version": "v4.2.2"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "version": "v4.6.2"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "version": "v4.6.2"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04, ubuntu-22.04, macos-latest, windows-latest]\n        python-version: [\"3.10\"]\n        arch: [x86_64, arm64]\n        exclude:\n          - os: ubuntu-latest\n            arch: arm64\n          - os: ubuntu-24.04\n            arch: arm64\n          - os: ubuntu-22.04\n            arch: arm64\n          - os: windows-latest\n            arch: arm64",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-kernel-wheels.yml",
+          "proposed_change": "--- a/.github/workflows/build-kernel-wheels.yml\n+++ b/.github/workflows/build-kernel-wheels.yml\n@@ -29,6 +29,10 @@ jobs:\n             arch: arm64\n           - os: windows-latest\n             arch: arm64\n+        include:\n+          - os: ubuntu-24.04-riscv\n+            python-version: \"3.12\"\n+            arch: riscv64\n \n     steps:\n       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2\n@@ -80,6 +84,13 @@ jobs:\n           uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release\n         shell: bash\n \n+      - name: Build wheel (riscv64 Linux Ubuntu 24.04)\n+        if: matrix.os == 'ubuntu-24.04-riscv'\n+        run: |\n+          cd python\n+          uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release\n+        shell: bash\n+",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[Python] Bump rustls-webpki and certifi to distrust compromised eMudhra CAs (#1020)",
+          "Fix build-kernel-wheels workflow (#952)",
+          "Bump Rust wrapper version to 0.3.3 (#989)",
+          "Re-enable build-kernel-wheels.yml with pipx and upgraded actions (#899)",
+          "Remove unused openssl dependency of delta-kernel-rust-sharing-wrapper (#948)"
+        ],
+        "observations": "PRs are squash-merged with `(#N)` appended to the subject. Many commits use an optional bracketed component tag (`[Python]`, `[CI]`, `[Test]`, `[Docs]`) followed by imperative mood (`Add ...`, `Fix ...`, `Bump ...`), while others omit the bracketed tag (`Fix build-kernel-wheels workflow (#952)`). Zero of the 120 sampled titles end with a period. Although only 30/120 historical squash commits retained a `Signed-off-by:` trailer, `CONTRIBUTING.md` explicitly mandates DCO 1.1 sign-off on all submitted commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": true,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[Python]",
+            "[CI]",
+            "[Client]",
+            "[Protocol]",
+            "[Test]",
+            "[Docs]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "a50610f1cb27..9561151848bd (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`a50610f1cb27..9561151848bd`): median title length 62 chars, p90 80, max 116; 0/120 end with a period; 95/120 have bodies; 30/120 carry `Signed-off-by:`.",
+            "url": "https://github.com/delta-io/delta-sharing/commits/9561151848bd1e7a20b0dd185d284d67d13ba918"
+          },
+          {
+            "finding": "Explicitly requires DCO 1.1 `Signed-off-by:` trailer on every commit.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/CONTRIBUTING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 116,
+          "median": 62,
+          "p90": 80
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains TSC governance, requires prior issue discussion only for major features (>100 LOC or user-facing behavior changes), requires DCO 1.1 `Signed-off-by:` trailers on every commit, and documents `uv sync`, `uv run maturin develop`, `uv run dev/lint-python`, and `uv run dev/pytest`.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Add a DCO 1.1 `Signed-off-by: Real Name <email>` trailer to every commit (`git commit -s`).",
+          "Small patches and bug fixes (<100 LOC, no user-facing behavior change) do not require prior issue discussion.",
+          "Use `uv` for Python dependency management (`cd python && uv sync`, `uv run dev/lint-python`, `uv run dev/pytest`).",
+          "Do not use unpinned actions or raw `pip install` in GitHub Actions workflows; pin all actions by full commit SHA and keep `permissions: read-all`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains governance, communication threshold (>100 LOC for major features), DCO 1.1 sign-off rule, and Python `uv` development instructions.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` (and root checkout `find`) confirms no `PULL_REQUEST_TEMPLATE` file or directory exists.",
+            "url": "https://github.com/delta-io/delta-sharing/tree/9561151848bd1e7a20b0dd185d284d67d13ba918/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep every GitHub Action pinned to its full 40-character commit SHA and preserve top-level `permissions: read-all`.",
+          "Use `uv sync --frozen --only-group dev` and `uv run --no-sync maturin build` rather than raw `pip install`.",
+          "Ensure each matrix job produces a distinct wheel filename and artifact name (`wheel-${{ matrix.os }}-${{ matrix.arch }}`) so the `merge` job never overwrites another wheel.",
+          "Verify the built `riscv64` wheel can be imported and constructs `Table` and `PythonInterface` cleanly."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "linzhou-db",
+              "littlegrasscao",
+              "PatrickJin-db",
+              "chakankardb",
+              "wchau",
+              "mengxi-chen88"
+            ],
+            "path": ".github/workflows/build-kernel-wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal diffs, `uv sync --frozen` instead of unpinned `pip install`, clean artifact naming without collisions (see `#1025`), and verified wheel build/import tests.",
+                "login": "PatrickJin-db",
+                "review_urls": [
+                  "https://github.com/delta-io/delta-sharing/pull/913#pullrequestreview-4102419516",
+                  "https://github.com/delta-io/delta-sharing/pull/911#pullrequestreview-4092777023"
+                ],
+                "role": "CODEOWNERS maintainer and primary Python/Rust wrapper owner"
+              },
+              {
+                "expectations": "Expects org CI security compliance: SHA-pinned actions, `permissions: read-all`, and `uv` frozen installs.",
+                "login": "linzhou-db",
+                "review_urls": [
+                  "https://github.com/delta-io/delta-sharing/pull/952#pullrequestreview-4366399141",
+                  "https://github.com/delta-io/delta-sharing/pull/943#pullrequestreview-4229865049"
+                ],
+                "role": "CODEOWNERS maintainer and CI/security lead"
+              },
+              {
+                "expectations": "Checks that only intended files change and that wheel builds pass across all matrix platforms.",
+                "login": "littlegrasscao",
+                "review_urls": [
+                  "https://github.com/delta-io/delta-sharing/pull/899#pullrequestreview-4078890677",
+                  "https://github.com/delta-io/delta-sharing/pull/1020#pullrequestreview-5660574063"
+                ],
+                "role": "CODEOWNERS maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/build-kernel-wheels.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `@linzhou-db`, `@littlegrasscao`, `@PatrickJin-db`, `@chakankardb`, `@wchau`, and `@mengxi-chen88` as owners of `/.github/`.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@PatrickJin-db` reviewed `@linzhou-db`'s workflow/uv changes with detailed feedback on lockfiles, Python version pinning, and test dependencies.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/913"
+          },
+          {
+            "finding": "`@littlegrasscao` reviewed and approved `build-kernel-wheels.yml` security hardening.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/899"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "delta-io--delta-sharing/158",
+    "dependency_graph": {
+      "assessment": "`delta-kernel-rust-sharing-wrapper` `0.3.4` has zero Python runtime dependencies and is a direct dependency of `delta-sharing` `1.5.0`, with all build dependencies available for `riscv64` on public PyPI. Comparing the graph with the checkout confirms `python/delta-kernel-rust-sharing-wrapper/pyproject.toml` declares only `maturin>=1.0,<2.0` as its build backend (and `python/uv.lock` locks `maturin==1.12.6` with `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`, plus 23 pure-Python `dev` group packages). The graph omits Cargo crate dependencies, which were audited directly from `python/delta-kernel-rust-sharing-wrapper/Cargo.toml` and `Cargo.lock` (`pyo3 0.26.0`, `delta_kernel 0.22.0`, `arrow 57.3.0`, `object_store 0.12.5`, `aws-lc-sys 0.46.0`, `ring 0.17.14`, `zstd-sys 2.0.16`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/delta-kernel-rust-sharing-wrapper",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?pkg ?rel ?target ?targetName WHERE {\n  {\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/delta-kernel-rust-sharing-wrapper/0.3.4> AS ?pkg)\n    ?pkg ?rel ?target .\n    FILTER(?rel IN (core:dependsOn, core:hasDirectDependency, core:requires, core:producedBinary, core:hasVersion, core:isVersionOf))\n    OPTIONAL { ?target core:identityName ?targetName }\n  } UNION {\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/delta-kernel-rust-sharing-wrapper> AS ?pkg)\n    ?pkg core:isDirectDependencyOf ?target .\n    BIND(core:isDirectDependencyOf AS ?rel)\n    OPTIONAL { ?target core:packageName ?targetName }\n  } UNION {\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/delta-sharing/1.5.0> AS ?pkg)\n    ?pkg core:dependsOn ?target .\n    BIND(core:dependsOn AS ?rel)\n    OPTIONAL { ?target core:identityName ?targetName }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "package": "delta-kernel-rust-sharing-wrapper",
+        "produced_binaries": [
+          "delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-manylinux_2_28_x86_64.whl",
+          "delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-macosx_10_12_x86_64.whl",
+          "delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-macosx_11_0_arm64.whl",
+          "delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-win_amd64.whl"
+        ],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/delta-sharing/1.5.0"
+        ],
+        "version": "0.3.4"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`delta-io/delta-sharing` hosts the Delta Sharing protocol, Spark connector, and Python connector with Rust extension `delta-kernel-rust-sharing-wrapper`.",
+      "PyPI `delta-kernel-rust-sharing-wrapper` `0.3.4` ships x86_64 Linux, macOS, and Windows wheels plus an sdist, with no `riscv64` wheel.",
+      "All `dev` build deps in `python/uv.lock` are pure-Python or ship `riscv64` wheels on PyPI (`maturin==1.12.6`), needing no external index.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` build row to `.github/workflows/build-kernel-wheels.yml`.",
+      "Next: add the `ubuntu-24.04-riscv` matrix row and build/smoke-test steps on the fork and verify the wheel builds on `riscv64`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Patrick Jin (`@PatrickJin-db`)",
+        "role": "CODEOWNERS maintainer for `/.github/` and `python/delta-kernel-rust-sharing-wrapper/`; primary author and reviewer of recent Rust wrapper releases (`0.3.3`, `0.3.4`) and wheel workflow fixes.",
+        "sources": [
+          "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/CODEOWNERS",
+          "https://github.com/delta-io/delta-sharing/pull/1020",
+          "https://github.com/delta-io/delta-sharing/pull/1025"
+        ]
+      },
+      {
+        "name": "Lin Zhou (`@linzhou-db`)",
+        "role": "CODEOWNERS maintainer for `/.github/` and Python packaging; led the `uv` migration (`#913`), action SHA-pinning (`#899`), and `Cargo.lock` tracking (`#911`).",
+        "sources": [
+          "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/CODEOWNERS",
+          "https://github.com/delta-io/delta-sharing/pull/913",
+          "https://github.com/delta-io/delta-sharing/pull/899"
+        ]
+      },
+      {
+        "name": "Littlegrass Cao (`@littlegrasscao`)",
+        "role": "CODEOWNERS maintainer for `/.github/` and Python/Rust wrapper paths; regular reviewer of wheel workflow and Rust wrapper PRs.",
+        "sources": [
+          "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/CODEOWNERS",
+          "https://github.com/delta-io/delta-sharing/pull/899#pullrequestreview-4078890677",
+          "https://github.com/delta-io/delta-sharing/pull/1020#pullrequestreview-5660574063"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- `delta-kernel-rust-sharing-wrapper` wheel build (`.github/workflows/build-kernel-wheels.yml`): sets up Python and `uv` via `astral-sh/setup-uv`, runs `cd python && uv sync --frozen --only-group dev`, then `uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release`, and uploads `python/delta-kernel-rust-sharing-wrapper/target/wheels/*.whl` to the `merge` job (`all-wheels`).\n- `delta-sharing` Python connector build (`dev/python_release.sh`, `dev/release.sh`): runs `cd python && uv build` using `setuptools` (`python/pyproject.toml`).\n- Python CI (`.github/workflows/build-and-test.yml`, `python` job on `ubuntu-24.04` with Python 3.10 and 3.11): installs Java 17 and `uv`, runs `uv sync --frozen`, compiles `opensharingTestServer` via `./build/sbt`, and executes `uv run dev/lint-python` and `uv run dev/pytest`.\n- Scala/Spark CI (`.github/workflows/build-and-test.yml`): runs `./build/sbt client/test spark/test` (Scala 2.13) and `./build/sbt ++2.12.18 client/test` (Scala 2.12) on `ubuntu-24.04` with Zulu Java 17.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv",
+        "setuptools",
+        "sbt"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "Scala"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `0.3.4` lists `delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-manylinux_2_28_x86_64.whl`, `macosx_10_12_x86_64.whl`, `macosx_11_0_arm64.whl`, `win_amd64.whl`, and `0.3.4.tar.gz`; no `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "delta-kernel-rust-sharing-wrapper",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/delta-kernel-rust-sharing-wrapper/0.3.4/"
+        },
+        {
+          "evidence": "PyPI JSON for `1.5.0` ships a pure-Python wheel (`delta_sharing-1.5.0-py3-none-any.whl`) and sdist, which declares `delta-kernel-rust-sharing-wrapper<1.0,>=0.3.4` as a required dependency.",
+          "kind": "pypi",
+          "name": "delta-sharing",
+          "riscv64": "not_applicable",
+          "url": "https://pypi.org/project/delta-sharing/1.5.0/"
+        },
+        {
+          "evidence": "GitHub Releases publish release notes and tags (`py-v1.5.0`, `v1.5.0`, `py-v1.4.3`) rather than architecture-specific binary wheel assets.",
+          "kind": "github_release",
+          "name": "delta-io/delta-sharing",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/delta-io/delta-sharing/releases"
+        }
+      ],
+      "riscv64_toolchain": "- Rust: `riscv64gc-unknown-linux-gnu` is a Tier 2 with Host Tools target in rustc/rustup (verified `rustc 1.100.1` preinstalled on `ubuntu-24.04-riscv` reproduction image). `Cargo.toml` uses Rust edition 2021, `pyo3 0.26.0` (`abi3-py310`), `delta_kernel 0.22.0` (`default-engine-rustls`, `arrow-57`), `arrow 57.3.0`, `object_store 0.12.5`, and `url 2`.\n- Native `-sys` crates in `Cargo.lock`: `aws-lc-sys 0.46.0` (pregenerated `riscv64` bindings per `aws/aws-lc-rs#714` and `aws/aws-lc-rs#735`; requires `pkg-config` and `cmake`/C compiler, all present on `ubuntu-24.04-riscv`), `ring 0.17.14`, and `zstd-sys 2.0.16+zstd.1.5.7`. OpenSSL was removed in `#948`.\n- Python and `uv`: `astral-sh/setup-uv` (`v10.4.2`, pinned in `build-kernel-wheels.yml`) maps `riscv64` to `riscv64gc` in `src/utils/platforms.ts`. `maturin==1.12.6` in `python/uv.lock` already includes `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI, and all 23 other `dev` group packages are pure-Python `none-any` wheels. Because `Cargo.toml` enables `pyo3` `abi3-py310`, building on `ubuntu-24.04-riscv` with Python 3.12 (system Python `3.12.3`) or Python 3.10 produces a `cp310-abi3` wheel.\n- Docker reproduction note: running `pip install` inside QEMU user-mode emulation (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) timed out after 60s on network/emulation overhead, so the reproduction image verified toolchain presence (`uname -m` = `riscv64`, `Python 3.12.3`, `rustc 1.100.1`, `cargo`, `gcc`, `cmake`, `pkg-config`) while buildability on native `ubuntu-24.04-riscv` is corroborated by `riseproject-dev/python-wheels` building `0.3.3`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-kernel-wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/build-kernel-wheels.yml` changes on the `riscv64-dev` branch of `riseproject-upstreaming/delta-sharing`.",
+        "Run `build-kernel-wheels.yml` on the fork and confirm `ubuntu-24.04-riscv` produces a valid `cp310-abi3` `manylinux_*_riscv64.whl` that passes the import smoke test and merges cleanly into `all-wheels`.",
+        "Prepare a concise, DCO-signed single-commit upstream PR to `delta-io/delta-sharing`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build-kernel-wheels.yml` is the sole workflow that builds `delta-kernel-rust-sharing-wrapper` wheels. Adding an `ubuntu-24.04-riscv` (`arch: riscv64`) matrix `include` entry and a matching `Build wheel (riscv64 Linux Ubuntu 24.04)` step builds the `cp310-abi3` `manylinux` `riscv64` wheel using `uv sync --frozen --only-group dev` and `maturin build`.",
+          "paths": [
+            ".github/workflows/build-kernel-wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`delta-kernel-rust-sharing-wrapper` has no dedicated unit test suite (`.github/workflows/build-and-test.yml` runs full Spark/OpenSharing integration tests on `ubuntu-24.04` x86_64). A lightweight smoke-test step on the built `riscv64` wheel in `.github/workflows/build-kernel-wheels.yml` (installing the wheel and verifying `Table` and `PythonInterface` construction, matching `riseproject-dev/python-wheels`) validates the artifact without touching `build-and-test.yml`.",
+          "paths": [
+            ".github/workflows/build-kernel-wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `merge` job in `.github/workflows/build-kernel-wheels.yml` merges all `wheel-*` artifacts into `all-wheels`, which maintainers use for manual PyPI uploads. Because `wheel-ubuntu-24.04-riscv-riscv64` matches `wheel-*` and produces a distinct `*_riscv64.whl` filename, no changes to `dev/python_release.sh` or `dev/release.sh` are required.",
+          "paths": [
+            ".github/workflows/build-kernel-wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`python/delta-kernel-rust-sharing-wrapper/pyproject.toml`, `Cargo.toml`, `python/pyproject.toml`, and `python/uv.lock` require no changes: `Cargo.toml` already enables `pyo3` `abi3-py310`, and `python/uv.lock` already locks `maturin==1.12.6` with its public-PyPI `manylinux_2_31_riscv64` wheel.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `python/README.md`, and `python/delta-kernel-rust-sharing-wrapper/README.md` direct users to PyPI for available prebuilt wheels and do not hardcode an architecture list, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`python/delta-kernel-rust-sharing-wrapper/src/lib.rs` is 211 lines of pure architecture-independent Rust/PyO3 bindings with no assembly or target-arch gates, and all native `-sys` crates in `Cargo.lock` (`aws-lc-sys 0.46.0`, `ring 0.17.14`, `zstd-sys 2.0.16`) support `riscv64gc-unknown-linux-gnu`.",
+          "paths": []
+        }
+      ],
+      "rationale": "- **Release coverage**: `delta-kernel-rust-sharing-wrapper` `0.3.4` on PyPI ships `cp310-abi3` wheels only for `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, and `win_amd64` (plus an sdist). `delta-sharing` `1.5.0` is pure-Python (`py3-none-any.whl`) and requires `delta-kernel-rust-sharing-wrapper>=0.3.4,<1.0`, so Linux `riscv64` users currently fall back to slow from-source Rust builds.\n- **Architecture precedent and runner topology**: `.github/workflows/build-kernel-wheels.yml` uses dedicated native runners per OS/architecture (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04`, `macos-latest`, `windows-latest`) rather than a shared `ubuntu-latest` + QEMU/cibuildwheel matrix. Therefore, adding an `include` row with `os: ubuntu-24.04-riscv` and `arch: riscv64` matches the established native-per-architecture topology. (Note: open community PR `#879` for Linux ARM64 only removed `exclude` lines without switching to an ARM64 runner and remains unreviewed; our `ubuntu-24.04-riscv` entry avoids that flaw.)\n- **Build dependencies and toolchain**: `build-kernel-wheels.yml` installs `uv` via `astral-sh/setup-uv` (`v10.4.2`, which supports `riscv64` via `riscv64gc`), then runs `uv sync --frozen --only-group dev`. Auditing all 24 packages in the `dev` group in `python/uv.lock` confirms 23 are pure-Python `none-any` wheels and `maturin==1.12.6` already includes `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI. No `PIP_EXTRA_INDEX_URL` / `UV_EXTRA_INDEX_URL` for `pypi.riseproject.dev` is required. On `ubuntu-24.04-riscv`, if `uv` cannot download a standalone Python `3.10` build for `riscv64`, using `python-version: \"3.12\"` (or system Python `3.12.3`) still produces a `cp310-abi3` wheel because `Cargo.toml` unconditionally sets `pyo3` `features = [\"abi3-py310\"]`.\n- **Release graph and fork guards**: `build-kernel-wheels.yml` triggers on `push` and `pull_request` for `.github/workflows/**` and `python/delta-kernel-rust-sharing-wrapper/**`, has no fork guards, and merges all `wheel-*` artifacts into `all-wheels`. Maintainers upload wheels from `all-wheels` (or container builds) manually to PyPI; adding `wheel-ubuntu-24.04-riscv-riscv64` produces a distinct `manylinux_2_39_riscv64` wheel filename that merges cleanly without colliding with x86_64 wheels (respecting `#1025`).\n- **Risks**: (1) `aws-lc-sys 0.46.0` (bumped in `#1020`) requires `pkg-config` and `cmake`/C compiler, which are preinstalled on `ubuntu-24.04-riscv`, and has pregenerated `riscv64` bindings, though the worker should verify the `0.3.4` build end-to-end on the native runner. (2) Maintainers have not yet reviewed the open Linux ARM64 PR `#879`, so keeping the PR minimal, SHA-pinned, DCO-signed, and verified with a wheel smoke test maximizes mergeability.",
+      "required_changes": [
+        "Add an `include` entry for `os: ubuntu-24.04-riscv`, `arch: riscv64` (with `python-version: \"3.12\"` or `\"3.10\"` as supported by `astral-sh/setup-uv` on `riscv64`) to the `build` job matrix in `.github/workflows/build-kernel-wheels.yml`.",
+        "Add a `Build wheel (riscv64 Linux Ubuntu 24.04)` step guarded by `if: matrix.os == 'ubuntu-24.04-riscv'` that runs `cd python && uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release`.",
+        "Add a lightweight smoke-test step for `matrix.os == 'ubuntu-24.04-riscv'` that installs the built wheel and verifies `import delta_kernel_rust_sharing_wrapper` plus `Table` and `PythonInterface` instantiation.",
+        "Ensure the workflow preserves SHA-pinned actions, `permissions: read-all`, and DCO 1.1 `Signed-off-by:` on the commit."
+      ],
+      "why": [
+        "`delta-kernel-rust-sharing-wrapper` `0.3.4` on PyPI has no `riscv64` wheel, and `delta-sharing` `1.5.0` depends on it.",
+        "`.github/workflows/build-kernel-wheels.yml` uses a native-per-architecture runner topology with no fork guards, so adding an `ubuntu-24.04-riscv` row is a minimal, bounded change.",
+        "Every `dev` build dependency in `python/uv.lock` is pure-Python or already ships a `riscv64` wheel on public PyPI (`maturin==1.12.6`), requiring no external index.",
+        "All Rust wrapper code is architecture-independent and `riseproject-dev/python-wheels` already proves `0.3.3` builds and imports on `ubuntu-24.04-riscv`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Delta Lake blog index at https://delta.io/blog/."
+        },
+        "findings": "The official Delta Lake blog (`https://delta.io/blog/`) focuses on Delta Lake releases, Unity Catalog APIs, and Delta Kernel engine integrations, with no posts on RISC-V support or Python wheel architecture policy.",
+        "queries": [
+          "fetch_content(url='https://delta.io/blog/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Delta Lake blog covers Delta Lake 4.x releases, Unity Catalog Delta API, and Delta Kernel integrations (e.g., ClickHouse, Flink); no posts mention RISC-V or `delta-kernel-rust-sharing-wrapper` wheel builds.",
+            "url": "https://delta.io/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all GitHub Actions workflows, inspected the 15 most recent runs of build-kernel-wheels.yml, and traced the full git history of .github/workflows/build-kernel-wheels.yml and python/delta-kernel-rust-sharing-wrapper/."
+        },
+        "findings": "The `build-kernel-wheels.yml` workflow is healthy (all 15 recent runs succeeded), has no fork guards, and uses a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-22.04`, `macos-latest`, `windows-latest`) rather than a shared QEMU/cibuildwheel job. Every action reference is pinned by full 40-character commit SHA per org policy (`#899`), top-level `permissions: read-all` is set (`#886`), and `maturin` is installed via `uv sync --frozen --only-group dev` rather than `pip install` (`#888`, `#899`, `#913`).",
+        "queries": [
+          "actions_list(owner='delta-io', repo='delta-sharing', method='list_workflows')",
+          "actions_list(owner='delta-io', repo='delta-sharing', method='list_workflow_runs', resource_id='build-kernel-wheels.yml')",
+          "git -C fork log -- .github/workflows/build-kernel-wheels.yml python/delta-kernel-rust-sharing-wrapper/"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written workflow using native per-OS runners (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04`, `macos-latest`, `windows-latest`), SHA-pinned actions (`actions/checkout@v4.2.2`, `astral-sh/setup-uv@v10.4.2`, `actions/upload-artifact@v4.6.2`), `permissions: read-all`, no fork guards, and a `merge` job collecting `wheel-*` into `all-wheels`.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/workflows/build-kernel-wheels.yml"
+          },
+          {
+            "finding": "Recent `build-kernel-wheels.yml` run (#618, 2026-12-16) completed with `success` in ~8 minutes; all 15 recent runs on `main` and PRs succeeded.",
+            "url": "https://github.com/delta-io/delta-sharing/actions/runs/49930493678"
+          },
+          {
+            "finding": "Main CI runs Scala 2.13, Scala 2.12, and Python 3.10/3.11 jobs on `ubuntu-24.04` with Java 17 and OpenSharing test server; no fork guards.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/workflows/build-and-test.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read root README.md, CONTRIBUTING.md, python/README.md, python/delta-kernel-rust-sharing-wrapper/README.md, .github/CODEOWNERS, and dev release scripts in full."
+        },
+        "findings": "`CONTRIBUTING.md` requires DCO 1.1 `Signed-off-by:` lines on commits and specifies that small patches (<100 LOC, non-user-facing) do not require prior issue discussion. `README.md` and `python/README.md` refer users to PyPI for prebuilt wheel platforms and do not hardcode an architecture list, so no documentation edits are required. `.github/CODEOWNERS` protects `/.github/` with six maintainers.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires DCO 1.1 `Signed-off-by:` trailers; patches under 100 LOC do not require prior issue discussion.",
+          "`.github/CODEOWNERS` requires review from the maintainer group (`@PatrickJin-db`, `@linzhou-db`, `@littlegrasscao`, etc.) for `/.github/`.",
+          "`README.md` and `python/README.md` point users to PyPI for wheel availability without hardcoding an architecture matrix."
+        ],
+        "queries": [
+          "read(fork/CONTRIBUTING.md)",
+          "read(fork/README.md)",
+          "read(fork/python/README.md)",
+          "read(fork/python/delta-kernel-rust-sharing-wrapper/README.md)",
+          "read(fork/.github/CODEOWNERS)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents TSC governance, requires DCO 1.1 `Signed-off-by:` trailer on commits, requires prior discussion only for major features (>100 LOC or user-facing changes), and documents `uv` setup and test commands.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Notes Linux glibc >= 2.31 for automatic `delta-kernel-rust-sharing-wrapper` wheel installation and links to PyPI for available wheel environments; does not enumerate supported CPU architectures.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/README.md"
+          },
+          {
+            "finding": "Assigns `@linzhou-db`, `@littlegrasscao`, `@PatrickJin-db`, `@chakankardb`, `@wchau`, and `@mengxi-chen88` as code owners for `/.github/`, `python/pyproject.toml`, `python/uv.lock`, and `python/delta-kernel-rust-sharing-wrapper/`.",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/.github/CODEOWNERS"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file for 'delta', 'delta-sharing', and 'delta-kernel-rust-sharing-wrapper'."
+        },
+        "findings": "No ecosystem report exists for `delta-io/delta-sharing` or `delta-kernel-rust-sharing-wrapper` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and scanning `riseproject-dev/sw-ecosystem/projects.yml` for any `delta` entry; neither contains a report or entry for `delta-sharing` or `delta-kernel-rust-sharing-wrapper`.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Full directory listing contains no report matching `delta-sharing`, `delta-kernel`, or `delta-io`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Zero matches for `delta` in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered delta-users@googlegroups.com from python/pyproject.toml and fetched the public archive page at https://groups.google.com/g/delta-users."
+        },
+        "findings": "The `delta-users@googlegroups.com` mailing list (listed in `python/pyproject.toml`) primarily posts Delta Lake community meetup announcements and has no discussions regarding RISC-V or `delta-kernel-rust-sharing-wrapper` wheels.",
+        "queries": [
+          "fetch_content(url='https://groups.google.com/g/delta-users')"
+        ],
+        "sources": [
+          {
+            "finding": "Delta Lake Users and Developers Google Group carries community meetup announcements and general Delta Lake discussion; recent threads contain no RISC-V or `delta-kernel-rust-sharing-wrapper` wheel discussions.",
+            "url": "https://groups.google.com/g/delta-users"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments across 10 recent Python/CI/wheel PRs (#899, #911, #913, #943, #948, #952, #953, #989, #1020, #1025)."
+        },
+        "findings": "The active maintainers for Python and `.github/workflows/build-kernel-wheels.yml` are `@PatrickJin-db`, `@linzhou-db`, and `@littlegrasscao` (all in `.github/CODEOWNERS`). Reviews consistently enforce org CI security policy (SHA-pinned actions, `permissions: read-all`, using `uv sync --frozen` rather than unpinned `pip install`), minimal diffs, and verified passing wheel builds across all matrix targets.",
+        "highlights": [
+          "`@PatrickJin-db`, `@linzhou-db`, and `@littlegrasscao` review all `.github/workflows/build-kernel-wheels.yml` and Rust wrapper PRs.",
+          "Org CI policy requires SHA-pinned GitHub Actions, `permissions: read-all`, and `uv sync --frozen` instead of raw `pip install`.",
+          "Reviewers expect minimal, focused diffs and green wheel builds on all matrix targets."
+        ],
+        "queries": [
+          "pull_request_read(owner='delta-io', repo='delta-sharing', pullNumber=899|911|913|943|948|952|953|989|1020|1025, method='get_reviews'|'get_review_comments'|'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "`@PatrickJin-db` reviewed `@linzhou-db`'s `uv` migration in detail: requested dependency cooldowns, `.python-version`, keeping `uv.lock` clean, and reusing `project` dependencies in tests.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/913#discussion_r3067204052"
+          },
+          {
+            "finding": "`@littlegrasscao` approved `@linzhou-db`'s re-enabling of `build-kernel-wheels.yml` with SHA-pinned actions and no `pip install` per org CI policy.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/899#pullrequestreview-4078890677"
+          },
+          {
+            "finding": "`@littlegrasscao` approved `@PatrickJin-db`'s `0.3.4` bump after verifying minimal lockfile diffs and passing wheel builds across Linux, Windows, and macOS.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/1020#pullrequestreview-5660574063"
+          },
+          {
+            "finding": "`@linzhou-db` approved `@PatrickJin-db`'s glibc compatibility PR exploring `maturin-action`, showing openness to wheel-build improvements.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/943#pullrequestreview-4229865049"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all delta-io repositories for separate release repos, inspected dev/python_release.sh and dev/release.sh, and verified PyPI JSON files for delta-kernel-rust-sharing-wrapper 0.3.4, delta-sharing 1.5.0, and maturin 1.12.6 plus pypi.riseproject.dev."
+        },
+        "findings": "There is no separate release repository under `delta-io`. `delta-kernel-rust-sharing-wrapper` wheels are built in `.github/workflows/build-kernel-wheels.yml` (collected into the `all-wheels` artifact) and uploaded manually to PyPI by maintainers. Latest PyPI `0.3.4` lacks a `riscv64` wheel. Public PyPI already hosts `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` (locked in `python/uv.lock`), so no `pypi.riseproject.dev` index is needed.",
+        "queries": [
+          "search_repositories(query='org:delta-io sharing OR kernel')",
+          "fetch_content(url='https://pypi.org/pypi/delta-kernel-rust-sharing-wrapper/0.3.4/json')",
+          "fetch_content(url='https://pypi.org/pypi/delta-sharing/1.5.0/json')",
+          "fetch_content(url='https://pypi.org/pypi/maturin/1.12.6/json')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/delta-kernel-rust-sharing-wrapper/')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.3.4` has 4 wheels (`manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`, all `cp310-abi3`) and 1 sdist (`0.3.4.tar.gz`); no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/delta-kernel-rust-sharing-wrapper/0.3.4/json"
+          },
+          {
+            "finding": "Latest release `1.5.0` is pure-Python (`py3-none-any.whl`) and depends on `delta-kernel-rust-sharing-wrapper<1.0,>=0.3.4`.",
+            "url": "https://pypi.org/pypi/delta-sharing/1.5.0/json"
+          },
+          {
+            "finding": "Confirms `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` is published on public PyPI (and already locked in `python/uv.lock`).",
+            "url": "https://pypi.org/pypi/maturin/1.12.6/json"
+          },
+          {
+            "finding": "Releases for `delta-sharing` are cut manually via `uv build`; `delta-kernel-rust-sharing-wrapper` wheels are built in `.github/workflows/build-kernel-wheels.yml` (`all-wheels` artifact) and uploaded manually to PyPI (no separate release repo exists).",
+            "url": "https://github.com/delta-io/delta-sharing/blob/9561151848bd1e7a20b0dd185d284d67d13ba918/dev/python_release.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all history.json conversation entries (4 items, 0 prior plans, 0 prior timeline entries), confirmed 0 comments on riseproject-dev/porting-agent#158, and read the linked downstream recipe and package manifest in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#158` (opened by `@luhenry`, `authority: true`, 0 comments, 0 prior plans or attempts) identifies `delta-kernel-rust-sharing-wrapper` in `delta-io/delta-sharing` as a Level-0 riscv64 upstreaming candidate. While the issue analysed `0.3.3`, upstream has since released `0.3.4` (also without a `riscv64` wheel on PyPI). The downstream `riseproject-dev/python-wheels` workflow successfully built `0.3.3` on `ubuntu-24.04-riscv` and verified it with a smoke test exercising `Table` and `PythonInterface`.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=158, method='get_comments')",
+          "read(/tmp/gh-aw/agent/history.json)",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-delta-kernel-rust-sharing-wrapper.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/delta-kernel-rust-sharing-wrapper.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming for `delta-kernel-rust-sharing-wrapper` in `delta-io/delta-sharing`; notes it is a Level-0 candidate with `maturin<2.0,>=1.0` build requirement and zero runtime dependencies, requiring no `pypi.riseproject.dev` index.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/158"
+          },
+          {
+            "finding": "Downstream recipe builds `delta-kernel-rust-sharing-wrapper` `0.3.3` on `ubuntu-24.04-riscv` via cibuildwheel (`cp310-abi3` and `cp314t`) and runs an import + `Table`/`PythonInterface` smoke test.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-delta-kernel-rust-sharing-wrapper.yml"
+          },
+          {
+            "finding": "Records `0.3.3` built under tag `delta-kernel-rust-sharing-wrapper-v0.3.3-20261103192159` and `0.3.4` queued for `3.11-abi3:manylinux`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/delta-kernel-rust-sharing-wrapper.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in delta-io/delta-sharing for RISC-V, ARM64/aarch64 Linux wheels, and delta-kernel-rust-sharing-wrapper wheel packaging; read all relevant issues and their full comment threads."
+        },
+        "findings": "There are zero upstream issues mentioning RISC-V (`riscv`, `riscv64`, `rv64`) in `delta-io/delta-sharing`. The closest architecture issue is `#880` (open, requesting prebuilt Linux ARM64 wheels for `delta-kernel-rust-sharing-wrapper` to avoid slow from-source Rust builds), which has community upvotes and no maintainer objection or response yet. Issues `#637` and `#819` show maintainers (`@PatrickJin-db`) actively maintain PyPI artifacts for `delta-kernel-rust-sharing-wrapper` and upload sdists when missing.",
+        "queries": [
+          "search_issues(owner='delta-io', repo='delta-sharing', query='riscv riscv64 rv64')",
+          "search_issues(owner='delta-io', repo='delta-sharing', query='arm64 aarch64 linux wheel')",
+          "search_issues(owner='delta-io', repo='delta-sharing', query='delta-kernel-rust-sharing-wrapper wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue requesting prebuilt Linux ARM64 wheels for `delta-kernel-rust-sharing-wrapper`, linked to open PR `#879`; community users (`@pergardebrink`, `@michaeloconnor1717`) pinged `@linzhou-db` in Nov-Dec 2026 with no maintainer reply yet.",
+            "url": "https://github.com/delta-io/delta-sharing/issues/880"
+          },
+          {
+            "finding": "Closed issue about missing sdist for `delta-kernel-rust-sharing-wrapper`; `@PatrickJin-db` resolved it by uploading the sdist to PyPI so unsupported platforms can fall back to building from source with Rust.",
+            "url": "https://github.com/delta-io/delta-sharing/issues/637"
+          },
+          {
+            "finding": "Closed issue reporting missing sdist for `0.3.0`; `@PatrickJin-db` uploaded the missing sdist.",
+            "url": "https://github.com/delta-io/delta-sharing/issues/819"
+          },
+          {
+            "finding": "Open issue requesting sdist and git tags for `delta-kernel-rust-sharing-wrapper`.",
+            "url": "https://github.com/delta-io/delta-sharing/issues/560"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in delta-io/delta-sharing across RISC-V, ARM64/aarch64, build-kernel-wheels, maturin, and delta-kernel-rust-sharing-wrapper; read full PR bodies, diffs, reviews, and review threads for #879, #899, #911, #913, #943, #948, #952, #953, #989, #1020, and #1025."
+        },
+        "findings": "There are zero RISC-V pull requests in `delta-io/delta-sharing`. Recent PR history shows active maintenance of `build-kernel-wheels.yml` and `delta-kernel-rust-sharing-wrapper` by `@PatrickJin-db`, `@linzhou-db`, and `@littlegrasscao`, including migrating to SHA-pinned actions (`#899`), `uv` + `uv.lock` (`#913`), committing `Cargo.lock` (`#911`), removing OpenSSL (`#948`), and bumping to `0.3.4` (`#1020`). Open PR `#1025` shows that `ubuntu-24.04` and `ubuntu-22.04` are the intended native Linux runner rows in `build-kernel-wheels.yml`, and `#899`/`#886` show strict org CI policy requiring SHA-pinned actions and `permissions: read-all`.",
+        "queries": [
+          "search_pull_requests(owner='delta-io', repo='delta-sharing', query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner='delta-io', repo='delta-sharing', query='arm64 OR aarch64 OR build-kernel-wheels OR maturin')",
+          "search_pull_requests(owner='delta-io', repo='delta-sharing', query='delta-kernel-rust-sharing-wrapper OR wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@pergardebrink` attempting to enable Linux ARM64 in `build-kernel-wheels.yml` by removing the `exclude` entries for `ubuntu-*`/`arm64` (note: that PR does not switch `runs-on` to an ARM64 runner and has 0 reviews).",
+            "url": "https://github.com/delta-io/delta-sharing/pull/879"
+          },
+          {
+            "finding": "Open PR by `@PatrickJin-db` proposing to remove duplicate `ubuntu-latest` from `build-kernel-wheels.yml` (keeping `ubuntu-24.04` and `ubuntu-22.04`) and noting that `0.3.3` `manylinux_2_28` was built outside this workflow in a `manylinux_2_28` container.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/1025"
+          },
+          {
+            "finding": "Closed unmerged PR by `@PatrickJin-db` (approved by `@linzhou-db`) exploring `PyO3/maturin-action` with a pinned `manylinux2014_x86_64` container in `build-and-test.yml`; ultimately not merged.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/943"
+          },
+          {
+            "finding": "Merged PR by `@linzhou-db` (reviewed by `@PatrickJin-db`) migrating Python CI and `build-kernel-wheels.yml` to `astral-sh/setup-uv`, `pyproject.toml`, and `uv.lock` with `--exclude-newer` cooldown.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/913"
+          },
+          {
+            "finding": "Merged PR by `@PatrickJin-db` (approved by `@littlegrasscao`) bumping `delta-kernel-rust-sharing-wrapper` to `0.3.4`, `rustls-webpki` to `0.103.16`, `aws-lc-rs` to `1.18.2`, and `aws-lc-sys` to `0.46.0`.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/1020"
+          },
+          {
+            "finding": "Merged PR by `@PatrickJin-db` (approved by `@linzhou-db`) removing the unused OpenSSL dependency from `delta-kernel-rust-sharing-wrapper`.",
+            "url": "https://github.com/delta-io/delta-sharing/pull/948"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Delta Sharing landing page at https://delta.io/sharing/ linked from README.md."
+        },
+        "findings": "The official Delta Sharing website (`https://delta.io/sharing/`) provides protocol overview, connector links, and Linux Foundation governance links, with no discussion of RISC-V or Linux wheel architecture matrices.",
+        "queries": [
+          "fetch_content(url='https://delta.io/sharing/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Delta Sharing website describes the protocol, client connectors (Pandas, Spark, Power BI, Rust), and Linux Foundation governance under the Delta Lake Charter; contains no architecture-specific wheel or RISC-V policy.",
+            "url": "https://delta.io/sharing/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`delta-io/delta-sharing` is the monorepo for the Delta Sharing open protocol, Spark/Scala client connectors, and the `delta-sharing` Python connector, which depends on the PyO3/maturin Rust extension `delta-kernel-rust-sharing-wrapper` (`python/delta-kernel-rust-sharing-wrapper/`). The latest PyPI release `delta-kernel-rust-sharing-wrapper 0.3.4` publishes `cp310-abi3` wheels for `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, and `win_amd64` plus an sdist, but has no `linux/riscv64` (or `linux/aarch64`) wheel. Upstream builds wheels in `.github/workflows/build-kernel-wheels.yml` using dedicated native OS runners (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-22.04`, `macos-latest`, `windows-latest`), `astral-sh/setup-uv`, and `uv sync --frozen --only-group dev` followed by `maturin build`. Every package in the `dev` dependency group in `python/uv.lock` is pure-Python except `maturin==1.12.6`, which already ships `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI and is locked in `python/uv.lock`. All Rust source code in `python/delta-kernel-rust-sharing-wrapper/src/lib.rs` is architecture-independent, `aws-lc-sys 0.46.0` ships pregenerated `riscv64` bindings, and `riseproject-dev/python-wheels` already builds `0.3.3` on `ubuntu-24.04-riscv`. A bounded `configuration_integration` patch adding an `ubuntu-24.04-riscv` matrix row and build/smoke-test steps to `.github/workflows/build-kernel-wheels.yml` advances official `riscv64` wheel building with no fork guards or external PyPI index required.",
+    "tracking_issue_description_digest": "01f5e32639090a966f4a8f21f31a26f82aaacb93c3521ef6dc24bf22011d8d9a"
+  },
+  "digests": {
+    "artifact": "sha256:e38217f6b7a83a307f5242c99c29b04f903d87c1dd3ed599cd1e3273691d8bdc"
+  },
+  "evidence_id": "plan-delta-io--delta-sharing--158-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for delta-kernel-rust-sharing-wrapper in delta-io/delta-sharing: decision is develop (configuration_integration) scoped to .github/workflows/build-kernel-wheels.yml to add a native ubuntu-24.04-riscv matrix row, maturin build step, and import smoke test. All dev dependencies in python/uv.lock are pure-Python or already ship riscv64 wheels on public PyPI (maturin==1.12.6), and no fork guards or external PyPI index are needed."
+}

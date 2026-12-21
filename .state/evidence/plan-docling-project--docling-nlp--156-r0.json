@@ -1,0 +1,811 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "msys2/setup-msys2",
+              "version": "v2"
+            },
+            {
+              "name": "sigstore/gh-action-sigstore-python",
+              "version": "v3.0.0"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "        os:\n          - name: \"ubuntu-24.04\"\n            platform: \"linux\"\n            platform_id: \"manylinux_x86_64\"\n\n          # native arm64 runner: aarch64 wheels used to be cross-built on the\n          # x86_64 runner under QEMU, which is what made these jobs take ~1h\n          - name: \"ubuntu-24.04-arm\"\n            platform: \"linux\"\n            platform_id: \"manylinux_aarch64\"\n\n          - name: \"macos-14\"\n            platform: \"macos\"\n            min_macos_version: \"14\"\n            platform_id: \"macosx_arm64\"\n\n          - name: \"windows-2025\"\n            platform: \"windows\"\n            platform_id: \"win_amd64\"\n\n          - name: \"windows-11-arm\"\n            platform: \"windows\"\n            platform_id: \"win_arm64\"\n\n        exclude:\n          - python-version: \"3.10\"\n            os:\n              name: \"windows-11-arm\"\n              platform: \"windows\"\n              platform_id: \"win_arm64\"\n          - python-version: \"3.11\"\n            os:\n              name: \"windows-11-arm\"\n              platform: \"windows\"\n              platform_id: \"win_arm64\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -64,6 +64,10 @@ jobs:\n             platform: \"linux\"\n             platform_id: \"manylinux_aarch64\"\n \n+          - name: \"ubuntu-24.04-riscv\"\n+            platform: \"linux\"\n+            platform_id: \"manylinux_riscv64\"\n+\n           - name: \"macos-14\"\n             platform: \"macos\"\n             min_macos_version: \"14\"\n@@ -90,6 +94,11 @@ jobs:\n               name: \"windows-11-arm\"\n               platform: \"windows\"\n               platform_id: \"win_arm64\"\n+          - python-version: \"3.10\"\n+            os:\n+              name: \"ubuntu-24.04-riscv\"\n+              platform: \"linux\"\n+              platform_id: \"manylinux_riscv64\"\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: fix linux build with ubuntu 22.04 (#96)",
+          "ci: use ci artifacts, simplify mac builds and publish artifacts together (#94)",
+          "chore: move from poetry to uv (#99)",
+          "feat: fixed the wheels for publish (#101)",
+          "feat: add builds for linux arm64 architecture (#70)"
+        ],
+        "observations": "All recent merged PRs (since late 2024) are squash-merged onto `main` with Conventional Commits titles (lowercase after `<type>: `, no trailing period) and `Signed-off-by:` trailers. `python-semantic-release` (`pyproject.toml`) uses Angular commit parsing (`feat` triggers minor, `fix`/`perf` trigger patch; `ci` triggers no release bump). Using `ci: add linux riscv64 wheel builds` with `Signed-off-by:` matches both Mergify and semantic-release conventions.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": true,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "feat:",
+            "fix:",
+            "chore:",
+            "build:",
+            "docs:",
+            "refactor:",
+            "perf:",
+            "test:",
+            "style:",
+            "revert:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "bb8f1408c6b3a8cc19f82206932826c508e8aea9..b9107f1bad55e271e44f1fd033aad6a146bf67b8 (100 most recent non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`b9107f1b` back to `bb8f1408`): median title length 35, p90 52, max 91; 85/100 include `Signed-off-by:`; 0/100 end with a period; recent 20 commits are 100% Conventional Commits.",
+            "url": "https://github.com/docling-project/docling-nlp/commits/main"
+          },
+          {
+            "finding": "Enforces Conventional Commits prefixes (`fix`, `feat`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) on PR titles merged to `main`.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/mergify.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 91,
+          "median": 35,
+          "p90": 52
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Welcomes external PRs, requires DCO 1.1 `Signed-off-by:` trailers on every commit (`git commit -s`), MIT SPDX license headers on source files, `uv sync --all-extras` and `uv run pytest` for development, `pre-commit run --all-files` for formatting/linting, and maintainer LGTMs.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign off every commit under DCO 1.1 using `git commit -s` (`Signed-off-by: Name <email>`).",
+          "Use a Conventional Commits PR title matching `^(fix|feat|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\\(.+\\))?(!)?:` as enforced by `.github/mergify.yml`.",
+          "Include an MIT SPDX license header in any new source files.",
+          "Run `pre-commit run --all-files` (ruff format/lint, mypy) before submitting changes.",
+          "Use `uv` (`uv sync`, `uv run pytest`) for Python environment and test execution."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root `CONTRIBUTING.md` specifies DCO 1.1 `Signed-off-by:` sign-off, MIT SPDX headers on source files, `uv` workflows, `pre-commit run --all-files`, and LGTM merge approval.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Enforces Conventional Commits PR titles for all PRs targeting `main`.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/mergify.yml"
+          },
+          {
+            "finding": "Configures DCO check with individual remediation commits allowed; paired with `.github/workflows/dco-advisor.yml`.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/dco.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` shows only `actions/`, `scripts/`, `workflows/`, `dco.yml`, and `mergify.yml`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/docling-project/docling-nlp/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the existing native-per-architecture Linux runner topology in `.github/workflows/wheels.yml` rather than re-introducing QEMU.",
+          "Document any Python version matrix exclusion with a concise inline comment (matching the `windows-11-arm` exclusion in `wheels.yml`).",
+          "Ensure all commits carry a DCO `Signed-off-by:` trailer and the PR title uses Conventional Commits (`ci: ...`).",
+          "Verify every built Linux wheel contains the compiled `.so` modules and expected CPython ABI tag without regressing existing platforms."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, idiomatic changes to the existing native-runner matrix, passing wheel CI jobs with `.so` and Python tag checks, Conventional Commits title, and DCO sign-off.",
+                "login": "dolfim-ibm",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038",
+                  "https://github.com/docling-project/docling-nlp/pull/101#pullrequestreview-4992738442"
+                ],
+                "role": "Core maintainer and CI/wheel build owner"
+              },
+              {
+                "expectations": "Expects native runner builds without slow QEMU emulation and clear comments explaining any matrix exclusions (as established in `#99`).",
+                "login": "PeterStaar-IBM",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/70#pullrequestreview-2290252790",
+                  "https://github.com/docling-project/docling-nlp/pull/96#pullrequestreview-2574522372"
+                ],
+                "role": "Primary author and maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Expects cross-platform CMake flags that do not regress Linux x86_64/aarch64, macOS arm64, or Windows builds.",
+                "login": "dolfim-ibm",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038",
+                  "https://github.com/docling-project/docling-nlp/pull/104#pullrequestreview-5101275376"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects clean, well-scoped diffs that pass `pre-commit` and CI wheel builds.",
+                "login": "cau-git",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4962050012"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmake/*",
+            "reviewers": [
+              {
+                "expectations": "Expects external library pins and flags to preserve both `USE_SYSTEM_DEPS=OFF` (wheel builds) and `USE_SYSTEM_DEPS=ON` modes.",
+                "login": "dolfim-ibm",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects clear inline comments explaining compiler or platform-specific flags in `cmake/extlib_*.cmake`.",
+                "login": "PeterStaar-IBM",
+                "review_urls": [
+                  "https://github.com/docling-project/docling-nlp/pull/70#pullrequestreview-2290252790"
+                ],
+                "role": "Primary author and maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/wheels.yml, CMakeLists.txt, and cmake/*"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/docling-project/docling-nlp/tree/main/.github"
+          },
+          {
+            "finding": "`@dolfim-ibm` reviewed and approved changes to `.github/workflows/wheels.yml`, `CMakeLists.txt`, and `cmake/*`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038"
+          },
+          {
+            "finding": "`@cau-git` reviewed and approved `#99`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4962050012"
+          },
+          {
+            "finding": "`@PeterStaar-IBM` reviewed and approved Linux `aarch64` wheel additions in `.github/workflows/wheels.yml` and `cmake/*`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/70#pullrequestreview-2290252790"
+          },
+          {
+            "finding": "`@dolfim-ibm` reviewed and approved `.github/workflows/wheels.yml` publishing fixes.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/101#pullrequestreview-4992738442"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "docling-project--docling-nlp/156",
+    "dependency_graph": {
+      "assessment": "Project graph indexes legacy `deepsearch-glm` 1.0.0 with 10 direct dependencies (all optional extras or Windows-only in 1.0.0) and 0 reverse dependencies; renamed `docling-nlp` is not yet indexed.\n\nComparison with the current `fork/pyproject.toml` (`docling-nlp` 1.5.0):\n- **Build-system dependencies** (not modeled as runtime edges in the graph): `setuptools>=77.0.3` and `pybind11>=2.13.1`, plus `build` group `cibuildwheel`, `delocate`, `wheel`. All are pure-Python (`py3-none-any`) on public PyPI.\n- **Runtime dependencies** (changed since `deepsearch-glm` 1.0.0): `docling-nlp` dropped `deepsearch-toolkit` and `python-dotenv`, promoted `docling-core`, `huggingface-hub`, `pandas`, `pyyaml`, `requests`, `rich`, `tabulate`, `tqdm`, and `typer` to core runtime dependencies (plus `pywin32` on Windows), and kept `matplotlib`, `networkx`, `netwulf`, `docling` as optional extras.\n- **Native C++ dependencies** (fetched at build time by CMake `ExternalProject_Add` / `FetchContent`, absent from PyPI graph): `fmt`, `nlohmann/json`, `loguru`, `cxxopts`, `pcre2`, `fastText`, `utfcpp`, `sentencepiece`, `pugixml`, and `miniz`.\n- **riscv64 availability**: All wheel build-time Python deps are pure-Python on PyPI. Among runtime deps, `pandas`, `numpy`, and `pyyaml` lack public PyPI `riscv64` wheels (only sdists), while `pypi.riseproject.dev` hosts `riscv64` wheels for all three; `wheels.yml` does not install runtime deps during wheel builds.",
+      "canonical_project": "deepsearch-glm",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?p ?o ?dp ?do WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/deepsearch-glm/1.0.0> ?p ?o .\n  FILTER(?p != core:producedBinary)\n  OPTIONAL {\n    FILTER(?p = core:hasDependency)\n    ?o ?dp ?do .\n  }\n} LIMIT 200",
+        "docling_nlp_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/docling-nlp> ?p ?o .\n} LIMIT 50",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?revName ?revVer WHERE {\n  ?rev core:hasDependency ?d .\n  ?d core:dependencyTarget <https://packagegraph.github.io/d/pkg/pypi/index/any/deepsearch-glm> .\n  ?rev core:packageName ?revName .\n  OPTIONAL { ?rev core:hasVersion ?v . ?v core:versionString ?revVer }\n} ORDER BY ?revName ?revVer LIMIT 100"
+      },
+      "result": {
+        "deepsearch_glm_1_0_0_direct_dependencies": [
+          "deepsearch-toolkit",
+          "docling-core",
+          "matplotlib",
+          "pandas",
+          "python-dotenv",
+          "pywin32",
+          "requests",
+          "rich",
+          "tabulate",
+          "tqdm"
+        ],
+        "deepsearch_glm_reverse_dependencies": [],
+        "docling_nlp_present_in_graph": false
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`docling-nlp` (formerly `deepsearch-glm`) is a C++20/pybind11 NLP and Graph Language Model package built with CMake and setuptools.",
+      "Upstream publishes `manylinux_x86_64` and `manylinux_aarch64` wheels on PyPI (`docling-nlp` 1.4.0, legacy `deepsearch-glm` 1.0.0), with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` wheel matrix row in `.github/workflows/wheels.yml`.",
+      "The C++20 codebase is architecture-neutral, and all wheel-build dependencies (`setuptools`, `pybind11`, `cibuildwheel`, `wheel`) are pure Python on PyPI.",
+      "Next step: add `ubuntu-24.04-riscv` (`manylinux_riscv64`) for Python 3.11-3.14 in `.github/workflows/wheels.yml`, excluding 3.10 (`cibuildwheel` < 3.0)."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Peter Staar (`@PeterStaar-IBM`)",
+        "role": "Primary author and maintainer (`pyproject.toml` author, 600+ commits, authored `#99`-`#107`, approved `#70` and `#96`).",
+        "sources": [
+          "https://github.com/docling-project/docling-nlp/blob/main/pyproject.toml",
+          "https://github.com/docling-project/docling-nlp/pull/70#pullrequestreview-2290252790",
+          "https://github.com/docling-project/docling-nlp/pull/96#pullrequestreview-2574522372"
+        ]
+      },
+      {
+        "name": "Michele Dolfi (`@dolfim-ibm`)",
+        "role": "Core maintainer and CI/packaging owner (authored `#70`, `#94`, `#96`; reviewed and approved `#99`, `#100`, `#101`, `#102`, `#104`; ran CI on `#97`).",
+        "sources": [
+          "https://github.com/docling-project/docling-nlp/pull/70",
+          "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038",
+          "https://github.com/docling-project/docling-nlp/pull/101#pullrequestreview-4992738442",
+          "https://github.com/docling-project/docling-nlp/pull/97#issuecomment-2662231483"
+        ]
+      },
+      {
+        "name": "Christoph Auer (`@cau-git`)",
+        "role": "Core maintainer and reviewer (approved `#94`, `#99`, and `#102`).",
+        "sources": [
+          "https://github.com/docling-project/docling-nlp/pull/94#pullrequestreview-2479595187",
+          "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4962050012",
+          "https://github.com/docling-project/docling-nlp/pull/102#pullrequestreview-5005186341"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds run `uv sync --all-extras` (which invokes `setup.py` -> `local_build.py` -> CMake 3.12+ with C++20 and `pybind11`) or standalone `cmake -B ./build && cmake --build ./build -j`.\n\nCI runs two reusable workflows from `.github/workflows/ci.yml`:\n- `.github/workflows/checks.yml`: builds in Debug mode on `ubuntu-24.04` across Python 3.10-3.14, runs `pre-commit run --all-files`, executes `pytest` (`tests/test_simple_interface.py`, `tests/test_structs.py`, `tests/test_nlp.py`, `tests/test_glm.py`), and runs `uv build`.\n- `.github/workflows/wheels.yml`: builds the sdist on `ubuntu-24.04` and builds binary wheels via `uv run python -m cibuildwheel --output-dir ./wheelhouse` across `ubuntu-24.04` (`manylinux_x86_64`), `ubuntu-24.04-arm` (`manylinux_aarch64`), `macos-14` (`macosx_arm64`), `windows-2025` (`win_amd64`), and `windows-11-arm` (`win_arm64`, Python 3.12-3.14). Linux wheel jobs verify `.so` presence and CPython cache tags in each built wheel via `python -m zipfile --list`.",
+      "build_systems": [
+        "setuptools",
+        "cmake",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API (https://pypi.org/pypi/docling-nlp/json) shows latest version 1.4.0 (published 2026-09-03) with 23 wheels covering manylinux_x86_64, manylinux_aarch64, macosx_14_0_arm64, win_amd64, and win_arm64 (cp310-cp314) plus 1 sdist; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "docling-nlp",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/docling-nlp/"
+        },
+        {
+          "evidence": "PyPI JSON API (https://pypi.org/pypi/deepsearch-glm/json) shows legacy package name frozen at version 1.0.0 (published 2024-12-09) with manylinux_x86_64, manylinux_aarch64, macosx_13_0_x86_64, macosx_14_0_arm64, win_amd64 wheels and sdist; zero riscv64 wheels. Upstream renamed the package to docling-nlp in #99.",
+          "kind": "pypi",
+          "name": "deepsearch-glm",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/deepsearch-glm/"
+        },
+        {
+          "evidence": "GitHub Releases list v1.5.0 (2026-09-05) through v0.1.0; wheels.yml uploads dist/** and Sigstore bundles to the GitHub Release on tag publish, with no riscv64 wheels built.",
+          "kind": "github_release",
+          "name": "docling-project/docling-nlp",
+          "riscv64": "absent",
+          "url": "https://github.com/docling-project/docling-nlp/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++20 compilation on `linux/riscv64` is fully supported by GCC 13/14 (verified in the Ubuntu 24.04 riscv64 reproduction image with GCC 13.3.0 and CMake 3.28.3, where CMake configured with `CMAKE_SYSTEM_PROCESSOR: riscv64` and compiled `cxxopts`, `fmt`, `pcre2`, `utf8`, `json`, `pugixml`, and `fasttext` cleanly before the 600s QEMU user-mode timeout). `astral-sh/uv` ships native `uv-riscv64gc-unknown-linux-gnu.tar.gz` binaries and `astral-sh/setup-uv` maps `riscv64` to `riscv64gc`. `cibuildwheel` 3.4.1 (locked in `uv.lock` for Python >= 3.11) natively supports `manylinux_riscv64` (`manylinux_2_39_riscv64`) for CPython 3.11-3.14; `cibuildwheel` 2.23.4 (pinned for Python < 3.11 in `pyproject.toml`) does not support `riscv64`. All build-system and `build`-group Python packages (`setuptools`, `pybind11`, `cibuildwheel`, `wheel`, `delocate`) are pure-Python (`py3-none-any`) on public PyPI. Runtime dependencies `pandas<3.0.0`, `numpy<3.0.0`, and `pyyaml` lack public PyPI `riscv64` wheels (sdists only), though `https://pypi.riseproject.dev/simple` hosts `riscv64` wheels for `pandas` (2.3.3, 3.0.6, 3.1.0), `numpy` (2.4.3), and `pyyaml` (6.0.4); wheel building in `wheels.yml` does not install runtime dependencies."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml",
+        "CMakeLists.txt",
+        "cmake/*"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 10-line matrix addition and Python 3.10 exclusion to `.github/workflows/wheels.yml` on the fork's `riscv64-dev` branch with DCO sign-off.",
+        "Run CI on the fork and confirm all four `manylinux_riscv64` wheel jobs (Python 3.11-3.14) build and pass wheel inspection cleanly.",
+        "If any external C++ library fails to build in `manylinux_2_39_riscv64`, diagnose and apply a minimal fix within `CMakeLists.txt` or `cmake/*`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` needs the `ubuntu-24.04-riscv` (`manylinux_riscv64`) matrix entry and `python-version: \"3.10\"` exclusion. `CMakeLists.txt` and `cmake/*` are included in case any `ExternalProject_Add` dependency (`fasttext`, `sentencepiece`, `pcre2`, `pugixml`, `miniz`, `loguru`) needs a compiler/linker adjustment in the `manylinux_2_39_riscv64` container.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "CMakeLists.txt",
+            "cmake/*"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The Linux wheel step in `.github/workflows/wheels.yml` already inspects each built wheel with `python -m zipfile --list` for `.so` modules and the target CPython cache tag; optionally a lightweight `CIBW_TEST_COMMAND` import check for the four `andromeda_*` modules can be verified there. `.github/workflows/checks.yml` runs on x86_64 only (not even arm64) and installs full runtime extras.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` calls `wheels.yml` with `publish: true`. In `wheels.yml`, `publish-packages` downloads all `build_wheels` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`), signs `./dist/*.whl` with Sigstore, uploads to GitHub Release, and publishes to PyPI automatically; `release.yml` and `cd.yml` need no modification.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `local_build.py`, and `uv.lock` require no changes when Python 3.10 is excluded for `ubuntu-24.04-riscv`: `uv.lock` already pins `cibuildwheel 3.4.1` for Python >= 3.11, `setup.py` packages `*.so` generically, and `local_build.py` has no architecture hardcoding.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` uses a generic `platform-macos | linux | windows` badge and neither `README.md` nor `docs/*` enumerates Linux CPU architectures, so no documentation edit is required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Full search of `src/` and `app/` confirmed zero architecture-specific `#ifdef`s, SIMD intrinsics, or inline assembly; the C++20 `andromeda` core is portable.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch in `.github/workflows/wheels.yml` can add official `manylinux_riscv64` wheel builds and automated PyPI/GitHub Release publication for `docling-project/docling-nlp`.\n\n**Release coverage and package rename**: The tracking issue (`riseproject-dev/porting-agent#156`) lists legacy package `deepsearch-glm` 1.0.0, which upstream renamed to `docling-nlp` in `#99` (latest PyPI release 1.4.0; `v1.5.0` tagged on GitHub). Neither distribution has `riscv64` wheels on PyPI.\n\n**Architecture precedent and runner topology**: In `#99`, upstream intentionally replaced QEMU cross-building on `ubuntu-latest` with a native-per-architecture Linux runner topology (`ubuntu-24.04` for `manylinux_x86_64` and `ubuntu-24.04-arm` for `manylinux_aarch64`, with `if: startsWith(matrix.os.name, 'ubuntu')`, `CIBW_ARCHS: auto`, and `CIBW_BUILD: ${{ env.python_cp_version }}-${{ matrix.os.platform_id }}`). Adding an `ubuntu-24.04-riscv` row with `platform_id: manylinux_riscv64` follows this exact native topology.\n\n**Python matrix and `cibuildwheel` constraint**: `pyproject.toml` pins `cibuildwheel>=2.19.2,<3.0.0` (locked to `2.23.4`) for Python < 3.11 and `cibuildwheel>=2.19.2,<4.0.0` (locked to `3.4.1`) for Python >= 3.11. Because `cibuildwheel < 3.0.0` does not support `manylinux_riscv64`, excluding `python-version: \"3.10\"` for `ubuntu-24.04-riscv` (following the existing `windows-11-arm` `matrix.exclude` precedent in `wheels.yml`) enables clean `cp311`, `cp312`, `cp313`, and `cp314` `manylinux_2_39_riscv64` wheels without altering `pyproject.toml` or `uv.lock`.\n\n**Build and dependency readiness**: All wheel-build dependencies (`setuptools`, `pybind11`, `cibuildwheel`, `wheel`, `delocate`) are pure-Python wheels on public PyPI, so `wheels.yml` needs no `PIP_EXTRA_INDEX_URL` or `UV_*` index overrides. `astral-sh/setup-uv@v5` supports `riscv64` natively (`uv-riscv64gc-unknown-linux-gnu`). RISE's downstream `python-wheels` recipe already built `cp311`-`cp313` `manylinux_2_39_riscv64` wheels for `v1.0.0`, and its only patch (`<cstdint>` for `fastText`) is already on `main`. Our Docker `linux/riscv64` verification on `main` confirmed CMake configures with `CMAKE_SYSTEM_PROCESSOR: riscv64` and compiles external C++ dependencies cleanly on GCC 13.3.0.\n\n**Fork guards and risks**: `.github/workflows/ci.yml` has no fork guard blocking CI on forks, and `publish-packages` in `wheels.yml` is guarded by `inputs.publish && startsWith(github.ref, 'refs/tags/')`. The main risk is whether any newer C++ external library added since `v1.0.0` (`pugixml`, `miniz`) or `cibuildwheel` on `ubuntu-24.04-riscv` hits a compiler or linker edge case in `manylinux_2_39_riscv64`; `CMakeLists.txt` and `cmake/*` are included in `allowed_paths` as a bounded contingency.",
+      "required_changes": [
+        "Add an `ubuntu-24.04-riscv` (`platform: linux`, `platform_id: manylinux_riscv64`) entry under `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/wheels.yml`.",
+        "Exclude `python-version: \"3.10\"` for `ubuntu-24.04-riscv` under `jobs.build_wheels.strategy.matrix.exclude` in `.github/workflows/wheels.yml` with an inline comment explaining the `cibuildwheel < 3.0.0` constraint on Python 3.10.",
+        "Verify that `Build wheel for py3.11..3.14 manylinux_riscv64` jobs succeed on `ubuntu-24.04-riscv` and produce valid `manylinux_2_39_riscv64` wheels containing all four `andromeda_*.so` modules."
+      ],
+      "why": [
+        "Neither `docling-nlp` (PyPI 1.4.0) nor legacy `deepsearch-glm` (PyPI 1.0.0) publishes `riscv64` wheels.",
+        "`.github/workflows/wheels.yml` already uses a native-per-architecture Linux runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`), so adding `ubuntu-24.04-riscv` (`manylinux_riscv64`) is a small, idiomatic 10-line matrix change.",
+        "The C++20 codebase is architecture-neutral, `fastText` `<cstdint>` is already fixed on `main` (`#99`), and all wheel-build dependencies are pure Python on public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official website, documentation site, and web search results for any official blog or engineering announcements discussing docling-nlp architecture support."
+        },
+        "findings": "`docling-nlp` does not maintain a standalone engineering blog; release announcements are published via GitHub Releases, and web search returned no blog posts discussing RISC-V support for `docling-nlp` or `deepsearch-glm`.",
+        "justification": "docling-nlp has no standalone project blog; its release announcements live on GitHub Releases and neither docling.ai nor web search surfaces any blog posts regarding riscv64 support.",
+        "queries": [
+          "pi-web-access web_search 'docling-project docling-nlp riscv64 OR risc-v'",
+          "pi-web-access fetch_content https://www.docling.ai/ and https://docling-project.github.io/docling/"
+        ],
+        "sources": [
+          {
+            "finding": "Official site presents Docling and Granite Docling releases; no official blog post discusses `docling-nlp` architecture or RISC-V support.",
+            "url": "https://www.docling.ai/"
+          },
+          {
+            "finding": "Release notes for `docling-nlp` are published directly on GitHub Releases rather than an external blog.",
+            "url": "https://github.com/docling-project/docling-nlp/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 6 repository workflow files, 1 composite action, git history of wheels.yml, recent nightly CI runs, and all v1.1.0-v1.5.0 release workflow runs and job outcomes."
+        },
+        "findings": "`.github/workflows/ci.yml` invokes `checks.yml` and `wheels.yml` on every push and fork PR with no repository fork guard blocking fork CI. `.github/workflows/release.yml` triggers on GitHub Release `published` events and calls `wheels.yml` with `publish: true`. `wheels.yml` uses a native-per-architecture Linux runner topology (`ubuntu-24.04` and `ubuntu-24.04-arm`, no QEMU), where `if: startsWith(matrix.os.name, 'ubuntu')` and `CIBW_ARCHS: auto` automatically handle any Ubuntu runner label. All 10 existing Linux wheel jobs pass on `main` (`50723139012`) and on release runs (`33761435551`, `33952249985`). Because `pyproject.toml` pins `cibuildwheel<3.0.0` (locked to `2.23.4`) for Python < 3.11 and `cibuildwheel<4.0.0` (locked to `3.4.1`) for Python >= 3.11, an `ubuntu-24.04-riscv` matrix row must exclude `python-version: \"3.10\"` (matching the existing `windows-11-arm` exclusion pattern in `wheels.yml`).",
+        "queries": [
+          "Read fork/.github/workflows/wheels.yml, ci.yml, cd.yml, checks.yml, release.yml, dco-advisor.yml and fork/.github/actions/setup-uv/action.yml",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on docling-project/docling-nlp (runs 50723139012, 33952249985, 33761435551)",
+          "git log on .github/workflows/wheels.yml in fork checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native `ubuntu-24.04` (`manylinux_x86_64`) and `ubuntu-24.04-arm` (`manylinux_aarch64`) runners with `astral-sh/setup-uv@v5`, `CIBW_ARCHS: auto`, `CIBW_BUILD: ${{ env.python_cp_version }}-${{ matrix.os.platform_id }}`, and `if: startsWith(matrix.os.name, 'ubuntu')`.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Runs `checks.yml` and `wheels.yml` on push, nightly schedule, and external fork PRs (`github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository`); no fork guard blocks CI on a fork.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Latest nightly CI run on `main` (`b9107f1b`): all 10 Linux wheel jobs (`manylinux_x86_64` and `manylinux_aarch64`, py3.10-3.14) and `Build sdist artifacts` succeeded.",
+            "url": "https://github.com/docling-project/docling-nlp/actions/runs/50723139012"
+          },
+          {
+            "finding": "`v1.4.0` release workflow succeeded across all 24 wheel jobs + sdist and published `docling-nlp` 1.4.0 to PyPI.",
+            "url": "https://github.com/docling-project/docling-nlp/actions/runs/33761435551"
+          },
+          {
+            "finding": "`v1.5.0` release workflow succeeded on all Linux, macOS, and `win_arm64` wheels but failed on `py3.12 win_amd64`, skipping `publish-packages`.",
+            "url": "https://github.com/docling-project/docling-nlp/actions/runs/33952249985"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, CONTRIBUTING.md, .github/mergify.yml, .github/dco.yml, and searched all 5 markdown documents under fork/docs/."
+        },
+        "findings": "`README.md` describes `docling-nlp` Python and C++ builds with a generic `macos | linux | windows` platform badge and no architecture matrix table. None of the five files in `docs/` mention CPU architectures. `CONTRIBUTING.md` mandates DCO `Signed-off-by:` trailers (enforced by `.github/dco.yml` and `.github/workflows/dco-advisor.yml`), `pre-commit`, and MIT SPDX headers on source files; `.github/mergify.yml` enforces Conventional Commits on PR titles.",
+        "highlights": [
+          "Every commit must include a DCO `Signed-off-by:` trailer (`CONTRIBUTING.md` and `.github/workflows/dco-advisor.yml`).",
+          "PR titles must follow Conventional Commits (`ci: ...`, `feat: ...`, etc.) per `.github/mergify.yml`.",
+          "Repository documentation lists generic `macos | linux | windows` support with no architecture table requiring updates."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/.github/mergify.yml, fork/.github/dco.yml",
+          "grep across fork/docs/, fork/README.md, fork/CONTRIBUTING.md for riscv/arm64/aarch64/ppc64le/platform/architecture"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `docling-nlp` installation (`pip install docling-nlp` / `uv add docling-nlp`), CMake C++ build, and `uv run pytest ./tests -vvv -s`; platform badge lists generic `macos | linux | windows` without enumerating CPU architectures.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/README.md"
+          },
+          {
+            "finding": "Requires DCO 1.1 `Signed-off-by:` on every commit, MIT SPDX headers on new source files, `uv` for development, `pre-commit run --all-files`, and maintainer LGTMs for merge.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Enforces Conventional Commits PR titles (`^(fix|feat|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\\(.+\\))?(!)?:`) as a merge protection check.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/.github/mergify.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched the entire 182KB projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for docling, deepsearch, glm, nlp, and andromeda."
+        },
+        "findings": "No ecosystem report exists in `riseproject-dev/sw-ecosystem` (at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`) for `docling-project/docling-nlp`, `docling-nlp`, or `deepsearch-glm`.",
+        "justification": "Verified by listing project-reports/ and searching the entire projects.yml in riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1; no matching report or project entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1` contains zero reports matching `docling`, `docling-nlp`, `deepsearch-glm`, `glm`, or `andromeda`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full-text search of `projects.yml` (182,762 bytes) returned zero matches for `docling`, `deepsearch`, `glm`, `nlp`, or `andromeda`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked CONTRIBUTING.md, README.md, docling-project/docling README, and official website for mailing lists or forums."
+        },
+        "findings": "Authoritative project sources (`CONTRIBUTING.md`, `docling-project/docling` README, and `docling-project.github.io/docling/`) show no mailing list; communication happens on GitHub and Discord (`https://docling.ai/discord`). Note that GitHub Discussions is disabled (`has_discussions: false`) on `docling-project/docling-nlp`.",
+        "justification": "No mailing list exists for docling-nlp or docling-project; CONTRIBUTING.md, the docling README, and the official website direct contributors exclusively to GitHub and Discord.",
+        "queries": [
+          "Read fork/CONTRIBUTING.md communication section",
+          "Read docling-project/docling README.md and https://docling-project.github.io/docling/ for community channels",
+          "github-authenticated search_repositories query='org:docling-project docling-nlp'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only GitHub Issues/Discussions for communication; no mailing list exists.",
+            "url": "https://github.com/docling-project/docling-nlp/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists GitHub and Discord (`https://docling.ai/discord`) as the project's community channels; no mailing list is referenced.",
+            "url": "https://github.com/docling-project/docling/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, review comments, and conversation comments across all recent and architecture-related PRs in docling-project/docling-nlp."
+        },
+        "findings": "Three active IBM Research maintainers own and review `docling-nlp`: `@PeterStaar-IBM` (primary author, 600+ commits), `@dolfim-ibm` (CI, packaging, and wheel build owner), and `@cau-git` (co-maintainer and reviewer). Reviews are concise (`lgtm` / approval) once CI wheel builds pass, Conventional Commits PR title checks pass, and DCO sign-off is present. Maintainers explicitly prefer native runners over QEMU (`#99` comments in `wheels.yml`) and clean `matrix.exclude` blocks for unsupported Python versions.",
+        "highlights": [
+          "`@PeterStaar-IBM`, `@dolfim-ibm`, and `@cau-git` are the active maintainers reviewing CI and CMake changes.",
+          "Maintainers moved Linux `aarch64` off QEMU to native `ubuntu-24.04-arm` in `#99` to avoid ~1h builds and prefer native runner rows.",
+          "PRs require passing wheel CI, Conventional Commits titles (Mergify), and DCO `Signed-off-by:` trailers."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) on #70, #94, #96, #97, #99, #100, #101, #102, #104, #107",
+          "git log on .github/workflows/wheels.yml, CMakeLists.txt, and cmake/ in fork checkout"
+        ],
+        "sources": [
+          {
+            "finding": "`@dolfim-ibm` approved `#99` (migration to `uv`, native `ubuntu-24.04-arm`, and `windows-11-arm` with `matrix.exclude`).",
+            "url": "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4961489038"
+          },
+          {
+            "finding": "`@cau-git` approved `#99` as second maintainer reviewer.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/99#pullrequestreview-4962050012"
+          },
+          {
+            "finding": "`@PeterStaar-IBM` approved and merged `#70` adding Linux `aarch64` wheels.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/70#pullrequestreview-2290252790"
+          },
+          {
+            "finding": "`@dolfim-ibm` ran CI for external contributor `@mgiessing` on `#97` (`ci: enable ppc64le wheels`) and shared the Actions artifact link.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/97#issuecomment-2662231483"
+          },
+          {
+            "finding": "`@dolfim-ibm` approved `#101` fixing wheel publishing in `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/101#pullrequestreview-4992738442"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release artifacts for docling-nlp and deepsearch-glm, GitHub Releases, and both public PyPI and pypi.riseproject.dev wheel availability for build/test/runtime dependencies."
+        },
+        "findings": "There is no separate release repository: `docling-project/docling-nlp` publishes directly to PyPI (`docling-nlp`, via Trusted Publishing in `wheels.yml`) and GitHub Releases. Neither `docling-nlp` (latest PyPI 1.4.0) nor legacy `deepsearch-glm` (1.0.0) ships `riscv64` wheels on PyPI. All wheel build-time dependencies (`setuptools`, `pybind11`, `cibuildwheel`, `wheel`, `delocate`) and `pytest` are pure-Python (`py3-none-any`) on public PyPI, so building `riscv64` wheels in `wheels.yml` requires no `PIP_EXTRA_INDEX_URL` or `UV_*` index configuration. Runtime dependencies `pandas<3.0.0`, `numpy<3.0.0`, and `pyyaml` lack public PyPI `riscv64` wheels (though `pypi.riseproject.dev` hosts them), which only affects full runtime/test installation and not `wheels.yml` wheel builds.",
+        "queries": [
+          "HTTP GET https://pypi.org/pypi/docling-nlp/json and https://pypi.org/pypi/deepsearch-glm/json",
+          "HTTP GET https://pypi.org/pypi/<dep>/json for build, test, and runtime dependencies",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/{pandas,numpy,pyyaml,deepsearch-glm,docling-nlp}/",
+          "github-authenticated list_releases docling-project/docling-nlp"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is 1.4.0 (2026-09-03) with 23 binary wheels (`manylinux_x86_64`, `manylinux_aarch64`, `macosx_14_0_arm64`, `win_amd64`, `win_arm64` for cp310-cp314) and 1 sdist; no `riscv64` wheels.",
+            "url": "https://pypi.org/project/docling-nlp/"
+          },
+          {
+            "finding": "Legacy distribution frozen at 1.0.0 (2024-12-09) with no `riscv64` wheels; superseded by `docling-nlp`.",
+            "url": "https://pypi.org/project/deepsearch-glm/"
+          },
+          {
+            "finding": "No separate release repository; `.github/workflows/cd.yml` creates GitHub Releases and `.github/workflows/release.yml` calls `wheels.yml` (`publish: true`) to upload wheels + Sigstore bundles to GitHub Releases and publish to PyPI.",
+            "url": "https://github.com/docling-project/docling-nlp/releases"
+          },
+          {
+            "finding": "Hosts RISE downstream wheels `deepsearch_glm-1.0.0-cp311/cp312/cp313-manylinux_2_39_riscv64.whl`; `docling-nlp` is not yet on the RISE index.",
+            "url": "https://pypi.riseproject.dev/simple/deepsearch-glm/"
+          },
+          {
+            "finding": "Hosts `riscv64` wheels for `pandas` 2.3.3 (`<3.0.0`) and 3.0.6/3.1.0; `numpy` and `pyyaml` also have `riscv64` wheels on `pypi.riseproject.dev`, whereas public PyPI has only sdists for those three runtime deps.",
+            "url": "https://pypi.riseproject.dev/simple/pandas/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire frozen tracking issue description, full work history (4 conversation items, 0 plans, 0 timeline entries), live issue comments (0 comments), and all linked downstream python-wheels recipe and patch files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#156` (authored by `@luhenry`, `authority: true`, 0 follow-up comments, 0 prior plans or worker attempts in history) targets `docling-project/docling-nlp` and references the legacy `deepsearch-glm` 1.0.0 distribution. Downstream `riseproject-dev/python-wheels` successfully built `cp311`, `cp312`, and `cp313` `manylinux_2_39_riscv64` wheels from tag `v1.0.0` with a single backported GCC 13+ `<cstdint>` patch (`0001-cmake-force-include-cstdint-for-fasttext.patch`) that is already merged on upstream `main` (`#99`). Upstream has since renamed the package from `deepsearch-glm` to `docling-nlp` (`1.5.0` on `main`, `1.4.0` latest on PyPI).",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#156",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-deepsearch-glm.yml, patches/deepsearch-glm/1.0.0/, docs/packages/deepsearch-glm.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `docling-project/docling-nlp` (listing legacy package `deepsearch-glm` 1.0.0 as a Level-0 candidate with no RISE index needed for build).",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/156"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `deepsearch-glm` 1.0.0 from `docling-project/docling-nlp` ref `v1.0.0` via `cibuildwheel` on `ubuntu-24.04-riscv` for cp311-cp313 (`manylinux_2_39_riscv64`), noting the project was renamed to `docling-nlp`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-deepsearch-glm.yml"
+          },
+          {
+            "finding": "The sole downstream patch backports `-include cstdint` for `fastText` on GCC 13+; its header explicitly cites upstream commit `1cb45b43` (`#99`) which already fixed this on `main`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/deepsearch-glm/1.0.0/0001-cmake-force-include-cstdint-for-fasttext.patch"
+          },
+          {
+            "finding": "Confirms published downstream wheels `deepsearch_glm-1.0.0-cp311/cp312/cp313-manylinux_2_39_riscv64.whl`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deepsearch-glm.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 16 issues (open and closed, hasNextPage=false) in docling-project/docling-nlp and ran semantic search for riscv/architecture/wheel discussions."
+        },
+        "findings": "All 16 issues in `docling-project/docling-nlp` were listed and inspected (`hasNextPage: false`). No issue mentions RISC-V, `riscv64`, or `rv64`, and no maintainer objection to new Linux architectures exists. Relevant packaging issues include `#111` (PyPI at 1.4.0 because `v1.5.0` release workflow failed on `win_amd64` py3.12) and `#108` (CMake 4.x compatibility with external projects, which `wheels.yml` and `local_build.py` already handle via `CMAKE_POLICY_VERSION_MINIMUM=3.5`).",
+        "queries": [
+          "github-authenticated list_issues owner=docling-project repo=docling-nlp perPage=100 (all states)",
+          "github-authenticated search_issues owner=docling-project repo=docling-nlp query='riscv riscv64 rv64 architecture wheel'",
+          "github-authenticated issue_read(get) docling-project/docling-nlp#108 and #111"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 16 issues total across all states; zero issues mention RISC-V, riscv64, or rv64.",
+            "url": "https://github.com/docling-project/docling-nlp/issues"
+          },
+          {
+            "finding": "Open issue asking why PyPI is still at 1.4.0 instead of 1.5.0 (caused by a `win_amd64` py3.12 failure in the `v1.5.0` release workflow).",
+            "url": "https://github.com/docling-project/docling-nlp/issues/111"
+          },
+          {
+            "finding": "Open issue noting CMake 4.5 configuration failure when `CMAKE_POLICY_VERSION_MINIMUM=3.5` is not set for external dependencies.",
+            "url": "https://github.com/docling-project/docling-nlp/issues/108"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 101 pull requests (page 1: 100 PRs, page 2: 1 PR) across open, closed, and merged states, and read reviews/diffs for every architecture and CI/wheel PR."
+        },
+        "findings": "All 101 PRs in `docling-project/docling-nlp` were reviewed. Zero PRs address RISC-V or `riscv64`. Architecture precedent is well established:\n- `#70` added Linux `aarch64` via QEMU on `ubuntu-latest`.\n- `#97` (open, unmerged, conflicted) proposed adding `ppc64le` under the old QEMU setup; `@dolfim-ibm` ran the workflow for the contributor without objection, though it predates the `#99` rewrite.\n- `#99` explicitly moved Linux `aarch64` off QEMU onto the native `ubuntu-24.04-arm` runner (commenting that QEMU made jobs take ~1h) and added native `windows-11-arm` with a `matrix.exclude` for unsupported Python versions (`3.10`, `3.11`). This establishes native-per-architecture Linux runners and explicit `matrix.exclude` entries as the current upstream pattern.",
+        "queries": [
+          "github-authenticated list_pull_requests owner=docling-project repo=docling-nlp state=all page=1..2 perPage=100",
+          "github-authenticated pull_request_read(get, get_files, get_reviews, get_comments) on #70, #94, #96, #97, #99, #100, #101, #102, #104, #107"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@dolfim-ibm` (approved by `@PeterStaar-IBM`) originally adding Linux `aarch64` wheels via QEMU in `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/70"
+          },
+          {
+            "finding": "Open PR (`ci: enable ppc64le wheels`) by `@mgiessing` attempting to add `ppc64le` to the old QEMU `CIBW_ARCHS` list; `@dolfim-ibm` approved the CI run and pointed to built wheels, but the PR was never merged and is now merge-conflicted after `#99`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/97"
+          },
+          {
+            "finding": "Merged PR by `@PeterStaar-IBM` (approved by `@dolfim-ibm` and `@cau-git`) migrating from Poetry to `uv`, renaming `deepsearch-glm` to `docling-nlp`, switching Linux `aarch64` from QEMU to native `ubuntu-24.04-arm`, adding native `windows-11-arm` (3.12+ only), and fixing `fastText` `<cstdint>`.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/99"
+          },
+          {
+            "finding": "Merged PR by `@PeterStaar-IBM` (approved by `@dolfim-ibm`) fixing `.github/workflows/wheels.yml` for PyPI publishing.",
+            "url": "https://github.com/docling-project/docling-nlp/pull/101"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Docling documentation site, docling.ai homepage, and LF AI & Data project page."
+        },
+        "findings": "The Docling project operates under LF AI & Data with official websites at `https://www.docling.ai/` and `https://docling-project.github.io/docling/`. Neither site publishes a platform support exclusion list or RISC-V policy for `docling-nlp`, and `docling-nlp` itself has no separate standalone website.",
+        "queries": [
+          "pi-web-access fetch_content https://docling-project.github.io/docling/",
+          "pi-web-access fetch_content https://www.docling.ai/",
+          "pi-web-access fetch_content https://lfaidata.foundation/projects/docling/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Docling documentation site (LF AI & Data project); links to GitHub repositories and Discord (`https://docling.ai/discord`), with no architecture restrictions or RISC-V discussion for `docling-nlp`.",
+            "url": "https://docling-project.github.io/docling/"
+          },
+          {
+            "finding": "Official Docling project website highlighting Docling and DocLang; no RISC-V or `docling-nlp` architecture policy.",
+            "url": "https://www.docling.ai/"
+          },
+          {
+            "finding": "LF AI & Data project page for Docling; confirms open-source governance under LF AI & Data.",
+            "url": "https://lfaidata.foundation/projects/docling/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`docling-project/docling-nlp` (renamed from `DS4SD/deepsearch-glm`, which last published `deepsearch-glm` 1.0.0 on PyPI in December 2024 and now publishes `docling-nlp` on PyPI, latest 1.4.0, with `v1.5.0` tagged on GitHub) provides a C++20 NLP and Graph Language Model core (`andromeda`) wrapped for Python via four `pybind11` extension modules (`andromeda_structs`, `andromeda_nlp`, `andromeda_doclang`, `andromeda_glm`). Neither `deepsearch-glm` nor `docling-nlp` publishes `linux/riscv64` wheels on PyPI or GitHub Releases.\n\nUpstream already uses a native-per-architecture Linux runner topology in `.github/workflows/wheels.yml` (`ubuntu-24.04` for `manylinux_x86_64` and `ubuntu-24.04-arm` for `manylinux_aarch64`, with no QEMU) and builds wheels via `cibuildwheel` invoked through `astral-sh/setup-uv@v5`. All wheel build-time dependencies (`setuptools`, `pybind11`, `cibuildwheel`, `wheel`, `delocate`) are pure-Python wheels on public PyPI, and `uv` natively ships `riscv64gc-unknown-linux-gnu` binaries supported by `astral-sh/setup-uv`. The C++ sources contain no architecture-specific intrinsics or assembly, and RISE's downstream `python-wheels` build already proved `manylinux_2_39_riscv64` wheels build cleanly once the `<cstdint>` fix for `fastText` (already merged upstream in `#99`) is present.\n\nWe recommend `develop` with admission class `configuration_integration` scoped to `.github/workflows/wheels.yml`, `CMakeLists.txt`, and `cmake/*` to add a native `ubuntu-24.04-riscv` (`manylinux_riscv64`) matrix entry for Python 3.11-3.14 (excluding Python 3.10 because `pyproject.toml` pins `cibuildwheel<3.0.0` for Python < 3.11, which lacks `riscv64` support).",
+    "tracking_issue_description_digest": "e9d34cf2f2be9d5c36abe2801052de2b86ca37e3374827773c567ade3fca528e"
+  },
+  "digests": {
+    "artifact": "sha256:e641ed15f27affa51b112acf1338beac64d6a25b27236414d15b894a64771a4c"
+  },
+  "evidence_id": "plan-docling-project--docling-nlp--156-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommended develop (configuration_integration) for docling-project/docling-nlp (renamed from deepsearch-glm): add a native ubuntu-24.04-riscv (manylinux_riscv64) row for Python 3.11-3.14 in .github/workflows/wheels.yml, excluding Python 3.10 where pyproject.toml pins cibuildwheel<3.0.0. Scope covers .github/workflows/wheels.yml, CMakeLists.txt, and cmake/*."
+}

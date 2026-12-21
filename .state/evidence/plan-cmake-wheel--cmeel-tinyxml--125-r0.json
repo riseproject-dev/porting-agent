@@ -1,0 +1,626 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-tinyxml/125",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cmeel",
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: update",
+          "release: update to manylinux_2_28",
+          "add upstream url",
+          "set upstream version",
+          "Cmeel Release v2.6.2.3.c0"
+        ],
+        "observations": "Human commits by `@nim65s` are short, lowercase imperative or descriptive phrases (for example `ci: update`, `release: update to manylinux_2_28`, `add upstream url`), with release commits titled `Cmeel Release v<version>`. Only 8 of 47 non-merge commits have a body and only 5 have `Signed-off-by:` (all 5 are Dependabot commits). No commit ends with a period. PRs `#1` to `#7` were merged with standard merge commits rather than squashed.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "release:",
+            "cirrus:",
+            "pre-commit:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 47,
+          "range": "e8e7f4a..bf5c8d9 (all 47 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 47 non-merge commits on `main` (`e8e7f4a..bf5c8d9`): short, concise single-line subjects (median 23 chars, p90 37 chars, max 42 chars), no trailing periods, optional area prefixes (`ci:`, `release:`, `cirrus:`, `pre-commit:`), mixed capitalization.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 23,
+          "p90": 37
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "cmake-wheel/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.cirrus.yml`, `.github/`, `.pre-commit-config.yaml`, `CMakeLists.txt`, `README.md`, `pyproject.toml`, `tinyxml/`, and `tinyxmlConfig.cmake.in`; no `CONTRIBUTING` or `DEVELOPMENT` document exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/tree/bf5c8d99c22b0ba11486091426c4376e75cd7d51"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "cmake-wheel/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/release.yml`; no PR template exists at root, `.github/`, `docs/`, or org-level `cmake-wheel/.github`.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/tree/bf5c8d99c22b0ba11486091426c4376e75cd7d51/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pre-commit hooks in `.pre-commit-config.yaml` (`cmake-format`, `pre-commit-sort`, `toml-sort-fix`, `check-yaml`, `check-toml`) must pass on any change.",
+          "Repository is currently archived and read-only, so no contributions can be accepted unless `@nim65s` unarchives it."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "No written review comments were left on PRs `#1` to `#7`; pre-commit hooks in `.pre-commit-config.yaml` (YAML/TOML/CMake formatting and sorting) are configured on the repository.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel-tinyxml/pull/7",
+                  "https://github.com/cmake-wheel/cmeel-tinyxml/pull/6",
+                  "https://github.com/cmake-wheel/cmeel-tinyxml/pull/5"
+                ],
+                "role": "Sole maintainer and merger of PRs `#2`, `#3`, `#5`, `#6`, `#7` touching `.github/workflows/release.yml`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Pull requests #1..#11 on cmake-wheel/cmeel-tinyxml"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@nim65s` merged all 7 merged PRs (`#1` to `#7`) and authored all 40 human commits on `main`.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/pulls?q=is%3Apr+is%3Amerged"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-tinyxml/125",
+    "dependency_graph": {
+      "assessment": "All direct and transitive dependencies of `cmeel-tinyxml` 2.6.2.3 are available for `linux/riscv64` on public PyPI, with zero reverse dependencies recorded in the project graph.\n\nIn the project graph, `cmeel-tinyxml/2.6.2.3` has one direct runtime dependency (`cmeel`), which matches the checkout's `pyproject.toml` (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`) and PyPI `Requires-Dist: cmeel` (auto-injected by `cmeel`). Across versions of `cmeel`, the graph records transitive/optional dependencies `cmake`, `git-archive-all`, `packaging`, `wheel` (the `cmeel[build]` extra), `argcomplete` (`cmeel[cli]` extra), and `tomli` (Python < 3.11 runtime). Every one of these packages is published on public PyPI as pure-Python (`py3-none-any`/`py2.py3-none-any`) or, for `cmake` 4.5.1, with native `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels. Note that `project_graph_query` records 0 reverse dependencies for `cmeel-tinyxml` (whereas `cmake-wheel/meta`'s older `Dockerfile` referenced `cmeel-tinyxml` alongside `urdfdom`, and modern `cmeel-urdfdom` 6.0.0 in the graph depends on `cmeel-tinyxml2` instead).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml",
+      "query": {
+        "direct_and_reverse_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dep ?p ?target WHERE {\n  { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml/2.6.2.3> . BIND(\"direct_of_2.6.2.3\" AS ?p) BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml/2.6.2.3> AS ?target) }\n  UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml> core:isDirectDependencyOf ?target . BIND(\"reverse_direct_dep\" AS ?p) BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml> AS ?dep) }\n} LIMIT 200",
+        "transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?mid WHERE {\n  ?mid core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml/2.6.2.3> .\n  OPTIONAL { ?midVer core:isVersionOf ?mid . ?dep core:isDirectDependencyOf ?midVer . }\n} LIMIT 200"
+      },
+      "result": {
+        "canonical_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml/2.6.2.3",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+        ],
+        "produced_binaries_2_6_2_3": [
+          "cmeel_tinyxml-2.6.2.3-0-py3-none-macosx_12_0_arm64.whl",
+          "cmeel_tinyxml-2.6.2.3-0-py3-none-macosx_12_0_x86_64.whl",
+          "cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_28_aarch64.whl",
+          "cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_28_x86_64.whl",
+          "cmeel_tinyxml-2.6.2.3-0-py3-none-musllinux_1_1_x86_64.whl"
+        ],
+        "reverse_dependencies": [],
+        "transitive_dependencies_via_cmeel": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/argcomplete",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmake",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/git-archive-all",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/packaging",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tomli",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/wheel"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmeel-tinyxml` packages the obsolete C++ TinyXML 2.6.2 library as a `cmeel` CMake wheel on PyPI.",
+      "PyPI 2.6.2.3 ships x86_64/aarch64 Linux and macOS wheels plus an sdist, with no `riscv64` wheel; RISE hosts one on `pypi.riseproject.dev`.",
+      "Upstream `cmake-wheel/cmeel-tinyxml` is archived and read-only on GitHub (since 2025-11-01), so no upstream PR or release can be accepted.",
+      "Decision: `park` this contribution; upstream TinyXML development moved to TinyXML-2 (`cmake-wheel/cmeel-tinyxml2#31`)."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Sole author, repository maintainer, PyPI owner (`Nim65s`), and GPG release signer (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`) for `cmake-wheel/cmeel-tinyxml`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-tinyxml/commits/main",
+          "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/.github/workflows/release.yml",
+          "https://pypi.org/pypi/cmeel-tinyxml/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`cmeel-tinyxml` uses the `cmeel` PEP 517 build backend (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]` in `pyproject.toml`) to configure, compile, and install the vendored C++ TinyXML 2.6.2 shared library (`libtinyxml.so`) via `CMakeLists.txt` into `cmeel.prefix/lib` and `cmeel.prefix/include`. Because `[tool.cmeel]` sets `has-sitelib = false` and `run-tests = false`, no Python extension module is compiled and a single `py3-none` platform wheel serves all Python 3 interpreters (`>= 3.8`).\n\nIn `.github/workflows/release.yml`, Linux wheels are built on `ubuntu-latest` via `cmeel docker -Ui \"quay.io/pypa/${{ matrix.image }}_${{ matrix.arch }}\"` (using `docker/setup-qemu-action@v3` for `aarch64`), macOS x86_64 wheels via `python -m pip wheel -vw wh .` on `macos-latest`, macOS arm64 wheels on Cirrus CI (`.cirrus.yml`), and the sdist via `python -m build -nso dist .`. No automated test suite is run in upstream CI. Note that `CMakeLists.txt` specifies `cmake_minimum_required(VERSION 3.1)`, which CMake >= 4 (resolved by `cmeel[build]`) rejects unless `CMAKE_POLICY_VERSION_MINIMUM=3.5` is set or `CMakeLists.txt` is updated.",
+      "build_systems": [
+        "cmake",
+        "cmeel"
+      ],
+      "languages": [
+        "C++",
+        "CMake",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `cmeel-tinyxml` 2.6.2.3 lists 6 files: `cmeel_tinyxml-2.6.2.3-0-py3-none-macosx_12_0_arm64.whl`, `cmeel_tinyxml-2.6.2.3-0-py3-none-macosx_12_0_x86_64.whl`, `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_28_aarch64.whl`, `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_28_x86_64.whl`, `cmeel_tinyxml-2.6.2.3-0-py3-none-musllinux_1_1_x86_64.whl`, and `cmeel_tinyxml-2.6.2.3.tar.gz`. No `riscv64` wheel is published on public PyPI.",
+          "kind": "pypi",
+          "name": "cmeel-tinyxml",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-tinyxml/"
+        },
+        {
+          "evidence": "Latest release `v2.6.2.3.c0` (published 2023-11-29 by `github-actions[bot]`) uploads the same wheels and sdist built by `.github/workflows/release.yml`, with no `riscv64` wheel. The repository is now archived.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-tinyxml GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-tinyxml/releases/tag/v2.6.2.3.c0"
+        },
+        {
+          "evidence": "Downstream `riseproject-dev/python-wheels` publishes `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` (uploaded 2026-11-05) built via `.github/workflows/build-cmeel-tinyxml.yml` using `cibuildwheel` with `CMAKE_POLICY_VERSION_MINIMUM=3.5`.",
+          "kind": "other",
+          "name": "RISE Python Wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cmeel-tinyxml/"
+        }
+      ],
+      "riscv64_toolchain": "Standard C++98/C++11 compiler toolchain (GCC/G++) and CMake on `linux/riscv64` compile TinyXML 2.6.2 with no architecture-specific assembly or intrinsics. All Python build and runtime dependencies are available on public PyPI for `linux/riscv64`: `cmeel` 0.62.0 (`py3-none-any`), `cmake` 4.5.1 (`py3-none-manylinux_2_31_riscv64` and `py3-none-musllinux_1_2_riscv64`), `wheel` 0.48.0 (`py3-none-any`), `packaging` 26.4 (`py3-none-any`), `git-archive-all` 1.24.0 (`py2.py3-none-any`), and `tomli` 2.5.0 (`py3-none-any`). Official `quay.io/pypa/manylinux_2_39_riscv64` images exist for manylinux wheel builds, and RISE's downstream recipe verified building and loading `libtinyxml.so` on `linux/riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `cmake-wheel--cmeel-tinyxml/125` parked unless upstream unarchives `cmake-wheel/cmeel-tinyxml`.",
+        "Continue serving `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` from `pypi.riseproject.dev` for any legacy consumers.",
+        "Focus upstream `cmake-wheel` riscv64 efforts on active successor repositories such as `cmake-wheel/cmeel-tinyxml2#31`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes planned because `cmake-wheel/cmeel-tinyxml` is archived. If unarchived, `.github/workflows/release.yml` would need a `manylinux_2_39` `riscv64` build entry (with `CMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake >= 4) and `CMakeLists.txt` could optionally bump `cmake_minimum_required(VERSION 3.1)`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No changes planned because the repository is archived. Upstream sets `run-tests = false` in `pyproject.toml` and runs no test jobs in `.github/workflows/release.yml`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes planned because the repository is archived. `.github/workflows/release.yml` publishes `artifact/cmeel_tinyxml*.whl` on GPG-signed `v*` tags and would also need unique `actions/upload-artifact@v4` names if ever reactivated.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes required. `pyproject.toml` already configures `cmeel` with `has-sitelib = false`, producing a single `py3-none` platform wheel per architecture without architecture-specific packaging metadata.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes required. `README.md` is a two-line summary with no architecture support table or build instructions.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes required. The vendored C++ TinyXML 2.6.2 sources in `tinyxml/` contain standard portable C++ with no architecture-specific assembly or intrinsics, and already compile and load cleanly on `linux/riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`cmake-wheel/cmeel-tinyxml` must be parked because the upstream GitHub repository is archived (`archived: true`, read-only since 2025-11-01). GitHub blocks opening pull requests against archived repositories, and the sole maintainer (`@nim65s`) cannot publish new releases from it without unarchiving the repository.\n\nBoth `pyproject.toml` (`\"cmeel distribution for TinyXML, an obsolete thing.\"`) and the upstream TinyXML SourceForge page confirm that TinyXML 2.6.2 is deprecated and all development moved to TinyXML-2 (`cmake-wheel/cmeel-tinyxml2`, where `cmake-wheel/cmeel-tinyxml2#31` is already open for `riscv64` wheels). In the project dependency graph, `cmeel-tinyxml` has zero reverse dependencies, whereas `cmeel-urdfdom` 6.0.0 depends on `cmeel-tinyxml2`.\n\nA `close` decision is not permitted because public PyPI `cmeel-tinyxml` 2.6.2.3 does not publish a `riscv64` wheel or pure-Python wheels. Downstream users who still need `cmeel-tinyxml` on `linux/riscv64` are already served by `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` on `https://pypi.riseproject.dev/simple/cmeel-tinyxml/` (built by `riseproject-dev/python-wheels/.github/workflows/build-cmeel-tinyxml.yml`).\n\nIf `cmake-wheel/cmeel-tinyxml` were ever unarchived, upstreaming `riscv64` support would be a `configuration_integration` change touching `.github/workflows/release.yml` (adding `manylinux_2_39` + `riscv64` to the Linux matrix or migrating to `cibuildwheel` like `cmake-wheel/cmeel-tinyxml2`, fixing `actions/upload-artifact@v4` artifact names, and passing `CMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake >= 4) and optionally `CMakeLists.txt` (updating `cmake_minimum_required(VERSION 3.1)`). All build and runtime dependencies are already available on public PyPI for `linux/riscv64`.",
+      "why": [
+        "Upstream `cmake-wheel/cmeel-tinyxml` is archived (`archived: true`, read-only on GitHub since 2025-11-01), so no PR can be opened or merged.",
+        "TinyXML 2.6.2 is officially obsolete and superseded by TinyXML-2 (`cmake-wheel/cmeel-tinyxml2`), which already has an open riscv64 PR (`cmake-wheel/cmeel-tinyxml2#31`).",
+        "Public PyPI `cmeel-tinyxml` 2.6.2.3 has no `riscv64` wheel (so `close` does not apply), while RISE already serves `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` on `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative repository metadata, cmeel documentation links, and web search results for any official project blog or announcement feed."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-tinyxml` nor the `cmake-wheel` organization maintains an official blog. Release history is tracked solely via git tags, GitHub Releases, and `CHANGELOG.md` in `cmake-wheel/cmeel`.",
+        "justification": "Authoritative project links in `cmake-wheel/cmeel-tinyxml/pyproject.toml`, `cmake-wheel/cmeel/pyproject.toml`, and `cmeel.readthedocs.io` confirm that no official project blog or news channel exists.",
+        "queries": [
+          "Inspected cmake-wheel/cmeel-tinyxml README.md, pyproject.toml, cmake-wheel/cmeel README.md, and cmeel.readthedocs.io for blog or news channels",
+          "pi-web-access web_search for '\"cmeel-tinyxml\" OR \"cmake-wheel/cmeel-tinyxml\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Official `cmeel` project URLs list only `Changelog`, `Documentation`, and `Homepage`; no blog or news feed exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/pyproject.toml"
+          },
+          {
+            "finding": "Documentation navigation lists only user/internal docs and `CHANGELOG.md`; no blog or release announcement site is linked.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow file (.github/workflows/release.yml), .cirrus.yml, full git history of CI files (22 commits), GitHub Actions workflow and run listings, and compared with sibling cmake-wheel/cmeel-tinyxml2."
+        },
+        "findings": "`cmake-wheel/cmeel-tinyxml` has one GitHub Actions workflow (`.github/workflows/release.yml`) and a Cirrus CI config (`.cirrus.yml`). All historical Actions runs have expired (`total_count: 0`). The workflow uses an older `cmeel docker` + shared `ubuntu-latest` + QEMU (`docker/setup-qemu-action@v3`) topology for `manylinux_2_28` (`x86_64`, `aarch64`) and `musllinux_1_1` (`x86_64`), and was never migrated to the newer `cibuildwheel` + native-runner topology used by active `cmake-wheel` repos like `cmeel-tinyxml2`.\n\nAdditionally, the workflow has a dormant bug from Dependabot PR `#5` (`actions/upload-artifact@v4` without distinct `name:` inputs across matrix jobs, which conflicts in v4) and uses `pull_request_target` on `main`. Because the repository is archived, CI cannot run on new PRs.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) on cmake-wheel/cmeel-tinyxml",
+          "git -C ./fork log --oneline -- .github/workflows/release.yml .cirrus.yml",
+          "Read fork/.github/workflows/release.yml and fork/.cirrus.yml",
+          "github-authenticated get_file_contents on cmake-wheel/cmeel-tinyxml2/.github/workflows/release.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Release on GitHub & PyPI` triggers on `push` (tags `v*`, branch `main`) and `pull_request_target` (`main`). Linux job uses `ubuntu-latest` with `cmeel docker -Ui quay.io/pypa/${{ matrix.image }}_${{ matrix.arch }}` for `manylinux_2_28` (`x86_64`, `aarch64` via `docker/setup-qemu-action@v3`) and `musllinux_1_1` (`x86_64`). No fork guards on build jobs; `release` job is tag-gated and verifies `@nim65s`'s GPG signature.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/.github/workflows/release.yml"
+          },
+          {
+            "finding": "GitHub Actions `list_workflow_runs` returns `total_count: 0` because all prior runs (last commit 2024-01-01) have aged out of GitHub's retention window.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/actions"
+          },
+          {
+            "finding": "Cirrus CI builds and uploads macOS arm64 wheels only when `$CIRRUS_TAG =~ 'v.*' && $CIRRUS_REPO_OWNER == 'cmake-wheel'`.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/.cirrus.yml"
+          },
+          {
+            "finding": "Active sibling `cmake-wheel/cmeel-tinyxml2` migrated away from `cmeel docker` to `cibuildwheel` on native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) with dedicated `test-wheel` and `test-sdist` jobs, whereas `cmeel-tinyxml` was never migrated before archival.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml2/blob/cmeel/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in cmake-wheel/cmeel-tinyxml, the parent cmeel README and pyproject.toml, and the official cmeel Read the Docs user and module guides."
+        },
+        "findings": "`cmake-wheel/cmeel-tinyxml` contains only a two-line `README.md` and `pyproject.toml` (which explicitly calls TinyXML \"an obsolete thing\"), plus vendored TinyXML 2.6.2 docs. There is no `CONTRIBUTING.md`, `CODEOWNERS`, `SECURITY.md`, or platform support matrix in either `cmake-wheel/cmeel-tinyxml` or `cmake-wheel/.github` (which does not exist, 404).\n\nPackaging behavior is documented at `https://cmeel.readthedocs.io/en/latest/`, which covers PEP 621 configuration, `cmeel.prefix` installation, and `cmeel docker` container builds, with no statements against `riscv64`.",
+        "highlights": [
+          "`pyproject.toml` explicitly labels TinyXML 2.6.2 \"an obsolete thing\" and sets `has-sitelib = false` and `run-tests = false`.",
+          "Neither `cmake-wheel/cmeel-tinyxml` nor `cmake-wheel/.github` has a `CONTRIBUTING.md`, PR template, or `CODEOWNERS`.",
+          "Official `cmeel` docs (`cmeel.readthedocs.io`) impose no `riscv64` restrictions."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/pyproject.toml, fork/CMakeLists.txt, fork/tinyxml/readme.txt",
+          "github-authenticated get_file_contents on cmake-wheel/cmeel README.md and pyproject.toml",
+          "pi-web-access fetch_content on https://cmeel.readthedocs.io/en/latest/ and packaging-guide.html and module.html"
+        ],
+        "sources": [
+          {
+            "finding": "Two-line README stating `[tinyxml](https://sourceforge.net/projects/tinyxml/) distribution for cmeel packages.`; no architecture table, contributing guide, or support matrix.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/README.md"
+          },
+          {
+            "finding": "Describes the package as `cmeel distribution for TinyXML, an obsolete thing.` with `has-sitelib = false`, `run-tests = false`, `requires-python = \">= 3.8\"`, and `upstream-version = \"2.6.2\"`.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/pyproject.toml"
+          },
+          {
+            "finding": "Official `cmeel` packaging guide documents PEP 621 `pyproject.toml`, `cmeel[build]`, automatic `cmeel` runtime dependency injection, and `cmeel.prefix` layout; no riscv64 restrictions.",
+            "url": "https://cmeel.readthedocs.io/en/latest/packaging-guide.html"
+          },
+          {
+            "finding": "Documents `python -m cmeel docker` options (`-i IMAGE`, `-U`, `-e ENV`) for building manylinux wheels in containers.",
+            "url": "https://cmeel.readthedocs.io/en/latest/module.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,571 lines of riseproject-dev/sw-ecosystem/projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for cmeel-tinyxml, tinyxml, and cmeel."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `cmake-wheel/cmeel-tinyxml` (or TinyXML 1 / `cmeel`) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`. Only `TinyXML2` (`leethomason/tinyxml2`) is listed in `projects.yml`, without a report.",
+        "justification": "Verified by inspecting the full 584-entry listing of `riseproject-dev/sw-ecosystem/project-reports` and all 6,571 lines of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no matching report or entry exists for `cmeel-tinyxml`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/project-reports (584 entries filtered for tinyxml|cmeel)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/projects.yml (6571 lines searched for tinyxml|cmeel)",
+          "github-authenticated list_commits on riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 entries and zero reports matching `cmeel-tinyxml`, `tinyxml`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Contains an entry for `TinyXML2` (`https://github.com/leethomason/tinyxml2`, lines 5895-5897, no report file), and no entry for `cmeel-tinyxml`, `tinyxml`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project metadata and documentation in cmake-wheel/cmeel-tinyxml, cmake-wheel/cmeel, and cmeel.readthedocs.io for any mailing list, Google Group, Discourse, or GitHub Discussions."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-tinyxml` nor the `cmake-wheel` organization operates a mailing list or forum. Authoritative `cmeel` documentation lists only Matrix chat (`#cmake-wheel:matrix.org`) and GitHub Issues.",
+        "justification": "Authoritative project metadata (`pyproject.toml`, `README.md`, `cmake-wheel/cmeel/README.md`, and `cmeel.readthedocs.io`) confirms that the `cmake-wheel` organization has no mailing list and GitHub Discussions is disabled on `cmake-wheel/cmeel-tinyxml`.",
+        "queries": [
+          "Inspected cmake-wheel/cmeel-tinyxml README.md, pyproject.toml, and cmake-wheel/cmeel README.md and pyproject.toml for communication channels",
+          "Inspected https://cmeel.readthedocs.io/en/latest/ for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only `#cmake-wheel:matrix.org` (Matrix chat) and GitHub Issues as communication channels; no mailing list exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Project metadata lists only the GitHub repository and SourceForge upstream URLs; GitHub Discussions is disabled (`has_discussions: false`).",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/blob/bf5c8d99c22b0ba11486091426c4376e75cd7d51/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 11 PRs and all review/comment records on cmake-wheel/cmeel-tinyxml, all 47 non-merge commits in the repository, and recent PR merge activity in sibling cmake-wheel/cmeel-tinyxml2."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`, PyPI owner `Nim65s`) is the sole human author, maintainer, and release owner of `cmake-wheel/cmeel-tinyxml`. All 40 human commits were pushed directly to `main`, and all 7 merged PRs (`#1` to `#7`) were bot PRs merged by `@nim65s` without written review comments. Releases require a tag signed with `@nim65s`'s GPG key (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`).\n\nNo maintainer has stated a position on `riscv64` in `cmake-wheel/cmeel-tinyxml` (or yet on the open riscv64 PRs in active sibling repos like `cmake-wheel/cmeel-tinyxml2#31`), and `@nim65s` archived `cmake-wheel/cmeel-tinyxml` as obsolete.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole maintainer, PyPI owner, and GPG release signer for `cmake-wheel/cmeel-tinyxml`.",
+          "All 7 merged PRs (`#1` to `#7`) were bot updates merged without review comments; 4 bot PRs (`#8` to `#11`) remain open after archival.",
+          "No maintainer has reviewed the open `riscv64` PRs on active sibling repos such as `cmake-wheel/cmeel-tinyxml2#31` yet."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on cmake-wheel/cmeel-tinyxml PRs #1..#11",
+          "git -C ./fork log --no-merges --format='%h %ad %an <%ae> | %s'",
+          "github-authenticated list_pull_requests on cmake-wheel/cmeel-tinyxml2 (recent 15 PRs)"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#1` through `#7` were merged directly by `@nim65s` with zero formal review comments; all 7 were bot PRs (`pre-commit-ci[bot]` and `dependabot[bot]`).",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/pull/1"
+          },
+          {
+            "finding": "All 40 human commits (out of 47 non-merge commits) were authored directly by Guilhem Saurel (`@nim65s`), who also controls the GPG release-signing key (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`) verified in `.github/workflows/release.yml` and PyPI ownership (`Nim65s`).",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/commits/main"
+          },
+          {
+            "finding": "Sibling `cmake-wheel/cmeel-tinyxml2#31` (opened 2026-12-18 by `@luhenry` for riscv64 wheels) has no maintainer review yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml2/pull/31"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI metadata and exact wheel filenames for cmeel-tinyxml 2.6.2.3 and all direct/transitive build and runtime dependencies, RISE simple index, GitHub Releases/tags, Cirrus CI, and cmake-wheel/meta."
+        },
+        "findings": "Upstream releases are published from `.github/workflows/release.yml` (to PyPI via `twine` and to GitHub Releases via `gh release create`) and `.cirrus.yml` (macOS arm64 wheel to PyPI). Public PyPI `cmeel-tinyxml` 2.6.2.3 has no `riscv64` wheel, only x86_64/aarch64 Linux and x86_64/arm64 macOS wheels plus an sdist.\n\nEvery direct and transitive build/runtime dependency (`cmeel` 0.62.0, `cmake` 4.5.1, `wheel` 0.48.0, `packaging` 26.4, `git-archive-all` 1.24.0, `tomli` 2.5.0) has a pure-Python or `linux/riscv64` wheel on public PyPI, so `pypi.riseproject.dev` is not needed for building. Downstream `riseproject-dev/python-wheels` already publishes `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` on `pypi.riseproject.dev`.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/cmeel-tinyxml/json and PyPI JSON for cmeel, cmake, wheel, packaging, git-archive-all, argcomplete, tomli",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/cmeel-tinyxml/",
+          "github-authenticated list_releases, get_latest_release, and list_tags on cmake-wheel/cmeel-tinyxml",
+          "github-authenticated search_code(query='cmeel-tinyxml org:cmake-wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest version `2.6.2.3` (2023-11-29) publishes 5 wheels (`macosx_12_0_arm64`, `macosx_12_0_x86_64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `musllinux_1_1_x86_64`, all `py3-none`) and 1 sdist (`cmeel_tinyxml-2.6.2.3.tar.gz`). No `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/cmeel-tinyxml/json"
+          },
+          {
+            "finding": "RISE index publishes `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` (uploaded 2026-11-05 from `riseproject-dev/python-wheels`).",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-tinyxml/"
+          },
+          {
+            "finding": "`cmake` 4.5.1 (required by `cmeel[build]`) publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "`cmeel` 0.62.0 publishes pure-Python `cmeel-0.62.0-py3-none-any.whl`; all other build deps (`wheel` 0.48.0, `packaging` 26.4, `git-archive-all` 1.24.0, `tomli` 2.5.0) also publish `py3-none-any`/`py2.py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/cmeel/json"
+          },
+          {
+            "finding": "GitHub Release `v2.6.2.3.c0` (2023-11-29) mirrors the PyPI wheels/sdist created by `.github/workflows/release.yml` (with macOS arm64 uploaded directly to PyPI by `.cirrus.yml`).",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/releases/tag/v2.6.2.3.c0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description, complete history.json (4 conversation items, 0 plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#125 (0 comments), and the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#125` (authored by `@luhenry`, command authority) identifies `cmake-wheel/cmeel-tinyxml` (`cmeel-tinyxml` 2.6.2.3) as a Level-0 riscv64 upstreaming candidate whose build (`cmeel[build]`) and runtime (`cmeel`) dependencies are already available on public PyPI. There are no comments, prior plans, or prior worker attempts in the history.\n\nThe linked downstream workflow in `riseproject-dev/python-wheels` confirms that `cmeel-tinyxml` 2.6.2.3 builds cleanly into `cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl` once `CMAKE_POLICY_VERSION_MINIMUM=3.5` is set to work around CMake 4 rejecting `cmake_minimum_required(VERSION 3.1)`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#125",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#125",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-cmeel-tinyxml.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority) requesting upstreaming of `cmeel-tinyxml` (version analysed 2.6.2.3, no riscv64 wheel on pypi.org, Level-0 candidate with all deps on public PyPI); 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/125"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `cp312-manylinux_riscv64` from tag `v2.6.2.3.c0`, sets `CMAKE_POLICY_VERSION_MINIMUM=3.5` (because CMake >= 4 rejects `cmake_minimum_required(VERSION 3.1)`), disables repair-wheel, and smoke-tests loading `cmeel.prefix/lib/libtinyxml.so` with `ctypes.CDLL`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-tinyxml.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues (open and closed, single page, totalCount=0) on cmake-wheel/cmeel-tinyxml, verified repository archived metadata, and inspected all 9 issues on cmake-wheel/cmeel."
+        },
+        "findings": "`cmake-wheel/cmeel-tinyxml` has 0 issues (open or closed) and is **archived** (`archived: true`, read-only on GitHub, last updated 2025-11-01). No riscv64 issue has ever been filed on `cmake-wheel/cmeel-tinyxml` or on the parent build-backend repository `cmake-wheel/cmeel`.",
+        "queries": [
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel-tinyxml, perPage=100)",
+          "github-authenticated search_repositories(query='repo:cmake-wheel/cmeel-tinyxml', minimal_output=false)",
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues (0 open, 0 closed) exist in `cmake-wheel/cmeel-tinyxml`. Repository metadata shows `archived: true`, `updated_at: 2025-11-01T15:02:14Z`, read-only.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/issues"
+          },
+          {
+            "finding": "Checked all 9 issues (7 open, 2 closed) on `cmake-wheel/cmeel`; none discuss `riscv64` or `cmeel-tinyxml`.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated and inspected all 11 pull requests (#1 through #11, open and closed) on cmake-wheel/cmeel-tinyxml and searched all pull requests across the cmake-wheel organization for riscv."
+        },
+        "findings": "`cmake-wheel/cmeel-tinyxml` has 11 pull requests in total (`#1` through `#11`), all created by `dependabot[bot]` or `pre-commit-ci[bot]`. None are related to `riscv64` or architecture support. The last merged PR was `#7` on 2024-01-01; PRs `#8` through `#11` were left open when the repository was archived.\n\nAcross the wider `cmake-wheel` organization, 7 open `riscv64` PRs by `@luhenry` exist on active sibling repositories (including the successor `cmake-wheel/cmeel-tinyxml2#31`), all targeting modernized `cibuildwheel` workflows on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=cmake-wheel, repo=cmeel-tinyxml, state=all, perPage=100)",
+          "github-authenticated pull_request_read(get/get_reviews/get_comments) on cmake-wheel/cmeel-tinyxml PRs #1..#11",
+          "github-authenticated search_pull_requests(query='org:cmake-wheel riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "All 11 PRs (`#1` to `#11`) are automated bot PRs from `dependabot[bot]` or `pre-commit-ci[bot]`. PRs `#1` to `#7` were merged by `@nim65s` (last merge 2024-01-01); PRs `#8` to `#11` (2024-04 to 2025-10) remain open and unmerged because the repository was archived.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Organization-wide search found 7 open riscv64 PRs by `@luhenry` on active sibling `cmake-wheel` repos (`cmake-wheel/cmeel-tinyxml2#31`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-gklib#21`, `cmake-wheel/cmeel-coinutils#27`, `cmake-wheel/cmeel-octomap#32`, `cmake-wheel/cmeel-qhull#28`), all opened 2026-12-17/18 with no maintainer reviews yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-tinyxml2/pull/31"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all URLs declared in pyproject.toml and README.md: cmeel.readthedocs.io (ecosystem website), sourceforge.net/projects/tinyxml (upstream C++ library website), and web search results for cmeel-tinyxml."
+        },
+        "findings": "`cmake-wheel/cmeel-tinyxml` has no standalone project website beyond its GitHub repository and PyPI page. The upstream C++ library page on SourceForge explicitly announces that TinyXML development has stopped and moved to TinyXML-2. The `cmeel` ecosystem site (`https://cmeel.readthedocs.io/en/latest/`) provides build-backend documentation and links to Matrix chat (`#cmake-wheel:matrix.org`) and GitHub issues.",
+        "queries": [
+          "pi-web-access fetch_content on https://cmeel.readthedocs.io/en/latest/",
+          "pi-web-access fetch_content on https://sourceforge.net/projects/tinyxml/",
+          "pi-web-access web_search for '\"cmeel-tinyxml\" OR \"cmake-wheel/cmeel-tinyxml\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Upstream TinyXML project page states: `Please Note that TinyXML development has stopped and all development has moved to TinyXML-2` (`https://github.com/leethomason/tinyxml2`).",
+            "url": "https://sourceforge.net/projects/tinyxml/"
+          },
+          {
+            "finding": "Official `cmeel` documentation site links to `https://github.com/cmake-wheel/cmeel`, issue tracker, and changelog; no mention of `riscv64` or `cmeel-tinyxml`.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Independent package index confirms `cmake-wheel/cmeel-tinyxml` is archived and read-only (`no more fixes or releases will come`).",
+            "url": "https://pythie.dev/packages/cmeel-tinyxml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-tinyxml` is a `cmeel` CMake wheel wrapper around the vendored C++ TinyXML 2.6.2 library, maintained by Guilhem Saurel (`@nim65s`). Its latest PyPI release (`2.6.2.3`, tagged `v2.6.2.3.c0` on 2023-11-29) publishes `py3-none` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_1_x86_64`, `macosx_12_0_x86_64`, and `macosx_12_0_arm64`, plus a source distribution, with no `riscv64` wheel on public PyPI.\n\nAlthough all build and runtime dependencies (`cmeel`, `cmake`, `wheel`, `packaging`, `git-archive-all`, `tomli`) are already available for `linux/riscv64` on public PyPI and RISE already builds a downstream `manylinux_2_39_riscv64` wheel in `riseproject-dev/python-wheels`, the upstream GitHub repository `cmake-wheel/cmeel-tinyxml` is **archived** (`archived: true`, read-only since 2025-11-01). Both `pyproject.toml` and upstream TinyXML on SourceForge state that TinyXML 2.6.2 is obsolete and superseded by TinyXML-2 (`cmake-wheel/cmeel-tinyxml2`). Because pull requests cannot be opened or merged on an archived GitHub repository and no new upstream release can be published, this contribution is parked.",
+    "tracking_issue_description_digest": "5ecd37c0484c2d343d9d5620f1a13dc9a8dd76648cef84e4cb9d79c2e1bc0bbf"
+  },
+  "digests": {
+    "artifact": "sha256:bb897e597bb32e4c7c3bbfdcfdd9b5af88f8a8f7924cb85ea1a8ca8a405f43f1"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-tinyxml--125-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking cmake-wheel/cmeel-tinyxml: the upstream GitHub repository is archived and read-only (since 2025-11-01), TinyXML 2.6.2 is obsolete and superseded by TinyXML-2 (cmake-wheel/cmeel-tinyxml2#31), and public PyPI 2.6.2.3 lacks a riscv64 wheel (so close does not apply) while RISE already serves a manylinux_2_39_riscv64 wheel on pypi.riseproject.dev."
+}

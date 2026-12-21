@@ -1,0 +1,658 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "qchateau--cbitstruct/99",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "generator": "pypa/cibuildwheel examples/github-deploy.yml",
+          "origin": "looks_generated",
+          "path": ".github/workflows/build_and_publish.yml",
+          "proposed_change": "--- a/.github/workflows/build_and_publish.yml\n+++ b/.github/workflows/build_and_publish.yml\n@@ -19,17 +19,29 @@ jobs:\n   build_wheels:\n-    name: Build and test manylinux wheels\n+    name: Build and test manylinux wheels (${{ matrix.arch }})\n     runs-on: ubuntu-latest\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        arch: [x86_64, riscv64]\n \n     steps:\n       - uses: actions/checkout@v7\n \n+      - name: Set up QEMU\n+        if: matrix.arch != 'x86_64'\n+        uses: docker/setup-qemu-action@v3\n+        with:\n+          platforms: ${{ matrix.arch }}\n+\n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          CIBW_ARCHS_LINUX: ${{ matrix.arch }}\n \n       - uses: actions/upload-artifact@v7\n         with:\n-          name: wheel\n+          name: wheel-${{ matrix.arch }}\n           path: ./wheelhouse/*.whl",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx run build --sdist (ubuntu-latest system Python)",
+            "pypa/cibuildwheel@v4.3.5 (manylinux container toolchains)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update cibuildwheel & build Python 3.14t, 3.15, & 3.15t wheels",
+          "Bump CI actions to latest versions",
+          "Fix memory leak from unreleased buffers in pack_into",
+          "Update CI to use cibuildwheel",
+          "Add Python 3.13 support"
+        ],
+        "observations": "All recent commits (2022-2026) use concise imperative-mood English titles starting with a capital letter, no conventional-commit prefix, and no trailing period (only 1 historical commit in 2019 had a trailing period, and only 1 commit had a `Signed-off-by:` trailer). Multi-commit PRs are merged with a merge commit (not squashed), with each commit scoped to one logical change and optional short explanatory body paragraphs (as in PRs `#17`, `#27`, `#28`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 44,
+          "range": "dde08bef39ae7889a5ec4c2f22a890037dd807e2..ff417ad9153e486a81814ab787cdba37beca1e87 (all 44 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 44 non-merge commits on `master` (entire repository history from initial commit `dde08bef` through `ff417ad9`).",
+            "url": "https://github.com/qchateau/cbitstruct/commits/ff417ad9153e486a81814ab787cdba37beca1e87"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 23,
+          "p90": 46
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING`, `DEVELOPMENT`, or `docs/` files exist in the repository.",
+            "url": "https://github.com/qchateau/cbitstruct/tree/ff417ad9153e486a81814ab787cdba37beca1e87"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain only `.github/workflows/build_and_publish.yml`; no pull request template exists in any standard location.",
+            "url": "https://github.com/qchateau/cbitstruct/tree/ff417ad9153e486a81814ab787cdba37beca1e87"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Update the existing `.github/workflows/build_and_publish.yml` workflow rather than creating a new workflow file (`#15`).",
+          "Keep `[tool.cibuildwheel]` configuration centralized in `pyproject.toml` with full `unittest` execution on every built wheel (`#17`, `#27`, `#28`).",
+          "Provide a clear PR description explaining what changed and how it was tested, since `@qchateau` has limited spare time."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_and_publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI inside the single existing `.github/workflows/build_and_publish.yml` workflow rather than introducing a second workflow file; keep changes minimal, self-contained, and verified with `cibuildwheel` running the full `unittest` suite.",
+                "login": "qchateau",
+                "review_urls": [
+                  "https://github.com/qchateau/cbitstruct/pull/15#issuecomment-1693543813",
+                  "https://github.com/qchateau/cbitstruct/pull/17#issuecomment-1848678626",
+                  "https://github.com/qchateau/cbitstruct/pull/27#issuecomment-3873274493",
+                  "https://github.com/qchateau/cbitstruct/pull/28#issuecomment-6720302361"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `[tool.cibuildwheel]` configuration in `pyproject.toml` so `cibuildwheel` works consistently both locally and in CI, and preserve `test-extras = \"test\"` and `test-command = \"python -m unittest discover cbitstruct\"`.",
+                "login": "qchateau",
+                "review_urls": [
+                  "https://github.com/qchateau/cbitstruct/pull/17#issuecomment-1848678626",
+                  "https://github.com/qchateau/cbitstruct/pull/27#issuecomment-3873274493",
+                  "https://github.com/qchateau/cbitstruct/pull/28#issuecomment-6720302361"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #15, #17, #20, #21, #22, #23, #24, #27, #28 touching .github/workflows/build_and_publish.yml and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@qchateau` reviewed workflow changes in `#15` and asked to update the existing workflow in place rather than adding a new workflow.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/15#issuecomment-1693543813"
+          },
+          {
+            "finding": "`@qchateau` reviewed and merged PR `#28` touching `.github/workflows/build_and_publish.yml` and `pyproject.toml`.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/28#issuecomment-6720302361"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "qchateau--cbitstruct/99",
+    "dependency_graph": {
+      "assessment": "`cbitstruct` has zero runtime dependencies, one optional test dependency (`bitstruct`), one pure-Python build dependency (`setuptools`), and zero reverse dependencies in the project graph.\n\n- Graph vs. checkout comparison: `project_graph_query` reports `bitstruct` as a direct dependency of `cbitstruct/1.2.1` (from PyPI `requires_dist: [\"bitstruct; extra == 'test'\"]`) without distinguishing that it is an optional `test` extra, and omits the PEP 517 build dependency `setuptools` declared in `pyproject.toml`.\n- Transitive dependencies: `bitstruct` has no dependencies in the graph or on PyPI (`requires_dist: None`).\n- `riscv64` availability: `setuptools` ships pure-Python `py3-none-any` wheels on PyPI; `bitstruct` `8.24.0` has no `riscv64` wheel on public PyPI (RISE hosts `8.23.0` wheels for `cp312`-`cp314t`), but its sdist compiles cleanly on `linux/riscv64` in seconds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?direction ?subject ?predicate ?target ?targetName WHERE {\n  {\n    VALUES ?subject {\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.1>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.0>\n    }\n    ?subject ?predicate ?target .\n    FILTER(?predicate IN (core:directlyDependsOn, core:hasDependency, core:isDirectDependencyOf))\n    OPTIONAL { ?target core:packageName ?targetName . }\n    OPTIONAL { ?target core:identityName ?targetName . }\n    BIND(\"outgoing\" AS ?direction)\n  } UNION {\n    VALUES ?target {\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.1>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.0>\n    }\n    ?subject ?predicate ?target .\n    FILTER(?predicate IN (core:directlyDependsOn, core:hasDependency, core:isDirectDependencyOf))\n    OPTIONAL { ?subject core:packageName ?targetName . }\n    OPTIONAL { ?subject core:identityName ?targetName . }\n    BIND(\"incoming\" AS ?direction)\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct",
+        "direct_dependencies": [
+          {
+            "name": "bitstruct",
+            "predicate": "core:directlyDependsOn",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitstruct"
+          }
+        ],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.1",
+        "reverse_dependencies": [],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cbitstruct` is a C11 CPython extension implementing the `bitstruct` bit-packing API with zero runtime dependencies.",
+      "Upstream `1.2.1` publishes `manylinux_x86_64` wheels for CPython 3.9-3.15t on PyPI via `pypa/cibuildwheel@v4.3.5`, with no `riscv64` wheels.",
+      "Verified on `linux/riscv64` Docker: `cbitstruct` compiles cleanly with `-Wall -Werror` and all 85 unit tests pass against `bitstruct` from PyPI sdist.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_riscv64` wheels to `.github/workflows/build_and_publish.yml` and `pyproject.toml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Quentin Chateau (`@qchateau`)",
+        "role": "Repository owner, sole maintainer, reviewer, and PyPI release manager of `qchateau/cbitstruct`.",
+        "sources": [
+          "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/setup.py",
+          "https://github.com/qchateau/cbitstruct/pull/15#issuecomment-1693543813",
+          "https://github.com/qchateau/cbitstruct/pull/28#issuecomment-6720302361"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Source distribution: `pipx run build --sdist` in the `build_sdist` job of `.github/workflows/build_and_publish.yml`.\n- Binary wheels: `pypa/cibuildwheel@v4.3.5` in the `build_wheels` job of `.github/workflows/build_and_publish.yml`, configured by `[tool.cibuildwheel]` in `pyproject.toml`.\n- C extension compilation: `setup.py` compiles `cbitstruct/_cbitstruct.c` with `-std=c11 -Wall -Werror -O3` on non-Windows platforms via `setuptools.build_meta`.\n- Wheel tests: `cibuildwheel` installs the `test` extra (`bitstruct`) and runs `python -m unittest discover cbitstruct` for every built wheel.\n- Local coverage helper (not run in CI): `.ci/coverage.sh` builds with `COVERAGE=1` and runs `python -m unittest discover cbitstruct`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "build"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 1.2.1 (https://pypi.org/pypi/cbitstruct/1.2.1/json) publishes cbitstruct-1.2.1.tar.gz and 9 manylinux_x86_64 wheels (cp39, cp310, cp311, cp312, cp313, cp314, cp314t, cp315, cp315t); no riscv64 wheels exist on PyPI.",
+          "kind": "pypi",
+          "name": "cbitstruct",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cbitstruct/"
+        },
+        {
+          "evidence": "GitHub Releases exist only as release notes for tags 1.0.0 through 1.1.1 with no binary assets; versions 1.2.0 and 1.2.1 were published via git tags directly to PyPI by publish_pypi.",
+          "kind": "github_release",
+          "name": "qchateau/cbitstruct Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/qchateau/cbitstruct/releases"
+        },
+        {
+          "evidence": "Downstream RISE index currently hosts 3 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for older version 1.2.0 (cp312, cp313, cp314) built by riseproject-dev/python-wheels; version 1.2.1 and cp39-cp311, cp314t, cp315, cp315t are not present.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cbitstruct/"
+        }
+      ],
+      "riscv64_toolchain": "- C compiler: Standard GCC C11 toolchain (`gcc -std=c11 -Wall -Werror -O3`) is fully supported on `linux/riscv64` and inside `quay.io/pypa/manylinux_2_39_riscv64`.\n- `cibuildwheel`: The workflow already pins `pypa/cibuildwheel@v4.3.5`, whose `build-platforms.toml` and `pinned_docker_images.cfg` natively support `cp39-manylinux_riscv64` through `cp315t-manylinux_riscv64` using `quay.io/pypa/manylinux_2_39_riscv64@sha256:7c353f5e76199618437ec0c187cb7d6bb1777d85f2c13d95636b1a55a6b2ca72`.\n- Build dependency: `setuptools` publishes pure-Python `py3-none-any` wheels on PyPI (`setuptools-84.2.1-py3-none-any.whl` for Python >=3.10 and `setuptools` 80.x `py3-none-any` for Python 3.9).\n- Runtime dependencies: none.\n- Test dependency: `bitstruct` `8.24.0` has no `riscv64` wheel on public PyPI (RISE index has `8.23.0` wheels for `cp312`-`cp314t`), but `bitstruct-8.24.0.tar.gz` has zero runtime dependencies and compiles cleanly from sdist on `linux/riscv64` in seconds. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_and_publish.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `pyproject.toml` and `.github/workflows/build_and_publish.yml` changes on `riscv64-dev` in `riseproject-upstreaming/cbitstruct`.",
+        "Push to trigger `Python package build and publish` on the fork and verify that all 9 `manylinux_x86_64` and all 9 `manylinux_riscv64` wheels build and pass the 85-test `unittest` suite.",
+        "Prepare a clean upstream PR to `qchateau/cbitstruct` following `@qchateau`'s single-workflow preference and concise commit style."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_and_publish.yml` runs `pypa/cibuildwheel@v4.3.5` on `ubuntu-latest` and must add QEMU setup and `CIBW_ARCHS_LINUX` matrix selection for `riscv64`. `pyproject.toml` hardcodes `cp*-manylinux_x86_64` identifiers and must be updated so `manylinux_riscv64` identifiers are built.",
+          "paths": [
+            ".github/workflows/build_and_publish.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` executes `test-extras = \"test\"` and `test-command = \"python -m unittest discover cbitstruct\"` from `pyproject.toml` for every wheel built in `.github/workflows/build_and_publish.yml`. All 85 tests in `cbitstruct/tests/` pass unmodified on `linux/riscv64`, so no test files need changes.",
+          "paths": [
+            ".github/workflows/build_and_publish.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish_pypi` job in `.github/workflows/build_and_publish.yml` uses `actions/download-artifact@v8` with `merge-multiple: true` and `pypa/gh-action-pypi-publish@release/v1` on tag pushes. Ensuring unique per-arch artifact names (`wheel-${{ matrix.arch }}`) in `build_wheels` allows `publish_pypi` to publish both `x86_64` and `riscv64` wheels automatically.",
+          "paths": [
+            ".github/workflows/build_and_publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds the PEP 517 build backend (`setuptools`) and `[tool.cibuildwheel]` build matrix. `setup.py` and `MANIFEST.in` are architecture-independent (`-std=c11 -Wall -Werror -O3`, `Operating System :: OS Independent`) and need no edits.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not list supported CPU architectures or wheel platforms, and no `docs/` or `CHANGELOG.md` files exist in the repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`cbitstruct/_cbitstruct.c` and `cbitstruct/clinic/_cbitstruct.c.*.h` use portable C11 with `PY_LITTLE_ENDIAN` and no architecture-specific assembly or tables; verified to compile with `-Wall -Werror` and pass all 85 unit tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can deliver official `manylinux_riscv64` wheels for all nine CPython targets (`cp39` through `cp315t`) directly in `qchateau/cbitstruct`:\n\n- **Release coverage**: PyPI `1.2.1` ships an sdist and 9 `manylinux_x86_64` wheels (`cp39`-`cp315t`) with no `riscv64` wheels. Downstream `pypi.riseproject.dev` only hosts 3 wheels (`cp312`-`cp314`) for older `1.2.0`.\n- **Zero source changes needed**: `cbitstruct/_cbitstruct.c` is standard C11 using `PY_LITTLE_ENDIAN` with no architecture-specific assembly or tables. Verified in the `linux/riscv64` Docker container: `cbitstruct` compiles cleanly with `-std=c11 -Wall -Werror -O3` and passes all 85 unit tests.\n- **Dependencies on `riscv64`**: `setuptools` provides `py3-none-any` wheels on PyPI; runtime dependencies are empty; test dependency `bitstruct` `8.24.0` compiles cleanly from its PyPI sdist in seconds with zero runtime dependencies. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.\n- **CI topology and runner choice**: `build_wheels` currently runs on standard `ubuntu-latest` with `pypa/cibuildwheel@v4.3.5` and no native non-x86 runner topology. Adding a 2-entry matrix (`arch: [x86_64, riscv64]`) on `ubuntu-latest` with conditional `docker/setup-qemu-action@v3` (`platforms: riscv64`) for `riscv64`, `CIBW_ARCHS_LINUX: ${{ matrix.arch }}`, and unique artifact names (`wheel-${{ matrix.arch }}`) keeps `x86_64` builds fast (~2m) while running `riscv64` in parallel (~12-15m) inside the single existing workflow (`#15`). `publish_pypi` already uses `actions/download-artifact@v8` with `merge-multiple: true`, so `riscv64` wheels will automatically publish to PyPI on the next tag push.\n- **No fork guards**: `.github/workflows/build_and_publish.yml` triggers on `push` with no `github.repository` guard on build jobs, so pushing to the fork's `riscv64-dev` branch will execute full `cibuildwheel` builds and tests for both `x86_64` and `riscv64`.\n- **Risks**: Under QEMU on `ubuntu-latest`, building and running `test_perf.py` across 9 CPython interpreters (`cp39`-`cp315t`) will take roughly 12-15 minutes, well within the GitHub Actions 6-hour job limit. Also verify that `pyproject.toml`'s `[tool.cibuildwheel] build` list matches `manylinux_riscv64` (e.g., `cp39-manylinux_*` through `cp315t-manylinux_*` or explicit `manylinux_riscv64` entries) while preserving local `cibuildwheel` behavior (`auto` arch by default).",
+      "required_changes": [
+        "Update `[tool.cibuildwheel] build` in `pyproject.toml` so `cp39` through `cp315t` match both `manylinux_x86_64` and `manylinux_riscv64` (for example using `cp39-manylinux_*` .. `cp315t-manylinux_*` or listing `manylinux_riscv64` alongside `manylinux_x86_64`).",
+        "Update the `build_wheels` job in `.github/workflows/build_and_publish.yml` to use a `matrix.arch: [x86_64, riscv64]` strategy on `ubuntu-latest`, run `docker/setup-qemu-action@v3` with `platforms: ${{ matrix.arch }}` when `matrix.arch != 'x86_64'`, pass `CIBW_ARCHS_LINUX: ${{ matrix.arch }}` to `pypa/cibuildwheel@v4.3.5`, and upload artifacts as `wheel-${{ matrix.arch }}`."
+      ],
+      "why": [
+        "Upstream `1.2.1` publishes `manylinux_x86_64` wheels only via `pypa/cibuildwheel@v4.3.5`, which already supports `manylinux_riscv64` for all 9 CPython targets (`cp39`-`cp315t`).",
+        "`cbitstruct` compiles cleanly with `-Wall -Werror` and passes all 85 unit tests on `linux/riscv64` with zero source-code changes and no RISE wheel index required.",
+        "A small `configuration_integration` patch to `.github/workflows/build_and_publish.yml` and `pyproject.toml` adds `riscv64` wheel building, testing, and PyPI publishing in the existing workflow."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project sources (README.md, setup.py, GitHub repo metadata, GitHub releases, PyPI metadata) for any project blog or release-announcement channel."
+        },
+        "findings": "No project blog or external announcement channel exists for `cbitstruct`; release notes are posted on GitHub Releases and commits.",
+        "justification": "Authoritative project sources (`README.md`, GitHub repository metadata, GitHub Releases, and PyPI metadata) confirm `cbitstruct` has no project blog.",
+        "queries": [
+          "Inspect ./fork/README.md, GitHub repository metadata, and PyPI metadata for blog or announcement links"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published directly on GitHub Releases / tags with no external blog or announcement site linked.",
+            "url": "https://github.com/qchateau/cbitstruct/releases"
+          },
+          {
+            "finding": "README links only to `eerimoq/bitstruct` on GitHub, PyPI, and ReadTheDocs; no project blog exists.",
+            "url": "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole active GitHub Actions workflow, full git history of workflow and pyproject.toml changes, recent Actions runs and job steps, pypa/cibuildwheel@v4.3.5 riscv64 support files, and verified build+test inside linux/riscv64 Docker."
+        },
+        "findings": "CI consists of a single workflow `.github/workflows/build_and_publish.yml` triggered on `push` (note: no `pull_request` trigger, so fork branch pushes trigger CI directly). All jobs run on `ubuntu-latest` with no fork guards; `publish_pypi` is gated only on `github.event_name == 'push' && startsWith(github.ref, 'refs/tags')` and uses `merge-multiple: true` when downloading artifacts.\n\nHistorically, CI moved from Travis CI / legacy manylinux scripts to `pypa/cibuildwheel` in PR `#17` (based on `cibuildwheel`'s `examples/github-deploy.yml`) and was updated to `pypa/cibuildwheel@v4.3.5` in PR `#28`. There is no existing multi-arch matrix or native non-x86 runner topology; Linux wheels currently build on `ubuntu-latest`.\n\nDocker verification on `linux/riscv64` (`docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 ...`) running `pip install --no-cache-dir '.[test]'` and `python -m unittest discover -v cbitstruct` succeeded with exit code 0: `cbitstruct` `1.2.1` and `bitstruct` `8.24.0` (from PyPI sdist) compiled cleanly and all 85 unit tests passed in 81.7s under QEMU.",
+        "queries": [
+          "Read ./fork/.github/workflows/build_and_publish.yml and ./fork/pyproject.toml",
+          "git -C ./fork log -p -n 5 -- .github/workflows/ pyproject.toml",
+          "github-authenticated actions_list list_workflows, list_workflow_runs, list_workflow_jobs (run 42533723228) on qchateau/cbitstruct",
+          "github-authenticated get_file_contents pypa/cibuildwheel build-platforms.toml and pinned_docker_images.cfg at ref v4.3.5",
+          "Docker linux/riscv64 verification using ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow triggered on `push` with 3 jobs (`build_sdist`, `build_wheels`, `publish_pypi`) all running on `ubuntu-latest`. No fork guards (`github.repository == ...`) exist; `publish_pypi` runs only on tag pushes and uses `actions/download-artifact@v8` with `merge-multiple: true`.",
+            "url": "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/.github/workflows/build_and_publish.yml"
+          },
+          {
+            "finding": "Hardcodes `[tool.cibuildwheel] build` to 9 `manylinux_x86_64` identifiers (`cp39` through `cp315t`) with `test-extras = \"test\"` and `test-command = \"python -m unittest discover cbitstruct\"`.",
+            "url": "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/pyproject.toml"
+          },
+          {
+            "finding": "Tag `1.2.1` release run succeeded: `build_wheels` built and tested all 9 `manylinux_x86_64` wheels in 2m12s on `ubuntu-latest`, and `publish_pypi` published sdist + wheels to PyPI.",
+            "url": "https://github.com/qchateau/cbitstruct/actions/runs/42533723228"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v4.3.5` natively pins `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64@sha256:7c353f5e76199618437ec0c187cb7d6bb1777d85f2c13d95636b1a55a6b2ca72` and supports `cp39`-`cp315t` `manylinux_riscv64` builds.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and packaging metadata file in the repository checkout plus the external bitstruct ReadTheDocs page linked from README.md."
+        },
+        "findings": "The repository contains only `README.md` and `LICENSE.md` (MPL-2.0) for documentation; there is no `docs/` directory, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`, or `CODEOWNERS`. `README.md` does not list supported CPU architectures or published wheel platforms, so adding `riscv64` wheels requires no documentation edits.",
+        "highlights": [
+          "`README.md` does not enumerate supported CPU architectures or wheel platforms; no documentation file needs updating for `riscv64`.",
+          "No `docs/`, `CONTRIBUTING.md`, `CHANGELOG.md`, or `CODEOWNERS` files exist in the repository."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/setup.py, ./fork/pyproject.toml, ./fork/MANIFEST.in, ./fork/.ci/coverage.sh",
+          "Fetch https://bitstruct.readthedocs.io/en/latest/ via pi-web-access",
+          "Check repository file listing for docs/, CONTRIBUTING*, DEVELOPMENT.md, CODEOWNERS, CHANGELOG*"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip3 install cbitstruct`), defers API docs to `bitstruct.readthedocs.io`, and lists limitations (64-bit limit, big-endian untested, CPython only) without listing specific CPU architectures or wheel platforms.",
+            "url": "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/README.md"
+          },
+          {
+            "finding": "Declares `python_requires='>=3.9'`, `Operating System :: OS Independent`, `extras_require={'test': ['bitstruct']}`, and compiles `cbitstruct/_cbitstruct.c` with `-std=c11 -Wall -Werror -O3`.",
+            "url": "https://github.com/qchateau/cbitstruct/blob/ff417ad9153e486a81814ab787cdba37beca1e87/setup.py"
+          },
+          {
+            "finding": "External `bitstruct` documentation references `qchateau/cbitstruct` as an independent C implementation and links back to its GitHub repository for limitations.",
+            "url": "https://bitstruct.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `cbitstruct` (or `bitstruct`) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing (584 entries) and all 6572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem` with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 files checked for cbitstruct/bitstruct)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines searched for cbitstruct/bitstruct)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report matching `cbitstruct` or `bitstruct`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of all 6572 lines of `projects.yml` found zero matches for `cbitstruct` or `bitstruct`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, GitHub repository settings, issues, and PyPI metadata for any mailing list or external discussion forum."
+        },
+        "findings": "No mailing list exists for `cbitstruct`. All project discussion and support happens on GitHub Issues and Pull Requests in `qchateau/cbitstruct`.",
+        "justification": "Authoritative project sources (`README.md`, `setup.py`, GitHub repo settings, and PyPI metadata) confirm `cbitstruct` is a single-maintainer project that uses GitHub Issues exclusively and operates no mailing list.",
+        "queries": [
+          "Inspect ./fork/README.md, ./fork/setup.py, GitHub repository metadata, and PyPI metadata for mailing-list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "Single-maintainer repository with GitHub Issues enabled (`has_issues: true`, `has_discussions: false`) and no mailing list referenced.",
+            "url": "https://github.com/qchateau/cbitstruct"
+          },
+          {
+            "finding": "PyPI metadata lists only author email and GitHub repository URL, with no mailing list or forum.",
+            "url": "https://pypi.org/pypi/cbitstruct/1.2.1/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews across all CI, build, and recent feature PRs (#15 through #28) in qchateau/cbitstruct."
+        },
+        "findings": "Quentin Chateau (`@qchateau`) is the sole owner, reviewer, and release manager of `qchateau/cbitstruct`. Review comments show `@qchateau` welcomes concise, self-contained PRs that expand `cibuildwheel` wheel coverage (`#17`, `#20`, `#27`, `#28`) and prefers updating `.github/workflows/build_and_publish.yml` in place rather than adding a second workflow (`#15`). Reviews are posted as PR conversation comments rather than formal GitHub Review objects.",
+        "highlights": [
+          "`@qchateau` is the sole maintainer and merges concise, self-contained `cibuildwheel` PRs quickly (`#17`, `#27`, `#28`).",
+          "In `#15`, `@qchateau` explicitly asked to update the existing workflow in place rather than adding a new workflow file."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments and get_reviews on #15, #17, #20, #21, #22, #23, #24, #25, #27, #28",
+          "github-authenticated issue_read get_comments on #16, #19, #26"
+        ],
+        "sources": [
+          {
+            "finding": "Sole maintainer `@qchateau` explicitly requested updating the existing workflow rather than introducing a new workflow file, and noted limited spare time so self-contained PRs are preferred.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/15#issuecomment-1693543813"
+          },
+          {
+            "finding": "`@qchateau` thanked `@markgras` and merged the `cibuildwheel` + `pyproject.toml` migration PR without requesting style changes.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/17#issuecomment-1848678626"
+          },
+          {
+            "finding": "`@qchateau` approved and merged `@markgras`'s Python 3.14 wheel PR within 24 hours.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/27#issuecomment-3873274493"
+          },
+          {
+            "finding": "`@qchateau` merged `@markgras`'s Python 3.14t/3.15/3.15t wheel PR within 2 days and tagged `1.2.1` the same day.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/28#issuecomment-6720302361"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release artifacts for cbitstruct (1.2.0 and 1.2.1), bitstruct (8.24.0), and setuptools (84.2.1), GitHub Releases for qchateau/cbitstruct, and the RISE wheel index."
+        },
+        "findings": "`cbitstruct` releases directly from `qchateau/cbitstruct` to PyPI via `.github/workflows/build_and_publish.yml` (`pypa/gh-action-pypi-publish@release/v1` with OIDC Trusted Publishing on tag push); there is no separate release repository. PyPI `1.2.1` provides `manylinux_x86_64` wheels for `cp39` through `cp315t` and an sdist, with no `riscv64` wheels. All build (`setuptools`, pure-Python `py3-none-any`) and test (`bitstruct`, sdist with zero runtime dependencies) dependencies resolve cleanly from public PyPI on `linux/riscv64` without needing `pypi.riseproject.dev`.",
+        "queries": [
+          "Inspect https://pypi.org/pypi/cbitstruct/1.2.1/json and https://pypi.org/pypi/cbitstruct/1.2.0/json",
+          "Inspect https://pypi.org/pypi/bitstruct/json and https://pypi.org/pypi/setuptools/json",
+          "Inspect https://pypi.riseproject.dev/simple/cbitstruct/ and https://pypi.riseproject.dev/simple/bitstruct/",
+          "github-authenticated list_releases qchateau/cbitstruct"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.2.1` ships `cbitstruct-1.2.1.tar.gz` and 9 `manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64` wheels (`cp39`-`cp315t`); zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/cbitstruct/1.2.1/json"
+          },
+          {
+            "finding": "Test extra `bitstruct` `8.24.0` ships `x86_64`/`aarch64`/`armv7l`/macOS/Windows wheels and `bitstruct-8.24.0.tar.gz` sdist (zero runtime deps); no `riscv64` wheel on public PyPI, but sdist builds cleanly on `linux/riscv64`.",
+            "url": "https://pypi.org/pypi/bitstruct/json"
+          },
+          {
+            "finding": "Build dependency `setuptools` publishes pure-Python `py3-none-any` wheels (`setuptools-84.2.1-py3-none-any.whl`) on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/json"
+          },
+          {
+            "finding": "RISE index hosts downstream `cbitstruct` `1.2.0` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, and `cp314`.",
+            "url": "https://pypi.riseproject.dev/simple/cbitstruct/"
+          },
+          {
+            "finding": "RISE index hosts `bitstruct` `8.23.0` `riscv64` wheels for `cp312`-`cp314t`, though public PyPI sdist `8.24.0` compiles cleanly without requiring the RISE index.",
+            "url": "https://pypi.riseproject.dev/simple/bitstruct/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), verified 0 comments on issue #99, and inspected the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#99` (opened by `@luhenry`, authority true) requests upstreaming `riscv64` support for `qchateau/cbitstruct` (`cbitstruct`). There are no prior plans, worker attempts, or comments on the tracking issue. The tracking issue notes that `cbitstruct` is a Level-0 candidate based on `1.2.0`; upstream has since tagged `1.2.1` (commit `ff417ad9153e486a81814ab787cdba37beca1e87`) which drops Python 3.8 and adds `cp314t`, `cp315`, and `cp315t` `x86_64` wheels, still without `riscv64`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#99",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cbitstruct.yml and docs/packages/cbitstruct.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` opened `riseproject-dev/porting-agent#99` requesting riscv64 upstreaming for `qchateau/cbitstruct` (package `cbitstruct`) as a Level-0 candidate whose build/test dependencies resolve from public PyPI without needing `pypi.riseproject.dev`. Zero comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/99"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cbitstruct` riscv64 wheels using `cibuildwheel` with no patches and no special build environment overrides.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/403ec1337a1e563675db7284c813e61f3696da4b/.github/workflows/build-cbitstruct.yml"
+          },
+          {
+            "finding": "Downstream manifest records `cbitstruct` `1.2.0` manylinux riscv64 wheels for `cp312`, `cp313`, and `cp314` (upstream has since released `1.2.1` with `cp39`-`cp315t`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/403ec1337a1e563675db7284c813e61f3696da4b/docs/packages/cbitstruct.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 14 issues ever filed in qchateau/cbitstruct (hasNextPage: false; 2 open, 12 closed) and inspected all architecture, platform, CI, and wheel-release issues."
+        },
+        "findings": "Across all 14 issues in `qchateau/cbitstruct` (all read in full, single page), no issue has ever requested or rejected RISC-V, `riscv64`, `aarch64`, or other non-`x86_64` wheel architectures. The only architecture-related issue is `#4` ('Validate big-endian architectures'), which does not apply to little-endian `riscv64`. Recent issues `#16`, `#19`, and `#26` show a consistent pattern of contributors requesting and submitting PRs to expand `cibuildwheel` wheel coverage.",
+        "queries": [
+          "github-authenticated list_issues qchateau/cbitstruct (all states, perPage=100)",
+          "github-authenticated search_issues qchateau/cbitstruct 'riscv riscv64 rv64 aarch64 arm64 wheel platform architecture'",
+          "github-authenticated issue_read get/get_comments on #2, #3, #4, #16, #19, #26"
+        ],
+        "sources": [
+          {
+            "finding": "Total corpus is 14 issues (2 open: `#4` and `#5`; 12 closed). Zero issues mention RISC-V, riscv64, rv64, RVV, aarch64, or arm64.",
+            "url": "https://github.com/qchateau/cbitstruct/issues"
+          },
+          {
+            "finding": "Open issue `#4` ('Validate big-endian architectures') filed by `@qchateau` in 2019; `riscv64` is little-endian and unaffected.",
+            "url": "https://github.com/qchateau/cbitstruct/issues/4"
+          },
+          {
+            "finding": "Issue `#19` ('Add Support For Python 3.13') led to PR `#20`/`#21` and release `1.1.1`; `@qchateau` welcomed external PRs for new wheel targets and tagged a release promptly.",
+            "url": "https://github.com/qchateau/cbitstruct/issues/19"
+          },
+          {
+            "finding": "Issue `#26` ('Publish Python 3.14 Wheels') by `@markgras` led to PR `#27` and release `1.2.0`.",
+            "url": "https://github.com/qchateau/cbitstruct/issues/26"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed and reviewed all 14 pull requests ever opened in qchateau/cbitstruct (13 merged, 1 closed unmerged) including full descriptions, comments, and reviews."
+        },
+        "findings": "All 14 pull requests in `qchateau/cbitstruct` were inspected; none involve RISC-V or non-`x86_64` Linux wheels. PRs `#17`, `#20`, `#27`, and `#28` establish a clear, low-friction precedent for updating `.github/workflows/build_and_publish.yml` and `pyproject.toml` to expand `cibuildwheel` wheel coverage. In `#15`, `@qchateau` stated a clear preference to keep a single CI workflow file rather than adding a new workflow.",
+        "queries": [
+          "github-authenticated list_pull_requests qchateau/cbitstruct state=all perPage=100",
+          "github-authenticated search_pull_requests qchateau/cbitstruct 'riscv OR riscv64 OR aarch64 OR arm64 OR wheel OR cibuildwheel'",
+          "github-authenticated pull_request_read comments/reviews on #15, #17, #20, #21, #22, #23, #24, #25, #27, #28"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged PR `#15` proposed a separate test workflow; `@qchateau` explicitly asked to reuse and update the existing workflow with `cibuildwheel` instead of introducing a new workflow file.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/15"
+          },
+          {
+            "finding": "Merged PR `#17` by `@markgras` introduced `pyproject.toml` and migrated `.github/workflows/build_and_publish.yml` to `pypa/cibuildwheel` based on `cibuildwheel`'s `examples/github-deploy.yml`.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/17"
+          },
+          {
+            "finding": "Merged PR `#27` by `@markgras` updated `cibuildwheel` to `v3.3.1` and added `cp314-manylinux_x86_64` in `pyproject.toml`.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/27"
+          },
+          {
+            "finding": "Merged PR `#28` by `@markgras` (2026-11-08) updated `cibuildwheel` to `v4.3.5` and added `cp314t`, `cp315`, and `cp315t` `manylinux_x86_64` wheels; `@qchateau` merged it within 2 days and released `1.2.1`.",
+            "url": "https://github.com/qchateau/cbitstruct/pull/28"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub repository metadata, PyPI package metadata, setup.py, and README.md for any project website URL."
+        },
+        "findings": "No standalone project website exists for `cbitstruct`; both GitHub repository metadata and PyPI `project_urls` point solely to `https://github.com/qchateau/cbitstruct`, while `README.md` defers API documentation to the upstream `bitstruct` ReadTheDocs site.",
+        "justification": "Authoritative project sources (GitHub repository metadata, `setup.py`, `README.md`, and PyPI metadata) confirm `cbitstruct` has no standalone website beyond its GitHub repository.",
+        "queries": [
+          "github-authenticated search_repositories 'repo:qchateau/cbitstruct' minimal_output=false",
+          "Inspect PyPI metadata https://pypi.org/pypi/cbitstruct/1.2.1/json project_urls and home_page",
+          "Inspect ./fork/README.md and ./fork/setup.py for external website URLs"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub repository metadata has no `homepage` URL configured; `has_discussions` is false.",
+            "url": "https://github.com/qchateau/cbitstruct"
+          },
+          {
+            "finding": "PyPI `home_page` and `project_urls.Homepage` both point directly to `https://github.com/qchateau/cbitstruct` with no separate website.",
+            "url": "https://pypi.org/pypi/cbitstruct/1.2.1/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`qchateau/cbitstruct` is a lightweight C11 CPython extension (`cbitstruct._cbitstruct`) providing a fast drop-in alternative to `bitstruct` with `setuptools` as its sole build dependency, no runtime dependencies, and `bitstruct` as its sole optional test dependency (`extras_require={\"test\": [\"bitstruct\"]}`).\n\nRelease `1.2.1` on PyPI ships an sdist and nine `manylinux_x86_64` wheels (`cp39` through `cp315t`) built on `ubuntu-latest` with `pypa/cibuildwheel@v4.3.5` and published via Trusted Publishing on tag pushes. No `riscv64` wheels are published upstream, although `pypa/cibuildwheel@v4.3.5` already includes pinned `manylinux_2_39_riscv64` support for all nine CPython targets.\n\nDirect verification in the `linux/riscv64` reproduction container confirmed that `cbitstruct` compiles cleanly under `-std=c11 -Wall -Werror -O3`, `bitstruct` `8.24.0` builds cleanly from its public PyPI sdist without needing the RISE wheel index, and all 85 unit tests pass. A bounded `configuration_integration` change to `.github/workflows/build_and_publish.yml` and `pyproject.toml` can add `manylinux_riscv64` builds, tests, and PyPI publication inside the existing workflow.",
+    "tracking_issue_description_digest": "b955770d22f59bff17436290667dc32b1ca5abd6868fa863ebffa2a1fb228dae"
+  },
+  "digests": {
+    "artifact": "sha256:f887ec2917fb4c76c644a510ec3f8b6aec4f94806173b0c2599766e46eb54caf"
+  },
+  "evidence_id": "plan-qchateau--cbitstruct--99-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 support for qchateau/cbitstruct (decision: develop, admission_class: configuration_integration). Upstream 1.2.1 builds 9 manylinux_x86_64 wheels (cp39-cp315t) via pypa/cibuildwheel@v4.3.5 on ubuntu-latest, which already supports manylinux_riscv64. Verified in linux/riscv64 Docker that cbitstruct compiles cleanly with -Wall -Werror and passes all 85 unit tests against bitstruct 8.24.0 from public PyPI sdist. Scoped allowed_paths to .github/workflows/build_and_publish.yml and pyproject.toml."
+}

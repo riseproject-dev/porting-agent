@@ -1,0 +1,131 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "artifact": {
+      "artifact_id": 17483424990,
+      "run_id": "50877667746"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "patch adds forbidden workflow content",
+      "stage": "worker_gate"
+    },
+    "head_after": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "head_before": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "patch": {
+      "base": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+      "head": "47fd3941671e5c0b1573457d4abae37618b94083",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chialisp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran `pip install maturin==1.10.2` directly in a fresh Ubuntu 24.04 Python 3.12 venv without `pip install --upgrade pip`.",
+          "evidence": "pip 24.0 (vendoring packaging==21.3) did not recognize `manylinux_2_31_riscv64` tags, downloaded `maturin-1.10.2.tar.gz`, and timed out compiling maturin from source under QEMU (1200s).",
+          "lesson": "Always run `pip install --upgrade pip` before installing `maturin==1.10.2` so pip recognizes `manylinux_2_31_riscv64` wheels from public PyPI.",
+          "outcome": "failed",
+          "title": "Install maturin==1.10.2 without upgrading Ubuntu 24.04 bundled pip 24.0"
+        },
+        {
+          "description": "Upgraded pip to 26.3.1 so `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` installed directly from public PyPI, built `chialisp-0.7.0-cp310-abi3-manylinux_2_39_riscv64.whl` with `RUSTUP_TOOLCHAIN=1.97.1`, passed `test_compile_from_string.py` and `test_clvm_step.py` from `/tmp`, and updated `.github/workflows/build-riscv.yml` with job-scoped `id-token: write` on `publish_wheels`.",
+          "evidence": "Direct `linux/riscv64` container build and tests exited 0 (log sha256 `cefceec7cf8b8ffe7614954400b12b58e2fb7ec351cd963e1dab114a0a369f61`); YAML syntax valid; 2-round review loop ended clean.",
+          "lesson": "Set `RUSTUP_TOOLCHAIN=1.97.1` with `--profile minimal` to skip extra `rust-toolchain.toml` components, and run wheel tests from `/tmp` to test the installed wheel cleanly.",
+          "outcome": "adopted",
+          "title": "Upgrade pip, build manylinux_2_39_riscv64 wheel with Rust 1.97.1 and maturin==1.10.2, and update build-riscv.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced `chialisp` `cp310-abi3-manylinux_2_39_riscv64` wheel build and self-contained Python tests in the `ubuntu-24.04-riscv` Docker image.",
+          "why": "Verify that Rust 1.97.1, `maturin==1.10.2` from public PyPI, and the built wheel pass on `linux/riscv64` before committing the workflow update."
+        },
+        {
+          "what": "Modernized `.github/workflows/build-riscv.yml` from QEMU/`ubuntu-latest` to native `ubuntu-24.04-riscv` with `quay.io/pypa/manylinux_2_39_riscv64`, Rust 1.97.1, `maturin==1.10.2`, self-contained wheel tests, and `publish_wheels` mirroring `build-arm64-wheels.yml`.",
+          "why": "Follow the verified plan and upstream native-per-architecture runner topology (`Chia-Network/chialisp#432`) to enable official `riscv64` wheel releases."
+        }
+      ],
+      "contribution_id": "chia-network--chialisp/104",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "pip 24.0 debug output showed vendored `packaging==21.3`; upgrading pip to `26.3.1` immediately resolved `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` from public PyPI.",
+          "what": "Initial `pip install maturin==1.10.2` fell back to sdist under Ubuntu 24.04's bundled pip 24.0 and timed out at 1200s."
+        }
+      ],
+      "history_digest": "1aadc23951ad11bbe3ff5ca4131a687ac706c56d73d7c6b4508a49ca27587064",
+      "open_items": [
+        "Upstream maintainers must re-enable `.github/workflows/build-riscv.yml` in GitHub Actions settings after merge (currently `disabled_manually` upstream)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "`.github/workflows/build-riscv.yml` set `permissions: {id-token: write, contents: read}` at the workflow top level, exposing OIDC token minting to `build_crate` and `build_wheels` on `ubuntu-24.04-riscv` even though only `publish_wheels` needs `id-token: write`.",
+            "resolution": "Narrowed top-level `permissions` to `contents: read` only and added job-level `permissions: {id-token: write, contents: read}` exclusively on `publish_wheels`; confirmed fixed with no regressions in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Workflow-level id-token: write granted OIDC token minting to build/test jobs"
+          }
+        ],
+        "round_digests": [
+          "3640965e27d31a5ab70b183042d66fcce0fe8ede84deba010ff18f51076be9c9",
+          "a54178059a1397a3d5309d53860de464c9ead0ff743dae511d756946a04933de"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds across fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions). Round 1 raised 1 P1 security finding (narrow `id-token: write` from workflow-level to `publish_wheels` only); applied the fix, amended commit `47fd3941671e5c0b1573457d4abae37618b94083`, and Round 2 reviewers returned clean OK verdicts with no open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Updated `.github/workflows/build-riscv.yml` to build, test, and publish `cp310-abi3-manylinux_2_39_riscv64` wheels natively on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64`, verified wheel build and self-contained Python tests in the `linux/riscv64` reproduction image, and completed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (`uname -m` == `riscv64`)",
+          "evidence": "Exit 0, log sha256 `9dfffe4780cdf5fca61944bc69ddf73709f7a866ec926fdb88f8c44b03a7ce57`.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (`maturin build --release --strip --manylinux 2_39`), wheel contents check, and self-contained Python tests (`test_compile_from_string.py`, `test_clvm_step.py`)",
+          "evidence": "Exit 0, built `chialisp-0.7.0-cp310-abi3-manylinux_2_39_riscv64.whl` (2281642 bytes), log sha256 `cefceec7cf8b8ffe7614954400b12b58e2fb7ec351cd963e1dab114a0a369f61`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of `.github/workflows/build-riscv.yml`",
+          "evidence": "`python3 -c 'import yaml; yaml.safe_load(...)'` succeeded with jobs `['build_crate', 'build_wheels', 'publish_wheels']` and scoped permissions.",
+          "result": "passed"
+        },
+        {
+          "check": "Separate `cargo test --release` run under QEMU",
+          "evidence": "Skipped after 100-minute emulated release build to stay within run deadline; covered by `build_crate` on native `ubuntu-24.04-riscv` in fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chialisp/104@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:56:25.186640+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50877667746"
+    }
+  },
+  "digests": {
+    "report": "eca3db507c028a30791063e92a54aa058224ee9633dd811bedce12b9725b89fd"
+  },
+  "evidence_id": "report-chia-network--chialisp--104-r1-50877667746",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Updated `.github/workflows/build-riscv.yml` to build, test, and publish `cp310-abi3-manylinux_2_39_riscv64` wheels natively on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64`, verified wheel build and self-contained Python tests in the `linux/riscv64` reproduction image, and completed a 2-round review loop."
+}

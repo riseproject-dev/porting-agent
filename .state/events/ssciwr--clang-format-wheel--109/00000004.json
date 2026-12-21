@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-21T22:18:30.289931+00:00",
+  "cause": {
+    "id": "50907673348",
+    "type": "result"
+  },
+  "contribution_id": "ssciwr--clang-format-wheel/109",
+  "details": {
+    "decision": "close",
+    "evidence_id": "plan-ssciwr--clang-format-wheel--109-r0",
+    "from_state": "planning.agent_running",
+    "pypi": {
+      "clang-format": {
+        "served_by": "riscv64",
+        "version": "23.1.8",
+        "wheel": "clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl"
+      }
+    },
+    "rationale": "Close this contribution because `clang-format` already ships official `riscv64` wheels on PyPI in its latest release (`23.1.8`, uploaded 2026-12-16) and PyPI metadata (`project_urls.Source`) links directly to `https://github.com/ssciwr/clang-format-wheel`.\n\nVerified PyPI `23.1.8` artifacts (`https://pypi.org/pypi/clang-format/23.1.8/json`):\n- `clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl`\n- `clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl`\n\nBecause `pyproject.toml` sets `wheel.py-api = \"py2.py3\"` and `requires_dist` is empty, these two wheels cover all Python versions on both glibc and musl `linux/riscv64` systems. Upstream merged PR `#168` (`ci: build and test riscv64 wheels`) on 2026-12-15, adding `riscv64` to the shared QEMU matrix in `.github/workflows/release.yml`, and the `v23.1.8` release workflow run (`49752094601`) passed both `ubuntu-latest :: manylinux-riscv64` and `ubuntu-latest :: musllinux-riscv64` jobs and published the wheels to PyPI. No upstream patch remains to be developed.",
+    "to_state": "closed.idle",
+    "verb": "close_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning"
+  },
+  "kind": "close_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50912499906
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "phase": "closed"
+  }
+}

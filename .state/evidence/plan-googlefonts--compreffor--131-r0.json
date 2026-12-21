@@ -1,0 +1,802 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "googlefonts--compreffor/131",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.13.0"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "          # native arm64 Linux runner\n          - os: ubuntu-24.04-arm\n            arch: aarch64\n            type: manylinux2014\n            build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux* pp311-manylinux*\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "@@ -63,6 +63,11 @@\n           - os: ubuntu-24.04-arm\n             arch: aarch64\n             type: manylinux2014\n             build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux* pp311-manylinux*\"\n+          # native riscv64 Linux runner\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n+            type: manylinux_2_39\n+            build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"\n@@ -79,10 +84,15 @@\n     - name: Set up Python\n+      if: matrix.arch != 'riscv64'\n       uses: actions/setup-python@v6\n       with:\n         python-version: \"3.x\"\n+    - name: Set up Python for riscv64\n+      if: matrix.arch == 'riscv64'\n+      run: echo \"/opt/python-3.12/bin\" >> \"$GITHUB_PATH\"\n     - name: Install dependencies\n-      run: pip install cibuildwheel\n+      run: python -m pip install cibuildwheel",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: remove deprecated macos-13 runner, use macos-15-intel instead",
+          "modernize build setup, drop 3.8 and 3.9; update CI for Python 3.14",
+          "skip free-threaded 3.14 wheels as untested yet",
+          "update ci workflows to build wheels for python 3.13",
+          "Fix standalone CFF output with --generate-cff (#163)"
+        ],
+        "observations": "Commit subjects are short imperative summaries (median 38 chars, p90 54 chars, never ending in a period). Area or filename prefixes like `ci:` or `setup.py:` are used occasionally but are not mandatory. Most commits have no body (83/100), `Signed-off-by:` is not used by human maintainers, and PRs are merged either via merge commit (`#161`, `#162`) or squash commit with `(#N)` suffix (`#163`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 74,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "setup.py:",
+            "requirements.txt:",
+            "tox.ini:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "31943e6c52..99360c054e (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`31943e6c52`..`99360c054e`): median subject length 38, p90 54, max 74, 0 trailing periods, mixed capitalization (48 upper, 46 lower), optional file/area prefix (e.g. `ci:`), body optional (17/100), DCO not required (1/100, from Dependabot).",
+            "url": "https://github.com/googlefonts/compreffor/commits/main"
+          },
+          {
+            "finding": "All 12 commits touching `.github/workflows/ci.yml` use short imperative subjects (e.g. `ci: remove deprecated macos-13 runner, use macos-15-intel instead`, `modernize build setup, drop 3.8 and 3.9; update CI for Python 3.14`).",
+            "url": "https://github.com/googlefonts/compreffor/commits/main/.github/workflows/ci.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 74,
+          "median": 38,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Sign the Google Contributor License Agreement (CLA) before a pull request can be reviewed or merged (enforced by `google-cla[bot]`, as seen in `#153`).",
+          "Follow the Google Code of Conduct (`googlefonts/.github`).",
+          "Ensure CI builds and runs `pytest --pyargs compreffor` cleanly across the build matrix."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/googlefonts/compreffor"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no `.github/CONTRIBUTING*` file exists.",
+            "url": "https://github.com/googlefonts/compreffor/tree/main/.github"
+          },
+          {
+            "finding": "`google-cla[bot]` automatically requires every external contributor to sign the Google Contributor License Agreement before review or merge.",
+            "url": "https://github.com/googlefonts/compreffor/pull/153#issuecomment-1668221843"
+          },
+          {
+            "finding": "All `googlefonts` repositories follow the Google Code of Conduct.",
+            "url": "https://github.com/googlefonts/.github/blob/main/profile/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory exists.",
+            "url": "https://github.com/googlefonts/compreffor"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/googlefonts/compreffor/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use native `ubuntu-24.04-riscv` runners rather than QEMU emulation, matching the existing `ubuntu-24.04-arm` topology and `@anthrotype`'s pattern in `fonttools/fonttools#4071`.",
+          "Build `manylinux_2_39` wheels for CPython 3.10 through 3.14 only (omit PyPy, `musllinux`, and `cp314t`).",
+          "Keep the workflow change minimal and verify that `cibuildwheel` builds and tests (`pytest --pyargs compreffor`) pass cleanly.",
+          "Ensure Google CLA compliance when submitting upstream."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers native Linux runners (`ubuntu-24.04-arm`, `ubuntu-24.04-riscv`) over slow QEMU emulation, avoids unnecessary `musllinux` and untested free-threaded (`cp314t`) targets on `riscv64`, expects minimal targeted workflow diffs, and requires passing CI (`cibuildwheel` + `pytest --pyargs compreffor`).",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/googlefonts/compreffor/pull/161",
+                  "https://github.com/googlefonts/compreffor/pull/152#issuecomment-1644187982",
+                  "https://github.com/fonttools/fonttools/pull/4069#issuecomment-4110820375",
+                  "https://github.com/fonttools/fonttools/pull/4071"
+                ],
+                "role": "Primary CI and release maintainer (authored 11 of 12 commits to `.github/workflows/ci.yml`)."
+              },
+              {
+                "expectations": "Requires the Google CLA check (`google-cla[bot]`) to pass before a PR can be accepted.",
+                "login": "davelab6",
+                "review_urls": [
+                  "https://github.com/googlefonts/compreffor/pull/153#issuecomment-1707347947"
+                ],
+                "role": "Google Fonts org member enforcing CLA policy."
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ci.yml",
+          "pull requests touching .github/workflows/ci.yml (#147, #148, #160, #161, #164)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/googlefonts/compreffor"
+          },
+          {
+            "finding": "`@anthrotype` authored and merged the latest `.github/workflows/ci.yml` modernization.",
+            "url": "https://github.com/googlefonts/compreffor/pull/161"
+          },
+          {
+            "finding": "`@anthrotype` reviewed `#152` and waited for green CI before merging.",
+            "url": "https://github.com/googlefonts/compreffor/pull/152#issuecomment-1644187982"
+          },
+          {
+            "finding": "`@anthrotype` demonstrated his preferred `riscv64` cibuildwheel workflow structure using native `ubuntu-24.04-riscv` runners.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071"
+          },
+          {
+            "finding": "`@davelab6` enforces Google CLA compliance on external contributions.",
+            "url": "https://github.com/googlefonts/compreffor/pull/153#issuecomment-1707347947"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "googlefonts--compreffor/131",
+    "dependency_graph": {
+      "assessment": "`compreffor` `0.6.0` has a single direct runtime dependency (`fonttools`), one PyPI reverse dependency (`ufo2ft` `3.11.0`), and an existing Ubuntu `resolute` `riscv64` distribution package (`python3-compreffor` `0.6.0-1build1`).\n\nComparing the graph with the checkout (`setup.py` and `pyproject.toml`):\n- Runtime: `setup.py` declares `install_requires=[\"fonttools>=4\"]`, matching the graph's single direct dependency (`fonttools`). Note that `fonttools` itself has zero mandatory runtime dependencies (its transitive edges in the graph such as `scipy`, `matplotlib`, `brotli`, `pycairo`, `skia-pathops`, and `lz4` are optional extras not requested by `compreffor`).\n- Build backend (not represented as runtime edges in the graph): `pyproject.toml` requires `setuptools`, `wheel`, `setuptools_scm`, `setuptools_git_ls_files`, and `cython`, all of which publish pure-Python wheels on public PyPI.\n- Test dependencies: `requirements.txt` pins `fonttools==4.61.0` and CI installs `pytest`, both pure-Python on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/upstream/https%3A%2F%2Fgithub.com%2Fgooglefonts%2Fcompreffor",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rel ?target ?targetName WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/compreffor/0.6.0> core:directlyDependsOn ?target .\n    BIND(\"direct_dependency\" AS ?rel)\n    OPTIONAL { ?target core:identityName ?targetName }\n  }\n  UNION\n  {\n    ?target core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/compreffor> .\n    BIND(\"reverse_dependency\" AS ?rel)\n    OPTIONAL { ?target core:packageName ?targetName }\n  }\n  UNION\n  {\n    ?target core:packageName \"python3-compreffor\" .\n    BIND(\"distribution_package\" AS ?rel)\n    BIND(\"python3-compreffor\" AS ?targetName)\n  }\n} ORDER BY ?rel ?target LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "rel",
+            "target",
+            "targetName"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "rel": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/fonttools"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "fonttools"
+              }
+            },
+            {
+              "rel": {
+                "type": "literal",
+                "value": "distribution_package"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/python3-compreffor/0.6.0-1build1"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "python3-compreffor"
+              }
+            },
+            {
+              "rel": {
+                "type": "literal",
+                "value": "distribution_package"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/python3-compreffor/0.6.0-1build1"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "python3-compreffor"
+              }
+            },
+            {
+              "rel": {
+                "type": "literal",
+                "value": "distribution_package"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-compreffor/0.6.0-1build1"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "python3-compreffor"
+              }
+            },
+            {
+              "rel": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ufo2ft/3.11.0"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "ufo2ft"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`compreffor` is a CFF table subroutinizer for `fonttools` written in Python, C++11, and Cython.",
+      "PyPI release `0.6.0` ships wheels for x86_64/aarch64 Linux, macOS, and Windows, but none for `riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds in `.github/workflows/ci.yml`.",
+      "Native C++/Cython code builds cleanly and passes all 22 pytest tests on `linux/riscv64` using only public PyPI dependencies."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Cosimo Lupo (`@anthrotype`)",
+        "role": "Primary maintainer, CI/wheel release owner, and top active contributor on `googlefonts/compreffor` (authored `#147`, `#148`, `#161`, and 11 of 12 commits to `.github/workflows/ci.yml`).",
+        "sources": [
+          "https://github.com/googlefonts/compreffor/pull/161",
+          "https://github.com/googlefonts/compreffor/pull/147",
+          "https://github.com/googlefonts/compreffor/pull/152#issuecomment-1644187982",
+          "https://github.com/fonttools/fonttools/pull/4071"
+        ]
+      },
+      {
+        "name": "Behdad Esfahbod (`@behdad`)",
+        "role": "Core maintainer and reviewer on `googlefonts/compreffor` (authored `#157`/`#158`, merged `#163` onto `main`).",
+        "sources": [
+          "https://github.com/googlefonts/compreffor/issues/156#issuecomment-2350102769",
+          "https://github.com/googlefonts/compreffor/pull/158",
+          "https://github.com/googlefonts/compreffor/actions/runs/44354438648"
+        ]
+      },
+      {
+        "name": "Dave Crossland (`@davelab6`)",
+        "role": "Google Fonts organization member who enforces repository contribution policies including Google CLA compliance.",
+        "sources": [
+          "https://github.com/googlefonts/compreffor/pull/153#issuecomment-1707347947"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "PEP 517 builds use `setuptools.build_meta` (`pyproject.toml` requires `setuptools`, `wheel`, `setuptools_scm`, `setuptools_git_ls_files`, and `cython`). `setup.py` defines a single C++ extension `compreffor._compreffor` built from `src/cython/_compreffor.pyx` and `src/cxx/cffCompressor.cc` with `-std=c++0x -pthread -Wextra -Wno-unused -Wno-unused-parameter` on Linux.\n\nCI (`.github/workflows/ci.yml`) runs two build jobs:\n- `build_sdist` on `ubuntu-latest`: `pipx run build --sdist` and `pipx run twine check dist/*.tar.gz`.\n- `build_wheels` across Linux (`ubuntu-latest`, `ubuntu-24.04-arm`), macOS (`macos-15-intel`, `macos-latest`), and Windows (`windows-latest`): `python -m cibuildwheel --output-dir wheelhouse .` with `CIBW_TEST_REQUIRES=\"pytest -rrequirements.txt\"` (`fonttools==4.61.0`) and `CIBW_TEST_COMMAND=\"pytest --pyargs compreffor\"`.\n\nLocal testing also supports `tox.ini` (`pytest --pyargs compreffor`) and `setup.cfg` pytest configuration (`testpaths = src/python/compreffor`).",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `0.6.0` (published 2025-12-01) has 33 files on PyPI: 32 binary wheels (`cp310`-`cp314` for `manylinux2014_x86_64`, `manylinux_2_24_aarch64.manylinux_2_28_aarch64`, `macosx_10_9/13/15_x86_64`, `macosx_10_9/13/15_universal2`, `win32`, `win_amd64`, plus `pp311` for `x86_64` and `aarch64` Linux) and 1 sdist (`compreffor-0.6.0.tar.gz`). Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "compreffor",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/compreffor/"
+        },
+        {
+          "evidence": "Tagged releases are created by `softprops/action-gh-release@v2` in `.github/workflows/ci.yml` (`deploy` job) with release notes extracted from the annotated tag message; no `riscv64` artifacts are built or attached.",
+          "kind": "github_release",
+          "name": "googlefonts/compreffor releases",
+          "riscv64": "absent",
+          "url": "https://github.com/googlefonts/compreffor/releases/tag/v0.6.0"
+        },
+        {
+          "evidence": "Confirmed via `project_graph_query` (`https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-compreffor/0.6.0-1build1`) and Ubuntu package records.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (resolute) python3-compreffor",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/en/noble/python3-compreffor"
+        },
+        {
+          "evidence": "Alpine Linux `v3.25` `community/riscv64` builds and ships `py3-compreffor` `0.6.0-r1` cleanly from upstream source.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-compreffor",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-compreffor"
+        }
+      ],
+      "riscv64_toolchain": "C++11 and Cython compile natively on `linux/riscv64` with GCC (`riscv64-linux-gnu-g++` 13.3.0 verified in Ubuntu 24.04 riscv64 container). `cibuildwheel` (latest `4.4.0`) supports `riscv64` natively using `quay.io/pypa/manylinux_2_39_riscv64` (default `manylinux-riscv64-image = \"manylinux_2_39\"`) and `quay.io/pypa/musllinux_1_2_riscv64` for CPython `cp39` through `cp315` (no PyPy on `riscv64`). Every build, runtime, and test dependency (`setuptools`, `wheel`, `setuptools_scm`, `vcs-versioning`, `packaging`, `setuptools_git_ls_files`, `cython`, `fonttools`, `pytest`, `pluggy`, `iniconfig`, `pygments`) is available on public PyPI as a pure-Python (`py3-none-any` or `py2.py3-none-any`) wheel, so `pypi.riseproject.dev` is not needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/ci.yml` change on the `riscv64-dev` branch of `riseproject-upstreaming/compreffor`.",
+        "Verify the `manylinux_2_39 riscv64 on ubuntu-24.04-riscv` job builds and tests all five CPython `manylinux_2_39_riscv64` wheels (`cp310`-`cp314`) cleanly in fork CI.",
+        "Confirm whether `cp310` and `cp311` are present in the current `quay.io/pypa/manylinux_2_39_riscv64` image during CI execution (adjusting the `build` list only if `cibuildwheel` skips or errors on older interpreters)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add a native `ubuntu-24.04-riscv` matrix row (`arch: riscv64`, `type: manylinux_2_39`, `build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"`) to `build_wheels` in `.github/workflows/ci.yml`, with conditional Python setup for `riscv64` (`actions/setup-python` skipped on `riscv64`, `/opt/python-3.12/bin` added to `$GITHUB_PATH`, and `python -m pip install cibuildwheel`). `setup.py`, `pyproject.toml`, and `src/cxx/Makefile` need no changes.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` automatically runs `CIBW_TEST_REQUIRES: \"pytest -rrequirements.txt\"` and `CIBW_TEST_COMMAND: \"pytest --pyargs compreffor\"` inside the `manylinux_2_39_riscv64` container for the new matrix row in `.github/workflows/ci.yml`. All 22 pytest tests already pass on `linux/riscv64` with no test-suite modifications.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `deploy` job in `.github/workflows/ci.yml` depends on `[build_wheels, build_sdist]`, downloads all uploaded artifacts (`merge-multiple: true`), and publishes them to PyPI and GitHub Releases on `*.*.*` tags. Using a distinct `type: manylinux_2_39` ensures a unique artifact name (`wheels-ubuntu-24.04-riscv-riscv64-manylinux_2_39`) automatically picked up by `deploy`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `setup.cfg` are architecture-neutral and already build a valid `linux_riscv64` wheel (`compreffor-0.1.dev288+g99360c054-cp312-cp312-linux_riscv64.whl` verified in Docker). No packaging metadata changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` is a 5-line file with only a CI badge and one-sentence description, and there is no `docs/` directory or architecture matrix to update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/cxx/cffCompressor.h` (242 lines), `src/cxx/cffCompressor.cc` (1,121 lines), and `src/cython/_compreffor.pyx` (20 lines) use portable C++11/Cython with no CPU-architecture conditionals (only `#ifdef _WIN32`). Compiled cleanly with GCC 13.3.0 and passed all 22 tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`googlefonts/compreffor` is a clean, bounded `configuration_integration` candidate for official `riscv64` PyPI wheel support:\n\n- **Release coverage**: Latest PyPI release `0.6.0` ships 32 wheels (`x86_64`, `aarch64`, macOS, Windows) and 1 sdist, with zero `riscv64` wheels. Upstream releases directly from `.github/workflows/ci.yml` (`deploy` job) to GitHub Releases and PyPI on `*.*.*` tags.\n- **Native code and dependency readiness**: `src/cxx/cffCompressor.{h,cc}` and `src/cython/_compreffor.pyx` contain portable C++11/Cython with no CPU-architecture-specific code. Every build (`setuptools`, `wheel`, `setuptools_scm`, `setuptools_git_ls_files`, `cython`), runtime (`fonttools`), and test (`pytest`) dependency is available on public PyPI as a pure-Python wheel, requiring no `pypi.riseproject.dev` index. Docker verification on `linux/riscv64` built `compreffor._compreffor` cleanly with GCC 13.3.0 and passed all 22 pytest tests in 2.24 seconds.\n- **Architecture precedent and runner topology**: `.github/workflows/ci.yml` uses a dedicated native-per-architecture Linux topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, switched from QEMU in `#161`). Furthermore, `@anthrotype` explicitly rejected QEMU for `riscv64` in `fonttools/fonttools#4069` and opened `fonttools/fonttools#4071` using native `ubuntu-24.04-riscv` runners (`RISE RISC-V runners`), skipping `actions/setup-python` on `riscv64` (`actions/setup-python#1288`), adding `/opt/python-3.12/bin` to `$GITHUB_PATH`, and invoking `python -m pip install cibuildwheel`.\n- **Target matrix**: Add an `ubuntu-24.04-riscv` row with `arch: riscv64`, `type: manylinux_2_39`, and `build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"` (omitting `pp311` because PyPy does not support `riscv64`, and omitting `CIBW_MANYLINUX_*_IMAGE` so `cibuildwheel` uses its default `manylinux_2_39`).\n- **Risks**: (1) Upstream `googlefonts/compreffor` will need the RISE RISC-V Runners GitHub App installed on the org/repo for `ubuntu-24.04-riscv` to run upstream (whereas it runs natively on the `riseproject-upstreaming` fork); (2) `main` currently has a pre-existing failure on the `ubuntu-latest` `x86_64` row (`manylinux2014` override with `cibuildwheel` 4.x), which should not be conflated with the `riscv64` change; (3) open PR `#164` also edits `.github/workflows/ci.yml` (in `deploy` and action SHA pins), so rebasing may be needed if `#164` merges first; (4) upstream submission requires a signed Google CLA.",
+      "required_changes": [
+        "Add an `ubuntu-24.04-riscv` entry (`arch: riscv64`, `type: manylinux_2_39`, `build: \"cp310-manylinux* cp311-manylinux* cp312-manylinux* cp313-manylinux* cp314-manylinux*\"`) to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/ci.yml`.",
+        "Guard `actions/setup-python@v6` with `if: matrix.arch != 'riscv64'`, add a `riscv64` Python setup step (`echo \"/opt/python-3.12/bin\" >> \"$GITHUB_PATH\"` or verify `python3` availability on `ubuntu-24.04-riscv`), and invoke `python -m pip install cibuildwheel`."
+      ],
+      "why": [
+        "PyPI `compreffor` `0.6.0` lacks `riscv64` wheels, while the C++11/Cython extension already compiles cleanly and passes all 22 tests on `linux/riscv64`.",
+        "All build, runtime, and test dependencies are pure-Python wheels on public PyPI, so upstream CI needs no extra index.",
+        "`.github/workflows/ci.yml` already uses a native-per-architecture Linux runner topology (`ubuntu-24.04-arm`), matching `@anthrotype`'s `ubuntu-24.04-riscv` pattern in `fonttools/fonttools#4071`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository metadata for any project blog or release announcements outside GitHub Releases."
+        },
+        "findings": "No project blog exists for `googlefonts/compreffor`; release notes are published only on GitHub Releases from annotated git tag messages.",
+        "justification": "Web search and repository metadata confirm `googlefonts/compreffor` has no blog or external announcement channel beyond GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search query:\"\\\"googlefonts\\\" \\\"compreffor\\\" blog OR announcement\"",
+          "Inspect GitHub Releases for googlefonts/compreffor"
+        ],
+        "sources": [
+          {
+            "finding": "All releases (`0.4.6.post1` through `v0.6.0`) are announced solely via GitHub Releases generated from annotated git tags.",
+            "url": "https://github.com/googlefonts/compreffor/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full git history of .github/workflows/ci.yml (all 12 commits since creation in 2020), all recent workflow runs and job outcomes on main, and pypa/cibuildwheel riscv64 image and platform definitions."
+        },
+        "findings": "`.github/workflows/ci.yml` is the only workflow in `googlefonts/compreffor` (aside from GitHub's dynamic CodeQL scan) and has 12 commits in its history, authored almost exclusively by Cosimo Lupo (`@anthrotype`). Linux uses a native-per-architecture runner topology: `ubuntu-latest` for `x86_64` and `ubuntu-24.04-arm` for `aarch64`.\n\nImportant CI details:\n- No fork guards exist on `build_sdist` or `build_wheels`; `deploy` is gated on `if: startsWith(github.ref, 'refs/tags/')` and downloads all build artifacts with `merge-multiple: true`.\n- `pip install cibuildwheel` installs the latest release (`4.4.0`), which defaults `riscv64` to `manylinux_2_39` and supports CPython `cp310`-`cp314` (PyPy is not available on `riscv64`).\n- `ubuntu-latest` currently fails on `main` (`99360c05`, run `44354438648`) due to the explicit `CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014` override, whereas `ubuntu-24.04-arm` (which omits the image override) succeeds. The new `ubuntu-24.04-riscv` row should omit any `CIBW_MANYLINUX_*_IMAGE` override so `cibuildwheel` uses `manylinux_2_39`.",
+        "queries": [
+          "git log -- .github/workflows/ in ./fork (all 12 commits)",
+          "github-authenticated actions_list list_workflow_runs owner:googlefonts repo:compreffor resource_id:ci.yml",
+          "github-authenticated actions_list list_workflow_jobs owner:googlefonts repo:compreffor resource_id:44354438648",
+          "github-authenticated get_file_contents pypa/cibuildwheel cibuildwheel/resources/pinned_docker_images.cfg and build-platforms.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Single hand-written workflow (`Build + Deploy`) running on `push` to `main`, tags `*.*.*`, and `pull_request` to `main`, with no fork guards on `build_sdist` or `build_wheels` and `if: startsWith(github.ref, 'refs/tags/')` on `deploy`.",
+            "url": "https://github.com/googlefonts/compreffor/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Most recent `main` CI run (`99360c05`, 2026-11-18): `Build Source Distribution`, `manylinux2014 aarch64 on ubuntu-24.04-arm`, `windows-latest` (auto32/auto64), and `macos-15-intel`/`macos-latest` all passed; `manylinux2014 auto64 on ubuntu-latest` failed in `Build Wheels` (pre-existing issue likely because unpinned `pip install cibuildwheel` upgraded to `4.x` while `ubuntu-latest` explicitly passes `CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014`).",
+            "url": "https://github.com/googlefonts/compreffor/actions/runs/44354438648"
+          },
+          {
+            "finding": "Confirms `cibuildwheel` pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` for `[riscv64]`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `manylinux-riscv64-image = \"manylinux_2_39\"` is the default image in `cibuildwheel`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/defaults.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and configuration file in googlefonts/compreffor and checked googlefonts/.github org-level community health files."
+        },
+        "findings": "`googlefonts/compreffor` has minimal documentation: `README.rst` is five lines long, and there is no `docs/` directory, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request template. Organization-level defaults (`googlefonts/.github/profile/README.md`) apply the Google Code of Conduct, and repository PR checks enforce the Google Contributor License Agreement via `google-cla[bot]`.",
+        "highlights": [
+          "`README.rst` is 5 lines with no platform matrix, and no `docs/`, `CONTRIBUTING.md`, or PR template exists in the repo.",
+          "Contributions require signing the Google CLA (`google-cla[bot]`) and following the Google Code of Conduct (`googlefonts/.github`)."
+        ],
+        "queries": [
+          "Inspect all root and repository files in ./fork (README.rst, setup.py, setup.cfg, pyproject.toml, tox.ini, requirements.txt, LICENSE, .gitmodules)",
+          "github-authenticated get_file_contents googlefonts/compreffor root and .github, and googlefonts/.github profile/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "5-line README containing only the CI build status badge and the description 'A CFF table subroutinizer for FontTools.'; no platform matrix or contributor instructions.",
+            "url": "https://github.com/googlefonts/compreffor/blob/main/README.rst"
+          },
+          {
+            "finding": "Defines `compreffor._compreffor` C++ extension, `python_requires=\">=3.10\"`, `install_requires=[\"fonttools>=4\"]`, and Apache 2.0 license.",
+            "url": "https://github.com/googlefonts/compreffor/blob/main/setup.py"
+          },
+          {
+            "finding": "Organization-level profile noting all `googlefonts` repositories are subject to the Google Code of Conduct and pointing to `google/fonts` as a central issue tracker.",
+            "url": "https://github.com/googlefonts/.github/blob/main/profile/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for compreffor."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `googlefonts/compreffor` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml`; no matching entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; none match `compreffor` or `googlefonts/compreffor`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Scanned all 6,572 lines (SHA `696588c47826914210935fdab5ef646dcdc0fce7`); zero entries match `compreffor`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, org profile, and web search for any project mailing list."
+        },
+        "findings": "`googlefonts/compreffor` has no project mailing list; development and review discussion occurs exclusively on GitHub issues and pull requests.",
+        "justification": "Discovery across `README.rst`, `setup.py`, GitHub repo settings (`has_discussions: false`), and `googlefonts/.github/profile/README.md` confirms no mailing list channel exists for `compreffor`.",
+        "queries": [
+          "Inspect README.rst, setup.py, and googlefonts/.github/profile/README.md for mailing list links",
+          "pi-web-access web_search query:\"fonttools mailing list OR googlefonts mailing list compreffor\""
+        ],
+        "sources": [
+          {
+            "finding": "No mailing list, forum, or discussion group is linked in `README.rst` or `setup.py`.",
+            "url": "https://github.com/googlefonts/compreffor/blob/main/README.rst"
+          },
+          {
+            "finding": "Directs project issues to GitHub trackers rather than a mailing list.",
+            "url": "https://github.com/googlefonts/.github/blob/main/profile/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews and comments on recent googlefonts/compreffor PRs plus Cosimo Lupo's direct riscv64 CI PRs and comments in fonttools/fonttools (#4069, #4071)."
+        },
+        "findings": "Cosimo Lupo (`@anthrotype`) is the primary CI and release maintainer of `googlefonts/compreffor` and also maintains `fonttools/fonttools`. His explicit `riscv64` CI stance is documented in `fonttools/fonttools#4069` and `fonttools/fonttools#4071`:\n- He rejects QEMU emulation for `riscv64` wheel builds when it causes multi-hour CI times, preferring native `ubuntu-24.04-riscv` runners (`RISE RISC-V runners`).\n- He avoids `musllinux` and untested free-threaded (`cp314t`) builds on `riscv64`, and keeps CI runtimes short.\n- On `ubuntu-24.04-riscv`, he bypasses `actions/setup-python` (which lacked riscv64 support per `actions/setup-python#1288`), adds `/opt/python-3.12/bin` to `$GITHUB_PATH`, and runs `python -m pip install cibuildwheel`.\n\nUnlike `fonttools` (which compiles many Cython extensions), `compreffor` has only one small C++11/Cython extension and 22 tests (2.24s in our riscv64 Docker test), so building CPython 3.10-3.14 `manylinux_2_39` wheels on `ubuntu-24.04-riscv` will complete quickly. Additionally, `@davelab6` and `google-cla[bot]` strictly require a signed Google CLA on all external PRs.",
+        "highlights": [
+          "`@anthrotype` prefers native `ubuntu-24.04-riscv` runners over QEMU (`fonttools/fonttools#4069`, `fonttools/fonttools#4071`) and skips `musllinux` and `cp314t`.",
+          "In `fonttools/fonttools#4071`, `@anthrotype` skipped `actions/setup-python` on `riscv64`, added `/opt/python-3.12/bin` to `$GITHUB_PATH`, and ran `python -m pip install cibuildwheel`.",
+          "External PRs require a signed Google CLA (`#153`) and clean CI before merge (`#152`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments and get_reviews on googlefonts/compreffor #161, #160, #153, #152, #148, #147",
+          "github-authenticated search_pull_requests query:\"org:fonttools riscv OR riscv64\"",
+          "github-authenticated pull_request_read get/get_comments/get_reviews/get_files on fonttools/fonttools #4069 and #4071"
+        ],
+        "sources": [
+          {
+            "finding": "`@anthrotype` rejected QEMU emulation for `riscv64` wheel builds in `fonttools` because CI took over 4 hours, stating that build time was unacceptable.",
+            "url": "https://github.com/fonttools/fonttools/pull/4069#issuecomment-4110820375"
+          },
+          {
+            "finding": "`@anthrotype` opened a follow-up PR using native `ubuntu-24.04-riscv` runners (`RISE RISC-V runners`), skipping `actions/setup-python` on `riscv64` (`actions/setup-python#1288`), adding `/opt/python-3.12/bin` to `$GITHUB_PATH`, and running `python -m pip install cibuildwheel`.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071"
+          },
+          {
+            "finding": "`@anthrotype` noted build duration sensitivity on native `ubuntu-24.04-riscv` (2h43m for 12 `fonttools` wheels including `3.14t` and `musllinux`) and questioned whether `musllinux` or `3.14t` are needed on `riscv64`.",
+            "url": "https://github.com/fonttools/fonttools/pull/4071#issuecomment-4112407103"
+          },
+          {
+            "finding": "`@davelab6` enforced the Google CLA requirement and rejected `#153` when the contributor declined to sign it.",
+            "url": "https://github.com/googlefonts/compreffor/pull/153#issuecomment-1707347947"
+          },
+          {
+            "finding": "`@anthrotype` reviewed `#152` concisely and merged once CI completed cleanly.",
+            "url": "https://github.com/googlefonts/compreffor/pull/152#issuecomment-1644187982"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 33 release files of compreffor 0.6.0 on PyPI, GitHub Release v0.6.0, RISE simple index, Ubuntu/Alpine distro packages, and every direct and transitive build/runtime/test dependency on public PyPI."
+        },
+        "findings": "Upstream releases are published directly from `googlefonts/compreffor` (`.github/workflows/ci.yml` `deploy` job) to PyPI and GitHub Releases; there is no separate wheels or release repository.\n\nPyPI `compreffor` `0.6.0` lacks `riscv64` wheels. Every build, runtime, and test dependency resolves as a pure-Python wheel from public PyPI:\n- Build: `setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `setuptools_scm-10.3.4-py3-none-any.whl`, `vcs_versioning-2.6.0-py3-none-any.whl`, `packaging-26.4-py3-none-any.whl`, `setuptools_git_ls_files-0.1.2-py2.py3-none-any.whl`, `cython-3.3.2-py3-none-any.whl`.\n- Runtime and test: `fonttools-4.61.0-py3-none-any.whl` (and `4.69.1`), `pytest-9.2.0-py3-none-any.whl`, `pluggy-1.7.0-py3-none-any.whl`, `iniconfig-2.3.1-py3-none-any.whl`, `pygments-2.21.0-py3-none-any.whl`.\n\nNo `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` configuration is required.\n\nDocker verification on `linux/riscv64` (`docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 ...`): built `compreffor-0.1.dev288+g99360c054-cp312-cp312-linux_riscv64.whl` from source with `riscv64-linux-gnu-g++` 13.3.0 and passed `pytest --pyargs compreffor` (22 passed in 2.24s).",
+        "queries": [
+          "Fetch PyPI JSON metadata for compreffor 0.6.0, fonttools 4.61.0 and latest, Cython, setuptools, setuptools-scm, setuptools-git-ls-files, wheel, pytest, cibuildwheel",
+          "Fetch https://pypi.riseproject.dev/simple/compreffor/, fonttools/, cython/",
+          "github-authenticated get_release_by_tag owner:googlefonts repo:compreffor tag:v0.6.0",
+          "Run Docker linux/riscv64 build and test against public PyPI (ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.6.0` has 32 binary wheels (`x86_64`, `aarch64`, macOS, Windows) and 1 sdist, with 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/compreffor/0.6.0/json"
+          },
+          {
+            "finding": "Pinned test dependency `fonttools==4.61.0` (and latest `4.69.1`) publishes a pure-Python wheel (`fonttools-4.61.0-py3-none-any.whl`) on public PyPI.",
+            "url": "https://pypi.org/pypi/fonttools/4.61.0/json"
+          },
+          {
+            "finding": "`Cython` `3.3.2` publishes a pure-Python wheel (`cython-3.3.2-py3-none-any.whl`) on public PyPI, usable directly on `riscv64` without compiling Cython.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "RISE downstream index hosts `compreffor-0.6.0-cp312/cp313/cp314-manylinux_2_39_riscv64.whl`, proving `compreffor` builds cleanly into `manylinux_2_39_riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/compreffor/"
+          },
+          {
+            "finding": "Latest upstream GitHub Release `v0.6.0` (2025-12-01); releases are automated from `.github/workflows/ci.yml` on `*.*.*` tags with no separate release repository.",
+            "url": "https://github.com/googlefonts/compreffor/releases/tag/v0.6.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full frozen tracking issue description, complete history.json conversation (5 entries, 0 prior plans, 0 prior attempts), and verified 0 comments via github-authenticated."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#131` (opened by `@luhenry`, command authority, with no follow-up comments or prior planning attempts) requests upstream `riscv64` wheel support for `googlefonts/compreffor` (`compreffor`). Downstream RISE automation (`riseproject-dev/python-wheels`) already builds and verifies `compreffor` `0.6.0` `manylinux_2_39_riscv64` wheels via `cibuildwheel` on `ubuntu-24.04-riscv` using only public PyPI dependencies.",
+        "queries": [
+          "Read task.context.tracking_issue description and /tmp/gh-aw/agent/history.json conversation items",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#131"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting upstreaming of `riscv64` support for `googlefonts/compreffor` (package `compreffor`), identifying it as a Level-0 candidate whose dependencies are all on public PyPI.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/131"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `compreffor` `0.6.0` on `ubuntu-24.04-riscv` using `cibuildwheel` with `cibw-test-requires: \"pytest fonttools\"` and `cibw-test-command: \"pytest --pyargs compreffor\"` and verifies `compreffor/_compreffor*.so` is inside each wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-compreffor.yml"
+          },
+          {
+            "finding": "Downstream RISE build metadata records `manylinux_2_39_riscv64` wheels built for `compreffor` `0.6.0` on CPython 3.12, 3.13, and 3.14.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/compreffor.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 19 issues (open and closed, hasNextPage: false) in googlefonts/compreffor and ran targeted keyword searches for RISC-V, architectures, wheels, and platforms."
+        },
+        "findings": "The entire upstream issue tracker of `googlefonts/compreffor` contains 19 issues total, with zero issues discussing `riscv64` or other Linux CPU architectures. Recent build-related issues (`#150`, `#156`) concerned Cython 3 and Python 3.13 compatibility, both resolved by `#152` and `#161` (which removed pre-generated `_compreffor.cpp` and switched to building from `_compreffor.pyx` at wheel build time).",
+        "queries": [
+          "github-authenticated search_issues owner:googlefonts repo:compreffor query:\"riscv riscv64 rv64 architecture wheel platform\"",
+          "github-authenticated list_issues owner:googlefonts repo:compreffor orderBy:UPDATED_AT direction:DESC perPage:50",
+          "github-authenticated issue_read get_comments owner:googlefonts repo:compreffor issue_number:156"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 19 issues in `googlefonts/compreffor` confirms zero issues mentioning `riscv`, `riscv64`, `rv64`, or non-x86 Linux architectures.",
+            "url": "https://github.com/googlefonts/compreffor/issues"
+          },
+          {
+            "finding": "Open issue reporting Python 3.13 build failure (`_PyLong_AsByteArray`) from pre-cythonized `.cpp` files; subsequently resolved in practice by `#161` removing pre-cythonized `.cpp` files and rebuilding from `.pyx` with current Cython.",
+            "url": "https://github.com/googlefonts/compreffor/issues/156"
+          },
+          {
+            "finding": "Closed issue for Cython 3 build compatibility, fixed by `#152` switching to `Cython.Distutils.old_build_ext`.",
+            "url": "https://github.com/googlefonts/compreffor/issues/150"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in googlefonts/compreffor for RISC-V, architecture, and wheel changes, and inspected the full PR list and relevant PR diffs and discussions."
+        },
+        "findings": "There are zero open, closed, or merged `riscv64` pull requests in `googlefonts/compreffor`. The closest architecture precedent is `#161`, where `@anthrotype` moved `aarch64` Linux wheel builds to a dedicated native `ubuntu-24.04-arm` runner row in `.github/workflows/ci.yml`. Open PR `#164` modifies `.github/workflows/ci.yml` to migrate PyPI publishing to OSS Exit Gate and pin Actions to SHAs, which is orthogonal to the `build_wheels` matrix but creates a potential minor merge conflict if merged concurrently.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:googlefonts repo:compreffor query:\"riscv OR riscv64 OR rv64\"",
+          "github-authenticated search_pull_requests owner:googlefonts repo:compreffor query:\"riscv OR riscv64 OR aarch64 OR arm64 OR cibuildwheel OR wheel\"",
+          "github-authenticated list_pull_requests owner:googlefonts repo:compreffor state:all sort:updated direction:desc page:1..2 perPage:50",
+          "github-authenticated pull_request_read get/get_files/get_comments/get_reviews for #164, #161, #160, #153, #152, #148, #147"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@anthrotype` (2025-12-01) that modernized CI for Python 3.10-3.14 and PyPy 3.11, switched `aarch64` from QEMU to native `ubuntu-24.04-arm` runners, removed pre-cythonized `.cpp` files, and adopted PyPI Trusted Publishing.",
+            "url": "https://github.com/googlefonts/compreffor/pull/161"
+          },
+          {
+            "finding": "Merged PR by `@anthrotype` (2021-12-01) replacing `multibuild` with `cibuildwheel` and introducing `aarch64` and `universal2` wheels.",
+            "url": "https://github.com/googlefonts/compreffor/pull/147"
+          },
+          {
+            "finding": "Open PR by `@DiegoKury` (2026-12-02) proposing migration of the `deploy` job in `.github/workflows/ci.yml` to Google's OSS Exit Gate and SHA-pinning GitHub Actions; does not alter `build_wheels`.",
+            "url": "https://github.com/googlefonts/compreffor/pull/164"
+          },
+          {
+            "finding": "Closed unmerged PR rejected by `@davelab6` after `@tjni` declined to sign the Google CLA enforced by `google-cla[bot]`.",
+            "url": "https://github.com/googlefonts/compreffor/pull/153"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub repository metadata, PyPI package metadata, README.rst, and web search results for any project website."
+        },
+        "findings": "`googlefonts/compreffor` has no dedicated project website; both its GitHub repository metadata and its PyPI package metadata omit a homepage URL.",
+        "justification": "Verified via GitHub repository metadata, PyPI `0.6.0` JSON metadata, and `README.rst` that `googlefonts/compreffor` does not maintain a standalone website.",
+        "queries": [
+          "github-authenticated search_repositories query:\"repo:googlefonts/compreffor\" minimal_output:false",
+          "Inspect PyPI metadata (home_page, project_urls) for compreffor 0.6.0",
+          "pi-web-access web_search query:\"googlefonts compreffor documentation OR website OR blog OR mailing list\""
+        ],
+        "sources": [
+          {
+            "finding": "Repository metadata has no homepage URL configured, `has_discussions: false`, and `README.rst` links only to the GitHub Actions workflow.",
+            "url": "https://github.com/googlefonts/compreffor"
+          },
+          {
+            "finding": "PyPI metadata for `compreffor` `0.6.0` has `home_page: null` and `project_urls: null`.",
+            "url": "https://pypi.org/pypi/compreffor/0.6.0/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`googlefonts/compreffor` is a CFF table subroutinizer for FontTools consisting of Python code and a single C++11/Cython extension (`compreffor._compreffor`, compiled from `src/cython/_compreffor.pyx` and `src/cxx/cffCompressor.cc`). Its latest PyPI release (`0.6.0`) publishes 32 wheels across `x86_64` and `aarch64` Linux, macOS, and Windows, plus an sdist, with no `riscv64` wheels.\n\nNo upstream `riscv64` issues or pull requests exist in `googlefonts/compreffor`, and no report exists in `riseproject-dev/sw-ecosystem`. However, the project's primary CI and release maintainer, Cosimo Lupo (`@anthrotype`), recently migrated `googlefonts/compreffor` to a native-per-architecture Linux runner topology (`ubuntu-24.04-arm` for `aarch64` in `#161`) and opened `fonttools/fonttools#4071` using native `ubuntu-24.04-riscv` runners after rejecting QEMU emulation in `fonttools/fonttools#4069` due to build time.\n\nVerification in the `linux/riscv64` Ubuntu 24.04 Docker image confirmed that `compreffor` builds cleanly from source with `riscv64-linux-gnu-g++` (GCC 13.3.0), resolves every build, runtime, and test dependency as pure-Python wheels from public PyPI without needing `pypi.riseproject.dev`, and passes all 22 pytest tests in 2.24 seconds. The recommended plan is `develop` under `configuration_integration` scoped to `.github/workflows/ci.yml` to add a native `ubuntu-24.04-riscv` `manylinux_2_39` matrix entry for CPython 3.10 through 3.14.",
+    "tracking_issue_description_digest": "454e3299f8acea260c5bacede3994ab3c47942bd2ba5d386a627aca04839adac"
+  },
+  "digests": {
+    "artifact": "sha256:d9f0a94c921cd5201dabf2457796f76359c3906462a8d394ffcb22d9cbeb46db"
+  },
+  "evidence_id": "plan-googlefonts--compreffor--131-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for googlefonts/compreffor as develop (configuration_integration) scoped to .github/workflows/ci.yml. Native C++11/Cython sources build cleanly and pass all 22 pytest tests on linux/riscv64 using only public PyPI dependencies, and the workflow already uses a native-per-architecture Linux runner topology (ubuntu-24.04-arm) matching the primary maintainer's ubuntu-24.04-riscv pattern in fonttools/fonttools#4071."
+}

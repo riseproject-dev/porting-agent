@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/compile.yml",
+      ".github/workflows/test-compile.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "abaf795bc9f2de20b182af0ea86c377311653d48",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-29591f113c4c9cf2b9796ec8dc4d657b",
+        "path": ".state/evidence/history-29591f113c4c9cf2b9796ec8dc4d657b.json",
+        "sha256": "7a80547c88d8add857f2824ca39302417c980bb1e7d01d746d60e5716a0611d3"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`chompjs` is a leaf Python package with zero runtime dependencies and zero recorded reverse dependencies in the project graph. The project graph resolves `chompjs` (`1.4.1`) to `https://github.com/Nykakin/chompjs` with 35 x86_64/arm64-macos/Windows wheels and no `riscv64` wheels.\n\nComparing graph metadata with the checkout (`pyproject.toml` at `abaf795b`): runtime dependencies match (none); `requires-python` was bumped from `>=3.9` (in `1.4.1`) to `>=3.10` on `master` in `#81`; build-time dependency is `setuptools>=77` (not modeled as a runtime edge in the graph, verified as pure-Python `setuptools-84.2.1-py3-none-any.whl` on PyPI); wheel test dependency is `pytest` (pure-Python `pytest-9.2.0-py3-none-any.whl` and pure-Python transitive deps on PyPI); optional dev group in `pyproject.toml` lists `mypy>=2.4.0`, `orjson==3.13.0`, and `pytest>=9.1.1`, none of which are used in wheel building or wheel testing (`orjson` was removed from doctests in `#82`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/compile.yml",
+                ".github/workflows/test-compile.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/compile.yml` defines the `build_wheels` matrix and needs a `riscv64` entry on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: riscv64`) and `CIBW_ARCHS_LINUX: riscv64`. `pyproject.toml` holds `[tool.cibuildwheel]` settings in case any `riscv64`-specific build or test option is required during validation.",
+                  "paths": [
+                    ".github/workflows/compile.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel tests (`pytest` and `doctest`) are executed inside `cibuildwheel` via `pyproject.toml` when `.github/workflows/test-compile.yml` (`workflow_dispatch`) invokes `.github/workflows/compile.yml`. Included in `allowed_paths` in case workflow dispatch testing requires a small adjustment, though no change is expected.",
+                  "paths": [
+                    ".github/workflows/test-compile.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/deploy.yml` and `.github/workflows/test-deploy.yml` both call `./.github/workflows/compile.yml` and download all artifacts matching `pattern: chompjs-*` with `merge-multiple: true`, so `riscv64` wheels uploaded by `build_wheels` (`chompjs-wheels-${{ matrix.os }}-${{ strategy.job-index }}`) are published automatically with no changes to release workflows.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` contains PEP 621 metadata and `[tool.cibuildwheel]` configuration. `setup.py` only declares the `_chompjs` C extension with `-Wl,-Bsymbolic-functions` on Linux, which already compiles cleanly on `linux/riscv64` and needs no modification.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `CHANGELOG`, and `docs/index.html` do not list supported wheel architectures, and `@Nykakin` updates `CHANGELOG` only when cutting a release (as seen in `#80`-`#83`), so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`_chompjs/module.c`, `_chompjs/parser.c`, `_chompjs/parser.h`, `_chompjs/buffer.c`, and `_chompjs/buffer.h` are portable C without architecture-specific code; verified by building and passing all 151 `pytest` tests and 24 `doctest` checks natively on `linux/riscv64` in Docker.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-nykakin--chompjs--107-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-nykakin--chompjs--107-r0.json",
+            "sha256": "1f89404d4dd70e52bfe55f193fdf437a0b621c5f16357dca7fff3191adddb5ee"
+          },
+          "summary": "Completed full upstream, CI, dependency-graph, PyPI, and native linux/riscv64 Docker research for Nykakin/chompjs (chompjs 1.4.1). Recommend develop (configuration_integration) to add a riscv64 cibuildwheel matrix job in .github/workflows/compile.yml on ubuntu-latest with docker/setup-qemu-action and CIBW_ARCHS_LINUX=riscv64."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Nykakin/chompjs\n\n### Packages\n\nchompjs\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chompjs.yml (cibuildwheel)\n- version analysed: 1.4.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "979cda276af4d8b8bbdab1f383aa9652be6bec3c286e6df80d9f3704f96145d4",
+        "id": 6703700836,
+        "number": 107,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/107"
+      }
+    },
+    "contribution_id": "nykakin--chompjs/107",
+    "dedupe_key": "nykakin--chompjs/107@g0.r1:development_patch",
+    "distributions": [
+      "chompjs"
+    ],
+    "expected_head": "abaf795bc9f2de20b182af0ea86c377311653d48",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/chompjs",
+    "fork_name": "chompjs",
+    "fork_repository_id": 1506166949,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-nykakin--chompjs--107-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 107,
+    "upstream": "Nykakin/chompjs",
+    "upstream_facing": false,
+    "upstream_repository_id": 241773706
+  },
+  "digests": {
+    "task_id": "29591f113c4c9cf2b9796ec8dc4d657ba3fd3412f1ed3ba2d194b374e8bf5f1b"
+  },
+  "evidence_id": "task-29591f113c4c9cf2b9796ec8dc4d657b",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task nykakin--chompjs/107@g0.r1:development_patch"
+}

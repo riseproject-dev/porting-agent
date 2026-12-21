@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "a0005cadf232e70ec55cb03d26ac3cbd7fdbad1d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "CMake:",
+          "pre-commit:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6ec0b1b469a1aa5ead15682499a53e4d",
+        "path": ".state/evidence/history-6ec0b1b469a1aa5ead15682499a53e4d.json",
+        "sha256": "6c6bc349276320c5c3461fb95f743b617e95c1ea6247dc1b5ed044590bc72c3e"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-yaml-cpp` is absent from `project_graph`, while its sole runtime/build dependency `cmeel` (0.62.0) and Debian `libyaml-cpp0.8`/`libyaml-cpp-dev` (including `riscv64`) are present.\n\n- Checkout `pyproject.toml` and PyPI metadata confirm `cmeel-yaml-cpp` has build requirement `cmeel[build]` and runtime dependency `cmeel` (no other `cmeel-*` libraries, as `DEPS` in `.github/workflows/release.yml` is empty).\n- `project_graph` lists `cmeel` 0.62.0's dependencies as `cmake`, `git-archive-all`, `packaging`, `wheel` (`[build]` extra), `argcomplete` (`[cli]` extra), and `tomli` (Python < 3.11), matching `cmake-wheel/cmeel/pyproject.toml`.\n- Reverse dependencies of `cmeel-yaml-cpp` cannot be enumerated from `project_graph` due to its omission, and are not fabricated."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheel compilation is configured in `jobs.wheel` of `.github/workflows/release.yml`; adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE` enables native `manylinux_2_39_riscv64` wheel builds. `cmeel.patch` already addresses CMake 4 compatibility.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel installation testing is configured in `jobs.test-wheel` of `.github/workflows/release.yml`; adding `ubuntu-24.04-riscv` and the conditional `mirror` for `actions/setup-python@v7` verifies wheel indexing and installation on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` in `.github/workflows/release.yml` already downloads all wheel artifacts via `merge-multiple: true` and publishes `dist/cmeel_yaml_cpp*.{whl,tar.gz}` to GitHub Releases and PyPI; no separate changes to `jobs.release` are required beyond `jobs.wheel` and `jobs.test-wheel`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` already uses `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, and `has-sitelib = false` with no architecture-specific settings or platform exclusions; no packaging metadata changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains only badges and a one-line description with no architecture support list or platform matrix; no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The `yaml-cpp` 0.8.0 submodule (`f7320141120f720aecc4c32be25586e7da9eb978`) is pure portable C++11 with no architecture-specific assembly, intrinsics, or architecture tables, and already builds cleanly on `linux/riscv64` in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-yaml-cpp--126-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-yaml-cpp--126-r0.json",
+            "sha256": "310d26c24cab786b590b832ba31e6379f9db574fb9b4315566b283f67138f21b"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `cmake-wheel/cmeel-yaml-cpp` (0.8.0): add native `ubuntu-24.04-riscv` wheel build (`CIBW_MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64`) and wheel test (`actions/setup-python@v7` with RISE `python-versions` mirror on `ubuntu-24.04-riscv`) to `.github/workflows/release.yml`. All build, runtime, and test dependencies are available on public PyPI for `riscv64`."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-yaml-cpp\n\n### Packages\n\ncmeel-yaml-cpp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-yaml-cpp.yml (cibuildwheel)\n- version analysed: 0.8.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "9319408de4f8185aa353d087e698d8b169caefd39c85a65d08d0578a50796d4c",
+        "id": 6703755963,
+        "number": 126,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/126"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+    "dedupe_key": "cmake-wheel--cmeel-yaml-cpp/126@g0.r1:development_patch",
+    "distributions": [
+      "cmeel-yaml-cpp"
+    ],
+    "expected_head": "a0005cadf232e70ec55cb03d26ac3cbd7fdbad1d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-yaml-cpp",
+    "fork_name": "cmeel-yaml-cpp",
+    "fork_repository_id": 1506165923,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-yaml-cpp--126-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 126,
+    "upstream": "cmake-wheel/cmeel-yaml-cpp",
+    "upstream_facing": false,
+    "upstream_repository_id": 644065090
+  },
+  "digests": {
+    "task_id": "6ec0b1b469a1aa5ead15682499a53e4dfb621ad6ae46b46c1fdaa7b37826841c"
+  },
+  "evidence_id": "task-6ec0b1b469a1aa5ead15682499a53e4d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task cmake-wheel--cmeel-yaml-cpp/126@g0.r1:development_patch"
+}

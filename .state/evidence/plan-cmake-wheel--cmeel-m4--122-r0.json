@@ -1,0 +1,701 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-m4/122",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n        python: [\"cp313\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -34,6 +34,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -47,7 +48,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n@@ -56,9 +57,10 @@ jobs:\n           path: wheelhouse\n       - run: echo \"${{ matrix.python }}\" | sed \"s/cp3/PYTHON_VERSION=3./\" >> \"${GITHUB_ENV}\"\n-      - uses: actions/setup-python@v6\n+      - uses: actions/setup-python@v7\n         with:\n           python-version: ${{ env.PYTHON_VERSION }}\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}\n       - name: index\n         run: |",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cibuildwheel",
+            "actions/setup-python@v6"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: update",
+          "ci: no submodules",
+          "ci/cd: clean",
+          "update packaging",
+          "update release process"
+        ],
+        "observations": "Human commits by `@nim65s` are very short, lowercase imperative summaries (median 20 chars, p90 24 chars, max 26 chars), sometimes using a `ci:` or `ci/cd:` prefix (e.g. `ci: update`, `ci: no submodules`, `ci/cd: clean`), with no trailing period and no `Signed-off-by:` trailer (0/25 human commits have DCO sign-off; only 19/26 bot commits from Dependabot include it). Most workflow PRs (`#8`, `#16`, `#17`) are single-commit changes.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "ci/cd:",
+            "pre-commit:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 51,
+          "range": "all 51 non-merge commits on branch cmeel up to ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9"
+        },
+        "sources": [
+          {
+            "finding": "Measured across all 51 non-merge commits on `cmeel` (25 human commits by Guilhem Saurel and 26 bot commits by `dependabot[bot]` and `pre-commit-ci[bot]`).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/commits/cmeel"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 33,
+          "p90": 42
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Ensure `.github/workflows/release.yml` passes `.pre-commit-config.yaml` hooks (`check-yaml`, `trailing-whitespace`, `end-of-file-fixer`, `mixed-line-ending`).",
+          "Target the default branch `cmeel` and ensure both `check-macos-linux` and `pre-commit.ci - pr` succeed."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/tree/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9"
+          },
+          {
+            "finding": "Enforces `check-yaml`, `trailing-whitespace`, `end-of-file-fixer`, and `mixed-line-ending` on repository files.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "Requires `check-macos-linux` and `pre-commit.ci - pr` to pass and approval from `@nim65s` for external PRs.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.mergify.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/tree/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/release.yml`, with no pull request template.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/tree/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff in `.github/workflows/release.yml` minimal and aligned with the existing `ubuntu-24.04-arm` native-runner structure.",
+          "Remove any temporary debug steps or commits before submitting for review (`cmake-wheel/cmeel#30`).",
+          "Ensure `check-macos-linux` (including `Build cp313 ubuntu-24.04-riscv` and `Test cp313 ubuntu-24.04-riscv`) and `pre-commit.ci - pr` pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow diffs minimal, remove any temporary debug steps or commits before review, ensure `check-macos-linux` and `pre-commit.ci - pr` pass, and follow the existing native-runner `cibuildwheel` structure.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel/pull/30#discussion_r1119235607",
+                  "https://github.com/cmake-wheel/cmeel/pull/27#pullrequestreview-1315260038",
+                  "https://github.com/cmake-wheel/cmeel-m4/pull/16"
+                ],
+                "role": "Repository maintainer and sole required approver in `.mergify.yml`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "cmake-wheel/cmeel-m4 PRs #1..#30",
+          "cmake-wheel/cmeel PRs #27, #30",
+          ".mergify.yml"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists; `.mergify.yml` names `@nim65s` as the sole required approver (`approved-reviews-by = nim65s`).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.mergify.yml"
+          },
+          {
+            "finding": "Workflow update PR authored and merged by `@nim65s` touching `.github/workflows/release.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/pull/16"
+          },
+          {
+            "finding": "`@nim65s` reviewed `.github/workflows/test.yml` and asked to remove temporary debug changes and keep the commit history clean.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30#discussion_r1119235607"
+          },
+          {
+            "finding": "`@nim65s` approved a minimal cross-platform PR promptly.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/27#pullrequestreview-1315260038"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-m4/122",
+    "dependency_graph": {
+      "assessment": "`cmeel-m4` is not indexed in `project-graph`, while its sole direct dependency `cmeel` is indexed as a pure-Python (`py3-none-any`) PyPI package.\n\nComparing with `fork/pyproject.toml` and PyPI metadata (`cmeel` `0.62.0`): `cmeel-m4` has build requirement `cmeel[build]` (which pulls `cmeel`, `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`), runtime requirement `cmeel` (auto-added by the `cmeel` backend), and CI test tools `wheel`, `simple503`, and `cibuildwheel`. All of these are available on public PyPI as `py3-none-any` wheels except `cmake`, which publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` on public PyPI. Reverse dependencies of `cmeel-m4` are not recorded in `project-graph` due to the omission of `cmeel-m4`, though in the `cmake-wheel` ecosystem `cmeel-m4` is a build-time tool dependency for autotools-based packages such as `cmeel-automake`.",
+      "canonical_project": "cmeel-m4 (absent from project-graph; direct dependency: https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel)",
+      "query": {
+        "cmeel_latest_metadata": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0> ?p ?o . } LIMIT 100",
+        "cmeel_m4_check": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-m4> ?p ?o } LIMIT 100",
+        "cmeel_m4_reverse_deps": "SELECT DISTINCT ?s ?p WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-m4> } LIMIT 100",
+        "cmeel_packages_list": "SELECT DISTINCT ?s WHERE { ?s a <https://purl.org/packagegraph/ontology/core#Package> . FILTER(CONTAINS(LCASE(STR(?s)), \"cmeel\")) } LIMIT 100"
+      },
+      "result": {
+        "cmeel_0_61_0_triples": [
+          [
+            "https://purl.org/packagegraph/ontology/core#hasVersion",
+            "https://packagegraph.github.io/d/ver/pypi/index/cmeel/0.61.0"
+          ],
+          [
+            "https://purl.org/packagegraph/ontology/core#producedBinary",
+            "https://packagegraph.github.io/d/file/pypi/index/cmeel/0.61.0/cmeel-0.61.0-py3-none-any.whl"
+          ],
+          [
+            "https://purl.org/packagegraph/ontology/core#packageName",
+            "cmeel"
+          ],
+          [
+            "https://purl.org/packagegraph/ontology/pypi#yanked",
+            "false"
+          ]
+        ],
+        "cmeel_m4_bindings": [],
+        "cmeel_m4_reverse_deps_bindings": [],
+        "cmeel_packages_in_graph_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-console-bridge/1.0.2.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-qhull/8.0.2.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-zlib/1.3.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-octomap/1.9.8.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml2/10.0.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmake-wheel/cmeel-m4` packages GNU M4 1.4.20 as a `cmeel` wheel on PyPI and GitHub Releases.",
+      "PyPI 1.4.20 ships `x86_64` and `aarch64` Linux and macOS wheels, with no `riscv64` wheel.",
+      "All build and runtime dependencies (`cmeel`, `cmake>=3.31.2`, `wheel`, `packaging`, `git-archive-all`) are on public PyPI for `riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/release.yml`.",
+      "Next: build and install-test the `manylinux_2_39_riscv64` wheel on the fork before upstream submission."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Primary maintainer, sole human committer, release tag signer (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`), and required reviewer in `.mergify.yml`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.github/workflows/release.yml",
+          "https://github.com/cmake-wheel/cmeel/blob/cmeel/pyproject.toml"
+        ]
+      },
+      {
+        "name": "hrp2-14 (`@hrp2-14`)",
+        "role": "Authorized PR author in `.mergify.yml` (`author = hrp2-14`); no commits or reviews in `cmake-wheel/cmeel-m4`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.mergify.yml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`.github/workflows/release.yml` builds and tests `cmeel-m4` on every push and pull request targeting branch `cmeel`, and publishes on `v*` tags:\n\n- `wheel`: runs `pipx install cibuildwheel` then `cibuildwheel` on each `matrix.os` (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for `cp313`, with `CIBW_SKIP: \"*-musllinux* *i686\"`, `CIBW_REPAIR_WHEEL_COMMAND: \"\"`, and explicit manylinux images. Internally, `cmeel` runs CMake (`CMakeLists.txt`), which uses `ExternalProject_Add` to download GNU M4 `1.4.20` (`m4-1.4.20.tar.xz`), run `./configure --prefix=${CMAKE_INSTALL_PREFIX}`, `make`, and `make install`.\n- `test-wheel`: downloads each platform wheel, runs `python -m simple503` to create a local PEP 503 index, installs `cmeel`, and installs `cmeel-m4` from the local index.\n- `sdist` and `test-sdist`: build the sdist with `python -m build -nso dist .` and install it on `ubuntu-24.04`.\n- `check` (`check-macos-linux`): aggregates `test-wheel` and `test-sdist` via `re-actors/alls-green@release/v1` (required by `.mergify.yml`).\n- `release`: on `refs/tags/v*`, verifies the GPG tag signature (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`), creates a GitHub Release with `gh release create`, and publishes all `dist/cmeel_m4*.{whl,tar.gz}` files to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "autotools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "CMake",
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.4.20 (https://pypi.org/pypi/cmeel-m4/1.4.20/json and https://pypi.org/simple/cmeel-m4/) ships 5 files: cmeel_m4-1.4.20-0-py3-none-macosx_10_9_x86_64.whl, cmeel_m4-1.4.20-0-py3-none-macosx_11_0_arm64.whl, cmeel_m4-1.4.20-0-py3-none-manylinux_2_28_aarch64.whl, cmeel_m4-1.4.20-0-py3-none-manylinux_2_28_x86_64.whl, and cmeel_m4-1.4.20.tar.gz. No riscv64 wheel is published.",
+          "kind": "pypi",
+          "name": "cmeel-m4",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-m4/"
+        },
+        {
+          "evidence": "Latest GitHub release v1.4.20.c0 (https://github.com/cmake-wheel/cmeel-m4/releases/tag/v1.4.20.c0, published 2025-11-02 by github-actions[bot]) was produced by .github/workflows/release.yml from the x86_64/aarch64 Linux and macOS matrix without riscv64.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-m4",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-m4/releases"
+        }
+      ],
+      "riscv64_toolchain": "GNU M4 `1.4.20` is portable C built with GNU Autotools (`./configure && make && make install`) using GCC inside the `quay.io/pypa/manylinux_2_39_riscv64` container driven by `cibuildwheel` on `ubuntu-24.04-riscv`.\n\n- Build backend and Python dependencies: `cmeel` (`0.62.0`, `py3-none-any.whl`), `packaging` (`py3-none-any.whl`), `wheel` (`py3-none-any.whl`), `git-archive-all` (`py3-none-any.whl`), `simple503` (`py3-none-any.whl`), `build` (`py3-none-any.whl`), and `cibuildwheel` (`py3-none-any.whl`) are pure-Python on public PyPI.\n- Native build tool: `cmeel[build]` requires `cmake>=3.31.2`; public PyPI publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` (and `musllinux_1_2_riscv64`). Verified inside the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): `pip install \"cmeel[build]\"` installs cleanly from public PyPI and `cmake --version` executes natively as `4.5.1`.\n- No `PIP_EXTRA_INDEX_URL` to `https://pypi.riseproject.dev/simple` is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the workflow update on `riseproject-upstreaming/cmeel-m4` (`riscv64-dev`) and verify all `release.yml` jobs pass, including `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, and `check-macos-linux`.",
+        "Confirm the built `cmeel_m4-1.4.20-0-py3-none-manylinux_2_39_riscv64.whl` installs and runs `m4 --version` cleanly.",
+        "Submit a single clean commit targeting branch `cmeel` with `pre-commit` YAML checks passing."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yml` (`jobs.wheel`) defines the `matrix.os` runner list and `CIBW_MANYLINUX_*_IMAGE` variables used by `cibuildwheel`. Adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` builds the Linux `riscv64` wheel natively. `.cirrus.yml` is a legacy macOS-arm64-only config and does not participate in Linux builds.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/release.yml` (`jobs.test-wheel` and `jobs.check`) downloads each matrix wheel, serves it via `simple503`, installs `cmeel` and `cmeel-m4`, and gates `check-macos-linux`. Adding `ubuntu-24.04-riscv` to `test-wheel` (and configuring `actions/setup-python` for `ubuntu-24.04-riscv` if needed) validates the `riscv64` wheel on native hardware.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.release` in `.github/workflows/release.yml` downloads all uploaded wheel artifacts with `merge-multiple: true` and publishes `dist/cmeel_m4*.{whl,tar.gz}` to GitHub Releases and PyPI. Adding `ubuntu-24.04-riscv` to `jobs.wheel` and `jobs.test-wheel` automatically includes the `riscv64` wheel in future `v*` tag releases without changing `jobs.release`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` already configures `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `requires-python = \">= 3.9\"`, and `has-sitelib = false`, which automatically produces a Python-version-independent `py3-none-manylinux_2_39_riscv64` wheel. `CMakeLists.txt` uses standard CMake `ExternalProject_Add` with `./configure --prefix=${CMAKE_INSTALL_PREFIX}` and `make`, requiring no architecture-specific packaging changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 6-line summary with badges and a link to GNU M4 and contains no architecture list or platform support matrix that needs updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The repository contains no C, C++, or assembly source files. It downloads upstream GNU M4 `1.4.20` (`m4-1.4.20.tar.xz`) at build time, which builds and passes `m4 --version` cleanly on `linux/riscv64` as demonstrated by `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` patch to `.github/workflows/release.yml` can add official Linux `riscv64` wheel building, testing, and release publishing for `cmeel-m4`.\n\n- **Release coverage**: PyPI `cmeel-m4` `1.4.20` and GitHub Release `v1.4.20.c0` publish `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` wheels plus sdist, with no `riscv64` wheel. Because `pyproject.toml` sets `has-sitelib = false` and `release.yml` sets `CIBW_SKIP: \"*-musllinux* *i686\"` and `python: [\"cp313\"]`, a single `py3-none-manylinux_2_39_riscv64` wheel covers all Python 3 versions.\n- **Dependencies**: Every build, runtime, and test dependency (`cmeel`, `cmake>=3.31.2`, `git-archive-all`, `packaging`, `wheel`, `simple503`, `cibuildwheel`) is available on public PyPI as `py3-none-any` or `manylinux_2_31_riscv64` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`). Verified in `linux/riscv64` Docker (`pip install \"cmeel[build]\"` succeeds from public PyPI). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is needed.\n- **Architecture precedent**: `.github/workflows/release.yml` uses a native per-architecture runner topology (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `macos-15-intel`, `macos-15`) migrated from QEMU in `#8`. Adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` with `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` directly matches this topology and the 7 open sibling PRs in `cmake-wheel` (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-qhull#28`).\n- **Python setup in `test-wheel`**: `release.yml` currently uses `actions/setup-python@v6` (which lacks the `mirror` input added in `v7`). In `test-wheel`, `ubuntu-24.04-riscv` may need `actions/setup-python@v7` with `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}` if Python 3.13 is not pre-cached on the runner; the worker should verify `test-wheel` on `ubuntu-24.04-riscv` in CI and keep the diff minimal. Note that `test-wheel` already runs `python -m pip install -U pip`, which avoids the Ubuntu 24.04 apt pip 24.0 `manylinux_*_riscv64` tag issue noted in `riseproject-dev/python-wheels`.\n- **Release graph and fork guards**: `release` downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_m4*.{whl,tar.gz}` to GitHub Releases and PyPI automatically on `v*` tags; `check` (`check-macos-linux`) aggregates `test-wheel` and `test-sdist`. There are no fork guards on `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check`.\n- **Risks**: Low. `ubuntu-24.04-riscv` runner availability or `actions/setup-python` Python 3.13 resolution on riscv64 will be verified directly in fork CI. Pre-commit YAML formatting (`check-yaml`, `trailing-whitespace`, `end-of-file-fixer`) must stay clean.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` in `jobs.wheel`.",
+        "Ensure `test-wheel` provisions Python 3.13 on `ubuntu-24.04-riscv` (e.g. upgrading `actions/setup-python` in `test-wheel` to `v7` with the RISE `python-versions` `mirror` for `ubuntu-24.04-riscv` if needed)."
+      ],
+      "why": [
+        "PyPI `cmeel-m4` 1.4.20 has no `riscv64` wheel, while `.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`).",
+        "All build and runtime dependencies (`cmeel[build]`, `cmake`, `cmeel`, `simple503`, `wheel`) are on public PyPI for `riscv64`, so no custom PyPI index is required.",
+        "A bounded 5-line edit to `.github/workflows/release.yml` adds native `ubuntu-24.04-riscv` build, test, and automatic release publishing."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `cmake-wheel/cmeel-m4` and `cmake-wheel/cmeel` metadata, Read the Docs site, and web search results for any official project blog or announcements."
+        },
+        "findings": "No official project blog exists for `cmake-wheel` or `cmeel-m4`, and web search returned no blog announcements regarding `cmeel-m4` or `riscv64` support.",
+        "justification": "Verified via `cmake-wheel/cmeel`, `cmake-wheel/cmeel-m4`, PyPI metadata, and Read the Docs that the project maintains no blog.",
+        "queries": [
+          "mcp__pi_web_access__web_search(query='\"cmake-wheel\" OR \"cmeel\" riscv64 OR risc-v')",
+          "mcp__pi_web_access__web_search(query='\"cmeel-m4\" pypi OR github OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Project repository and metadata link only to GitHub, PyPI, Matrix, and Read the Docs; no official blog exists.",
+            "url": "https://github.com/cmake-wheel/cmeel"
+          },
+          {
+            "finding": "PyPI project URLs link only to GitHub (`cmake-wheel/cmeel-m4`) and GNU M4 homepage (`https://www.gnu.org/software/m4/`).",
+            "url": "https://pypi.org/project/cmeel-m4/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected `.github/workflows/release.yml`, `.cirrus.yml`, `.mergify.yml`, recent GitHub Actions runs and job breakdowns on `cmake-wheel/cmeel-m4`, open PR `#29` check runs, and ran a `linux/riscv64` Docker verification."
+        },
+        "findings": "CI is driven solely by `.github/workflows/release.yml` (`.cirrus.yml` is a legacy macOS-arm64-only config guarded by `$CIRRUS_TAG =~ 'v.*' && $CIRRUS_REPO_OWNER == 'cmake-wheel'`). `release.yml` has no fork guards on `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check`; only `release` is gated by `startsWith(github.ref, 'refs/tags/v')`.\n\nIn `linux/riscv64` Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), `pip install \"cmeel[build]\"` installed cleanly from public PyPI (providing `cmake` 4.5.1 via `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), and CMake configured `CMakeLists.txt` with GNU 13.3.0; the `ExternalProject_Add` download of `https://ftpmirror.gnu.org/gnu/m4/m4-1.4.20.tar.xz` was blocked only by the sandbox egress proxy (`awf-sni-guard.invalid`). On GitHub Actions runners without that egress restriction, `riseproject-dev/python-wheels` already built and verified `cmeel_m4-1.4.20-0-py3-none-manylinux_2_39_riscv64.whl`.",
+        "queries": [
+          "mcp__github_authenticated__actions_list(method='list_workflow_runs', owner='cmake-wheel', repo='cmeel-m4', perPage=20)",
+          "mcp__github_authenticated__actions_list(method='list_workflow_jobs', owner='cmake-wheel', repo='cmeel-m4', resource_id='43931582226')",
+          "mcp__github_authenticated__actions_list(method='list_workflow_jobs', owner='cmake-wheel', repo='cmeel-m4', resource_id='43911905738')",
+          "mcp__github_authenticated__pull_request_read(method='get_check_runs', owner='cmake-wheel', repo='cmeel-m4', pullNumber=29)",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp <reproduction-image> ... pip install cmeel[build] && pip wheel --no-build-isolation"
+        ],
+        "sources": [
+          {
+            "finding": "Single GitHub Actions workflow triggering on `push` (`v*` tags, `cmeel` branch) and `pull_request` (`cmeel` branch) with no fork guards on build/test jobs. Runs `wheel`, `test-wheel`, `sdist`, `test-sdist`, `check` (`check-macos-linux`), and tag-only `release`. Currently uses `actions/setup-python@v6` (which lacks the `mirror` input added in `v7`).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.github/workflows/release.yml"
+          },
+          {
+            "finding": "PR `#30` run succeeded across all 12 jobs (`sdist`, `Test sdist`, `Build cp313` and `Test cp313` on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, plus `check-macos-linux`).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/actions/runs/43911905738"
+          },
+          {
+            "finding": "Post-merge push run on `ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9` succeeded on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, and `sdist`/`Test sdist`; only `Build cp313 macos-15` was cancelled after queueing, causing `check-macos-linux` to fail.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/actions/runs/43931582226"
+          },
+          {
+            "finding": "`actions/setup-python@v7` defines the `mirror` input, whereas `actions/setup-python@v6` (`https://github.com/actions/setup-python/blob/v6/action.yml`) does not. On `ubuntu-24.04-riscv`, `test-wheel` may require `actions/setup-python@v7` with `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main` (as used in `cmake-wheel/cmeel-zlib#23` and `cmake-wheel/cmeel-console-bridge#29`).",
+            "url": "https://github.com/actions/setup-python/blob/v7/action.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in `cmake-wheel/cmeel-m4` and the README, packaging guide, and user guide of `cmake-wheel/cmeel`."
+        },
+        "findings": "`cmake-wheel/cmeel-m4` contains only a 6-line `README.md`, `pyproject.toml`, `CMakeLists.txt`, `.pre-commit-config.yaml`, `.mergify.yml`, `.cirrus.yml`, `.github/dependabot.yml`, and `.github/workflows/release.yml`. No documentation files enumerate supported CPU architectures, so no documentation edits are needed.\n\nThe `cmake-wheel/cmeel` packaging guide confirms that `has-sitelib = false` produces a Python-version-independent `py3-none-<platform>` wheel and automatically adds `cmeel` as a runtime dependency. `.pre-commit-config.yaml` requires valid YAML and clean line endings (`check-yaml`, `trailing-whitespace`, `end-of-file-fixer`).",
+        "highlights": [
+          "`README.md` has no platform table, so no documentation changes are needed.",
+          "`.pre-commit-config.yaml` runs `check-yaml`, `trailing-whitespace`, and `end-of-file-fixer` via `pre-commit.ci - pr`.",
+          "`has-sitelib = false` in `pyproject.toml` produces a single `py3-none-manylinux_2_39_riscv64` wheel for all Python 3 versions."
+        ],
+        "queries": [
+          "read fork/README.md, fork/pyproject.toml, fork/CMakeLists.txt, fork/.pre-commit-config.yaml, fork/.mergify.yml",
+          "mcp__github_authenticated__get_file_contents(owner='cmake-wheel', repo='cmeel', path='README.md')",
+          "mcp__github_authenticated__get_file_contents(owner='cmake-wheel', repo='cmeel', path='docs/packaging-guide.md', ref='cmeel')",
+          "mcp__github_authenticated__get_file_contents(owner='cmake-wheel', repo='cmeel', path='docs/user-guide.md', ref='cmeel')"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 6-line README with PyPI and Release workflow badges and a link to GNU M4; lists no supported architecture table.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/README.md"
+          },
+          {
+            "finding": "Enforces `cmake-format`, `pre-commit-sort`, `toml-sort-fix`, and standard `pre-commit-hooks` (`check-yaml`, `end-of-file-fixer`, `trailing-whitespace`, `mixed-line-ending`).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "Documents PEP 621 and `[tool.cmeel]` configuration (`has-sitelib = false`, automatic `cmeel` runtime dependency, `cmeel[build]` build requirement).",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/docs/packaging-guide.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `cmeel`, `cmeel-m4`, and `m4`."
+        },
+        "findings": "No ecosystem report exists for `cmake-wheel/cmeel-m4` or `GNU M4` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml`: `cmeel-m4` is absent and `GNU M4` has no report.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name','type'])",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 report files; none match `cmeel` or `m4` (only unrelated `libpfm4.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains an entry for `GNU M4` (`https://git.savannah.gnu.org/git/m4.git`) with no `report:` field, and no entry for `cmeel-m4` or `cmake-wheel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `cmake-wheel/cmeel-m4` README, `cmake-wheel/cmeel` README and Read the Docs links, and web search for mailing lists."
+        },
+        "findings": "No mailing list exists for `cmake-wheel` or `cmeel-m4`; the project uses GitHub Issues and a Matrix room (`#cmake-wheel:matrix.org`).",
+        "justification": "Authoritative project sources (`cmake-wheel/cmeel` README and `cmeel.readthedocs.io`) list only GitHub Issues and Matrix (`#cmake-wheel:matrix.org`) and confirm no mailing list exists.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='cmake-wheel', repo='cmeel', path='README.md')",
+          "mcp__pi_web_access__web_search(query='\"cmeel\" \"guilhem saurel\" OR \"laas\" blog OR mailing list OR discourse')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only Matrix chat (`https://matrix.to/#/#cmake-wheel:matrix.org`) and GitHub Issues as communication channels; no mailing list exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Project Links list only Source Code, Issue Tracker, Changelog, and Documentation on GitHub/Read the Docs; no mailing list is referenced.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Identified maintainers from git history, `.mergify.yml`, GPG tag verification in `release.yml`, and `cmake-wheel/cmeel` reviews by `@nim65s`."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`, LAAS-CNRS) is the sole human committer, release tag signer (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`), and primary reviewer across `cmake-wheel`. `@hrp2-14` is also listed as an authorized author in `.mergify.yml`.\n\nIn reviews (`cmake-wheel/cmeel#30`, `cmake-wheel/cmeel#27`), `@nim65s` prefers minimal, clean commits with no temporary debug leftovers, and relies on `check-macos-linux` and `pre-commit.ci - pr` passing before merge.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole human committer, release signer, and primary reviewer.",
+          "Mergify gates PRs on `check-macos-linux`, `pre-commit.ci - pr`, and approval from `@nim65s`.",
+          "`@nim65s` expects minimal, clean commits without debug leftovers (`cmake-wheel/cmeel#30`)."
+        ],
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(query='org:cmake-wheel reviewed-by:nim65s', perPage=10)",
+          "mcp__github_authenticated__pull_request_read(method='get_reviews/get_review_comments', owner='cmake-wheel', repo='cmeel', pullNumber=30)",
+          "mcp__github_authenticated__pull_request_read(method='get_reviews', owner='cmake-wheel', repo='cmeel', pullNumber=27)",
+          "read fork/.mergify.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Mergify auto-merge requires `check-success = \"check-macos-linux\"`, `check-success = \"pre-commit.ci - pr\"`, and approval by `@nim65s` (or authorship by `@nim65s`, `@hrp2-14`, or bots).",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/blob/ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9/.mergify.yml"
+          },
+          {
+            "finding": "In `cmake-wheel/cmeel#30`, `@nim65s` asked whether a workflow step was still required or temporary debug, and requested removing the unnecessary commit before merging.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30#discussion_r1119235607"
+          },
+          {
+            "finding": "In `cmake-wheel/cmeel#27`, `@nim65s` promptly approved a small, focused cross-platform fix with no ceremony.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/27#pullrequestreview-1315260038"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `cmeel-m4`, GitHub Releases on `cmake-wheel/cmeel-m4`, RISE PyPI index, downstream `riseproject-dev/python-wheels` recipe, and all direct/transitive build and test dependencies on public PyPI."
+        },
+        "findings": "Upstream releases `cmeel-m4` directly from `.github/workflows/release.yml` to both GitHub Releases and PyPI (no separate release repository). PyPI `1.4.20` has no `riscv64` wheel.\n\nEvery direct and transitive build and test dependency (`cmeel`, `cmake`, `packaging`, `wheel`, `git-archive-all`, `simple503`, `build`, `cibuildwheel`) is available on public PyPI as `py3-none-any` or `manylinux_2_31_riscv64` wheels, so no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` configuration is needed. `riseproject-dev/python-wheels` already proves `cmeel-m4` 1.4.20 builds and passes `m4 --version` on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/cmeel-m4/1.4.20/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/simple/cmeel-m4/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/cmeel-m4/', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/cmeel/0.62.0/json', mode='raw')",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.org/pypi/cmake/4.5.1/json', mode='raw')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-cmeel-m4.yml')",
+          "mcp__github_authenticated__get_latest_release(owner='cmake-wheel', repo='cmeel-m4')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.4.20` ships `cmeel_m4-1.4.20-0-py3-none-macosx_10_9_x86_64.whl`, `cmeel_m4-1.4.20-0-py3-none-macosx_11_0_arm64.whl`, `cmeel_m4-1.4.20-0-py3-none-manylinux_2_28_aarch64.whl`, `cmeel_m4-1.4.20-0-py3-none-manylinux_2_28_x86_64.whl`, and `cmeel_m4-1.4.20.tar.gz`. Requires `cmeel` at runtime and Python `>=3.9`. No `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/cmeel-m4/1.4.20/json"
+          },
+          {
+            "finding": "RISE index hosts `cmeel_m4-1.4.20-0-py3-none-manylinux_2_39_riscv64.whl` built from `v1.4.20.c0` by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-m4/"
+          },
+          {
+            "finding": "Downstream recipe builds `cmeel-m4` `1.4.20` on `riscv64` with `cibuildwheel` (`cp312-manylinux_riscv64`, `CIBW_REPAIR_WHEEL_COMMAND=''`) and smoke-tests `m4 --version` on `ubuntu-24.04-riscv` (after upgrading stock Ubuntu 24.04 apt pip 24.0 so it recognizes `manylinux_*_riscv64` tags).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-m4.yml"
+          },
+          {
+            "finding": "Public PyPI publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`, satisfying `cmeel[build]`'s `cmake>=3.31.2` requirement without `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/cmake/4.5.1/json"
+          },
+          {
+            "finding": "`cmeel` `0.62.0` publishes `cmeel-0.62.0-py3-none-any.whl`; its `build` extra requires `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`, all available on public PyPI as `py3-none-any` or `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/cmeel/0.62.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), and complete work history (4 conversation items, 0 earlier plans, 0 earlier attempts)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#122` was opened by `@luhenry` (command authority) with no follow-up comments, no earlier plans, and no earlier worker attempts. It identifies `cmake-wheel/cmeel-m4` (`cmeel-m4` 1.4.20) as a Level-0 upstreaming candidate whose build and runtime dependencies are all available on public PyPI, and references the working downstream `cibuildwheel` recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(method='get', owner='riseproject-dev', repo='porting-agent', issue_number=122)",
+          "mcp__github_authenticated__issue_read(method='get_comments', owner='riseproject-dev', repo='porting-agent', issue_number=122, perPage=100)",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting upstream riscv64 wheel support for `cmake-wheel/cmeel-m4` (`cmeel-m4` 1.4.20). Notes it is a Level-0 candidate whose build (`cmeel[build]`) and runtime (`cmeel`) dependencies are available on public PyPI without `pypi.riseproject.dev`, and links the downstream recipe `riseproject-dev/python-wheels` `.github/workflows/build-cmeel-m4.yml`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/122"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues (open and closed) in `cmake-wheel/cmeel-m4` (0 total) and inspected all 9 issues in the core `cmake-wheel/cmeel` repository."
+        },
+        "findings": "No issues exist in `cmake-wheel/cmeel-m4` (0 open, 0 closed), and none of the 9 issues in `cmake-wheel/cmeel` mention RISC-V or `riscv64`. There are no recorded objections or architecture restrictions against Linux `riscv64` support.",
+        "queries": [
+          "mcp__github_authenticated__list_issues(owner='cmake-wheel', repo='cmeel-m4', perPage=100)",
+          "mcp__github_authenticated__list_issues(owner='cmake-wheel', repo='cmeel', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "`cmake-wheel/cmeel-m4` has 0 issues (open or closed), confirming no prior riscv64 feature requests, objections, or bug reports.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/issues"
+          },
+          {
+            "finding": "The core `cmake-wheel/cmeel` repository has 9 issues total (`cmake-wheel/cmeel#20` through `cmake-wheel/cmeel#327`), none mentioning RISC-V or `riscv64`.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 30 pull requests (open, closed, merged) in `cmake-wheel/cmeel-m4`, inspected the diffs of human-authored workflow PRs `#8` and `#16`, and searched the entire `cmake-wheel` organization for `riscv64` pull requests (13 results)."
+        },
+        "findings": "`cmake-wheel/cmeel-m4` has 30 PRs total and none for `riscv64`. Historical PRs `#8` and `#16` by `@nim65s` establish the current native per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) and `cibuildwheel` structure.\n\nAcross the `cmake-wheel` organization, 7 open `riscv64` PRs by `@luhenry` (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-qhull#28`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-octomap#32`, `cmake-wheel/cmeel-tinyxml2#31`, `cmake-wheel/cmeel-gklib#21`, `cmake-wheel/cmeel-coinutils#27`) follow the same `.github/workflows/release.yml` pattern; none have maintainer review comments yet.",
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner='cmake-wheel', repo='cmeel-m4', state='all', perPage=100)",
+          "mcp__github_authenticated__pull_request_read(method='get', owner='cmake-wheel', repo='cmeel-m4', pullNumber=8/16/17)",
+          "mcp__github_authenticated__search_pull_requests(query='org:cmake-wheel riscv64', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "All 30 PRs in `cmake-wheel/cmeel-m4` were inspected: 27 are automated `dependabot[bot]` or `pre-commit-ci[bot]` updates (`#29` is currently open for `actions/setup-python` 6 to 7), and 3 (`#8`, `#16`, `#17`) are by `@nim65s`. None mention `riscv64`.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "In `#8` ('update release process'), `@nim65s` migrated Linux wheel builds from QEMU (`docker/setup-qemu-action@v3`) on `ubuntu-latest` to `cibuildwheel` on native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-13`, `macos-14`) with a dedicated `test` job.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/pull/8"
+          },
+          {
+            "finding": "In `#16` ('update packaging'), `@nim65s` switched the branch triggers to `cmeel`, updated macOS runners to `macos-15-intel` and `macos-15`, added `CIBW_SKIP: \"*-musllinux* *i686\"`, and renamed `test` to `test-wheel` alongside `test-sdist`.",
+            "url": "https://github.com/cmake-wheel/cmeel-m4/pull/16"
+          },
+          {
+            "finding": "Sibling `cmake-wheel` org PR by `@luhenry` (one of 7 open riscv64 PRs across `cmeel-zlib`, `cmeel-qhull`, `cmeel-console-bridge`, `cmeel-octomap`, `cmeel-tinyxml2`, `cmeel-gklib`, `cmeel-coinutils`) showing the established org pattern: add `ubuntu-24.04-riscv` to `wheel` and `test-wheel`, set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, and pass the RISE `python-versions` `mirror` to `actions/setup-python@v7` on `ubuntu-24.04-riscv`. No maintainer reviews have been posted on these sibling PRs yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-zlib/pull/23"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched both the `cmeel` Read the Docs website (`https://cmeel.readthedocs.io/en/latest/`) and the upstream GNU M4 website (`https://www.gnu.org/software/m4/`)."
+        },
+        "findings": "The `cmeel` documentation website (`https://cmeel.readthedocs.io/en/latest/`) mirrors `cmake-wheel/cmeel/docs/` and imposes no architecture restrictions. The GNU M4 website (`https://www.gnu.org/software/m4/`) confirms `1.4.20` is the latest stable upstream release.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(url='https://cmeel.readthedocs.io/en/latest/', mode='readable')",
+          "mcp__pi_web_access__fetch_content(url='https://www.gnu.org/software/m4/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official `cmeel` documentation hosted on Read the Docs (built from `cmake-wheel/cmeel/docs/`); covers packaging guide, user guide, module reference, and changelog, with no architecture-specific exclusions.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Official GNU M4 homepage confirming `1.4.20` is the latest stable release, distributed via `https://ftp.gnu.org/gnu/m4/` and GNU FTP mirrors.",
+            "url": "https://www.gnu.org/software/m4/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-m4` is a minimal CMake wrapper using the `cmeel` PEP 517 build backend to build and distribute GNU M4 (`1.4.20`) as a `py3-none-*` Python wheel (`has-sitelib = false`). Its latest PyPI release (`1.4.20`, tagged `v1.4.20.c0`) publishes `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` wheels plus an sdist, with no `riscv64` wheel.\n\n`.github/workflows/release.yml` already uses a native per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for both `wheel` (`cibuildwheel`) and `test-wheel`, and automatically publishes all uploaded wheel artifacts to GitHub Releases and PyPI on `v*` tags. All build and test dependencies are available on public PyPI for `linux/riscv64` (verified on `linux/riscv64` in Docker, including `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), and a downstream RISE recipe (`riseproject-dev/python-wheels`) already builds `cmeel_m4-1.4.20-0-py3-none-manylinux_2_39_riscv64.whl` cleanly. Adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE` to `.github/workflows/release.yml` (and configuring `actions/setup-python` for `ubuntu-24.04-riscv` in `test-wheel`) is a small, bounded `configuration_integration` change.",
+    "tracking_issue_description_digest": "df27c0364bb505c1d211639ac26d0fafb52b3b6e5ce64d34364fcb9e507347cb"
+  },
+  "digests": {
+    "artifact": "sha256:67bae84137d798f5c61faab8c4cc20d2ec2908448dd5785486959254b3c01552"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-m4--122-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration riscv64 support for cmake-wheel/cmeel-m4: PyPI 1.4.20 lacks a riscv64 wheel, all build and runtime dependencies (including cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl) are on public PyPI, and .github/workflows/release.yml already uses native per-architecture runners (ubuntu-24.04, ubuntu-24.04-arm). Scope is .github/workflows/release.yml to add ubuntu-24.04-riscv and CIBW_MANYLINUX_RISCV64_IMAGE (plus actions/setup-python riscv64 mirror support in test-wheel if needed)."
+}

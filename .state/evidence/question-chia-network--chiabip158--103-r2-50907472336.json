@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiabip158#1`, given that the worker sandbox holds no signing keys and upstream requires signed commits?\n\nAll 19 jobs of `.github/workflows/build.yml` passed on `a9a3f698d9a93f8963f546ea9886078d118632bb` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869448, including all four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv`. The only failure is `Check commit signing` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869419/job/157076131154 (grouped with skipped `dependency-review` run https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869493): `chia-network/actions/check-commit-signing@main` runs `git verify-commit` and rejects unsigned commits `24ee42e9bb3e1045ebb16aab0d381157659630d4` and `a9a3f698d9a93f8963f546ea9886078d118632bb`. Upstream passes this check on signed PRs (e.g. https://github.com/Chia-Network/chiabip158/actions/runs/50841457127), so Rules 3 and 5 forbid disabling it without human direction. Separately, `.github/workflows/rust.yml` is `disabled_manually` on the fork and did not run.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` on the fork, and have a human sign the clean commit before opening the upstream PR to `Chia-Network/chiabip158` (optionally re-enabling `.github/workflows/rust.yml` on the fork).\n2. Sign the commits on `riscv64-dev` (or enable signing in the push pipeline) so `check-commit-signing.yml` passes unmodified on both fork and upstream.\n3. Park this contribution if the pipeline cannot support repositories requiring signed commits.\n\nRecommendation: Option 1 if a human will sign the upstream PR commit, or Option 2 if pipeline commit signing is available.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "chia-network--chiabip158/103@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50907472336"
+    }
+  },
+  "evidence_id": "question-chia-network--chiabip158--103-r2-50907472336",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiabip158#1`, given that the worker sandbox holds no signing keys and upstream requires signed commits?\n\nAll 19 jobs of `.github/workflows/build.yml` passed on `a9a3f698d9a93f8963f546ea9886078d118632bb` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869448, including all four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv`. The only failure is `Check commit signing` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869419/job/157076131154 (grouped with skipped `dependency-review` run https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869493): `chia-network/actions/check-commit-signing@main` runs `git verify-commit` and rejects unsigned commits `24ee42e9bb3e1045ebb16aab0d381157659630d4` and `a9a3f698d9a93f8963f546ea9886078d118632bb`. Upstream passes this check on signed PRs (e.g. https://github.com/Chia-Network/chiabip158/actions/runs/50841457127), so Rules 3 and 5 forbid disabling it without human direction. Separately, `.github/workflows/rust.yml` is `disabled_manually` on the fork and did not run.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` on the fork, and have a human sign the clean commit before opening the upstream PR to `Chia-Network/chiabip158` (optionally re-enabling `.github/workflows/rust.yml` on the fork).\n2. Sign the commits on `riscv64-dev` (or enable signing in the push pipeline) so `check-commit-signing.yml` passes unmodified on both fork and upstream.\n3. Park this contribution if the pipeline cannot support repositories requiring signed commits.\n\nRecommendation: Option 1 if a human will sign the upstream PR commit, or Option 2 if pipeline commit signing is available."
+}

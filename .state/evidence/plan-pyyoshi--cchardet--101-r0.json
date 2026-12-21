@@ -1,0 +1,819 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 28,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yaml",
+          "proposed_change": "Add a dedicated `build-wheels-riscv64` job in `.github/workflows/build.yaml` on GitHub-hosted `ubuntu-26.04` with `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1` (`platforms: riscv64`) and `pypa/cibuildwheel@v4.4.0`, parameterized across the 7 supported CPython ABIs (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`) with `only: ${{ matrix.python }}-manylinux_riscv64` so each QEMU job finishes in ~5-6 minutes in parallel, uploads `wheels-riscv64-${{ matrix.python }}`, and is added to `publish.needs` while leaving the five existing `Wheels / <runner>` job names unchanged.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv (build-sdist only)",
+            "pypa/cibuildwheel@v4.4.0"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/riscv64.yml",
+          "proposed_change": "Coordinate or retire `.github/workflows/riscv64.yml` once `build.yaml` builds and tests all `manylinux_riscv64` wheels on PRs, `master`, and `v*` tags (or keep it only if `build-wheels-riscv64` is scoped to tags/master to save PR CI minutes).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.4.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: test a CPython 3.15 riscv64 wheel under QEMU",
+          "feat: build musllinux wheels",
+          "test: run the full test suite on musllinux wheels; list musl in README",
+          "feat: build and test on native arm64 runners",
+          "ci: test CPython 3.16 pre-releases"
+        ],
+        "observations": "All recent commits (2024-2026) use Conventional Commits style (`type:` or `type(scope):`) in imperative mood, lowercase after the colon (except proper nouns such as `CPython` or `UniversalDetector`), with no trailing period. Only 9 of 100 commits include `Signed-off-by:` (DCO is not required) and 34 of 100 include a body. PRs are merged via merge commits with concise, focused commit histories (1-2 commits per PR).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "feat:",
+            "fix:",
+            "chore:",
+            "docs:",
+            "test:",
+            "perf:",
+            "refactor:",
+            "release:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "14d851a2fe9f..4d825a5a9ffb (last 100 non-merge commits on master, 2019-11-18 to 2026-12-15)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits on `master` (`14d851a2fe9f..4d825a5a9ffb`, 2019-11-18 to 2026-12-15); modern commits consistently use Conventional Commits prefixes (`ci:`, `feat:`, `fix:`, `chore:`, `test:`, `docs:`, `release:`) with lowercase first words and no trailing period.",
+            "url": "https://github.com/PyYoshi/cChardet/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 76,
+          "median": 31,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Provides the repository's Development and Support Platforms documentation, including submodule initialization, `uv sync --locked`, `make check` (`ruff`, strict `mypy`, Cython build, `pytest`), and `uv build` + `twine check`.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/README.md"
+          },
+          {
+            "path": "docs/releasing.md",
+            "summary": "Documents the maintainer release steps and confirms `.github/workflows/build.yaml` builds and publishes all wheels to PyPI on `v*` tags via Trusted Publishing.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/docs/releasing.md"
+          }
+        ],
+        "instructions": [
+          "Initialize submodules with `git submodule update --init --recursive` before building or testing.",
+          "Run `uv sync --locked` and `make check` (Ruff lint, strict mypy, Cython build, and pytest).",
+          "Validate packaging with `uv build` and `uv run twine check dist/*` when changing build or metadata files.",
+          "Update `## Support Platforms` in `README.md` when adding a newly published wheel platform (per `#184`).",
+          "Do not edit `CHANGES.md` release date headings; `@PyYoshi` prepares `CHANGES.md` in release PRs."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "README.md",
+          "docs/releasing.md"
+        ],
+        "sources": [
+          {
+            "finding": "No dedicated `CONTRIBUTING.md` or `DEVELOPMENT.md` exists; `README.md` `## Development` documents the required local setup (`git submodule update --init --recursive`, `uv sync --locked`, `make check`) and distribution validation (`uv build`, `uv run twine check dist/*`).",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/README.md"
+          },
+          {
+            "finding": "Documents release validation expectations: `make check`, `uv build`, `uv run twine check dist/*`, and cibuildwheel verification on the PR.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/docs/releasing.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `ISSUE_TEMPLATE.md`, `dependabot.yml`, `stale.yml`, and `workflows/`; no pull request template exists at root, `.github/`, or `docs/`.",
+            "url": "https://github.com/PyYoshi/cChardet/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use GitHub-hosted `ubuntu-26.04` + `docker/setup-qemu-action` (`platforms: riscv64`); do not request RISE native riscv64 runners (`#185`).",
+          "Run both `tools/wheel_smoke.py` and the full 31-test pytest suite on every `manylinux_riscv64` wheel (already configured via `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`).",
+          "Preserve the five existing `Wheels / <runner>` job names in `.github/workflows/build.yaml` so `Protect master` required checks stay green (`#176`).",
+          "Update `## Support Platforms` in `README.md` to include `riscv64` (`#184`).",
+          "Verify all `manylinux_riscv64` wheels build and pass tests on the fork's GitHub Actions and cite the passing run URL."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep the five existing `Wheels / <runner>` job names unchanged for the `Protect master` ruleset, avoid third-party GitHub Apps with `Administration` write permission, ensure new wheel artifacts are downloaded by `publish` (`pattern: \"*\"`), and link a passing fork Actions run in the PR description.",
+                "login": "PyYoshi",
+                "review_urls": [
+                  "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6072316508",
+                  "https://github.com/PyYoshi/cChardet/pull/176"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/riscv64.yml",
+            "reviewers": [
+              {
+                "expectations": "Use GitHub-hosted `ubuntu-26.04` + `docker/setup-qemu-action` (`platforms: riscv64`) and avoid adding slow QEMU jobs to required `Protect master` checks unless warranted; keep `riscv64.yml` aligned with or cleanly superseded by `build.yaml`.",
+                "login": "PyYoshi",
+                "review_urls": [
+                  "https://github.com/PyYoshi/cChardet/pull/185"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Ensure `[[tool.cibuildwheel.overrides]]` runs both `tools/wheel_smoke.py` and the full 31-test pytest suite on every `*-manylinux_riscv64` wheel without altering existing non-riscv64 wheel identifiers.",
+                "login": "PyYoshi",
+                "review_urls": [
+                  "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6068421994",
+                  "https://github.com/PyYoshi/cChardet/pull/185"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Add newly shipped wheel platforms to the `## Support Platforms` bullet list in `README.md`.",
+                "login": "PyYoshi",
+                "review_urls": [
+                  "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6068421994",
+                  "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6072316508"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows pyproject.toml README.md",
+          "PR reviews on #184, #185, #176, #191"
+        ],
+        "sources": [
+          {
+            "finding": "`@PyYoshi` reviewed `.github/workflows/build.yaml` / `pyproject.toml` / `README.md` wheel additions, requiring full pytest coverage via `[[tool.cibuildwheel.overrides]]`, fork CI verification, and a `README.md` `Support Platforms` update.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6068421994"
+          },
+          {
+            "finding": "`@PyYoshi` approved `#184` after all 14 musllinux wheels passed `wheel_smoke.py` and the 31-test pytest suite on a fork Actions run.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6072316508"
+          },
+          {
+            "finding": "`@PyYoshi` authored `.github/workflows/riscv64.yml` and updated `pyproject.toml`, requiring GitHub-hosted `ubuntu-26.04` + QEMU rather than third-party native riscv64 runner Apps.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/185"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add riscv64 to the Support Platforms list in README.md when shipping official riscv64 wheels.",
+          "id": "readme-support-platforms",
+          "paths": [
+            "README.md"
+          ],
+          "source_url": "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6068421994"
+        }
+      ]
+    },
+    "contribution_id": "pyyoshi--cchardet/101",
+    "dependency_graph": {
+      "assessment": "`cchardet` 2.5.0 has zero runtime dependencies in the package graph, confirming its level-0 status, and 6 direct reverse dependencies (`beautifulsoup4`, `discord-py`, `discord-py-self`, `datapackage`, `tabulator`, `dataflows-tabulator`).\n\nComparing the graph against the checkout's `pyproject.toml`: runtime dependencies match (none). Build-time dependencies (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and cibuildwheel test dependencies (`pytest>=9.2.0`, `chardet>=7.7.0`) are not represented as runtime edges in the PyPI graph, and all four are confirmed available on public PyPI as pure-Python (`py3-none-any`) wheels (with `chardet` additionally shipping `riscv64` wheels).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cchardet",
+      "query": {
+        "sparql_package_250": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cchardet/2.5.0> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#producedBinary>) }",
+        "sparql_reverse_deps": "SELECT DISTINCT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cchardet> <https://purl.org/packagegraph/ontology/core#isDirectDependencyOf> ?rev . } ORDER BY ?rev LIMIT 100"
+      },
+      "result": {
+        "dependency_target_references_count": 697,
+        "direct_reverse_dependencies": [
+          "beautifulsoup4/4.15.0",
+          "dataflows-tabulator/1.54.3",
+          "datapackage/1.15.4",
+          "discord-py-self/2.1.0",
+          "discord-py/2.7.1",
+          "tabulator/1.53.5"
+        ],
+        "direct_runtime_dependencies": [],
+        "latest_version": "2.5.0",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/cchardet",
+        "requires_python": ">=3.11"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cchardet` is a Cython/C++11 Python encoding detector wrapping `uchardet`, with zero runtime dependencies.",
+      "Upstream tests `cp315-manylinux_riscv64` under QEMU (`#185`), but PyPI `2.5.0` ships 63 wheels with zero `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to build and publish `manylinux_riscv64` wheels via `ubuntu-26.04` + QEMU in `build.yaml`.",
+      "All build and test dependencies (`Cython`, `setuptools`, `pytest`, `chardet`) are on public PyPI; `pypi.riseproject.dev` is not needed.",
+      "Maintainer `@PyYoshi` rejected third-party native runner Apps (`#185`), so the patch must use GitHub-hosted QEMU and update `README.md`."
+    ],
+    "history": [
+      {
+        "decision": "Maintainer `@PyYoshi` added `.github/workflows/riscv64.yml` (test-only `cp315-manylinux_riscv64` under QEMU on `ubuntu-26.04`) and added `*-manylinux_riscv64` to the full-pytest override in `pyproject.toml`. Explicitly rejected RISE's native riscv64 runner GitHub App because it requires `Administration` (write) permission on personal-account repositories.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/PyYoshi/cChardet/pull/185"
+        ],
+        "reviewers": [
+          "@PyYoshi"
+        ],
+        "url": "https://github.com/PyYoshi/cChardet/pull/185"
+      },
+      {
+        "decision": "Release PR for `cChardet` `2.5.0` by `@PyYoshi` confirming 63 wheels published (including new musllinux wheels) and noting that the riscv64 wheel tested in `#185` is not published.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/PyYoshi/cChardet/pull/191"
+        ],
+        "reviewers": [
+          "@PyYoshi"
+        ],
+        "url": "https://github.com/PyYoshi/cChardet/pull/191"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Yoshihiro Misawa (`@PyYoshi`)",
+        "role": "Repository owner, sole maintainer, and PyPI release owner",
+        "sources": [
+          "https://github.com/PyYoshi/cChardet/blob/master/pyproject.toml",
+          "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6072316508",
+          "https://github.com/PyYoshi/cChardet/pull/185",
+          "https://github.com/PyYoshi/cChardet/pull/191"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses `uv sync --locked` and `make check` (`uv run ruff check`, `uv run mypy`, `uv run cython --cplus src/cchardet/_cchardet.pyx`, `uv run python setup.py build_ext -i -f`, and `uv run pytest tests`). Distributions are built with `uv build` and checked with `uv run twine check dist/*`.\n\nCI runs three workflows on `master`:\n- `.github/workflows/test.yml`: `Native ASan / UBSan` (CMake + CTest on `src/ext/uchardet`), `Python <3.11..3.16t> / <os>` test matrix on `ubuntu-26.04`, `ubuntu-26.04-arm`, `windows-2025`, `windows-11-arm`, and `macos-26`, and `Verify distributions` (`uv build` + `twine check`).\n- `.github/workflows/build.yaml`: builds sdist on `v*` tags, builds wheels on `ubuntu-26.04`, `ubuntu-26.04-arm`, `windows-2025`, `windows-11-arm`, and `macos-26` using `pypa/cibuildwheel@v4.4.0`, and publishes to PyPI on `v*` tags via `pypa/gh-action-pypi-publish` with Trusted Publishing.\n- `.github/workflows/riscv64.yml`: builds and runs `tools/wheel_smoke.py` and the full 31-test pytest suite on `cp315-manylinux_riscv64` under QEMU on `ubuntu-26.04` (test-only; wheel is not uploaded or published).",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel",
+        "uv",
+        "CMake"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI simple index (https://pypi.org/simple/cchardet/) for latest release 2.5.0 (2026-12-15) lists 63 platform wheels across manylinux x86_64/aarch64, musllinux_1_2 x86_64/aarch64, win32/win_amd64/win_arm64, and macosx x86_64/arm64 plus cchardet-2.5.0.tar.gz, with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cchardet",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cchardet/"
+        },
+        {
+          "evidence": "GitHub Releases (latest tag v2.5.0, 2026-12-15) publish source archives and release notes only; binary wheels are published solely to PyPI.",
+          "kind": "github_release",
+          "name": "PyYoshi/cChardet Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/PyYoshi/cChardet/releases"
+        },
+        {
+          "evidence": "Unofficial downstream index hosts 14 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for versions 2.1.7 through 2.4.0 (cp312-cp314 and cp314t), built via riseproject-dev/python-wheels; 2.4.1 and 2.5.0 are absent there and no official upstream riscv64 wheels exist on PyPI.",
+          "kind": "other",
+          "name": "RISE unofficial Python wheel index (pypi.riseproject.dev)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cchardet/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11 through 3.15 (including free-threaded `3.14t` and `3.15t`) and GCC C++11 are available inside PyPA's `manylinux_2_39_riscv64` container used by `pypa/cibuildwheel@v4.4.0`. Upstream CI (`riscv64.yml` run `49485358852`) already verified building and running the full 31-test pytest suite for `cp315-manylinux_riscv64` under QEMU on GitHub-hosted `ubuntu-26.04` (tagging wheels `manylinux_2_31_riscv64.manylinux_2_39_riscv64`). `musllinux_riscv64` is not provided by cibuildwheel.\n\nAll build and test dependencies are available on public PyPI without `pypi.riseproject.dev`: `setuptools>=77` (`84.2.1`, `py3-none-any`), `Cython>=3.2.9,<3.4` (`3.3.1`/`3.3.2`, `py3-none-any`), `pytest>=9.2.0` (`9.2.0`, `py3-none-any`), and `chardet>=7.7.0` (`7.7.0`, `py3-none-any` plus `manylinux_2_31_riscv64` wheels for `cp314`/`cp315`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yaml",
+        ".github/workflows/riscv64.yml",
+        "pyproject.toml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `build-wheels-riscv64` matrix job in `.github/workflows/build.yaml`, coordinate `.github/workflows/riscv64.yml`, and update `README.md`.",
+        "Run `build.yaml` on the fork (`riseproject-upstreaming/cChardet`) and verify all 7 `manylinux_riscv64` wheels (`cp311`-`cp315t`) build and pass both `tools/wheel_smoke.py` and the 31-test pytest suite.",
+        "Confirm whether `cp311-manylinux_riscv64` is available in `manylinux_2_39_riscv64` under `pypa/cibuildwheel@v4.4.0` (and adjust the matrix if cibuildwheel only ships `cp312`-`cp315t` on riscv64)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build.yaml` builds all release wheels via `pypa/cibuildwheel@v4.4.0` and needs a `build-wheels-riscv64` job on `ubuntu-26.04` with `docker/setup-qemu-action` (`platforms: riscv64`) targeting `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` `manylinux_riscv64` wheels. `pyproject.toml` holds `[tool.cibuildwheel]` settings in case any version-specific cibuildwheel adjustment is needed.",
+          "paths": [
+            ".github/workflows/build.yaml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`pyproject.toml` already configures `[[tool.cibuildwheel.overrides]]` (`select = \"*-musllinux_* *-manylinux_riscv64\"`) to run `tools/wheel_smoke.py` and `python -m pytest -p no:cacheprovider tests` on every `manylinux_riscv64` wheel. `.github/workflows/riscv64.yml` currently runs test-only `cp315-manylinux_riscv64` and should be updated or retired so CI does not duplicate work once `build.yaml` builds and tests all `manylinux_riscv64` wheels.",
+          "paths": [
+            ".github/workflows/riscv64.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/build.yaml` already downloads all artifacts with `pattern: \"*\"` and publishes them to PyPI via `pypa/gh-action-pypi-publish`; adding `build-wheels-riscv64` to `publish.needs` and uploading `wheels-riscv64-*` artifacts ensures all `manylinux_riscv64` wheels publish automatically on `v*` tags.",
+          "paths": [
+            ".github/workflows/build.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `[build-system]` (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and `[tool.cibuildwheel]` configuration; `setup.py` and `MANIFEST.in` are architecture-neutral and need no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` `## Support Platforms` currently lists `Linux x86_64, aarch64` and should be updated to include `riscv64`, matching `@PyYoshi`'s explicit review request on `#184`.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed: `src/cchardet/_cchardet.pyx` and `src/ext/uchardet` are portable Cython and C++11 with zero architecture-specific macros, assembly, or SIMD intrinsics, and already compile and pass all 31 pytest tests on `manylinux_riscv64` in upstream CI run `49485358852`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Official `cchardet` releases on PyPI (latest `2.5.0`, 2026-12-15) publish 63 wheels across Linux (`manylinux` and `musllinux` on `x86_64` and `aarch64`), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`), with zero `riscv64` wheels. Upstream maintainer `@PyYoshi` already laid the groundwork in `#185` (2026-12-10) by adding `*-manylinux_riscv64` to the full-pytest cibuildwheel override in `pyproject.toml` and verifying `cp315-manylinux_riscv64` under QEMU on GitHub-hosted `ubuntu-26.04` (~5m 36s in run `49485358852`).\n\nTwo key maintainer constraints shape the exact design:\n- **No third-party native runners:** In `#185`, `@PyYoshi` explicitly rejected RISE's native riscv64 runner GitHub App because on a personal-account repository it requires `Administration` (write) permission, which covers rulesets and the protected `pypi` publishing environment. Therefore, this contribution MUST use GitHub-hosted `ubuntu-26.04` + `docker/setup-qemu-action` (`platforms: riscv64`), matching `#185`.\n- **Precedent for new wheel platforms:** In `#184` (musllinux wheels), `@PyYoshi` readily merged an external PR once full pytest coverage ran on every wheel (`pyproject.toml` already covers `*-manylinux_riscv64`), `README.md` listed the platform under `Support Platforms`, and a passing fork Actions run was demonstrated. In `#176`, `@PyYoshi` noted that the `Protect master` ruleset requires the five existing `Wheels / <runner>` job names, so adding a separate `build-wheels-riscv64` job (parallelized across `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` so each job finishes in ~5-6 minutes, faster than `Wheels / windows-2025`) and adding `build-wheels-riscv64` to `publish.needs` avoids disrupting any required check.\n\nAll build (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and test (`pytest>=9.2.0`, `chardet>=7.7.0`) dependencies are available on public PyPI as pure-Python (`py3-none-any`) wheels (and `chardet` also ships `riscv64` wheels), so no `pypi.riseproject.dev` index configuration is needed. Native sources (`src/cchardet/_cchardet.pyx`, `src/ext/uchardet`) contain portable C++11/Cython with no architecture-specific code. The worker should verify all 7 `manylinux_riscv64` wheels (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`) build and pass both `tools/wheel_smoke.py` and the 31-test pytest suite in fork CI, coordinate `.github/workflows/riscv64.yml` to avoid redundant runs, and update `README.md`.",
+      "required_changes": [
+        "Add a `build-wheels-riscv64` job to `.github/workflows/build.yaml` on `ubuntu-26.04` with `docker/setup-qemu-action` (`platforms: riscv64`) and `pypa/cibuildwheel@v4.4.0` building `manylinux_riscv64` wheels for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` (uploading `wheels-riscv64-*` artifacts and adding `build-wheels-riscv64` to `publish.needs`).",
+        "Keep the five existing `Wheels / <runner>` job names in `.github/workflows/build.yaml` unchanged so `Protect master` required checks are unaffected.",
+        "Coordinate `.github/workflows/riscv64.yml` so riscv64 testing is not unnecessarily duplicated once `build.yaml` builds and tests all `manylinux_riscv64` wheels.",
+        "Update `## Support Platforms` in `README.md` to add `riscv64` under Linux."
+      ],
+      "risks": [
+        "PyPA's `manylinux_2_39_riscv64` image may not include CPython 3.11 (RISE's downstream builds start at `cp312`); the worker must verify which of `cp311`-`cp315t` cibuildwheel 4.4.0 provides on `manylinux_riscv64` and align the matrix accordingly.",
+        "QEMU emulation adds ~5-6 minutes per wheel job; parallelizing by Python version keeps wall time under `Wheels / windows-2025` (~10 minutes) while staying on free GitHub-hosted `ubuntu-26.04` runners.",
+        "Maintainer `@PyYoshi` may prefer running the full 7-wheel riscv64 matrix only on `v*` tags / `master` pushes / `workflow_dispatch` (keeping `.github/workflows/riscv64.yml` for PR smoke coverage) to limit PR CI compute; the PR description should note this option clearly."
+      ],
+      "why": [
+        "PyPI `cchardet` 2.5.0 ships 63 wheels with zero `riscv64` wheels, while upstream already proved `cp315-manylinux_riscv64` passes all 31 tests under QEMU (`#185`).",
+        "A bounded `configuration_integration` patch in `.github/workflows/build.yaml` can build, test, and publish all 7 `manylinux_riscv64` wheels on GitHub-hosted `ubuntu-26.04` + QEMU with no third-party App.",
+        "All build and test dependencies (`Cython`, `setuptools`, `pytest`, `chardet`) are available on public PyPI without `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, CHANGES.md, docs/, and GitHub Releases for external blog or announcement channels."
+        },
+        "findings": "`PyYoshi/cChardet` has no official blog or external announcement channel; release notes live in GitHub Releases and `CHANGES.md`.",
+        "justification": "Verified across `README.md`, `CHANGES.md`, `docs/`, and GitHub Releases that the project publishes no external blog.",
+        "queries": [
+          "Inspect fork/README.md, fork/CHANGES.md, fork/docs/, and GitHub Releases for any project blog or announcement site"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements and changelogs are published directly on GitHub Releases and in `CHANGES.md`; no external project blog is linked anywhere in the repository.",
+            "url": "https://github.com/PyYoshi/cChardet/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 master workflows in full, listed all 9 repository workflows (including dev-branch workflows), and checked recent run conclusions and job timings."
+        },
+        "findings": "Linux x86_64 and aarch64 use native GitHub-hosted runners (`ubuntu-26.04`, `ubuntu-26.04-arm`) with `archs = \"auto\"`, while riscv64 uses GitHub-hosted `ubuntu-26.04` + `docker/setup-qemu-action` (`platforms: riscv64`) in `.github/workflows/riscv64.yml` because `@PyYoshi` rejected third-party native runner Apps (`#185`). None of the workflows have fork guards (`github.repository == ...`); only `build-sdist` and `publish` are gated on `startsWith(github.ref, 'refs/tags/v')`. A single `cp315-manylinux_riscv64` build+test takes ~5.5 minutes under QEMU, so a parallelized matrix job in `build.yaml` (one `ubuntu-26.04` QEMU job per CPython ABI) completes within the ~10-minute wall time of `Wheels / windows-2025` while leaving the five required `Wheels / <runner>` job names untouched.",
+        "queries": [
+          "actions_list(owner='PyYoshi', repo='cChardet', method='list_workflows')",
+          "actions_list(owner='PyYoshi', repo='cChardet', method='list_workflow_runs', resource_id='riscv64.yml'|'build.yaml'|'test.yml')",
+          "actions_list(owner='PyYoshi', repo='cChardet', method='list_workflow_jobs', resource_id='49485358852'|'49485557709')",
+          "Inspect fork/.github/workflows/build.yaml, riscv64.yml, test.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Builds sdist (on `v*` tags), builds wheels across 5 native runners (`ubuntu-26.04`, `ubuntu-26.04-arm`, `windows-2025`, `windows-11-arm`, `macos-26`) using `pypa/cibuildwheel@v4.4.0`, and publishes all `pattern: \"*\"` artifacts to PyPI via Trusted Publishing (`id-token: write`, `pypi` environment). No fork guards.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/.github/workflows/build.yaml"
+          },
+          {
+            "finding": "Runs on `ubuntu-26.04` with `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1` (`platforms: riscv64`) and `pypa/cibuildwheel@v4.4.0` (`only: cp315-manylinux_riscv64`). Test-only; does not upload artifacts. No fork guards.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/.github/workflows/riscv64.yml"
+          },
+          {
+            "finding": "`riscv64.yml` push run on `master` at `8078fc98` (v2.5.0, 2026-12-15): `Python 3.15 / riscv64 (QEMU)` succeeded in 5m 36s (`07:08:48Z` to `07:14:24Z`).",
+            "url": "https://github.com/PyYoshi/cChardet/actions/runs/49485358852"
+          },
+          {
+            "finding": "`build.yaml` tag run for `v2.5.0` (2026-12-15): all 5 wheel jobs succeeded (`ubuntu-26.04-arm` 5m 10s, `windows-2025` 9m 52s) and published 63 wheels + sdist to PyPI.",
+            "url": "https://github.com/PyYoshi/cChardet/actions/runs/49485557709"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root and docs/ documentation files on master."
+        },
+        "findings": "Repository documentation is concise and up to date with `v2.5.0`. `README.md` contains the `## Development` instructions (`uv sync --locked`, `make check`) and the `## Support Platforms` list that `@PyYoshi` expects contributors to update when adding a new published wheel platform (`#184`). `docs/releasing.md` confirms that `build.yaml` is the sole wheel-building and PyPI-publishing workflow.",
+        "highlights": [
+          "`README.md` lists `Support Platforms` (currently Linux `x86_64`/`aarch64`, musl, Windows, macOS) and should add `riscv64` when shipping official wheels.",
+          "`docs/releasing.md` confirms `.github/workflows/build.yaml` is the sole PyPI release workflow using Trusted Publishing on `v*` tags.",
+          "Local checks use `uv sync --locked` and `make check` (`ruff`, strict `mypy`, Cython build, and `pytest`)."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/docs/releasing.md, fork/CHANGES.md, fork/Makefile, fork/pyproject.toml, fork/setup.py, fork/.github/ISSUE_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents CPython 3.11-3.15 (including `3.14t`/`3.15t`), `uv` development commands (`git submodule update --init --recursive`, `uv sync --locked`, `make check`, `uv build`, `uv run twine check dist/*`), and `## Support Platforms` (Linux x86_64/aarch64, Linux musl x86_64/aarch64, Windows x86/x86_64/ARM64, macOS x86_64/arm64; riscv64 not yet listed).",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/README.md"
+          },
+          {
+            "finding": "Documents the tag-based PyPI Trusted Publishing release flow driven by `.github/workflows/build.yaml` and the protected `pypi` GitHub environment.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/docs/releasing.md"
+          },
+          {
+            "finding": "Records 2.5.0 (2026-12-15) adding musllinux wheels and test-only CPython 3.15 riscv64 QEMU coverage; updated by maintainer during release prep PRs (`#191`).",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/CHANGES.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in sw-ecosystem/project-reports and searched all 6,572 lines of sw-ecosystem/projects.yml for cchardet, uchardet, and pyyoshi."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `cchardet` (`PyYoshi/cChardet`) or `uchardet`.",
+        "justification": "Verified by inspecting the full 584-entry `project-reports` directory and all 6,572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem` with zero matches.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "search_code(query='uchardet repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `cchardet` or `uchardet`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line manifest contains zero entries matching `cchardet`, `uchardet`, or `pyyoshi`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, docs/, and pyproject.toml for any mailing list, discussion forum, or chat channel."
+        },
+        "findings": "No mailing list or external discussion forum exists for `PyYoshi/cChardet`; all communication is conducted via GitHub Issues and Pull Requests.",
+        "justification": "Verified from `README.md` (`## Contact`) and `pyproject.toml` that GitHub Issues is the project's sole communication channel and no mailing list exists.",
+        "queries": [
+          "Inspect fork/README.md Contact section, fork/docs/, and fork/pyproject.toml for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "`## Contact` section lists only GitHub Issues (`https://github.com/PyYoshi/cChardet/issues?page=1&state=open`); no mailing list or forum is referenced.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and maintainer comments on recent external and CI/wheel PRs (#184, #185, #176, #191, #72)."
+        },
+        "findings": "Yoshihiro Misawa (`@PyYoshi`) is the sole maintainer and release owner. Their reviews show a clear, pragmatic bar for wheel-platform PRs: use GitHub-hosted runners (never third-party GitHub Apps with `Administration` write permission), run the full pytest suite on the built wheels via `pyproject.toml`, keep existing required check names intact, update `Support Platforms` in `README.md`, and verify the build on a fork with a linked Actions run.",
+        "highlights": [
+          "`@PyYoshi` explicitly rejected third-party native riscv64 runner Apps (`#185`) and chose GitHub-hosted `ubuntu-26.04` + QEMU.",
+          "On `#184`, `@PyYoshi` required full pytest coverage on new Linux wheel targets (already present for `*-manylinux_riscv64` in `pyproject.toml`) and a `README.md` `Support Platforms` update.",
+          "Keep the five existing `Wheels / <runner>` job names unchanged to avoid breaking the `Protect master` ruleset (`#176`)."
+        ],
+        "queries": [
+          "pull_request_read(owner='PyYoshi', repo='cChardet', pullNumber=184|185|176|191|72, method='get_reviews'|'get_review_comments'|'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "`@PyYoshi` welcomed musllinux wheels, appreciated fork testing, requested full pytest coverage via `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`, and asked for `Support Platforms` in `README.md` to be updated.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6068421994"
+          },
+          {
+            "finding": "`@PyYoshi` approved and merged `#184` immediately after the contributor linked a passing fork Actions run covering all 14 musllinux wheels (31 tests passed each) and updated `README.md`.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/184#pullrequestreview-6072316508"
+          },
+          {
+            "finding": "`@PyYoshi` documented that RISE's native riscv64 runner App is unacceptable on a personal-account repo due to `Administration` (write) permission, and established GitHub-hosted `ubuntu-26.04` + QEMU as the preferred riscv64 mechanism.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/185"
+          },
+          {
+            "finding": "`@PyYoshi` documented that the `Protect master` ruleset requires the five `Wheels / <runner>` job names.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/176"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all release artifacts on PyPI, GitHub Releases, and pypi.riseproject.dev for cchardet and all build/test dependencies."
+        },
+        "findings": "Official `cchardet` 2.5.0 releases on PyPI lack `riscv64` wheels entirely. Every build (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and test (`pytest>=9.2.0`, `chardet>=7.7.0`) dependency is available on public PyPI as pure-Python (`py3-none-any`) wheels (and `chardet` also ships `riscv64` wheels), so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` pointing at `pypi.riseproject.dev` is needed.",
+        "queries": [
+          "fetch_content('https://pypi.org/simple/cchardet/')",
+          "fetch_content('https://pypi.riseproject.dev/simple/cchardet/')",
+          "fetch_content('https://pypi.org/simple/cython/'|'setuptools/'|'pytest/'|'chardet/')",
+          "list_releases(owner='PyYoshi', repo='cChardet', perPage=20)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.5.0` (2026-12-15) has 63 wheels (`cp311`-`cp315t` across manylinux/musllinux x86_64/aarch64, win32/win_amd64/win_arm64, macosx x86_64/arm64) and `cchardet-2.5.0.tar.gz`, with zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/cchardet/"
+          },
+          {
+            "finding": "Hosts 14 unofficial `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `2.1.7` through `2.4.0` (cp312-cp314 and cp314t); `2.4.1` and `2.5.0` are not yet there.",
+            "url": "https://pypi.riseproject.dev/simple/cchardet/"
+          },
+          {
+            "finding": "Publishes pure-Python wheels `cython-3.3.1-py3-none-any.whl` and `cython-3.3.2-py3-none-any.whl` satisfying `Cython>=3.2.9,<3.4` on all riscv64 CPython versions.",
+            "url": "https://pypi.org/simple/cython/"
+          },
+          {
+            "finding": "Publishes pure-Python wheel `setuptools-84.2.1-py3-none-any.whl` satisfying `setuptools>=77`.",
+            "url": "https://pypi.org/simple/setuptools/"
+          },
+          {
+            "finding": "Publishes pure-Python wheel `pytest-9.2.0-py3-none-any.whl` satisfying `pytest>=9.2.0`.",
+            "url": "https://pypi.org/simple/pytest/"
+          },
+          {
+            "finding": "Publishes `chardet-7.7.0-py3-none-any.whl` plus `chardet-7.7.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `cp315` riscv64 wheel, satisfying `chardet>=7.7.0`.",
+            "url": "https://pypi.org/simple/chardet/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full immutable tracking issue description, all comments (0 comments), and complete history.json (4 conversation items, 0 prior plans, 0 prior attempts)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#101` was opened by `@luhenry` (command authority) on 2026-11-30 for `PyYoshi/cChardet` (`cchardet`) based on v2.4.0, with zero comments and no prior planning or development attempts in `history.json`. Since the issue was opened, upstream merged `#184` (musllinux wheels), `#185` (test-only `cp315-manylinux_riscv64` QEMU workflow), and released v2.5.0 (2026-12-15), which still ships zero `riscv64` wheels on PyPI.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=101, method='get')",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=101, method='get_comments')",
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) on 2026-11-30 requesting riscv64 upstreaming for `PyYoshi/cChardet` (package `cchardet`). Notes level-0 dependency status on public PyPI (no `pypi.riseproject.dev` needed), references downstream recipe `build-cchardet.yml`, and analysed v2.4.0. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/101"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds sdist and `manylinux_riscv64` wheels using `cchardet` smoke tests and `COPYING` license verification, confirming clean builds without extra index URLs.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cchardet.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 69 issues in PyYoshi/cChardet across all states (open and closed, single page with hasNextPage=false) and read architecture/wheel precedent issues."
+        },
+        "findings": "Across all 69 issues (open and closed) in `PyYoshi/cChardet`, there are no issues requesting or objecting to `riscv64` support. Prior architecture issues (`#22`, `#70`, `#74`) concerned `aarch64` wheel availability and source build friction when wheels were absent.",
+        "queries": [
+          "list_issues(owner='PyYoshi', repo='cChardet', perPage=100, orderBy='CREATED_AT', direction='DESC')",
+          "issue_read(owner='PyYoshi', repo='cChardet', issue_number=70|74|116, method='get' & 'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 69 issues (open and closed) contains zero issues mentioning RISC-V, riscv64, or rv64.",
+            "url": "https://github.com/PyYoshi/cChardet/issues"
+          },
+          {
+            "finding": "Request for Linux aarch64 wheels (`Wheel support for linux aarch64[arm64]`), closed 2024-06-07 after aarch64 wheel builds were introduced.",
+            "url": "https://github.com/PyYoshi/cChardet/issues/70"
+          },
+          {
+            "finding": "Open issue (`Can't install cChardet on my ARM64 machine`) reporting source build failures on old cchardet 2.1.7 when `python3-dev`/`g++` were missing before prebuilt wheels were available.",
+            "url": "https://github.com/PyYoshi/cChardet/issues/74"
+          },
+          {
+            "finding": "Open v3 roadmap issue by `@PyYoshi` evaluating C++20 distribution compatibility on the `dev` branch; confirms QEMU-based architecture verification is an accepted validation method.",
+            "url": "https://github.com/PyYoshi/cChardet/issues/116"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 123 pull requests (open, closed, merged) across 2 pages and read full descriptions, comments, and review threads for all riscv64 and architecture/wheel PRs."
+        },
+        "findings": "Upstream already merged `#185` (`@PyYoshi`, 2026-12-10), which proved `cp315-manylinux_riscv64` builds and passes all 31 pytest tests under QEMU on GitHub-hosted `ubuntu-26.04`. In `#185`, `@PyYoshi` explicitly declined RISE's native riscv64 runner GitHub App because of its `Administration` (write) permission on personal-account repositories, but expressed no objection to QEMU-based builds or publishing riscv64 wheels. In `#184`, `@PyYoshi` warmly accepted an external PR adding musllinux wheels once full pytest coverage and a `README.md` update were included.",
+        "queries": [
+          "list_pull_requests(owner='PyYoshi', repo='cChardet', state='all', perPage=100, page=1..2)",
+          "search_pull_requests(owner='PyYoshi', repo='cChardet', query='riscv OR riscv64 OR rv64')",
+          "pull_request_read(owner='PyYoshi', repo='cChardet', pullNumber=185|184|191|176|72, method='get'|'get_comments'|'get_reviews'|'get_review_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@PyYoshi` (`ci: test a CPython 3.15 riscv64 wheel under QEMU`, 2026-12-10) adding `.github/workflows/riscv64.yml` and adding `*-manylinux_riscv64` to the full-pytest override in `pyproject.toml`. Explicitly explains why QEMU on `ubuntu-26.04` is used instead of RISE's native riscv64 runners (personal-account GitHub App requires `Administration: write`).",
+            "url": "https://github.com/PyYoshi/cChardet/pull/185"
+          },
+          {
+            "finding": "Merged release PR by `@PyYoshi` (`release: prepare cChardet 2.5.0`, 2026-12-15) confirming 63 wheels published (49 + 14 new musllinux) and noting the riscv64 wheel from `#185` is test-only and not published.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/191"
+          },
+          {
+            "finding": "Merged external PR by `@patrickballard` (`feat: build musllinux wheels`, 2026-11-26) approved by `@PyYoshi` after adding full pytest coverage in `pyproject.toml`, updating `README.md` `Support Platforms`, and linking a passing fork CI run.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/184"
+          },
+          {
+            "finding": "Merged PR by `@PyYoshi` (`feat: build and test on native arm64 runners`, 2026-10-05) pinning `ubuntu-26.04`, `ubuntu-26.04-arm`, `windows-2025`, `windows-11-arm`, and `macos-26` with `archs = \"auto\"`, and noting the `Protect master` ruleset requires the five `Wheels / <runner>` job names.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/176"
+          },
+          {
+            "finding": "Open stale 2021 PR by `@odidev` (`Add linux aarch64 wheel support`), superseded by modern cibuildwheel and native arm64 runners in `#176`.",
+            "url": "https://github.com/PyYoshi/cChardet/pull/72"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, README.md, docs/, and PyPI metadata for any separate project website."
+        },
+        "findings": "`PyYoshi/cChardet` has no standalone project website; its homepage in `pyproject.toml` and PyPI metadata is the GitHub repository itself.",
+        "justification": "Verified from `pyproject.toml`, `README.md`, and PyPI metadata that `PyYoshi/cChardet` maintains no separate project website beyond GitHub and PyPI.",
+        "queries": [
+          "Inspect fork/pyproject.toml, fork/README.md, and PyPI metadata for project homepage or website URLs"
+        ],
+        "sources": [
+          {
+            "finding": "`urls.Homepage` points directly to `https://github.com/PyYoshi/cChardet`; no standalone website URL is declared.",
+            "url": "https://github.com/PyYoshi/cChardet/blob/master/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page links only to the GitHub repository `https://github.com/PyYoshi/cChardet`.",
+            "url": "https://pypi.org/project/cchardet/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`PyYoshi/cChardet` is a Python/Cython/C++11 universal character encoding detector wrapping the `PyYoshi/uchardet` C++ library. Its latest PyPI release (`2.5.0`, 2026-12-15) ships 63 wheels across `manylinux` (`x86_64`, `aarch64`), `musllinux` (`x86_64`, `aarch64`), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`) for CPython 3.11 through 3.15 (including free-threaded `3.14t` and `3.15t`), plus an sdist, with zero `riscv64` wheels.\n\nIn `#185` (merged 2026-12-10), maintainer `@PyYoshi` added `.github/workflows/riscv64.yml`, which builds and runs the full 31-test pytest suite on `cp315-manylinux_riscv64` using `pypa/cibuildwheel@v4.4.0` and `docker/setup-qemu-action` on a GitHub-hosted `ubuntu-26.04` runner (~5m 36s in run `49485358852`). `@PyYoshi` explicitly chose QEMU over RISE's native riscv64 runners because installing a third-party GitHub App on a personal-account repository requires `Administration` (write) permission, which covers rulesets and the protected `pypi` publishing environment.\n\nBecause the native C++11/Cython codebase has no architecture-specific code, all build and test dependencies are available on public PyPI as pure-Python (`py3-none-any`) or `riscv64` wheels, and `pyproject.toml` already configures full pytest coverage for `*-manylinux_riscv64`, a bounded `configuration_integration` patch can extend `.github/workflows/build.yaml` to build, test, and publish `manylinux_riscv64` wheels across the supported CPython matrix using GitHub-hosted `ubuntu-26.04` + QEMU, coordinate `.github/workflows/riscv64.yml`, and list `riscv64` under `Support Platforms` in `README.md`.",
+    "tracking_issue_description_digest": "eb035318da3a08d5b4d31bacfa03261a28b2cb66e8aafdca4204c74c8c2cef0a"
+  },
+  "digests": {
+    "artifact": "sha256:3ea2c661673c615215a3ce144ad004e839bb78a8192a6bcc2ad87ecbdf1df86d"
+  },
+  "evidence_id": "plan-pyyoshi--cchardet--101-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for PyYoshi/cChardet: latest PyPI release 2.5.0 has 63 wheels and zero riscv64 wheels, while upstream already proved cp315-manylinux_riscv64 passes all 31 pytest tests under QEMU on ubuntu-26.04 (#185) and explicitly declined third-party native runner Apps. Recommended adding a parallelized GitHub-hosted ubuntu-26.04 + QEMU manylinux_riscv64 wheel build job to .github/workflows/build.yaml wired into publish.needs, coordinating .github/workflows/riscv64.yml, and listing riscv64 under Support Platforms in README.md."
+}

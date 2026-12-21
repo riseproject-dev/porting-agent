@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/pypi.yml",
+      "CHANGELOG.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 50,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "ci:",
+          "chore:",
+          "docs:",
+          "feat(python):",
+          "fix(ci):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2e142fc6232ac2d163ae1248e9b73023",
+        "path": ".state/evidence/history-2e142fc6232ac2d163ae1248e9b73023.json",
+        "sha256": "f0b220d53e8b5f7a9a6ef0ee75bed793cbdfe72746b5543760fdc724d44a5698"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cql2` has zero runtime Python dependencies in the project graph and one recorded reverse dependent (`stac-fastapi-pgstac` 7.4.3).\n\nComparing graph data with the checkout:\n\n- **Runtime dependencies**: Both the project graph (`0` outgoing `directlyDependsOn`/`hasDependency` edges) and PyPI 0.6.1 metadata (`requires_dist: null`) confirm `cql2` has no Python runtime dependencies.\n- **Build and dev dependencies** (omitted from PyPI runtime graph edges): `pyproject.toml` declares build backend `maturin>=1.7,<2.0` (which publishes `riscv64` wheels on public PyPI) and dev dependencies including `pytest>=8.3.3` (`py3-none-any`), `mypy`, `ruff`, and `mkdocs`.\n- **Rust dependencies** (omitted from PyPI graph): `python/Cargo.toml` links `cql2`, `cql2-cli`, `pyo3` 0.30.1 (`abi3-py310`), `pythonize`, `clap`, and `serde_json`. Among 316 transitive crates in `Cargo.lock`, `psm` 0.1.24 (`stacker` 0.1.25) explicitly supports `riscv64` (`src/arch/riscv64.s`), and `libduckdb-sys` is dev-only in the root `cql2` crate (not linked into `cql2-python`).\n- **Reverse dependencies**: `stac-fastapi-pgstac` 7.4.3 directly depends on `cql2` on PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pypi.yml",
+                "CHANGELOG.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/pypi.yml` defines the `linux` (`manylinux: auto`) and `musllinux` (`manylinux: musllinux_1_2`) wheel build matrices using `PyO3/maturin-action` v1.51.0 on `ubuntu-latest`. Adding `- riscv64` to both matrices enables `riscv64` wheel builds.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` runs only on `ubuntu-latest` (`x86_64`) and downloads prebuilt `x86_64` `libduckdb`; none of the existing non-x86_64 Linux targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) have CI test jobs in `ci.yml` or `pypi.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/pypi.yml` already depends on `[linux, musllinux, windows, macos, sdist]` and globs `wheels-*/*`, so adding `- riscv64` to `linux` and `musllinux` automatically includes both wheels in provenance attestation and PyPI upload.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.7,<2.0`) and `python/Cargo.toml` (`pyo3` 0.30.1 with `abi3-py310`) are architecture-neutral and need no changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`RELEASING.md` instructs contributors to record user-visible changes under `## [Unreleased]` in `CHANGELOG.md`. `README.md` and `docs/python.md` are architecture-neutral and need no changes.",
+                  "paths": [
+                    "CHANGELOG.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspection of `src/`, `cli/`, and `python/` found zero architecture-specific Rust or C code; transitive `psm` 0.1.24 already includes `src/arch/riscv64.s`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-developmentseed--cql2-rs--137-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-developmentseed--cql2-rs--137-r0.json",
+            "sha256": "8668fc24f3364c2433148fa289a2d4fdcbea91d34915daffdb5b3951eaadb92d"
+          },
+          "summary": "Planned develop (configuration_integration) for developmentseed/cql2-rs: PyPI cql2 0.6.1 lacks riscv64 wheels, while .github/workflows/pypi.yml already pins PyO3/maturin-action v1.51.0 with native riscv64 support for both manylinux (auto) and musllinux_1_2 on ubuntu-latest. Scoped to .github/workflows/pypi.yml and CHANGELOG.md."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/developmentseed/cql2-rs\n\n### Packages\n\ncql2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cql2.yml (cibuildwheel)\n- version analysed: 0.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.7`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "98913f879184f608a6b2468e514b620821fdb92225c72fa7a1d6b48f64f5ddc8",
+        "id": 6703786893,
+        "number": 137,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/137"
+      }
+    },
+    "contribution_id": "developmentseed--cql2-rs/137",
+    "dedupe_key": "developmentseed--cql2-rs/137@g0.r1:development_patch",
+    "distributions": [
+      "cql2"
+    ],
+    "expected_head": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cql2-rs",
+    "fork_name": "cql2-rs",
+    "fork_repository_id": 1506166286,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-developmentseed--cql2-rs--137-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 137,
+    "upstream": "developmentseed/cql2-rs",
+    "upstream_facing": false,
+    "upstream_repository_id": 828985440
+  },
+  "digests": {
+    "task_id": "2e142fc6232ac2d163ae1248e9b73023edd1037e9466ff43f59ace319277058b"
+  },
+  "evidence_id": "task-2e142fc6232ac2d163ae1248e9b73023",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task developmentseed--cql2-rs/137@g0.r1:development_patch"
+}

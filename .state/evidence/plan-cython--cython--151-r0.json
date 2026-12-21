@@ -1,0 +1,880 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cython--cython/151",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "sha": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+              "version": "v3.0.4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "dorny/paths-filter",
+              "sha": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+              "version": "v4.0.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "hendrikmuhs/ccache-action",
+              "sha": "e91f31892a1d1b8c44424b1a94c0b7f52d337168",
+              "version": "v1.2.26"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci-job.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "sha": "5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0",
+              "version": "0.6.6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/nightly-wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build: Cover platform 'armv7l' with a abi3 binary wheel. (GH-7248)",
+          "Serve less widely used platforms with Limited API / ABI3 wheels (GH-7227)",
+          "Separate wheel check step from wheel build step (#7655)",
+          "Pin build requirements versions through `PIP_BUILD_CONSTRAINT` (GH-7665)",
+          "CI: Add zizmor workflow audit (#8187)"
+        ],
+        "observations": "Commits on `master` use imperative mood starting with a capital letter (116/120), often with an optional area prefix (`CI:`, `Build:`, `Docs:`) and a trailing PR/issue reference (`(#NNNN)` or `(GH-NNNN)`). Trailing periods appear in 24/120 commits (especially `@scoder`'s `Build:` and `CI:` commits) and are not forbidden. `Signed-off-by:` appears in only 6/120 commits (not required). PRs are commonly squash-merged by maintainers.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "Build:",
+            "Docs:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "138588f34b..b65f4fd4b4 (last 120 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on `master` (`138588f34b..b65f4fd4b4`) and recent commits touching `pyproject.toml` and `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/cython/cython/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 128,
+          "median": 55,
+          "p90": 82
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/CONTRIBUTING.rst",
+            "summary": "Entry point for Cython contributors: links the developer guide, `help wanted` and `good first issue` labels, `cython-devel` mailing list, and states that PRs should include tests in `tests/` and pass GitHub Actions CI.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/CONTRIBUTING.rst"
+          },
+          {
+            "path": "docs/src/devguide/getting_started.rst",
+            "summary": "Documents the Git fork/branch workflow targeting `master`, running Cython uncompiled via `python3 cython.py`, and installing editable checkouts with `NO_CYTHON_COMPILE=true pip install -e .`.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/devguide/getting_started.rst"
+          },
+          {
+            "path": "docs/src/devguide/tests.rst",
+            "summary": "Documents `runtests.py` modes (`compile`, `error`, `run`), doctests, tags, and parse-tree assertions.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/devguide/tests.rst"
+          }
+        ],
+        "instructions": [
+          "Submit changes as a GitHub pull request targeting `master` (never leave `master` unreleasable).",
+          "Include tests in `tests/` for code changes and run `python runtests.py -vv`.",
+          "No CLA or DCO sign-off is required.",
+          "Wheel builder CI on pull requests only runs when a maintainer applies the `Build System` label."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/CONTRIBUTING.rst",
+          "docs/src/devguide/getting_started.rst",
+          "docs/src/devguide/tests.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Redirects contributors directly to `docs/CONTRIBUTING.rst`.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Specifies that contributions come as GitHub pull requests with tests in `tests/` and cross-platform CI via GitHub Actions.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Explains fork-and-branch GitHub PR workflow targeting `master` and developing without compiling Cython.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/devguide/getting_started.rst"
+          },
+          {
+            "finding": "Documents `runtests.py`, compile/error/run test modes, tags, and doctest conventions for Cython PRs.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/devguide/tests.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains `ISSUE_TEMPLATE/`, `workflows/`, `FUNDING.yml`, `cibuildwheel-requirement.txt`, `code-of-conduct.md`, `dependabot.yml`, `report-handling-manual.md`, and `wheel_build_constraints.txt`, with no pull request template.",
+            "url": "https://github.com/cython/cython/tree/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@da-woods` and `@scoder` review all wheel and CI changes.",
+          "Any GitHub Action added or updated must be pinned to a full 40-character commit SHA and pass `zizmor.yml`.",
+          "Any new wheel target must be justified by PyPI download volume or build-time benchmarks and must not introduce slow QEMU builds."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires justification by PyPI download volume, prefers `abi3` or pure-Python wheels over per-version builds for low-volume architectures, and keeps `pyproject.toml` and `wheels.yml` wheel-validation checks in sync.",
+                "login": "da-woods",
+                "review_urls": [
+                  "https://github.com/cython/cython/pull/7248#issuecomment-3431853145",
+                  "https://github.com/cython/cython/pull/7248#issuecomment-3433279167",
+                  "https://github.com/cython/cython/issues/7646#issuecomment-4365957330"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Rejects slow QEMU wheel builds (dropped `ppc64le` at ~1 hour), requires demonstrable user build-time savings before adding new wheel targets, and expects all GitHub Actions pinned by SHA.",
+                "login": "scoder",
+                "review_urls": [
+                  "https://github.com/cython/cython/pull/7227#issuecomment-3418473283",
+                  "https://github.com/cython/cython/pull/7248#issuecomment-3433599086",
+                  "https://github.com/cython/cython/issues/7646#issuecomment-4343687102"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Prefers explicit `cibuildwheel` configuration over relying on implicit defaults that might change in future `cibuildwheel` releases.",
+                "login": "da-woods",
+                "review_urls": [
+                  "https://github.com/cython/cython/pull/7518#issuecomment-3880269456"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs and commits touching .github/workflows/wheels.yml, pyproject.toml, and .github/workflows/ci.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Reviewed and merged by `@scoder`; authored by `@da-woods`.",
+            "url": "https://github.com/cython/cython/pull/7227"
+          },
+          {
+            "finding": "Authored by `@scoder`; reviewed by `@da-woods`.",
+            "url": "https://github.com/cython/cython/pull/7248"
+          },
+          {
+            "finding": "Reviewed by `@da-woods` and `@scoder`.",
+            "url": "https://github.com/cython/cython/pull/7518"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cython--cython/151",
+    "dependency_graph": {
+      "assessment": "Cython has zero runtime dependencies and 145 direct reverse dependencies in the project graph, with only pure-Python `setuptools` required to build.\n\nThe project graph matches the repository checkout (`pyproject.toml` and `setup.py`): `requires_dist` is empty (zero runtime dependencies), and `[build-system].requires` lists only `setuptools` (pinned to `setuptools == 82.0.1` in `.github/wheel_build_constraints.txt`, published as `setuptools-82.0.1-py3-none-any.whl` on PyPI). The graph records 38 wheels for `cython 3.3.2` (37 compiled wheels across `x86_64`, `aarch64`, `i686`, `armv7l` plus `cython-3.3.2-py3-none-any.whl`), confirming no `riscv64` binary wheel. Note that the full upstream test suite (`test-requirements.txt` and `test-requirements-cpython.txt`) additionally installs `numpy`, `coverage`, `pycodestyle`, `abi3audit >= 0.0.25`, `ipython`, `pytest`, and `line_profiler`, whereas cibuildwheel's built-in smoke test (`pyproject.toml`) requires no extra packages and RISE's downstream `runtests.py` command requires only `setuptools`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cython",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?dep ?target WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/cython/3.3.2> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:dependencyTarget ?target } BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cython/3.3.2> AS ?pkg) } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/cython> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:dependencyTarget ?target } BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cython> AS ?pkg) } } LIMIT 100",
+        "produced_binaries_3_3_2": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT DISTINCT ?label ?arch WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cython/3.3.2> core:producedBinary ?bin . ?bin rdfs:label ?label . OPTIONAL { ?bin core:targetArchitecture ?arch } } ORDER BY ?label",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/cython> } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/cython> core:isDirectDependencyOf ?rev } UNION { ?d core:dependencyTarget <https://packagegraph.github.io/d/pkg/pypi/index/any/cython> . ?rev ?p ?d } }"
+      },
+      "result": {
+        "architectures_in_3_3_2": [
+          "x86_64",
+          "aarch64",
+          "i686",
+          "armv7l",
+          "py3-none-any"
+        ],
+        "direct_runtime_dependencies": [],
+        "latest_version": "3.3.2",
+        "produced_wheels_3_3_2_count": 38,
+        "reverse_dependency_count": 145,
+        "sample_reverse_dependencies": [
+          "scikit-misc/0.5.3",
+          "winloop/0.8.4",
+          "extension-helpers/1.5.0",
+          "dnaio/1.2.5",
+          "pyogrio/0.13.0",
+          "spyder/6.1.9",
+          "hatch-cython/0.6.0",
+          "pmdarima/2.1.1",
+          "linearmodels/7.1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Cython is a Python-to-C/C++ optimising static compiler distributed on PyPI with compiled platform wheels and a pure-Python fallback wheel.",
+      "Cython 3.3.2 on PyPI already installs on linux/riscv64 without compilation via `cython-3.3.2-py3-none-any.whl`, though no riscv64 binary wheel is published.",
+      "Core maintainers `@da-woods` and `@scoder` explicitly rejected building riscv64 wheels in `#7646` (closed not_planned on 2026-05-03).",
+      "Decision: park; do not open an upstream PR for riscv64 wheels unless a human overrides with benchmark evidence or a narrower scope."
+    ],
+    "history": [
+      {
+        "decision": "Contributor `@eshattow` proposed adding `riscv64` wheels to Cython's workflows using RISE RISC-V runners (or QEMU). Core maintainers `@da-woods` and `@scoder` rejected the request and closed the issue as `not_planned` on 2026-05-03 because `pip install cython` on riscv64 already installs the official `py3-none-any` wheel quickly without compilation, compiled wheels only speed up Cython transpilation by ~25% (less for `abi3`) with no effect on generated C code, and riscv64 PyPI downloads (~8,107/month) are far below `ppc64le` and `s390x` which Cython also serves via the pure-Python wheel. `@da-woods` noted that if RISC-V ever became a priority, testing on it would be more useful than building wheels.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/cython/cython/issues/7646#issuecomment-4341561390",
+          "https://github.com/cython/cython/issues/7646#issuecomment-4341733278",
+          "https://github.com/cython/cython/issues/7646#issuecomment-4343687102",
+          "https://github.com/cython/cython/issues/7646#issuecomment-4346021182",
+          "https://github.com/cython/cython/issues/7646#issuecomment-4365957330"
+        ],
+        "reviewers": [
+          "da-woods",
+          "scoder"
+        ],
+        "url": "https://github.com/cython/cython/issues/7646"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "David Woods (`@da-woods`)",
+        "role": "Core maintainer and primary author/reviewer of wheel-building, Limited API (`abi3`), and CI configuration changes; closed `#7646`.",
+        "sources": [
+          "https://github.com/cython/cython/issues/7646#issuecomment-4365957330",
+          "https://github.com/cython/cython/pull/7227",
+          "https://github.com/cython/cython/pull/7655",
+          "https://github.com/cython/cython/pull/7665"
+        ]
+      },
+      {
+        "name": "Stefan Behnel (`@scoder`)",
+        "role": "Lead core maintainer and release manager; reviews wheel-building policy, cibuildwheel configuration, and release workflows.",
+        "sources": [
+          "https://github.com/cython/cython/issues/7646#issuecomment-4343687102",
+          "https://github.com/cython/cython/pull/7248",
+          "https://github.com/cython/cython/pull/7227#issuecomment-3418473283"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Cython uses `setuptools` (`pyproject.toml`, `setup.py`) for packaging and `cibuildwheel==4.3.5` (pinned in `.github/cibuildwheel-requirement.txt`) for binary wheel builds.\n\n- Wheel and sdist builds: `.github/workflows/wheels.yml` runs `build_wheels` (per-CPython-version wheels for `x86_64`, `aarch64`, `macosx_arm64`, `win_amd64`), `build_limited_api_wheels` (`cp39-abi3` wheels with `CYTHON_LIMITED_API=true` for secondary platforms), `build_sdist_pure_wheel` (`python setup.py sdist` and `python setup.py bdist_wheel --no-cython-compile`), `inspect_wheels` (`twine check`, `abi3audit`, and a hardcoded wheel-matrix completeness check), and `upload_release_assets` (`softprops/action-gh-release` on tags).\n- Test suite: `python runtests.py -vv` runs compile, error, and doctest-based run tests across C and C++ backends. CI (`.github/workflows/ci.yml` calling `.github/workflows/ci-job.yml`) invokes `bash ./Tools/ci-run.sh` across Linux (`ubuntu-24.04`, `ubuntu-24.04-arm`), Windows (`windows-2022`, `windows-11-arm`), and macOS (`macos-latest`) for CPython 3.9 through 3.15 (including free-threaded builds, Limited API, and shared utility modes).\n- Wheel smoke tests: `pyproject.toml` sets `tool.cibuildwheel.test-command` to run `cython` on `Visitor.py`, `Scanning.py`, and `Parsing.py`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release `3.3.2` (verified via `https://pypi.org/pypi/Cython/3.3.2/json`) publishes 39 files: 28 per-CPython binary wheels (`cp39`-`cp315` for `manylinux_*_x86_64`, `manylinux_*_aarch64`, `macosx_11_0_arm64`, `win_amd64`), 9 `cp39-abi3` binary wheels (`macosx_10_9_x86_64`, `manylinux_*_i686`, `manylinux_*_armv7l`, `musllinux_1_2_{aarch64,armv7l,i686,x86_64}`, `win32`, `win_arm64`), `cython-3.3.2-py3-none-any.whl`, and `cython-3.3.2.tar.gz`. No `riscv64` binary wheel is present, though `pip install cython` on riscv64 installs `cython-3.3.2-py3-none-any.whl`.",
+          "kind": "pypi",
+          "name": "Cython",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/Cython/"
+        },
+        {
+          "evidence": "`.github/workflows/wheels.yml` publishes all built `.whl` and `.tar.gz` artifacts to GitHub Releases via `softprops/action-gh-release` on release tags (latest `3.3.2-1`, published 2026-11-25). No riscv64 wheel is built or uploaded.",
+          "kind": "github_release",
+          "name": "cython/cython GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/cython/cython/releases/tag/3.3.2-1"
+        },
+        {
+          "evidence": "`.github/workflows/nightly-wheels.yml` runs `python setup.py bdist_wheel --no-cython-compile` on `ubuntu-latest` and uploads only the pure-Python `py3-none-any` wheel via `scientific-python/upload-nightly-action`.",
+          "kind": "other",
+          "name": "scientific-python-nightly-wheels (Anaconda)",
+          "riscv64": "not_applicable",
+          "url": "https://anaconda.org/scientific-python-nightly-wheels/cython"
+        }
+      ],
+      "riscv64_toolchain": "Cython requires Python `>=3.9` (`setup.py`) and has zero runtime dependencies outside the Python standard library; its only build requirement is `setuptools` (pinned in wheel builds to `setuptools == 82.0.1` via `.github/wheel_build_constraints.txt`, which is a pure-Python `py3-none-any` wheel on PyPI). On `linux/riscv64`, CPython 3.9+ and GCC/G++ are natively available, and upstream already pins `cibuildwheel==4.3.5` (which supports `manylinux_*_riscv64`). However, `[tool.cibuildwheel.linux.environment]` in `pyproject.toml` sets x86-specific `CFLAGS = \"-O3 -g0 -pipe -fPIC -DNDEBUG -march=core2 -mno-ssse3\"` with overrides only for `*aarch64` and `*armv7l`; building a riscv64 wheel with `cibuildwheel` fails at C compilation unless a `*riscv64` override is added (as done downstream in `riseproject-dev/python-wheels` patch `0001-Add-riscv64-cibuildwheel-environment-override.patch`). Upstream's `wheels.yml` uses native GitHub-hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`) with no QEMU setup."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this contribution in respect of the explicit maintainer decision in `#7646`.",
+        "Use PyPI's `cython-3.3.2-py3-none-any.whl` for standard riscv64 installs, or RISE's `pypi.riseproject.dev` wheels where compiled Cython transpilation speed is needed.",
+        "If a human later wants to upstream only the `pyproject.toml` x86 `CFLAGS` scoping fix or propose riscv64 CI testing, restart with `refresh class=configuration_integration paths=...`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`pyproject.toml` sets x86-specific `-march=core2 -mno-ssse3` in `[tool.cibuildwheel.linux.environment]` without a `*riscv64` override (causing `cibuildwheel` builds on riscv64 to fail unless patched), and `.github/workflows/wheels.yml` defines the wheel-building jobs and runner matrix. Not proposed for development because upstream rejected riscv64 wheels in `#7646`.",
+          "paths": [
+            "pyproject.toml",
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` (invoking `.github/workflows/ci-job.yml`) runs Cython's test suite on `ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-2022`, `windows-11-arm`, and `macos-latest`. `@da-woods` noted in `#7646` that riscv64 testing would be more useful than wheels if RISC-V ever became a priority, but explicitly stated it is not currently a priority.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/ci-job.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheels.yml` (`inspect_wheels` and `upload_release_assets`) validates the hardcoded list of expected wheels and uploads release assets to GitHub Releases. Any future riscv64 wheel addition would require updating the validation loop in `inspect_wheels`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` declares `[tool.cibuildwheel.linux]` `archs = [\"x86_64\", \"aarch64\", \"i686\", \"armv7l\"]` and per-arch overrides; `setup.py` is already architecture-independent for `linux/riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/src/quickstart/install.rst` already accurately describes that platforms without binary wheels install the pure-Python wheel; no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No riscv64-specific C/C++ source defects exist: Cython generates portable C/C++ code and RISE's downstream `build-cython.yml` builds and passes the C and C++ test suites on `linux/riscv64` with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream maintainers have already considered and explicitly rejected adding `riscv64` binary wheels to `cython/cython`.\n\n- **Explicit upstream rejection (`#7646`)**: On 2026-04-29, `@eshattow` opened `#7646` ('Build RISC-V wheels') specifically proposing RISE RISC-V runners (or QEMU) for `cibuildwheel` riscv64 builds. Both core maintainers declined: `@da-woods` closed the issue as `not_planned` on 2026-05-03 stating that the pure-Python wheel exists precisely for platforms like riscv64, that riscv64 PyPI downloads (~8,107/month out of 85M) rank well below `ppc64le` (92,267) and `s390x` (46,603) which Cython also serves via `py3-none-any`, and that at least three other platforms are higher priority. `@scoder` noted that an `abi3` riscv64 wheel yields under 25% speedup for Cython transpilation (with zero impact on generated C code) while adding CI build overhead, and recommended not pursuing a wheel target without data showing Cython dominates riscv64 package build times.\n- **Release coverage and why `close` is not used**: PyPI `3.3.2` publishes 37 compiled binary wheels plus `cython-3.3.2-py3-none-any.whl` and `cython-3.3.2.tar.gz`. Although `pip install cython` on `linux/riscv64` already succeeds cleanly via `cython-3.3.2-py3-none-any.whl` (no C compiler or RISE index required), Cython does not publish pure-Python wheels *only* and has no `riscv64` wheel, so `close` would violate policy and be rejected by the controller.\n- **Build system, dependencies, and release graph**: Cython uses `setuptools` (`setuptools == 82.0.1` pinned via `.github/wheel_build_constraints.txt`, pure-Python on PyPI) and `cibuildwheel==4.3.5` (`.github/cibuildwheel-requirement.txt`). `.github/workflows/wheels.yml` builds per-version wheels for Tier 1 platforms (`x86_64`, `aarch64`, `macosx_arm64`, `win_amd64`) and `cp39-abi3` Limited API wheels for Tier 2 platforms (`i686`, `armv7l`, `musllinux`, `macosx_x86_64`, `win32`, `win_arm64`) strictly on native GitHub-hosted runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-2022`, `windows-11-arm`, `macos-latest`) with no QEMU setup. `inspect_wheels` enforces a hardcoded wheel-completeness list, and `upload_release_assets` publishes to GitHub Releases on tags.\n- **Architecture precedent**: Cython uses a native-per-architecture runner topology (`ubuntu-24.04` for x86_64/i686, `ubuntu-24.04-arm` for aarch64/armv7l) and explicitly rejected QEMU for `ppc64le` in `#7248` due to ~1 hour build times. If riscv64 wheels were ever reconsidered upstream, they would require a native `ubuntu-24.04-riscv` runner (likely as a single `cp39-abi3` wheel in `build_limited_api_wheels`) plus a `*riscv64` `CFLAGS` override in `pyproject.toml` (where `[tool.cibuildwheel.linux.environment]` currently leaks x86 `-march=core2 -mno-ssse3` to any non-x86/non-ARM Linux target).\n- **Options if a human decides to restart**:\n  1. Keep parked and rely on PyPI's `py3-none-any` wheel (and RISE's `pypi.riseproject.dev` compiled wheels where transpilation speed matters).\n  2. Restart with a narrow `pyproject.toml`-only fix (`refresh class=configuration_integration paths=pyproject.toml`) to scope the x86 `-march=core2 -mno-ssse3` flags to `*x86_64 *i686` or add a portable `*riscv64` override so downstream `cibuildwheel` builds do not need patching.\n  3. Gather riscv64 build-time benchmarks or propose riscv64 test coverage in `.github/workflows/ci.yml` (which `@da-woods` indicated would be more useful than wheels if RISC-V ever became a priority).",
+      "why": [
+        "Core maintainers `@da-woods` and `@scoder` explicitly rejected building riscv64 wheels in `#7646` (closed not_planned on 2026-05-03).",
+        "`pip install cython` on riscv64 already installs `cython-3.3.2-py3-none-any.whl` from PyPI without compiling, and compiled wheels do not affect generated C code.",
+        "Cython publishes 37 platform binary wheels alongside `py3-none-any` (not pure-Python-only), so `close` is ineligible under pipeline rules; park instead."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered Stefan Behnel's Cython blog category from https://cython.org/ and read the full listing of Cython posts."
+        },
+        "findings": "Cython does not operate a separate project blog; `https://cython.org/` links Stefan Behnel's personal blog (`http://blog.behnel.de/categories/cython.html`), which has no posts regarding RISC-V or modern wheel-building architecture policies.",
+        "queries": [
+          "pi-web-access fetch_content http://blog.behnel.de/categories/cython.html"
+        ],
+        "sources": [
+          {
+            "finding": "Official external blog linked from `cython.org` ('Stefan's blog posts about Cython and what's new in Cython releases'); contains posts up to 2018-2020 on Cython internals and releases, with no RISC-V or wheel-architecture policy posts.",
+            "url": "http://blog.behnel.de/categories/cython.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all wheel and CI workflow definitions in the checkout at b65f4fd4b4, commit history for wheels.yml, pyproject.toml, and ci.yml, and recent GitHub Actions runs of wheels.yml."
+        },
+        "findings": "Cython's wheel and CI pipelines run exclusively on standard GitHub-hosted native runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-2022`, `windows-11-arm`, `macos-latest`) with all GitHub Actions pinned by 40-character commit SHA (enforced with `.github/workflows/zizmor.yml` and Dependabot). There is no QEMU emulation in `wheels.yml` or `ci.yml`.\n\nFork guards: in `wheels.yml`, only the `schedule` trigger is guarded by `github.repository == 'cython/cython'`; `push`, `workflow_dispatch`, and `pull_request` (when labeled `Build System`) run on forks. In `nightly-wheels.yml`, the entire job is guarded by `github.repository == 'cython/cython'`.",
+        "queries": [
+          "Read fork/.github/workflows/wheels.yml, ci.yml, ci-job.yml, nightly-wheels.yml, .github/cibuildwheel-requirement.txt, .github/wheel_build_constraints.txt",
+          "git -C fork log -n 20 --oneline .github/workflows/wheels.yml",
+          "github-authenticated list_commits cython/cython pyproject.toml & .github/workflows/ci.yml",
+          "github-authenticated actions_list list_workflow_runs cython/cython wheels.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels on native GitHub-hosted runners (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-2022`, `windows-latest`, `windows-11-arm`, `macos-latest`) using `pypa/cibuildwheel` v4.3.5 with no QEMU step; `inspect_wheels` validates every expected wheel filename and runs `twine check` and `abi3audit`.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Pins Linux `archs = [\"x86_64\", \"aarch64\", \"i686\", \"armv7l\"]`, sets x86-only default Linux `CFLAGS` (`-march=core2 -mno-ssse3`), and provides arch overrides only for `*aarch64` and `*armv7l`.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/pyproject.toml"
+          },
+          {
+            "finding": "Runs C and C++ test suites on `ubuntu-24.04`, `windows-2022`, `macos-latest`, `ubuntu-24.04-arm`, and `windows-11-arm` via reusable `.github/workflows/ci-job.yml`.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Recent scheduled Wheel Builder run on `master` (2026-12-17) succeeded cleanly; `wheels.yml` triggers on `release`, weekly `schedule` (guarded by `github.repository == 'cython/cython'`), `workflow_dispatch`, `push` on build paths, and `pull_request` with the `Build System` label.",
+            "url": "https://github.com/cython/cython/actions/workflows/wheels.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read top-level README, contributing docs, installation guide, and developer guide in full, and searched the entire repository checkout for any mention of riscv."
+        },
+        "findings": "Cython's official installation documentation (`docs/src/quickstart/install.rst`) explicitly treats the pure-Python wheel as the standard delivery mechanism for platforms without binary wheels, noting that it installs quickly and is well suited for one-time CI builds. The repository checkout contains zero mentions of `riscv` or `riscv64` in code, docs, or tests.",
+        "highlights": [
+          "`docs/src/quickstart/install.rst` explicitly documents that platforms without binary wheels are served by the pure-Python wheel.",
+          "There are zero mentions of `riscv` or `riscv64` anywhere in the `cython/cython` repository."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/CONTRIBUTING.md, fork/docs/CONTRIBUTING.rst, fork/docs/src/quickstart/install.rst, fork/docs/src/devguide/getting_started.rst, fork/docs/src/devguide/tests.rst",
+          "grep -rn -i riscv fork/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents that `pip install Cython` installs a compiled wheel where available and otherwise uses the pure-Python wheel, which installs quickly and is well adapted for CI build servers.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/quickstart/install.rst"
+          },
+          {
+            "finding": "Contributor guide directs contributors to open GitHub PRs with tests in `tests/`, use GitHub Actions for cross-platform testing, and ask on `cython-devel` for guidance.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Documents that Cython has no runtime dependencies outside the Python standard library and does not need to be compiled to develop or run tests.",
+            "url": "https://github.com/cython/cython/blob/b65f4fd4b4bc64f244c43bc4334da95c9fbd2965/docs/src/devguide/getting_started.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full directory listing of riseproject-dev/sw-ecosystem/project-reports and full contents of riseproject-dev/sw-ecosystem/projects.yml (SHA 696588c47826914210935fdab5ef646dcdc0fce7)."
+        },
+        "findings": "No project report for Cython exists in `riseproject-dev/sw-ecosystem/project-reports` (Cython is registered in `projects.yml` without a `report:` path).",
+        "justification": "Verified both `riseproject-dev/sw-ecosystem/projects.yml` (which lists Cython without a `report:` field) and the full `project-reports/` directory listing, confirming no ecosystem report exists for Cython.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "grep -i cython on both listings"
+        ],
+        "sources": [
+          {
+            "finding": "Contains entry `- name: Cython`, `repo: https://github.com/cython/cython`, `home: https://cython.org/` with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains no report matching `cython` or `cython/cython`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched mail.python.org archives (cython-devel@python.org) for RISC-V/riscv64 discussions and verified the active Mailman 3 archive URL discovered from cython.org and docs/CONTRIBUTING.rst."
+        },
+        "findings": "Both official mailing lists (`cython-devel@python.org` and `cython-users`) were identified from `https://cython.org/` and `docs/CONTRIBUTING.rst`. Searching `mail.python.org` for `cython` with `riscv`/`riscv64` found no `cython-devel` discussions about RISC-V support; architecture and wheel policy discussions happen on GitHub issues and PRs (`#7216`, `#7227`, `#7248`, `#7646`).",
+        "queries": [
+          "pi-web-access web_search 'cython riscv OR riscv64 site:mail.python.org'",
+          "pi-web-access fetch_content https://mail.python.org/archives/list/cython-devel@python.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Active core developer mailing list archive (with threads through December 2026); search of `mail.python.org` returned no `cython-devel` threads discussing RISC-V or riscv64.",
+            "url": "https://mail.python.org/archives/list/cython-devel@python.org/"
+          },
+          {
+            "finding": "Historical 2016 `cython-devel` thread introducing manylinux wheels; confirms `cython-devel` is indexed on `mail.python.org` and contains no RISC-V wheel threads.",
+            "url": "https://mail.python.org/archives/list/cython-devel@python.org/message/OHMOP25WLN2TGWSX7GLT22DRJIPKM2XK/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all maintainer comments and reviews on the RISC-V wheel issue (#7646) and recent wheel/cibuildwheel PRs (#7227, #7248, #7250, #7518, #7655, #7665, #8074)."
+        },
+        "findings": "Wheel and CI decisions in `cython/cython` are made by core maintainers `@da-woods` (David Woods) and `@scoder` (Stefan Behnel). Both evaluate wheel targets strictly by PyPI download volume (`pypinfo`) versus CI maintenance and build-time cost, relying on `py3-none-any` for low-volume architectures and rejecting slow QEMU wheel builds (`#7248`) and riscv64 wheel builds (`#7646`).",
+        "highlights": [
+          "`@da-woods` closed `#7646` as not_planned, stating that the pure-Python wheel already serves riscv64 and wheels are not wanted.",
+          "`@scoder` advised not pursuing riscv64 wheels unless benchmarks show Cython transpilation dominates riscv64 build times.",
+          "Both maintainers reject slow QEMU wheel builds (`#7248` dropped `ppc64le`) and gate wheel targets on PyPI download counts."
+        ],
+        "queries": [
+          "github-authenticated issue_read get_comments cython/cython#7646, #7216",
+          "github-authenticated pull_request_read get_comments & get_reviews cython/cython#7227, #7248, #7250, #7518, #7655, #7665, #8074"
+        ],
+        "sources": [
+          {
+            "finding": "`@da-woods` closed `#7646` as not_planned, stating that the pure-Python wheel exists specifically for platforms like riscv64 and that testing on RISC-V would be more useful than building wheels if it ever became a priority.",
+            "url": "https://github.com/cython/cython/issues/7646#issuecomment-4365957330"
+          },
+          {
+            "finding": "`@scoder` stated an `abi3` riscv64 wheel would give <25% speedup while slowing down Cython's wheel builds, and recommended not pursuing it without evidence that Cython dominates riscv64 build times.",
+            "url": "https://github.com/cython/cython/issues/7646#issuecomment-4343687102"
+          },
+          {
+            "finding": "`@scoder` dropped `ppc64le` wheels because ~1 hour QEMU build times are unacceptable for secondary platforms.",
+            "url": "https://github.com/cython/cython/pull/7248#issuecomment-3433599086"
+          },
+          {
+            "finding": "`@da-woods` prefers explicit, predictable `pyproject.toml` cibuildwheel configuration rather than relying on implicit defaults that may change across cibuildwheel upgrades.",
+            "url": "https://github.com/cython/cython/pull/7518#issuecomment-3880269456"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI Cython 3.3.2 release files and metadata, setuptools 82.0.1 build dependency on PyPI, RISE simple index cython wheels, and cython/cython GitHub Releases."
+        },
+        "findings": "Cython releases directly from `cython/cython` via `.github/workflows/wheels.yml` (to GitHub Releases and PyPI) and `.github/workflows/nightly-wheels.yml` (pure-Python wheel to `scientific-python-nightly-wheels`). There is no separate wheels or release repository. Public PyPI `3.3.2` provides `cython-3.3.2-py3-none-any.whl` (installable on riscv64 without compilation) plus 37 binary wheels for other architectures, and no `riscv64` binary wheel. Its sole build dependency (`setuptools == 82.0.1`) is a pure-Python wheel on public PyPI, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required to build Cython itself.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/Cython/3.3.2/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/setuptools/82.0.1/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/cython/",
+          "github-authenticated list_releases & get_release_by_tag cython/cython 3.3.2-1"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `3.3.2` links `Source Code: https://github.com/cython/cython` and contains 39 files: 37 compiled platform wheels (`x86_64`, `aarch64`, `i686`, `armv7l`, `win_amd64`, `win32`, `win_arm64`, `macosx_arm64`, `macosx_x86_64`), `cython-3.3.2-py3-none-any.whl`, and `cython-3.3.2.tar.gz`. No riscv64 binary wheel.",
+            "url": "https://pypi.org/pypi/Cython/3.3.2/json"
+          },
+          {
+            "finding": "RISE index hosts 6 compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for Cython `3.2.9` and `3.3.0` (`cp312`, `cp313`, `cp314`).",
+            "url": "https://pypi.riseproject.dev/simple/cython/"
+          },
+          {
+            "finding": "Cython's sole pinned build dependency (`setuptools == 82.0.1` in `.github/wheel_build_constraints.txt`) ships `setuptools-82.0.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/82.0.1/json"
+          },
+          {
+            "finding": "Latest GitHub release `3.3.2-1` (published 2026-11-25) corresponds to PyPI `3.3.2`; Cython uses no separate release repository.",
+            "url": "https://github.com/cython/cython/releases/tag/3.3.2-1"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history (4 conversation items, 0 plans, 0 timeline entries), live GitHub comments (0 comments), and linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#151` (`@luhenry`, command authority) nominates `cython/cython` (`cython`) as a Level-0 riscv64 upstreaming candidate because its build/test dependency (`setuptools`) is pure-Python on PyPI and it has no runtime dependencies. There are no prior plans, worker attempts, or follow-up comments on `#151`. The linked downstream recipe in `riseproject-dev/python-wheels` builds `manylinux_riscv64` wheels using `cibuildwheel` with a single 5-line `pyproject.toml` patch (`0001-Add-riscv64-cibuildwheel-environment-override.patch`) to override the x86-specific default `CFLAGS`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#151"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting riscv64 upstreaming for `cython/cython` (`cython`), identified as a Level-0 candidate from `riseproject-dev/python-wheels@1fabedb` with version 3.3.0 analysed and no comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/151"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel workflow builds `manylinux_riscv64` wheels for `cython` with `patches: true` and runs `runtests.py` excluding `Debugger`, `embedded`, `embed_modules`, and `depfile`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cython.yml"
+          },
+          {
+            "finding": "Downstream patch adds a `[[tool.cibuildwheel.overrides]]` entry for `*riscv64` in `pyproject.toml` because `[tool.cibuildwheel.linux.environment]` leaks x86 `-march=core2 -mno-ssse3` CFLAGS into non-x86/non-ARM builds.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/cython/3.3.0/0001-Add-riscv64-cibuildwheel-environment-override.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched cython/cython issues across open and closed states for RISC-V/riscv64/rv64 and architecture wheel requests, and read all comments on #7646 (7 comments), #7216 (8 comments), and #3892 (1 comment)."
+        },
+        "findings": "Upstream has a directly on-point, recent, closed-as-not-planned issue for riscv64 wheels (`#7646`, April-May 2026). Both core maintainers explicitly rejected the request:\n\n- `@da-woods` stated that Cython already ships a pure-Python wheel (`py3-none-any`) that installs rapidly on riscv64 without compiling, that binary wheels only speed up Cython itself by ~25% with no effect on generated C modules, and that riscv64 PyPI downloads (8,107/month out of 85M) are well below `ppc64le` (92,267) and `s390x` (46,603), neither of which has binary wheels.\n- `@da-woods` closed `#7646` as `not_planned` on 2026-05-03, noting that if Cython ever became interested in RISC-V, running tests on it would be more useful than building wheels, and at least three other platforms are higher priority.\n- `@scoder` advised against pursuing a riscv64 wheel target unless evidence demonstrates that Cython transpilation makes up a significant fraction of overall riscv64 package build times.",
+        "queries": [
+          "github-authenticated search_issues owner:cython repo:cython query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues owner:cython repo:cython query:'wheels aarch64 armv7l loong64 ppc64le s390x'",
+          "github-authenticated issue_read get & get_comments cython/cython#7646",
+          "github-authenticated issue_read get & get_comments cython/cython#7216",
+          "github-authenticated issue_read get_comments cython/cython#3892"
+        ],
+        "sources": [
+          {
+            "finding": "'Build RISC-V wheels' opened by `@eshattow` on 2026-04-29 proposing RISE RISC-V runners (or QEMU) for riscv64 wheels; closed `not_planned` by `@da-woods` on 2026-05-03 after both `@da-woods` and `@scoder` rejected building riscv64 wheels.",
+            "url": "https://github.com/cython/cython/issues/7646"
+          },
+          {
+            "finding": "'[ENH] Build windows arm64 wheels' shows `@scoder` and `@da-woods` establishing the policy of serving secondary platforms with either the pure-Python wheel or a single `cp39-abi3` Limited API wheel.",
+            "url": "https://github.com/cython/cython/issues/7216"
+          },
+          {
+            "finding": "'Wheel support for linux aarch64' shows `@scoder` explaining that platforms without binary wheels install the pure-Python wheel cleanly without compiling Cython.",
+            "url": "https://github.com/cython/cython/issues/3892"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in cython/cython for riscv/riscv64/rv64 and architecture/cibuildwheel precedent; read full discussions and reviews for #7227, #7248, #7250, #7655, #7665, #7518, and #8074."
+        },
+        "findings": "No PR targeting RISC-V/riscv64 has ever been opened in `cython/cython` (the 5 matches for `riscv` in PR search were Dependabot GitHub Actions bumps mentioning `cibuildwheel` release notes). Architecture precedent from `#7227`, `#7248`, and `#7250` establishes a strict two-tier wheel policy driven by PyPI download statistics and CI runtime:\n\n- Tier 1 (full per-CPython-version wheels on native runners): `linux_x86_64`, `linux_aarch64`, `win_amd64`, `macosx_arm64`.\n- Tier 2 (single `cp39-abi3` wheel built on native x86_64/arm64/macOS/Windows runners): `i686`, `armv7l`, `musllinux`, `macosx_x86_64`, `win32`, `win_arm64`.\n- Excluded platforms (served by `py3-none-any`): `ppc64le` (explicitly dropped in `#7248` due to ~1 hour QEMU build time), `s390x`, `loongarch64`, and `riscv64` (rejected in `#7646`).",
+        "queries": [
+          "github-authenticated search_pull_requests owner:cython repo:cython query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner:cython repo:cython query:'cibuildwheel OR aarch64 OR armv7l OR loong64 OR s390x'",
+          "github-authenticated search_pull_requests owner:cython repo:cython query:'RISC-V OR riscv OR loongarch OR ppc64le OR s390x'",
+          "github-authenticated pull_request_read get/get_comments/get_reviews cython/cython#7227, #7248, #7250, #7655, #7665, #7518, #8074"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@da-woods` (reviewed by `@scoder`) introducing `cp39-abi3` Limited API wheels for less-used platforms (`win_arm64`, `win32`, `linux_i686`, `macosx_x86_64`) while keeping full per-version wheels for top-4 platforms (`linux_x86_64`, `linux_aarch64`, `win_amd64`, `macosx_arm64`).",
+            "url": "https://github.com/cython/cython/pull/7227"
+          },
+          {
+            "finding": "Merged PR by `@scoder` (reviewed by `@da-woods`) adding `armv7l` `abi3` wheels; `@scoder` explicitly dropped `ppc64le` during the PR because QEMU emulation took nearly one hour per build.",
+            "url": "https://github.com/cython/cython/pull/7248"
+          },
+          {
+            "finding": "Merged PR by `@da-woods` moving 64-bit `musllinux` wheels to `abi3` based on PyPI download volume (~1-2% of `manylinux`).",
+            "url": "https://github.com/cython/cython/pull/7250"
+          },
+          {
+            "finding": "PR by `@neutrinoceros` simplifying `pyproject.toml` cibuildwheel config; reviewed by `@da-woods` and `@scoder`, later reverted after cibuildwheel option incompatibilities.",
+            "url": "https://github.com/cython/cython/pull/7518"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Cython website homepage (https://cython.org/) including its documentation, external resources, mailing list, and download sections."
+        },
+        "findings": "The official website (`https://cython.org/`) confirms Cython's official communication channels (`docs.cython.org`, GitHub wiki, `cython-users` Google Group, `cython-devel@python.org` mailing list, and Stefan Behnel's blog) and states that generated C code compiles with all major C/C++ compilers. It lists no architecture-specific wheel commitments or RISC-V announcements.",
+        "queries": [
+          "pi-web-access fetch_content https://cython.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Official homepage describes Cython as generating portable C code compiled by all major C/C++ compilers, links docs (`https://docs.cython.org`), wiki, Stefan Behnel's blog, `cython-users`, and `cython-devel`; makes no architecture-specific or RISC-V announcements.",
+            "url": "https://cython.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Cython (`cython/cython`) is an optimising static Python-to-C/C++ compiler. Its latest PyPI release (`3.3.2`, tagged `3.3.2-1` on 2026-11-25) publishes 37 compiled platform wheels (per-version wheels for `x86_64`, `aarch64`, `macosx_arm64`, and `win_amd64`, plus `cp39-abi3` Limited API wheels for `i686`, `armv7l`, `musllinux`, `macosx_x86_64`, `win32`, and `win_arm64`), alongside a pure-Python wheel (`cython-3.3.2-py3-none-any.whl`) and source distribution (`cython-3.3.2.tar.gz`).\n\nNo `riscv64` binary wheel is published on PyPI, while RISE hosts compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for 3.2.9 and 3.3.0 on `pypi.riseproject.dev` using a downstream `pyproject.toml` patch (`0001-Add-riscv64-cibuildwheel-environment-override.patch`) to override Cython's x86-specific `-march=core2 -mno-ssse3` default `CFLAGS`.\n\nUpstream history shows an explicit, recent rejection of riscv64 wheel builds. In `#7646` (opened 2026-04-29, closed `not_planned` on 2026-05-03), both core maintainers (`@da-woods` and `@scoder`) declined to add riscv64 wheels, noting that `pip install cython` on riscv64 already installs the official `py3-none-any` wheel quickly without compilation, that compiled wheels only speed up Cython transpilation itself by ~25% (with no effect on generated C code), and that riscv64 PyPI downloads (~8,107/month) sit well below `ppc64le` and `s390x` which Cython also serves via the pure-Python wheel. Because Cython does not publish pure-Python wheels only and lacks a riscv64 wheel, `close` is not permitted by policy; this contribution is therefore parked.",
+    "tracking_issue_description_digest": "7ea278735e3b172615e34d30b4bd87f091f202e2b24b04489bbb70b9a25872b8"
+  },
+  "digests": {
+    "artifact": "sha256:87f081d9e01ad5a127d6f7c3e2d3bbf702359db2ef4149da18f9184b05600703"
+  },
+  "evidence_id": "plan-cython--cython--151-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked: core maintainers `@da-woods` and `@scoder` explicitly rejected building riscv64 wheels in `cython/cython#7646` (closed not_planned on 2026-05-03) because `pip install cython` on riscv64 already installs the official `cython-3.3.2-py3-none-any.whl` without compilation and compiled wheels only speed up Cython transpilation by ~25% without affecting generated C code. Close is ineligible because Cython ships 37 compiled platform wheels alongside `py3-none-any` and no riscv64 wheel."
+}

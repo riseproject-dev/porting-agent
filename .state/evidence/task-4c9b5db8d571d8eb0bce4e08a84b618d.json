@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/python.yml",
+      "README.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-4c9b5db8d571d8eb0bce4e08a84b618d",
+        "path": ".state/evidence/history-4c9b5db8d571d8eb0bce4e08a84b618d.json",
+        "sha256": "8087fd285a431e43d29817760dc42cddc0b4cb5579d3ed2b2fbb924c1a53f39e"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`dolphin-memory-engine` has zero runtime dependencies and only optional test dependencies (`pytest`, `pytest-cov`) recorded in the graph, with all build and test dependencies available on public PyPI for `riscv64`.\n\nComparison with the checkout (`pyproject.toml`): the graph records `pytest` and `pytest-cov` from `Requires-Dist` (which are `[project.optional-dependencies] test` extras, not runtime dependencies) and does not record PEP 517 `[build-system].requires` (`setuptools>=61.2`, `Cython>=3.0`, `setuptools_scm[toml]>=6.4`, `setuptools-cmake-helper>=0.2.2`). Every direct and transitive build and test dependency (`Cython`, `setuptools`, `setuptools-scm`, `setuptools-cmake-helper`, `pytest`, `pytest-cov`, `coverage`, `packaging`, `pluggy`, `iniconfig`, `Pygments`) publishes `py3-none-any` or `riscv64` wheels on public PyPI. The graph lists 0 reverse dependencies on PyPI (though downstream consumer `randovania` uses it)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python.yml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/python.yml` defines `generate-wheels-matrix` (`CIBW_ARCHS_LINUX`) and `build-wheels` (`pypa/cibuildwheel@v4.3.5`), which need `riscv64` and `docker/setup-qemu-action`.",
+                  "paths": [
+                    ".github/workflows/python.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`build-wheels` in `.github/workflows/python.yml` already configures `CIBW_TEST_EXTRAS: test` and `CIBW_TEST_COMMAND: pytest {project}/tests`, which executes inside the `manylinux_2_39_riscv64` container under QEMU.",
+                  "paths": [
+                    ".github/workflows/python.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `pypi` job in `.github/workflows/python.yml` downloads `pattern: python-package-*` and publishes to TestPyPI and PyPI via `pypa/gh-action-pypi-publish@release/v1`, automatically picking up `python-package-cp39-manylinux_riscv64`.",
+                  "paths": [
+                    ".github/workflows/python.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-independent and already build `cp39-abi3` wheels cleanly on `linux/riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is the only documentation file and currently notes 'Any x86_64 based system should work' under System requirements; updating it is optional and bounded to `README.md`.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Audited `Source/CMakeLists.txt`, `Source/DolphinProcess/Linux/LinuxDolphinProcess.cpp`, `Source/Common/CommonUtils.h`, `Source/Common/CommonTypes.h`, and `_dolphin_memory_engine.pyx`: zero architecture-specific assembly or conditionals exist, and the Docker `linux/riscv64` build and test run succeeded.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "Pre-existing upstream CI failure: `Test ubuntu-latest / Python 3.9` currently fails on upstream `main` (runs `49585120392`, `49274646071`) inside `actions/setup-python@v7`; this is unrelated to `riscv64` and should not be modified out of scope unless needed.",
+                "`test-wheels` runs natively on `ubuntu-latest` (`x86_64`) and cannot directly import a `riscv64` wheel; `riscv64` testing is covered inside `build-wheels` via `cibuildwheel`'s `CIBW_TEST_COMMAND: pytest {project}/tests` inside the `manylinux_2_39_riscv64` container.",
+                "Building `cp39-manylinux_riscv64` under QEMU on `ubuntu-latest` is slower than native x86_64, though the C++17 codebase is tiny (6 `.cpp` files + 1 `.pyx` file) and builds quickly."
+              ],
+              "target_matrix": "Single `cp39-abi3-manylinux_2_39_riscv64` wheel built and tested via `pypa/cibuildwheel@v4.3.5` (`CIBW_BUILD: cp39-*`, `CIBW_TEST_EXTRAS: test`, `CIBW_TEST_COMMAND: pytest {project}/tests`) on `ubuntu-latest` with QEMU `riscv64`, matching upstream's `cp39-abi3` wheel strategy for `x86_64`, macOS, and Windows."
+            }
+          },
+          "evidence_id": "plan-henriquegemignani--py-dolphin-memory-engine--160-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-henriquegemignani--py-dolphin-memory-engine--160-r0.json",
+            "sha256": "5738401a09a17b71e2a8514b22eea3b80d6fa03e2fc34619f0b4616d840512b9"
+          },
+          "summary": "Completed full upstream research, project-graph dependency audit, PyPI/RISE wheel check, and linux/riscv64 Docker build/test verification for randovania/py-dolphin-memory-engine (dolphin-memory-engine). Recommending develop (configuration_integration) to add riscv64 to CIBW_ARCHS_LINUX with docker/setup-qemu-action in .github/workflows/python.yml."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/henriquegemignani/py-dolphin-memory-engine\n\n### Packages\n\ndolphin-memory-engine\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dolphin-memory-engine.yml (cibuildwheel)\n- version analysed: 1.3.1 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.0`, `setuptools-cmake-helper>=0.2.2`, `setuptools>=61.2`, `setuptools_scm[toml]>=6.4`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "06b0bf9769cace3bf34b6095ab75e17830788e8f87d079ca8d812b310c85f0b5",
+        "id": 6703851881,
+        "number": 160,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/160"
+      }
+    },
+    "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+    "dedupe_key": "henriquegemignani--py-dolphin-memory-engine/160@g0.r1:development_patch",
+    "distributions": [
+      "dolphin-memory-engine"
+    ],
+    "expected_head": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/py-dolphin-memory-engine",
+    "fork_name": "py-dolphin-memory-engine",
+    "fork_repository_id": 1506166640,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-henriquegemignani--py-dolphin-memory-engine--160-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 160,
+    "upstream": "randovania/py-dolphin-memory-engine",
+    "upstream_facing": false,
+    "upstream_repository_id": 263442411
+  },
+  "digests": {
+    "task_id": "4c9b5db8d571d8eb0bce4e08a84b618dc3a2c69c67509e5e232a8dbcec75be7d"
+  },
+  "evidence_id": "task-4c9b5db8d571d8eb0bce4e08a84b618d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task henriquegemignani--py-dolphin-memory-engine/160@g0.r1:development_patch"
+}

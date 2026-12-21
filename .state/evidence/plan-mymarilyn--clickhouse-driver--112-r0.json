@@ -1,0 +1,810 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3.2.0"
+            },
+            {
+              "name": "ncipollo/release-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "coverallsapp/github-action",
+              "version": "v2.3.4"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  wheels-linux-non-x86:\n    name: Wheels for Linux non-x86\n    needs: valgrind\n    runs-on: ubuntu-22.04\n    strategy:\n      matrix:\n        arch:\n          - aarch64\n          - ppc64le\n          - s390x",
+          "origin": "hand_written",
+          "path": ".github/workflows/actions.yml",
+          "proposed_change": "--- a/.github/workflows/actions.yml\n+++ b/.github/workflows/actions.yml\n@@ -349,6 +349,7 @@ jobs:\n         arch:\n           - aarch64\n           - ppc64le\n           - s390x\n+          - riscv64\n     steps:",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: Avoid GHA run spam for PRs (#510)",
+          "Publish tagged releases to PyPI via Trusted Publishing (#504)",
+          "fix: Bool column returns int 0 for sparse-serialized default values (#515)",
+          "PyArrow support (#509)",
+          "Add linux wheel support for aarch64"
+        ],
+        "observations": "Recent commits merged by `@khvn26` frequently use optional lowercase conventional prefixes (`ci:`, `fix:`, `test:`, `build:`) followed by a capitalized imperative summary (for example `ci: Avoid GHA run spam for PRs (#510)`), while commits by `@xzkostyan` use plain capitalized imperative summaries without prefixes. Pull requests are commonly squash-merged into a single commit with `(#N)` appended by GitHub. A concise single-commit PR with an optional `ci:` prefix and clear explanatory body fits both maintainers' conventions.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "test:",
+            "build:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "949a0530f44c..b26f18bc01e1 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`949a0530f44c..b26f18bc01e1`) on `master`: short imperative titles (median 31 chars, p90 55 chars, max 79 chars), 95% capitalized first word after optional prefix, 98% no trailing period, 23% with body, 5% with Signed-off-by.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 79,
+          "median": 31,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Brief 4-step guide: check/open issues, fork and branch off `master`, write tests demonstrating the fix or feature, and open a PR.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/CONTRIBUTING.rst"
+          },
+          {
+            "path": "docs/development.rst",
+            "summary": "Explains `setup.cfg` test configuration, installing test dependencies via `testsrequire.py`, running `py.test -v` against host or Docker ClickHouse, and enabling GitHub Actions on forked repositories.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/docs/development.rst"
+          }
+        ],
+        "instructions": [
+          "Target the `master` branch for all pull requests.",
+          "Run `flake8` and ensure zero lint issues.",
+          "Run `pytest` and ensure no tests fail.",
+          "Avoid unrelated reformatting of untouched code.",
+          "No CLA or DCO sign-off is required.",
+          "Do not edit `CHANGELOG.md` in regular feature or CI PRs; changelog entries are added in release PRs."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/development.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Top-level contributing guide specifying `master` branch target, test requirement, and PR submission.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Sphinx wrapper using `.. include:: ../CONTRIBUTING.rst`.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/docs/contributing.rst"
+          },
+          {
+            "finding": "Developer guide describing local ClickHouse test setup, `py.test -v`, and enabling GitHub Actions on forks.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/docs/development.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found single PR template at `.github/pull_request_template.md` containing an issue-link section and a 5-item checklist.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.",
+              "Add or update relevant docs, in the docs folder and in code.",
+              "Ensure PR doesn't contain untouched code reformatting: spaces, etc.",
+              "Run `flake8` and fix issues.",
+              "Run `pytest` no tests failed. See https://clickhouse-driver.readthedocs.io/en/latest/development.html."
+            ],
+            "content": "<!--\nLink to relevant issues or previous PRs, one per line. Use \"fixes\" to\nautomatically close an issue.\n-->\n\n- fixes #<issue number>\n\n<!--\nEnsure each step in CONTRIBUTING.rst is complete by adding an \"x\" to\neach box below.\n\nIf only docs were changed, these aren't relevant and can be removed.\n-->\n\nChecklist:\n\n- [ ] Add tests that demonstrate the correct behavior of the change. Tests should fail without the change.\n- [ ] Add or update relevant docs, in the docs folder and in code.\n- [ ] Ensure PR doesn't contain untouched code reformatting: spaces, etc.\n- [ ] Run `flake8` and fix issues.\n- [ ] Run `pytest` no tests failed. See https://clickhouse-driver.readthedocs.io/en/latest/development.html.",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "Checklist:"
+            ],
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the workflow change minimal by extending the existing `wheels-linux-non-x86` matrix rather than duplicating jobs.",
+          "Preserve `dist-linux-${{ matrix.arch }}` artifact naming so `publish-pypi` downloads and publishes riscv64 wheels automatically on tags.",
+          "Ensure all GitHub Actions jobs (`tests`, `valgrind`, `wheels-linux-non-x86` including `riscv64`) succeed on the fork PR and report wheel verification results in the PR description."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/actions.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, well-scoped changes that match existing workflow structure, pass full GitHub Actions CI, and include proof that built wheels install and work on the target architecture.",
+                "login": "xzkostyan",
+                "review_urls": [
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/509#pullrequestreview-4717566619",
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/507#pullrequestreview-4717468778",
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/197"
+                ],
+                "role": "Lead maintainer (`MEMBER`), reviews PRs touching CI and core code"
+              },
+              {
+                "expectations": "Expects clean CI diffs that avoid unnecessary GitHub Actions run overhead, keep release artifact naming consistent with `dist-*` for `publish-pypi`, and pass `flake8` and CI.",
+                "login": "khvn26",
+                "review_urls": [
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/515#pullrequestreview-4737717529",
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/504",
+                  "https://github.com/mymarilyn/clickhouse-driver/pull/510"
+                ],
+                "role": "Active maintainer (`COLLABORATOR`), maintains `.github/workflows/actions.yml` and PyPI releases"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/actions.yml",
+          "Recent merged PRs touching .github/workflows/actions.yml (#509, #510, #504, #503, #197)"
+        ],
+        "sources": [
+          {
+            "finding": "`@xzkostyan` reviewed and approved `#509` (touching `.github/workflows/actions.yml`), focusing on clean code structure and test discipline.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/509#pullrequestreview-4717566619"
+          },
+          {
+            "finding": "`@khvn26` authored and merged `#504` updating `.github/workflows/actions.yml` for PyPI Trusted Publishing.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/504"
+          },
+          {
+            "finding": "`@khvn26` reviewed, approved, and merged `#515`.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/515#pullrequestreview-4737717529"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "mymarilyn--clickhouse-driver/112",
+    "dependency_graph": {
+      "assessment": "All required runtime and build dependencies are pure-Python wheels on public PyPI, and 11 PyPI packages depend directly on `clickhouse-driver`.\n\nCross-checking `project_graph_query` against `fork/setup.py`: the graph lists 8 direct dependencies of `clickhouse-driver` `0.2.11` without distinguishing required vs optional extras. From `setup.py`, only `pytz` and `tzlocal` are required runtime dependencies (`install_requires`), and both are pure-Python (`none-any`) wheels on public PyPI with no native transitive dependencies. The remaining 6 edges (`lz4`, `zstd`, `clickhouse-cityhash`, `numpy`, `pandas`, `pyarrow`) are optional `extras_require` (`lz4`, `zstd`, `numpy`, `arrow`) and are not required to build or install `clickhouse-driver` wheels. Build dependencies (`setuptools`, `wheel`, `Cython`) are not modeled as `directlyDependsOn` edges in the graph but were verified as pure-Python wheels on public PyPI. The graph also confirms 87 published binary wheels for `0.2.11` across `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x` (zero `riscv64`) and 11 direct reverse dependencies including `dbt-clickhouse`, `dlt`, `testcontainers`, and `openmetadata-ingestion`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-driver",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?target ?targetName WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-driver/0.2.11> core:directlyDependsOn ?target .\n    OPTIONAL { ?target core:identityName ?targetName . }\n    BIND(\"direct_dependency\" AS ?relation)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-driver> core:isDirectDependencyOf ?target .\n    OPTIONAL { ?target core:packageName ?targetName . }\n    BIND(\"reverse_dependency\" AS ?relation)\n  }\n} ORDER BY ?relation ?target"
+      },
+      "result": {
+        "bindings": [
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-cityhash",
+            "targetName": "clickhouse-cityhash"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/lz4",
+            "targetName": "lz4"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy",
+            "targetName": "numpy"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pandas",
+            "targetName": "pandas"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow",
+            "targetName": "pyarrow"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytz",
+            "targetName": "pytz"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/tzlocal",
+            "targetName": "tzlocal"
+          },
+          {
+            "relation": "direct_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/zstd",
+            "targetName": "zstd"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/airflow-clickhouse-plugin/1.9.0",
+            "targetName": "airflow-clickhouse-plugin"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.5",
+            "targetName": "asyncdb"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/chalkpy/2.171.1",
+            "targetName": "chalkpy"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-migrations/0.16.4",
+            "targetName": "clickhouse-migrations"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-pool/0.6.1",
+            "targetName": "clickhouse-pool"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/collate-data-diff/0.11.19",
+            "targetName": "collate-data-diff"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-clickhouse/1.10.4",
+            "targetName": "dbt-clickhouse"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/django-clickhouse-backend/2.0",
+            "targetName": "django-clickhouse-backend"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/dlt/1.33.0",
+            "targetName": "dlt"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/openmetadata-ingestion/2.1.2.0",
+            "targetName": "openmetadata-ingestion"
+          },
+          {
+            "relation": "reverse_dependency",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/testcontainers/4.15.0",
+            "targetName": "testcontainers"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`mymarilyn/clickhouse-driver` is a Python/Cython native TCP client for ClickHouse with four compiled Cython extensions.",
+      "PyPI `0.2.11` ships 87 wheels for x86_64, aarch64, ppc64le, s390x, macOS and Windows, with zero `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding `riscv64` to the existing `wheels-linux-non-x86` QEMU matrix in `.github/workflows/actions.yml`.",
+      "Pinned `cibuildwheel==3.2.1` already includes `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython 3.9 to 3.14.",
+      "All build and runtime dependencies are pure-Python wheels on public PyPI; all 4 Cython extensions compile and 45 unit tests pass on `linux/riscv64`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Konstantin Lebedev (`@xzkostyan`)",
+        "role": "Creator and lead maintainer (`MEMBER`), reviews feature and CI PRs (`#509`, `#507`, `#512`) and merged non-x86 Linux wheel support (`#197`).",
+        "sources": [
+          "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/setup.py",
+          "https://github.com/mymarilyn/clickhouse-driver/pull/509#pullrequestreview-4717566619",
+          "https://github.com/mymarilyn/clickhouse-driver/pull/197"
+        ]
+      },
+      {
+        "name": "Kim Gustyr (`@khvn26`)",
+        "role": "Active maintainer (`COLLABORATOR`), led the `0.2.11` release (`#513`), PyPI Trusted Publishing (`#504`), CI concurrency fixes (`#510`), and reviewed/merged `#515`.",
+        "sources": [
+          "https://github.com/mymarilyn/clickhouse-driver/pull/504",
+          "https://github.com/mymarilyn/clickhouse-driver/pull/513",
+          "https://github.com/mymarilyn/clickhouse-driver/pull/515#pullrequestreview-4737717529"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built with `setuptools` (`setup.py` + `setup.cfg`) and `Cython` via `cibuildwheel==3.2.1` in `.github/workflows/actions.yml` (`wheels-linux`, `wheels-linux-non-x86`, `wheels-macos`, `wheels-windows`) and `python -m build --sdist` in `sdist`. `CIBW_BEFORE_BUILD` runs `pip install cython`, which cythonizes the four `.pyx` modules (`bufferedreader`, `bufferedwriter`, `columns/largeint`, `varint`) before compiling them with `gcc`. The `tests` job runs `flake8` and `coverage run -m pytest --timeout=10 -v` against ClickHouse server and client Docker containers across 28 ClickHouse versions and 8 Python versions, followed by a `valgrind` job on `ubuntu-24.04`. The `wheels-*` jobs do not run `CIBW_TEST_COMMAND`. On `linux/riscv64` without a ClickHouse server, the 45 server-independent unit tests (`tests/test_errors.py`, `tests/test_buffered_reader.py`, `tests/test_varint.py`, `tests/test_util.py`, `tests/columns/test_dynamic_shared_value.py`, `tests/columns/test_unknown.py`) exercise all compiled extensions.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/clickhouse-driver/0.2.11/json: release 0.2.11 has 88 files (1 sdist and 87 wheels for x86_64, aarch64, ppc64le, s390x, macOS arm64/x86_64, win32, win_amd64) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "clickhouse-driver",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/clickhouse-driver/"
+        },
+        {
+          "evidence": "Tagged release 0.2.11 (published 2026-07-17) and draft platform releases created by ncipollo/release-action in actions.yml do not include riscv64 wheels.",
+          "kind": "github_release",
+          "name": "mymarilyn/clickhouse-driver releases",
+          "riscv64": "absent",
+          "url": "https://github.com/mymarilyn/clickhouse-driver/releases/tag/0.2.11"
+        },
+        {
+          "evidence": "Downstream Ubuntu 26.04 riscv64 package python3-clickhouse-driver exists, and RISE python-wheels hosts downstream cp312-cp314 manylinux riscv64 wheels at https://pypi.riseproject.dev/simple/clickhouse-driver/, but upstream PyPI has no riscv64 wheels.",
+          "kind": "distribution_package",
+          "name": "python3-clickhouse-driver (Ubuntu 26.04)",
+          "riscv64": "published",
+          "url": "https://github.com/riseproject-dev/porting-agent/issues/112"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.9 through 3.14 and `gcc` are supported on `linux/riscv64` in both `quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1`, both pinned directly in `cibuildwheel==3.2.1`. PyPy has no `riscv64` target in `cibuildwheel==3.2.1`, so `pp3{9,10,11}-*` identifiers are automatically skipped for `riscv64` while all 12 CPython wheels (`cp39` through `cp314` across manylinux and musllinux) are selected. All build and runtime dependencies (`setuptools`, `wheel`, `Cython`, `pytz`, `tzlocal`) publish pure-Python (`none-any`) wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/actions.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 1-line matrix addition in `.github/workflows/actions.yml` on the fork branch `riscv64-dev`.",
+        "Run GitHub Actions on the fork PR and verify that `wheels-linux-non-x86 (riscv64)` builds all 12 `cp39` through `cp314` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels cleanly within job time limits.",
+        "If `wheels-linux-non-x86 (riscv64)` succeeds, verify wheel installation and unit tests on `linux/riscv64` and prepare the single-commit upstream PR following `.github/pull_request_template.md`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `- riscv64` to `jobs.wheels-linux-non-x86.strategy.matrix.arch` alongside `aarch64`, `ppc64le`, and `s390x`. Existing `docker/setup-qemu-action@v3.2.0` (`platforms: all`) and `cibuildwheel==3.2.1` already support `riscv64` manylinux and musllinux for CPython 3.9 through 3.14.",
+          "paths": [
+            ".github/workflows/actions.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No changes to `tests/` or test jobs are needed. Existing `tests` and `valgrind` jobs require ClickHouse server Docker images (unavailable for `riscv64`), existing `wheels-*` jobs run no `CIBW_TEST_COMMAND`, and all 45 server-independent unit tests pass unchanged on `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes to `sdist` or `publish-pypi` are needed. `wheels-linux-non-x86` already names artifacts `dist-linux-${{ matrix.arch }}` and `publish-pypi` downloads `pattern: dist-*` automatically on tags.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-neutral (`Operating System :: OS Independent`, portable `Extension` definitions) and require no modifications for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.rst` and `README.rst` describe wheel availability by OS and Python version without enumerating CPU architectures, so no documentation changes are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All four Cython extensions (`bufferedreader.pyx`, `bufferedwriter.pyx`, `columns/largeint.pyx`, `varint.pyx`) use portable C/Cython and Python C-API with no assembly or architecture conditionals; verified to compile and pass unit tests unchanged on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` to `mymarilyn/clickhouse-driver` is a clean 1-line `configuration_integration` change that directly follows the repository's established non-x86 Linux wheel precedent.\n\n- **Release coverage**: PyPI release `0.2.11` ships 1 sdist and 87 binary wheels (`x86_64`, `aarch64`, `ppc64le`, `s390x`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`), with no `riscv64` wheels.\n- **Precedent and runner topology**: `.github/workflows/actions.yml` uses a shared `ubuntu-22.04` host with `docker/setup-qemu-action@v3.2.0` (`image: tonistiigi/binfmt:latest`, `platforms: all`) and a `matrix.arch` list (`aarch64`, `ppc64le`, `s390x`) in `wheels-linux-non-x86`. Following this precedent, adding `- riscv64` to `matrix.arch` is strongly preferred over adding a separate `ubuntu-24.04-riscv` native runner job.\n- **Toolchain and dependency readiness**: `cibuildwheel==3.2.1` already pins `quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1` for CPython 3.9 through 3.14, so no `cibuildwheel` upgrade is required. Every build dependency (`setuptools`, `wheel`, `Cython`) and runtime dependency (`pytz`, `tzlocal`) is a pure-Python wheel on public PyPI, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- **Release graph**: `wheels-linux-non-x86` uploads `dist-linux-${{ matrix.arch }}` and `publish-pypi` downloads `pattern: dist-*` on tags via PyPI Trusted Publishing, so `riscv64` wheels will publish automatically on the next tagged release without editing `publish-pypi`.\n- **Verification and risks**: Docker verification on `linux/riscv64` confirmed all four Cython extensions compile cleanly and all 45 server-independent unit tests pass. Primary risk is QEMU build duration for 12 CPython wheels (`cp39` through `cp314` x manylinux + musllinux) on `ubuntu-22.04`, plus the `needs: valgrind` -> `needs: tests` (228 jobs) dependency chain before `wheels-linux-non-x86` starts on a fork PR; the worker should verify the full `wheels-linux-non-x86 (riscv64)` job completes within GitHub Actions time limits.",
+      "required_changes": [
+        "Add `- riscv64` to `jobs.wheels-linux-non-x86.strategy.matrix.arch` in `.github/workflows/actions.yml`."
+      ],
+      "why": [
+        "PyPI `0.2.11` publishes 87 wheels including `aarch64`, `ppc64le`, and `s390x`, but zero `riscv64` wheels.",
+        "`.github/workflows/actions.yml` already has a `wheels-linux-non-x86` QEMU matrix using `cibuildwheel==3.2.1`, which natively supports `riscv64` manylinux and musllinux.",
+        "All build and runtime dependencies are pure-Python wheels on public PyPI, and all 4 Cython extensions build and pass 45 unit tests unchanged on `linux/riscv64`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the organization website https://tech.mymarilyn.ru linked from github.com/mymarilyn and searched the web for blog posts and release announcements."
+        },
+        "findings": "The organization site `https://tech.mymarilyn.ru` is a company/hiring landing page with no release blog for `clickhouse-driver`. Release announcements are published solely via `CHANGELOG.md` and GitHub Releases (`https://github.com/mymarilyn/clickhouse-driver/releases`).",
+        "queries": [
+          "pi-web-access fetch_content https://tech.mymarilyn.ru",
+          "pi-web-access web_search '\"clickhouse-driver\" mymarilyn mailing list OR forum OR blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "Marilyn organization engineering/recruitment landing page; lists ClickHouse usage and links `https://github.com/mymarilyn`, with no technical blog posts or architecture announcements for `clickhouse-driver`.",
+            "url": "https://tech.mymarilyn.ru"
+          },
+          {
+            "finding": "Third-party 2019 introductory blog post by Altinity covering basic usage of `clickhouse-driver`; no architecture or packaging policy.",
+            "url": "https://altinity.com/blog/clickhouse-and-python-getting-to-know-the-clickhouse-driver-client"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read both workflow files in full, inspected git history of actions.yml back to the Travis-to-GHA migration, checked recent push and tag runs on GitHub Actions, verified cibuildwheel 3.2.1 riscv64 definitions, and ran a riscv64 Docker build and test check."
+        },
+        "findings": "The `wheels-linux-non-x86` job was introduced in commit `10a1fda` ('Migrate from Travis to GitHub Actions') and builds `aarch64`, `ppc64le`, and `s390x` wheels on `ubuntu-22.04` via `docker/setup-qemu-action@v3.2.0` (`image: tonistiigi/binfmt:latest`, `platforms: all`) and `cibuildwheel==3.2.1`. No fork guards prevent CI from running on a fork; `github.ref_type == 'tag'` guards only `ncipollo/release-action@v1`, `actions/upload-artifact@v4`, and `publish-pypi`. However, `wheels-linux-non-x86` has `needs: valgrind` which has `needs: tests` (228 ClickHouse matrix jobs), so a full workflow run on a PR or fork push executes the full test matrix and valgrind before building wheels.\n\nDocker hypothesis check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\"` with `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3). Installed `pip`, `setuptools-84.2.1`, `wheel-0.48.0`, `cython-3.3.2`, `pytest-9.2.0`, `pytz-2026.6`, `tzlocal-5.4.5` exclusively as pure-Python wheels from public PyPI. Built all four Cython extensions (`CFLAGS=\"-O0\" python setup.py build_ext --inplace`), imported all four `.so` modules, and ran the 6 server-independent test modules: **45 passed in 4.57s**.",
+        "queries": [
+          "Read fork/.github/workflows/actions.yml and fork/.github/workflows/docs.yml in full",
+          "git -C fork log --oneline -n 25 -- .github/workflows/actions.yml",
+          "git -C fork log -S ppc64le --oneline -- .github/workflows/actions.yml",
+          "github-authenticated actions_list(list_workflow_runs) for actions.yml",
+          "github-authenticated get_file_contents on pypa/cibuildwheel@v3.2.1 pinned_docker_images.cfg and build-platforms.toml",
+          "Docker linux/riscv64 reproduction build and unit test run using ubuntu-24.04-riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `tests`, `coveralls-finished`, `valgrind`, `wheels-linux`, `wheels-macos`, `wheels-windows`, `wheels-linux-non-x86` (`ubuntu-22.04`, `docker/setup-qemu-action@v3.2.0`, `cibuildwheel==3.2.1`, `arch: [aarch64, ppc64le, s390x]`), `sdist`, and `publish-pypi`. No fork guards block building wheels on forks (`github.ref_type == 'tag'` guards only release upload and PyPI publishing).",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/.github/workflows/actions.yml"
+          },
+          {
+            "finding": "Confirms `cibuildwheel==3.2.1` already defines `[riscv64]` with `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `musllinux_1_2 = quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `cibuildwheel==3.2.1` defines `cp38` through `cp314` (and `cp313t`/`cp314t`) for both `manylinux_riscv64` and `musllinux_riscv64`, so `CIBW_BUILD: 'cp3{9,10,11,12,13,14}-* pp3{9,10,11}-*'` selects all 12 CPython riscv64 targets cleanly.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "Tag `0.2.11` push run on 2026-07-17 succeeded end-to-end, building all wheel jobs and publishing to PyPI via `publish-pypi`.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/actions/runs/29596711371"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, CONTRIBUTING.rst, and the installation, contributing, and development Sphinx docs in fork/docs/."
+        },
+        "findings": "Documentation is built with Sphinx (`docs/`) and hosted on Read the Docs (`https://clickhouse-driver.readthedocs.io`). `docs/installation.rst` describes wheel availability by OS and Python version (3.9 to 3.14, including musl Linux) without enumerating CPU architectures, so adding `riscv64` wheels does not require documentation updates. `CONTRIBUTING.rst` and `docs/development.rst` specify targeting `master`, running `flake8` and `pytest`, and enabling GitHub Actions on forks.",
+        "highlights": [
+          "`docs/installation.rst` lists wheels by OS and Python version (3.9 to 3.14) without enumerating CPU architectures, so no doc change is needed.",
+          "`CONTRIBUTING.rst` and `.github/pull_request_template.md` require targeting `master`, passing `flake8`, and avoiding unrelated reformatting."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/CONTRIBUTING.rst, fork/docs/contributing.rst, fork/docs/development.rst, fork/docs/installation.rst",
+          "List all files under fork/docs/"
+        ],
+        "sources": [
+          {
+            "finding": "4-step guide: check/open issues, fork and branch off `master`, add tests, send PR and ping the maintainer.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "States wheels exist for Linux, Mac OS X, and Windows for Python 3.9 to 3.14 and musl-based Linux since 0.2.3, without listing specific CPU architectures.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/docs/installation.rst"
+          },
+          {
+            "finding": "Documents local testing with ClickHouse in Docker, running `py.test -v` with `TZ=UTC`, and enabling GitHub Actions on forked repositories.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/docs/development.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml for 'clickhouse' and 'mymarilyn'."
+        },
+        "findings": "No report for `mymarilyn/clickhouse-driver` exists in `riseproject-dev/sw-ecosystem` (the only matching entry is `ClickHouse/ClickHouse` server in `project-reports/clickhouse.md`).",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `projects.yml`: neither contains a report or entry for `mymarilyn/clickhouse-driver`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains `project-reports/clickhouse.md` (for `ClickHouse/ClickHouse` server), and no report for `mymarilyn/clickhouse-driver`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of 6572 lines matches only `ClickHouse` (`https://github.com/ClickHouse/ClickHouse`); no entry exists for `mymarilyn/clickhouse-driver`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project files (README.rst, setup.py, CONTRIBUTING.rst, Read the Docs) and web search for any project mailing list, Google Group, or Discourse forum."
+        },
+        "findings": "`mymarilyn/clickhouse-driver` does not maintain a mailing list, Google Group, or Discourse forum; all discussion occurs on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project sources (`README.rst`, `setup.py`, `CONTRIBUTING.rst`, and `https://clickhouse-driver.readthedocs.io`) and web search confirm that `mymarilyn/clickhouse-driver` has no mailing list or external discussion forum and routes all support and development discussion through GitHub Issues.",
+        "queries": [
+          "Checked README.rst, CONTRIBUTING.rst, setup.py, docs/index.rst, and https://clickhouse-driver.readthedocs.io/en/latest/ for mailing list or forum links",
+          "pi-web-access web_search '\"clickhouse-driver\" mymarilyn mailing list OR forum OR blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "Links only PyPI, Coveralls, GitHub Actions, Read the Docs, and `mymarilyn/aioch`; no mailing list or external forum exists.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/README.rst"
+          },
+          {
+            "finding": "Directs all feature discussions and bug reports to GitHub Issues on `mymarilyn/clickhouse-driver`.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/blob/b26f18bc01e1527b6e8759dbd40efd5fdc5787cd/CONTRIBUTING.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Identified active maintainers from git history and GitHub PR reviews, and read actual reviews and inline review threads across recent merged PRs including CI-touching PRs."
+        },
+        "findings": "Two maintainers actively manage the repository: Konstantin Lebedev (`@xzkostyan`, original author, `MEMBER`) and Kim Gustyr (`@khvn26`, `COLLABORATOR`, who drove the July 2026 `0.2.11` release, PyPI Trusted Publishing in `#504`, and CI concurrency fixes in `#510`, and reviewed/merged `#515`). Reviews are concise and pragmatic: maintainers expect clean, minimal diffs, passing `flake8` and GitHub Actions CI, and no unrelated reformatting. Both maintainers have supported expanding Linux wheel architectures (`#195`, `#197`) and automated PyPI publishing (`#504`).",
+        "highlights": [
+          "Active maintainers are Konstantin Lebedev (`@xzkostyan`, author) and Kim Gustyr (`@khvn26`, collaborator who led `0.2.11` and CI modernization).",
+          "Maintainers previously welcomed non-x86 Linux wheels (`#195`, `#197`) and expect minimal, focused diffs with passing CI and `flake8`."
+        ],
+        "queries": [
+          "github-authenticated search_pull_requests(query='reviewed-by:xzkostyan')",
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) on #509, #507, #512, #515, #504, #510, #434, #197",
+          "git -C fork log -n 30 --format='%h %ad %an <%ae> %s'"
+        ],
+        "sources": [
+          {
+            "finding": "`@xzkostyan` (`MEMBER`) reviewed and approved `#509` (PyArrow support, which also updated `.github/workflows/actions.yml`), asking for clean module-level imports and concise test helpers.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/509#pullrequestreview-4717566619"
+          },
+          {
+            "finding": "`@khvn26` (`COLLABORATOR`) reviewed, approved, and merged external contributor PR `#515` on 2026-07-22.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/515#pullrequestreview-4737717529"
+          },
+          {
+            "finding": "`@xzkostyan` approved `#507` (focused bugfix with tests); merges are typically squash-merged with PR number suffix.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/507#pullrequestreview-4717468778"
+          },
+          {
+            "finding": "`@xzkostyan` merged `#197` adding aarch64 Linux wheel builds after verifying wheels worked on target hardware (`#195`).",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/197"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 0.2.11 wheel inventory, GitHub Releases, public PyPI and RISE index wheel availability for all build, runtime, test, and optional dependencies."
+        },
+        "findings": "All release publishing occurs from `mymarilyn/clickhouse-driver` itself (no separate release repository): `.github/workflows/actions.yml` builds sdist and all platform wheels on tags and publishes them directly to PyPI via `publish-pypi` (OIDC Trusted Publishing). Every build dependency (`setuptools`, `wheel`, `Cython`), runtime dependency (`pytz`, `tzlocal`), and server-independent test dependency (`pytest`) is available as a pure-Python (`none-any`) wheel on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is required. Optional compression extras (`lz4`, `zstd`, `clickhouse-cityhash`) lack `riscv64` wheels on public PyPI, but are not required to build, install, or import `clickhouse-driver` wheels.",
+        "queries": [
+          "PyPI JSON API inspection for clickhouse-driver 0.2.11, Cython, setuptools, wheel, pytz, tzlocal, pytest, parameterized, freezegun, lz4, zstd, clickhouse-cityhash",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/clickhouse-driver/ and https://pypi.riseproject.dev/simple/cython/",
+          "github-authenticated list_releases on mymarilyn/clickhouse-driver"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.2.11` contains 88 files: 1 sdist and 87 wheels (`x86_64`: 24, `aarch64`: 15, `ppc64le`: 12, `s390x`: 12, macOS `arm64`: 9, `win_amd64`: 9, `win32`: 6), with 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/clickhouse-driver/0.2.11/json"
+          },
+          {
+            "finding": "Latest `Cython` (`3.3.2`) publishes `cython-3.3.2-py3-none-any.whl` on public PyPI, so `CIBW_BEFORE_BUILD: pip install cython` installs without compiling Cython or needing `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "Runtime dependency `pytz` (`2026.6`) publishes `pytz-2026.6-py2.py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/pytz/json"
+          },
+          {
+            "finding": "Runtime dependency `tzlocal` (`5.4.5`) publishes `tzlocal-5.4.5-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/tzlocal/json"
+          },
+          {
+            "finding": "RISE downstream index hosts `0.2.11` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, and `cp314` built from upstream source with no patches.",
+            "url": "https://pypi.riseproject.dev/simple/clickhouse-driver/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all 5 conversation history items, confirmed zero issue comments via github-authenticated, and read the linked RISE downstream recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#112` has no prior planning attempts, no worker reports, and no comments. The command authority (`@luhenry`) requests upstreaming riscv64 wheel support for `mymarilyn/clickhouse-driver` (`clickhouse-driver`). The linked RISE downstream recipe builds `0.2.11` on `riscv64` using standard `cibuildwheel` with `pip install cython` and no patches, confirming clean upstream buildability.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#112",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-clickhouse-driver.yml and docs/packages/clickhouse-driver.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue filed by `@luhenry` (`authority: true`) requesting riscv64 upstreaming for `mymarilyn/clickhouse-driver` (`clickhouse-driver` 0.2.11); notes Level-0 candidate with all build/runtime/test dependencies on public PyPI and links the RISE cibuildwheel recipe. Zero comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/112"
+          },
+          {
+            "finding": "RISE downstream workflow builds `clickhouse-driver` 0.2.11 riscv64 wheels with `cibuildwheel`, `CIBW_BEFORE_BUILD: pip install cython`, and tests the 6 server-independent pytest modules covering all 4 Cython extensions.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-driver.yml"
+          },
+          {
+            "finding": "Downstream package manifest records published `0.2.11` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.12, 3.13, and 3.14 on `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clickhouse-driver.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in mymarilyn/clickhouse-driver for RISC-V/riscv64/rv64 and for wheel/architecture support; read issue #195 and all its comments."
+        },
+        "findings": "There are zero open or closed issues mentioning RISC-V, `riscv64`, or `rv64` in `mymarilyn/clickhouse-driver`. Architecture wheel precedent comes from `#195`, where `@xzkostyan` was receptive to adding non-x86 Linux wheel builds and publishing them to PyPI.",
+        "queries": [
+          "github-authenticated search_issues(owner=mymarilyn, repo=clickhouse-driver, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=mymarilyn, repo=clickhouse-driver, query='wheel architecture aarch64 arm64 ppc64le s390x cibuildwheel')",
+          "github-authenticated issue_read(get, get_comments) on mymarilyn/clickhouse-driver#195"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'Add support to release aarch64 wheels' by `@odidev`; maintainer `@xzkostyan` welcomed non-x86 Linux wheels, built test wheels, merged `#197`, and released aarch64 wheels on PyPI.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/issues/195"
+          },
+          {
+            "finding": "Open issue 'Python 3.15 wheels' by `@amotl` requesting Python 3.15 wheels; unrelated to riscv64.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/issues/532"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in mymarilyn/clickhouse-driver for RISC-V, non-x86 architectures, cibuildwheel, and wheel workflows; read PRs #197, #504, #509, #510, #515, #521, and #525."
+        },
+        "findings": "Zero pull requests for RISC-V or `riscv64` have ever been opened in `mymarilyn/clickhouse-driver`. Precedent PRs `#197`, `#504`, and `#510` show that wheel and release automation live solely in `.github/workflows/actions.yml`, and `publish-pypi` automatically publishes any `dist-linux-<arch>` artifact produced by `wheels-linux-non-x86`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=mymarilyn, repo=clickhouse-driver, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=mymarilyn, repo=clickhouse-driver, query='aarch64 OR arm64 OR ppc64le OR s390x OR cibuildwheel OR wheel')",
+          "github-authenticated search_pull_requests(owner=mymarilyn, repo=clickhouse-driver, query='manylinux OR musllinux OR ppc64le OR s390x OR non-x86')",
+          "github-authenticated list_pull_requests(state=all, sort=updated, direction=desc, perPage=20)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@odidev` ('Add linux wheel support for aarch64'), merged by `@xzkostyan` in 1 commit touching 1 CI file; later evolved into the `wheels-linux-non-x86` QEMU matrix job.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/197"
+          },
+          {
+            "finding": "Merged PR by `@khvn26` adding `sdist` and `publish-pypi` jobs using OIDC Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`) and downloading all `dist-*` artifacts automatically.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/504"
+          },
+          {
+            "finding": "Merged PR by `@khvn26` adding workflow concurrency groups and scoping `push` triggers to `master` and tags to avoid duplicate PR runs.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/510"
+          },
+          {
+            "finding": "Open PR by `@ndabas` ('Add Windows ARM64 build', opened 2026-08-25) with no reviews or comments yet, illustrating that maintainer review turnaround can be slow.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/521"
+          },
+          {
+            "finding": "Closed unmerged PR by `@ebrake` ('Add Python 3.15 wheels and CI coverage') that bumped `cibuildwheel` from `3.2.1` to `4.3.3`; closed by author without maintainer review.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/pull/525"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official documentation site linked from setup.py and README.rst (https://clickhouse-driver.readthedocs.io/en/latest/)."
+        },
+        "findings": "The project's official website is its Read the Docs site at `https://clickhouse-driver.readthedocs.io`, rendered directly from `docs/` in the repository. It reflects release `0.2.11`, mentions no RISC-V policy or restrictions, and links no external discussion forum or mailing list.",
+        "queries": [
+          "pi-web-access fetch_content https://clickhouse-driver.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation site rendered from `docs/` at release `0.2.11`; mirrors the repository Sphinx docs and lists no separate architecture support table or mailing list.",
+            "url": "https://clickhouse-driver.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`mymarilyn/clickhouse-driver` is a Python driver for ClickHouse using its native TCP protocol, with four Cython extensions (`bufferedreader`, `bufferedwriter`, `columns.largeint`, `varint`). Release `0.2.11` publishes 87 binary wheels on PyPI across Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x` for both manylinux and musllinux), macOS, and Windows, plus an sdist, but no `riscv64` wheels.\n\nThe existing `.github/workflows/actions.yml` workflow already builds non-x86 Linux wheels in `wheels-linux-non-x86` on `ubuntu-22.04` using `docker/setup-qemu-action@v3.2.0` (`platforms: all`) and `cibuildwheel==3.2.1`, and `publish-pypi` automatically downloads all `dist-*` artifacts on tags and publishes them via PyPI Trusted Publishing. `cibuildwheel==3.2.1` already ships pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container images for CPython 3.9 through 3.14. All build dependencies (`setuptools`, `wheel`, `Cython`) and runtime dependencies (`pytz`, `tzlocal`) are available as pure-Python wheels on public PyPI, requiring no RISE wheel index. Docker verification on `linux/riscv64` confirmed that all four Cython extensions compile cleanly and all 45 server-independent unit tests pass without source changes. Adding `riscv64` to `wheels-linux-non-x86` is a 1-line configuration change that follows the project's established architecture precedent.",
+    "tracking_issue_description_digest": "b5d49dea8f8210c4dc04a13f836459ac2bc6c9b89b242dff4efe702e3f4ff022"
+  },
+  "digests": {
+    "artifact": "sha256:6d8556c166d4d189b692c484df883fb653325dc7ddaca821ebb8b303072c3de3"
+  },
+  "evidence_id": "plan-mymarilyn--clickhouse-driver--112-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for mymarilyn/clickhouse-driver: PyPI 0.2.11 ships 87 wheels (including aarch64, ppc64le, s390x) but no riscv64 wheels. The existing wheels-linux-non-x86 job in .github/workflows/actions.yml uses ubuntu-22.04 with docker/setup-qemu-action@v3.2.0 and cibuildwheel==3.2.1, which already pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images for CPython 3.9-3.14. All build and runtime dependencies are pure-Python wheels on public PyPI, publish-pypi automatically picks up dist-linux-riscv64 on tags, and Docker verification on linux/riscv64 confirmed all 4 Cython extensions build and 45 unit tests pass unchanged. Recommended 1-line addition of riscv64 to wheels-linux-non-x86 matrix in .github/workflows/actions.yml."
+}

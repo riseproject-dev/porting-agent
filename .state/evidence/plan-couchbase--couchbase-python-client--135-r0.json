@@ -1,0 +1,807 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "couchbase--couchbase-python-client/135",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "couchbaselabs/sdk-docker-build-action",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish-fit-performer.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "couchbaselabs/fit-cli/.github/workflows/fit-cli.yaml",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/fit-test.yml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "./.github/workflows/fit-test.yml",
+              "version": "local"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/fit-test-release-preset.yml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "vlaurin/action-ghcr-prune",
+              "version": "v0.6.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/prune-stale-images.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "PYCBC-2095: Avoid creating a future for every asyncio query row",
+          "PYCBC-2071: Fix Windows OpenSSL download and CPM cache without CA bundle",
+          "PYCBC-2069: Add support for Python 3.15",
+          "PYCBC-2059: Add the generated Protostellar gRPC code, its generator, and the gRPC dependencies",
+          "Update C++ core"
+        ],
+        "observations": "Nearly all commits (147/150) start with a Jira ticket prefix (`PYCBC-NNN: `) followed by an uppercase imperative subject with no trailing period (the only 3 exceptions are `Update C++ core` submodule bumps). Every commit (150/150) has a structured body (typically `Motivation`, `Changes`, `Results` sections) plus Gerrit trailers (`Change-Id:`, `Reviewed-on:`, `Reviewed-by:`, `Tested-by: Build Bot <build@couchbase.com>`). Gerrit uses `CHERRY_PICK` submit type with linear history.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": true,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "PYCBC-"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "e3699fc45e1..a7897e997c98 (150 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 150 most recent non-merge commits on `master` (`e3699fc45e1..a7897e997c98`): 147/150 use `PYCBC-NNN:` prefix, 150/150 have structured bodies with `Change-Id:` and `Reviewed-on:`, 0/150 use `Signed-off-by:`.",
+            "url": "https://github.com/couchbase/couchbase-python-client/commits/master"
+          },
+          {
+            "finding": "Requires Gerrit `Change-Id:` trailer on every commit.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 112,
+          "median": 65,
+          "p90": 79
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Directs all patches to Couchbase's Gerrit server (`review.couchbase.org`) with a registered account, signed Couchbase CLA, matching commit email, and Gerrit `commit-msg` hook (`Change-Id`). Targets `master` for new work and names Jared Casey, Dimitris Christodoulou, and Sergey Avseyev as reviewers.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "path": "README.md",
+            "summary": "Documents `pre-commit run --all-files` and `dev_requirements.txt` for formatting, linting, static typing (`mypy`, `ruff`), and C++ formatting (`clang-format`), plus `pytest` invocation against a live Couchbase Server.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/README.md#contributing"
+          }
+        ],
+        "instructions": [
+          "Register on Couchbase Gerrit (`review.couchbase.org`), agree to the Couchbase Contributor License Agreement (CLA), and ensure the git commit email matches the Gerrit contact email.",
+          "Install the Gerrit `commit-msg` hook so every commit includes a `Change-Id:` trailer, and push changes to `gerrit HEAD:refs/for/master`.",
+          "Run `pre-commit run --all-files` (`autopep8`, `isort`, `flake8`, `ruff`, `mypy`, `clang-format`, `bandit`) before submission.",
+          "Verify changes against the `pytest` suite (`test_requirements.txt`) with a Couchbase Server instance.",
+          "Discuss substantial changes with project developers first via Jira (`PYCBC`) or Couchbase Forums."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contribution guide specifying Gerrit (`review.couchbase.org`), Couchbase CLA, `commit-msg` hook for `Change-Id`, `master` branch target, and named reviewers.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires running `pre-commit run --all-files` (`dev_requirements.txt`: `autopep8`, `isort`, `mypy`, `ruff`, `flake8`, `clang-format`, `bandit`) before submitting changes.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/README.md#contributing"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/couchbase/couchbase-python-client/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Submit via Gerrit (`review.couchbase.org`) with a signed Couchbase CLA and `Change-Id` trailer; GitHub PRs are not merged directly.",
+          "Pass `pre-commit run --all-files` (`autopep8`, `isort`, `flake8`, `ruff`, `mypy`, `clang-format`, `bandit`) and Build Bot verification.",
+          "Land underlying C++ core architecture fixes in `couchbase/couchbase-cxx-client` before requesting new Python wheel architectures."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Requires Gerrit submission with signed CLA, clean Build Bot verification, and CMake changes aligned with `couchbase-cxx-client` conventions.",
+                "login": "avsej",
+                "review_urls": [
+                  "https://review.couchbase.org/c/couchbase-python-client/+/260840"
+                ],
+                "role": "C++ core maintainer and Gerrit reviewer for CMake/build changes"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Requires Jira `PYCBC` ticket reference, Gerrit `Change-Id`, passing `pre-commit` checks, and Build Bot verification.",
+                "login": "Dimitris Christodoulou",
+                "review_urls": [
+                  "https://review.couchbase.org/c/couchbase-python-client/+/258795",
+                  "https://review.couchbase.org/c/couchbase-python-client/+/257891"
+                ],
+                "role": "Core Gerrit reviewer for packaging and SDK changes"
+              },
+              {
+                "expectations": "Requires C++ core architecture support in `couchbase/couchbase-cxx-client` first, Jira tracking (`PYCBC-*`), and adherence to `Py_LIMITED_API` stable-ABI packaging.",
+                "login": "thejcfactor",
+                "review_urls": [
+                  "https://review.couchbase.org/c/couchbase-python-client/+/261684",
+                  "https://github.com/couchbase/couchbase-python-client/issues/64#issuecomment-3374839001"
+                ],
+                "role": "Lead maintainer and primary author of `setup.py` and `pycbc_build_setup.py`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "CONTRIBUTING.md",
+          "git log on master for CMakeLists.txt, setup.py, pycbc_build_setup.py, .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Names Jared Casey, Dimitris Christodoulou, and Sergey Avseyev as Gerrit reviewers; no `CODEOWNERS` file exists.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Sergey Avseyev reviewed `PYCBC-2071` touching `CMakeLists.txt` and `pycbc_build_setup.py`.",
+            "url": "https://review.couchbase.org/c/couchbase-python-client/+/260840"
+          },
+          {
+            "finding": "Dimitris Christodoulou reviewed `PYCBC-2069` touching `setup.py`.",
+            "url": "https://review.couchbase.org/c/couchbase-python-client/+/258795"
+          },
+          {
+            "finding": "Jared Casey reviewed `PYCBC-2095` on `master`.",
+            "url": "https://review.couchbase.org/c/couchbase-python-client/+/261684"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "couchbase--couchbase-python-client/135",
+    "dependency_graph": {
+      "assessment": "`couchbase` 4.7.1 has 7 direct Python dependencies (5 required runtime including `grpcio` which lacks public PyPI `riscv64` wheels, plus 2 optional `otel` extras) and 10 direct reverse dependencies in the graph.\n\nComparing the graph against the checkout's `setup.py` and `pyproject.toml`:\n\n- Required runtime dependencies match `setup.py` exactly: `typing-extensions>=4.14` (Python < 3.13), `certifi`, `googleapis-common-protos>=1.63.1`, `grpcio>=1.71.2` (`>=1.84.0` on Python 3.15), and `protobuf>=5.29.0`.\n- Optional `otel` extras (`opentelemetry-api~=1.22`, `opentelemetry-sdk~=1.22`) appear in the graph without distinguishing optional extras from required runtime edges.\n- Build-system dependencies (`pyproject.toml`: `setuptools>=70.1`, `wheel`, plus optional `cmake>=3.19.0,<4.0.0` in `setup_requires`) and native C++ dependencies (`deps/couchbase-cxx-client` submodule, BoringSSL, `taocpp/json` `1.0.0-beta.14`, `asio`, `spdlog`, `snappy`, `llhttp`, `hdr_histogram`, `Microsoft.GSL`) are not modeled in the PyPI graph.\n- Unlike `4.6.4` (which the tracking issue classified as Level-0), `4.7.0+` introduces `grpcio` as a required native runtime dependency with no `riscv64` wheels on public PyPI (available on `https://pypi.riseproject.dev/simple`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/couchbase",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?direct ?directName ?trans ?transName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/couchbase/4.7.1> core:directlyDependsOn ?direct . ?direct core:identityName ?directName . OPTIONAL { ?directVer core:isVersionOf ?direct ; core:directlyDependsOn ?trans . ?trans core:identityName ?transName . } } ORDER BY ?directName ?transName LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?depender ?dependerName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/couchbase> core:isDirectDependencyOf ?depender . OPTIONAL { ?depender core:packageName ?dependerName } } ORDER BY ?dependerName"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "name": "certifi",
+            "transitive": [],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/certifi"
+          },
+          {
+            "name": "googleapis-common-protos",
+            "transitive": [
+              "grpcio",
+              "protobuf"
+            ],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/googleapis-common-protos"
+          },
+          {
+            "name": "grpcio",
+            "transitive": [
+              "grpcio-tools",
+              "typing-extensions"
+            ],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio"
+          },
+          {
+            "name": "opentelemetry-api",
+            "transitive": [
+              "typing-extensions"
+            ],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-api"
+          },
+          {
+            "name": "opentelemetry-sdk",
+            "transitive": [
+              "opentelemetry-api",
+              "opentelemetry-configuration",
+              "opentelemetry-semantic-conventions",
+              "typing-extensions"
+            ],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-sdk"
+          },
+          {
+            "name": "protobuf",
+            "transitive": [],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/protobuf"
+          },
+          {
+            "name": "typing-extensions",
+            "transitive": [],
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+          }
+        ],
+        "reverse_dependencies": [
+          "agno (3.3.5)",
+          "autogen (0.14.1)",
+          "celery (5.7.0)",
+          "crewai-tools (1.15.54)",
+          "feast (0.69.0)",
+          "langflow (1.14.1)",
+          "langflow-base (1.14.1)",
+          "lfx-bundles (1.4.6)",
+          "openmetadata-ingestion (2.1.2.0)",
+          "unstructured-ingest (1.12.11)"
+        ],
+        "version_queried": "https://packagegraph.github.io/d/pkg/pypi/index/any/couchbase/4.7.1"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`couchbase` is the official Couchbase Python SDK, a CPython stable-ABI (`cp311-abi3`) C++ extension wrapping the `couchbase-cxx-client` submodule.",
+      "PyPI (`4.7.1`) publishes `manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, macOS, and Windows wheels, with no `riscv64` wheel.",
+      "Decision: `park`, because wheel builds run on private Jenkins, both `riscv64` build blockers live in external repos, and upstream merges only via Gerrit.",
+      "Next: upstream the `-Wno-error=cast-align` and `taocpp/json` fixes to `couchbase/couchbase-cxx-client` before requesting `riscv64` wheels via Couchbase Jira."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jared Casey (`@thejcfactor`)",
+        "role": "Lead maintainer of `couchbase-python-client` (133 of last 150 commits on `master`, 17 reviews, primary responder on GitHub issues and Jira `PYCBC`).",
+        "sources": [
+          "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md",
+          "https://github.com/couchbase/couchbase-python-client/issues/64#issuecomment-3374839001",
+          "https://github.com/couchbase/couchbase-python-client/issues/69#issuecomment-6756631532"
+        ]
+      },
+      {
+        "name": "Dimitris Christodoulou",
+        "role": "Core reviewer of `couchbase-python-client` on Gerrit (99 of last 150 `master` commits carry `Reviewed-by: Dimitris Christodoulou`).",
+        "sources": [
+          "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md",
+          "https://review.couchbase.org/c/couchbase-python-client/+/258795",
+          "https://review.couchbase.org/c/couchbase-python-client/+/257891"
+        ]
+      },
+      {
+        "name": "Sergey Avseyev (`@avsej`)",
+        "role": "Lead maintainer of `couchbase/couchbase-cxx-client` and Gerrit reviewer for CMake and C++ core integration in `couchbase-python-client` (26 of last 150 commits).",
+        "sources": [
+          "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md",
+          "https://review.couchbase.org/c/couchbase-python-client/+/260840",
+          "https://github.com/couchbase/couchbase-cxx-client/pull/844#issuecomment-3360875758"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The package uses `setuptools.build_meta` (`pyproject.toml`, requiring `setuptools>=70.1` and `wheel`) driving a CMake >= 3.19 C++17 build (`CMakeLists.txt`, `pycbc_build_setup.py`, `setup.py`) of the `couchbase.protocol.classic._pycbc_core._core` extension (`_core.abi3.so` under `Py_LIMITED_API=0x030B0000` by default).\n\n- Populate the CPM dependency cache for offline builds: `PYCBC_SET_CPM_CACHE=ON PYCBC_USE_OPENSSL=OFF python setup.py configure_ext`\n- Build in place with vendored BoringSSL: `PYCBC_USE_OPENSSL=OFF python setup.py build_ext --inplace`\n- Build sdist: `python setup.py sdist`\n- Test suite: `pytest` (`test_requirements.txt`, requiring a live Couchbase Server configured in `tests/test_config.ini`): `python -m pytest -m pycbc_couchbase -p no:asyncio -v -p no:warnings` and `python -m pytest -m pycbc_acouchbase --asyncio-mode=strict -v -p no:warnings`\n- GitHub Actions runs only FIT performer image publishing (`.github/workflows/publish-fit-performer.yml`) and FIT integration tests (`.github/workflows/fit-test.yml`, `.github/workflows/fit-test-release-preset.yml`), not unit tests or wheel builds.",
+      "build_systems": [
+        "setuptools",
+        "cmake",
+        "cpm"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `4.7.1` on PyPI ships 6 `cp311-abi3` wheels (`manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`) and `couchbase-4.7.1.tar.gz`, with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "couchbase",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/couchbase/"
+        },
+        {
+          "evidence": "Downstream RISE index publishes patched `manylinux_2_39_riscv64` wheels for `4.6.3` and `4.6.4` (`cp312`, `cp313`, `cp314`), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (couchbase)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/couchbase/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11-3.15, GCC/Clang with C++17, CMake >= 3.19, `setuptools>=70.1`, and `wheel` all work on `linux/riscv64`, and the vendored BoringSSL builds on `riscv64` when `PYCBC_USE_OPENSSL=OFF` is set (as demonstrated by `riseproject-dev/python-wheels` building `4.6.3` and `4.6.4` wheels on `manylinux_2_39_riscv64`).\n\nHowever, two C++ compilation blockers exist in the external C++ core and its vendored dependency:\n\n- `deps/couchbase-cxx-client/cmake/CompilerWarnings.cmake` enables `-Wcast-align` and `-Werror` without `-Wno-error=cast-align`, causing GCC on `riscv64` (a strict-alignment target) to fail on byte-buffer casts such as `core/io/mcbp_session.cxx:141:26`.\n- `deps/couchbase-cxx-client/cmake/ThirdPartyDependencies.cmake` pins `taocpp/json` at `1.0.0-beta.14`, whose vendored `double-conversion` header (`include/tao/json/external/double.hpp`) fails with `#error Target architecture was not detected as supported by Double-Conversion.` on `riscv64` (`taocpp/json` fixed this on `main` in commit `91a480ff36259ed077545a64c04696062916bcbe`, which has not yet been released).\n\nIn addition, `4.7.0+` (`master`) added `grpcio>=1.71.2` (`grpcio>=1.84.0; python_version>=\"3.15\"`) to `install_requires`, and `grpcio` has no `riscv64` wheels on public PyPI (RISE hosts `grpcio` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels up to `1.85.4` on `https://pypi.riseproject.dev/simple`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Upstream the `-Wno-error=cast-align` fix (or aligned protocol header decoding) and an updated `taocpp/json` pin (incorporating `taocpp/json` commit `91a480ff36259ed077545a64c04696062916bcbe`) to `couchbase/couchbase-cxx-client`.",
+        "Once `couchbase-python-client` bumps its `deps/couchbase-cxx-client` submodule past those fixes, file a Jira request in `PYCBC` (with a signed Couchbase CLA / Gerrit account if submitting changes) asking Couchbase to add `manylinux_riscv64` `cp311-abi3` wheels to their internal Jenkins release pipeline.",
+        "Continue publishing `couchbase` `riscv64` wheels on `riseproject-dev/python-wheels` in the interim, updating the downstream recipe for `4.7.x` (`cp311-abi3` and `grpcio` from `pypi.riseproject.dev`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes needed in `couchbase/couchbase-python-client` (`CMakeLists.txt`, `pycbc_build_setup.py`, `setup.py`). Both `riscv64` build failures originate in the `deps/couchbase-cxx-client` submodule (`cmake/CompilerWarnings.cmake`) and its CPM-pinned `taocpp/json` `1.0.0-beta.14` dependency.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "The `pytest` suite (`tests/`, `couchbase/tests/`, `acouchbase/tests/`, `txcouchbase/tests/`) requires a live Couchbase Server (which has no `riscv64` build), and `.github/workflows/fit-test*.yml` runs only FIT testing via `couchbaselabs/fit-cli`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Official `cp311-abi3` wheels and PyPI releases are built and published on Couchbase's private internal Jenkins infrastructure, not by any workflow or script in `couchbase/couchbase-python-client`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`setuptools>=70.1`, `wheel`) and `setup.py` (`Py_LIMITED_API` `cp311-abi3`) are already architecture-neutral on Linux; `setup.py` adds `grpcio>=1.71.2` (`>=1.84.0` on 3.15), whose `riscv64` wheels are currently only on `pypi.riseproject.dev`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Official OS and architecture compatibility docs live in a separate repository (`couchbase/docs-sdk-python`, published to `docs.couchbase.com`) and would only be updated after Couchbase officially ships `riscv64` wheels.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No `riscv64` source fixes are needed in `src/*.cxx` or `src/transactions/*.cxx`; both native compilation issues are in `couchbase/couchbase-cxx-client` and `taocpp/json`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded GitHub pull request to `couchbase/couchbase-python-client` cannot advance official `riscv64` wheel support or fix `riscv64` source builds in this repository, so `park` is the correct decision.\n\n### 1. No wheel-building or release CI in this repository\n\nAll four workflows in `.github/workflows/` (`publish-fit-performer.yml`, `fit-test.yml`, `fit-test-release-preset.yml`, `prune-stale-images.yml`) are exclusively for FIT performer Docker images and FIT integration testing. Official `cp311-abi3` wheels (`manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, macOS, Windows) and PyPI uploads (`4.7.1`) are produced by Couchbase's private internal Jenkins (`Tested-by: Build Bot <build@couchbase.com>`). There is no workflow file, matrix, or release script in `couchbase/couchbase-python-client` to add `riscv64` to.\n\n### 2. Both `riscv64` compilation blockers live outside this repository\n\nDownstream `riseproject-dev/python-wheels` (`patches/couchbase/4.6.4/`) proved that building `couchbase` on `linux/riscv64` requires two C++ fixes, and both are still unfixed in the pinned submodule `deps/couchbase-cxx-client` (`a9acbdcc2451dcb1449f01e8b00e111984a2aa5d`) and on `couchbase/couchbase-cxx-client` `main`:\n\n- `couchbase/couchbase-cxx-client` `cmake/CompilerWarnings.cmake` enables `-Wcast-align` with `-Werror` without `-Wno-error=cast-align`, causing GCC on `riscv64` to fail in `core/io/mcbp_session.cxx:141:26`.\n- `couchbase/couchbase-cxx-client` `cmake/ThirdPartyDependencies.cmake` pins `taocpp/json` at `1.0.0-beta.14`, whose `include/tao/json/external/double.hpp` fails with `#error Target architecture was not detected as supported by Double-Conversion.` on `riscv64` (fixed on `taocpp/json` `main` in `91a480ff36259ed077545a64c04696062916bcbe`, not yet released).\n\nNeither file belongs to `couchbase/couchbase-python-client`. As shown by the Windows ARM64 precedent (`#64` and `couchbase/couchbase-cxx-client#844`), maintainer `@thejcfactor` expects architecture support to land in `couchbase/couchbase-cxx-client` first before Python wheels are scheduled in Jira (`PYCBC-*`).\n\n### 3. Gerrit + CLA-only contribution model\n\n`CONTRIBUTING.md`, `@cb-sdk-robot` on `#50`, and repository history confirm that 0 of 55 GitHub PRs have been merged on GitHub; 150 of 150 recent `master` commits merged through Gerrit (`review.couchbase.org`) with a signed Couchbase CLA and `Change-Id` trailer.\n\n### 4. Runtime dependency regression on `master` (`4.7.0+`)\n\nSince `4.6.4`, `couchbase` `4.7.0+` added `grpcio>=1.71.2` (`grpcio>=1.84.0; python_version>=\"3.15\"`) as a required runtime dependency in `setup.py`. Public PyPI (`grpcio==1.86.1`) ships no `riscv64` wheels (though `https://pypi.riseproject.dev/simple/grpcio/` hosts `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels up to `1.85.4`, so any downstream or CI environment testing `4.7.0+` on `riscv64` requires `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`).\n\n### Precedent and Fork Guards\n\nPyPI `4.7.1` publishes `manylinux2014_aarch64` alongside `manylinux2014_x86_64` and `musllinux_1_2_x86_64` from internal Jenkins. No fork guards exist in `.github/workflows/` because wheel builds are not in GitHub Actions.",
+      "why": [
+        "Official wheel builds and PyPI publishing run on Couchbase's private internal Jenkins, not in `.github/workflows/` of this repository.",
+        "Both `riscv64` C++ build blockers live in external repos (`couchbase/couchbase-cxx-client` and CPM-pinned `taocpp/json` `1.0.0-beta.14`).",
+        "Upstream merges exclusively via Gerrit (`review.couchbase.org`) with a signed Couchbase CLA; 0 of 55 GitHub PRs were merged on GitHub.",
+        "`couchbase` `4.7.0+` (`master`) requires `grpcio>=1.71.2` (`>=1.84.0` on 3.15), which lacks `riscv64` wheels on public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository docs and the official Python SDK documentation portal for any project blog channel; confirmed release announcements are published in official SDK release notes."
+        },
+        "findings": "`couchbase-python-client` does not maintain a dedicated project blog; official release announcements are published in `docs.couchbase.com/python-sdk/current/project-docs/sdk-release-notes.html`. The corporate marketing blog (`www.couchbase.com/blog/`) is not linked from the repository and returned HTTP 403 from Akamai WAF.",
+        "justification": "Neither the repository (`README.md`, `CONTRIBUTING.md`, `docs/`) nor the Python SDK docs link a project blog; all SDK release and platform announcements are published in the official SDK release notes on `docs.couchbase.com`.",
+        "queries": [
+          "Inspect fork/README.md, fork/CONTRIBUTING.md, fork/docs/using_the_python_sdk.rst, and docs.couchbase.com/python-sdk/current/project-docs/sdk-release-notes.html for project blog channels",
+          "pi-web-access fetch_content(https://www.couchbase.com/blog/?s=riscv) [corporate blog returns Akamai HTTP 403]"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no project blog; directs users to official documentation, Jira, Forums, and Discord.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/README.md#support-additional-resources"
+          },
+          {
+            "finding": "Official SDK release announcements and platform support changes are published here through `4.7.1`, with no RISC-V entries.",
+            "url": "https://docs.couchbase.com/python-sdk/current/project-docs/sdk-release-notes.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 7 GitHub Actions workflows (4 YAML files + 3 dynamic Dependabot/CodeQL workflows) and recent workflow runs in couchbase/couchbase-python-client, plus the workflow list in couchbase/couchbase-cxx-client."
+        },
+        "findings": "GitHub Actions in `couchbase/couchbase-python-client` does not build Python wheels, run pytest unit tests, or publish to PyPI. All four repository workflows (`publish-fit-performer.yml`, `fit-test.yml`, `fit-test-release-preset.yml`, `prune-stale-images.yml`) exist exclusively for Couchbase's Feature Integration Testing (FIT) performer image and test runs.\n\nEvery commit on `master` carries `Tested-by: Build Bot <build@couchbase.com>` and `Reviewed-on: https://review.couchbase.org/c/couchbase-python-client/+/<id>`, confirming that Gerrit verification, multi-architecture wheel builds (`manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, macOS, Windows), and PyPI publishing are executed on Couchbase's private internal build infrastructure outside this repository.",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows, owner=couchbase, repo=couchbase-python-client)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=couchbase, repo=couchbase-python-client, perPage=10)",
+          "github-authenticated actions_list(method=list_workflows, owner=couchbase, repo=couchbase-cxx-client)",
+          "Read all 4 files in fork/.github/workflows/ and inspect git log in fork/"
+        ],
+        "sources": [
+          {
+            "finding": "Builds and publishes the `python-fit-performer` Docker image on `ubuntu-latest` via `couchbaselabs/sdk-docker-build-action@v1`; does not build or publish Python wheels.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/.github/workflows/publish-fit-performer.yml"
+          },
+          {
+            "finding": "Runs scheduled/manual FIT integration tests via reusable workflow `couchbaselabs/fit-cli/.github/workflows/fit-cli.yaml@main`.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/.github/workflows/fit-test.yml"
+          },
+          {
+            "finding": "Calls `.github/workflows/fit-test.yml` weekly with the `op-multi-release` FIT preset.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/.github/workflows/fit-test-release-preset.yml"
+          },
+          {
+            "finding": "Prunes temporary `python-fit-performer` GHCR images older than 7 days on `ubuntu-latest`.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/.github/workflows/prune-stale-images.yml"
+          },
+          {
+            "finding": "Recent workflow runs on `master` are triggered by `ns-codereview` (Gerrit mirror) and commit messages carry `Tested-by: Build Bot <build@couchbase.com>`, confirming CI verification and wheel builds run on Couchbase's private internal Jenkins.",
+            "url": "https://github.com/couchbase/couchbase-python-client/actions/runs/50722633149"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository build, contributing, and Sphinx docs, searched couchbase/docs-sdk-python, and fetched the official Python SDK compatibility and installation documentation."
+        },
+        "findings": "Repository and official documentation confirm that:\n\n- Contributions must be submitted via Gerrit (`review.couchbase.org`) after signing the Couchbase CLA and installing the Gerrit `commit-msg` hook (`Change-Id`), and formatted with `pre-commit` (`autopep8`, `isort`, `flake8`, `ruff`, `mypy`, `clang-format`, `bandit`).\n- Source builds require CPython 3.11-3.15, a C++17 compiler, CMake >= 3.19, and either system OpenSSL or `PYCBC_USE_OPENSSL=OFF` for statically linked BoringSSL.\n- Official OS compatibility lists Linux (RHEL/OL 8-10, Ubuntu 24.04/26.04, Debian 11-13, SLES 12/15, AL2023, Alpine 3.21-3.24), Windows, macOS, and ARM (AWS Graviton), with no mention of RISC-V anywhere in `couchbase/couchbase-python-client` or `couchbase/docs-sdk-python`.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires Gerrit (`review.couchbase.org`), a signed Couchbase CLA, and `Change-Id` trailers for merged changes.",
+          "Official compatibility docs support CPython 3.11-3.15 on Linux, macOS, Windows, and ARM (AWS Graviton), with no mention of `riscv64`.",
+          "`BUILDING.md` documents offline wheel/sdist builds via `PYCBC_SET_CPM_CACHE=ON PYCBC_USE_OPENSSL=OFF`."
+        ],
+        "queries": [
+          "Read fork/CONTRIBUTING.md, fork/BUILDING.md, fork/README.md, fork/docs/using_the_python_sdk.rst, fork/docs/environment_variables.rst",
+          "github-authenticated search_code(query='riscv OR aarch64 OR manylinux repo:couchbase/docs-sdk-python')",
+          "pi-web-access fetch_content(https://docs.couchbase.com/python-sdk/current/project-docs/compatibility.html)",
+          "pi-web-access fetch_content(https://docs.couchbase.com/python-sdk/current/project-docs/sdk-full-installation.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Gerrit (`review.couchbase.org`) as the required code-review system with CLA agreement and `Change-Id` commit-msg hook, and lists reviewers Jared Casey, Dimitris Christodoulou, and Sergey Avseyev.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents C++17 compiler, CMake >= 3.18, Git, optional OpenSSL vs static BoringSSL (`PYCBC_USE_OPENSSL=OFF`), and `PYCBC_SET_CPM_CACHE=ON python setup.py configure_ext` for offline sdist builds.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/BUILDING.md"
+          },
+          {
+            "finding": "Official compatibility matrix lists Python 3.11-3.15 (CPython only), Linux distros, Windows, macOS, and notes ARM chips (AWS Graviton); does not mention RISC-V.",
+            "url": "https://docs.couchbase.com/python-sdk/current/project-docs/compatibility.html"
+          },
+          {
+            "finding": "Explains building from source requires a C++17 compiler (GCC >= 8.0) and CMake when no prebuilt wheel exists for a platform.",
+            "url": "https://docs.couchbase.com/python-sdk/current/project-docs/sdk-full-installation.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem project-reports/ and scanned the entire 182,762-byte projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `couchbase` or `couchbase-python-client` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified absence by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and scanning the entire `projects.yml` file at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` with zero matches for `couch`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports, fields=[name])",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml) and search for 'couch'",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 files; 0 files match `couchbase` or `couch`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Scanned all 182,762 bytes of `projects.yml`; 0 lines match `couch`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all official support and contribution channel links in README.md, CONTRIBUTING.md, and docs/using_the_python_sdk.rst."
+        },
+        "findings": "Couchbase Python SDK does not maintain a mailing list; its official community discussion channels are Jira (`PYCBC`), Couchbase Forums, and Discord.",
+        "justification": "Authoritative project sources (`README.md`, `CONTRIBUTING.md`, `docs/using_the_python_sdk.rst`) list Jira, Couchbase Forums, and Discord as the project's support channels and do not operate any mailing list.",
+        "queries": [
+          "Inspect fork/README.md (#support-additional-resources), fork/CONTRIBUTING.md, and fork/docs/using_the_python_sdk.rst for mailing list channels"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Jira (`issues.couchbase.com/projects/PYCBC`), Couchbase Discord, Couchbase Forums (`forums.couchbase.com`), and official docs; no mailing list exists.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/README.md#support-additional-resources"
+          },
+          {
+            "finding": "Directs contributors to Gerrit (`review.couchbase.org`), Jira (`PYCBC`), and Couchbase Forums (`couchbase.com/forums/c/python-sdk/10`); no mailing list exists.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all 150 most recent non-merge commits on master (with Gerrit review trailers), all maintainer comments on relevant GitHub issues (#56, #58, #61, #63, #64, #69) and PRs (#50, #52, #55), plus couchbase/couchbase-cxx-client#844."
+        },
+        "findings": "Across the last 150 non-merge commits on `master`, Jared Casey (`@thejcfactor`) authored 133 commits and reviewed 17, Dimitris Christodoulou reviewed 99 commits, and Sergey Avseyev (`@avsej`, C++ core maintainer) reviewed 26 commits (especially CMake and C++ core integration changes).\n\nMaintainer comments on `#64`, `#63`, `#58`, and `#56` show that the Python SDK is maintained by a small team that tracks platform/wheel additions through internal Couchbase Jira (`PYCBC-*`) and requires C++ core support in `couchbase/couchbase-cxx-client` first. Every merged commit goes through Gerrit (`review.couchbase.org`) with `Change-Id`, `Reviewed-on`, `Reviewed-by`, and `Tested-by: Build Bot` trailers.",
+        "highlights": [
+          "All merges go through Gerrit (`review.couchbase.org`) with a signed CLA; 0 of 55 GitHub PRs were merged on GitHub.",
+          "Jared Casey (`@thejcfactor`), Dimitris Christodoulou, and Sergey Avseyev (`@avsej`) own reviews across Python, CMake, and `couchbase-cxx-client`.",
+          "Per `#64`, new architecture wheels require `couchbase/couchbase-cxx-client` support first and internal Jira (`PYCBC-*`) scheduling for Jenkins wheel builds."
+        ],
+        "queries": [
+          "Analyze 150 recent non-merge commits on master in fork/ for authors, Reviewed-by, Reviewed-on, and Tested-by trailers",
+          "github-authenticated issue_read(method=get_comments) on #64, #69, #63, #61, #58, #56",
+          "github-authenticated pull_request_read(method=get_comments) on #55, #52, #50 and couchbase/couchbase-cxx-client#844",
+          "Read fork/CONTRIBUTING.md reviewer list"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly names Jared Casey, Dimitris Christodoulou, and Sergey Avseyev as the code reviewers on Gerrit.",
+            "url": "https://github.com/couchbase/couchbase-python-client/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Gerrit review of `PYCBC-2071` (`CMakeLists.txt` and `pycbc_build_setup.py`) authored by Jared Casey and reviewed by Sergey Avseyev (`@avsej`), verified by Build Bot.",
+            "url": "https://review.couchbase.org/c/couchbase-python-client/+/260840"
+          },
+          {
+            "finding": "Gerrit review of `PYCBC-2069` (`setup.py` Python 3.15 support) authored by Jared Casey and reviewed by Dimitris Christodoulou.",
+            "url": "https://review.couchbase.org/c/couchbase-python-client/+/258795"
+          },
+          {
+            "finding": "`@thejcfactor` responded to a new-architecture wheel request (Windows ARM64) by thanking the contributor for the `couchbase-cxx-client` PR, creating Jira `PYCBC-1716`, and noting no concrete timeline yet.",
+            "url": "https://github.com/couchbase/couchbase-python-client/issues/64#issuecomment-3374839001"
+          },
+          {
+            "finding": "`@cb-sdk-robot` enforces Gerrit registration and Couchbase CLA signing for all pull requests, auto-closing PRs without a CLA after 7 days.",
+            "url": "https://github.com/couchbase/couchbase-python-client/pull/50#issuecomment-1193368235"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 4.7.1, the RISE Python wheel index for couchbase and all runtime/build/test dependencies, GitHub releases/tags, and Couchbase org repositories."
+        },
+        "findings": "PyPI is the sole official distribution channel for `couchbase` (GitHub Releases is empty, and no public wheel-build repository exists under `org:couchbase`). `couchbase==4.7.1` publishes `cp311-abi3` wheels for `manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, macOS (`x86_64`, `arm64`), and `win_amd64`, plus an sdist, with no `riscv64` wheel.\n\nDependency audit for `4.7.1` / `master`:\n\n- Build requirements: `setuptools>=70.1` (`84.2.1`, pure-Python on PyPI), `wheel` (`0.48.0`, pure-Python on PyPI).\n- Runtime requirements: `typing-extensions>=4.14` (`4.16.0`, pure-Python), `certifi` (`2026.11.20`, pure-Python), `googleapis-common-protos>=1.63.1` (`1.76.0`, pure-Python), `protobuf>=5.29.0` (`7.37.1`, pure-Python on PyPI + native `riscv64` abi3 wheels on RISE), and `grpcio>=1.71.2` (`>=1.84.0` on Python 3.15; `1.86.1` on PyPI has NO `riscv64` wheel and NO pure-Python wheel, while `https://pypi.riseproject.dev/simple/grpcio/` hosts `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels up to `1.85.4`).\n- Test requirements (`test_requirements.txt`): `pytest`, `pytest-asyncio`, `pytest-rerunfailures`, `pytest-xdist`, `requests`, `Twisted`, `Faker`, `faker-vehicle` all ship pure-Python `py3-none-any` wheels on PyPI (though `grpcio` is also in `test_requirements.txt`).\n- Any future CI job installing or testing `couchbase>=4.7.0` on `riscv64` will need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` (or equivalent `UV_*` settings) for `grpcio` unless public PyPI gains `grpcio` `riscv64` wheels.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/couchbase/json and inspect 4.7.1 wheel filenames",
+          "Fetch https://pypi.riseproject.dev/simple/couchbase/, https://pypi.riseproject.dev/simple/grpcio/, https://pypi.riseproject.dev/simple/protobuf/",
+          "github-authenticated search_repositories(query='org:couchbase python OR build OR jenkins')",
+          "github-authenticated list_releases(owner=couchbase, repo=couchbase-python-client) and list_tags(owner=couchbase, repo=couchbase-python-client)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release (`4.7.1`) publishes 6 `cp311-abi3` wheels (`manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`) and `couchbase-4.7.1.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/project/couchbase/4.7.1/"
+          },
+          {
+            "finding": "RISE index publishes `4.6.3` and `4.6.4` `manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`); `4.7.x` is not yet published there.",
+            "url": "https://pypi.riseproject.dev/simple/couchbase/"
+          },
+          {
+            "finding": "RISE index publishes 81 `grpcio` `riscv64` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) up to `1.85.4` (`cp311`-`cp315`), whereas public PyPI (`grpcio==1.86.1`) has 0 `riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/grpcio/"
+          },
+          {
+            "finding": "RISE index publishes `protobuf` `cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels, and public PyPI (`protobuf==7.37.1`) also ships a pure-Python `py3-none-any` wheel.",
+            "url": "https://pypi.riseproject.dev/simple/protobuf/"
+          },
+          {
+            "finding": "GitHub Releases list is empty (`[]`); releases are tagged (`4.7.1` at `004c30b5`) and published to PyPI from Couchbase's private Jenkins pipeline.",
+            "url": "https://github.com/couchbase/couchbase-python-client/tags"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (4 conversation items, 0 plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#135 (0 comments), and the linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#135` (opened by `@luhenry`, no follow-up comments, no prior plans or attempts) nominated `couchbase/couchbase-python-client` based on `4.6.4` when its only runtime dependency was `typing-extensions`.\n\nInspecting the linked downstream recipe (`riseproject-dev/python-wheels/.github/workflows/build-couchbase.yml`) and its two patches for `4.6.4` reveals that both compilation fixes target external code outside `couchbase/couchbase-python-client`: `taocpp/json` `1.0.0-beta.14` inside the CPM cache and `cmake/CompilerWarnings.cmake` inside the `couchbase-cxx-client` submodule. Furthermore, upstream `master` (`4.7.0+`) has since added `grpcio>=1.71.2` (`>=1.84.0` on Python 3.15) to `install_requires`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#135",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=135)",
+          "github-authenticated get_file_contents for riseproject-dev/python-wheels .github/workflows/build-couchbase.yml and patches/couchbase/4.6.4/*"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting riscv64 upstreaming for `couchbase/couchbase-python-client` (`couchbase`), linking the `4.6.4` downstream recipe and patches; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/135"
+          },
+          {
+            "finding": "Downstream recipe builds an sdist with `PYCBC_SET_CPM_CACHE=ON PYCBC_USE_OPENSSL=OFF` and then builds `manylinux_2_39_riscv64` wheels with `cibuildwheel` and two patches, testing the C++ core directly because Couchbase Server has no riscv64 build.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-couchbase.yml"
+          },
+          {
+            "finding": "Patches CPM-cached `taocpp/json` `1.0.0-beta.14` (`include/tao/json/external/double.hpp`) to recognize `(defined(__riscv) && __riscv_xlen == 64)` (backport of `taocpp/json` commit `91a480ff36259ed077545a64c04696062916bcbe`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/couchbase/4.6.4/0001-Detect-riscv64-as-a-correct-double-operations-target.patch"
+          },
+          {
+            "finding": "Patches `deps/couchbase-cxx-client/cmake/CompilerWarnings.cmake` to add `-Wno-error=cast-align` so GCC on riscv64 does not fail on byte-buffer-to-header casts in `core/io/mcbp_session.cxx:141:26`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/couchbase/4.6.4/0002-Do-not-make-cast-align-fatal-on-strict-alignment-tar.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Exhaustively listed all 17 issues in couchbase/couchbase-python-client, all 9 issues in couchbase/couchbase-cxx-client, and queried both PYCBC and CXXCBC Jira projects for riscv."
+        },
+        "findings": "There are 0 RISC-V / `riscv64` issues across all 17 GitHub issues in `couchbase/couchbase-python-client`, all 9 GitHub issues in `couchbase/couchbase-cxx-client`, and both the `PYCBC` and `CXXCBC` Couchbase Jira trackers.\n\nThe closest platform-support precedent is `#64` (Windows ARM64 native wheels), where maintainer Jared Casey (`@thejcfactor`) confirmed that new architecture support starts in `couchbase/couchbase-cxx-client` and is tracked internally in Couchbase Jira (`PYCBC-1716`) for wheel publication.",
+        "queries": [
+          "github-authenticated search_issues(owner=couchbase, repo=couchbase-python-client, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=couchbase, repo=couchbase-python-client, query='arm64 aarch64 wheel linux architecture')",
+          "github-authenticated list_issues(owner=couchbase, repo=couchbase-python-client, perPage=20) [returned all 17 issues]",
+          "github-authenticated list_issues(owner=couchbase, repo=couchbase-cxx-client, perPage=30) [returned all 9 issues]",
+          "pi-web-access fetch_content(https://jira.issues.couchbase.com/rest/api/3/search/jql?jql=project%3DPYCBC%20AND%20text~riscv&fields=summary,status)",
+          "pi-web-access fetch_content(https://jira.issues.couchbase.com/rest/api/3/search/jql?jql=project%3DCXXCBC%20AND%20text~riscv&fields=summary,status)"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue requesting Windows ARM64 native wheels; `@thejcfactor` responded that `couchbase-cxx-client` changes are needed first and opened Jira `PYCBC-1716` with no concrete timeline.",
+            "url": "https://github.com/couchbase/couchbase-python-client/issues/64"
+          },
+          {
+            "finding": "Closed issue requesting Python 3.15 wheels; `@thejcfactor` explained that `4.7.0` adopted `Py_LIMITED_API` (`cp311-abi3`) so published wheels cover Python 3.11-3.15.",
+            "url": "https://github.com/couchbase/couchbase-python-client/issues/69"
+          },
+          {
+            "finding": "Open issue requesting free-threaded Python support; `@thejcfactor` logged Jira `PYCBC-1702` for pathfinding.",
+            "url": "https://github.com/couchbase/couchbase-python-client/issues/63"
+          },
+          {
+            "finding": "Jira query for `project=PYCBC AND text~riscv` returned 0 issues (`isLast: true`).",
+            "url": "https://jira.issues.couchbase.com/rest/api/3/search/jql?jql=project%3DPYCBC%20AND%20text~riscv&fields=summary,status"
+          },
+          {
+            "finding": "Jira query for `project=CXXCBC AND text~riscv` returned 0 issues (`isLast: true`).",
+            "url": "https://jira.issues.couchbase.com/rest/api/3/search/jql?jql=project%3DCXXCBC%20AND%20text~riscv&fields=summary,status"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched and listed all 55 GitHub PRs in couchbase/couchbase-python-client, inspected Gerrit change lists for both couchbase-python-client and couchbase-cxx-client for riscv/cast-align, and read couchbase/couchbase-cxx-client#844."
+        },
+        "findings": "No RISC-V pull requests or Gerrit changes exist in `couchbase/couchbase-python-client` or `couchbase/couchbase-cxx-client`.\n\nCrucially, 0 of the 55 historical GitHub PRs in `couchbase/couchbase-python-client` have been merged on GitHub (`merged: false` on every PR). All accepted changes go through Couchbase's Gerrit server (`review.couchbase.org`), where `@cb-sdk-robot` enforces a signed Couchbase CLA and Gerrit `Change-Id` trailers.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=couchbase, repo=couchbase-python-client, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=couchbase, repo=couchbase-python-client, query='arm64 OR aarch64 OR wheel OR cibuildwheel OR manylinux')",
+          "github-authenticated list_pull_requests(owner=couchbase, repo=couchbase-python-client, state=all, page=1..2, perPage=30)",
+          "github-authenticated pull_request_read(owner=couchbase, repo=couchbase-cxx-client, pullNumber=844, method=get/get_comments)",
+          "pi-web-access fetch_content(https://review.couchbase.org/changes/?q=project:couchbase-python-client+riscv)",
+          "pi-web-access fetch_content(https://review.couchbase.org/changes/?q=project:couchbase-cxx-client+(riscv+OR+cast-align)&n=10)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest GitHub PR in the repository (May 2024); closed unmerged after `@thejcfactor` fixed it via Jira `PYCBC-1596` and Gerrit.",
+            "url": "https://github.com/couchbase/couchbase-python-client/pull/55"
+          },
+          {
+            "finding": "Closed unmerged on GitHub after contributor resubmitted the patch on Gerrit (`review.couchbase.org/c/couchbase-python-client/+/190704`).",
+            "url": "https://github.com/couchbase/couchbase-python-client/pull/52"
+          },
+          {
+            "finding": "`@cb-sdk-robot` commented that Couchbase uses Gerrit (`review.couchbase.org`) with a required CLA and auto-closes PRs without a CLA after 7 days; closed unmerged.",
+            "url": "https://github.com/couchbase/couchbase-python-client/pull/50"
+          },
+          {
+            "finding": "Community PR for Windows ARM64 support in `couchbase-cxx-client`, reviewed by `@avsej` and closed unmerged in July 2026.",
+            "url": "https://github.com/couchbase/couchbase-cxx-client/pull/844"
+          },
+          {
+            "finding": "Gerrit REST query returned 0 changes mentioning `riscv` in `couchbase-python-client`.",
+            "url": "https://review.couchbase.org/changes/?q=project:couchbase-python-client+riscv"
+          },
+          {
+            "finding": "Gerrit REST query returned 0 changes mentioning `riscv` or `cast-align` in `couchbase-cxx-client`.",
+            "url": "https://review.couchbase.org/changes/?q=project:couchbase-cxx-client+(riscv+OR+cast-align)&n=10"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the official Couchbase Python SDK portal pages on docs.couchbase.com (start-using-sdk, compatibility, and release notes through 4.7.1)."
+        },
+        "findings": "The official Couchbase Python SDK documentation site (`docs.couchbase.com/python-sdk/current/`) confirms `4.7.1` (16 December 2026) is the current release, targeting Python 3.11-3.15 via `cp311-abi3` wheels and adding the `couchbase2://` gRPC transport in `4.7.0`. Neither the compatibility page nor the release notes mention RISC-V or `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://docs.couchbase.com/python-sdk/current/hello-world/start-using-sdk.html)",
+          "pi-web-access fetch_content(https://docs.couchbase.com/python-sdk/current/project-docs/sdk-release-notes.html)",
+          "pi-web-access fetch_content(https://docs.couchbase.com/python-sdk/current/project-docs/compatibility.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official Python SDK quickstart requires Python 3.11+ and installs `couchbase` from PyPI.",
+            "url": "https://docs.couchbase.com/python-sdk/current/hello-world/start-using-sdk.html"
+          },
+          {
+            "finding": "Release notes through `4.7.1` (16 December 2026) document `couchbase2://` (gRPC/Protostellar) added in `4.7.0`, `Py_LIMITED_API` stable ABI wheels, and Python 3.15 support, with no RISC-V support or roadmap.",
+            "url": "https://docs.couchbase.com/python-sdk/current/project-docs/sdk-release-notes.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`couchbase/couchbase-python-client` is the official Python SDK for Couchbase (`couchbase` on PyPI, latest release `4.7.1`), built as a CMake + setuptools C++17 extension (`pycbc_core`) using CPython's Stable ABI (`Py_LIMITED_API` targeting `cp311-abi3`) on top of the `deps/couchbase-cxx-client` git submodule (`couchbase/couchbase-cxx-client`, pinned at `a9acbdcc2451dcb1449f01e8b00e111984a2aa5d`).\n\nPublic PyPI publishes `cp311-abi3` binary wheels for `manylinux2014_x86_64`, `manylinux2014_aarch64`, `musllinux_1_2_x86_64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, and `win_amd64`, plus a source tarball, with no `riscv64` wheels. Downstream RISE (`riseproject-dev/python-wheels`) builds `4.6.3` and `4.6.4` `manylinux_2_39_riscv64` wheels using two patches that both target files outside `couchbase/couchbase-python-client`: `deps/couchbase-cxx-client/cmake/CompilerWarnings.cmake` (demoting `-Werror=cast-align` on strict-alignment targets) and CPM-fetched `taocpp/json` `1.0.0-beta.14` (`include/tao/json/external/double.hpp` missing riscv64 detection).\n\nThis contribution is recommended to `park` for four structural reasons:\n\n- Official wheel builds and PyPI releases do not live in GitHub Actions or this repository; `.github/workflows/` contains only FIT performer Docker image and FIT test workflows, while wheel builds and releases run on Couchbase's private internal Jenkins infrastructure.\n- Both `riscv64` C++ compilation blockers live in external repositories (`couchbase/couchbase-cxx-client` and its CPM dependency `taocpp/json`), neither of which can be patched directly inside `couchbase/couchbase-python-client`.\n- `couchbase/couchbase-python-client` does not merge GitHub pull requests (0 of 55 PRs merged on GitHub; 150 of 150 recent `master` commits merged via Gerrit at `review.couchbase.org` with a signed Couchbase CLA and `Change-Id` trailer).\n- Since `4.7.0` (`master`), `couchbase` requires `grpcio>=1.71.2` (`>=1.84.0` on Python 3.15) at runtime for `couchbase2://`, and `grpcio` has no `riscv64` wheels on public PyPI (only on `https://pypi.riseproject.dev/simple`).",
+    "tracking_issue_description_digest": "61f337c1e8234a3c54b44944b7f726dee90075cbf1574251b0d51e4983bbc8ce"
+  },
+  "digests": {
+    "artifact": "sha256:965dded216d9617227989f8a082a68a8ae3853a05f1241169f1bdf060578b049"
+  },
+  "evidence_id": "plan-couchbase--couchbase-python-client--135-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommended park for couchbase/couchbase-python-client: (1) official cp311-abi3 wheels and PyPI releases (4.7.1, no riscv64 wheel) are built on Couchbase's private internal Jenkins rather than in .github/workflows/ (which only runs FIT performer Docker builds and FIT tests); (2) both riscv64 C++ compilation blockers live outside this repository in the deps/couchbase-cxx-client submodule (cmake/CompilerWarnings.cmake -Werror=cast-align) and its CPM-pinned taocpp/json 1.0.0-beta.14 (missing riscv64 in double.hpp); (3) upstream merges exclusively via Gerrit (review.couchbase.org) with a signed Couchbase CLA (0/55 GitHub PRs merged); and (4) 4.7.0+ (master) added grpcio>=1.71.2 (>=1.84.0 on Python 3.15), which has no riscv64 wheels on public PyPI."
+}

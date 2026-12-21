@@ -1,0 +1,727 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "get-convex--convex-py/134",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "sha": "ef244123eb79f2f7a7e75d99086184180e6d0018",
+              "version": "v1"
+            }
+          ],
+          "generator": "maturin generate-ci github",
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        platform:\n          - runner: ubuntu-22.04\n            target: x86_64\n          - runner: ubuntu-22.04\n            target: x86\n          - runner: ubuntu-22.04\n            target: aarch64\n          - runner: ubuntu-22.04\n            target: armv7\n          - runner: ubuntu-22.04\n            target: s390x\n          - runner: ubuntu-22.04\n            target: ppc64le",
+          "origin": "generated",
+          "path": ".github/workflows/python-client-build.yml",
+          "proposed_change": "           - runner: ubuntu-22.04\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "windows-large-runner"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "PyO3/maturin-action@v1 (maturin-version: v1.16.0)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update OS versions used by the convex-py CI (#52409)",
+          "Time out the convex-py CI checks after 10 minutes, not 24 hours (#52406)",
+          "Pin GHA dependencies to commit hashes (#50807)",
+          "ci(windows): fix VS2026 cmake build failure (Ninja generator) + Defender excludes (#53312)",
+          "chore(gha): update docker actions (#64053)"
+        ],
+        "observations": "Commits on `main` are synced via Copybara from Convex's internal monorepo (which appends `GitOrigin-RevId:` trailers automatically; external contributors should not add that trailer). Imperative sentence-case titles are the norm (89% start with an uppercase letter, 10% use lowercase conventional-commit prefixes like `ci(windows):` or `chore(gha):`), with no trailing period and no DCO `Signed-off-by:` requirement. Keep the contribution to a single clean commit.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci",
+            "chore(gha)",
+            "convex-py CI"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on main ending at fc7a3e65a6feb42579ae804030b9fc029df00ec4"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` ending at `fc7a3e65a6`: median subject length 45 chars, p90 71 chars, max 92 chars, 0 trailing periods, 0 Signed-off-by trailers, 89% capitalized first word.",
+            "url": "https://github.com/convex/convex-py/commits/main"
+          },
+          {
+            "finding": "All 14 commits touching `.github/workflows/python-client-build.yml` use short imperative titles (occasionally prefixed with `ci(...)` or `chore(gha):` or `convex-py CI:`) and are squash-merged from Convex's monorepo.",
+            "url": "https://github.com/convex/convex-py/commits/main/.github/workflows/python-client-build.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 92,
+          "median": 45,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Welcomes community PRs, recommends keeping PRs small and discussing large changes on Convex Discord first, requires ruff formatting for Python and prettier formatting for Markdown, and documents local development with Rust, `uv run maturin dev --uv`, and `uv run pytest`.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/CONTRIBUTING.md"
+          },
+          {
+            "path": "PUBLISHING.md",
+            "summary": "Documents that PyPI releases are published by the `python-client-build` GitHub Actions workflow and provides manual TestPyPI testing instructions.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/PUBLISHING.md"
+          }
+        ],
+        "instructions": [
+          "Format Python files with ruff.",
+          "Format Markdown files with prettier.",
+          "Keep community PRs small and focused; discuss larger API or architectural changes on Convex Discord first.",
+          "Build and test locally with `uv run maturin dev --uv` and `uv run pytest` when modifying Python or Rust code.",
+          "Include the third-party contributor redistribution confirmation from the organization PR template when opening an upstream PR."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "PUBLISHING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents formatting tools (ruff for Python, prettier for Markdown), local build/test commands (`uv run maturin dev --uv`, `uv run pytest`), and preference for small, focused community PRs.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Explains release deployment via `python-client-build.yml` and optional TestPyPI verification.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/PUBLISHING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "convex/.github/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Organization-level default PR template inherited by `convex/convex-py` (confirmed in PRs `#4` and `#10`), containing a description placeholder and a third-party contributor redistribution confirmation.",
+            "url": "https://github.com/convex/.github/blob/d7fdfbec9655415cc485905a134ed2a526cbd4b0/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "No repo-local PR template exists in `convex/convex-py`; `.github/` contains only `workflows/python-client-build.yml`.",
+            "url": "https://github.com/convex/convex-py/tree/fc7a3e65a6feb42579ae804030b9fc029df00ec4/.github"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Include the third-party contributor redistribution confirmation: 'By submitting this pull request, I confirm that you can use, modify, copy, and redistribute this contribution, under the terms of your choice.'"
+            ],
+            "content": "<!-- Describe your PR here. -->\n\n\n\n<!--\n  The following applies to third-party contributors.\n  Convex employees and contractors can delete or ignore.\n-->\n\n----\n\nBy submitting this pull request, I confirm that you can use, modify, copy, and redistribute this contribution, under the terms of your choice.\n",
+            "path": "convex/.github/.github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/convex/.github/blob/d7fdfbec9655415cc485905a134ed2a526cbd4b0/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs (`commit 6413fd7`).",
+          "Keep the workflow change minimal and consistent with existing `s390x`/`ppc64le` matrix entries on `ubuntu-22.04`.",
+          "Ensure the new `riscv64` job passes cleanly within the job timeout and uploads valid `riscv64` wheel artifacts."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python-client-build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects small, minimal diffs that keep the `python-client-build` workflow reliable for PyPI releases without breaking existing targets.",
+                "login": "nipunn1313",
+                "review_urls": [
+                  "https://github.com/convex/convex-py/pull/10#pullrequestreview-3799863467",
+                  "https://github.com/convex/convex-py/commit/66b59eb176923442546277eb757b642368cb517e"
+                ],
+                "role": "Collaborator / Python client maintainer"
+              },
+              {
+                "expectations": "Enforces bounded job runtimes (`timeout-minutes: 10`) and current runner images in `python-client-build.yml`.",
+                "login": "Nicolapps",
+                "review_urls": [
+                  "https://github.com/convex/convex-py/commit/d78d20a991c19cf02f6932539a612faf258da9ac",
+                  "https://github.com/convex/convex-py/commit/8754b586e6332164ed09172bdc503bce1bad052d"
+                ],
+                "role": "Convex CI maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/python-client-build.yml",
+          "PR reviews on convex/convex-py"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists; workflow changes are authored/maintained by `@nipunn1313`, `@Nicolapps`, `@gautamg795`, `@goffrie`, and `@billf`.",
+            "url": "https://github.com/convex/convex-py/commits/main/.github/workflows/python-client-build.yml"
+          },
+          {
+            "finding": "`@nipunn1313` reviews and merges external PRs on `convex/convex-py`.",
+            "url": "https://github.com/convex/convex-py/pull/10#pullrequestreview-3799863467"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "get-convex--convex-py/134",
+    "dependency_graph": {
+      "assessment": "`convex` `0.8.1` has a single direct runtime dependency (`requests`), zero reverse dependencies in the graph, and all transitive Python dependencies are pure-Python on PyPI. Comparing the graph with `./fork/pyproject.toml` confirms `requests>=2.33.0,<3` is the sole runtime dependency (`chardet` and `pysocks` are optional extras of `requests`). The project graph does not model PEP 517 build-system requirements (`maturin>=1.2,<2.0`), `[dependency-groups].dev` (`pytest`, `mypy`, `twine`, `pytest-profiling`, `types-requests`, `typing-extensions`), or Cargo/Rust crate dependencies (`convex = \"=0.11.1\"`, `pyo3 = \"0.29\"`, `openssl-src = \"300.6.1+3.6.3\"`), which were audited directly from `pyproject.toml`, `uv.lock`, `Cargo.toml`, and `Cargo.lock`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/convex",
+      "query": {
+        "sparql_direct_and_transitive": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?dep2 WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/convex/0.8.1> core:directlyDependsOn ?dep . OPTIONAL { ?depVer core:isVersionOf ?dep . ?depVer core:directlyDependsOn ?dep2 . } } LIMIT 100",
+        "sparql_reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/convex> . } LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/requests"
+        ],
+        "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/convex/0.8.1",
+        "reverse_dependencies": [],
+        "transitive_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/certifi",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/charset-normalizer",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/idna",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/urllib3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/chardet",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pysocks"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`convex` is the official Python client for Convex, wrapping the `convex` Rust crate with PyO3 and maturin.",
+      "PyPI release `0.8.1` ships 27 wheels across Linux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`), macOS and Windows, with no `riscv64` wheels.",
+      "Pinned `PyO3/maturin-action` (`v1.51.0`) supports `target: riscv64` on `ubuntu-22.04` via `manylinux_2_31-cross:riscv64`, matching `s390x` and `ppc64le`.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `.github/workflows/python-client-build.yml` and validate wheel builds on the fork."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Nipunn Koorapati (`@nipunn1313`)",
+        "role": "Collaborator and active maintainer who reviews community PRs, triggers releases, and maintains `python-client-build.yml`.",
+        "sources": [
+          "https://github.com/convex/convex-py/pull/10#pullrequestreview-3799863467",
+          "https://github.com/convex/convex-py/commit/66b59eb176923442546277eb757b642368cb517e"
+        ]
+      },
+      {
+        "name": "Thomas Ballinger (`@thomasballinger`)",
+        "role": "Contributor and maintainer who reviews and imports community Python client PRs.",
+        "sources": [
+          "https://github.com/convex/convex-py/pull/4#pullrequestreview-2408930140",
+          "https://github.com/convex/convex-py/pull/3"
+        ]
+      },
+      {
+        "name": "Nicolas Ettlin (`@Nicolapps`)",
+        "role": "Convex engineer maintaining `convex-py` CI runner versions, timeouts, and dependency lockfiles.",
+        "sources": [
+          "https://github.com/convex/convex-py/commit/8754b586e6332164ed09172bdc503bce1bad052d",
+          "https://github.com/convex/convex-py/commit/d78d20a991c19cf02f6932539a612faf258da9ac"
+        ]
+      },
+      {
+        "name": "Gautam Gupta (`@gautamg795`)",
+        "role": "Convex engineer maintaining `convex-py` CI build fixes and Python lint configuration.",
+        "sources": [
+          "https://github.com/convex/convex-py/commit/a76c54fad4214048128eca2a2e7796ebfeb2340b",
+          "https://github.com/convex/convex-py/commit/7d9af8d98a4e7f1c91af0bfc46d3eadd84debc02"
+        ]
+      },
+      {
+        "name": "Christian Wyglendowski (`@dowski`)",
+        "role": "Convex engineer who publishes `convex` Rust crate releases (`convex-rs`) consumed by `convex-py`.",
+        "sources": [
+          "https://github.com/convex/convex-py/commit/9cd92c964bca8bba3637b9f3f15286814015d647",
+          "https://crates.io/api/v1/crates/convex/0.11.1"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development builds the PyO3 Rust extension in-place with `uv run maturin dev --uv` and runs tests with `uv run pytest` (configured in `pyproject.toml` with `addopts = \"--doctest-modules\"` and `testpaths = [\"tests\", \"integration\", \"convex\"]`; note `tests/` is omitted from the synced public repository). CI runs a single workflow `.github/workflows/python-client-build.yml` (`Python Client Build`) on `push` to `main`/`master`, `pull_request`, tags matching `convex-py/*`, and `workflow_dispatch`. It builds `cp39-abi3` and `cp314-cp314t` wheels across `linux` (`manylinux: auto`), `musllinux` (`manylinux: musllinux_1_2`), `windows`, `macos`, and `sdist` jobs using `PyO3/maturin-action` (`maturin-version: v1.16.0`), and publishes all artifacts to PyPI in the `release` job on `convex-py/*` tags.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.8.1 publishes 28 files (1 sdist `convex-0.8.1.tar.gz` and 27 wheels covering manylinux x86_64/i686/aarch64/armv7l/s390x/ppc64le, musllinux x86_64/i686/aarch64/armv7l, macOS x86_64/arm64, and Windows x64/x86/arm64) with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "convex",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/convex/0.8.1/"
+        },
+        {
+          "evidence": "Downstream index hosts `convex-0.8.1-cp39-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` (plus 0.7.0 and 0.8.0) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/convex/"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools; `rust-toolchain` pins `nightly-2026-06-28` (`targets = [\"wasm32-wasip1\"]`) and `Cargo.toml` uses Rust edition 2024 with `pyo3` `0.29` (`abi3-py39`), `convex` `=0.11.1`, and `native-tls-vendored` (`openssl-src` `300.6.1+3.6.3`, `openssl-sys` `0.9.117`). Pinned `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) maps `target: riscv64` on `ubuntu-22.04` with `manylinux: auto` to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (and `manylinux: 2_39` to `quay.io/pypa/manylinux_2_39_riscv64:latest`). Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python wheels for `requests` and all its transitive dependencies."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/python-client-build.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `riscv64` matrix entry to `.github/workflows/python-client-build.yml` on the fork branch `riscv64-dev`.",
+        "Run `Python Client Build` CI on the fork and confirm `linux (ubuntu-22.04, riscv64)` succeeds and uploads valid `riscv64` wheel artifacts.",
+        "Prepare a single clean commit with the organization PR template redistribution confirmation for upstream review by `@nipunn1313`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding `{runner: ubuntu-22.04, target: riscv64}` to the `linux` job matrix in `.github/workflows/python-client-build.yml` enables `manylinux` `riscv64` wheel builds via the already-pinned `PyO3/maturin-action` (`v1.51.0`). Any `riscv64`-specific adjustment to `before-script-linux`, `manylinux` policy, free-threaded wheel handling, or `timeout-minutes` is also contained in this single file.",
+          "paths": [
+            ".github/workflows/python-client-build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No test files or test workflows exist in the public repository (`tests/` is excluded from the Copybara export, and `.github/workflows/python-client-build.yml` has no test job). Wheel smoke testing can be verified on the built artifact without modifying repository test files.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/python-client-build.yml` automatically downloads all `wheels-*/*` artifacts (`wheels-linux-riscv64`), attests build provenance, and uploads them to PyPI on `convex-py/*` tags without separate release scripts or repositories.",
+          "paths": [
+            ".github/workflows/python-client-build.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.2,<2.0`, `requests>=2.33.0,<3`) and `Cargo.toml` (`pyo3` `0.29` `abi3-py39`, `convex = \"=0.11.1\"`) are architecture-independent and already build `manylinux_riscv64` wheels cleanly in `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `CONTRIBUTING.md`, `PUBLISHING.md`, and `docs.convex.dev/client/python` do not list a CPU architecture table, and `CHANGELOG.md` is updated only on release version bumps.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected all files in `src/` (`lib.rs`, `client/mod.rs`, `query_result.rs`, `subscription.rs`) and `python/`; none contain `cfg(target_arch)`, assembly, or `unsafe` blocks, and downstream `python-wheels` builds `convex` `0.8.1` on `riscv64` without source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` change to `.github/workflows/python-client-build.yml` can add official `riscv64` wheel builds and PyPI publication to `convex/convex-py`.\n\n- **Release coverage**: PyPI release `0.8.1` publishes 27 wheels (`cp39-abi3` and `cp314-cp314t`) across manylinux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`), musllinux (`x86_64`, `i686`, `aarch64`, `armv7l`), macOS, and Windows, plus an sdist, with no `riscv64` wheels.\n- **Build system and dependencies**: `convex` uses `maturin>=1.2,<2.0` (pinned to `v1.16.0` in CI) and PyO3 `0.29` (`abi3-py39`) wrapping `convex` `=0.11.1` with `native-tls-vendored` (`openssl-src` `300.6.1+3.6.3`). Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python wheels for `requests` and all transitive/dev dependencies; no RISE extra index is needed. `src/` contains zero architecture-specific code, and RISE's downstream `python-wheels` workflow already builds `convex` `0.8.1` for `manylinux_riscv64` without source patches.\n- **Release graph and fork guards**: `.github/workflows/python-client-build.yml` builds all platform wheels on `pull_request` and `push` to `main`/`master` with no fork guards, and publishes `wheels-*/*` to PyPI in the `release` job on `convex-py/*` tags.\n- **Architecture precedent**: All Linux targets (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) run on `ubuntu-22.04` via `PyO3/maturin-action` cross-compilation (`manylinux: auto`), NOT dedicated native runners. `s390x` and `ppc64le` appear in `linux` only (omitted from `musllinux`, and rustup has no riscv64 musl toolchain). At the pinned SHA `e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`), `PyO3/maturin-action` already maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n- **Risks to verify on fork CI**: Verify that (1) `before-script-linux` (`apt-get install -y libssl-dev openssl pkg-config`) and `openssl-src` cross-compilation succeed inside `manylinux_2_31-cross:riscv64`, (2) `python3.14t` is available in that container for the `Build free-threaded wheels` step (otherwise adjust that step or `manylinux` policy for `riscv64` within `.github/workflows/python-client-build.yml`), and (3) the job completes within `timeout-minutes: 10` (`s390x` completed in 4m42s on run `49158771472`).",
+      "required_changes": [
+        "Add `- runner: ubuntu-22.04` / `target: riscv64` to the `linux` job matrix in `.github/workflows/python-client-build.yml`.",
+        "Verify on fork CI that both `Build wheels` (`cp39-abi3`) and `Build free-threaded wheels` (`cp314t`) succeed within the job timeout and produce valid `riscv64` manylinux wheels; adjust `manylinux` policy or free-threaded step handling for `riscv64` in `.github/workflows/python-client-build.yml` only if the container lacks `python3.14t`."
+      ],
+      "why": [
+        "PyPI release `0.8.1` ships wheels for 6 Linux architectures including `s390x` and `ppc64le`, but omits `riscv64`.",
+        "Pinned `PyO3/maturin-action` (`v1.51.0`) already supports `target: riscv64` cross-compilation on `ubuntu-22.04` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+        "All build, runtime, and dev dependencies have `riscv64` or pure-Python wheels on public PyPI, and `convex` `0.8.1` already compiles cleanly on `riscv64` downstream."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Convex blog (stack.convex.dev) article index and news.convex.dev release blog referenced in CHANGELOG.md."
+        },
+        "findings": "Official Convex blogs (`stack.convex.dev` and `news.convex.dev`) cover Convex platform releases and Python/Rust usage examples, with no posts restricting or discussing `riscv64` support.",
+        "queries": [
+          "fetch_content on https://stack.convex.dev/ and https://stack.convex.dev/articles",
+          "fetch_content on https://news.convex.dev/"
+        ],
+        "sources": [
+          {
+            "finding": "Checked article listings for Python client, wheels, and RISC-V; found Python client usage posts (e.g., RunPod GPU workers) and Rust client posts, but no RISC-V or wheel-packaging policy posts.",
+            "url": "https://stack.convex.dev/articles"
+          },
+          {
+            "finding": "Release news site referenced by CHANGELOG.md; contains no RISC-V or Python wheel architecture announcements.",
+            "url": "https://news.convex.dev/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 14 commits touching .github/workflows/python-client-build.yml, recent workflow runs (95 total), and all jobs of the latest passing run 49158771472."
+        },
+        "findings": "`.github/workflows/python-client-build.yml` is the sole workflow in `convex/convex-py`, originally generated by `maturin generate-ci github` and maintained via Copybara commits from Convex's monorepo. All actions are pinned by full commit SHA (`commit 6413fd7`). All Linux architectures (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) share `runner: ubuntu-22.04` and cross-compile via `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) with `maturin-version: v1.16.0` and `sccache: \"true\"`. `s390x` and `ppc64le` are included in `linux` (`manylinux: auto`) only, not in `musllinux`. There are no fork guards preventing PR/push wheel builds on forks; only `release` (`refs/tags/` or `workflow_dispatch`) and `Publish to PyPI` (`refs/tags/convex-py/`) are gated.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on convex/convex-py",
+          "github-authenticated list_commits(path='.github/workflows/python-client-build.yml') on convex/convex-py",
+          "github-authenticated get_file_contents on PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b (src/index.ts)"
+        ],
+        "sources": [
+          {
+            "finding": "Generated from `maturin generate-ci github`; `linux` job builds `x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le` on `ubuntu-22.04` with `manylinux: auto`, `maturin-version: v1.16.0`, `sccache: true`, and `timeout-minutes: 10`. No fork guards on build jobs.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/.github/workflows/python-client-build.yml"
+          },
+          {
+            "finding": "Latest run on `main` (`fc7a3e65a6`) succeeded; `linux (ubuntu-22.04, s390x)` completed in 4m42s (3m42s for `cp39-abi3`, 53s for `cp314t`) using cross-compilation on `ubuntu-22.04`.",
+            "url": "https://github.com/convex/convex-py/actions/runs/49158771472"
+          },
+          {
+            "finding": "Maintainer `@Nicolapps` added `timeout-minutes: 10` to all build jobs to prevent hung jobs from running 24 hours.",
+            "url": "https://github.com/convex/convex-py/commit/d78d20a991c19cf02f6932539a612faf258da9ac"
+          },
+          {
+            "finding": "The exact commit pinned in `convex-py` (`v1.51.0`) already maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `manylinux: auto`.",
+            "url": "https://github.com/PyO3/maturin-action/commit/e83996d129638aa358a18fbd1dfb82f0b0fb5d3b"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository Markdown documentation (README.md, CONTRIBUTING.md, PUBLISHING.md, CHANGELOG.md) and official Convex Python documentation pages."
+        },
+        "findings": "Repository and official docs (`README.md`, `CONTRIBUTING.md`, `PUBLISHING.md`, `CHANGELOG.md`, `docs.convex.dev/client/python`, `docs.convex.dev/quickstart/python`) do not maintain an explicit platform or CPU architecture support table. `CONTRIBUTING.md` welcomes small, focused community PRs and specifies ruff/prettier formatting and `uv run maturin dev --uv` / `uv run pytest`. `PUBLISHING.md` confirms PyPI deployment flows through `.github/workflows/python-client-build.yml`.",
+        "highlights": [
+          "Neither repo docs nor `docs.convex.dev/client/python` list a CPU architecture table, so adding `riscv64` wheels needs no doc changes.",
+          "`CONTRIBUTING.md` welcomes small community PRs, notes Python uses ruff and Markdown uses prettier, and directs general questions to Discord.",
+          "`PUBLISHING.md` confirms PyPI releases are driven by the `python-client-build` GitHub Actions workflow."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/PUBLISHING.md, ./fork/CHANGELOG.md",
+          "fetch_content on https://docs.convex.dev/client/python and https://docs.convex.dev/quickstart/python"
+        ],
+        "sources": [
+          {
+            "finding": "Welcomes community PRs; requires ruff for Python formatting and prettier for Markdown formatting; notes local build/test uses `uv run maturin dev --uv` and `uv run pytest`.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/CONTRIBUTING.md"
+          },
+          {
+            "finding": "States production PyPI releases use the `python-client-build` workflow and documents manual TestPyPI upload steps.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/PUBLISHING.md"
+          },
+          {
+            "finding": "Links to the Python Quickstart, PyPI `convex` package, and GitHub repository without listing a per-architecture support matrix.",
+            "url": "https://docs.convex.dev/client/python"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full directory listing of riseproject-dev/sw-ecosystem/project-reports and full-text case-insensitive search for 'convex' in riseproject-dev/sw-ecosystem/projects.yml."
+        },
+        "findings": "No ecosystem report exists for `convex` or `convex-py` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified both the complete 584-file listing of `riseproject-dev/sw-ecosystem/project-reports` and a full-text search of `riseproject-dev/sw-ecosystem/projects.yml`; neither contains an entry for `convex` or `convex-py`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/project-reports (584 entries)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/projects.yml (182680 bytes)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 report files in `project-reports`; zero files matched `convex` or `convex-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched full 182 KB `projects.yml` for `convex`; zero matching entries found.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all official project community links in README.md, CONTRIBUTING.md, and convex.dev/community."
+        },
+        "findings": "Convex does not operate a public mailing list; all community discussion is hosted on the Convex Discord server and GitHub issues.",
+        "justification": "Authoritative project sources (`CONTRIBUTING.md`, `README.md`, and `https://www.convex.dev/community`) confirm that Convex uses Discord and GitHub rather than a public mailing list.",
+        "queries": [
+          "Inspected CONTRIBUTING.md, README.md, and https://www.convex.dev/community for mailing lists or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all general questions, feature requests, and design discussions to Convex Discord (`https://convex.dev/community`); no mailing list exists.",
+            "url": "https://github.com/convex/convex-py/blob/fc7a3e65a6feb42579ae804030b9fc029df00ec4/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Redirects to the Convex Community Discord server; no mailing list, Google Group, or Discourse forum is published.",
+            "url": "https://www.convex.dev/community"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All PR reviews and review comments in convex/convex-py plus all 14 workflow commit authors and messages."
+        },
+        "findings": "Maintainers `@nipunn1313` and `@thomasballinger` review and accept concise external PRs on `convex/convex-py` and import them into Convex's monorepo (synced back by `convex-copybara[bot]`). Recent CI commits by `@Nicolapps`, `@goffrie`, `@gautamg795`, and `@billf` show strict constraints on `.github/workflows/python-client-build.yml`: all actions must stay SHA-pinned, jobs keep `timeout-minutes: 10`, and changes should remain minimal and self-contained.",
+        "highlights": [
+          "Maintainers `@nipunn1313` and `@thomasballinger` accept small community PRs and import them into Convex's monorepo via Copybara.",
+          "CI workflow maintainers (`@Nicolapps`, `@goffrie`, `@gautamg795`) enforce SHA-pinned actions and `timeout-minutes: 10` on build jobs.",
+          "All third-party PRs inherit the org-level `.github/PULL_REQUEST_TEMPLATE.md` contributor redistribution confirmation."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews) on all PRs in convex/convex-py (#1, #3, #4, #10, #12)",
+          "git log --no-merges on .github/workflows/python-client-build.yml in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`@nipunn1313` approved community PR `#10` and imported it via internal monorepo commit `b7877c129b`.",
+            "url": "https://github.com/convex/convex-py/pull/10#pullrequestreview-3799863467"
+          },
+          {
+            "finding": "`@thomasballinger` approved community PR `#4` and imported it via internal monorepo commit `76fb9aab79`.",
+            "url": "https://github.com/convex/convex-py/pull/4#pullrequestreview-2408930140"
+          },
+          {
+            "finding": "`@goffrie` pinned all GitHub Actions in `.github/workflows/python-client-build.yml` to full 40-char commit SHAs.",
+            "url": "https://github.com/convex/convex-py/commit/6413fd7273a612059868fd628bc1bdc07a987dc7"
+          },
+          {
+            "finding": "`@Nicolapps` enforced `timeout-minutes: 10` on all build jobs in `.github/workflows/python-client-build.yml`.",
+            "url": "https://github.com/convex/convex-py/commit/d78d20a991c19cf02f6932539a612faf258da9ac"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Public PyPI release 0.8.1 and dependency wheels, RISE PyPI index, crates.io convex 0.11.1, and GitHub tags/releases on convex/convex-py."
+        },
+        "findings": "`convex` publishes releases directly to PyPI from `.github/workflows/python-client-build.yml` on `convex-py/*` tags (there is no separate wheels repository and no GitHub Releases). Release `0.8.1` lacks `riscv64` wheels on public PyPI. All build (`maturin`), runtime (`requests`, `urllib3`, `idna`, `certifi`, `charset-normalizer`), and dev (`pytest`, `mypy`, `twine`, `pytest-profiling`, `types-requests`, `typing-extensions`) dependencies have pure-Python or `riscv64` wheels on public PyPI, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "fetch_content on https://pypi.org/pypi/convex/0.8.1/json, https://pypi.org/pypi/maturin/1.16.0/json, https://pypi.org/pypi/requests/2.33.0/json",
+          "fetch_content on https://pypi.riseproject.dev/simple/convex/",
+          "fetch_content on https://crates.io/api/v1/crates/convex/0.11.1",
+          "github-authenticated list_releases and list_tags on convex/convex-py"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.8.1` contains 27 binary wheels (manylinux x86_64/i686/aarch64/armv7l/s390x/ppc64le, musllinux x86_64/i686/aarch64/armv7l, macOS, Windows) plus 1 sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/convex/0.8.1/json"
+          },
+          {
+            "finding": "Build backend `maturin` `1.16.0` ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/1.16.0/json"
+          },
+          {
+            "finding": "RISE index hosts downstream `convex-0.8.1-cp39-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/convex/"
+          },
+          {
+            "finding": "Underlying Rust crate `convex` `0.11.1` (Apache-2.0, published by `@dowski`) enables `native-tls-vendored` by default.",
+            "url": "https://crates.io/api/v1/crates/convex/0.11.1"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#134, and the linked downstream python-wheels workflow."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#134` filed by `@luhenry` (`authority: true`) identifies `convex` (`convex/convex-py`, formerly `get-convex/convex-py`) as a Level-0 riscv64 upstreaming candidate. There are no prior plans, no prior attempts, and no follow-up comments. The linked downstream recipe in `riseproject-dev/python-wheels` confirms `convex` `0.8.1` compiles and imports cleanly on `manylinux_riscv64` without source modifications, and notes that `musllinux` was omitted downstream because rustup does not ship a riscv64 musl toolchain.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#134",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#134",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-convex.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` requested upstreaming `convex` (`get-convex/convex-py`, now `convex/convex-py`) as a Level-0 candidate (version 0.8.1 analysed, no riscv64 wheel on pypi.org, all dependencies available on public PyPI). Zero comments posted beyond the issue description.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/134"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `convex` `0.8.1` `cp39-abi3` `manylinux_riscv64` wheels with `dnf -y install perl` and rustup, dropping `musllinux` because rustup lacks a riscv64 musl toolchain, and verifies `_convex._convex`, `convex.__version__`, `PyConvexClient`, and `ConvexClient` construction.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-convex.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Entire issue corpus of convex/convex-py (5 open issues, 0 closed issues) and semantic search of convex/convex-backend for riscv/riscv64."
+        },
+        "findings": "The entire upstream issue tracker of `convex/convex-py` contains 5 open issues (`#5` through `#9`) and 0 closed issues. None discuss RISC-V, `riscv64`, wheel architectures, or platform rejections. A cross-check of `convex/convex-backend` also found zero RISC-V issues.",
+        "queries": [
+          "github-authenticated list_issues(owner=convex, repo=convex-py, perPage=100) for open and closed states",
+          "github-authenticated search_issues(owner=convex, repo=convex-py, query='riscv64 riscv wheel platform architecture')",
+          "github-authenticated search_issues(owner=convex, repo=convex-backend, query='riscv64 riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Only 5 issues exist in total (`#5`, `#6`, `#7`, `#8`, `#9`, all open, 0 closed); none mention RISC-V, riscv64, wheels, or architecture support.",
+            "url": "https://github.com/convex/convex-py/issues"
+          },
+          {
+            "finding": "Maintainer `@nipunn1313` actively responds to community reports and welcomes PRs for improvements.",
+            "url": "https://github.com/convex/convex-py/issues/7"
+          },
+          {
+            "finding": "Semantic search for `riscv64 riscv` returned 0 matching issues in `convex/convex-backend`.",
+            "url": "https://github.com/convex/convex-backend/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 6 pull requests ever opened in convex/convex-py (#1, #2, #3, #4, #10, #12) across all states, plus PR search in convex/convex-backend."
+        },
+        "findings": "All 6 pull requests in `convex/convex-py` (`#1`, `#2`, `#3`, `#4`, `#10`, `#12`) were read in full with comments and reviews. None touch RISC-V or wheel architecture matrices. Importantly, `#4` and `#10` show Convex's contribution workflow: external PRs are reviewed and approved on GitHub, imported into Convex's internal monorepo, synced back to `convex/convex-py` by `convex-copybara[bot]`, and then closed with a commit reference.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=convex, repo=convex-py, state=all, perPage=100)",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews) for PRs #1, #2, #3, #4, #10, #12",
+          "github-authenticated search_pull_requests(owner=convex, repo=convex-backend, query='riscv64 OR riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Community PR by `@Toubat` approved by `@thomasballinger`, imported into Convex's internal monorepo and synced back via commit `76fb9aab7970c7dae5a0021d12826153ac2b71e3`, then closed on GitHub.",
+            "url": "https://github.com/convex/convex-py/pull/4"
+          },
+          {
+            "finding": "Community PR by `@stefanofusai` approved by `@nipunn1313`, imported internally and synced back via commit `b7877c129bc372dc17f8e95ed3c5e51fc7e71d5f`, then closed on GitHub.",
+            "url": "https://github.com/convex/convex-py/pull/10"
+          },
+          {
+            "finding": "Open community PR by `@Kayvan-Zahiri` fixing JSON integer decoding; unrelated to CI or architectures.",
+            "url": "https://github.com/convex/convex-py/pull/12"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Convex website homepage, community page, and Python client documentation pages linked from pyproject.toml and README.md."
+        },
+        "findings": "The official Convex website (`convex.dev`) and developer hub (`docs.convex.dev`) document the Python client as installing via `pip install convex` and link to GitHub and Discord. No architecture exclusions or RISC-V announcements appear on the site.",
+        "queries": [
+          "fetch_content on https://www.convex.dev/ and https://www.convex.dev/community",
+          "fetch_content on https://docs.convex.dev/client/python and https://docs.convex.dev/quickstart/python"
+        ],
+        "sources": [
+          {
+            "finding": "Official Convex homepage describing the reactive backend platform; contains no RISC-V or Python wheel architecture restrictions.",
+            "url": "https://www.convex.dev/"
+          },
+          {
+            "finding": "Official community page pointing developers exclusively to the Convex Discord server for community support and discussions.",
+            "url": "https://www.convex.dev/community"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`convex` (`convex/convex-py`, formerly `get-convex/convex-py`) is the official Python client for Convex, built as a PyO3 Rust extension (`_convex`) using `maturin` and wrapping the `convex` Rust crate (`0.11.1`). Release `0.8.1` on PyPI publishes `cp39-abi3` and `cp314-cp314t` wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, and `ppc64le` on manylinux (plus `x86_64`, `i686`, `aarch64`, `armv7l` on musllinux, macOS, and Windows), but no `riscv64` wheels. All build, runtime, and dev dependencies (`maturin`, `requests`, `urllib3`, `idna`, `certifi`, `charset-normalizer`, `pytest`, `mypy`) have pure-Python or `riscv64` wheels on public PyPI, and RISE's downstream `python-wheels` workflow already builds `convex` `0.8.1` for `manylinux_riscv64` without source patches. Upstream's single CI/release workflow `.github/workflows/python-client-build.yml` already pins `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) with `maturin-version: v1.16.0`, which natively supports `target: riscv64` cross-compilation on `ubuntu-22.04`. A bounded `configuration_integration` change adding `riscv64` to the `linux` matrix in `.github/workflows/python-client-build.yml` advances official `riscv64` wheel publication.",
+    "tracking_issue_description_digest": "8bd9cb345b5f9f129e1a8588c9c5b659b8408325d9530d2414fd06b89c598475"
+  },
+  "digests": {
+    "artifact": "sha256:fa8682d5469ae7e7d698a2a7df6c1c75880d5dc81eea75d3b89862abc0ff11e1"
+  },
+  "evidence_id": "plan-get-convex--convex-py--134-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `convex/convex-py` (`convex` 0.8.1). PyPI lacks `riscv64` wheels despite shipping `s390x` and `ppc64le` on `ubuntu-22.04` via `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`), which already supports `target: riscv64` cross-compilation. All dependencies are available on public PyPI and downstream `riseproject-dev/python-wheels` already builds `convex` 0.8.1 cleanly on `manylinux_riscv64`. Scoped to `.github/workflows/python-client-build.yml`."
+}

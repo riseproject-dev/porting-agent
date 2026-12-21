@@ -1,0 +1,824 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "      - name: Set up QEMU\n        uses: docker/setup-qemu-action@v4\n        if: runner.os == 'Linux'\n        with:\n          platforms: arm64\n\n      - name: Build wheels\n        uses: pypa/cibuildwheel@v4.2.1\n        env:\n          CIBW_ARCHS_LINUX: auto aarch64\n          CIBW_ARCHS_MACOS: x86_64 universal2",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -66,11 +66,11 @@ jobs:\n       - name: Set up QEMU\n         uses: docker/setup-qemu-action@v4\n         if: runner.os == 'Linux'\n         with:\n-          platforms: arm64\n+          platforms: arm64,riscv64\n \n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.2.1\n         env:\n-          CIBW_ARCHS_LINUX: auto aarch64\n+          CIBW_ARCHS_LINUX: auto aarch64 riscv64\n           CIBW_ARCHS_MACOS: x86_64 universal2",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "pypa/cibuildwheel@v4.2.1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build wheels for aarch64 on Linux",
+          "ci: add Python 3.15 to build matrix",
+          "ci: bump cibuildwheel version",
+          "chore: updated changelog",
+          "fix: Auto-import predefined module for drop-in compatibility"
+        ],
+        "observations": "82 of 91 commits use conventional prefixes (`ci:` 38, `chore:` 33, `fix:` 8, `feat:` 2, `build:` 1), overwhelmingly lowercase after the colon (85/91), with zero trailing periods and zero `Signed-off-by:` trailers. Only 2 commits have a body. External contributor commits (such as PR `#6`) without prefixes were also accepted, so a prefix is preferred (specifically `ci:` for workflow changes) rather than strictly enforced. Pull requests are merged with standard merge commits preserving contributor commits, so a single clean commit is ideal.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "chore:",
+            "fix:",
+            "feat:",
+            "build:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 91,
+          "range": "e9f680c63f421552b8e277f094ca26bb2c20c265..845866fe3df26f3d482766484439e2d990a41698 (all 91 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 91 non-merge commits from initial commit `e9f680c6` through `845866fe`. Maintainer commits consistently use conventional-style prefixes (`ci:`, `chore:`, `fix:`, `feat:`, `build:`) with lowercase descriptions and no trailing period.",
+            "url": "https://github.com/ntamas/crcmod-plus/commits/845866fe3df26f3d482766484439e2d990a41698"
+          }
+        ],
+        "title_lengths": {
+          "max": 87,
+          "median": 34,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Ensure all files pass `ruff==0.16.9` checks and pre-commit hygiene (`end-of-file-fixer`, `trailing-whitespace`).",
+          "Verify wheel tests pass (`import crcmod.crcmod as m; assert m._usingExtension` and `pytest tests`).",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          ".pre-commit-config.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/ntamas/crcmod-plus/tree/845866fe3df26f3d482766484439e2d990a41698"
+          },
+          {
+            "finding": "Defines automated formatting and linting hooks: `pyupgrade --py39-plus`, `end-of-file-fixer`, `trailing-whitespace`, `ruff-check` (v0.16.9), and `ruff-format` (v0.16.9).",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "ntamas/.github (repository 404)"
+        ],
+        "sources": [
+          {
+            "finding": "The `.github` directory contains only `workflows/build.yml`; no pull request template exists anywhere in the repository or in an owner-level `.github` repository.",
+            "url": "https://github.com/ntamas/crcmod-plus/tree/845866fe3df26f3d482766484439e2d990a41698/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and idiomatic, following the existing `aarch64` QEMU pattern in `.github/workflows/build.yml`.",
+          "Ensure built `riscv64` wheels pass the `[tool.cibuildwheel]` test suite verifying `_usingExtension` is active and all `pytest` tests pass.",
+          "Do not include version bumps or `CHANGELOG.md` edits in the PR; `@ntamas` handles those during release."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, idiomatic workflow updates that reuse existing actions (`docker/setup-qemu-action@v4`, `pypa/cibuildwheel@v4.2.1`) and verify built wheels via `[tool.cibuildwheel]` test commands.",
+                "login": "ntamas",
+                "review_urls": [
+                  "https://github.com/ntamas/crcmod-plus/pull/6#pullrequestreview-5366597138"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean TOML configuration compatible with `setuptools>=61`, `ruff==0.16.9`, and `cibuildwheel@v4.2.1` (without deprecated options like `cpython-freethreading`), and expects wheel tests to assert `m._usingExtension` and run `pytest {project}/tests`.",
+                "login": "ntamas",
+                "review_urls": [
+                  "https://github.com/ntamas/crcmod-plus/pull/5#pullrequestreview-4445424165",
+                  "https://github.com/ntamas/crcmod-plus/pull/6#pullrequestreview-5366597138"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #1, #3, #5, #6 reviews and merges"
+        ],
+        "sources": [
+          {
+            "finding": "`@ntamas` reviewed, approved, and merged PR `#6` touching `.github/workflows/build.yml` and `pyproject.toml`.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/6"
+          },
+          {
+            "finding": "`@ntamas` reviewed, approved, and merged PR `#5` touching `pyproject.toml`, `README.md`, and `src/`.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/5"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ntamas--crcmod-plus/138",
+    "dependency_graph": {
+      "assessment": "`crcmod-plus` 2.3.6 has zero runtime dependencies, one optional test dependency (`pytest`), two build-system dependencies (`setuptools>=61`, `wheel`), and two direct reverse dependents (`alibabacloud-oss-v2` and `spsdk`).\n\nComparison with the checkout (`pyproject.toml`):\n- The project graph records `pytest` as `core:directlyDependsOn` on `crcmod-plus/2.3.6`; `pyproject.toml` clarifies that `pytest` is an optional `dev` extra (`pytest; extra == \"dev\"`) and `cibuildwheel` test requirement, while runtime dependencies are empty.\n- The project graph does not separate PEP 517 build requirements (`setuptools>=61`, `wheel`), which are declared in `pyproject.toml` `[build-system].requires`.\n- The graph's transitive query for `pytest/9.2.0` also includes `pytest`'s own `dev` extras (e.g. `numpy`, `hypothesis`) alongside its Linux runtime dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`, plus `exceptiongroup`/`tomli` on Python <3.11); only the runtime dependencies are installed during `cibuildwheel` testing, and all of them ship pure-Python `py3-none-any` wheels on public PyPI.\n- No riscv64 dependency blockers exist.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/crcmod-plus",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?direction ?package ?version ?relation WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/crcmod-plus/2.3.6> ?relation ?package .\n    FILTER(?relation IN (core:directlyDependsOn, core:buildDependsOn, core:optionalDependsOn))\n    BIND(\"2.3.6\" AS ?version)\n  }\n  UNION\n  {\n    BIND(\"transitive_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/crcmod-plus/2.3.6> core:directlyDependsOn ?mid .\n    ?midVer core:isVersionOf ?mid ;\n            core:directlyDependsOn ?package .\n    BIND(core:directlyDependsOn AS ?relation)\n    BIND(STR(?midVer) AS ?version)\n  }\n  UNION\n  {\n    BIND(\"reverse_dependency\" AS ?direction)\n    ?package core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/crcmod-plus> .\n    BIND(core:directlyDependsOn AS ?relation)\n    BIND(\"any\" AS ?version)\n  }\n} ORDER BY ?direction ?package LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "package",
+            "version",
+            "relation"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "2.3.6"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/alibabacloud-oss-v2/1.4.2"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/spsdk/3.15.0"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "any"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "transitive_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/iniconfig"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest/9.2.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "transitive_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/packaging"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest/9.2.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "transitive_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pluggy"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest/9.2.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "transitive_dependency"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pygments"
+              },
+              "relation": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "version": {
+                "type": "literal",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest/9.2.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`crcmod-plus` is a modernized drop-in replacement for `crcmod` with a small portable C extension (`lib/_crcfunext.c`).",
+      "Version `2.3.6` publishes 49 wheels on PyPI for Linux x86_64/aarch64, macOS, and Windows, with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to the existing shared QEMU Linux `cibuildwheel` job.",
+      "All build and test dependencies (`setuptools`, `wheel`, `pytest`) are pure-Python on PyPI; local `linux/riscv64` Docker tests pass (12/12).",
+      "Next: add `riscv64` to `docker/setup-qemu-action@v4` and `CIBW_ARCHS_LINUX` in `.github/workflows/build.yml` and validate on the fork."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Tamas Nepusz (`@ntamas`)",
+        "role": "Repository owner, sole maintainer, reviewer, and PyPI package owner for `crcmod-plus`.",
+        "sources": [
+          "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/pyproject.toml",
+          "https://github.com/ntamas/crcmod-plus/pull/6#pullrequestreview-5366597138",
+          "https://pypi.org/pypi/crcmod-plus/2.3.6/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds use `setuptools.build_meta` (`pyproject.toml` and `setup.py`) to compile the single C extension `crcmod._crcfunext` from `lib/_crcfunext.c`. On CPython 3.11+ (non-free-threaded), `setup.py` enables `Py_LIMITED_API=0x030b0000` and tags wheels `cp311-abi3`.\n\nCI runs in `.github/workflows/build.yml`:\n- `build` job on `ubuntu-22.04` across Python `3.9` through `3.15t`: lints with `ruff==0.16.9` and runs `tox` (`pytest tests`, plus `mypy src` on Python 3.14).\n- `wheels` job across `ubuntu-22.04`, `windows-2022`, `windows-11-arm`, and `macos-15`: runs `pypa/cibuildwheel@v4.2.1` with `[tool.cibuildwheel]` test commands (`python -c \"import crcmod.crcmod as m; assert m._usingExtension\"` and `pytest {project}/tests`).\n- `sdist` job on `ubuntu-latest`: builds the sdist via `pipx run build --sdist`.\n- `pypi-publish` job on `ubuntu-latest`: publishes downloaded wheel and sdist artifacts via `pypa/gh-action-pypi-publish@release/v1` on GitHub release publication.",
+      "build_systems": [
+        "setuptools",
+        "wheel",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API (`https://pypi.org/pypi/crcmod-plus/2.3.6/json`) lists 50 files for release 2.3.6 (49 wheels + 1 sdist) covering Linux x86_64/aarch64 (manylinux and musllinux), macOS x86_64/universal2, and Windows win32/win_amd64/win_arm64; zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "crcmod-plus",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/crcmod-plus/"
+        },
+        {
+          "evidence": "GitHub Releases (2.0.0 through 2.3.6) publish release notes and trigger the `pypi-publish` job in `.github/workflows/build.yml`; no binary release assets are attached directly to GitHub Releases.",
+          "kind": "github_release",
+          "name": "ntamas/crcmod-plus releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ntamas/crcmod-plus/releases"
+        },
+        {
+          "evidence": "Community-maintained conda-forge feedstock (`conda-forge/crcmod-plus-feedstock`) publishes 2.3.6 for `linux-64`, `linux-aarch64`, `osx-64`, `osx-arm64`, and `win-64`, with no `linux-riscv64` packages.",
+          "kind": "other",
+          "name": "conda-forge crcmod-plus",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/crcmod-plus"
+        }
+      ],
+      "riscv64_toolchain": "Standard C toolchain (GCC/Clang) and CPython on `linux/riscv64` are fully supported. `lib/_crcfunext.c` uses only standard C integer types (`unsigned char`, `unsigned short`, `unsigned int`, `unsigned long long`) with a runtime size check in `PyInit__crcfunext` and contains no assembly, intrinsics, or architecture-specific code. `pypa/cibuildwheel@v4.2.1` natively supports `riscv64` in `CIBW_ARCHS_LINUX` using QEMU binfmt emulation via `docker/setup-qemu-action@v4`. Verified in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` with Python 3.12.3: wheel build produced `crcmod_plus-2.3.6-cp311-abi3-linux_riscv64.whl`, `crcmod.crcmod._usingExtension` was `True`, and `pytest tests` passed all 12 tests in 1.71s."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 2-line update to `.github/workflows/build.yml` in a single commit prefixed with `ci:` on the fork branch `riscv64-dev`.",
+        "Verify that the `Python package` workflow succeeds on the fork, produces `riscv64` wheels in the `wheels-ubuntu-22.04` artifact, and passes the `[tool.cibuildwheel]` test commands (`_usingExtension` assertion and `pytest`) for every built `riscv64` wheel.",
+        "Confirm the `Build wheels (ubuntu-22.04)` job runtime remains well within GitHub Actions limits and inspect the produced wheel filenames (especially `cp311-abi3` and free-threaded `cp314t`/`cp315t` tags) before preparing the upstream PR."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build.yml` configures `docker/setup-qemu-action@v4` (`platforms: arm64`) and `pypa/cibuildwheel@v4.2.1` (`CIBW_ARCHS_LINUX: auto aarch64`) for Linux wheel builds; adding `riscv64` to both lines enables riscv64 wheel builds. `pyproject.toml` holds `[tool.cibuildwheel]` (`enable = [\"pypy\"]`, `test-requires`, `test-command`) and is included in case a riscv64-specific `cibuildwheel` override is needed during CI validation. `setup.py` is architecture-independent and needs no changes.",
+          "paths": [
+            ".github/workflows/build.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Built wheels are automatically tested inside each `cibuildwheel` container (including `riscv64` under QEMU) using `[tool.cibuildwheel].test-command` in `pyproject.toml` (`assert m._usingExtension` and `pytest {project}/tests`). `tests/test_crcmod.py` and `tests/examples.py` passed 12/12 on `linux/riscv64` without modification.",
+          "paths": [
+            ".github/workflows/build.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `wheels` job uploads `./wheelhouse/*.whl` as `wheels-${{ matrix.os }}`, and the `pypi-publish` job in `.github/workflows/build.yml` downloads all artifacts with `merge-multiple: true` and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Adding `riscv64` to `CIBW_ARCHS_LINUX` in the `ubuntu-22.04` job automatically includes `riscv64` wheels in future PyPI releases with no changes to `pypi-publish` or `sdist`.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines PEP 517 build metadata (`setuptools>=61`, `wheel`), package metadata, and `[tool.cibuildwheel]` options. No metadata changes are expected, though `pyproject.toml` is included in `allowed_paths` in case `[tool.cibuildwheel]` requires a riscv64-specific override. `setup.py` uses `bdist_wheel` limited-API tagging (`cp311-abi3`) that works identically on `riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains no platform or architecture support table, and `CHANGELOG.md` is updated exclusively by `@ntamas` at release time (as seen in PRs `#1`, `#3`, `#5`, and `#6`). No documentation files need modification.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`lib/_crcfunext.c` is pure portable C using standard unsigned integer types with a runtime width check in `PyInit__crcfunext` and no architecture-specific assembly, intrinsics, or `#ifdef` tables. Verified to compile cleanly and pass all 12 unit tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`ntamas/crcmod-plus` is a straightforward, low-risk `configuration_integration` candidate for official `linux/riscv64` wheel publishing:\n\n- **Release coverage**: PyPI release `2.3.6` publishes 49 wheels (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t`, `pp311`) across Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `universal2`), and Windows (`win32`, `win_amd64`, `win_arm64`), with no `riscv64` wheels. Downstream `riseproject-dev/python-wheels` already builds `manylinux_riscv64` wheels with `cibuildwheel`.\n- **Build system and dependencies**: `crcmod-plus` uses `setuptools>=61` and `wheel` to compile a single portable C file (`lib/_crcfunext.c`), has zero runtime dependencies, and tests with `pytest`. Every direct and transitive build/test dependency ships `py3-none-any` wheels on public PyPI, so no `pypi.riseproject.dev` index configuration is required. Local `linux/riscv64` Docker verification built `crcmod_plus-2.3.6-cp311-abi3-linux_riscv64.whl` and passed all 12 tests with `_usingExtension == True`.\n- **Release graph and architecture precedent**: `.github/workflows/build.yml` builds all wheels in the `wheels` job and uploads them as `wheels-${{ matrix.os }}` artifacts, which `pypi-publish` automatically downloads (`merge-multiple: true`) and uploads to PyPI on release publication. Commit `5cd8f659` established the shared `ubuntu-22.04` QEMU topology (`docker/setup-qemu-action@v4` with `platforms: arm64` and `pypa/cibuildwheel@v4.2.1` with `CIBW_ARCHS_LINUX: auto aarch64`). Following this precedent, we recommend adding `riscv64` to the shared Linux QEMU host (`platforms: arm64,riscv64` and `CIBW_ARCHS_LINUX: auto aarch64 riscv64`) rather than introducing a custom `ubuntu-24.04-riscv` runner.\n- **Fork guards and CI**: No fork guard blocks `build`, `wheels`, or `sdist` on push to the fork branch.\n- **Risks**: Adding `riscv64` under QEMU on the shared `ubuntu-22.04` runner will increase the `Build wheels (ubuntu-22.04)` job runtime (currently ~26 minutes for x86_64 + aarch64); the worker should verify total runtime stays well within GitHub Actions limits and confirm whether `cibuildwheel@v4.2.1` handles `cp311-abi3`, `cp314t`, `cp315t`, and `musllinux` on `riscv64` cleanly without needing any `[tool.cibuildwheel]` overrides in `pyproject.toml`. (If `cibuildwheel` on `riscv64` encounters a container/interpreter mismatch, `pyproject.toml` is included in `allowed_paths` for a targeted override.)",
+      "required_changes": [
+        "Update `platforms: arm64` to `platforms: arm64,riscv64` in the `Set up QEMU` step of `.github/workflows/build.yml`.",
+        "Update `CIBW_ARCHS_LINUX: auto aarch64` to `CIBW_ARCHS_LINUX: auto aarch64 riscv64` in the `Build wheels` step of `.github/workflows/build.yml`."
+      ],
+      "why": [
+        "PyPI `crcmod-plus` `2.3.6` publishes 49 wheels across x86_64 and aarch64/arm64, but zero `riscv64` wheels.",
+        "`.github/workflows/build.yml` already uses a shared `ubuntu-22.04` QEMU + `pypa/cibuildwheel@v4.2.1` job (`CIBW_ARCHS_LINUX: auto aarch64`), so adding `riscv64` is a 2-line change.",
+        "All build and test dependencies (`setuptools`, `wheel`, `pytest`) are pure-Python on PyPI, and local `linux/riscv64` Docker testing passed 12/12 tests with the C extension enabled.",
+        "Maintainer `@ntamas` actively welcomes architecture wheel PRs (merged Windows ARM64 PR `#6` in 50 minutes and released `2.3.6` the same day)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, GitHub Releases, and web search results for any project blog or release announcement site."
+        },
+        "findings": "The project does not maintain a blog or external announcement channel; all release notes live in `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Authoritative project metadata (`pyproject.toml`, `README.md`, and GitHub Releases) confirms there is no project blog; announcements occur solely via GitHub Releases and `CHANGELOG.md`.",
+        "queries": [
+          "read fork/README.md",
+          "read fork/pyproject.toml",
+          "mcp__pi_web_access__web_search(queries=['\"crcmod-plus\" riscv64 OR \"risc-v\"'])",
+          "mcp__github_authenticated__list_releases(owner=ntamas, repo=crcmod-plus, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "All release announcements from 2.0.0 through 2.3.6 are published directly on GitHub Releases and mirrored in `CHANGELOG.md`; no external blog links appear.",
+            "url": "https://github.com/ntamas/crcmod-plus/releases"
+          },
+          {
+            "finding": "No blog or news URL is declared in `[project.urls]`.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all GitHub Actions workflows (2 total: `.github/workflows/build.yml` and dynamic Dependabot graph), inspected the latest 30 of 31 workflow runs, examined all 16 jobs of the 2.3.6 release run `36778956280`, and reviewed the full git history of `.github/workflows/build.yml`."
+        },
+        "findings": "CI consists of a single hand-written workflow `.github/workflows/build.yml` with four jobs: `build` (Ubuntu 22.04 across Python 3.9-3.15t with `ruff` and `tox`), `wheels` (`ubuntu-22.04`, `windows-2022`, `windows-11-arm`, `macos-15` using `pypa/cibuildwheel@v4.2.1`), `sdist`, and `pypi-publish` (guarded by `github.event_name == 'release' && github.event.action == 'published'`).\n\nKey findings:\n- Shared Linux QEMU topology: Commit `5cd8f659` established a shared `ubuntu-22.04` runner using `docker/setup-qemu-action` + `CIBW_ARCHS_LINUX: auto aarch64` rather than dedicated per-architecture Linux runners.\n- No fork guards block `build`, `wheels`, or `sdist` on push to a fork branch.\n- `pypa/cibuildwheel@v4.2.1` and `docker/setup-qemu-action@v4` are already current and support `riscv64` directly.",
+        "queries": [
+          "mcp__github_authenticated__actions_list(method=list_workflows, owner=ntamas, repo=crcmod-plus)",
+          "mcp__github_authenticated__actions_list(method=list_workflow_runs, owner=ntamas, repo=crcmod-plus, perPage=30)",
+          "mcp__github_authenticated__actions_list(method=list_workflow_jobs, owner=ntamas, repo=crcmod-plus, resource_id=36778956280)",
+          "mcp__github_authenticated__get_commit(owner=ntamas, repo=crcmod-plus, sha=5cd8f659d7f56acde4ce6da3f140f1180663930d, detail=full_patch)",
+          "git -C fork log -p -- .github/workflows/build.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Python package` triggered on `push` and `release: types: [published]` (no `pull_request` trigger and no fork guard on `build`, `wheels`, or `sdist`). Linux wheel builds run on `ubuntu-22.04` with `docker/setup-qemu-action@v4` (`platforms: arm64`) and `pypa/cibuildwheel@v4.2.1` (`CIBW_ARCHS_LINUX: auto aarch64`).",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Commit 'ci: build wheels for aarch64 on Linux' established the exact Linux multi-architecture precedent: adding `docker/setup-qemu-action` and appending `aarch64` to `CIBW_ARCHS_LINUX` on the shared Ubuntu runner.",
+            "url": "https://github.com/ntamas/crcmod-plus/commit/5cd8f659d7f56acde4ce6da3f140f1180663930d"
+          },
+          {
+            "finding": "Release 2.3.6 workflow run succeeded across all 16 jobs. `Build wheels (ubuntu-22.04)` completed in ~26 minutes (21:22:37Z to 21:48:39Z), and `Upload release to PyPI` published all wheels and the sdist via Trusted Publishing.",
+            "url": "https://github.com/ntamas/crcmod-plus/actions/runs/36778956280"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation, packaging, and configuration file in the repository checkout (`README.md`, `CHANGELOG.md`, `pyproject.toml`, `setup.py`, `.pre-commit-config.yaml`, `tbump.toml`, `LICENSE.txt`) and verified absence of `CONTRIBUTING*`, `CODEOWNERS`, `docs/`, and PR templates."
+        },
+        "findings": "Repository documentation is minimal and self-contained in `README.md` and `CHANGELOG.md`. There is no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no platform-support matrix in `README.md` that needs updating when adding `riscv64` wheels. `pyproject.toml` specifies `setuptools>=61` and `wheel` as build requirements, zero runtime dependencies, and `pytest` for testing. `.pre-commit-config.yaml` and `tbump.toml` define local lint/format (`ruff==0.16.9`, `pyupgrade`, `end-of-file-fixer`, `trailing-whitespace`) and release (`tox && prek run --all-files`) checks.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, PR template, or `docs/` directory exists; `README.md` has no architecture matrix to update.",
+          "`pyproject.toml` requires only `setuptools>=61` and `wheel` to build, has zero runtime dependencies, and uses `pytest` for wheel tests.",
+          "`CHANGELOG.md` is updated by `@ntamas` at release time, not in contributor PRs."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/CHANGELOG.md",
+          "read fork/pyproject.toml",
+          "read fork/setup.py",
+          "read fork/.pre-commit-config.yaml",
+          "read fork/tbump.toml",
+          "find fork -maxdepth 4 -not -path 'fork/.git/*'"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `crcmod-plus` as a modernized `crcmod` 1.7 drop-in for Python 3.9+, with installation (`pip install crcmod-plus`), building (`python -m build`), and testing (`pytest tests`). Lists no architecture restrictions or platform support table.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/README.md"
+          },
+          {
+            "finding": "Declares `setuptools>=61` and `wheel` as build requirements, `requires-python = \">=3.9\"`, zero runtime dependencies, `dev = [\"pytest\"]`, `[tool.cibuildwheel]` (`enable = [\"pypy\"]`, `test-requires = [\"pytest\"]`, `test-command`), `ruff` settings, and `tox` environments.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/pyproject.toml"
+          },
+          {
+            "finding": "Follows Keep a Changelog and Semantic Versioning. Maintained solely by `@ntamas` at release time (contributors did not edit `CHANGELOG.md` in PRs `#1`, `#3`, `#5`, or `#6`).",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire `project-reports/` directory and searched the full `projects.yml` file in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `crcmod` or `crcmod-plus`."
+        },
+        "findings": "No project report or registry entry for `crcmod-plus` or `crcmod` exists in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing and full `projects.yml` content in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` with zero matches for `crcmod` or `crcmod-plus`.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "mcp__github_authenticated__list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=3)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports/` contains no report matching `crcmod-plus` or `crcmod`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` (189,563 bytes) found zero matches for `crcmod` or `crcmod-plus`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, and PyPI metadata for any mailing list, forum, or chat channel references."
+        },
+        "findings": "No mailing list exists for `crcmod-plus`. It is a single-maintainer GitHub project whose sole communication channel is its GitHub issue and pull request tracker.",
+        "justification": "Authoritative project sources (`README.md`, `pyproject.toml`, PyPI metadata) reference only GitHub Issues and establish that no project mailing list exists.",
+        "queries": [
+          "read fork/README.md",
+          "read fork/pyproject.toml",
+          "mcp__pi_web_access__fetch_content(url=https://pypi.org/pypi/crcmod-plus/2.3.6/json, mode=raw)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, Google Group, Discourse, Matrix, or IRC channel.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/README.md"
+          },
+          {
+            "finding": "Directs issues exclusively to `https://github.com/ntamas/crcmod-plus/issues`.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read 100% of reviews, review comment threads, and conversation comments across all 4 PRs in `ntamas/crcmod-plus`."
+        },
+        "findings": "Tamas Nepusz (`@ntamas`) is the sole maintainer and reviewer of `ntamas/crcmod-plus`. His reviews on `#1`, `#3`, `#5`, and `#6` show that he welcomes small, idiomatic, well-tested contributions, merges quickly (often within hours), prefers standard documented approaches (as in `#1`), appreciates wheel tests verifying the C extension is loaded (as in `#6`), and handles changelog updates and version bumps himself in separate release commits.",
+        "highlights": [
+          "`@ntamas` is the sole maintainer and reviewer; he merged Windows ARM64 wheel support (`#6`) in 50 minutes and released `2.3.6` the same day.",
+          "Reviews favor minimal, idiomatic changes following official tooling docs (`#1`) and verified wheel tests (`#6`).",
+          "Keep PRs focused without editing `CHANGELOG.md` or bumping versions, as `@ntamas` performs those at release time."
+        ],
+        "queries": [
+          "mcp__github_authenticated__pull_request_read(method=get_reviews, owner=ntamas, repo=crcmod-plus, pullNumber=1,3,5,6)",
+          "mcp__github_authenticated__pull_request_read(method=get_review_comments, owner=ntamas, repo=crcmod-plus, pullNumber=1,5,6)",
+          "mcp__github_authenticated__pull_request_read(method=get_comments, owner=ntamas, repo=crcmod-plus, pullNumber=1,3,5,6)"
+        ],
+        "sources": [
+          {
+            "finding": "`@ntamas` approved `@ndabas`'s PR `#6` adding Windows ARM64 wheel builds and `cibuildwheel` tests without requesting changes, commenting 'Thanks! Let's roll and see how it goes.' and releasing 2.3.6 the same day.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/6#pullrequestreview-5366597138"
+          },
+          {
+            "finding": "`@ntamas` requested using the standard documented Python API (`sysconfig.get_config_var(\"Py_GIL_DISABLED\")`) rather than custom workarounds, showing preference for idiomatic, minimal upstream patterns.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/1#discussion_r1898975638"
+          },
+          {
+            "finding": "`@ntamas` approved PR `#5` cleanly and handled subsequent formatting/changelog/release commits himself.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/5#pullrequestreview-4445424165"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 2.3.6 artifacts (all 50 files), RISE simple index (`pypi.riseproject.dev`), GitHub Releases, conda-forge feedstock, and all direct and transitive build/test dependencies on public PyPI."
+        },
+        "findings": "Upstream releases `crcmod-plus` directly from `.github/workflows/build.yml` (`pypi-publish` job using PyPI Trusted Publishing) to PyPI upon GitHub Release publication. There is no separate upstream wheel-building repository. PyPI 2.3.6 ships 49 wheels covering x86_64, aarch64, win32, win_arm64, and macOS universal2, but no `riscv64` wheels.\n\nDependency audit on public PyPI confirms every build and test dependency (`setuptools`, `wheel`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) ships a `py3-none-any` wheel on public PyPI, and `crcmod-plus` has zero runtime dependencies. Therefore upstream CI does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true`.",
+        "queries": [
+          "python3 urllib fetch https://pypi.org/pypi/crcmod-plus/2.3.6/json",
+          "mcp__pi_web_access__fetch_content(url=https://pypi.riseproject.dev/simple/crcmod-plus/, mode=raw)",
+          "mcp__github_authenticated__list_releases(owner=ntamas, repo=crcmod-plus, perPage=30)",
+          "mcp__github_authenticated__search_repositories(query='crcmod-plus-feedstock org:conda-forge')",
+          "mcp__github_authenticated__get_file_contents(owner=conda-forge, repo=crcmod-plus-feedstock, path=recipe/recipe.yaml)",
+          "python3 urllib fetch https://pypi.org/pypi/{setuptools,wheel,pytest,pluggy,iniconfig,packaging,pygments}/json"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 2.3.6 contains 49 wheels (`cp39`, `cp310`, `cp311-abi3`, `cp314t`, `cp315t`, `pp311` across Linux x86_64/aarch64 manylinux+musllinux, macOS x86_64/universal2, Windows win32/win_amd64/win_arm64) and `crcmod_plus-2.3.6.tar.gz`. Zero `riscv64` wheels exist on PyPI.",
+            "url": "https://pypi.org/pypi/crcmod-plus/2.3.6/json"
+          },
+          {
+            "finding": "RISE wheel index currently hosts 3 downstream `riscv64` wheels: `crcmod_plus-2.3.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, `crcmod_plus-2.3.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, and `crcmod_plus-2.3.6-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/crcmod-plus/"
+          },
+          {
+            "finding": "Separate community-maintained conda-forge feedstock (maintained by `@carlodri`) builds `crcmod-plus` 2.3.6 from PyPI sdist for `linux-64`, `linux-aarch64`, `osx-64`, `osx-arm64`, and `win-64` (no `linux-riscv64`).",
+            "url": "https://github.com/conda-forge/crcmod-plus-feedstock/blob/e5c02c0417d6277b576202b112faf3d43a608aff/recipe/recipe.yaml"
+          },
+          {
+            "finding": "Public PyPI ships pure-Python `py3-none-any` wheels for `pytest` (9.2.0) and all its Linux runtime dependencies (`iniconfig` 2.3.1, `packaging` 26.4, `pluggy` 1.7.0, `pygments` 2.21.0), as well as build dependencies `setuptools` (84.2.1) and `wheel` (0.48.0). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is needed.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all comments (0 comments), the full task history in `/tmp/gh-aw/agent/history.json` (4 conversation items, 0 prior plans, 0 timeline entries), and the linked downstream `riseproject-dev/python-wheels` workflow and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#138` (opened by `@luhenry`, authority true) requests upstreaming `riscv64` support for `ntamas/crcmod-plus` (`crcmod-plus`), noting that it is a Level-0 candidate whose build (`setuptools>=61`, `wheel`), runtime (none), and test (`pytest`) dependencies are all available on public PyPI without requiring `pypi.riseproject.dev`. There are no comments on the tracking issue and no prior planning or development attempts in `history.json`. The linked downstream workflow in `riseproject-dev/python-wheels` confirms `cibuildwheel` builds and tests `crcmod-plus` on `manylinux_riscv64` cleanly.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=138)",
+          "mcp__github_authenticated__issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=138)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-crcmod-plus.yml)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/crcmod-plus.yaml)",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting upstreaming of `riscv64` wheel support for `ntamas/crcmod-plus` (`crcmod-plus`). Notes it is a Level-0 candidate from `riseproject-dev/python-wheels@1fabedb` with version 2.3.6 lacking riscv64 wheels on PyPI, build requirements `setuptools>=61` and `wheel`, no runtime dependencies, and test requirement `pytest`. No comments have been posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/138"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `crcmod-plus` `manylinux_riscv64` wheels using `cibuildwheel` for `cp311-abi3` (built on `cp311` and re-tested on `cp312`-`cp314` because `s#` argument parsing in the C extension requires compiling against the oldest abi3 target headers) and `cp314t`. Notes that `cibuildwheel` 4 removed `cpython-freethreading` from `enable`, which upstream already cleaned up in commit `bff4dcc`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-crcmod-plus.yml"
+          },
+          {
+            "finding": "Records published downstream riscv64 wheels on `pypi.riseproject.dev` for `2.3.1` (`cp311-abi3` and `cp314t` manylinux_2_31/2_39_riscv64) and `2.3.6` (`cp314t` manylinux_2_31/2_39_riscv64).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crcmod-plus.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated 100% of upstream issues (2 total, single page, `hasNextPage: false`), searched for RISC-V/architecture/wheel terms, and read all issue bodies and comments."
+        },
+        "findings": "The upstream repository has only two issues in its entire history (`#2` and `#4`, both closed). Neither discusses RISC-V or `riscv64`, and no objections or rejections to additional Linux wheel architectures exist. Both issues show rapid, responsive maintenance by `@ntamas`.",
+        "queries": [
+          "mcp__github_authenticated__list_issues(owner=ntamas, repo=crcmod-plus, perPage=100)",
+          "mcp__github_authenticated__search_issues(owner=ntamas, repo=crcmod-plus, query='riscv64 riscv rv64 architecture platform wheel')",
+          "mcp__github_authenticated__issue_read(method=get_comments, owner=ntamas, repo=crcmod-plus, issue_number=2)",
+          "mcp__github_authenticated__issue_read(method=get_comments, owner=ntamas, repo=crcmod-plus, issue_number=4)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue reporting missing PyPI release for 2.2.0 / Python 3.13 wheels. `@ntamas` responded within 25 minutes, re-ran CI, and published 2.2.0 to PyPI the same day.",
+            "url": "https://github.com/ntamas/crcmod-plus/issues/2"
+          },
+          {
+            "finding": "Closed issue noting missing `CHANGELOG.md` entry for v2.3.1; `@ntamas` updated the changelog in commit `644346c7` the next day.",
+            "url": "https://github.com/ntamas/crcmod-plus/issues/4"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated 100% of upstream pull requests across all states (4 total: `#1`, `#3`, `#5`, `#6`, all merged), searched for architecture/wheel terms, and read every review, inline review thread, conversation comment, and file diff."
+        },
+        "findings": "All 4 historical pull requests (`#1`, `#3`, `#5`, `#6`) were merged by `@ntamas`. None were for RISC-V. PR `#6` is a direct architecture-expansion precedent: `@ndabas` added Windows ARM64 wheel builds in `.github/workflows/build.yml` and wheel tests in `pyproject.toml`, and `@ntamas` approved, merged, and released it the same day. There are no rejected or abandoned PRs.",
+        "queries": [
+          "mcp__github_authenticated__list_pull_requests(owner=ntamas, repo=crcmod-plus, state=all, perPage=100)",
+          "mcp__github_authenticated__search_pull_requests(owner=ntamas, repo=crcmod-plus, query='riscv OR riscv64 OR arm64 OR wheel')",
+          "mcp__github_authenticated__pull_request_read(method=get_reviews/get_review_comments/get_comments/get_files, owner=ntamas, repo=crcmod-plus, pullNumber=1,3,5,6)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@ndabas` titled 'Add Windows ARM64 build', adding `windows-11-arm` to `.github/workflows/build.yml` and adding `[tool.cibuildwheel]` wheel tests (`assert m._usingExtension` and `pytest {project}/tests`) to `pyproject.toml`. Approved and merged by `@ntamas` within 50 minutes, followed by release `2.3.6` the same day.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/6"
+          },
+          {
+            "finding": "Merged PR by `@alexrudd2` modernizing type annotations for Python 3.9+ (`pyproject.toml`, `README.md`, `src/`). Approved and merged by `@ntamas` within 24 hours.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/5"
+          },
+          {
+            "finding": "Merged PR by `@Jamie-BitFlight` auto-importing `predefined` for drop-in `crcmod` compatibility. Merged by `@ntamas` in 14 minutes and released in 2.3.1 the same day.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/3"
+          },
+          {
+            "finding": "Merged PR by `@synodriver` adding free-threaded Python support to `lib/_crcfunext.c` and `setup.py`. `@ntamas` requested one small change (`sysconfig.get_config_var(\"Py_GIL_DISABLED\")` per official Python docs) and merged promptly once updated.",
+            "url": "https://github.com/ntamas/crcmod-plus/pull/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `[project.urls]` in `pyproject.toml`, PyPI metadata (`home_page` and `docs_url`), `README.md`, and web search results to discover any standalone project website."
+        },
+        "findings": "Discovery across `pyproject.toml`, PyPI JSON metadata, and `README.md` confirms that `crcmod-plus` has no standalone project website; its GitHub repository and PyPI page serve as its official web presence.",
+        "justification": "Authoritative project metadata (`pyproject.toml` `[project.urls]` and PyPI `home_page`/`docs_url`) lists only `https://github.com/ntamas/crcmod-plus` and no standalone project website exists.",
+        "queries": [
+          "read fork/pyproject.toml [project.urls]",
+          "mcp__pi_web_access__fetch_content(url=https://pypi.org/pypi/crcmod-plus/2.3.6/json, mode=raw)",
+          "mcp__pi_web_access__web_search(queries=['\"crcmod-plus\" riscv64 OR \"risc-v\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "All `[project.urls]` entries (`Changelog`, `Documentation`, `Issues`, `Source`) point exclusively to `https://github.com/ntamas/crcmod-plus`.",
+            "url": "https://github.com/ntamas/crcmod-plus/blob/845866fe3df26f3d482766484439e2d990a41698/pyproject.toml"
+          },
+          {
+            "finding": "PyPI metadata sets `home_page: null` and `docs_url: null`, confirming there is no standalone project website outside GitHub and PyPI.",
+            "url": "https://pypi.org/pypi/crcmod-plus/2.3.6/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ntamas/crcmod-plus` is a modernized Python 3.9+ fork of Ray Buvel's `crcmod` package maintained by Tamas Nepusz (`@ntamas`). It consists of pure-Python CRC generation modules and a single small, architecture-independent C extension (`lib/_crcfunext.c`) built with `setuptools` and `wheel`, producing `cp311-abi3` limited-API wheels for CPython 3.11+ alongside version-specific wheels for CPython 3.9, 3.10, free-threaded 3.14t/3.15t, and PyPy 3.11.\n\nPyPI release `2.3.6` ships 49 binary wheels plus an sdist covering Linux (`x86_64`, `aarch64`, manylinux and musllinux), macOS (`x86_64`, `universal2`), and Windows (`win32`, `win_amd64`, `win_arm64`), but no `linux/riscv64` wheels. There is no prior upstream RISC-V issue or pull request, and no entry in `riseproject-dev/sw-ecosystem`. Downstream `riseproject-dev/python-wheels` already builds `manylinux_riscv64` wheels via `cibuildwheel`.\n\nThe upstream `.github/workflows/build.yml` already uses a shared `ubuntu-22.04` Linux wheel job with `docker/setup-qemu-action@v4` (`platforms: arm64`) and `pypa/cibuildwheel@v4.2.1` (`CIBW_ARCHS_LINUX: auto aarch64`). All build and test dependencies (`setuptools`, `wheel`, `pytest`, and pytest's transitive dependencies) ship pure-Python `py3-none-any` wheels on public PyPI, requiring no `pypi.riseproject.dev` index. Verification in the `linux/riscv64` Docker reproduction image built the C extension cleanly and passed all 12 unit tests (`pytest tests`) with `_usingExtension == True`. A bounded two-line configuration change in `.github/workflows/build.yml` (with `pyproject.toml` included in `allowed_paths` in case a targeted `[tool.cibuildwheel]` adjustment is needed) can add official `riscv64` wheel builds and tests.",
+    "tracking_issue_description_digest": "ffe434edcee58ed6c6301a26cc11cf980d42fcf89d7ef5dd92fbd15dabd675a4"
+  },
+  "digests": {
+    "artifact": "sha256:b91e1432dcb3a0f37974be3835af2982aca34c8ffb53e19d3f1e8597327324b2"
+  },
+  "evidence_id": "plan-ntamas--crcmod-plus--138-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `ntamas/crcmod-plus` (`crcmod-plus` 2.3.6). PyPI publishes 49 wheels across x86_64 and arm64/aarch64 but no `riscv64` wheels. Upstream `.github/workflows/build.yml` already uses a shared `ubuntu-22.04` QEMU + `pypa/cibuildwheel@v4.2.1` job (`CIBW_ARCHS_LINUX: auto aarch64`), all build and test dependencies are pure-Python on PyPI, and local `linux/riscv64` Docker verification built the C extension and passed 12/12 `pytest` tests. Scoped `allowed_paths` to `.github/workflows/build.yml` and `pyproject.toml`."
+}

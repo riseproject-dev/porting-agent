@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T22:18:30.289931+00:00",
+  "cause": {
+    "id": "50907542519",
+    "type": "result"
+  },
+  "contribution_id": "datadog--dd-trace-py/154",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-datadog--dd-trace-py--154-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50912499906
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "`main` (`4.19.0rc1`) requires `ddtrace-native==0.2.1`, which has zero `riscv64` wheels on PyPI or `pypi.riseproject.dev` and lives in private `DataDog/datadog-apm-python`.",
+    "phase": "parked"
+  }
+}

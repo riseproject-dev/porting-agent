@@ -1,0 +1,760 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest ]",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -12,7 +12,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest ]\n+        os: [ ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, macos-15-intel, macos-latest ]\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Publish Alpha10 as 8.0.0 and guard the tag against the patched version",
+          "Publish as 7.0.0, decoupled from the upstream capstone version",
+          "Bump capstone to 6.0.0-Alpha10",
+          "Document build prerequisites and the src/ reuse footgun",
+          "Pin capstone submodule to 6.0.0-Alpha6"
+        ],
+        "observations": "All 27 commits in the repository history were authored by Patryk Sondej (`@patryk4815`). Early CI bring-up commits used short lowercase subjects (`fix ci`, `test ci`, `init`), whereas substantive recent commits use capitalized imperative subjects up to 70 characters with detailed multi-paragraph bodies wrapped around 72 characters explaining rationale. No commit uses conventional-commit prefixes, trailing periods, or `Signed-off-by:` trailers, and no CLA or DCO is required.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 27,
+          "range": "2fa7d0edb56291716a68d2bd8edc94bc8bc689e3..26c5a775a3dee149356e4667af9686748888b524 (all 27 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 27 non-merge commits on `main` (2fa7d0ed..26c5a775); titles are concise imperative sentences without conventional-commit prefixes, no trailing periods, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 7,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory has no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/tree/26c5a775a3dee149356e4667af9686748888b524"
+          },
+          {
+            "finding": "Organization `.github` repo has no org-wide `CONTRIBUTING.md`.",
+            "url": "https://github.com/pwndbg/.github/tree/94abbef688d9cfa235808e33a51e51eb38a452a4"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains only `.github`, `.gitmodules`, `CLAUDE.md`, `README.md`, `capstone`, and `python-rename.patch` (no `docs/` and no root PR template).",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/tree/26c5a775a3dee149356e4667af9686748888b524"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` and no pull request template.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/tree/26c5a775a3dee149356e4667af9686748888b524/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": []
+          },
+          {
+            "codeowners": [],
+            "path": "CLAUDE.md",
+            "reviewers": []
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "pwndbg/capstone6pwndbg pull requests (all states)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/tree/26c5a775a3dee149356e4667af9686748888b524"
+          },
+          {
+            "finding": "Zero pull requests exist in `pwndbg/capstone6pwndbg`, so no path-level PR reviewers exist yet; `@patryk4815` is the sole committer on `.github/workflows/publish.yml` and `CLAUDE.md`.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/pulls"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pwndbg--capstone6pwndbg/98",
+    "dependency_graph": {
+      "assessment": "`capstone6pwndbg` has zero runtime dependencies on Python >= 3.9 and only pure-Python build dependencies (`setuptools>=68.0.0`, `wheel`, `build`) plus `cmake`, making it a leaf package unblocked on `riscv64`.\n\nIn the project graph database, `capstone6pwndbg` and `pwndbg` are absent (direct URI and literal lookups returned 0 bindings), whereas the underlying upstream `capstone` package is present with zero runtime dependencies and 10 PyPI reverse dependencies (`pyocd`, `smda`, `unicorn`, `ropgadget`, `ropper`, `volatility3`, `pwntools`, `angr`, `malduck`, `tinygrad`). Inspecting `fork/python-rename.patch`, `capstone/bindings/python/pyproject.toml`, `capstone/bindings/python/setup.py`, and `pwndbg/pwndbg/pyproject.toml` confirms:\n\n- Build dependencies: `setuptools>=68.0.0`, `wheel`, `build` (all pure-Python on PyPI), plus `cmake` (preinstalled in `manylinux_2_39_riscv64`/`musllinux_1_2_riscv64` and available as `riscv64` wheels on PyPI).\n- Runtime dependencies: none on Python >= 3.9 (`importlib_resources` only for Python < 3.9, pure-Python).\n- Known reverse dependent: `pwndbg/pwndbg` pins `capstone6pwndbg==8.0.0` in its `pyproject.toml`.",
+      "canonical_project": "capstone6pwndbg (absent from project_graph; underlying upstream package: https://packagegraph.github.io/d/pkg/pypi/index/any/capstone)",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?name ?revDep WHERE {\n  ?pkg core:identityName ?name .\n  FILTER(LCASE(?name) IN (\"capstone\", \"capstone6pwndbg\", \"pwndbg\"))\n  OPTIONAL { ?pkg core:isDirectDependencyOf ?revDep }\n} LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkg",
+            "name",
+            "revDep"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyocd/0.47.0"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/smda/7.0.0"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/unicorn/2.1.4"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ropgadget/7.7"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ropper/1.13.13"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/volatility3/2.28.2"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pwntools/4.15.1"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/angr/10.0.9"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/malduck/4.4.1"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "capstone"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone"
+              },
+              "revDep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tinygrad/0.14.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pwndbg/capstone6pwndbg` packages Capstone 6.0.0-Alpha10 as the `capstone6pwndbg` Python package (PyPI 8.0.0) for `pwndbg`.",
+      "PyPI 8.0.0 ships Linux x86_64/aarch64 and macOS x86_64/arm64 wheels, with no `riscv64` wheels; RISE already builds `riscv64` wheels downstream.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds to `.github/workflows/publish.yml`.",
+      "All build and runtime dependencies are available on public PyPI for `riscv64`, so no `pypi.riseproject.dev` index is needed."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Patryk Sondej (`@patryk4815`)",
+        "role": "Sole committer and release owner of pwndbg/capstone6pwndbg (authored all 27 commits and triggered all 4 PyPI release runs); Pwndbg org member.",
+        "sources": [
+          "https://github.com/pwndbg/capstone6pwndbg/commits/main",
+          "https://github.com/pwndbg/capstone6pwndbg/actions/runs/33119941959"
+        ]
+      },
+      {
+        "name": "OBarronCS (`@OBarronCS`)",
+        "role": "Pwndbg organization member who reviewed and approved the capstone6pwndbg 8.0.0 bump in pwndbg/pwndbg#4094.",
+        "sources": [
+          "https://github.com/pwndbg/pwndbg/pull/4094#pullrequestreview-5056881666"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The repository checks out the `capstone-engine/capstone` submodule (`6ef3f4856689e340db794cceec23b155eefb541b`, tag `6.0.0-Alpha10`), applies `python-rename.patch` inside `./capstone`, and builds wheels with `uv run --with cibuildwheel==3.3.1 cibuildwheel --output-dir dist ./capstone/bindings/python` (and an sdist with `uv build --out-dir dist --sdist ./capstone/bindings/python`). `capstone/bindings/python/setup.py` invokes `cmake` with `-DCAPSTONE_BUILD_SHARED_LIBS=ON -DCAPSTONE_BUILD_STATIC_LIBS=OFF -DCAPSTONE_BUILD_LEGACY_TESTS=OFF -DCAPSTONE_BUILD_CSTOOL=OFF` to compile `libcapstone.so` and bundles it into `cp38-abi3` and free-threaded `cp314-cp314t` wheels.\n\nUpstream `.github/workflows/publish.yml` does not currently run a `CIBW_TEST_COMMAND` or a `pull_request` job. Because `capstone/bindings/python/tests` imports the pre-rename `capstone` module name and deleted pre-v6 compatibility shims, downstream validation in `riseproject-dev/python-wheels` runs a Python smoke test that imports `capstone6pwndbg` and disassembles x86_64 and riscv64 instructions with register access checks.",
+      "build_systems": [
+        "setuptools",
+        "cmake",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI simple index (https://pypi.org/simple/capstone6pwndbg/) for latest release 8.0.0 contains 12 wheels (cp38-abi3 and cp314-cp314t for macosx x86_64/arm64, manylinux2014/2_17/2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64) and 1 sdist (capstone6pwndbg-8.0.0.tar.gz), with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "capstone6pwndbg",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/capstone6pwndbg/"
+        }
+      ],
+      "riscv64_toolchain": "All toolchain components natively support `linux/riscv64`:\n\n- `astral-sh/setup-uv@v7` maps Node `process.arch === 'riscv64'` to `riscv64gc-unknown-linux-gnu` (`src/utils/platforms.ts`) and `astral-sh/uv` publishes `riscv64gc-unknown-linux-gnu` release binaries.\n- `cibuildwheel==3.3.1` includes `Architecture.riscv64` and pins `quay.io/pypa/manylinux_2_39_riscv64:2026.01.04-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.01.04-1`.\n- Both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers provide GCC, make, and `cmake` (preinstalled via `pipx` in `pypa/manylinux` `finalize.sh`, and `cmake==4.5.1` publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI).\n- Python build dependencies (`setuptools>=68.0.0`, `wheel`, `build`, `cibuildwheel==3.3.1`, `twine`) are pure-Python wheels on public PyPI.\n- Upstream Capstone 6.0.0-Alpha10 is portable C with zero external runtime dependencies and builds cleanly on `linux/riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish.yml",
+        "CLAUDE.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/publish.yml` and `CLAUDE.md` changes on the `riscv64-dev` branch of `riseproject-upstreaming/capstone6pwndbg`.",
+        "Verify in fork CI that `wheels (ubuntu-24.04-riscv)` builds both `cp38-abi3` and `cp314-cp314t` wheels for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` and passes the disassembly smoke test.",
+        "Note in the upstream PR description that `ubuntu-24.04-riscv` follows `ubuntu-24.04-arm` and requires the `ubuntu-24.04-riscv` runner on the `pwndbg` organization."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.os` (following `ubuntu-24.04-arm`) so `cibuildwheel==3.3.1` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp38-abi3` and `cp314-cp314t`). Verify `actions/checkout@v3` and `astral-sh/setup-uv@v7` run cleanly on `ubuntu-24.04-riscv`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Add a `pull_request` trigger and/or split build from publish so wheels build and run a lightweight smoke test (importing `capstone6pwndbg` and disassembling sample x86_64 and riscv64 bytes via `CIBW_TEST_COMMAND`) on PRs and forks without attempting PyPI uploads.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Keep OIDC trusted publishing (`environment: name: pypi`, `twine upload --skip-existing`, `uv publish`) gated to tag pushes (`refs/tags/v*`) and `workflow_dispatch` so the new `riscv64` wheels are automatically published alongside existing platforms on the next release tag.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes needed to `python-rename.patch` or the submodule's `bindings/python/pyproject.toml` and `setup.py`; `riseproject-dev/python-wheels` already builds valid `cp38-abi3` and `cp314-cp314t` `riscv64` wheels from `v8.0.0` unmodified.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Update the `## CI / Release` section in `CLAUDE.md` from `Linux (x86_64, aarch64)` to `Linux (x86_64, aarch64, riscv64)` so repository docs remain accurate to `.github/workflows/publish.yml`.",
+          "paths": [
+            "CLAUDE.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes needed; `pwndbg/capstone6pwndbg` contains no C/C++ sources of its own, and the pinned `capstone-engine/capstone` `6.0.0-Alpha10` submodule already compiles and passes disassembly checks on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`pwndbg/capstone6pwndbg` 8.0.0 publishes Linux x86_64/aarch64 and macOS x86_64/arm64 wheels to PyPI, omitting `riscv64`. A small, self-contained workflow configuration change can add official `riscv64` wheels (both `cp38-abi3` and `cp314-cp314t` across `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) without modifying the `capstone` submodule or `python-rename.patch`.\n\nThe existing `.github/workflows/publish.yml` uses a dedicated native-per-architecture runner matrix (`matrix.os: [ ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest ]`) with no QEMU setup. Following the `ubuntu-24.04-arm` precedent, adding `ubuntu-24.04-riscv` directly to `matrix.os` is a one-line matrix change. Both `astral-sh/setup-uv@v7` and `cibuildwheel==3.3.1` natively support `linux/riscv64`, and all build dependencies (`setuptools>=68.0.0`, `wheel`, `build`, `cibuildwheel`, `twine`, `cmake`) are available from public PyPI or preinstalled in the pinned manylinux/musllinux riscv64 images.\n\nBecause `publish.yml` currently only triggers on `push: tags: ['v*']` and `workflow_dispatch` and runs `twine upload` / `uv publish` unconditionally inside `environment: name: pypi`, the development patch should also add a `pull_request` trigger (or separate build and publish jobs) so that wheel builds and a lightweight import/disassembly smoke test run on pull requests and forks while PyPI trusted publishing stays restricted to tag pushes and manual dispatches. Finally, `CLAUDE.md` documents the CI wheel platform matrix (`Linux (x86_64, aarch64), macOS (x86_64, arm64)`) and should be updated to include `riscv64`.\n\nMain risk to note for upstream review: `ubuntu-24.04-riscv` requires the `pwndbg` GitHub organization to have access to the GitHub/RISE `ubuntu-24.04-riscv` runner (or, if unavailable upstream, maintainers could opt for QEMU emulation on `ubuntu-latest` instead). On the RISE fork `riseproject-upstreaming/capstone6pwndbg`, `ubuntu-24.04-riscv` is available natively for full end-to-end verification.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.os` in `.github/workflows/publish.yml`.",
+        "Allow `.github/workflows/publish.yml` to build and smoke-test wheels on `pull_request` while gating PyPI trusted publishing (`environment: name: pypi`, `twine upload`, `uv publish`) to tag pushes and `workflow_dispatch`.",
+        "Update the supported Linux architectures in `CLAUDE.md` to include `riscv64`."
+      ],
+      "why": [
+        "PyPI `capstone6pwndbg` 8.0.0 lacks `riscv64` wheels, while RISE already builds and smoke-tests them cleanly from `v8.0.0` with no source patches.",
+        "`.github/workflows/publish.yml` already uses a native-per-architecture runner matrix (`ubuntu-24.04-arm`), so adding `ubuntu-24.04-riscv` matches the exact precedent.",
+        "`astral-sh/setup-uv@v7`, `cibuildwheel==3.3.1`, and all build/runtime dependencies already support `linux/riscv64` from public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official Pwndbg blog at pwndbg.re/stable/blog/ and searched web results for maintainer blog posts mentioning capstone6pwndbg or riscv64 wheels."
+        },
+        "findings": "The Pwndbg blog at `https://pwndbg.re/stable/blog/` contains only a 2022 coding sprints post and no announcements or constraints regarding `capstone6pwndbg` or `riscv64` wheels.",
+        "queries": [
+          "pi-web-access fetch_content https://pwndbg.re/stable/blog/",
+          "pi-web-access web_search 'pwndbg mailing list OR blog'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Pwndbg blog contains a single 2022 coding sprints report and no posts about `capstone6pwndbg` or `riscv64` wheel publishing.",
+            "url": "https://pwndbg.re/stable/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow file (.github/workflows/publish.yml), all 12 commits modifying it in git history, all 4 recorded workflow runs, all 5 jobs of the latest v8.0.0 run (33119941959), and riscv64 support in cibuildwheel 3.3.1 and astral-sh/setup-uv v7."
+        },
+        "findings": "`.github/workflows/publish.yml` is the only workflow in `pwndbg/capstone6pwndbg` and has 4 historical runs (all triggered by tag pushes from `@patryk4815`). It uses a dedicated native-per-architecture runner topology (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64, `macos-15-intel`, `macos-latest`) rather than a shared `ubuntu-latest` host with QEMU.\n\nBoth `astral-sh/setup-uv@v7` and `cibuildwheel==3.3.1` already support `riscv64` natively. There are no `github.repository` fork guards, but `publish.yml` has no `pull_request` trigger and runs `twine upload` / `uv publish` unconditionally inside `environment: name: pypi`, which must be gated or separated into a publish job so PRs and forks can build and verify wheels without attempting OIDC uploads.",
+        "queries": [
+          "github-authenticated actions_list list_workflows pwndbg/capstone6pwndbg",
+          "github-authenticated actions_list list_workflow_runs pwndbg/capstone6pwndbg perPage=50",
+          "github-authenticated actions_list list_workflow_jobs pwndbg/capstone6pwndbg resource_id=33119941959",
+          "git -C fork log --oneline .github/workflows/publish.yml",
+          "github-authenticated get_file_contents pypa/cibuildwheel cibuildwheel/architecture.py ref=refs/tags/v3.3.1",
+          "github-authenticated get_file_contents pypa/cibuildwheel cibuildwheel/resources/pinned_docker_images.cfg ref=refs/tags/v3.3.1",
+          "github-authenticated get_file_contents astral-sh/setup-uv src/utils/platforms.ts ref=v7"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `release` triggered on `push: tags: ['v*']` and `workflow_dispatch`; uses native runner matrix `[ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest]`, `actions/checkout@v3`, `astral-sh/setup-uv@v7`, `cibuildwheel==3.3.1`, and `twine upload --skip-existing`.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/blob/26c5a775a3dee149356e4667af9686748888b524/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Latest release run on tag `v8.0.0` (2026-08-27) passed all 5 jobs in ~2-8 minutes per platform, with `wheels (ubuntu-24.04-arm)` completing in 2m26s.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/actions/runs/33119941959"
+          },
+          {
+            "finding": "Confirms `cibuildwheel==3.3.1` already includes `[riscv64]` pinned images `quay.io/pypa/manylinux_2_39_riscv64:2026.01.04-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.01.04-1`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.3.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "Confirms `astral-sh/setup-uv@v7` natively maps `riscv64` to `riscv64gc-unknown-linux-gnu`.",
+            "url": "https://github.com/astral-sh/setup-uv/blob/v7/src/utils/platforms.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and configuration file in pwndbg/capstone6pwndbg, checked pwndbg/.github org-level health files, and read pwndbg/pwndbg contributing documentation."
+        },
+        "findings": "Documentation in `pwndbg/capstone6pwndbg` consists of `README.md` and `CLAUDE.md`. `CLAUDE.md` explicitly notes that the repository contains no source code of its own (only the `capstone` submodule pin, `python-rename.patch`, and `.github/workflows/publish.yml`) and lists the CI wheel platforms as `Linux (x86_64, aarch64), macOS (x86_64, arm64)`.\n\nNo `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request templates exist in `pwndbg/capstone6pwndbg` or `pwndbg/.github`.",
+        "highlights": [
+          "`CLAUDE.md` states the repo only pins `capstone`, applies `python-rename.patch`, and drives `.github/workflows/publish.yml`.",
+          "`CLAUDE.md` lists CI wheel platforms as `Linux (x86_64, aarch64), macOS (x86_64, arm64)` and should be updated for `riscv64`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR templates exist in `pwndbg/capstone6pwndbg` or `pwndbg/.github`."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/CLAUDE.md",
+          "read fork/.gitmodules",
+          "read fork/python-rename.patch",
+          "github-authenticated get_file_contents pwndbg/.github /",
+          "github-authenticated get_file_contents pwndbg/.github profile/README.md",
+          "github-authenticated get_file_contents pwndbg/pwndbg .github/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 11-line build recipe showing submodule init, applying `python-rename.patch`, and running `uv build`.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/blob/26c5a775a3dee149356e4667af9686748888b524/README.md"
+          },
+          {
+            "finding": "Documents repository architecture (never edit `capstone/` submodule directly; only root files `python-rename.patch` and `.github/workflows/publish.yml` matter), decoupled versioning (`6.0.0-Alpha10` -> `8.0.0`), and CI/Release platforms (`Linux (x86_64, aarch64), macOS (x86_64, arm64)`).",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/blob/26c5a775a3dee149356e4667af9686748888b524/CLAUDE.md"
+          },
+          {
+            "finding": "Org-level `.github` repo contains only `README.md` and `profile/README.md`, with no org-wide `CONTRIBUTING.md` or PR templates.",
+            "url": "https://github.com/pwndbg/.github/blob/94abbef688d9cfa235808e33a51e51eb38a452a4/profile/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked riseproject-dev/sw-ecosystem projects.yml and listed all 584 files in project-reports/ at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `pwndbg/capstone6pwndbg` or `pwndbg` in `riseproject-dev/sw-ecosystem` (at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`). Only the underlying C library `capstone-engine/capstone` has a report (`project-reports/capstone.md`), which confirms Capstone is portable C with zero external runtime dependencies.",
+        "justification": "Verified both `projects.yml` and the complete 584-entry `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report matches `pwndbg/capstone6pwndbg` or `pwndbg`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/capstone.md"
+        ],
+        "sources": [
+          {
+            "finding": "No entry exists for `pwndbg/capstone6pwndbg` or `pwndbg`; only the underlying C library `capstone-engine/capstone` is listed.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Report for the underlying C library `capstone-engine/capstone` confirms Capstone is portable C with zero external runtime dependencies.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports/capstone.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pwndbg/capstone6pwndbg README, pwndbg/pwndbg README, pwndbg/.github profile, pwndbg.re homepage, and web search for any Pwndbg mailing list."
+        },
+        "findings": "The Pwndbg project does not operate a mailing list; community discussions occur on GitHub and Discord.",
+        "justification": "Verified across `pwndbg/capstone6pwndbg`, `pwndbg/pwndbg/README.md`, `pwndbg/.github/profile/README.md`, and `https://pwndbg.re/stable/` that Pwndbg uses GitHub and Discord rather than a mailing list, so no mailing-list archive exists to search.",
+        "queries": [
+          "github-authenticated get_file_contents pwndbg/pwndbg README.md",
+          "pi-web-access fetch_content https://pwndbg.re/stable/",
+          "pi-web-access web_search 'pwndbg mailing list OR blog'"
+        ],
+        "sources": [
+          {
+            "finding": "Authoritative Pwndbg README directs users and contributors to GitHub and Discord (`https://discord.gg/x47DssnGwm`), with no mailing list.",
+            "url": "https://github.com/pwndbg/pwndbg/blob/dev/README.md"
+          },
+          {
+            "finding": "Official Pwndbg website lists documentation and Discord as community channels and references no mailing list.",
+            "url": "https://pwndbg.re/stable/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 27 commits and 0 PRs in pwndbg/capstone6pwndbg, checked CODEOWNERS in pwndbg/capstone6pwndbg and pwndbg/pwndbg, and reviewed pwndbg/pwndbg#4094."
+        },
+        "findings": "`pwndbg/capstone6pwndbg` has no pull request reviews or `CODEOWNERS` file; Patryk Sondej (`@patryk4815`) is the sole committer and release owner across all 27 commits and 4 releases. In `pwndbg/pwndbg#4094`, `@patryk4815` updated `capstone6pwndbg` to `8.0.0` with approval from Pwndbg member `@OBarronCS`. No maintainer has raised any objection to `riscv64` wheel builds.",
+        "highlights": [
+          "Patryk Sondej (`@patryk4815`) is the sole committer and release owner of `pwndbg/capstone6pwndbg` (all 27 commits and 4 release runs).",
+          "No PR reviews or `CODEOWNERS` file exist in `pwndbg/capstone6pwndbg`; `@OBarronCS` reviewed the `8.0.0` bump in `pwndbg/pwndbg#4094`.",
+          "Commit history shows preference for keeping `.github/workflows/publish.yml` minimal and verifying tag-to-patch version parity."
+        ],
+        "queries": [
+          "github-authenticated list_pull_requests pwndbg/capstone6pwndbg state=all",
+          "git -C fork log --no-merges",
+          "github-authenticated pull_request_read get_reviews pwndbg/pwndbg#4094",
+          "github-authenticated get_file_contents pwndbg/pwndbg .github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "All 27 commits on `main` were authored by Patryk Sondej (`@patryk4815`), who also triggered all 4 release workflow runs.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/commits/main"
+          },
+          {
+            "finding": "`@OBarronCS` (Pwndbg `MEMBER`) approved `@patryk4815`'s PR bumping `capstone6pwndbg` to `8.0.0` in `pwndbg/pwndbg`.",
+            "url": "https://github.com/pwndbg/pwndbg/pull/4094#pullrequestreview-5056881666"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 releases and all wheel filenames on pypi.org/simple/capstone6pwndbg/, all 4 riscv64 wheels on pypi.riseproject.dev/simple/capstone6pwndbg/, GitHub tags/releases on pwndbg/capstone6pwndbg, and riscv64/pure-Python availability of all build dependencies on public PyPI."
+        },
+        "findings": "`capstone6pwndbg` publishes exclusively to PyPI via `.github/workflows/publish.yml` (OIDC trusted publishing). Version `8.0.0` ships 12 binary wheels (`cp38-abi3` and `cp314-cp314t` for Linux x86_64/aarch64 manylinux and musllinux, and macOS x86_64/arm64) plus an sdist, with no `riscv64` wheels.\n\nAll build and packaging dependencies (`setuptools>=68.0.0`, `wheel`, `build`, `cibuildwheel==3.3.1`, `twine`) are pure-Python wheels on public PyPI, and `cmake` has native `riscv64` wheels on public PyPI as well as being preinstalled in the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is required.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/simple/capstone6pwndbg/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/capstone6pwndbg/",
+          "pi-web-access fetch_content https://pypi.org/pypi/cmake/4.5.1/json",
+          "pi-web-access fetch_content https://pypi.org/simple/setuptools/",
+          "pi-web-access fetch_content https://pypi.org/simple/wheel/",
+          "pi-web-access fetch_content https://pypi.org/simple/build/",
+          "github-authenticated list_tags pwndbg/capstone6pwndbg",
+          "github-authenticated list_releases pwndbg/capstone6pwndbg"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `8.0.0` ships 12 wheels (`cp38-abi3` and `cp314-cp314t` for macOS x86_64/arm64, manylinux x86_64/aarch64, musllinux x86_64/aarch64) plus `capstone6pwndbg-8.0.0.tar.gz`, with zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/capstone6pwndbg/"
+          },
+          {
+            "finding": "RISE wheel index hosts 4 `riscv64` wheels for `8.0.0`: `cp38-abi3` and `cp314-cp314t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/capstone6pwndbg/"
+          },
+          {
+            "finding": "Public PyPI ships `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`, and `pypa/manylinux` preinstalls `cmake` in `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.org/pypi/cmake/4.5.1/json"
+          },
+          {
+            "finding": "GitHub repository has 5 tags (`v6.0.0-Alpha6` through `v6.0.0-Alpha9`, and `v8.0.0`) and 0 GitHub Releases; PyPI is the sole release channel.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/tags"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, all comments (0), the complete work history in /tmp/gh-aw/agent/history.json (4 conversation items, 0 earlier plans, 0 timeline entries), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#98` has no comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. It identifies `pwndbg/capstone6pwndbg` 8.0.0 as a Level-0 riscv64 upstreaming candidate with build requirements `build`, `setuptools>=68.0.0`, and `wheel`, zero runtime dependencies, and no need for `pypi.riseproject.dev`.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` confirms that `pwndbg/capstone6pwndbg` at tag `v8.0.0` builds cleanly on `ubuntu-24.04-riscv` via `cibuildwheel` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, producing `cp38-abi3` and `cp314-cp314t` wheels that pass import and x86_64/riscv64 disassembly smoke tests.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#98",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#98",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-capstone6pwndbg.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/capstone6pwndbg.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (`authority: true`) requesting riscv64 upstreaming for `pwndbg/capstone6pwndbg` (`capstone6pwndbg` 8.0.0), noting it is a Level-0 candidate whose build, runtime, and test dependencies are all on public PyPI.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/98"
+          },
+          {
+            "finding": "Downstream RISE workflow successfully builds `capstone6pwndbg` 8.0.0 on `ubuntu-24.04-riscv` using `cibuildwheel` for `cp38-abi3` and `cp314-cp314t` across both `manylinux` and `musllinux`, and smoke-tests x86_64 and riscv64 disassembly.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-capstone6pwndbg.yml"
+          },
+          {
+            "finding": "Records four published riscv64 wheels for `capstone6pwndbg` 8.0.0 (`cp38-abi3` and `cp314-cp314t` on `manylinux_2_31/2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/capstone6pwndbg.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues in pwndbg/capstone6pwndbg across all states (0 total, hasNextPage=false) and searched parent repository pwndbg/pwndbg for capstone6pwndbg and riscv64 wheel discussions."
+        },
+        "findings": "There are zero open or closed issues in `pwndbg/capstone6pwndbg`. Searching the parent repository `pwndbg/pwndbg` found no issues objecting to `riscv64` packaging or wheels for `capstone6pwndbg`; existing RISC-V issues in `pwndbg/pwndbg` (such as `pwndbg/pwndbg#2150` and `pwndbg/pwndbg#3223`) concern debugger target support rather than packaging.",
+        "queries": [
+          "github-authenticated list_issues pwndbg/capstone6pwndbg (all states, perPage=100)",
+          "github-authenticated search_issues pwndbg/pwndbg query='capstone6pwndbg'",
+          "github-authenticated search_issues pwndbg/pwndbg query='riscv64 wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues (open or closed); no prior riscv64 issue or objection exists.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/issues"
+          },
+          {
+            "finding": "Parent project `pwndbg/pwndbg` tracks riscv64 debugger features (kernel support), confirming riscv64 is an active target architecture for Pwndbg, with no objections to riscv64 wheels.",
+            "url": "https://github.com/pwndbg/pwndbg/issues/2150"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all pull requests in pwndbg/capstone6pwndbg across all states (0 total), plus searched related PRs in pwndbg/pwndbg and upstream capstone-engine/capstone for context."
+        },
+        "findings": "No pull requests have ever been opened in `pwndbg/capstone6pwndbg`. In the parent repository `pwndbg/pwndbg`, `pwndbg/pwndbg#4094` shows `capstone6pwndbg==8.0.0` is actively maintained and tested across RISC-V disassembly. In the upstream submodule repository `capstone-engine/capstone`, open PR `capstone-engine/capstone#3203` adds `riscv64` wheels to Capstone's own CI.",
+        "queries": [
+          "github-authenticated list_pull_requests pwndbg/capstone6pwndbg state=all perPage=100",
+          "github-authenticated search_pull_requests pwndbg/pwndbg query='capstone6pwndbg'",
+          "github-authenticated search_pull_requests capstone-engine/capstone query='riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 pull requests (open, closed, or merged); all 27 commits on `main` were pushed directly by `@patryk4815`.",
+            "url": "https://github.com/pwndbg/capstone6pwndbg/pulls"
+          },
+          {
+            "finding": "Parent repo PR by `@patryk4815` (approved by `@OBarronCS`) bumping `capstone6pwndbg` from `6.0.0a9` to `8.0.0`, confirming `capstone6pwndbg` is actively consumed by `pwndbg` and tested across RISC-V 32/64 disassembly.",
+            "url": "https://github.com/pwndbg/pwndbg/pull/4094"
+          },
+          {
+            "finding": "Upstream Capstone PR by `@Antelox` adding `riscv64` wheel builds using native `ubuntu-24.04-riscv` runner with QEMU fallback, showing upstream Capstone itself is moving toward riscv64 wheels.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3203"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the Pwndbg project website (pwndbg.re) homepage and contributing guide; confirmed capstone6pwndbg has no separate project website."
+        },
+        "findings": "`pwndbg/capstone6pwndbg` has no standalone website. Its parent project website `https://pwndbg.re/stable/` documents Pwndbg usage and contributing guidelines for `pwndbg/pwndbg`, and contains no policy restricting `riscv64` wheel builds.",
+        "queries": [
+          "pi-web-access fetch_content https://pwndbg.re/stable/",
+          "pi-web-access fetch_content https://pwndbg.re/stable/contributing/"
+        ],
+        "sources": [
+          {
+            "finding": "Main Pwndbg website describing GDB/LLDB debugging features and linking documentation and Discord; does not discuss `capstone6pwndbg` wheel architectures.",
+            "url": "https://pwndbg.re/stable/"
+          },
+          {
+            "finding": "Pwndbg contributing guide for the main debugger repository (linting with `lint.sh`, PRs do not require prior issue assignment); does not impose extra constraints on `capstone6pwndbg`.",
+            "url": "https://pwndbg.re/stable/contributing/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pwndbg/capstone6pwndbg` is a thin Python packaging repository maintained by the Pwndbg organization that pins `capstone-engine/capstone` as a git submodule (currently `6.0.0-Alpha10`), applies `python-rename.patch` to rename the Python distribution to `capstone6pwndbg` with decoupled version `8.0.0`, and publishes `cp38-abi3` and `cp314-cp314t` binary wheels plus an sdist to PyPI via `.github/workflows/publish.yml`.\n\nThe release workflow already uses a dedicated native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-latest`), `astral-sh/setup-uv@v7`, and `cibuildwheel==3.3.1`. Both `astral-sh/setup-uv@v7` and `cibuildwheel==3.3.1` natively support `linux/riscv64` (including pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images), and RISE's downstream recipe in `riseproject-dev/python-wheels` already builds and smoke-tests `capstone6pwndbg` 8.0.0 on `ubuntu-24.04-riscv` without source patches. Every build dependency (`setuptools>=68.0.0`, `wheel`, `build`, `cibuildwheel`, `twine`, `cmake`) is available on public PyPI or preinstalled in the manylinux/musllinux riscv64 containers, and the package has no runtime dependencies on Python >= 3.9.\n\nWe recommend `develop` under `configuration_integration` scoped to `.github/workflows/publish.yml` and `CLAUDE.md`: add `ubuntu-24.04-riscv` to `matrix.os` following the `ubuntu-24.04-arm` precedent, separate or gate PyPI publishing so pull requests and forks can build and smoke-test wheels without attempting OIDC uploads, and update the supported architecture list in `CLAUDE.md`.",
+    "tracking_issue_description_digest": "59140e4c385282122df956a6b40e48ed1ee86d9a3b483c5f9dfab218f6f4fa21"
+  },
+  "digests": {
+    "artifact": "sha256:ea07a2a587b8aee71104f97b0049a2aac6e9ac61e44f9d3697649145a5f55f2e"
+  },
+  "evidence_id": "plan-pwndbg--capstone6pwndbg--98-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration contribution for pwndbg/capstone6pwndbg: add native ubuntu-24.04-riscv wheel builds to .github/workflows/publish.yml (matching the existing ubuntu-24.04-arm native runner topology), gate PyPI publishing so PRs and forks can build and smoke-test wheels safely, and update CLAUDE.md. All build and runtime dependencies are available on public PyPI for riscv64 without pypi.riseproject.dev."
+}

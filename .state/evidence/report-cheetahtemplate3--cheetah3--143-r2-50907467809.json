@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17483619536,
+      "run_id": "50907467809"
+    },
+    "changed_files": [
+      ".github/workflows/test-publish.yaml"
+    ],
+    "head_after": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+    "head_before": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+    "patch": {
+      "base": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+      "head": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cheetah3"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the separate Publish Linux/riscv64 wheel to PyPI step (which referenced secrets.TWINE_USERNAME/TWINE_PASSWORD) and placed Build and test wheel on Linux/riscv64 immediately before Build and publish sdist and wheel on Unix, cleaning build/, ./*.egg-info, dist/*.tar.gz, __pycache__, and Cheetah/__pycache__ and restoring dist/ ownership via chown -R --reference=. dist.",
+          "evidence": "riscv64 Docker run (repro.log sha256 944032e572d475a6198bca428f2f2eb3d1351c9321fa0d86e044d882b2054919, exit 0) confirmed git status --ignored -s creates build/, ct3.egg-info/, dist/, __pycache__/, and Cheetah/__pycache__/ and that cleanup leaves only the repaired manylinux_2_31_riscv64 wheel in dist/ with matching ownership; 3/3 reviewers verified tag-push compatibility and zero added secrets.* lines.",
+          "lesson": "Reusing the existing host twine upload step avoids duplicating secret references, provided root-owned build artifacts and __pycache__ dirs are removed and dist/ ownership is restored before chmod -R a+rX .",
+          "outcome": "adopted",
+          "title": "Order Linux/riscv64 wheel build before host Unix publish step with cleanup and chown"
+        },
+        {
+          "description": "Removed macos-latest from strategy.matrix.os, exclude, and include in .github/workflows/test-publish.yaml in a separate {debug} commit at the tip of the series.",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/cheetah3/actions/runs/50878133224 cancelled all 8 macos-latest jobs with cause no_runner while all 22 Linux and Windows jobs passed. YAML parse check exited 0; 3/3 reviewers confirmed clean isolation.",
+          "lesson": "Removing macos-latest from include as well as os and exclude prevents GitHub Actions from synthesizing a macOS job from a dangling include entry.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest matrix jobs in a dedicated tip {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 50878133224 and prior worker_report check rejection on head 7c7f07b9.",
+          "why": "Identified two issues: r1 added new secrets.TWINE_USERNAME/TWINE_PASSWORD lines triggering worker_gate forbidden workflow content, and all 8 macos-latest jobs were cancelled with cause no_runner while all 22 Linux/Windows jobs (including Linux/riscv64 on Python 3.14 and 3.15) passed."
+        },
+        {
+          "what": "Rewrote the series on base_sha: moved Linux/riscv64 wheel build before the Unix publish step with artifact cleanup and chown, removed the separate riscv64 PyPI upload step, and added a {debug} commit disabling macos-latest matrix jobs.",
+          "why": "Eliminates all new secrets.* lines from the workflow diff while keeping tag-push PyPI and GitHub Releases uploads working, and disables unavailable macos-latest fork runners per Rule 3 without affecting upstreamable commits."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "6018c03347665f92d86ecc8b92b6df0b5770c81c1411fd81a07836aa015412ac",
+      "open_items": [
+        "Observe fork PR CI on the rewritten head f6c8d6e9800e73c6da8de034bae0f6e29b943112 to confirm all 22 Linux and Windows jobs (including Linux/riscv64 on Python 3.14 and 3.15) pass with zero cancelled jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "aade2b3d0e084ad5f9de2eed6269fffd020c540f1e456559332384d07ee52241"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers covering correctness/regressions, tests/CI/workflow security, and simplicity/scope/commit conventions. All 3 reviewers returned Verdict: OK with zero findings on the delivered series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series from base_sha to resolve the r1 worker_gate forbidden workflow content rejection (removed the duplicate secret-referencing PyPI upload step by ordering Linux/riscv64 wheel build before the existing Unix host publish step with build cleanup and dist/ ownership restoration) and added a tip {debug} commit disabling macos-latest matrix jobs that were cancelled with cause no_runner in fork CI run 50878133224.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML parse check on .github/workflows/test-publish.yaml",
+          "evidence": "python3 yaml.safe_load exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "POSIX sh syntax check on devscripts/CI/ghactions-release",
+          "evidence": "sh -n fork/devscripts/CI/ghactions-release exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker build, auditwheel>=6 repair, C_VERSION assertion, 595 NameMapper tests, test_abs_import.py, and cleanup/ownership verification",
+          "evidence": "exit 0, log sha256 944032e572d475a6198bca428f2f2eb3d1351c9321fa0d86e044d882b2054919, repaired ct3-3.4.1a1-cp312-cp312-manylinux_2_31_riscv64.whl, Ran 595 tests OK",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker uname -m and POSIX shell check",
+          "evidence": "exit 0, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059, uname -m reported riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI on rewritten head",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/cheetah3 riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50907467809"
+    }
+  },
+  "digests": {
+    "report": "f8e139656e1bc77d2e9d8b0fd16309da5a25acac61726d99de6e343bd14c73ec"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r2-50907467809",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series from base_sha to resolve the r1 worker_gate forbidden workflow content rejection (removed the duplicate secret-referencing PyPI upload step by ordering Linux/riscv64 wheel build before the existing Unix host publish step with build cleanup and dist/ ownership restoration) and added a tip {debug} commit disabling macos-latest matrix jobs that were cancelled with cause no_runner in fork CI run 50878133224."
+}

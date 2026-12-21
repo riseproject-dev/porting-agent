@@ -1,0 +1,645 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v2"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v2.1.0"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v2"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "ncipollo/release-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        arch:\n          - aarch64\n          - ppc64le\n          - s390x",
+          "origin": "hand_written",
+          "path": ".github/workflows/actions.yml",
+          "proposed_change": "--- a/.github/workflows/actions.yml\n+++ b/.github/workflows/actions.yml\n@@ -118,6 +118,7 @@\n         arch:\n           - aarch64\n           - ppc64le\n           - s390x\n+          - riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v2 (python-version: 3.11)",
+            "pip install cibuildwheel==3.2.1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Publish tagged releases to PyPI via Trusted Publishing (#7)",
+          "Fix building with Python 3.13 (#6)",
+          "ci: Update `cibuildwheel` and generate wheels for Python 3.14",
+          "Add Linux AArch64 wheel support"
+        ],
+        "observations": "Recent commits on `master` use concise imperative subjects (under 72 chars, no trailing period; only 2/100 historical commits ended with a period). Recent CI PRs (`#5` and `#7`) used `ci:` prefixes (for example `ci: Publish tagged releases to PyPI via Trusted Publishing`), while older commits omitted prefixes. Bodies are optional (8/100 commits have a body) and `Signed-off-by:` is never used (0/100). Squash-merging single-commit PRs (as done in `#6` and `#7`) is the recent norm.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "chore:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "624bdf65d84f..63c6e5eb3930 (all 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 100 non-merge commits in `master` (`624bdf65d84f..63c6e5eb3930`): short imperative titles (median 24 chars, p90 48, max 66), optional `ci:`/`chore:` prefixes in recent CI commits, no `Signed-off-by` trailers.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/commits/63c6e5eb39306ba5307de879495e434040e5450e"
+          }
+        ],
+        "title_lengths": {
+          "max": 66,
+          "median": 24,
+          "p90": 48
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain no `CONTRIBUTING*`, `DEVELOPMENT.md`, or `docs/` files.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/tree/63c6e5eb39306ba5307de879495e434040e5450e"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "The `.github/` directory contains only `workflows/actions.yml`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/tree/63c6e5eb39306ba5307de879495e434040e5450e/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and preserve existing `dist-linux-${{ matrix.arch }}` artifact naming so `publish-pypi` picks up the new wheels automatically.",
+          "Demonstrate a green GitHub Actions run building all Linux non-x86 wheels (including `riscv64`) without regressing `aarch64`, `ppc64le`, or `s390x`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/actions.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects focused, minimal CI changes with green GitHub Actions wheel builds across all existing platforms and Python versions.",
+                "login": "xzkostyan",
+                "review_urls": [
+                  "https://github.com/xzkostyan/clickhouse-cityhash/pull/2#issuecomment-890511117",
+                  "https://github.com/xzkostyan/clickhouse-cityhash/pull/5"
+                ],
+                "role": "Repository owner; merged `#2` and `#5` modifying CI wheel builds."
+              },
+              {
+                "expectations": "Expects clean, small PRs that preserve the `dist-*` artifact naming convention consumed by `publish-pypi` and existing draft GitHub release uploads.",
+                "login": "khvn26",
+                "review_urls": [
+                  "https://github.com/xzkostyan/clickhouse-cityhash/pull/6#pullrequestreview-4671109912",
+                  "https://github.com/xzkostyan/clickhouse-cityhash/pull/7"
+                ],
+                "role": "Active maintainer; merged `#6` and authored/merged `#7` on `.github/workflows/actions.yml`."
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "merged PRs touching .github/workflows/actions.yml (#5, #7)"
+        ],
+        "sources": [
+          {
+            "finding": "`@xzkostyan` merged `#5` touching `.github/workflows/actions.yml`; `@ddorian` reviewed `pyproject.toml` and approved `#5`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/5"
+          },
+          {
+            "finding": "`@khvn26` authored and merged `#7` modifying `.github/workflows/actions.yml` to add PyPI Trusted Publishing.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/7"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+    "dependency_graph": {
+      "assessment": "`clickhouse-cityhash` has zero runtime dependencies and three direct Python reverse dependencies (`clickhouse-driver`, `asynch`, and `asyncdb`). Comparing the graph with the checkout confirms `setup.py` declares no `install_requires` (zero runtime dependencies), while `pyproject.toml` declares PEP 517 build-time dependencies (`setuptools`, `wheel`, `Cython>=3.0,<3.1`) which are not modeled as runtime edges in the graph. All build and test dependencies (`setuptools`, `wheel`, `Cython==3.0.12`, `pytest`) publish pure-Python wheels on public PyPI, confirming this is a self-contained Level-0 package with no riscv64 dependency blockers.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-cityhash",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rel ?target WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-cityhash/1.0.2.6> core:directlyDependsOn ?target .\n    BIND(\"direct_dependency\" AS ?rel)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-cityhash> core:isDirectDependencyOf ?target .\n    BIND(\"reverse_dependency\" AS ?rel)\n  }\n} ORDER BY ?rel ?target"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asynch/0.4.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-driver/0.2.11"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`clickhouse-cityhash` provides Python C++/Cython bindings to CityHash 1.0.2 for ClickHouse protocol hashing.",
+      "PyPI 1.0.2.6 ships 87 wheels across x86_64, aarch64, ppc64le, s390x, macOS, and Windows, with zero riscv64 wheels.",
+      "Local Docker verification on `linux/riscv64` built `clickhouse-cityhash` 1.0.2.6 cleanly from public PyPI deps and passed all 9 tests.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to the `wheels-linux-non-x86` matrix in `.github/workflows/actions.yml`.",
+      "`cibuildwheel==3.2.1` already ships `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, so the release path needs only a one-line matrix addition."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Konstantin Lebedev (`@xzkostyan`)",
+        "role": "Repository owner and primary maintainer; authored historical releases through 1.0.2.5 and merged PRs `#2`, `#4`, and `#5`.",
+        "sources": [
+          "https://github.com/xzkostyan/clickhouse-cityhash/pull/2#issuecomment-890511117",
+          "https://github.com/xzkostyan/clickhouse-cityhash/pull/5"
+        ]
+      },
+      {
+        "name": "Kim Gustyr (`@khvn26`)",
+        "role": "Active maintainer with merge and PyPI release permissions; approved/merged `#6`, authored/merged `#7` (Trusted Publishing), and published `1.0.2.6` (`1.0.2.6post1`).",
+        "sources": [
+          "https://github.com/xzkostyan/clickhouse-cityhash/pull/6#pullrequestreview-4671109912",
+          "https://github.com/xzkostyan/clickhouse-cityhash/pull/7",
+          "https://github.com/xzkostyan/clickhouse-cityhash/releases/tag/1.0.2.6post1"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built with `setuptools.build_meta` (`pyproject.toml` requiring `setuptools`, `wheel`, and `Cython>=3.0,<3.1`) via `cibuildwheel==3.2.1` in `.github/workflows/actions.yml` across five jobs (`wheels-linux`, `wheels-macos`, `wheels-windows`, `wheels-linux-non-x86`, and `sdist`). Upstream CI does not currently invoke `pytest` inside `cibuildwheel`, but `tests/test_cityhash.py` contains 9 `unittest`-compatible tests runnable with `pytest tests/test_cityhash.py` against an installed wheel (outside the repo root so the local `clickhouse_cityhash/` directory does not shadow the compiled `.so`).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.0.2.6 has 88 files (1 sdist and 87 wheels for x86_64, aarch64, ppc64le, s390x, macOS, and Windows); 0 riscv64 wheels are published.",
+          "kind": "pypi",
+          "name": "clickhouse-cityhash",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/clickhouse-cityhash/"
+        },
+        {
+          "evidence": "Tag `1.0.2.6post1` (release title `1.0.2.6`) is the only GitHub release; workflow uploads draft release assets per job without riscv64.",
+          "kind": "github_release",
+          "name": "xzkostyan/clickhouse-cityhash releases",
+          "riscv64": "absent",
+          "url": "https://github.com/xzkostyan/clickhouse-cityhash/releases/tag/1.0.2.6post1"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 6 riscv64 wheels for 1.0.2.6 (cp312, cp313, cp314 for manylinux_2_31/2_39_riscv64 and musllinux_1_2_riscv64) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/clickhouse-cityhash/"
+        }
+      ],
+      "riscv64_toolchain": "Standard Linux `riscv64` GCC/G++ (`g++ 13.3.0` on Ubuntu 24.04) and CPython 3.9-3.14 toolchains fully support building `clickhouse-cityhash`. `cibuildwheel==3.2.1` ships pinned `quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1` containers with CPython 3.9-3.14 (no PyPy on riscv64, matching `ppc64le` and `s390x`). All build requirements (`setuptools`, `wheel`, `Cython==3.0.12`) and test requirements (`pytest`) resolve as pure-Python wheels from public PyPI on `linux/riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/actions.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the matrix addition in `.github/workflows/actions.yml` on the fork's `riscv64-dev` branch.",
+        "Run the `build` GitHub Actions workflow on the fork and confirm `Wheels for Linux non-x86 (riscv64)` and all sibling jobs succeed and produce `riscv64` wheels.",
+        "Verify the produced `riscv64` wheels import `clickhouse_cityhash.cityhash` and pass `tests/test_cityhash.py`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding `- riscv64` to `jobs.wheels-linux-non-x86.strategy.matrix.arch` in `.github/workflows/actions.yml` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels using the existing `cibuildwheel==3.2.1` + QEMU setup. `pyproject.toml` and `setup.py` require no changes.",
+          "paths": [
+            ".github/workflows/actions.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Upstream CI does not currently set `CIBW_TEST_COMMAND` in `.github/workflows/actions.yml`, though `tests/test_cityhash.py` passes all 9 tests on `linux/riscv64`. If a wheel smoke test is added for CI verification, it belongs in `.github/workflows/actions.yml` (remembering not to run from the repo root so `clickhouse_cityhash/__init__.py` does not shadow the installed wheel).",
+          "paths": [
+            ".github/workflows/actions.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `wheels-linux-non-x86` job uploads `dist-linux-${{ matrix.arch }}` artifacts and draft GitHub release assets on tag pushes, and `publish-pypi` downloads `pattern: dist-*` for PyPI Trusted Publishing. Adding `riscv64` to the matrix automatically wires `riscv64` wheels into both release paths.",
+          "paths": [
+            ".github/workflows/actions.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture restrictions or x86-only compiler flags, and all build requirements (`setuptools`, `wheel`, `Cython>=3.0,<3.1`) resolve as pure-Python wheels from public PyPI on `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` does not enumerate supported CPU architectures or wheel platforms, and the repository has no `docs/` directory.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/city.cc`, `include/city.h`, `include/config.h`, `src/cityhash.pyx`, and `src/cityhash.cpp` are portable little-endian C++/Cython (`CityHashCrc256Long` is guarded by `#ifdef __SSE4_2__`). Verified to compile cleanly with `g++ 13.3.0` and pass all 9 tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`xzkostyan/clickhouse-cityhash` is an ideal bounded `configuration_integration` candidate.\n\n- **Release coverage**: PyPI `1.0.2.6` publishes 87 wheels across `x86_64`, `aarch64`, `ppc64le`, `s390x` (manylinux and musllinux), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`), but zero `riscv64` wheels.\n- **Architecture precedent**: Non-x86 Linux architectures share a single `ubuntu-latest` + QEMU (`docker/setup-qemu-action@v3` with `tonistiigi/binfmt:qemu-v8.1.5`) matrix job (`wheels-linux-non-x86`) in `.github/workflows/actions.yml` listing `aarch64`, `ppc64le`, and `s390x`. Following this established shared-host topology, adding `- riscv64` to `strategy.matrix.arch` is the cleanest and most idiomatic upstream change (no dedicated `ubuntu-24.04-riscv` runner is warranted unless QEMU emulation reveals a technical incompatibility).\n- **Toolchain and dependency readiness**: `cibuildwheel==3.2.1` already ships `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers supporting CPython 3.9-3.14. All build and test dependencies (`setuptools`, `wheel`, `Cython==3.0.12`, `pytest`) publish pure-Python wheels on public PyPI, so `pypi.riseproject.dev` is not needed. Docker verification on `linux/riscv64` built the C++/Cython extension cleanly and passed all 9 unit tests.\n- **Release graph and fork guards**: `.github/workflows/actions.yml` has no fork guards, so the worker can validate the full `wheels-linux-non-x86 (riscv64)` job directly on the fork. On tag pushes, `wheels-linux-non-x86` uploads `dist-linux-${{ matrix.arch }}` (producing `dist-linux-riscv64`), which `publish-pypi` automatically downloads via `pattern: dist-*` and publishes to PyPI via Trusted Publishing.\n- **Risks**: `wheels-linux-non-x86` pins `tonistiigi/binfmt:qemu-v8.1.5` (from PR `#5` for `tonistiigi/binfmt#215`); the worker must verify in fork CI that `qemu-v8.1.5` runs both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` cleanly and within timeout, and check whether `cp39` is present in the `manylinux_2_39_riscv64`/`musllinux_1_2_riscv64` containers (cibuildwheel skips absent interpreters, or `CIBW_BUILD` can be verified from the job log). Adding a `CIBW_TEST_COMMAND` (or leaving tests consistent with existing jobs) should be weighed against minimal-diff expectations.",
+      "required_changes": [
+        "Add `- riscv64` to `jobs.wheels-linux-non-x86.strategy.matrix.arch` in `.github/workflows/actions.yml`.",
+        "Verify in fork GitHub Actions that `wheels-linux-non-x86 (riscv64)` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels cleanly under `tonistiigi/binfmt:qemu-v8.1.5` (adjusting QEMU only if `qemu-v8.1.5` fails on `riscv64`, without regressing `aarch64`, `ppc64le`, or `s390x`)."
+      ],
+      "why": [
+        "PyPI `clickhouse-cityhash` 1.0.2.6 lacks `riscv64` wheels despite shipping `aarch64`, `ppc64le`, and `s390x` wheels.",
+        "Local `linux/riscv64` Docker verification confirmed the package builds cleanly from public PyPI deps and passes all 9 tests with zero code changes.",
+        "`cibuildwheel==3.2.1` already ships `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images, so adding `riscv64` to the existing `wheels-linux-non-x86` matrix is a one-line CI change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, GitHub releases, and PyPI metadata for any official blog or announcement channel for clickhouse-cityhash."
+        },
+        "findings": "`xzkostyan/clickhouse-cityhash` is a narrow utility package with no official blog or external release announcement channel; releases are announced solely via GitHub tags/releases and PyPI.",
+        "justification": "Authoritative repository and PyPI sources confirm that `clickhouse-cityhash` has no official blog or external announcement channel.",
+        "queries": [
+          "inspect README.rst, GitHub releases, and PyPI metadata for project blog or release announcement channels"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are auto-generated GitHub release notes with no links to external blog posts or announcement channels.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/releases/tag/1.0.2.6post1"
+          },
+          {
+            "finding": "PyPI `project_urls` lists only `Homepage` and `Download` (both on GitHub), with no blog or news URL.",
+            "url": "https://pypi.org/pypi/clickhouse-cityhash/1.0.2.6/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected .github/workflows/actions.yml, its git history, all 8 recorded GitHub Actions workflow runs, job statuses for the 1.0.2.6post1 release run, cibuildwheel v3.2.1 riscv64 platform/image tables, and executed a full linux/riscv64 Docker build and test run."
+        },
+        "findings": "Upstream CI consists of a single hand-written workflow, `.github/workflows/actions.yml`, triggered on `[push, pull_request]` with no fork guards (`github.repository` checks are absent; release/publish steps are gated only by `github.ref_type == 'tag'`). Non-x86 Linux wheels use a shared `ubuntu-latest` + QEMU (`tonistiigi/binfmt:qemu-v8.1.5`) matrix (`wheels-linux-non-x86`) with `cibuildwheel==3.2.1` over `[aarch64, ppc64le, s390x]`. Tag release run `29331581056` (`1.0.2.6post1`) succeeded end-to-end; the earlier failed run `29329853771` (`1.0.2.6`) failed only because `setup.py` had not yet been bumped from `1.0.2.5` to `1.0.2.6`.\n\n`cibuildwheel==3.2.1` already defines `riscv64` in `architecture.py`, `build-platforms.toml`, and `pinned_docker_images.cfg` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). Local reproduction in Docker (`docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) installed `setuptools-84.2.1`, `wheel-0.48.0`, `Cython-3.0.12`, and `pytest-9.2.0` as pure-Python wheels from public PyPI, built `clickhouse_cityhash-1.0.2.6-cp312-cp312-linux_riscv64.whl` with `g++ 13.3.0`, imported `cityhash.cpython-312-riscv64-linux-gnu.so`, and passed all 9 tests in `tests/test_cityhash.py` in 0.28s.",
+        "queries": [
+          "github-authenticated actions_list(xzkostyan/clickhouse-cityhash, list_workflows)",
+          "github-authenticated actions_list(xzkostyan/clickhouse-cityhash, list_workflow_runs, perPage=30)",
+          "github-authenticated actions_list(xzkostyan/clickhouse-cityhash, list_workflow_jobs, resource_id=29331581056 and 29329853771)",
+          "github-authenticated get_file_contents(pypa/cibuildwheel, pinned_docker_images.cfg & build-platforms.toml, ref=refs/tags/v3.2.1)",
+          "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (pip install --no-build-isolation + pytest tests/test_cityhash.py)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `build` runs on `push` and `pull_request` with no fork guards. `wheels-linux-non-x86` runs on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`tonistiigi/binfmt:qemu-v8.1.5`), `cibuildwheel==3.2.1`, and `matrix.arch: [aarch64, ppc64le, s390x]`, uploading `dist-linux-${{ matrix.arch }}` on tags.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/.github/workflows/actions.yml"
+          },
+          {
+            "finding": "Tag `1.0.2.6post1` release run succeeded across all jobs (`wheels-linux`, `wheels-macos`, `wheels-windows`, `wheels-linux-non-x86` for `aarch64`/`ppc64le`/`s390x`, `sdist`, and `publish-pypi`); `aarch64` took 24m and `ppc64le` took 17m under QEMU.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/actions/runs/29331581056"
+          },
+          {
+            "finding": "`cibuildwheel==3.2.1` natively includes `[riscv64]` with `manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64:2025.10.10-1` and `musllinux_1_2 = quay.io/pypa/musllinux_1_2_riscv64:2025.10.10-1`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`cibuildwheel==3.2.1` defines `cp38`-`cp314` (and `cp313t`/`cp314t`) for both `manylinux_riscv64` and `musllinux_riscv64`; upstream `CIBW_BUILD: 'cp3{9,10,11,12,13,14}-* pp3{9,10,11}-*'` selects non-free-threaded CPython 3.9-3.14 and skips absent PyPy targets just as on `ppc64le` and `s390x`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.2.1/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation, build, and packaging files in the repository checkout at commit 63c6e5eb39306ba5307de879495e434040e5450e; verified no docs/ directory, CONTRIBUTING, or CODEOWNERS files exist."
+        },
+        "findings": "The repository has minimal documentation: `README.rst`, `LICENSE` (MIT), `pyproject.toml`, `setup.py`, `MANIFEST.in`, and legacy `Makefile`/`python.mk`/`cpp.mk` files inherited from `python-cityhash`. There is no `docs/` directory, no `CONTRIBUTING` guide, no `CODEOWNERS`, and no platform/architecture support matrix in `README.rst`. `setup.py` already omits `-msse4.2` for portability across architectures.",
+        "highlights": [
+          "`README.rst` does not list CPU architectures or wheel platforms, so no documentation edits are needed.",
+          "`setup.py` already removed `-msse4.2` and compiles portable C++/Cython (`-O3 -Wno-unused-value -Wno-unused-function`).",
+          "No `docs/`, `CONTRIBUTING`, `CODEOWNERS`, or PR template exists in the repository."
+        ],
+        "queries": [
+          "inspect ./fork repository tree (README.rst, setup.py, pyproject.toml, MANIFEST.in, Makefile, python.mk, cpp.mk, LICENSE)"
+        ],
+        "sources": [
+          {
+            "finding": "Brief README explaining that `clickhouse-cityhash` is a fork of `python-cityhash` downgraded to CityHash 1.0.2 for ClickHouse protocol compatibility; lists no supported CPU architectures or wheel platform table.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/README.rst"
+          },
+          {
+            "finding": "Compiles `src/city.cc` and `src/cityhash.pyx` (or `src/cityhash.cpp` when Cython is absent) with `-O3 -Wno-unused-value -Wno-unused-function` on non-Windows; explicitly notes `-msse4.2` was removed.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/setup.py"
+          },
+          {
+            "finding": "PEP 517 build configuration using `setuptools.build_meta` with build requirements `setuptools` (`<72.2` on PyPy), `wheel`, and `Cython>=3.0,<3.1`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of riseproject-dev/sw-ecosystem/projects.yml for clickhouse-cityhash, cityhash, and clickhouse."
+        },
+        "findings": "No ecosystem report exists for `xzkostyan/clickhouse-cityhash` in `riseproject-dev/sw-ecosystem`. Both `project-reports/` (584 entries) and `projects.yml` (6,572 lines) were checked in full; only `ClickHouse/ClickHouse` (`clickhouse.md`) and `google/cityhash` (without a report) are listed.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml`: no report matches `xzkostyan/clickhouse-cityhash`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 reports; `clickhouse.md` covers `ClickHouse/ClickHouse`, and no report exists for `clickhouse-cityhash` or `cityhash`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Only `google/cityhash` (lines 762-764, no report) and `ClickHouse/ClickHouse` (lines 781-784, `project-reports/clickhouse.md`) appear; `xzkostyan/clickhouse-cityhash` is absent.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files and PyPI metadata for mailing lists, Google Groups, or discussion forums associated with xzkostyan/clickhouse-cityhash."
+        },
+        "findings": "`xzkostyan/clickhouse-cityhash` has no mailing list or discussion forum. The only email-group string in the repo is an inherited 2011 `google/cityhash` autoconf macro in `include/config.h`.",
+        "justification": "Authoritative repository files and PyPI metadata list no mailing list or discussion group for `clickhouse-cityhash`; all upstream coordination occurs through GitHub pull requests.",
+        "queries": [
+          "inspect README.rst, setup.py, include/config.h, and PyPI metadata for mailing list addresses or links"
+        ],
+        "sources": [
+          {
+            "finding": "No mailing list, forum, or chat channel is mentioned anywhere in `README.rst`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/README.rst"
+          },
+          {
+            "finding": "Contains only an inherited 2011 autoconf macro `PACKAGE_BUGREPORT \"cityhash-discuss@googlegroups.com\"` from upstream Google CityHash, not a list for `clickhouse-cityhash`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/include/config.h"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every review, inline review comment, and conversation comment across all 7 pull requests in xzkostyan/clickhouse-cityhash."
+        },
+        "findings": "Reviews on `xzkostyan/clickhouse-cityhash` are lightweight and pragmatic. Both `@xzkostyan` (repository owner) and `@khvn26` (active maintainer who merged `#6`, authored `#7`, and released `1.0.2.6`) favor minimal, self-contained PRs that pass the GitHub Actions wheel build without breaking existing Python/architecture targets. Contributor `@otetard` demonstrated green CI on a fork before `#5` was merged.",
+        "highlights": [
+          "`@xzkostyan` and `@khvn26` actively maintain the repo and accept focused wheel-CI PRs with minimal ceremony.",
+          "Prior wheel PRs (`#2`, `#5`, `#7`) were merged cleanly once GitHub Actions wheel builds passed.",
+          "Keep the `Cython>=3.0,<3.1` pin and existing matrix targets intact; no maintainer has expressed opposition to new Linux architectures."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(xzkostyan/clickhouse-cityhash, pullNumber=1..7, methods=get_reviews,get_review_comments,get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@xzkostyan` merged the Linux AArch64 wheel PR `#2` cleanly without objections and immediately published the wheels to PyPI.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/2#issuecomment-890511117"
+          },
+          {
+            "finding": "`@ddorian` flagged Cython 3.1 breaking on `long` during review of `#5`; `@otetard` pinned `Cython>=3.0,<3.1` in `pyproject.toml`, and `@xzkostyan` merged the PR once green.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/5#discussion_r2081584736"
+          },
+          {
+            "finding": "`@khvn26` approved and merged `#6` (`LGTM`), then authored `#7` (PyPI Trusted Publishing) and cut the `1.0.2.6post1` release.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/6#pullrequestreview-4671109912"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 88 files in clickhouse-cityhash 1.0.2.6 on public PyPI, all 6 wheels on pypi.riseproject.dev, GitHub releases/tags, and all direct build/test dependencies on PyPI."
+        },
+        "findings": "Release publication occurs directly from `.github/workflows/actions.yml` (no separate release repository): pushing a git tag triggers `publish-pypi` via PyPI Trusted Publishing after all wheel jobs and `sdist` succeed, and also uploads draft GitHub release assets.\n\nPyPI `1.0.2.6` publishes 87 wheels across `x86_64`, `aarch64`, `ppc64le`, `s390x`, macOS, and Windows, but zero `riscv64` wheels. All build and test dependencies (`setuptools`, `wheel`, `Cython==3.0.12`, `pytest`) publish pure-Python (`py3-none-any` / `py2.py3-none-any`) wheels on public PyPI, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed in upstream CI.",
+        "queries": [
+          "fetch https://pypi.org/pypi/clickhouse-cityhash/1.0.2.6/json",
+          "fetch https://pypi.riseproject.dev/simple/clickhouse-cityhash/",
+          "fetch https://pypi.org/pypi/{Cython/3.0.12,setuptools/75.8.2,wheel/0.45.1,pytest/8.3.5}/json",
+          "github-authenticated list_releases & list_tags(xzkostyan/clickhouse-cityhash)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.0.2.6` ships 1 sdist and 87 wheels: Linux `x86_64` (9 manylinux + 6 musllinux), `aarch64` (9 manylinux + 6 musllinux), `ppc64le` (6 manylinux + 6 musllinux), `s390x` (6 manylinux + 6 musllinux), macOS `x86_64` (9) and `arm64` (9), Windows `win32` (6) and `win_amd64` (9). Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/clickhouse-cityhash/1.0.2.6/json"
+          },
+          {
+            "finding": "RISE index publishes 6 downstream `riscv64` wheels for `1.0.2.6` (`cp312`, `cp313`, `cp314` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/clickhouse-cityhash/"
+          },
+          {
+            "finding": "`Cython==3.0.12` (the latest version matching `Cython>=3.0,<3.1`) publishes a universal pure-Python wheel `Cython-3.0.12-py2.py3-none-any.whl` on public PyPI; `setuptools`, `wheel`, and `pytest` likewise publish `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/Cython/3.0.12/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, full history.json conversation (5 items, 0 prior plans, 0 worker reports), verified 0 comments on riseproject-dev/porting-agent#111, and read the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#111` (opened by `@luhenry`, `authority: true`) identifies `xzkostyan/clickhouse-cityhash` as a Level-0 upstreaming candidate whose build and test dependencies are all available on public PyPI without requiring `pypi.riseproject.dev`. There are no comments, prior plans, or prior worker attempts in `history.json`.\n\nThe linked downstream recipe (`riseproject-dev/python-wheels/.github/workflows/build-clickhouse-cityhash.yml`) confirms that `1.0.2.6` (`1.0.2.6post1`) builds and passes `pytest` on `riscv64` for both `manylinux` and `musllinux` using `cibuildwheel`, noting only that `Cython<3.1` cannot compile free-threaded (`cp3*t`) builds and that tests must not run from the repo root where `clickhouse_cityhash/__init__.py` shadows the installed wheel.",
+        "queries": [
+          "read /tmp/gh-aw/agent/history.json (tracking_issue conversation, 5 items)",
+          "github-authenticated issue_read(riseproject-dev/porting-agent, 111, get_comments)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-clickhouse-cityhash.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting upstream riscv64 wheel support for `xzkostyan/clickhouse-cityhash` (package `clickhouse-cityhash`), noting it is a Level-0 candidate with all build/test dependencies on public PyPI; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/111"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `clickhouse-cityhash` 1.0.2.6 (ref `1.0.2.6post1`) for riscv64 using `cibuildwheel` with `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, excluding `cp3*t` because `Cython<3.1` does not compile against free-threaded headers, and tests with `pytest` on `tests/`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-cityhash.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues in xzkostyan/clickhouse-cityhash (0 issues; GitHub Issues are disabled on the repository, corroborated by PR #3) and searched the primary consumer repository mymarilyn/clickhouse-driver for clickhouse-cityhash riscv64 issues."
+        },
+        "findings": "GitHub Issues are disabled on `xzkostyan/clickhouse-cityhash` (`totalCount: 0`, corroborated by PR `#3`), so there are no upstream issues discussing RISC-V or riscv64. Searching the primary consumer repository `mymarilyn/clickhouse-driver` (maintained by `@xzkostyan` and `@khvn26`) likewise found no riscv64 issues for `clickhouse-cityhash`.",
+        "queries": [
+          "github-authenticated list_issues(xzkostyan/clickhouse-cityhash, perPage=100)",
+          "github-authenticated search_issues(mymarilyn/clickhouse-driver, 'clickhouse-cityhash riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues (`totalCount: 0`); GitHub Issues are disabled on `xzkostyan/clickhouse-cityhash`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/issues"
+          },
+          {
+            "finding": "Author `@samuelcolvin` explicitly noted 'issues are disabled, so I'm using a dummy pull request to ask a question', confirming the absence of an upstream issue tracker.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/3"
+          },
+          {
+            "finding": "In the main consumer repo `mymarilyn/clickhouse-driver`, no riscv64 issue for `clickhouse-cityhash` exists; only an unrelated packaging discussion about vendoring cityhash.",
+            "url": "https://github.com/mymarilyn/clickhouse-driver/issues/293"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved and read all 7 pull requests ever opened in xzkostyan/clickhouse-cityhash (#1 through #7), including all bodies, conversation comments, reviews, and inline review threads."
+        },
+        "findings": "All 7 historical pull requests (`#1` through `#7`) were read in full. None mention RISC-V or `riscv64`. The repository has a clear history of accepting architecture-expansion and wheel-CI PRs: `#2` added Linux `aarch64` wheels, `#3` prompted macOS `arm64` wheels, `#5` modernized `cibuildwheel` to `3.2.1` with QEMU emulation for `aarch64`, `ppc64le`, and `s390x`, and `#7` automated PyPI Trusted Publishing for all `dist-*` wheel artifacts.",
+        "queries": [
+          "github-authenticated list_pull_requests(xzkostyan/clickhouse-cityhash, state=all, perPage=100)",
+          "github-authenticated pull_request_read(xzkostyan/clickhouse-cityhash, pullNumber=1..7, methods=get,get_comments,get_reviews,get_review_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@odidev` adding Linux AArch64 wheel support; `@xzkostyan` merged it and published the wheels to PyPI.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/2"
+          },
+          {
+            "finding": "Merged PR by `@otetard` upgrading `cibuildwheel` to 3.2.1, adding Python 3.13 and 3.14 wheels, adding `pyproject.toml`, and pinning QEMU to `tonistiigi/binfmt:qemu-v8.1.5` to work around `tonistiigi/binfmt#215`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/5"
+          },
+          {
+            "finding": "Merged PR by `@thevar1able` replacing removed `long()` with `int()` in `src/cityhash.pyx`; approved and merged by `@khvn26`.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/6"
+          },
+          {
+            "finding": "Merged PR by `@khvn26` adding `sdist` and `publish-pypi` jobs using OIDC Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`) consuming `dist-*` artifacts on tag pushes.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/7"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked setup.py, README.rst, and PyPI package metadata (https://pypi.org/pypi/clickhouse-cityhash/1.0.2.6/json) for any official project website."
+        },
+        "findings": "No standalone project website exists for `clickhouse-cityhash`; all authoritative metadata (`setup.py`, `README.rst`, PyPI `project_urls`) points solely to the GitHub repository `https://github.com/xzkostyan/clickhouse-cityhash`.",
+        "justification": "Authoritative project sources (`setup.py`, `README.rst`, and PyPI metadata) confirm that `clickhouse-cityhash` has no standalone website outside its GitHub repository.",
+        "queries": [
+          "inspect setup.py URL, README.rst links, and PyPI project_urls for clickhouse-cityhash"
+        ],
+        "sources": [
+          {
+            "finding": "`home_page` and `project_urls.Homepage` both point exclusively to `https://github.com/xzkostyan/clickhouse-cityhash`.",
+            "url": "https://pypi.org/pypi/clickhouse-cityhash/1.0.2.6/json"
+          },
+          {
+            "finding": "README links only to GitHub repositories (`google/cityhash`, `escherba/python-cityhash`, `python-metrohash`, `xxh`) and has no standalone project website.",
+            "url": "https://github.com/xzkostyan/clickhouse-cityhash/blob/63c6e5eb39306ba5307de879495e434040e5450e/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`xzkostyan/clickhouse-cityhash` is a small C++/Cython Python extension wrapping CityHash 1.0.2 for ClickHouse wire-protocol hashing (used by `clickhouse-driver`, `asynch`, and `asyncdb`). The latest PyPI release (`1.0.2.6`, tagged `1.0.2.6post1`) publishes 87 binary wheels across Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x`, both manylinux and musllinux), macOS, and Windows, plus an sdist, via `.github/workflows/actions.yml` using `cibuildwheel==3.2.1` and PyPI Trusted Publishing, but does not build or publish `riscv64` wheels.\n\nNo native source or packaging changes are required: `src/city.cc` and `src/cityhash.pyx` are portable little-endian C++/Cython (`-msse4.2` is already omitted in `setup.py`), all build and test dependencies (`setuptools`, `wheel`, `Cython>=3.0,<3.1`, `pytest`) publish pure-Python wheels on public PyPI, and a `linux/riscv64` Docker build using `g++ 13.3.0` and Python 3.12 compiled cleanly and passed all 9 tests in `tests/test_cityhash.py`. Because `cibuildwheel==3.2.1` already includes `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images, adding `riscv64` to the existing `wheels-linux-non-x86` matrix in `.github/workflows/actions.yml` is a bounded `configuration_integration` change that automatically wires `riscv64` wheels into both draft GitHub releases and `publish-pypi`.",
+    "tracking_issue_description_digest": "ca8aa913ff475c0acc1004ea514c4c8f00954d01caab7eaf3ac7fd12331f0bcd"
+  },
+  "digests": {
+    "artifact": "sha256:7a5de4aeeb8fe5d8b08f3ab212b0fc01f2749caa0ba59bc68b8e650c0778754f"
+  },
+  "evidence_id": "plan-xzkostyan--clickhouse-cityhash--111-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and linux/riscv64 Docker build/test verification for xzkostyan/clickhouse-cityhash (1.0.2.6). PyPI publishes 87 wheels across x86_64, aarch64, ppc64le, s390x, macOS, and Windows, but zero riscv64 wheels. All build/test dependencies (setuptools, wheel, Cython==3.0.12, pytest) have pure-Python wheels on public PyPI, native C++/Cython sources compile cleanly and pass all 9 tests on linux/riscv64, and cibuildwheel==3.2.1 already ships manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images. Recommended develop (configuration_integration) scoped to .github/workflows/actions.yml to add riscv64 to the existing wheels-linux-non-x86 matrix."
+}

@@ -1,0 +1,1321 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "datadog--dd-trace-py/154",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_deploy.yml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "ce360397dd3f832beb865e1373c09c0e9f86d70a",
+              "version": "v4.0.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "ee02a1537ce3071a004a6b08c41e72f0fdc42d9a",
+              "version": "v3.4.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_python_3.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".gitlab/package.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "arch:amd64"
+            },
+            {
+              "custom": true,
+              "label": "arch:arm64"
+            },
+            {
+              "custom": true,
+              "label": "macos:sequoia-amd64"
+            },
+            {
+              "custom": true,
+              "label": "macos:tart"
+            },
+            {
+              "custom": true,
+              "label": "windows-v2:2022"
+            }
+          ],
+          "toolchain_setup": [
+            "manylinux-interpreters",
+            "uv"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".gitlab/release.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "arch:amd64"
+            }
+          ],
+          "toolchain_setup": [
+            "uvx"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: move win_amd64 and win_32 builds to gitlab (#16765)",
+          "ci: bump native build and testrunner images with libclang (#22643)",
+          "chore(build): rebuild libdd_wrapper on build_ext --force (#22703)",
+          "refactor(internal): consume native extensions from ddtrace-native (#21993)",
+          "fix(profiling): remote enable memory profiler with sample size 0 (#22852)"
+        ],
+        "observations": "All 150 sampled non-merge commits on `main` are squash-merged PRs following Conventional Commits with optional parenthesized scope (`type(scope): imperative lowercase summary (#NNNNN)`). GitHub appends ` (#NNNNN)` on squash merge, which accounts for merged subjects slightly exceeding commitlint's 100-char PR title limit (max 106). No DCO or CLA is required (only 2/150 commits carry `Signed-off-by:`).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 100,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "chore",
+            "fix",
+            "ci",
+            "refactor",
+            "feat",
+            "test",
+            "perf",
+            "docs"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "dad3fc40d4..9bab9fccc5 (last 150 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Extends `@commitlint/config-conventional` (enforces type prefix, lowercase subject, no trailing period, max 100-char header on PR titles).",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/commitlint.config.js"
+          },
+          {
+            "finding": "Recommends `type(scope): subject` with 50-char title guideline and 72-char body wrap.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/COMMIT_TEMPLATE.txt"
+          },
+          {
+            "finding": "Sample of 150 recent non-merge commits (`dad3fc40d4..9bab9fccc5`): 150/150 use Conventional Commit prefixes, 149/150 lowercase after prefix, 0/150 trailing periods, 2/150 `Signed-off-by:`.",
+            "url": "https://github.com/DataDog/dd-trace-py/commits/9bab9fccc51ee4f40de2b69c02a6e9af18465742"
+          }
+        ],
+        "title_lengths": {
+          "max": 106,
+          "median": 74,
+          "p90": 91
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing.rst",
+            "summary": "Covers trunk-based development, Conventional Commit PR titles, `reno` release notes, Squash-and-Merge, CODEOWNERS review assignment, external fork PR mirroring (`scripts/mirror-fork-pr`), backporting, testing, and documentation standards.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/contributing.rst"
+          },
+          {
+            "path": "docs/build_system.rst",
+            "summary": "Documents Cython/CMake build requirements, `ddtrace-native` wheel dependency, `libddwaf` bundling and `--no-bundle-libddwaf`, `sccache`, and `ext_cache.py`.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/build_system.rst"
+          }
+        ],
+        "instructions": [
+          "PR titles must follow Conventional Commits (`@commitlint/config-conventional`), enforced by `.github/workflows/pr-name.yml`.",
+          "Customer-facing changes must add a `reno` release note under `releasenotes/notes/`; non-customer-facing PRs need the `changelog/no-changelog` label (`ci`, `test`, and `docs` PRs are exempt).",
+          "PRs are merged with Squash and Merge (not the merge queue).",
+          "External fork PRs cannot run internal GitLab CI or System Tests directly; maintainers must review the exact head SHA and mirror via `scripts/mirror-fork-pr`.",
+          "Code must pass Ruff, MyPy, `ty`, Bandit, and Cython/CMake lint checks in CI; do not add `AIDEV-*` anchors.",
+          "Keep PR text, commit messages, and release notes public-facing without internal Datadog URLs or internal-only references."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing-testing.rst",
+          "docs/contributing-release.rst",
+          "docs/build_system.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributor guide detailing PR naming, release notes, fork-PR mirroring (`scripts/mirror-fork-pr`), Squash-and-Merge, testing, and docstrings.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/contributing.rst"
+          },
+          {
+            "finding": "Documents local native build dependencies, `ddtrace-native`, `libddwaf` checksum updates (`scripts/update-libddwaf-checksums.py`), and `--no-bundle-libddwaf`.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/build_system.rst"
+          },
+          {
+            "finding": "CI workflow enforcing `@commitlint/config-conventional` on pull request titles.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/workflows/pr-name.yml"
+          },
+          {
+            "finding": "CI workflow requiring a `reno` release note under `releasenotes/notes/` (or `changelog/no-changelog` label; exempt for `ci`, `test`, `docs` PRs).",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/workflows/changelog.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/profiler_change.md",
+          ".github/PULL_REQUEST_TEMPLATE/python_315_bump.md",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Default PR template requiring Description, Customer impact, Testing, Risks, and Additional Notes sections.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Profiler-specific PR template adding a Pre-review checklist for staging service testing and crash safety.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE/profiler_change.md"
+          },
+          {
+            "finding": "Python 3.15 integration parity PR template with a 6-item checklist covering suitespec, lockfiles, and release notes.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE/python_315_bump.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "## Description\n\n<!-- Provide an overview of the change and motivation for the change.\n     Implementation detail and rationale belong here, not in the release note -\n     release notes are customer-facing (see docs/releasenotes.rst). -->\n\n## Customer impact\n\n<!-- What, if anything, would a customer notice after upgrading? What would motivate them to upgrade?\n     If nothing, say so. Otherwise add a release note. -->\n\n## Testing\n\n<!-- Describe your testing strategy or note what tests are included -->\n\n## Risks\n\n<!-- Note any risks associated with this change, or \"None\" if no risks -->\n\n## Additional Notes\n\n<!-- Any other information that would be helpful for reviewers -->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Description",
+              "## Customer impact",
+              "## Testing",
+              "## Risks",
+              "## Additional Notes"
+            ],
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "checklist_items": [
+              "The changes have been tested in real services in staging",
+              "The PR does not result in new crashes"
+            ],
+            "content": "## Description\n\n<!-- What does this PR do, and why? -->\n\n## Testing\n\n<!-- How has the PR been validated? -->\n\n## Risks\n\n<!-- What could go wrong with this PR? -->\n\n## Additional Notes\n\n<!-- Any other context the reviewer needs. -->\n\n## Pre-review checklist\n\n- [ ] The changes have been tested in real services in staging\n- [ ] The PR does not result in new crashes",
+            "path": ".github/PULL_REQUEST_TEMPLATE/profiler_change.md",
+            "required_sections": [
+              "## Description",
+              "## Testing",
+              "## Risks",
+              "## Additional Notes",
+              "## Pre-review checklist"
+            ],
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE/profiler_change.md"
+          },
+          {
+            "checklist_items": [
+              "Bumped the upstream pin in the suite's `suitespec.yml` matrix to a version that supports Python 3.15",
+              "Lifted the Python 3.13 or 3.14 cap on the affected venvs",
+              "Ran `scripts/test-requirements lock <environment-name>` and committed the regenerated locks",
+              "Listed the suite with `scripts/run-tests --list tests/contrib/<integration>/` and ran a Python 3.15 hash with `--venv`",
+              "Updated `supported_versions.json` if integration min/max versions changed",
+              "Release note added under `releasenotes/notes/`, **or** PR labeled `changelog/no-changelog` (test/CI-only changes)"
+            ],
+            "content": "## Description\n\nPart of the Python 3.15 integration parity effort.\n\n## Checklist\n\n- [ ] Bumped the upstream pin in the suite's `suitespec.yml` matrix to a version that supports Python 3.15\n- [ ] Lifted the Python 3.13 or 3.14 cap on the affected venvs\n- [ ] Ran `scripts/test-requirements lock <environment-name>` and committed the regenerated locks\n- [ ] Listed the suite with `scripts/run-tests --list tests/contrib/<integration>/` and ran a Python 3.15 hash with `--venv`\n- [ ] Updated `supported_versions.json` if integration min/max versions changed\n- [ ] Release note added under `releasenotes/notes/`, **or** PR labeled `changelog/no-changelog` (test/CI-only changes)\n\n## Testing\n\n## Risks\n\n## Additional Notes",
+            "path": ".github/PULL_REQUEST_TEMPLATE/python_315_bump.md",
+            "required_sections": [
+              "## Description",
+              "## Checklist",
+              "## Testing",
+              "## Risks",
+              "## Additional Notes"
+            ],
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/PULL_REQUEST_TEMPLATE/python_315_bump.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Prebuilt `DataDog/libddwaf` release archives and checksums (`scripts/update-libddwaf-checksums.py`) must exist before adding a new platform to `setup.py` (`#14429`).",
+          "Wheel builds must pass `tests/smoke_test.py`, `scripts/validate_wheel.py`, and `.gitlab/validate-ddtrace-package.py` without regressing existing platforms.",
+          "New platform/dependency changes must include a `reno` release note unless explicitly scoped to CI-only (`#21993`).",
+          "GitLab CI is preferred for wheel builds; GitHub Actions is used only when GitLab lacks runners for the target architecture (`#16765`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@DataDog/apm-python-guild",
+              "@DataDog/apm-core-python"
+            ],
+            "path": ".github/workflows/build_python_3.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, targeted workflow changes that do not regress existing platform builds and integrate cleanly with GitLab wheel collection.",
+                "login": "juanjux",
+                "review_urls": [
+                  "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3184060743",
+                  "https://github.com/DataDog/dd-trace-py/pull/16765#pullrequestreview-3975918099"
+                ],
+                "role": "Maintainer reviewing CI/wheel workflows"
+              },
+              {
+                "expectations": "Expects GitLab CI to remain the primary wheel builder where runners exist, with strict artifact validation and minimal external-runner reliance.",
+                "login": "brettlangdon",
+                "review_urls": [
+                  "https://github.com/DataDog/dd-trace-py/pull/16765#pullrequestreview-3967572299",
+                  "https://github.com/DataDog/dd-trace-py/pull/22643#pullrequestreview-6351808320"
+                ],
+                "role": "Core maintainer and CI/packaging owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@DataDog/apm-python-guild"
+            ],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Expects customer-facing dependency or platform changes to include clear `reno` release notes and clean non-regressing `setup.py` download logic.",
+                "login": "emmettbutler",
+                "review_urls": [
+                  "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3186059971",
+                  "https://github.com/DataDog/dd-trace-py/pull/21993#discussion_r4968638523"
+                ],
+                "role": "Core maintainer reviewing packaging and release notes"
+              },
+              {
+                "expectations": "Expects deterministic, cache-safe native builds in `setup.py`.",
+                "login": "gnufede",
+                "review_urls": [
+                  "https://github.com/DataDog/dd-trace-py/pull/22703#pullrequestreview-6378086371"
+                ],
+                "role": "Maintainer reviewing native build tooling"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/*, .gitlab/*, setup.py, pyproject.toml (#14429, #16765, #21993, #22643, #22703)"
+        ],
+        "sources": [
+          {
+            "finding": "Maps `.github/`, `.gitlab/`, `setup.py`, and `pyproject.toml` to `@DataDog/apm-python-guild` and `@DataDog/apm-core-python`.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@juanjux` and `@emmettbutler` reviewed and approved the external Windows ARM64 wheel PR.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3184060743"
+          },
+          {
+            "finding": "`@juanjux` reviewed `@brettlangdon`'s GitLab/GHA wheel split.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/16765#pullrequestreview-3975918099"
+          },
+          {
+            "finding": "`@brettlangdon`, `@emmettbutler`, `@taegyunkim`, and `@KowalskiThomas` reviewed `ddtrace-native` packaging and validation.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/21993#pullrequestreview-6398764288"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "datadog--dd-trace-py/154",
+    "dependency_graph": {
+      "assessment": "The project graph indexes `ddtrace` through `4.18.0` with 7 direct dependencies and 13 reverse dependents, but omits `main`'s new mandatory `ddtrace-native==0.2.1` dependency and build-system requirements.\n\n- **Direct runtime dependencies in graph (`4.18.0`)**: `bytecode` (pure Python), `ddtrace-internal` (pure Python), `envier` (pure Python), `opentelemetry-api` (pure Python), `wrapt` (`riscv64` wheels on PyPI).\n- **Optional extra dependencies in graph (`4.18.0`)**: `openfeature-sdk` (`openfeature` extra) and `opentelemetry-exporter-otlp` (`opentelemetry` extra, pulling `opentelemetry-exporter-otlp-proto-grpc` and `-proto-http`).\n- **Critical omission vs `main` (`4.19.0rc1`) checkout**: `pyproject.toml` on `main` (after PR `#21993`) adds an unconditional exact-pinned runtime dependency on `ddtrace-native==0.2.1`, which is absent from the `4.18.0` graph snapshot and has zero `riscv64` wheels on PyPI or `pypi.riseproject.dev`. The graph also omits PEP 517 `[build-system]` dependencies (`cmake>=3.24.2,<3.28`, `cython`, `patchelf>=0.17.0.0`, `setuptools`), where `cmake<3.28` lacks public PyPI `riscv64` wheels.\n- **Reverse dependencies in graph (13)**: `agent-governance-toolkit-cli`, `airbyte-cdk`, `apache-hamilton`, `apache-hamilton-ui`, `datadog-api-client`, `datadog-checks-base`, `datadog_lambda`, `dbt-copilot-python`, `dbtlabs-vortex`, `ddapm-test-agent`, `django-log-formatter-asim`, `litellm`, and `safe-init`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?direction ?package ?name ?transitive_dep ?transitive_name WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace/4.18.0> core:directlyDependsOn ?package .\n    OPTIONAL { ?package core:identityName ?name }\n    OPTIONAL {\n      ?dep_ver core:isVersionOf ?package ;\n               core:directlyDependsOn ?transitive_dep .\n      OPTIONAL { ?transitive_dep core:identityName ?transitive_name }\n    }\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?direction)\n    ?package core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace> .\n    OPTIONAL { ?package core:packageName ?name }\n  }\n} ORDER BY ?direction ?name ?transitive_name LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "package",
+            "name",
+            "transitive_dep",
+            "transitive_name"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "bytecode"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bytecode"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "typing-extensions"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "ddtrace-internal"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace-internal"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bytecode"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "bytecode"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "ddtrace-internal"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace-internal"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/envier"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "envier"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "ddtrace-internal"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ddtrace-internal"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/wrapt"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "wrapt"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "envier"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/envier"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "mypy"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "openfeature-sdk"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/openfeature-sdk"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "opentelemetry-api"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-api"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "typing-extensions"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "opentelemetry-exporter-otlp"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-exporter-otlp"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-exporter-otlp-proto-grpc"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "opentelemetry-exporter-otlp-proto-grpc"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "opentelemetry-exporter-otlp"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-exporter-otlp"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-exporter-otlp-proto-http"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "opentelemetry-exporter-otlp-proto-http"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "wrapt"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/wrapt"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "pytest"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "wrapt"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/wrapt"
+              },
+              "transitive_dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools"
+              },
+              "transitive_name": {
+                "type": "literal",
+                "value": "setuptools"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "agent-governance-toolkit-cli"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/agent-governance-toolkit-cli/5.0.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "airbyte-cdk"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/airbyte-cdk/7.52.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "apache-hamilton"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/apache-hamilton/1.90.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "apache-hamilton-ui"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/apache-hamilton-ui/0.0.18"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "datadog-api-client"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/datadog-api-client/2.64.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "datadog-checks-base"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/datadog-checks-base/39.1.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "datadog_lambda"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/datadog-lambda/8.131.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "dbt-copilot-python"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-copilot-python/2.1.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "dbtlabs-vortex"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbtlabs-vortex/0.3.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "ddapm-test-agent"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ddapm-test-agent/1.69.1"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "django-log-formatter-asim"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/django-log-formatter-asim/1.4.0"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "litellm"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/litellm/1.114.2"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "name": {
+                "type": "literal",
+                "value": "safe-init"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/safe-init/2.2.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ddtrace` (`DataDog/dd-trace-py`) is Datadog's Python APM library with Cython, C/C++ (CMake), and native Rust extensions.",
+      "PyPI `ddtrace` 4.18.0 ships 58 wheels for x86_64/aarch64 Linux, macOS, and Windows, with zero riscv64 wheels.",
+      "Decision: `park` because `main` now requires `ddtrace-native==0.2.1` (no riscv64 wheels, private repo) and `libddwaf` 2.2.1 lacks riscv64.",
+      "All Linux wheels and PyPI releases run on Datadog's internal GitLab CI, while GitHub Actions builds only `win_arm64` for GitLab to download.",
+      "Revisit once `ddtrace-native` (`libdatadog`) and `DataDog/libddwaf` publish riscv64 support and `cmake<3.28` is relaxed."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Brett Langdon (`@brettlangdon`)",
+        "role": "Core maintainer (`@DataDog/apm-python-guild`), CI/packaging author and reviewer (`#16765`, `#21993`, `#22643`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/16765",
+          "https://github.com/DataDog/dd-trace-py/pull/21993#pullrequestreview-6398764288"
+        ]
+      },
+      {
+        "name": "Emmett Butler (`@emmettbutler`)",
+        "role": "Core maintainer (`@DataDog/apm-python-guild`), reviewer of Windows ARM64 (`#14429`) and `ddtrace-native` (`#21993`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3186059971",
+          "https://github.com/DataDog/dd-trace-py/pull/21993#pullrequestreview-6399563163"
+        ]
+      },
+      {
+        "name": "Juanjo Alvarez Martinez (`@juanjux`)",
+        "role": "Maintainer and reviewer of CI/packaging changes (`#14429`, `#16765`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3184060743",
+          "https://github.com/DataDog/dd-trace-py/pull/16765#pullrequestreview-3975918099"
+        ]
+      },
+      {
+        "name": "Taegyun Kim (`@taegyunkim`)",
+        "role": "Maintainer and reviewer of packaging and `libddwaf`/`ddtrace-native` integration (`#14429`, `#21993`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/14429#issuecomment-3234644953",
+          "https://github.com/DataDog/dd-trace-py/pull/21993#pullrequestreview-6413052837"
+        ]
+      },
+      {
+        "name": "Federico Mon (`@gnufede`)",
+        "role": "Maintainer and reviewer of native build tooling (`#22703`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/22703#pullrequestreview-6378086371"
+        ]
+      },
+      {
+        "name": "Thomas Kowalski (`@KowalskiThomas`)",
+        "role": "Profiling maintainer (`@DataDog/profiling-python`) and reviewer of native image and `ddtrace-native` changes (`#21993`, `#22643`).",
+        "sources": [
+          "https://github.com/DataDog/dd-trace-py/pull/21993#pullrequestreview-6407338125",
+          "https://github.com/DataDog/dd-trace-py/pull/22643#pullrequestreview-6348657133"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`ddtrace` uses `setuptools.build_meta` (`pyproject.toml` + `setup.py`) to compile Cython (`.pyx`) and C/C++ CMake extensions (IAST taint tracking and AST patcher, with shared Abseil via `cmake/abseil/CMakeLists.txt`), download prebuilt `libddwaf` 2.2.1, and optionally compile the opt-in Rust `src/native_heap_gotter` crate when `DD_PROFILING_NATIVE_HEAP_ENABLED=1`.\n\n- Local build: `pip install .` or `pip install -e .` (requires `setuptools`, `cython`, `cmake>=3.24.2,<3.28`, `patchelf>=0.17.0.0` on Linux, plus the pinned `ddtrace-native==0.2.1` wheel).\n- Wheel smoke test: `python tests/smoke_test.py` (verifies IAST native load, WAF load, `ddtrace.internal.native._native` `otel_thread_ctx_v1` symbol on Linux, and profiling auto-import).\n- CI wheel builds: `.gitlab/package.yml` builds sdist, Linux (`manylinux2014` and `musllinux_1_2` on `amd64`/`arm64`), macOS (`amd64`/`arm64`), and Windows (`amd64`/`x86`) wheels on Datadog's internal GitLab CI. `.github/workflows/build_python_3.yml` (called by `.github/workflows/build_deploy.yml`) builds `win_arm64` wheels via `pypa/cibuildwheel` on `windows-11-arm`, which GitLab downloads via `.gitlab/download-wheels-from-gh-actions.sh`.\n- Package validation and release: `.gitlab/validate-ddtrace-package.py` verifies all 58 wheels + sdist and exact `ddtrace-native==0.2.1` metadata before `.gitlab/release.yml` (`release_pypi_prod`) uploads to PyPI via `twine`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cmake",
+        "cibuildwheel",
+        "cargo"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++",
+        "C",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `ddtrace` 4.18.0 lists 59 files (58 wheels across manylinux2014/musllinux_1_2 x86_64/aarch64, macosx_14_0 x86_64/arm64, win32/win_amd64/win_arm64, plus 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "ddtrace",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ddtrace/"
+        },
+        {
+          "evidence": "GitHub Releases (`v4.18.0`, `v4.19.0rc1`) publish release notes and tags that trigger GitLab CI; binary wheels are published to PyPI rather than attached as GitHub release assets.",
+          "kind": "github_release",
+          "name": "DataDog/dd-trace-py Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/DataDog/dd-trace-py/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_39_riscv64` wheels built for `ddtrace` 4.13.1 through 4.16.0 using downstream patches and from-source `libddwaf` before upstream extracted `ddtrace-native`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream unofficial)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ddtrace/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.9-3.15, GCC/G++, CMake, Cython, and Rust (`riscv64gc-unknown-linux-gnu` Tier 2) are all available on `linux/riscv64`, and RISE's downstream workflow (`riseproject-dev/python-wheels`) proved that the Cython and CMake IAST extensions in `ddtrace` compile and pass smoke tests on `ubuntu-24.04-riscv`.\n\nHowever, three toolchain and dependency gaps block upstream `ddtrace` on `linux/riscv64`:\n\n- `ddtrace-native==0.2.1` (mandatory runtime dependency on `main`) has no `riscv64` wheel on PyPI or `pypi.riseproject.dev`; its source repo `DataDog/datadog-apm-python` is private (404), and its underlying `libdatadog` crates (`libdd-otel-thread-ctx` requiring TLSDESC with glibc 2.40+, and `libdd-crashtracker` requiring `libdd-libunwind-sys` + `ucontext_t`) only support `x86_64` and `aarch64` on Linux.\n- `DataDog/libddwaf` 2.2.1 publishes prebuilt Linux tarballs for `x86_64-linux-musl` and `aarch64-linux-musl` only (`setup.py` `LIBDDWAF_CHECKSUMS` has no `riscv64` entry).\n- `pyproject.toml` pins `cmake>=3.24.2,<3.28` in `[build-system].requires`; public PyPI `cmake` has zero `riscv64` wheels below `4.1.0` (only `pypi.riseproject.dev` hosts `cmake-3.27.7-py2.py3-none-linux_riscv64.whl`). All other build and runtime dependencies (`setuptools`, `cython`, `patchelf>=0.17.0.0`, `bytecode`, `ddtrace-internal==0.4.1`, `envier~=0.6.1`, `opentelemetry-api`, `wrapt`) have pure-Python or `riscv64` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Contribute or coordinate `riscv64` support in `DataDog/libddwaf` so releases publish `libddwaf-<ver>-riscv64-linux-musl.tar.gz`.",
+        "Coordinate with Datadog maintainers on `DataDog/libdatadog` (`libdd-otel-thread-ctx` and `libdd-crashtracker`) and private `DataDog/datadog-apm-python` to publish `ddtrace-native` `riscv64` wheels on PyPI.",
+        "Verify whether `ddtrace`'s CMake IAST extensions build cleanly with `cmake>=4.1` so `pyproject.toml`'s `cmake<3.28` pin can be lifted.",
+        "Once unblocked, refresh this contribution to add `ubuntu-24.04-riscv` to `.github/workflows/build_python_3.yml`, `riscv64` to `setup.py` `LIBDDWAF_CHECKSUMS`, and GitLab wheel collection/validation."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_python_3.yml` (following the `win_arm64` precedent) or `.gitlab/package.yml` would build `riscv64` wheels, and `setup.py` (`LIBDDWAF_CHECKSUMS` and `LibDDWafDownload.available_releases['Linux']`) must add `riscv64` once `DataDog/libddwaf` publishes a `riscv64` tarball.",
+          "paths": [
+            ".github/workflows/build_python_3.yml",
+            ".gitlab/package.yml",
+            "setup.py"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`tests/smoke_test.py` runs inside `cibuildwheel` and unconditionally asserts `otel_thread_ctx_v1` in `ddtrace.internal.native._native` on all Linux architectures; it passes on `riscv64` only once `ddtrace-native` exports that symbol or gates the check.",
+          "paths": [
+            "tests/smoke_test.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.gitlab/download-wheels-from-gh-actions.sh` downloads only `wheels-*-win_arm64`, and `.gitlab/validate-ddtrace-package.py` validates the exact expected wheel matrix (`BASE_PLATFORMS` + `win_arm64`) before `.gitlab/release.yml` (`release_pypi_prod`) uploads to PyPI.",
+          "paths": [
+            ".gitlab/download-wheels-from-gh-actions.sh",
+            ".gitlab/validate-ddtrace-package.py",
+            ".gitlab/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` pins `[build-system].requires` to `cmake>=3.24.2,<3.28` (no public PyPI `riscv64` wheels below `4.1.0`) and declares the mandatory runtime dependency `ddtrace-native==0.2.1` (no `riscv64` wheels on PyPI or `pypi.riseproject.dev`).",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/build_system.rst` documents the `cmake>=3.24.2,<3.28` requirement and `ddtrace-native` build expectations, and should be updated alongside any `pyproject.toml` or `libddwaf` platform change (plus a `reno` note under `releasenotes/notes/`).",
+          "paths": [
+            "docs/build_system.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "After PR `#21993` extracted `src/native/` into `ddtrace-native`, the remaining native sources in `DataDog/dd-trace-py` (Cython extensions, CMake IAST C/C++ extensions, and opt-in `src/native_heap_gotter`) compile on `riscv64` without source patches, as verified by `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `datadog--dd-trace-py/154` is required because a bounded patch in `DataDog/dd-trace-py` alone cannot produce installable, testable, or releasable `riscv64` wheels.\n\n### Release coverage\n\n`ddtrace` 4.18.0 on PyPI ships 58 wheels across Linux (`manylinux2014` and `musllinux_1_2` for `x86_64` and `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `win32`, `win_arm64`), plus 1 sdist, with zero `riscv64` wheels. Therefore `close` is invalid.\n\n### Hard external dependency blockers\n\n- **`ddtrace-native==0.2.1`**: Since PR `#21993` (`4.19.0rc1` on `main`), `ddtrace` unconditionally depends on `ddtrace-native==0.2.1` (enforced by both `pyproject.toml` and `.gitlab/validate-ddtrace-package.py`), and `tests/smoke_test.py` imports `ddtrace.internal.native._native` and checks the `otel_thread_ctx_v1` symbol on Linux. `ddtrace-native==0.2.1` has zero `riscv64` wheels on public PyPI, is 404 on `https://pypi.riseproject.dev/simple/ddtrace-native/`, and its repository `https://github.com/DataDog/datadog-apm-python` is private (HTTP 404). Its underlying `libdatadog` crates (`libdd-otel-thread-ctx` requiring TLSDESC/glibc 2.40+ and `libdd-crashtracker` requiring `libdd-libunwind-sys` + `ucontext_t`) fail to compile on `riscv64` (verified by RISE's downstream patches in `riseproject-dev/python-wheels/patches/ddtrace/4.16.0/`).\n- **`DataDog/libddwaf` 2.2.1**: `setup.py` downloads prebuilt `libddwaf` tarballs from GitHub releases (`LIBDDWAF_CHECKSUMS`), which publish Linux binaries for `x86_64-linux-musl` and `aarch64-linux-musl` only. In `#14429`, Windows ARM64 wheel support required `DataDog/libddwaf` to merge and release a Windows ARM64 tarball first.\n- **`cmake>=3.24.2,<3.28` build pin**: Public PyPI `cmake` has zero `riscv64` wheels below `4.1.0` (only `pypi.riseproject.dev` hosts `cmake-3.27.7-py2.py3-none-linux_riscv64.whl`), so an isolated public-PyPI build on `riscv64` fails unless `pyproject.toml` relaxes the upper bound or uses `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true`.\n\n### Release graph, architecture precedent, and fork guards\n\n- All Linux (`x86_64`, `aarch64`) wheels and PyPI uploads (`release_pypi_prod`) run on Datadog's internal GitLab CI (`.gitlab/package.yml`, `.gitlab/release.yml`) using dedicated native per-architecture Kubernetes runners (`arch:amd64`, `arch:arm64`) and private `registry.ddbuild.io` images.\n- The nearest architecture precedent is Windows ARM64 (`#14429`, `#16765`): because GitLab lacks Windows ARM64 runners, `.github/workflows/build_python_3.yml` builds `win_arm64` natively on `windows-11-arm` via `pypa/cibuildwheel`, and GitLab CI's `download win_arm64 wheels` job fetches those artifacts into `.gitlab/validate-ddtrace-package.py` and `release_pypi_prod`. Once upstream blockers are resolved, `riscv64` should follow that same native-runner topology (`ubuntu-24.04-riscv` in `.github/workflows/build_python_3.yml` + GitLab download/validation) rather than QEMU emulation, unless Datadog adds native `arch:riscv64` GitLab runners.\n- External fork PRs cannot execute internal GitLab CI or System Tests directly; `docs/contributing.rst` requires a maintainer to mirror the reviewed head SHA via `scripts/mirror-fork-pr`.\n\n### Unblock conditions\n\nUnpark when: (1) `DataDog/libdatadog` and `ddtrace-native` (from `DataDog/datadog-apm-python`) publish `linux/riscv64` wheels on PyPI (or `ddtrace-native` becomes optional/buildable on `riscv64`), (2) `DataDog/libddwaf` publishes a `riscv64-linux-musl` release tarball, and (3) `pyproject.toml` allows `cmake>=4.1` (or maintainers accept `ubuntu-24.04-riscv` in GitHub Actions + GitLab download wiring).",
+      "required_changes": [
+        "External: Publish `libddwaf-<ver>-riscv64-linux-musl.tar.gz` from `DataDog/libddwaf`.",
+        "External: Publish `ddtrace-native` `manylinux`/`musllinux` `riscv64` wheels on PyPI from `DataDog/datadog-apm-python` (after `DataDog/libdatadog` supports or gates `riscv64`).",
+        "Upstream `DataDog/dd-trace-py`: Relax `cmake<3.28` in `pyproject.toml`, add `riscv64` to `setup.py` `LIBDDWAF_CHECKSUMS` and `available_releases`, add `ubuntu-24.04-riscv` wheel builds to `.github/workflows/build_python_3.yml`, and wire GitLab download/validation in `.gitlab/package.yml`, `.gitlab/download-wheels-from-gh-actions.sh`, and `.gitlab/validate-ddtrace-package.py`."
+      ],
+      "why": [
+        "`main` (`4.19.0rc1`) requires `ddtrace-native==0.2.1`, which has zero `riscv64` wheels on PyPI or `pypi.riseproject.dev` and lives in private `DataDog/datadog-apm-python`.",
+        "`ddtrace-native` wraps `libdatadog` crates (`libdd-otel-thread-ctx` TLSDESC, `libdd-crashtracker` libunwind/ucontext) that fail to compile on `riscv64`.",
+        "`DataDog/libddwaf` 2.2.1 publishes Linux tarballs for `x86_64` and `aarch64` only, and `pyproject.toml` pins `cmake<3.28` (no `riscv64` wheel on public PyPI).",
+        "All Linux wheels and PyPI releases run on Datadog's internal GitLab CI, so external fork PRs cannot run or publish Linux release wheels without maintainer GitLab wiring."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Datadog's official Engineering Blog index for any dd-trace-py or RISC-V support announcements."
+        },
+        "findings": "Datadog's official Engineering Blog (`datadoghq.com/blog/engineering/`) contains relevant architectural context on OpenTelemetry thread context sharing (the feature backed by `libdd-otel-thread-ctx` that currently restricts Linux builds to `x86_64`/`aarch64`), and no announcements regarding `riscv64` support for `dd-trace-py`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.datadoghq.com/blog/engineering/"
+        ],
+        "sources": [
+          {
+            "finding": "Datadog Engineering Blog features posts on OpenTelemetry process/thread context sharing for eBPF profiling and CI/CD tooling, with no RISC-V support announcement for `dd-trace-py`.",
+            "url": "https://www.datadoghq.com/blog/engineering/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all GitHub Actions build workflows, GitLab packaging and release pipelines, wheel download and validation scripts, and recent git history of packaging changes."
+        },
+        "findings": "Datadog actively migrated wheel builds from GitHub Actions to internal GitLab CI (`#16765`) for reliability and private sccache/container infrastructure. Today, `.gitlab/package.yml` builds every Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), Windows (`amd64`, `x86`), and sdist artifact using private `registry.ddbuild.io` images and internal Kubernetes runners.\n\nGitHub Actions (`.github/workflows/build_python_3.yml`) remains solely for `win_arm64` (`windows-11-arm`), which GitLab fetches via `.gitlab/download-wheels-from-gh-actions.sh` using `dd-octo-sts`.\n\nExternal fork PRs cannot run Datadog's internal GitLab CI or System Tests directly; `docs/contributing.rst` specifies that maintainers must review the fork PR and mirror its exact SHA onto an internal branch via `scripts/mirror-fork-pr`.",
+        "queries": [
+          "local git log on .github/workflows/build_python_3.yml .gitlab/package.yml .gitlab/release.yml pyproject.toml setup.py",
+          "read fork/.github/workflows/build_deploy.yml, fork/.github/workflows/build_python_3.yml",
+          "read fork/.gitlab/package.yml, fork/.gitlab/release.yml, fork/.gitlab/download-wheels-from-gh-actions.sh, fork/.gitlab/validate-ddtrace-package.py"
+        ],
+        "sources": [
+          {
+            "finding": "Triggers `build_python_3.yml` on push/PR/merge_group/release/workflow_dispatch/schedule with `cibw_build: 'cp39* cp310* cp311* cp312* cp313* cp314*'` and a fork guard only on scheduled runs (`github.event_name != 'schedule' || github.event.repository.fork == false`).",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/workflows/build_deploy.yml"
+          },
+          {
+            "finding": "Builds only `windows-11-arm` (`--platform windows --archs ARM64`) via `pypa/cibuildwheel@v3.4.0`, runs `tests/smoke_test.py` and `scripts/validate_wheel.py`, and uploads `wheels-<id>` artifacts.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/workflows/build_python_3.yml"
+          },
+          {
+            "finding": "Builds all Linux (`manylinux2014` and `musllinux_1_2` on `amd64`/`arm64`), macOS (`amd64`/`arm64`), Windows (`amd64`/`x86`), and sdist artifacts on internal GitLab runners using private `registry.ddbuild.io/dd-trace-py` images, and downloads `win_arm64` from GitHub Actions.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.gitlab/package.yml"
+          },
+          {
+            "finding": "`release_pypi_prod` runs exclusively on GitLab CI on release tags, prunes unsupported tags, runs `twine check --strict`, and uploads `pywheels/ddtrace-*` to PyPI.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.gitlab/release.yml"
+          },
+          {
+            "finding": "Enforces the exact 58-wheel + 1-sdist set and verifies that every wheel declares an unconditional exact-pinned dependency on `ddtrace-native==...` (or `ddtrace-native-serverless==...`).",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.gitlab/validate-ddtrace-package.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributor, build-system, installation, release, and versioning documentation in the checkout."
+        },
+        "findings": "The repository documentation clearly reflects the `ddtrace-native` split: `docs/build_system.rst` states that `ddtrace` compiles only its Cython and C/C++ (CMake) extensions locally while installing the Rust extension and native profiler from `ddtrace-native`, and requires `cmake>=3.24.2,<3.28`.\n\n`docs/build_system.rst` also documents `--no-bundle-libddwaf` for Linux distribution packagers (falling back to system `libddwaf.so.2`/`libddwaf.so`), whereas PyPI wheels bundle the prebuilt `libddwaf` archive from `DataDog/libddwaf` releases.\n\n`docs/contributing.rst` enforces Conventional Commits (`pr-name.yml`), `reno` release notes (`changelog.yml`), Squash-and-Merge, and maintainer mirroring of external fork PRs via `scripts/mirror-fork-pr`.",
+        "highlights": [
+          "`docs/build_system.rst` confirms Rust and native profiler extensions now ship in `ddtrace-native`, while `ddtrace` compiles Cython/CMake extensions with `cmake>=3.24.2,<3.28`.",
+          "`docs/contributing.rst` requires Conventional Commits, `reno` release notes (or `changelog/no-changelog`), Squash-and-Merge, and `scripts/mirror-fork-pr` for external fork PRs.",
+          "`setup.py` bundles prebuilt `libddwaf` 2.2.1 binaries for PyPI wheels (`--no-bundle-libddwaf` is only for Linux/FreeBSD system packagers)."
+        ],
+        "queries": [
+          "read fork/README.md, fork/docs/contributing.rst, fork/docs/build_system.rst, fork/docs/installation_quickstart.rst, fork/docs/contributing-release.rst, fork/docs/versioning.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Documents that `ddtrace` installs its Rust and native profiler extensions from `ddtrace-native`, pins `cmake>=3.24.2,<3.28`, and supports `--no-bundle-libddwaf` for Linux/FreeBSD system-library packagers.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/build_system.rst"
+          },
+          {
+            "finding": "Documents PR requirements, Conventional Commits enforcement, `reno` release notes (`changelog/no-changelog`), Squash-and-Merge policy, and `scripts/mirror-fork-pr` for external fork PRs.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/contributing.rst"
+          },
+          {
+            "finding": "Documents `ddtrace` + `ddtrace-native` (and `ddtrace-serverless` + `ddtrace-native-serverless`) paired package installation.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/installation_quickstart.rst"
+          },
+          {
+            "finding": "Documents release-branch (`X.Y`) and GitHub release tag workflow that triggers GitLab CI PyPI publication and pre-release SLO gates.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/contributing-release.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml for DataDog, dd-trace-py, and ddtrace."
+        },
+        "findings": "No ecosystem report exists for `DataDog/dd-trace-py` or `ddtrace` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml`: neither contains `DataDog/dd-trace-py` or `ddtrace`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 reports; none matches `DataDog/dd-trace-py` or `ddtrace`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Lists `DataDog/dd-trace-go` and `DataDog/go-libddwaf` (both without reports), and contains no entry for `DataDog/dd-trace-py` or `ddtrace`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, docs/contributing.rst, docs/contributing-release.rst, .github/ISSUE_TEMPLATE/, and Datadog Help documentation for public mailing lists or forums."
+        },
+        "findings": "`DataDog/dd-trace-py` does not maintain a public mailing list or web forum. Contributor and user communication takes place via GitHub Issues/PRs, Datadog Support, and the Datadog Community Slack.",
+        "justification": "Authoritative repository docs (`README.md`, `docs/contributing.rst`) and `https://docs.datadoghq.com/help/` confirm that Datadog uses GitHub Issues/PRs, Datadog Support, and Community Slack with no public mailing list for `dd-trace-py`.",
+        "queries": [
+          "grep fork/README.md, fork/docs/, fork/.github/ISSUE_TEMPLATE/ for mailing list, google group, discourse, slack, forum",
+          "pi-web-access fetch_content https://docs.datadoghq.com/help/"
+        ],
+        "sources": [
+          {
+            "finding": "Directs contributors exclusively to GitHub Pull Requests and GitHub Issues, with no public mailing list.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/docs/contributing.rst"
+          },
+          {
+            "finding": "Official Datadog support channels are Datadog Support tickets, live chat, and the Datadog Community Slack; no public mailing list is hosted for `dd-trace-py`.",
+            "url": "https://docs.datadoghq.com/help/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read .github/CODEOWNERS for CI, packaging, and native paths and inspected human review verdicts and inline comments across five recent packaging/CI/architecture PRs."
+        },
+        "findings": "Packaging, CI, and `setup.py`/`pyproject.toml` changes are owned by `@DataDog/apm-python-guild` and `@DataDog/apm-core-python` (with `@DataDog/profiling-python` on native profiler paths). Active reviewers across these paths include `@brettlangdon`, `@emmettbutler`, `@juanjux`, `@taegyunkim`, `@gnufede`, and `@KowalskiThomas`.\n\nReviews emphasize non-regression of existing platform builds (`#14429`), strict wheel-matrix and metadata validation in `.gitlab/validate-ddtrace-package.py` (`#21993`), customer-facing `reno` release notes when dependencies or supported platforms change (`#21993`), and preferring GitLab CI for wheel builds unless GitLab lacks the target runner (`#16765`).",
+        "highlights": [
+          "CI, `.gitlab/`, `.github/`, `setup.py`, and `pyproject.toml` are owned by `@DataDog/apm-python-guild` and `@DataDog/apm-core-python`.",
+          "Maintainers (`@brettlangdon`, `@juanjux`, `@emmettbutler`, `@taegyunkim`) prefer GitLab CI for wheel builds and allow GitHub Actions only when GitLab lacks runners (`#14429`, `#16765`).",
+          "Reviews enforce strict wheel validation (`.gitlab/validate-ddtrace-package.py`), upstream `libddwaf` releases before bundling, and customer-facing `reno` notes (`#21993`)."
+        ],
+        "queries": [
+          "read fork/.github/CODEOWNERS",
+          "github-authenticated pull_request_read get_reviews & get_review_comments on #14429, #16765, #21993, #22643, #22703"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `.github/`, `.gitlab/`, `.gitlab-ci.yml` to `@DataDog/apm-python-guild` and `@DataDog/apm-core-python`; `setup.py`, `pyproject.toml`, `docs/`, `/ci/` to `@DataDog/apm-python-guild`; `.gitlab/native.yml` also includes `@DataDog/profiling-python`.",
+            "url": "https://github.com/DataDog/dd-trace-py/blob/9bab9fccc51ee4f40de2b69c02a6e9af18465742/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@juanjux` and `@emmettbutler` approved Windows ARM64 wheel support on GitHub Actions after `@taegyunkim` verified `libddwaf` download behavior did not regress `amd64`.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/14429#pullrequestreview-3184060743"
+          },
+          {
+            "finding": "`@juanjux` approved `@brettlangdon`'s migration of Windows `amd64`/`x86` builds to GitLab CI while keeping `win_arm64` on GitHub Actions.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/16765#pullrequestreview-3975918099"
+          },
+          {
+            "finding": "`@brettlangdon` and `@emmettbutler` reviewed `ddtrace-native` packaging, release-note scope, and SSI injection guards; `@KowalskiThomas` and `@taegyunkim` approved for profiling and core.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/21993#discussion_r4968001096"
+          },
+          {
+            "finding": "`@gnufede` approved `setup.py` native build changes.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/22703#pullrequestreview-6378086371"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited actual wheel filenames and tags on public PyPI and pypi.riseproject.dev for ddtrace and every direct build/runtime dependency, plus upstream release repos DataDog/libddwaf and DataDog/datadog-apm-python."
+        },
+        "findings": "PyPI release audit confirms `ddtrace` 4.18.0 has zero `riscv64` wheels and is not pure Python.\n\nAuditing every direct build and runtime dependency of `main` (`4.19.0rc1`) against public PyPI and `https://pypi.riseproject.dev/simple` reveals:\n\n- **Blocked runtime dependency**: `ddtrace-native==0.2.1` has 0 `riscv64` wheels on public PyPI, is 404 on `pypi.riseproject.dev`, and its repository `DataDog/datadog-apm-python` is private (HTTP 404).\n- **Blocked native prebuilt download**: `DataDog/libddwaf` 2.2.1 has no `riscv64` Linux release tarball.\n- **Build-time PyPI gap**: `cmake>=3.24.2,<3.28` has 0 `riscv64` wheels on public PyPI (oldest public `riscv64` wheel is `cmake` 4.1.0), whereas `pypi.riseproject.dev` hosts `cmake-3.27.7-py2.py3-none-linux_riscv64.whl`.\n- **Available on public PyPI**: `ddtrace-internal==0.4.1` (`any`), `bytecode` (`any`), `envier` (`any`), `opentelemetry-api` (`any`), `wrapt` (`riscv64` wheels), `cython` (`any`), `patchelf` (`riscv64` wheel), and `setuptools` (`any`).",
+        "queries": [
+          "PyPI JSON API audit for ddtrace 4.18.0, ddtrace-native 0.2.1, ddtrace-internal 0.4.1, bytecode, envier, opentelemetry-api, wrapt, cmake, cython, patchelf, setuptools",
+          "RISE index check https://pypi.riseproject.dev/simple/{ddtrace,ddtrace-native,ddtrace-internal,cmake,cython,patchelf,wrapt}/",
+          "github-authenticated get_file_contents DataDog/datadog-apm-python & get_release_by_tag DataDog/libddwaf 2.2.1"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release `ddtrace` 4.18.0 publishes 58 platform wheels (`manylinux2014`/`musllinux_1_2` `x86_64`/`aarch64`, `macosx_14_0` `x86_64`/`arm64`, `win32`/`win_amd64`/`win_arm64`) + 1 sdist, and 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/ddtrace/4.18.0/json"
+          },
+          {
+            "finding": "Mandatory runtime dependency on `main` (`ddtrace-native==0.2.1`) publishes 58 platform wheels + 1 sdist with 0 `riscv64` wheels, and points its Repository URL to `https://github.com/DataDog/datadog-apm-python` (which returns HTTP 404 / private).",
+            "url": "https://pypi.org/pypi/ddtrace-native/0.2.1/json"
+          },
+          {
+            "finding": "Returns HTTP 404: `ddtrace-native` is not built or hosted on the RISE wheel index.",
+            "url": "https://pypi.riseproject.dev/simple/ddtrace-native/"
+          },
+          {
+            "finding": "Latest `libddwaf` release (v2.2.1, pinned by `setup.py`) publishes prebuilt Linux tarballs for `x86_64-linux-musl` and `aarch64-linux-musl` only; no `riscv64` asset exists.",
+            "url": "https://github.com/DataDog/libddwaf/releases/tag/2.2.1"
+          },
+          {
+            "finding": "Public PyPI `cmake` has 16 versions with `riscv64` wheels starting at `4.1.0` and 0 `riscv64` wheels matching `pyproject.toml`'s `cmake>=3.24.2,<3.28` pin; `https://pypi.riseproject.dev/simple/cmake/` hosts `cmake-3.27.7-py2.py3-none-linux_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "Pure-Python `py3-none-any` wheel; along with `bytecode` 0.19.3 (`any`), `envier` 0.6.1 (`any`), `opentelemetry-api` 1.46.2 (`any`), `wrapt` 2.5.2 (18 `riscv64` wheels), `cython` 3.3.2 (`any`), `patchelf` 0.19.3.0 (`manylinux_2_31_riscv64`), and `setuptools` 84.2.1 (`any`), all other direct dependencies are available on public PyPI for `riscv64`.",
+            "url": "https://pypi.org/pypi/ddtrace-internal/0.4.1/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0), history.json conversation (4 items, 0 prior plans/attempts), and the linked downstream recipe and 4.16.0 patches in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#154` (authored by `@luhenry`, no comments) analyzed `ddtrace` 4.15.2 before upstream split out `ddtrace-native`. The linked downstream workflow and patches in `riseproject-dev/python-wheels` confirm three critical requirements that were worked around downstream:\n\n- Building `libddwaf` from source because `DataDog/libddwaf` does not publish `riscv64` tarballs.\n- Bypassing `pyproject.toml`'s `cmake<3.28` pin with `--no-build-isolation` and `cmake>=4.1` because public PyPI lacks `cmake<3.28` `riscv64` wheels.\n- Patching out `libdatadog`'s `libdd-otel-thread-ctx` and `libdd-crashtracker` on `riscv64`, which have since moved out of `dd-trace-py` into `ddtrace-native` (`DataDog/datadog-apm-python`).",
+        "queries": [
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#154",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-ddtrace.yml",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/patches/ddtrace/4.16.0/*"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue created by `@luhenry` targeting `DataDog/dd-trace-py` (`ddtrace`), originally classified as Level-0 against version 4.15.2 before upstream introduced `ddtrace-native==0.2.1`; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/154"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe for `ddtrace` compiles `libddwaf` from source, overrides `cmake<3.28` with `--no-build-isolation` and `cmake>=4.1`, and applies two patches to disable `libdatadog` OTel thread-ctx and crashtracker on `riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ddtrace.yml"
+          },
+          {
+            "finding": "Documents that `libdatadog`'s `libdd-otel-thread-ctx` panics on any Linux arch outside `x86_64`/`aarch64` because RISC-V TLSDESC needs GCC 14, binutils 2.42, and glibc 2.40 (while runner/manylinux glibc is 2.39).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/403ec1337a1e563675db7284c813e61f3696da4b/patches/ddtrace/4.16.0/0001-native-build-the-OTel-thread-context-only-where-libd.patch"
+          },
+          {
+            "finding": "Documents that `libdatadog`'s `libdd-crashtracker` fails to compile outside `x86_64`/`aarch64` due to `libdd-libunwind-sys` and `ucontext_t` register-reading `#[cfg(target_arch)]` arms.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/403ec1337a1e563675db7284c813e61f3696da4b/patches/ddtrace/4.16.0/0002-setup.py-build-the-crashtracker-only-where-libdatado.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in DataDog/dd-trace-py for RISC-V, alternative Linux architectures (s390x/ppc64le/loong64), and arm64/aarch64 wheel history."
+        },
+        "findings": "There are zero upstream issues in `DataDog/dd-trace-py` mentioning `riscv`, `riscv64`, or `rv64`, and zero issues requesting `s390x`, `ppc64le`, or `loong64` wheels.\n\nArchitecture expansion precedent comes from `#1866` (Linux `aarch64`) and `#13360` (Windows ARM64), where upstream accepted Windows ARM64 wheels built on GitHub Actions `windows-11-arm` runners once `DataDog/libddwaf` published matching prebuilt binaries.",
+        "queries": [
+          "github-authenticated search_issues repo:DataDog/dd-trace-py query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:DataDog/dd-trace-py query:'s390x ppc64le loong64'",
+          "github-authenticated search_issues repo:DataDog/dd-trace-py query:'arm64 aarch64 wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Feature request `[FEATURE]: Provide wheel for Windows ARM64` (closed); establishes the precedent for adding a new architecture wheel via GitHub Actions when GitLab lacks native runners.",
+            "url": "https://github.com/DataDog/dd-trace-py/issues/13360"
+          },
+          {
+            "finding": "Closed issue `Wheel support for linux aarch64[arm64]` establishing historical Linux ARM64 wheel support.",
+            "url": "https://github.com/DataDog/dd-trace-py/issues/1866"
+          },
+          {
+            "finding": "Closed issue `[3.15] Build macOS cp315 wheels` noting that `.gitlab/package.yml` drives wheel matrices and Linux cp315 builds are required on `main`.",
+            "url": "https://github.com/DataDog/dd-trace-py/issues/21153"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in DataDog/dd-trace-py for RISC-V, Windows ARM64, cibuildwheel, and packaging migrations; inspected full PR details for #21993, #14429, #16765, and #22643."
+        },
+        "findings": "No RISC-V pull requests exist in `DataDog/dd-trace-py` (the two search hits `#22263` and `#17090` are Dependabot GitHub Actions bumps whose changelog text mentions QEMU/cibuildwheel).\n\nTwo merged PRs define the current packaging reality:\n\n- `#21993` extracted the Rust/libdatadog and C++ core extensions into the separate `ddtrace-native` package (built from private `DataDog/datadog-apm-python`), making `ddtrace-native==0.2.1` a hard runtime dependency.\n- `#14429` and `#16765` establish the exact precedent for adding an architecture that Datadog's internal GitLab runners do not support: first ship prebuilt `DataDog/libddwaf` binaries, then build wheels on GitHub Actions (`build_python_3.yml`) and download them into GitLab CI for validation and PyPI publication.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:DataDog/dd-trace-py query:'riscv OR riscv64 OR rv64 OR \"RISC-V\"'",
+          "github-authenticated search_pull_requests repo:DataDog/dd-trace-py query:'win_arm64 OR windows-11-arm'",
+          "github-authenticated search_pull_requests repo:DataDog/dd-trace-py query:'aarch64 OR arm64 OR cibuildwheel OR \"build wheels\"'",
+          "github-authenticated pull_request_read get on #21993, #14429, #16765, #22643"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `refactor(internal): consume native extensions from ddtrace-native` extracted `_native`, `_threads`, `_msgpack`, and compiled profiler extensions into `ddtrace-native` and made `ddtrace-native==0.2.1` an unconditional dependency.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/21993"
+          },
+          {
+            "finding": "External contributor `@MGN-GIT` PR `ci: add support for building dd-trace-py wheels on windows arm64`; required `DataDog/libddwaf` Windows ARM64 release first and was approved by `@juanjux` and `@emmettbutler`.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/14429"
+          },
+          {
+            "finding": "Merged PR by `@brettlangdon` moving `win_amd64` and `win32` builds to GitLab CI while keeping `win_arm64` on GitHub Actions because GitLab lacks Windows ARM64 runners.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/16765"
+          },
+          {
+            "finding": "Merged PR bumping private `registry.ddbuild.io` native build and testrunner images with `libclang`, reviewed by `@KowalskiThomas`, `@brettlangdon`, and `@billyac`.",
+            "url": "https://github.com/DataDog/dd-trace-py/pull/22643"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official Datadog Python compatibility documentation and Read the Docs library documentation for supported architectures and RISC-V mentions."
+        },
+        "findings": "Datadog's official Python compatibility matrix (`docs.datadoghq.com/tracing/trace_collection/compatibility/python/`) lists Linux CPU support for `ddtrace >=4, <5` as `x86-64` and `AArch64` only, alongside macOS (Intel, Apple Silicon) and Windows (64-bit, 32-bit). Neither the Datadog docs nor `ddtrace.readthedocs.io` mentions `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://docs.datadoghq.com/tracing/trace_collection/compatibility/python/",
+          "pi-web-access fetch_content https://ddtrace.readthedocs.io/en/stable/installation_quickstart.html",
+          "pi-web-access web_search 'site:ddtrace.readthedocs.io riscv OR architecture OR platform OR wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Python compatibility matrix lists supported Linux CPUs for `ddtrace >=4, <5` as `x86-64, AArch64` on CPython 3.9+, with no RISC-V listing.",
+            "url": "https://docs.datadoghq.com/tracing/trace_collection/compatibility/python/"
+          },
+          {
+            "finding": "Official Read the Docs site publishes the Sphinx docs from `docs/` and mentions no RISC-V support.",
+            "url": "https://ddtrace.readthedocs.io/en/stable/installation_quickstart.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`DataDog/dd-trace-py` publishes the `ddtrace` Python APM, profiling, and AppSec library on PyPI. The latest release (`4.18.0`) ships 58 wheels across Linux (`manylinux2014` and `musllinux_1_2` for `x86_64` and `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `win32`, `win_arm64`), plus an sdist, with no `riscv64` wheels.\n\nA bounded patch inside `DataDog/dd-trace-py` alone cannot deliver working or releasable `riscv64` wheels today:\n\n- In PR `#21993` (`4.19.0rc1` on `main`), upstream extracted the Rust (`libdatadog`) and C++ core native extensions into a mandatory, exact-pinned runtime dependency `ddtrace-native==0.2.1` (enforced in both `pyproject.toml` and `.gitlab/validate-ddtrace-package.py`). `ddtrace-native==0.2.1` has zero `riscv64` wheels on public PyPI, is absent (404) on `pypi.riseproject.dev`, lives in the private repository `DataDog/datadog-apm-python` (HTTP 404), and wraps `libdatadog` crates (`libdd-otel-thread-ctx` and `libdd-crashtracker`) that fail to compile on `riscv64`.\n- `setup.py` downloads prebuilt `libddwaf` 2.2.1 tarballs from `DataDog/libddwaf` releases, which publish Linux tarballs for `x86_64` and `aarch64` only.\n- `pyproject.toml` pins `[build-system].requires` to `cmake>=3.24.2,<3.28`, which has zero `riscv64` wheels on public PyPI (oldest public `cmake` `riscv64` wheel is `4.1.0`; `pypi.riseproject.dev` hosts `3.27.7`).\n- All Linux wheel builds and PyPI publication run on Datadog's internal GitLab CI (`.gitlab/package.yml`, `.gitlab/release.yml`) with private `registry.ddbuild.io` images; GitHub Actions (`.github/workflows/build_python_3.yml`) builds only `win_arm64` for GitLab CI to download.\n\nBecause these external native dependencies and internal release gates block a standalone upstream PR, this contribution is parked.",
+    "tracking_issue_description_digest": "eb163a81237f1171a5d6a957bee9888c4b7c81d69381d860e98818964357d123"
+  },
+  "digests": {
+    "artifact": "sha256:aecc2829e71f28158a630e3a6ee9fdb0b9f55e0024088e032439d01e10e5fe4f"
+  },
+  "evidence_id": "plan-datadog--dd-trace-py--154-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked `DataDog/dd-trace-py` (`ddtrace`): `main` (`4.19.0rc1`) now requires `ddtrace-native==0.2.1` (0 riscv64 wheels on PyPI or `pypi.riseproject.dev`, private source repo `DataDog/datadog-apm-python`, and `libdatadog` crates that fail to compile on riscv64), `DataDog/libddwaf` 2.2.1 lacks a riscv64 release tarball, `pyproject.toml` pins `cmake<3.28` (no public PyPI riscv64 wheel), and all Linux wheel builds/PyPI releases run on Datadog's internal GitLab CI."
+}

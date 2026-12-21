@@ -1,0 +1,747 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os:\n          - ubuntu-latest\n          - ubuntu-24.04-arm\n          - windows-latest\n          - windows-11-arm\n          - macos-latest",
+          "origin": "hand_written",
+          "path": ".github/workflows/compile.yml",
+          "proposed_change": "Add a dedicated `riscv64` matrix entry on `ubuntu-latest` (using `matrix.include` or an `arch` dimension so `x86_64` is unaffected), run `docker/setup-qemu-action@v3` with `platforms: riscv64` when `matrix.arch == 'riscv64'`, and pass `CIBW_ARCHS_LINUX: ${{ matrix.arch || 'auto' }}` to the `uvx --from cibuildwheel cibuildwheel --output-dir wheelhouse` step.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "astral-sh/setup-uv@v7"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/test-compile.yml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/deploy.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Extend wheel support",
+          "Fix building for PyPy",
+          "Remove orjson",
+          "Add test-compile workflow",
+          "Ignore exception detail in the doctest"
+        ],
+        "observations": "Commits use short, capitalized, imperative-mood subjects without prefixes (95/100 capitalized; only 5/100 use ad-hoc prefixes like `refactor:` or `tests:`), no trailing periods (93/100 omit periods), and no DCO `Signed-off-by:` trailers (0/100). Pull requests are merged with GitHub merge commits (`Merge pull request #N from ...`), and focused external PRs like `#80` ('Extend wheel support') land cleanly as a single commit.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "1671731d977e353623ce1d0aee47dde1c75d35bd..d2f3c6e79968843c87f8108b16223f604f57a626 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`1671731d..d2f3c6e7`, out of 223 total non-merge commits) plus all 39 commits touching `.github/workflows/`: short capitalized imperative subjects (median 22 chars, p90 37 chars, max 66 chars), no required prefix, no `Signed-off-by:` trailers (0/100), and bodies only rarely used (3/100).",
+            "url": "https://github.com/Nykakin/chompjs/commits/abaf795bc9f2de20b182af0ea86c377311653d48"
+          }
+        ],
+        "title_lengths": {
+          "max": 66,
+          "median": 22,
+          "p90": 37
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Main repository README with a brief `# Development` section welcoming pull requests and showing `uv run pytest` for running tests.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/README.md"
+          }
+        ],
+        "instructions": [
+          "Run the test suite with `uv run pytest` (or `python -m pytest tests` and `python -m doctest chompjs/chompjs.py --verbose` as configured in `[tool.cibuildwheel]`).",
+          "Keep the project lightweight and avoid adding unnecessary third-party build or test dependencies (stated by `@Nykakin` in `#70` and `#82`).",
+          "Do not edit `CHANGELOG` in a feature/CI PR; `@Nykakin` updates `CHANGELOG` when cutting a release."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains a `# Development` section at the bottom welcoming pull requests and documenting `uv run pytest` as the test command. No standalone `CONTRIBUTING.md` or `DEVELOPMENT.md` exists.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains only `.github`, `.gitignore`, `CHANGELOG`, `LICENSE`, `MANIFEST.in`, `README.md`, `_chompjs`, `chompjs`, `docs`, `pyproject.toml`, `setup.py`, and `tests`; no root PR template exists.",
+            "url": "https://github.com/Nykakin/chompjs/tree/abaf795bc9f2de20b182af0ea86c377311653d48"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no `.github/PULL_REQUEST_TEMPLATE*` file or directory exists.",
+            "url": "https://github.com/Nykakin/chompjs/tree/abaf795bc9f2de20b182af0ea86c377311653d48/.github"
+          },
+          {
+            "finding": "`docs/` contains only `index.html`; no `docs/PULL_REQUEST_TEMPLATE*` file exists.",
+            "url": "https://github.com/Nykakin/chompjs/tree/abaf795bc9f2de20b182af0ea86c377311653d48/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Include a concise before/after table of wheel targets (manylinux and musllinux `riscv64` built and tested) in the PR description, matching `#80`.",
+          "Verify all `riscv64` wheels build and pass `pytest` and `doctest` through `test-compile.yml` without regressing existing Linux/macOS/Windows jobs.",
+          "Keep the workflow change minimal and self-contained on standard GitHub-hosted runners (`ubuntu-latest`) with no extra PyPI indexes or third-party dependencies."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/compile.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, self-contained workflow edits that pass `test-compile.yml` without adding brittle external dependencies or breaking existing targets.",
+                "login": "Nykakin",
+                "review_urls": [
+                  "https://github.com/Nykakin/chompjs/pull/80#issuecomment-6401086505",
+                  "https://github.com/Nykakin/chompjs/pull/81#issuecomment-6401214084"
+                ],
+                "role": "Repository owner and sole maintainer"
+              },
+              {
+                "expectations": "Expects accurate `cibuildwheel` matrix and test configuration, and appreciates a clear before/after table of wheel targets built and tested in the PR description.",
+                "login": "AdrianAtZyte",
+                "review_urls": [
+                  "https://github.com/Nykakin/chompjs/pull/80",
+                  "https://github.com/Nykakin/chompjs/pull/81#pullrequestreview-5583755758"
+                ],
+                "role": "Active contributor and packaging/CI reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test-compile.yml",
+            "reviewers": [
+              {
+                "expectations": "Uses `test-compile.yml` as the manual (`workflow_dispatch`) verification wrapper around `compile.yml`; expects it to remain minimal.",
+                "login": "Nykakin",
+                "review_urls": [
+                  "https://github.com/Nykakin/chompjs/pull/73",
+                  "https://github.com/Nykakin/chompjs/pull/81#issuecomment-6401214084"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Prefers keeping `[tool.cibuildwheel]` clean and dependency-free (`pytest` only for wheel tests).",
+                "login": "Nykakin",
+                "review_urls": [
+                  "https://github.com/Nykakin/chompjs/pull/81#issuecomment-6436969297"
+                ],
+                "role": "Repository owner and sole maintainer"
+              },
+              {
+                "expectations": "Checks that `[tool.cibuildwheel]` test commands and `setup.py` compiler flags stay consistent and accurately tested.",
+                "login": "AdrianAtZyte",
+                "review_urls": [
+                  "https://github.com/Nykakin/chompjs/pull/81#issuecomment-6209258834",
+                  "https://github.com/Nykakin/chompjs/pull/81#pullrequestreview-5583755758"
+                ],
+                "role": "Active contributor and packaging/CI reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #68, #73, #78, #79, #80, #81, #82, #83 touching .github/workflows/ and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@AdrianAtZyte` authored `#80` touching `.github/workflows/compile.yml` and `pyproject.toml`; `@Nykakin` merged it.",
+            "url": "https://github.com/Nykakin/chompjs/pull/80"
+          },
+          {
+            "finding": "`@AdrianAtZyte` reviewed and approved `#81` touching `.github/workflows/compile.yml` and `pyproject.toml`, and `@Nykakin` tested via `test-compile.yml` and merged it.",
+            "url": "https://github.com/Nykakin/chompjs/pull/81"
+          },
+          {
+            "finding": "`@Nykakin` authored and merged `#73` adding `.github/workflows/test-compile.yml`.",
+            "url": "https://github.com/Nykakin/chompjs/pull/73"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "nykakin--chompjs/107",
+    "dependency_graph": {
+      "assessment": "`chompjs` is a leaf Python package with zero runtime dependencies and zero recorded reverse dependencies in the project graph. The project graph resolves `chompjs` (`1.4.1`) to `https://github.com/Nykakin/chompjs` with 35 x86_64/arm64-macos/Windows wheels and no `riscv64` wheels.\n\nComparing graph metadata with the checkout (`pyproject.toml` at `abaf795b`): runtime dependencies match (none); `requires-python` was bumped from `>=3.9` (in `1.4.1`) to `>=3.10` on `master` in `#81`; build-time dependency is `setuptools>=77` (not modeled as a runtime edge in the graph, verified as pure-Python `setuptools-84.2.1-py3-none-any.whl` on PyPI); wheel test dependency is `pytest` (pure-Python `pytest-9.2.0-py3-none-any.whl` and pure-Python transitive deps on PyPI); optional dev group in `pyproject.toml` lists `mypy>=2.4.0`, `orjson==3.13.0`, and `pytest>=9.1.1`, none of which are used in wheel building or wheel testing (`orjson` was removed from doctests in `#82`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs",
+      "query": {
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev ?revName WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs> .\n  OPTIONAL { ?rev core:packageName ?revName }\n} LIMIT 50",
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?p ?dep WHERE {\n  VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs> <https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs/1.4.1> }\n  ?pkg ?p ?dep .\n  FILTER(?p IN (core:hasDependency, core:directlyDependsOn, core:isDirectDependencyOf, core:upstreamRepository, core:repository, core:homepage, core:maintainedBy, core:purl, core:licenseName))\n} LIMIT 200"
+      },
+      "result": {
+        "binaries_1_4_1_count": 35,
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs",
+        "direct_dependencies": [],
+        "homepage": "https://github.com/Nykakin/chompjs",
+        "latest_version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/chompjs/1.4.1",
+        "requires_python": ">=3.9",
+        "reverse_dependencies": [],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`chompjs` is a small C-extension Python library (MIT) that parses embedded JavaScript objects into Python structures.",
+      "Public PyPI `1.4.1` ships 35 wheels for x86_64 Linux, macOS arm64, and Windows, with no `riscv64` wheels; RISE builds `riscv64` wheels downstream.",
+      "The C extension builds cleanly and passes all 151 `pytest` tests and 24 `doctest` checks on `linux/riscv64` with zero native or RISE-only dependencies.",
+      "Decision: `develop` (`configuration_integration`) to add a `riscv64` `cibuildwheel` job in `.github/workflows/compile.yml` on `ubuntu-latest` with QEMU.",
+      "Next: open a development patch on the fork, validate `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds and tests via `test-compile.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Mariusz Obajtek (`@Nykakin`)",
+        "role": "Repository owner, sole author of `chompjs`, and PyPI release maintainer; merges PRs and triggers `test-compile.yml` and `deploy.yml`.",
+        "sources": [
+          "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/pyproject.toml",
+          "https://github.com/Nykakin/chompjs/pull/80#issuecomment-6401086505",
+          "https://github.com/Nykakin/chompjs/actions/runs/40472473648"
+        ]
+      },
+      {
+        "name": "Adrian Chaves (`@AdrianAtZyte`)",
+        "role": "Active contributor and reviewer on packaging, wheel CI, and C parser PRs; authored `#80` (wheel target expansion) and approved `#81`, `#83`, and `#84`.",
+        "sources": [
+          "https://github.com/Nykakin/chompjs/pull/80",
+          "https://github.com/Nykakin/chompjs/pull/81#pullrequestreview-5583755758",
+          "https://github.com/Nykakin/chompjs/pull/83#pullrequestreview-5655686716"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses `uv run pytest` (documented in `README.md`) or `python -m pip install .` followed by `python -m pytest tests` and `python -m doctest chompjs/chompjs.py --verbose`. The C extension `_chompjs` is declared in `setup.py` (with `-Wl,-Bsymbolic-functions` on Linux) and built through `setuptools.build_meta` (`setuptools>=77`) configured in `pyproject.toml`.\n\nCI builds and tests wheels through `.github/workflows/compile.yml` (called via `workflow_call` from `test-compile.yml`, `test-deploy.yml`, and `deploy.yml`), running `uvx --from cibuildwheel cibuildwheel --output-dir wheelhouse`. `[tool.cibuildwheel]` in `pyproject.toml` sets `enable = [\"pypy\"]`, `test-requires = [\"pytest\"]`, and `test-command = [\"python -m pytest {project}/tests\", \"python -m doctest {project}/chompjs/chompjs.py --verbose\"]`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `1.4.1` (uploaded 2026-05-17) publishes 36 files: `chompjs-1.4.1.tar.gz` plus 35 wheels for `cp39` through `cp314t` across `manylinux_x86_64`, `musllinux_x86_64`, `macosx_11_0_arm64`, `win32`, and `win_amd64`. No `riscv64` wheels are published on public PyPI. Project metadata links `https://github.com/Nykakin/chompjs`.",
+          "kind": "pypi",
+          "name": "chompjs",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/chompjs/"
+        },
+        {
+          "evidence": "Downstream RISE wheel index publishes 8 `riscv64` wheels for `chompjs` `1.4.1` (`cp312`, `cp313`, `cp314`, `cp314t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheel index (chompjs)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/chompjs/"
+        },
+        {
+          "evidence": "`list_releases` on `Nykakin/chompjs` returned an empty list; upstream publishes directly to PyPI via `.github/workflows/deploy.yml` without creating GitHub Releases or git tags.",
+          "kind": "github_release",
+          "name": "Nykakin/chompjs GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Nykakin/chompjs/releases"
+        }
+      ],
+      "riscv64_toolchain": "Standard C99/C11 toolchain (GCC on `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and CPython 3.10 through 3.14t are supported on `linux/riscv64`. `pypa/cibuildwheel` natively pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` in `cibuildwheel/resources/pinned_docker_images.cfg` (no PyPy `riscv64` image exists, so `cibuildwheel` builds CPython targets automatically).\n\nVerified in the `linux/riscv64` reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): `pip install .` compiled `_chompjs` into `chompjs-1.4.1-cp312-cp312-linux_riscv64.whl` using pure-Python `setuptools-84.2.1` from PyPI, `pytest` (`9.2.0`) passed 151/151 tests in 1.75s, and `doctest` passed 24/24 checks."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/compile.yml",
+        ".github/workflows/test-compile.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/compile.yml` matrix addition on the fork branch `riscv64-dev` as a single clean commit.",
+        "Trigger `test-compile.yml` (`workflow_dispatch`) on the fork and confirm all `riscv64` wheels build, pass tests, and upload as `chompjs-wheels-*` artifacts.",
+        "Confirm the resulting wheel target matrix (built and tested targets) for inclusion in the upstream PR description table."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/compile.yml` defines the `build_wheels` matrix and needs a `riscv64` entry on `ubuntu-latest` with `docker/setup-qemu-action` (`platforms: riscv64`) and `CIBW_ARCHS_LINUX: riscv64`. `pyproject.toml` holds `[tool.cibuildwheel]` settings in case any `riscv64`-specific build or test option is required during validation.",
+          "paths": [
+            ".github/workflows/compile.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests (`pytest` and `doctest`) are executed inside `cibuildwheel` via `pyproject.toml` when `.github/workflows/test-compile.yml` (`workflow_dispatch`) invokes `.github/workflows/compile.yml`. Included in `allowed_paths` in case workflow dispatch testing requires a small adjustment, though no change is expected.",
+          "paths": [
+            ".github/workflows/test-compile.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/deploy.yml` and `.github/workflows/test-deploy.yml` both call `./.github/workflows/compile.yml` and download all artifacts matching `pattern: chompjs-*` with `merge-multiple: true`, so `riscv64` wheels uploaded by `build_wheels` (`chompjs-wheels-${{ matrix.os }}-${{ strategy.job-index }}`) are published automatically with no changes to release workflows.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` contains PEP 621 metadata and `[tool.cibuildwheel]` configuration. `setup.py` only declares the `_chompjs` C extension with `-Wl,-Bsymbolic-functions` on Linux, which already compiles cleanly on `linux/riscv64` and needs no modification.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `CHANGELOG`, and `docs/index.html` do not list supported wheel architectures, and `@Nykakin` updates `CHANGELOG` only when cutting a release (as seen in `#80`-`#83`), so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`_chompjs/module.c`, `_chompjs/parser.c`, `_chompjs/parser.h`, `_chompjs/buffer.c`, and `_chompjs/buffer.h` are portable C without architecture-specific code; verified by building and passing all 151 `pytest` tests and 24 `doctest` checks natively on `linux/riscv64` in Docker.",
+          "paths": []
+        }
+      ],
+      "rationale": "Public PyPI (`chompjs` `1.4.1`) publishes an sdist and 35 wheels across Linux x86_64, macOS arm64, and Windows, with no `riscv64` wheels. Upstream `master` (`abaf795b`) already uses `cibuildwheel` in `.github/workflows/compile.yml` and expanded wheel support in `#80` to add Linux `aarch64` (`ubuntu-24.04-arm`) and Windows ARM64 (`windows-11-arm`).\n\n### Architecture precedent and runner topology\n\nIn `.github/workflows/compile.yml`, existing Linux wheel builds use dedicated native GitHub-hosted runner rows (`ubuntu-latest` for x86_64 and `ubuntu-24.04-arm` for aarch64) without QEMU. However, GitHub Actions does not offer a public hosted `ubuntu-24.04-riscv` runner (verified in `actions/runner-images/README.md`), and `Nykakin/chompjs` runs exclusively on GitHub-hosted runners (verified in run `40472473648`). Using `runs-on: ubuntu-24.04-riscv` would leave the job unscheduled upstream. Instead, adding a dedicated `riscv64` matrix entry on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: riscv64`) and `CIBW_ARCHS_LINUX: riscv64` runs on standard GitHub-hosted runners, keeps `x86_64` untouched, avoids `actions/setup-python@v6` toolcache gaps on native `riscv64`, and leverages `cibuildwheel`'s pinned `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images.\n\n### Build, test, and release graph\n\n- **Native sources & dependencies**: `_chompjs` is portable C with zero external libraries; verified in Docker (`linux/riscv64`) that `pip install .` compiles cleanly and passes 151/151 `pytest` tests and 24/24 `doctest` checks using only public-PyPI pure-Python wheels (`setuptools`, `pytest`). No RISE extra index is needed.\n- **Release graph**: `compile.yml` (`workflow_call`) is invoked by `test-compile.yml`, `test-deploy.yml`, and `deploy.yml` (all `workflow_dispatch`, no fork guards). Artifacts are uploaded as `chompjs-wheels-${{ matrix.os }}-${{ strategy.job-index }}` and downloaded by `deploy.yml` via `pattern: chompjs-*` with `merge-multiple: true`, so the new `riscv64` wheels flow directly to PyPI on the next release.\n- **Risks**: QEMU emulation time for 10+ CPython wheels (`cp310`-`cp314t`, manylinux + musllinux) is modest because `chompjs` compiles three tiny C files; if `manylinux_2_39_riscv64` or `musllinux_1_2_riscv64` lacks any CPython 3.10/3.11 interpreter, `cibuildwheel` skips unavailable interpreters automatically (which will be confirmed in `test-compile.yml`).",
+      "required_changes": [
+        "Add a `riscv64` matrix entry on `ubuntu-latest` in `.github/workflows/compile.yml` that sets up QEMU (`docker/setup-qemu-action@v3` with `platforms: riscv64`) and sets `CIBW_ARCHS_LINUX: riscv64` while keeping existing native jobs unchanged.",
+        "Verify via `test-compile.yml` on the fork that `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels build and pass both `pytest` and `doctest` across all available CPython versions (`cp310`-`cp314t`)."
+      ],
+      "why": [
+        "`chompjs` `1.4.1` on public PyPI lacks `riscv64` wheels, and the C extension builds and passes all 151 `pytest` and 24 `doctest` tests natively on `linux/riscv64`.",
+        "All build and test dependencies (`setuptools`, `pytest`, `cibuildwheel`) are pure-Python wheels on public PyPI, requiring zero RISE index configuration.",
+        "Upstream recently merged `#80` to expand wheel architectures in `.github/workflows/compile.yml`, and adding a `riscv64` job on `ubuntu-latest` with QEMU automatically feeds `deploy.yml`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "All authoritative project metadata files (README.md, pyproject.toml, docs/index.html, PyPI JSON) checked for blog or news links."
+        },
+        "findings": "No official project blog or announcement site exists for `chompjs`; release notes are kept exclusively in `CHANGELOG`.",
+        "justification": "Verified across `README.md`, `pyproject.toml`, `CHANGELOG`, and PyPI metadata that `Nykakin/chompjs` maintains no blog or external announcement channel.",
+        "queries": [
+          "Inspect README.md, pyproject.toml, docs/index.html, and PyPI metadata for official blog or announcement channels"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to GitHub badges, PyPI badges, `https://nykakin.github.io/chompjs/`, `jsonlines.org`, and `json5.org`; no project blog exists.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/README.md"
+          },
+          {
+            "finding": "Release notes are recorded solely in `CHANGELOG` inside the repository.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/CHANGELOG"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 6 workflows in Nykakin/chompjs, full git history of .github/workflows/ (39 commits), recent 15 workflow runs including run 40472473648 (all 6 jobs), GitHub-hosted runner catalog, and cibuildwheel riscv64 container pins."
+        },
+        "findings": "Upstream CI consists of four hand-written workflows: `compile.yml` (`workflow_call`), `test-compile.yml` (`workflow_dispatch`), `test-deploy.yml` (`workflow_dispatch`), and `deploy.yml` (`workflow_dispatch`). None have `pull_request` or `push` triggers, and none contain fork guards (`github.repository == ...`).\n\nExisting Linux architecture precedent in `compile.yml` uses dedicated native GitHub-hosted runner rows (`ubuntu-latest` for x86_64 and `ubuntu-24.04-arm` for aarch64) with no QEMU step. However, `ubuntu-24.04-riscv` is not a GitHub-hosted runner (verified in `actions/runner-images/README.md`), and `Nykakin/chompjs` uses GitHub-hosted runners exclusively (verified in run `40472473648`). Using `ubuntu-24.04-riscv` would hang indefinitely on upstream. Therefore, the technically viable upstream path is a dedicated `riscv64` matrix entry running on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: riscv64`) and `CIBW_ARCHS_LINUX: riscv64`, which also keeps `actions/setup-python@v6` and `astral-sh/setup-uv@v7` working on x86_64 without host-arch workarounds. Artifacts uploaded as `chompjs-wheels-${{ matrix.os }}-${{ strategy.job-index }}` automatically flow into `deploy.yml` and `test-deploy.yml`.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on Nykakin/chompjs",
+          "git -C ./fork log --no-merges -- .github/workflows/",
+          "github-authenticated get_file_contents on actions/runner-images/README.md and pypa/cibuildwheel/cibuildwheel/resources/pinned_docker_images.cfg"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable `workflow_call` workflow with `build_wheels` (matrix of `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`) and `build_sdist` (`ubuntu-latest`). Uses `actions/checkout@v6`, `actions/setup-python@v6`, `astral-sh/setup-uv@v7`, and `uvx --from cibuildwheel cibuildwheel --output-dir wheelhouse`. No fork guards.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/.github/workflows/compile.yml"
+          },
+          {
+            "finding": "Latest `test-compile` run on `master` (`abaf795b`, 2026-10-27) passed all 6 jobs on standard `GitHub Actions` hosted runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`, plus `build_sdist`).",
+            "url": "https://github.com/Nykakin/chompjs/actions/runs/40472473648"
+          },
+          {
+            "finding": "`workflow_dispatch` release workflow calling `./.github/workflows/compile.yml`, downloading all artifacts matching `chompjs-*` with `merge-multiple: true`, and publishing to PyPI via `pypa/gh-action-pypi-publish@release/v1` (OIDC `id-token: write`, `environment: pypi`).",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/.github/workflows/deploy.yml"
+          },
+          {
+            "finding": "GitHub-hosted Ubuntu runners only include `ubuntu-24.04` (x64) and `ubuntu-24.04-arm` (arm64); no public GitHub-hosted `ubuntu-24.04-riscv` runner exists.",
+            "url": "https://github.com/actions/runner-images/blob/main/README.md"
+          },
+          {
+            "finding": "`cibuildwheel` pins official `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images, supporting `CIBW_ARCHS_LINUX=riscv64` via QEMU on `ubuntu-latest`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation and packaging metadata file in Nykakin/chompjs at commit abaf795b."
+        },
+        "findings": "Repository documentation is minimal (`README.md`, `CHANGELOG`, and pdoc-generated `docs/index.html`). There is no `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or PR template. `README.md` welcomes pull requests and instructs contributors to run `uv run pytest`. No documentation file enumerates supported wheel architectures or requires updates when adding a new wheel target.",
+        "highlights": [
+          "`README.md` welcomes pull requests and specifies `uv run pytest` as the local test command.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template exists in `Nykakin/chompjs`.",
+          "No documentation file enumerates supported wheel architectures, and `CHANGELOG` is updated only at release time."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CHANGELOG, fork/pyproject.toml, fork/setup.py, fork/MANIFEST.in, fork/docs/index.html",
+          "github-authenticated get_file_contents on Nykakin/chompjs root, .github/, and docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install chompjs` or `python -m pip install .`), API usage, rationale, and a short `# Development` section stating 'Pull requests are welcome. To run tests: `uv run pytest`'. Does not list supported architectures.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/README.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.10\"`, `setuptools>=77`, zero runtime dependencies, dev dependencies (`mypy`, `orjson`, `pytest`), and `[tool.cibuildwheel]` (`enable = [\"pypy\"]`, `test-requires = [\"pytest\"]`, pytest and doctest test commands).",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/pyproject.toml"
+          },
+          {
+            "finding": "Maintained by `@Nykakin` on releases (e.g. `[1.4.1]` noting `#78` and `#79`); individual feature/CI PRs like `#80`, `#81`, `#82`, `#83` did not edit `CHANGELOG`.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/CHANGELOG"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full directory listing of riseproject-dev/sw-ecosystem/project-reports and full text search of projects.yml for 'chompjs' or 'chomp'."
+        },
+        "findings": "No ecosystem report exists for `chompjs` in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and reading `projects.yml` in full that `chompjs` has no matching ecosystem report.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all report files in `project-reports/`; no file matches `chompjs` or `chomp`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Read full `projects.yml`; zero lines match `chompjs` or `chomp`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "All authoritative project metadata files (README.md, pyproject.toml, docs/index.html, PyPI JSON) checked for external communication channels."
+        },
+        "findings": "No mailing list or discussion forum exists for `chompjs`; all issue and contribution discussions happen on GitHub Issues and Pull Requests in `Nykakin/chompjs`.",
+        "justification": "Verified across `pyproject.toml`, `README.md`, `docs/index.html`, and PyPI package metadata that `Nykakin/chompjs` is a small single-maintainer library with no mailing list, forum, or chat channel.",
+        "queries": [
+          "Inspect README.md, pyproject.toml, docs/index.html, and PyPI metadata (https://pypi.org/pypi/chompjs/1.4.1/json) for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `Homepage = \"https://github.com/Nykakin/chompjs\"`; no mailing list, forum, or chat channel is declared.",
+            "url": "https://github.com/Nykakin/chompjs/blob/abaf795bc9f2de20b182af0ea86c377311653d48/pyproject.toml"
+          },
+          {
+            "finding": "PyPI metadata lists only the GitHub repository homepage and author email; no mailing list or discussion group exists.",
+            "url": "https://pypi.org/pypi/chompjs/1.4.1/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All comments, formal reviews, and inline review threads on recent and CI-related PRs (#68, #73, #78-#84) and issues (#67, #70, #77)."
+        },
+        "findings": "Mariusz Obajtek (`@Nykakin`) is the sole repository owner and release maintainer, and Adrian Chaves (`@AdrianAtZyte`) is an active external reviewer who authored `#80` (wheel expansion) and reviewed `#81`, `#83`, and `#84`. `@Nykakin` validates workflow changes by running `test-compile.yml` (`workflow_dispatch`) and favors concise, dependency-free CI configurations. `@AdrianAtZyte` checks that `cibuildwheel` configuration, test commands, and platform flags remain accurate and asks for a clear wheel-target summary table (as in `#80`).",
+        "highlights": [
+          "Mariusz Obajtek (`@Nykakin`) is the sole owner and merges concise, dependency-free CI improvements after validating with `test-compile.yml`.",
+          "Adrian Chaves (`@AdrianAtZyte`) authored `#80` (arm64 wheel expansion) and actively reviews packaging/CI PRs (`#81`, `#83`, `#84`).",
+          "Reviewers expect accurate `cibuildwheel` test commands, minimal diffs, and a clear before/after wheel target summary."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews, get_review_comments) on PRs #68, #73, #78, #79, #80, #81, #82, #83, #84",
+          "github-authenticated issue_read(get_comments) on issues #67, #70, #77"
+        ],
+        "sources": [
+          {
+            "finding": "`@Nykakin` merged `@AdrianAtZyte`'s wheel-expansion PR `#80` with minimal ceremony after reviewing the clean diff and target coverage table.",
+            "url": "https://github.com/Nykakin/chompjs/pull/80#issuecomment-6401086505"
+          },
+          {
+            "finding": "`@AdrianAtZyte` reviewed and approved `#81`, catching subtle packaging details: keeping `-Wl,-Bsymbolic-functions` in `setup.py` and ensuring `cibuildwheel` `test-command` matches the test runner (`pytest`).",
+            "url": "https://github.com/Nykakin/chompjs/pull/81#pullrequestreview-5583755758"
+          },
+          {
+            "finding": "`@Nykakin` runs `test-compile.yml` manually to validate wheel builds across all targets before merging CI/packaging changes and drops brittle test dependencies (`orjson`) rather than complicating wheel builds.",
+            "url": "https://github.com/Nykakin/chompjs/pull/81#issuecomment-6401214084"
+          },
+          {
+            "finding": "`@AdrianAtZyte` reviewed and approved `#83`; both `@Nykakin` and `@AdrianAtZyte` prefer minimal, clean fixes that keep `cibuildwheel` builds green.",
+            "url": "https://github.com/Nykakin/chompjs/pull/83#pullrequestreview-5655686716"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete file audit of chompjs 1.4.1 on public PyPI (all 36 files), RISE simple index (all 8 files), GitHub Releases (0 releases), and build/test dependency wheel availability on public PyPI for linux/riscv64."
+        },
+        "findings": "Public PyPI is the sole official release channel for `chompjs`, published via `.github/workflows/deploy.yml` (`workflow_dispatch`, OIDC trusted publishing). Release `1.4.1` ships an sdist and 35 wheels with zero `riscv64` wheels. All direct and transitive build (`setuptools>=77`) and test (`pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) dependencies resolve as pure-Python `py3-none-any` wheels directly from public PyPI, verified in the `linux/riscv64` reproduction container. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.",
+        "queries": [
+          "pi-web-access fetch_content on https://pypi.org/simple/chompjs/, https://pypi.org/pypi/chompjs/1.4.1/json, https://pypi.riseproject.dev/simple/chompjs/",
+          "pi-web-access fetch_content on https://pypi.org/pypi/uv/0.14.0/json and Docker riscv64 pip install verification for setuptools and pytest",
+          "github-authenticated list_releases on Nykakin/chompjs"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.4.1` has 36 files: `chompjs-1.4.1.tar.gz` and 35 wheels (`cp39`-`cp314t` across `manylinux_x86_64`, `musllinux_x86_64`, `macosx_11_0_arm64`, `win32`, `win_amd64`). Zero `riscv64` wheels (and `aarch64`/`win_arm64` from `#80` are not yet released).",
+            "url": "https://pypi.org/simple/chompjs/"
+          },
+          {
+            "finding": "Hosts 8 `riscv64` wheels for `chompjs` `1.4.1` (`cp312`, `cp313`, `cp314`, `cp314t` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/chompjs/"
+          },
+          {
+            "finding": "`uv` `0.14.0` publishes `uv-0.14.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `uv-0.14.0-py3-none-manylinux_2_31_riscv64.whl` on public PyPI; in `compile.yml`, `uvx` runs on the `ubuntu-latest` x86_64 host.",
+            "url": "https://pypi.org/pypi/uv/0.14.0/json"
+          },
+          {
+            "finding": "Public PyPI package page links `https://github.com/Nykakin/chompjs` as Homepage; all build and test dependencies (`setuptools-84.2.1`, `pytest-9.2.0`, `iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`, `pygments-2.21.0`, `cibuildwheel`) are pure-Python `py3-none-any` wheels on public PyPI, so no RISE extra index is needed.",
+            "url": "https://pypi.org/project/chompjs/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (4 conversation items, 0 plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#107 (0 comments), and linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#107` (opened by `@luhenry`, `authority: true`) requests upstreaming `riscv64` wheel support to `Nykakin/chompjs` for distribution `chompjs`. No earlier plans, worker attempts, or comments exist in `history.json` or on the tracking issue. The linked downstream recipe in `riseproject-dev/python-wheels` already builds and tests `chompjs` `1.4.1` for `riscv64` with `cibuildwheel`, and upstream has since merged `#80`, `#81`, `#82`, and `#83` which modernize packaging to `pyproject.toml`/`pytest` and remove `orjson` from doctests.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments) on riseproject-dev/porting-agent#107",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-chompjs.yml and docs/packages/chompjs.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `Nykakin/chompjs` (`chompjs`), noting it is a level-0 candidate whose build, runtime, and test dependencies are available on public PyPI without `pypi.riseproject.dev`. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/107"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `chompjs` `1.4.1` via `cibuildwheel` with `quay.io/pypa/musllinux_1_2_riscv64` and `manylinux` images at commit `5e6ecf05`; notes that `orjson` doctest was conditionalized downstream, which upstream later removed in `#82`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chompjs.yml"
+          },
+          {
+            "finding": "Records 8 published `riscv64` wheels for `chompjs` `1.4.1` (`cp312`, `cp313`, `cp314`, `cp314t` on `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) under tag `chompjs-v1.4.1-20260908091715`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chompjs.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 32 issues in Nykakin/chompjs (open and closed, single page, hasNextPage=false), semantic search for riscv/architecture/wheel topics, and full thread reads of wheel and packaging issues #67, #70, and #77."
+        },
+        "findings": "Across all 32 issues in `Nykakin/chompjs` (2 open, 30 closed), there are zero issues mentioning RISC-V, `riscv64`, or `rv64`. Issue `#67` shows `@Nykakin` is receptive to shipping pre-built wheels via `cibuildwheel` on GitHub Actions, and `#70` confirms a preference for minimal, dependency-free tooling.",
+        "queries": [
+          "github-authenticated list_issues(owner=Nykakin, repo=chompjs, perPage=100)",
+          "github-authenticated search_issues(owner=Nykakin, repo=chompjs, query='riscv riscv64 rv64 architecture platform wheel')",
+          "github-authenticated issue_read(method=get, get_comments) on Nykakin/chompjs issues #67, #70, #77"
+        ],
+        "sources": [
+          {
+            "finding": "User requested pre-built wheels; `@Nykakin` adopted `cibuildwheel` in `#68` and published `1.3.1` wheels. A user also asked about `manylinux`/`musllinux` `aarch64` wheels for Docker on Apple Silicon, which was later addressed in `#80`.",
+            "url": "https://github.com/Nykakin/chompjs/issues/67"
+          },
+          {
+            "finding": "`@Nykakin` welcomed contributions and stated a preference for keeping the project lightweight and dependency-free, favoring migration to `pyproject.toml` and expressing openness to `pytest` without unnecessary heavy dependencies.",
+            "url": "https://github.com/Nykakin/chompjs/issues/70"
+          },
+          {
+            "finding": "Requested dropping Python 3.9 and adding Python 3.14 wheel support; resolved by `#78` with `1.4.1` wheels published on PyPI.",
+            "url": "https://github.com/Nykakin/chompjs/issues/77"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 52 pull requests in Nykakin/chompjs (open, closed, and merged; single page of 100), targeted architecture search, and full metadata/comments/reviews/diffs for all CI and recent PRs (#68, #73, #78-#84)."
+        },
+        "findings": "Across all 52 pull requests in `Nykakin/chompjs`, there are zero PRs mentioning RISC-V or `riscv64`. Recent PR `#80` provides direct precedent for expanding wheel platform coverage: `@AdrianAtZyte` added Linux `aarch64` (`ubuntu-24.04-arm`) and Windows ARM64 (`windows-11-arm`) with a concise before/after wheel target summary table, and `@Nykakin` merged it cleanly. PRs `#81` and `#82` further simplified wheel testing by moving `cibuildwheel` options to `pyproject.toml` and dropping `orjson` from doctests so wheel tests depend only on pure-Python `pytest`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=Nykakin, repo=chompjs, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=Nykakin, repo=chompjs, query='riscv OR riscv64 OR rv64 OR arm64 OR aarch64')",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments) on Nykakin/chompjs PRs #68, #73, #78, #79, #80, #81, #82, #83, #84"
+        ],
+        "sources": [
+          {
+            "finding": "Authored by `@AdrianAtZyte` and merged by `@Nykakin` (2026-10-25): extended `compile.yml` matrix to include `ubuntu-24.04-arm` and `windows-11-arm`, enabled PyPy, and added macOS x86_64 cross-compilation; documented a clear before/after wheel target table in the PR body.",
+            "url": "https://github.com/Nykakin/chompjs/pull/80"
+          },
+          {
+            "finding": "Authored by `@albertedwardson`, approved by `@AdrianAtZyte`, and merged by `@Nykakin` (2026-10-27): migrated to `pyproject.toml`, `pytest`, and `uv`, moving `[tool.cibuildwheel]` configuration into `pyproject.toml` while keeping minimal `setup.py` for the C extension.",
+            "url": "https://github.com/Nykakin/chompjs/pull/81"
+          },
+          {
+            "finding": "Authored and merged by `@Nykakin` (2026-10-25): removed `orjson` from doctests (replacing it with stdlib `ast.literal_eval`) specifically because `orjson` was painful to compile across wheel targets.",
+            "url": "https://github.com/Nykakin/chompjs/pull/82"
+          },
+          {
+            "finding": "Authored by `@Nykakin` and approved by `@AdrianAtZyte` (2026-10-27): removed unnecessary `Py_Initialize()` call in `_chompjs/module.c` to fix PyPy builds and verified with `test-compile`.",
+            "url": "https://github.com/Nykakin/chompjs/pull/83"
+          },
+          {
+            "finding": "Authored and merged by `@Nykakin` (2025-03-10): introduced GitHub Actions workflows using `cibuildwheel` to build and deploy wheels to PyPI.",
+            "url": "https://github.com/Nykakin/chompjs/pull/68"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete read of the official GitHub Pages API documentation site linked from README.md."
+        },
+        "findings": "The project's only external website is its GitHub Pages API reference (`https://nykakin.github.io/chompjs/`), served from `docs/index.html`. It documents the Python API signatures and doctests only and contains no architecture or wheel-support policy.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://nykakin.github.io/chompjs/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Static `pdoc 0.10.0` API reference generated from `chompjs` docstrings (`parse_js_object`, `parse_js_objects`); contains no platform, architecture, or governance policy.",
+            "url": "https://nykakin.github.io/chompjs/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Nykakin/chompjs` is a lightweight Python package with a portable C extension (`_chompjs`, three C source files) that transforms JavaScript objects into valid JSON for Python's `json.loads` or a custom loader. Its latest PyPI release (`1.4.1`) publishes an sdist and 35 wheels across Linux x86_64, macOS arm64, and Windows, with no `riscv64` wheels. Upstream `master` (`abaf795b`) already uses `cibuildwheel` via `uvx` in `.github/workflows/compile.yml` and expanded wheel targets in `#80` to include Linux `aarch64` (`ubuntu-24.04-arm`) and Windows ARM64 (`windows-11-arm`).\n\nAll build (`setuptools>=77`), wheel-building (`cibuildwheel`), and test (`pytest`) dependencies are pure-Python wheels on public PyPI, and `chompjs` has zero runtime dependencies. Native verification in the `linux/riscv64` reproduction container confirmed that `chompjs` builds cleanly from source and passes all 151 `pytest` tests and 24 `doctest` checks. Because GitHub Actions does not offer a public hosted `ubuntu-24.04-riscv` runner and upstream uses GitHub-hosted runners exclusively, we recommend `develop` (`configuration_integration`) to add a `riscv64` wheel-build entry in `.github/workflows/compile.yml` on `ubuntu-latest` using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: riscv64`, which automatically flows into `test-compile.yml`, `test-deploy.yml`, and `deploy.yml`.",
+    "tracking_issue_description_digest": "979cda276af4d8b8bbdab1f383aa9652be6bec3c286e6df80d9f3704f96145d4"
+  },
+  "digests": {
+    "artifact": "sha256:75b70a0bb077bfa30a4251221fbf6aa8d37442ad7cdedc09ebda6e0a1597b6b2"
+  },
+  "evidence_id": "plan-nykakin--chompjs--107-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream, CI, dependency-graph, PyPI, and native linux/riscv64 Docker research for Nykakin/chompjs (chompjs 1.4.1). Recommend develop (configuration_integration) to add a riscv64 cibuildwheel matrix job in .github/workflows/compile.yml on ubuntu-latest with docker/setup-qemu-action and CIBW_ARCHS_LINUX=riscv64."
+}

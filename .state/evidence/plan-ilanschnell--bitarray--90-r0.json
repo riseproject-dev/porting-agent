@@ -1,0 +1,865 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "ilanschnell--bitarray/90",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "vmactions/netbsd-vm",
+              "sha": "00081e82b14bc40114eb97f32b4455306828516b"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/platforms.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "add building riscv64 wheels",
+          "build Linux architectures in parallel",
+          "use trusted publishing for PyPI uploads",
+          "optimize setting short bit spans",
+          "update changelog"
+        ],
+        "observations": "Commit titles are short, direct, lowercase imperative summaries without conventional prefixes, trailing periods, or commit bodies. No DCO (`Signed-off-by:`) or CLA is required. External PRs are typically small and focused on a single bug fix, type hint, or CI improvement.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "3c35107bfc2e..9abf4da8e428 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 100 most recent non-merge commits (`3c35107bfc2e..9abf4da8e428`): 100/100 start with a lowercase letter, 0/100 have trailing periods, 0/100 use conventional prefixes, 0/100 have commit bodies, and 0/100 use `Signed-off-by:` trailers.",
+            "url": "https://github.com/ilanschnell/bitarray/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 95,
+          "median": 36,
+          "p90": 50
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "contributing.md",
+            "summary": "Explains that the core `bitarray` type (`bitarray/_bitarray.c`) is stable and feature-complete, so PRs modifying it are likely to be rejected unless they improve readability or performance. Suggests `bitarray.util` or separate downstream packages (which can interoperate at the C level via `bitarray/bitarray.h`) for new functionality.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/contributing.md"
+          }
+        ],
+        "instructions": [
+          "Avoid modifying `bitarray/_bitarray.c` unless the change clearly improves readability or performance.",
+          "For new functionality beyond `bitarray.util`, consider creating a separate library using the C API in `bitarray/bitarray.h`.",
+          "Verify changes by running `python -c 'import bitarray; assert bitarray.test().wasSuccessful()'`."
+        ],
+        "searched": [
+          "contributing.md",
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root `contributing.md` documents stability expectations for `bitarray/_bitarray.c`, scope for `bitarray.util`, and the `bitarrayobject` C struct ABI for external C extensions.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/contributing.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/` (`build_wheels.yml` and `platforms.yml`) and no pull request template files.",
+            "url": "https://github.com/ilanschnell/bitarray/tree/master/.github"
+          },
+          {
+            "finding": "Repository root and `doc/` contain no `PULL_REQUEST_TEMPLATE.md` or `docs/` directory.",
+            "url": "https://github.com/ilanschnell/bitarray/tree/master"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and focused; avoid unnecessary edits to `bitarray/_bitarray.c`.",
+          "Ensure the built-in test suite (`python -c \"import bitarray; assert bitarray.test().wasSuccessful()\"`) passes."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, clean workflow configurations using standard `pypa/cibuildwheel` and QEMU matrix entries where `bitarray.test().wasSuccessful()` passes on every target.",
+                "login": "ilanschnell",
+                "review_urls": [
+                  "https://github.com/ilanschnell/bitarray/pull/170",
+                  "https://github.com/ilanschnell/bitarray/pull/259"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs in ilanschnell/bitarray (#170, #252, #258, #259, #260, #262, #263)"
+        ],
+        "sources": [
+          {
+            "finding": "`@ilanschnell` reviewed and merged `#170` adding `.github/workflows/build_wheels.yml`.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/170"
+          },
+          {
+            "finding": "`@ilanschnell` is the sole reviewer and merger for repository PRs, commenting directly on the PR thread.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/252#issuecomment-4713193440"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ilanschnell--bitarray/90",
+    "dependency_graph": {
+      "assessment": "Neither `bitarray-hardbyte` nor `bitarray` has any runtime dependencies; `bitarray-hardbyte` has only one reverse dependent (`iab-tcf/0.3.0`) while `bitarray` has 28 direct reverse dependents in the package graph.\n\nThis matches `pyproject.toml` and `setup.py` in `ilanschnell/bitarray`, which declare only the PEP 517 build dependency `setuptools >= 42.0.0` (available as a pure-Python wheel on PyPI) and zero runtime or test dependencies. The graph also confirms that `bitarray` already has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels indexed, whereas `bitarray-hardbyte` has only legacy `x86_64`/`i686`/`win`/`macosx` wheels up to `2.3.8`. No `pypi.riseproject.dev` index overrides are needed for upstream builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray-hardbyte",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?rel ?other WHERE {\n  {\n    VALUES ?pkg {\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray-hardbyte>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray-hardbyte/2.3.8>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray/3.12.5>\n    }\n    ?pkg core:directlyDependsOn ?other .\n    BIND(\"dependsOn\" AS ?rel)\n  } UNION {\n    VALUES ?pkg {\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray-hardbyte>\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray>\n    }\n    ?other core:directlyDependsOn ?pkg .\n    BIND(\"dependedOnBy\" AS ?rel)\n  }\n} ORDER BY ?pkg ?rel ?other LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkg",
+            "rel",
+            "other"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/anycrc/2.1.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bloomfilter-py/2.0.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cashews/7.6.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/colbert-ai/0.2.22"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/eth-account/0.14.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/eth-brownie/1.22.2"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/fairseq-fixed/0.12.3.1"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/fairseq/0.12.2"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/impyla/0.24.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pylibtiff/0.7.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytoniq-core-fork/0.1.48"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytoniq-core/0.2.1"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tibs/2.0.2"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tonsdk/1.0.15"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            },
+            {
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/iab-tcf/0.3.0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitarray-hardbyte"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "dependedOnBy"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ilanschnell/bitarray` is a Python C extension for efficient boolean arrays, published on PyPI as `bitarray`.",
+      "Upstream already builds, tests, and publishes 18 `riscv64` wheels (`cp39`-`cp315`, `manylinux` and `musllinux`) for `bitarray` `3.13.0` on PyPI.",
+      "The requested package `bitarray-hardbyte` is a frozen 2022 third-party test redistribution owned by `@hardbyte`, not maintained by `ilanschnell/bitarray`.",
+      "Decision: park this contribution because no upstream patch in `ilanschnell/bitarray` is needed or able to publish `bitarray-hardbyte` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Ilan Schnell (`@ilanschnell`)",
+        "role": "Creator, sole repository owner, and PyPI owner of `bitarray` (`ilanschnell/bitarray`). Reviews and merges all PRs and added official `riscv64` wheel builds in commit `63e32a9`.",
+        "sources": [
+          "https://github.com/ilanschnell/bitarray/blob/master/setup.py",
+          "https://github.com/ilanschnell/bitarray/commit/63e32a9619183772cd08a936c6568bd7aff610c8",
+          "https://github.com/ilanschnell/bitarray/issues/165#issuecomment-1047427046"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The project uses `setuptools` (`pyproject.toml` with `setuptools >= 42.0.0` and `setup.py` building two C extension modules, `bitarray._bitarray` and `bitarray._util`, with zero runtime or test dependencies). Local build and test commands are:\n\n- `python setup.py build_ext --inplace`\n- `python -c \"import bitarray; assert bitarray.test().wasSuccessful()\"`\n\nCI runs `.github/workflows/build_wheels.yml` on every push and pull request using `pypa/cibuildwheel@v4.3.1` with `CIBW_TEST_COMMAND: python -c \"import bitarray; assert bitarray.test().wasSuccessful()\"` across Linux (`x86_64`, `i686`, `aarch64`, `ppc64le`, `riscv64`, `s390x`), macOS, Windows, and Pyodide, and publishes wheels and sdist to PyPI via Trusted Publishing on git tags. Manual platform verification runs via `.github/workflows/platforms.yml` (Python 3.7 with `-UNDEBUG`, Linux i386, NetBSD 11 amd64, Debian sparc64).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release `3.13.0` (2026-12-18, owner `ilanschnell`, 149 files) publishes 18 `riscv64` wheels: `cp39`, `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, plus `bitarray-3.13.0.tar.gz`.",
+          "kind": "pypi",
+          "name": "bitarray",
+          "riscv64": "published",
+          "url": "https://pypi.org/project/bitarray/3.13.0/"
+        },
+        {
+          "evidence": "PyPI release `2.3.8` (2022-02-28, owner `hardbyte`, 44 files) is a frozen legacy redistribution not controlled by `ilanschnell/bitarray`. It publishes only `x86_64`/`i686`/`win32`/`win_amd64`/`macosx_10_9_x86_64` wheels for Python 3.6-3.10 and PyPy 3.7-3.8 plus an sdist, with no `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "bitarray-hardbyte",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/bitarray-hardbyte/2.3.8/"
+        }
+      ],
+      "riscv64_toolchain": "Standard C99/C11 toolchain (GCC in `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` cibuildwheel containers) with CPython 3.9 through 3.15 (including free-threaded 3.14t and 3.15t). The C sources (`bitarray/_bitarray.c`, `bitarray/_util.c`, `bitarray/bitarray.h`, `bitarray/compat.h`) contain no RISC-V-specific assembly or architecture conditionals; they use portable C with `PY_LITTLE_ENDIAN`/`PY_BIG_ENDIAN` and GCC `__builtin_bswap64` (plus an `#ifdef __sparc__` guard for strict alignment on SPARC64). Upstream CI builds and tests `riscv64` wheels under QEMU on `ubuntu-latest` via `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v4.3.1` with zero patches."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this tracking issue because `ilanschnell/bitarray` already publishes official `riscv64` wheels as `bitarray` and does not own `bitarray-hardbyte`.",
+        "Keep the existing downstream `bitarray-hardbyte` `2.3.8` wheels on `pypi.riseproject.dev` only as long as `iab-tcf` still depends on `bitarray-hardbyte`, or migrate `iab-tcf` to `bitarray`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes needed: `.github/workflows/build_wheels.yml` already includes `- os: ubuntu-latest` / `arch: riscv64` with `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v4.3.1`, and builds succeeded on the `3.13.0` release tag (`run 50249837875`, job `154982268248`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No changes needed: `CIBW_TEST_COMMAND` runs `python -c \"import bitarray; assert bitarray.test().wasSuccessful()\"` inside every built `riscv64` wheel container (`manylinux` and `musllinux`) and passes on `master` and tag `3.13.0`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes needed: `upload_pypi` in `.github/workflows/build_wheels.yml` already publishes all 18 `riscv64` wheels for `bitarray` to PyPI on every release tag via Trusted Publishing. `ilanschnell/bitarray` cannot publish to the third-party `bitarray-hardbyte` PyPI project.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes needed: `pyproject.toml` and `setup.py` require only `setuptools >= 42.0.0` with zero runtime or test dependencies and build cleanly on `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes needed: `doc/platforms.rst` already lists `riscv64` as a tested and wheel-built architecture, and `CHANGE_LOG` documents RISC-V support since `3.12.3`/`3.12.4`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes needed: `bitarray/_bitarray.c`, `bitarray/_util.c`, `bitarray/bitarray.h`, and `bitarray/compat.h` are portable C without RISC-V-specific defects and pass all tests on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "This contribution should be parked because there is no upstream porting work to perform in `ilanschnell/bitarray`, while the requested PyPI distribution `bitarray-hardbyte` cannot be confirmed as released with `riscv64` wheels on PyPI for an automatic `close`:\n\n- **Upstream `bitarray` already ships official `riscv64` wheels**: Commit `63e32a9` (2026-10-19) added `riscv64` to `.github/workflows/build_wheels.yml` using `ubuntu-latest` + `docker/setup-qemu-action@v3` + `pypa/cibuildwheel@v4.3.1`, matching the existing `ppc64le` and `s390x` QEMU matrix precedent (parallelized in `87d800d`). Release `3.13.0` (2026-12-18) published 18 `riscv64` wheels on PyPI covering `cp39` through `cp315` (including `cp314t` and `cp315t`) for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, and `doc/platforms.rst` already documents `riscv64` support.\n- **`bitarray-hardbyte` is an obsolete third-party PyPI package**: PyPI ownership metadata confirms `bitarray-hardbyte` is owned by `@hardbyte`, not `@ilanschnell`. Its final release `2.3.8` was uploaded on 2022-02-28 as a test artifact for `#170` before `ilanschnell/bitarray` adopted official wheel publishing. Its `setup.py` retained `url=\"https://github.com/ilanschnell/bitarray\"`, which caused automated triage to map `bitarray-hardbyte` to `ilanschnell/bitarray`.\n- **Why `park` instead of `close` or `develop`**: No PR to `ilanschnell/bitarray` can add `riscv64` wheels to `bitarray-hardbyte` on PyPI, and `ilanschnell/bitarray` itself already has full `riscv64` CI, documentation, and PyPI wheel coverage. Because `bitarray-hardbyte` `2.3.8` on PyPI has no `riscv64` wheels, the `close` rule does not apply. Downstream consumers (only `iab-tcf/0.3.0` in the package graph) should migrate to `bitarray` or continue using the downstream `bitarray-hardbyte` `2.3.8` wheels hosted on `pypi.riseproject.dev`.",
+      "required_changes": [],
+      "why": [
+        "Upstream `ilanschnell/bitarray` already builds, tests, and publishes 18 `riscv64` wheels on PyPI for `bitarray` `3.13.0`.",
+        "The requested package `bitarray-hardbyte` (`2.3.8`) is a frozen 2022 third-party redistribution owned on PyPI by `@hardbyte`, not by `ilanschnell/bitarray`.",
+        "Cannot choose `close` because `bitarray-hardbyte` on PyPI lacks `riscv64` wheels, and cannot choose `develop` because no upstream patch is needed or able to publish `bitarray-hardbyte`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, CHANGE_LOG, doc/platforms.rst, and PyPI metadata for any official blog or release announcement channel."
+        },
+        "findings": "No official project blog exists; release announcements are recorded in `CHANGE_LOG` and `doc/changelog.rst` in the GitHub repository.",
+        "justification": "Verified from `README.rst`, `CHANGE_LOG`, and PyPI metadata that `ilanschnell/bitarray` publishes release notes solely in its repository changelog and has no project blog.",
+        "queries": [
+          "grep -rn -E 'https?://|blog|news|announce' fork/README.rst fork/doc/platforms.rst fork/CHANGE_LOG",
+          "fetch https://pypi.org/pypi/bitarray/3.13.0/json project_urls"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to in-repo `doc/*.rst` files and `doc/changelog.rst`; no project blog exists.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/README.rst"
+          },
+          {
+            "finding": "PyPI metadata lists only the GitHub repository URL and no blog or external release notes URL.",
+            "url": "https://pypi.org/pypi/bitarray/3.13.0/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full git history of .github/workflows/build_wheels.yml and .github/workflows/platforms.yml, plus recent Actions workflow runs and all 12 jobs of the 3.13.0 tag release run."
+        },
+        "findings": "Upstream CI already builds, tests, and publishes `riscv64` wheels on every push, pull request, and release tag. Commit `63e32a9` added `riscv64` on 2026-10-19, commit `87d800d` gave `riscv64` its own parallel `ubuntu-latest` QEMU matrix job alongside `ppc64le` and `s390x`, and the `3.13.0` release run (`50249837875`) completed with all 12 jobs green, including `Build wheels on ubuntu-latest (riscv64)` and `upload_pypi`. There are no fork guards preventing CI from running on forks.",
+        "queries": [
+          "git log -n 15 --oneline -- .github/workflows/build_wheels.yml",
+          "git log -S riscv64 -p -- .github/workflows/build_wheels.yml",
+          "github-authenticated actions_list list_workflow_runs ilanschnell/bitarray build_wheels.yml",
+          "github-authenticated actions_list list_workflow_jobs ilanschnell/bitarray run 50249837875"
+        ],
+        "sources": [
+          {
+            "finding": "Current workflow includes `- os: ubuntu-latest` / `arch: riscv64` in the `build_wheels` matrix, sets up QEMU via `docker/setup-qemu-action@v3`, builds and tests wheels via `pypa/cibuildwheel@v4.3.1` with `CIBW_ENABLE: pypy`, and uploads to PyPI on tags via `pypa/gh-action-pypi-publish@release/v1`.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Commit by `@ilanschnell` on 2026-10-19 (`add building riscv64 wheels`) added `riscv64` to `CIBW_ARCHS_LINUX`; later commit `87d800d` split Linux architectures into parallel matrix jobs.",
+            "url": "https://github.com/ilanschnell/bitarray/commit/63e32a9619183772cd08a936c6568bd7aff610c8"
+          },
+          {
+            "finding": "Tag `3.13.0` release job `Build wheels on ubuntu-latest (riscv64)` succeeded on 2026-12-18 and `upload_pypi` published all 18 `riscv64` wheels to PyPI.",
+            "url": "https://github.com/ilanschnell/bitarray/actions/runs/50249837875/job/154982268248"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, doc/platforms.rst, contributing.md, and CHANGE_LOG in the checked-out repository and searched all repository files for riscv references."
+        },
+        "findings": "Upstream documentation already reflects full `riscv64` support: `doc/platforms.rst` lists `riscv64` as a tested wheel-build architecture, `README.rst` links to `doc/platforms.rst` and documents `pip install bitarray`, and `CHANGE_LOG` records the addition of RISC-V testing in `3.12.3` and official RISC-V wheels in `3.12.4`.",
+        "highlights": [
+          "`doc/platforms.rst` already lists `riscv64` among the tested and wheel-built Linux architectures.",
+          "`CHANGE_LOG` records official `RISC-V` wheel builds starting in `bitarray` `3.12.4` (2026-11-15)."
+        ],
+        "queries": [
+          "read fork/README.rst, fork/doc/platforms.rst, fork/contributing.md, fork/CHANGE_LOG",
+          "grep -rn -i riscv fork/"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly documents `riscv64` among the architectures where wheel builds run the test suite (`x86`, `x86_64`, `aarch64`, `ppc64le`, `riscv64` and `s390x`).",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/doc/platforms.rst"
+          },
+          {
+            "finding": "Records `3.12.3` (2026-10-19) adding RISC-V testing and `doc/platforms.rst`, and `3.12.4` (2026-11-15) adding parallel Linux wheel builds and `RISC-V` wheels.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/CHANGE_LOG"
+          },
+          {
+            "finding": "States that `bitarray/_bitarray.c` is stable and PRs there are likely rejected unless improving readability or performance; points to `bitarray.util` or external C extensions.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/contributing.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file (182,762 bytes) for bitarray or bitarray-hardbyte."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `bitarray` or `bitarray-hardbyte` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and searching all 182,762 bytes of `riseproject-dev/sw-ecosystem/projects.yml` that no report exists for `bitarray` or `bitarray-hardbyte`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report matching `bitarray` or `bitarray-hardbyte`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` search returned zero lines matching `bitarray` or `hardbyte`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, contributing.md, and doc/platforms.rst for any mailing list, forum, or external discussion channel."
+        },
+        "findings": "No project mailing list exists; `doc/platforms.rst` directs all bug reports and platform discussions to the GitHub issue tracker.",
+        "justification": "Verified from `README.rst`, `contributing.md`, and `doc/platforms.rst` that `ilanschnell/bitarray` uses GitHub Issues exclusively and has no mailing list.",
+        "queries": [
+          "grep -rn -E 'https?://|mail|list|forum|discuss' fork/README.rst fork/contributing.md fork/doc/platforms.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all platform failures and user reports to the GitHub issue tracker at `https://github.com/ilanschnell/bitarray/issues`.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/doc/platforms.rst"
+          },
+          {
+            "finding": "Contains no mailing list, Google Group, or Discourse reference; links only to GitHub docs.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer comments, merge history, and review activity across recent PRs (#263, #262, #260, #259, #258, #255, #252, #235) and wheel-packaging history (#165, #170, #76)."
+        },
+        "findings": "Ilan Schnell (`@ilanschnell`) is the sole author, owner, and maintainer of `ilanschnell/bitarray` and the `bitarray` PyPI package. He reviews external PRs directly via comments, merges clean minimal changes (`#170`, `#252`, `#258`, `#260`, `#262`), and proactively maintains multi-architecture CI (adding `riscv64` himself in `63e32a9` and `sparc64` in `#259`). He explicitly opposed package fragmentation like `bitarray-hardbyte` in `#165`.",
+        "highlights": [
+          "Ilan Schnell (`@ilanschnell`) is the sole maintainer and already added `riscv64` wheel builds himself in `63e32a9`.",
+          "`@ilanschnell` explicitly favored official `bitarray` wheels over separate forks like `bitarray-hardbyte` in `#165`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_comments ilanschnell/bitarray#260, #258, #255, #252, #235, #170, #76",
+          "github-authenticated issue_read get_comments ilanschnell/bitarray#165"
+        ],
+        "sources": [
+          {
+            "finding": "`@ilanschnell` noted he agrees package fragmentation (separate wheel forks like `bitarray-hardbyte`) is problematic and adopted official `cibuildwheel` publishing.",
+            "url": "https://github.com/ilanschnell/bitarray/issues/165#issuecomment-1047427046"
+          },
+          {
+            "finding": "`@ilanschnell` personally reviews and merges external PRs via conversation comments rather than formal GitHub Review approvals, taking time to review carefully.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/252#issuecomment-4713193440"
+          },
+          {
+            "finding": "`@ilanschnell` closed an external free-threading PR after implementing the feature directly, consistent with his direct solo-maintainer workflow (as also seen in `#259` and `63e32a9`).",
+            "url": "https://github.com/ilanschnell/bitarray/pull/235#issuecomment-5005713604"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full PyPI release metadata and wheel filenames for bitarray 3.13.0 and bitarray-hardbyte 2.3.8, plus the RISE simple index pages for both distributions."
+        },
+        "findings": "PyPI has two distinct distributions pointing at `https://github.com/ilanschnell/bitarray`:\n\n- `bitarray` (`3.13.0`, owned by `ilanschnell`): actively maintained and already publishes 18 official `riscv64` wheels (`manylinux` and `musllinux`, `cp39` through `cp315` including free-threaded builds).\n- `bitarray-hardbyte` (`2.3.8`, owned by `hardbyte`): abandoned since 2022-02-28 with zero `riscv64` wheels on PyPI; downstream `riscv64` wheels for `cp312`-`cp314` are hosted on `pypi.riseproject.dev`.",
+        "queries": [
+          "fetch https://pypi.org/pypi/bitarray/3.13.0/json",
+          "fetch https://pypi.org/pypi/bitarray-hardbyte/2.3.8/json",
+          "fetch https://pypi.org/simple/bitarray-hardbyte/",
+          "fetch https://pypi.riseproject.dev/simple/bitarray-hardbyte/",
+          "fetch https://pypi.riseproject.dev/simple/bitarray/"
+        ],
+        "sources": [
+          {
+            "finding": "Official `bitarray` `3.13.0` (owner `ilanschnell`, uploaded 2026-12-18) publishes 149 files including 18 `riscv64` wheels (`cp39`, `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) plus `bitarray-3.13.0.tar.gz`.",
+            "url": "https://pypi.org/pypi/bitarray/3.13.0/json"
+          },
+          {
+            "finding": "`bitarray-hardbyte` `2.3.8` (owner `hardbyte`, uploaded 2022-02-28) publishes 44 files (`x86_64`, `i686`, `win32`, `win_amd64`, `macosx_10_9_x86_64` for `cp36`-`cp310` and `pp37`-`pp38`, plus `bitarray-hardbyte-2.3.8.tar.gz`) and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/bitarray-hardbyte/2.3.8/json"
+          },
+          {
+            "finding": "RISE index currently hosts 3 downstream `bitarray-hardbyte` `2.3.8` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`) built from `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/bitarray-hardbyte/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, history.json (5 conversation items, 0 comments, 0 prior plans), and all linked downstream python-wheels recipe, metadata, and patch files."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#90` was generated from the `riseproject-dev/python-wheels` dependency graph for `bitarray-hardbyte` `2.3.8` because its PyPI metadata lists `https://github.com/ilanschnell/bitarray` as its homepage. The downstream recipe confirms `bitarray-hardbyte` is a one-off legacy redistribution built from an old 2022 commit (`50b62ede`) with a rename patch, not a current upstream release of `ilanschnell/bitarray`. There are no comments or prior planning/development generations in `history.json`.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#90",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#90",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-bitarray-hardbyte.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/bitarray-hardbyte.yaml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels patches/bitarray-hardbyte/2.3.8"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` targeting `https://github.com/ilanschnell/bitarray` for package `bitarray-hardbyte` (version `2.3.8`, zero runtime/test dependencies, `setuptools>=40.8.0`). No comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/90"
+          },
+          {
+            "finding": "Downstream workflow explicitly notes that `bitarray-hardbyte` is a one-off PyPI redistribution of `ilanschnell/bitarray` at untagged commit `50b62ede70b9ef5f553e1463bb912d2bc45a174d` with two patches restoring `name = \"bitarray-hardbyte\"` and replacing removed `unittest.makeSuite`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bitarray-hardbyte.yml"
+          },
+          {
+            "finding": "Downstream package record lists `bitarray-hardbyte` `2.3.8` (`patched: true`) with three `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for Python 3.12, 3.13, and 3.14.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/bitarray-hardbyte.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in ilanschnell/bitarray for RISC-V/riscv64/rv64, hardbyte/bitarray-hardbyte, and wheel/architecture support; read #165 and its full comment thread."
+        },
+        "findings": "No upstream issues mention `riscv`, `riscv64`, or `rv64` (0 matches). Issue `#165` documents the exact origin of `bitarray-hardbyte`: before March 2022, `ilanschnell/bitarray` did not publish binary wheels on PyPI, so `@hardbyte` maintained a temporary fork and PyPI package `bitarray-hardbyte`. In `#165`, `@ilanschnell` agreed to adopt `cibuildwheel` and `@hardbyte` contributed `#170` so the separate `bitarray-hardbyte` package would no longer be needed.",
+        "queries": [
+          "github-authenticated search_issues repo:ilanschnell/bitarray query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:ilanschnell/bitarray query:'hardbyte bitarray-hardbyte'",
+          "github-authenticated search_issues repo:ilanschnell/bitarray query:'wheel cibuildwheel architecture ppc64le s390x aarch64'",
+          "github-authenticated issue_read get & get_comments ilanschnell/bitarray#165"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting official prebuilt PyPI wheels; `@pombredanne` cited `bitarray-hardbyte` as an example of package fragmentation, `@ilanschnell` agreed to adopt automated wheel builds, and `@hardbyte` offered to submit `#170` and delete his fork.",
+            "url": "https://github.com/ilanschnell/bitarray/issues/165"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in ilanschnell/bitarray for riscv/wheel/cibuildwheel and inspected the 30 most recently updated PRs plus full details of #76, #87, #170, #235, #252, #259, #262."
+        },
+        "findings": "No PR was needed to add `riscv64` support because `@ilanschnell` committed `riscv64` wheel building directly to `master`. The PR history (`#76`, `#87`, `#170`) proves conclusively that `bitarray-hardbyte` `2.3.8` was `@hardbyte`'s 2022 test release during the submission of `#170` and has been obsolete since `ilanschnell/bitarray` began publishing official wheels in March 2022.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:ilanschnell/bitarray query:'riscv OR riscv64 OR wheel OR cibuildwheel'",
+          "github-authenticated list_pull_requests repo:ilanschnell/bitarray state:all sort:updated perPage:30",
+          "github-authenticated pull_request_read ilanschnell/bitarray#170, #87, #76, #259, #262, #252, #235"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@hardbyte` adding `.github/workflows/build_wheels.yml` with `cibuildwheel`. The PR description explicitly cites `https://pypi.org/project/bitarray-hardbyte/2.3.8/#files` as the test upload from his fork demonstrating the workflow before upstream adoption.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/170"
+          },
+          {
+            "finding": "Earlier closed PR by `@hardbyte` (2019) explaining that `bitarray-hardbyte` on PyPI was created solely as a temporary repackaging pipeline and that he would rather not maintain a fork.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/76"
+          },
+          {
+            "finding": "Closed Azure Pipelines CI PR by `@hardbyte` superseded by `#170`.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/87"
+          },
+          {
+            "finding": "Merged PR by `@ilanschnell` fixing unaligned 64-bit buffer handling on SPARC64 and adding a QEMU-based SPARC64 CI test job, showing proactive multi-architecture maintenance.",
+            "url": "https://github.com/ilanschnell/bitarray/pull/259"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked setup.py, README.rst, doc/platforms.rst, and PyPI 3.13.0 metadata for any external project website URL."
+        },
+        "findings": "No separate official website exists for `ilanschnell/bitarray`; all documentation and homepage links point directly to the GitHub repository.",
+        "justification": "Verified from `setup.py`, `README.rst`, and PyPI `3.13.0` metadata that `ilanschnell/bitarray` does not maintain a separate project website outside GitHub.",
+        "queries": [
+          "grep -rn -E 'https?://' fork/README.rst fork/setup.py fork/doc/platforms.rst",
+          "fetch https://pypi.org/pypi/bitarray/3.13.0/json project_urls and home_page"
+        ],
+        "sources": [
+          {
+            "finding": "`setup.py` sets `url = \"https://github.com/ilanschnell/bitarray\"` with no separate website.",
+            "url": "https://github.com/ilanschnell/bitarray/blob/master/setup.py"
+          },
+          {
+            "finding": "PyPI metadata lists only `Homepage: https://github.com/ilanschnell/bitarray` and no external website or ReadTheDocs site.",
+            "url": "https://pypi.org/pypi/bitarray/3.13.0/json"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ilanschnell/bitarray` is a CPython and PyPy C extension providing memory-efficient boolean arrays, built with `setuptools` and published on PyPI under the distribution name `bitarray` (latest release `3.13.0`, released 2026-12-18). Upstream already has complete, official `linux/riscv64` support: commit `63e32a9` (2026-10-19) added `riscv64` wheel builds to `.github/workflows/build_wheels.yml`, commit `87d800d` parallelized the Linux architecture matrix, `doc/platforms.rst` documents `riscv64` as a tested wheel architecture, and `bitarray` `3.13.0` publishes 18 `riscv64` wheels on PyPI (`cp39` through `cp315`, including free-threaded `cp314t` and `cp315t`, for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).\n\nThe tracking issue `riseproject-dev/porting-agent#90` requested the distribution `bitarray-hardbyte` (`2.3.8`) because its PyPI `home_page` metadata points to `https://github.com/ilanschnell/bitarray`. Research into PyPI metadata, `#165`, `#170`, and `#76` confirms that `bitarray-hardbyte` is a one-off legacy redistribution owned on PyPI by `@hardbyte` and frozen since 2022-02-28 (originally uploaded from `@hardbyte`'s fork to demonstrate `cibuildwheel` before `#170` added official wheel publishing to `ilanschnell/bitarray`). Because `ilanschnell/bitarray` already ships `riscv64` wheels for `bitarray` and has no control over the `bitarray-hardbyte` PyPI package (which lacks `riscv64` wheels on PyPI, preventing an automatic `close`), this contribution should be parked.",
+    "tracking_issue_description_digest": "691483ce414baa7cbb37a03bb555a0662e9b9d291017847836f65943bfb47cb2"
+  },
+  "digests": {
+    "artifact": "sha256:493c1c16b5a0664bff1ffd4f4bcb937ad948ec829595291b209b36b61c618897"
+  },
+  "evidence_id": "plan-ilanschnell--bitarray--90-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking: upstream `ilanschnell/bitarray` already builds, tests, and publishes 18 official `riscv64` wheels (`cp39`-`cp315`, `cp314t`, `cp315t`, `manylinux` and `musllinux`) on PyPI for `bitarray` `3.13.0`, whereas the requested package `bitarray-hardbyte` (`2.3.8`) is an unmaintained 2022 third-party redistribution owned on PyPI by `@hardbyte` that `ilanschnell/bitarray` does not control."
+}

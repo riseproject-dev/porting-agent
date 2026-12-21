@@ -1,0 +1,972 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "          {\n            cibuildwheel --print-build-identifiers --platform linux --archs x86_64 \\\n              | jq -Rn '[{\"only\": inputs, \"os\": \"ubuntu-latest\"}]'\n            cibuildwheel --print-build-identifiers --platform macos --archs x86_64,ARM64 \\\n              | jq -Rn '[{\"only\": inputs, \"os\": \"macos-latest\"}]'\n            cibuildwheel --print-build-identifiers --platform windows --archs AMD64 \\\n              | jq -Rn '[{\"only\": inputs, \"os\": \"windows-latest\"}]'\n            cibuildwheel --print-build-identifiers --platform windows --archs ARM64 \\\n              | jq -Rn '[{\"only\": inputs, \"os\": \"windows-11-arm\"}]'\n          } | jq -cs 'add' > /tmp/matrix",
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi_upload.yml",
+          "proposed_change": "@@ -39,6 +39,8 @@ jobs:\n           {\n             cibuildwheel --print-build-identifiers --platform linux --archs x86_64 \\\n               | jq -Rn '[{\"only\": inputs, \"os\": \"ubuntu-latest\"}]'\n+            cibuildwheel --print-build-identifiers --platform linux --archs riscv64 \\\n+              | jq -Rn '[{\"only\": inputs, \"os\": \"ubuntu-24.04-riscv\"}]'\n             cibuildwheel --print-build-identifiers --platform macos --archs x86_64,ARM64 \\\n               | jq -Rn '[{\"only\": inputs, \"os\": \"macos-latest\"}]'\n@@ -53,6 +55,8 @@ jobs:\n           {\n             CIBW_BUILD=\"cp311-*\" cibuildwheel --print-build-identifiers --platform linux --archs x86_64 \\\n               | jq -Rn '[{\"only\": inputs, \"os\": \"ubuntu-latest\"}]'\n+            CIBW_BUILD=\"cp311-*\" cibuildwheel --print-build-identifiers --platform linux --archs riscv64 \\\n+              | jq -Rn '[{\"only\": inputs, \"os\": \"ubuntu-24.04-riscv\"}]'\n             CIBW_BUILD=\"cp313-*\" cibuildwheel --print-build-identifiers --platform macos --archs x86_64 \\\n               | jq -Rn '[{\"only\": inputs, \"os\": \"macos-latest\"}]'",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/changelog.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "zizmorcore/zizmor-action",
+              "sha": "1b4550e929643b8b26a62303c6bd64814271a4f1",
+              "version": "v0.9.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/zizmor.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add arm64 windows builds and tests (#4814)",
+          "Add arm architecture to published executable (#4773)",
+          "Drop 3.10 & update dependencies (#5616)",
+          "Bump cibuildwheel from 4.3.5 to 4.4.0 (#5872)",
+          "Stop including pip & build dependencies in Docker build (#5707)"
+        ],
+        "observations": "PRs are squash-merged onto `main` with GitHub appending `(#PR)` to the PR title. 117 of 120 sampled commit titles start with a capital letter in imperative mood (e.g. `Add ...`, `Fix ...`, `Bump ...`, `Drop ...`), and 0 of 120 end with a period. Prefixes like `docs:` or `perf:` appear rarely (~5%) and are not required. Only 25 of 120 commits include `Signed-off-by:` (mostly dependabot), so DCO sign-off is not required. Keeping the contribution to a single clean commit (matching squash-merge history) is preferred.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "last 120 non-merge commits on main up to c518f0f3ee40638905451910a193891d7d969e77"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 120 non-merge commits on `main` ending at `c518f0f` (2026-12-20); commits are squash-merged from PRs with imperative sentence-case subjects ending with `(#PR)`.",
+            "url": "https://github.com/psf/black/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 103,
+          "median": 66,
+          "p90": 92
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Brief entry-point guide welcoming contributors and linking to user documentation and `docs/contributing/`.",
+            "url": "https://github.com/psf/black/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/contributing/the_basics.md",
+            "summary": "Covers environment setup (`pip install --group dev`, `pip install -e \".[d]\"`), pre-commit and tox checks, `CHANGES.md` news requirement (`(#PR)` suffix unless `ci: skip news` label is applied), stability policy, and testing.",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/the_basics.md"
+          },
+          {
+            "path": "docs/contributing/release_process.md",
+            "summary": "Explains CalVer release cadence and the GitHub Actions release workflows (`prepare_release.yml`, `cut_release.yml`, `pypi_upload.yml`, `docker.yml`).",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/release_process.md"
+          }
+        ],
+        "instructions": [
+          "Follow the PSF Code of Conduct across all `psf/black` spaces.",
+          "Format Black itself with `tox -e run_self` and run linters with `pre-commit run -a` before submitting PRs.",
+          "Run unit tests with `tox -e py` and ensure CI workflows (including `zizmor.yml` for `.yml` changes) pass.",
+          "Add a concise (at most two sentences) user-facing changelog entry in `CHANGES.md` ending with `(#PR_NUMBER)` under the appropriate heading (e.g. `### Packaging`), or explain why `ci: skip news` applies.",
+          "Tick all checklist items in `.github/PULL_REQUEST_TEMPLATE.md` even when not applicable to confirm review.",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing/index.md",
+          "docs/contributing/the_basics.md",
+          "docs/contributing/release_process.md"
+        ],
+        "sources": [
+          {
+            "finding": "Points contributors to `docs/contributing/` on ReadTheDocs.",
+            "url": "https://github.com/psf/black/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Specifies dev setup (Python 3.13+), required checks (`tox -e run_self`, `pre-commit run -a`, `tox -e py`), and mandatory `CHANGES.md` entry format.",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/the_basics.md"
+          },
+          {
+            "finding": "Documents release workflows, `pypi_upload.yml` dry runs on PRs, and `docs/faq.md` platform listing.",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/release_process.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found single PR template at `.github/PULL_REQUEST_TEMPLATE.md` with two sections (`### Description` and `### Checklist - did you ...`) and four checklist items.",
+            "url": "https://github.com/psf/black/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Implement any code style changes under the `--preview` style, following the stability policy?",
+              "Add an entry in `CHANGES.md` if necessary?",
+              "Add / update tests if necessary?",
+              "Add new / update outdated documentation?"
+            ],
+            "content": "<!-- Hello! Thanks for submitting a PR. To help make things go a bit smoother\n     we would appreciate that you go through this template. -->\n\n### Description\n\n<!-- Good things to put here include: reasoning for the change (please link\n     any relevant issues!), any noteworthy (or hacky) choices to be aware of,\n     or what the problem resolved here looked like ... we won't mind a ranty\n     story :) -->\n\n### Checklist - did you ...\n\n<!-- If any of the following items aren't relevant for your contribution,\n     please still tick them so we know you've gone through the checklist.\n\n     - Please familiarize yourself with Black's stability policy, linked\n       below. Code style changes are only allowed under the `--preview` flag\n       until maintainers move them to stable in the next calendar year.\n     - All user-facing changes should get a changelog entry. If this isn't\n       user-facing, signal to us that this should get the magical label to\n       silence the check.\n     - Tests are required for all bugfixes and new features.\n     - Documentation changes are necessary for most formatting changes and\n       other enhancements. -->\n\n- [ ] Implement any code style changes under the `--preview` style, following the stability policy?\n- [ ] Add an entry in `CHANGES.md` if necessary?\n- [ ] Add / update tests if necessary?\n- [ ] Add new / update outdated documentation?\n\n<!-- Just as a reminder, everyone in all psf/black spaces, including PRs, must\n     follow the PSF Code of Conduct (link below).\n\n     Finally, thanks once again for your time and effort. If you have any\n     feedback regarding your experience contributing here, please let us know!\n\n     Helpful links:\n\n     - PSF COC: https://www.python.org/psf/conduct/\n     - Contributing docs: https://black.readthedocs.io/en/latest/contributing/index.html\n     - Chat on Python Discord: https://discord.gg/RtVdv86PrH\n     - Stability policy: https://black.readthedocs.io/en/stable/the_black_code_style/index.html -->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "### Description",
+              "### Checklist - did you ..."
+            ],
+            "url": "https://github.com/psf/black/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow actions SHA-pinned with minimal permissions so `.github/workflows/zizmor.yml` passes.",
+          "Add a concise one-line entry under `### Packaging` in `CHANGES.md` ending with `(#PR_NUMBER)` so `.github/workflows/changelog.yml` passes.",
+          "Update `docs/faq.md` (`labels/mypyc-support`) alongside `pypi_upload.yml` so documented compiled-wheel platforms stay accurate.",
+          "Verify both the PR partial matrix (`cp311-*`) and full `cp311`-`cp315` `manylinux_riscv64` wheel builds and pytest suites pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pypi_upload.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, well-scoped workflow matrix edits that pass `zizmor.yml` and dry-run wheel builds on PRs, with synchronized `CHANGES.md` and `docs/faq.md` updates.",
+                "login": "JelleZijlstra",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+                ],
+                "role": "Core maintainer and release owner"
+              },
+              {
+                "expectations": "Expects `cibuildwheel` configuration and workflow matrix changes to remain clean, follow existing platform patterns, and pass CI wheel tests.",
+                "login": "hauntsaninja",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5642833081",
+                  "https://github.com/psf/black/pull/5254#pullrequestreview-4758526976"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects CI and `cibuildwheel` updates to stay aligned with current action pins and runner reliability.",
+                "login": "cooperlees",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/4828#pullrequestreview-3440427275"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `[tool.cibuildwheel]` and dependency group settings to stay concise and avoid breaking x86_64/macOS/Windows wheel builds.",
+                "login": "hauntsaninja",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/5254#pullrequestreview-4758526976",
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5642833081"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects packaging metadata and `[tool.cibuildwheel]` changes to match documented Python and platform support.",
+                "login": "JelleZijlstra",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/faq.md",
+            "reviewers": [
+              {
+                "expectations": "Expects concise, accurate platform support wording in `docs/faq.md` matching what `pypi_upload.yml` actually builds.",
+                "login": "JelleZijlstra",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/5668#pullrequestreview-5813028382",
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGES.md",
+            "reviewers": [
+              {
+                "expectations": "Expects a one-line user-facing bullet under `### Packaging` ending with `(#PR_NUMBER)` matching `.github/workflows/changelog.yml`.",
+                "login": "JelleZijlstra",
+                "review_urls": [
+                  "https://github.com/psf/black/pull/4773#discussion_r2418223426",
+                  "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/pypi_upload.yml, pyproject.toml, docs/faq.md, CHANGES.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@JelleZijlstra` reviewed and approved changes across `.github/workflows/pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md`.",
+            "url": "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+          },
+          {
+            "finding": "`@hauntsaninja` reviewed and approved changes across `.github/workflows/pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md`.",
+            "url": "https://github.com/psf/black/pull/5616#pullrequestreview-5642833081"
+          },
+          {
+            "finding": "`@JelleZijlstra` reviewed a new-architecture release PR and requested a concise `CHANGES.md` entry under `### Packaging`.",
+            "url": "https://github.com/psf/black/pull/4773#discussion_r2418223426"
+          },
+          {
+            "finding": "`@cooperlees` reviewed and approved `cibuildwheel` workflow updates.",
+            "url": "https://github.com/psf/black/pull/4828#pullrequestreview-3440427275"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a user-facing bullet under `### Packaging` in `CHANGES.md` ending with `(#PR_NUMBER)` as required by `docs/contributing/the_basics.md`.",
+          "id": "changelog-entry",
+          "paths": [
+            "CHANGES.md"
+          ],
+          "source_url": "https://github.com/psf/black/blob/main/docs/contributing/the_basics.md"
+        }
+      ]
+    },
+    "contribution_id": "psf--black/92",
+    "dependency_graph": {
+      "assessment": "All 12 runtime and optional dependencies of `black` `26.12.0` match `pyproject.toml`, with 772 direct PyPI reverse dependents and a Debian `resolute` `riscv64` binary package.\n\n- **Runtime dependencies (6):** `click`, `mypy-extensions`, `packaging`, `pathspec`, `platformdirs`, and `pytokens` match `[project.dependencies]` in `pyproject.toml`; all 6 ship `py3-none-any` wheels on public PyPI.\n- **Optional extras (6):** `aiohttp` (`d`), `colorama` (`colorama`), `ipython` and `tokenize-rt` (`jupyter`), `uvloop` and `winloop` (`uvloop`) match `[project.optional-dependencies]`. Note that `project_graph_query` flattens core and optional extras together into `core:directlyDependsOn`.\n- **Graph omissions vs checkout:** Build-system and CI dependencies (`hatchling`, `hatch-vcs`, `hatch-fancy-pypi-readme`, `hatch-mypyc`, `mypy==2.4.1`, `cibuildwheel==4.4.0`, `pytest`, `pytest-xdist`) are not represented as `core:directlyDependsOn` edges on the PyPI package node and were audited directly from `pyproject.toml` and PyPI. Transitive `aiohttp` dependency `frozenlist` (`1.8.0`) has no `riscv64` wheel on public PyPI (sdist only; `cp312`-`cp314` wheels on `pypi.riseproject.dev`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/black",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?subdep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/black/26.12.0> core:directlyDependsOn ?dep . OPTIONAL { ?depVer core:isVersionOf ?dep . ?depVer core:directlyDependsOn ?subdep . } } ORDER BY ?dep ?subdep LIMIT 100",
+        "reverse_dependents_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/black> . }"
+      },
+      "result": {
+        "debian_resolute_packages": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/black/26.3.1-1"
+        ],
+        "direct_dependencies": [
+          "aiohttp",
+          "click",
+          "colorama",
+          "ipython",
+          "mypy-extensions",
+          "packaging",
+          "pathspec",
+          "platformdirs",
+          "pytokens",
+          "tokenize-rt",
+          "uvloop",
+          "winloop"
+        ],
+        "reverse_dependents_count": 772,
+        "reverse_dependents_sample": [
+          "premailer",
+          "uni2ts",
+          "openreward",
+          "acryl-great-expectations",
+          "edk2-pytool-extensions",
+          "pygam",
+          "ibis-framework",
+          "confluent-kafka",
+          "optimum-intel"
+        ],
+        "transitive_dependencies_sample": {
+          "aiohttp": [
+            "aiodns",
+            "aiohappyeyeballs",
+            "aiosignal",
+            "async-timeout",
+            "attrs",
+            "backports-zstd",
+            "brotli",
+            "brotlicffi",
+            "frozenlist",
+            "multidict",
+            "propcache",
+            "typing-extensions",
+            "yarl"
+          ],
+          "pathspec": [
+            "google-re2",
+            "hyperscan",
+            "typing-extensions"
+          ],
+          "uvloop": [
+            "aiohttp",
+            "cython",
+            "packaging",
+            "psutil"
+          ]
+        },
+        "version": "26.12.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`psf/black` is a Python code formatter that ships both a pure-Python wheel and mypyc-compiled C extension wheels on PyPI.",
+      "PyPI release `26.12.0` ships `cp311`-`cp315` mypyc wheels for Linux x86_64, macOS, and Windows, but has no `manylinux_riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_2_39_riscv64` mypyc wheel builds and tests to `.github/workflows/pypi_upload.yml`.",
+      "All build and runtime dependencies have pure-Python or riscv64 wheels on public PyPI; only test transitive dep `frozenlist` falls back to sdist or RISE index.",
+      "Next: add a `riscv64` row on `ubuntu-24.04-riscv` in `pypi_upload.yml`, verify `cp311`-`cp315` wheels/tests, and update `docs/faq.md` and `CHANGES.md`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jelle Zijlstra (`@JelleZijlstra`)",
+        "role": "Core maintainer and release owner (holds release automation token per `docs/contributing/release_process.md`; reviews packaging, workflow, and docs PRs).",
+        "sources": [
+          "https://github.com/psf/black/blob/main/docs/contributing/release_process.md",
+          "https://github.com/psf/black/pull/4773#pullrequestreview-3320980530",
+          "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+        ]
+      },
+      {
+        "name": "Shantanu Jain (`@hauntsaninja`)",
+        "role": "Core maintainer reviewing `cibuildwheel`, `pyproject.toml`, and `pypi_upload.yml` changes.",
+        "sources": [
+          "https://github.com/psf/black/pull/5616#pullrequestreview-5642833081",
+          "https://github.com/psf/black/pull/5254#pullrequestreview-4758526976",
+          "https://github.com/psf/black/pull/4828"
+        ]
+      },
+      {
+        "name": "Cooper Lees (`@cooperlees`)",
+        "role": "Core maintainer and Docker Hub release owner (`pyfound/black`; reviews Docker and `cibuildwheel` CI changes).",
+        "sources": [
+          "https://github.com/psf/black/blob/main/docs/contributing/release_process.md",
+          "https://github.com/psf/black/pull/4828#pullrequestreview-3440427275",
+          "https://github.com/psf/black/pull/4054"
+        ]
+      },
+      {
+        "name": "cobalt (`@cobaltt7`)",
+        "role": "Active maintainer authoring recent `cibuildwheel`, `pypi_upload.yml`, Docker, and Python version support updates.",
+        "sources": [
+          "https://github.com/psf/black/pull/5616",
+          "https://github.com/psf/black/pull/5707",
+          "https://github.com/psf/black/pull/5254"
+        ]
+      },
+      {
+        "name": "Richard Si (`@ichard26`)",
+        "role": "Maintainer who originally ported and managed the mypyc wheel build workflow.",
+        "sources": [
+          "https://github.com/psf/black/pull/3197",
+          "https://github.com/psf/black/issues/3376#issuecomment-1312298019"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Pure-Python packaging and source distributions are built with `python -m hatch build` (`hatch==1.18.2`, `hatchling>=1.27.0`, `hatch-vcs>=0.3.0`, `hatch-fancy-pypi-readme`). Compiled mypyc wheels are built and tested by `cibuildwheel==4.4.0` in `.github/workflows/pypi_upload.yml` with `HATCH_BUILD_HOOKS_ENABLE=1`, `MYPYC_OPT_LEVEL=3`, `MYPYC_DEBUG_LEVEL=0`, `CC=clang`, `before-build = [\"yum install -y clang\"]`, `test-groups = [\"tests\"]`, `test-extras = [\"d\", \"jupyter\"]`, and `test-command = 'pytest {project} -k \"not incompatible_with_mypyc\" -n auto'`. Unit tests run via `tox` in `.github/workflows/test.yml` across CPython `3.11`-`3.15` and `pypy3.12` on `ubuntu-latest`, `macos-latest`, `windows-latest`, and `windows-11-arm`, plus a `uvloop` self-formatting job. Standalone executables are built with PyInstaller in `.github/workflows/cut_release.yml`, and Docker images are built with `Dockerfile` (`python:3.15-slim`) in `.github/workflows/docker.yml`. Workflow security linting runs via `zizmor` in `.github/workflows/zizmor.yml`, and `CHANGES.md` entries are enforced by `.github/workflows/changelog.yml`.",
+      "build_systems": [
+        "hatchling",
+        "hatch-vcs",
+        "hatch-mypyc",
+        "cibuildwheel",
+        "pyinstaller",
+        "docker"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `26.12.0` on https://pypi.org/simple/black/ publishes `black-26.12.0.tar.gz`, `black-26.12.0-py3-none-any.whl`, and compiled `cp311`-`cp315` wheels for `manylinux_2_28_x86_64`, `macosx_x86_64`, `macosx_arm64`, `win_amd64`, and `win_arm64`, with zero `riscv64` compiled wheels.",
+          "kind": "pypi",
+          "name": "black",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/black/"
+        },
+        {
+          "evidence": "`.github/workflows/cut_release.yml` builds standalone PyInstaller executables for `windows-latest` (`black_windows.exe`), `windows-11-arm` (`black_windows-arm.exe`), `ubuntu-latest` (`black_linux`), `ubuntu-24.04-arm` (`black_linux-arm`), and `macos-latest` (`black_macos`), with no `riscv64` binary.",
+          "kind": "github_release",
+          "name": "psf/black PyInstaller standalone binaries",
+          "riscv64": "absent",
+          "url": "https://github.com/psf/black/releases/tag/26.12.0"
+        },
+        {
+          "evidence": "Docker Hub tag `latest_release` (updated 2026-12-06 by `@cooperlees`) publishes manifests only for `linux/amd64` and `linux/arm64` via `.github/workflows/docker.yml`, even though the base image `python:3.15-slim` supports `linux/riscv64`.",
+          "kind": "container_image",
+          "name": "pyfound/black",
+          "riscv64": "absent",
+          "url": "https://hub.docker.com/r/pyfound/black"
+        },
+        {
+          "evidence": "Downstream `riseproject-dev/python-wheels` published `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `26.5.1`, `26.10.0`, and `26.10.1`, while `26.12.0` has not yet been published due to build failure in run `49297417135`.",
+          "kind": "other",
+          "name": "RISE Python Wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/black/"
+        }
+      ],
+      "riscv64_toolchain": "CPython `3.11`-`3.15` and `clang` are available natively inside `quay.io/pypa/manylinux_2_39_riscv64`, which is pinned by `cibuildwheel==4.4.0` (`pypa/cibuildwheel` `pinned_docker_images.cfg`) and based on AlmaLinux/RockyLinux 10 (`yum` available for `before-build = [\"yum install -y clang\"]`). `mypyc` (`mypy==2.4.1`) compiles Black's pure-Python modules to portable C code compiled by `clang` on `riscv64`; `mypy==2.4.1` ships a pure-Python wheel on public PyPI (and compiled `riscv64` wheels for `cp312`-`cp314` on `pypi.riseproject.dev`). Verified the local riscv64 reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) reports `uname -m` = `riscv64` and `Python 3.12.3`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/pypi_upload.yml",
+        "pyproject.toml",
+        "docs/faq.md",
+        "CHANGES.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Push the bounded workflow change to `riscv64-dev` on `riseproject-upstreaming/black` and inspect the `pypi_upload.yml` run on `ubuntu-24.04-riscv`.",
+        "Verify `cp311`-`cp315` `manylinux_2_39_riscv64` wheel builds and pytest suites pass (using the `ci: build all wheels` label or full matrix run) and that `zizmor.yml` and `changelog.yml` pass."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/pypi_upload.yml` generates the `cibuildwheel` matrix in `configure` and runs `cibuildwheel` in `mypyc`; `pyproject.toml` holds `[tool.cibuildwheel]` and `[tool.cibuildwheel.linux]` (`before-build`, image overrides, and environment variables) in case `manylinux_2_39_riscv64` requires arch-specific tuning.",
+          "paths": [
+            ".github/workflows/pypi_upload.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Every wheel built by `cibuildwheel` in `.github/workflows/pypi_upload.yml` automatically runs `pytest {project} -k \"not incompatible_with_mypyc\" -n auto` with `test-extras = [\"d\", \"jupyter\"]` inside `manylinux_2_39_riscv64`. `.github/workflows/test.yml` is not required for this initial wheel contribution because `actions/setup-python` does not provide prebuilt `riscv64` archives for all CPython `3.11`-`3.15` and `pypy3.12` versions.",
+          "paths": [
+            ".github/workflows/pypi_upload.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`publish-mypyc` in `.github/workflows/pypi_upload.yml` downloads `*-mypyc-wheels` and publishes them to PyPI via `pypa/gh-action-pypi-publish`, automatically publishing `riscv64` wheels once built by `mypyc`. `.github/workflows/cut_release.yml` (PyInstaller lacks a public PyPI `riscv64` wheel) and `.github/workflows/docker.yml` (fork-guarded by `if: github.repository == 'psf/black'`) are intentionally out of scope for this bounded PyPI wheel PR.",
+          "paths": [
+            ".github/workflows/pypi_upload.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `[build-system]`, `[tool.hatch.build.targets.wheel.hooks.mypyc]`, `[dependency-groups].cibw`, and `[tool.cibuildwheel]` including build/skip/test settings.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/faq.md` (`labels/mypyc-support`) documents which platforms receive compiled mypyc wheels, and `CHANGES.md` requires a one-line `### Packaging` entry enforced by `.github/workflows/changelog.yml`.",
+          "paths": [
+            "docs/faq.md",
+            "CHANGES.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`psf/black` contains only pure Python source code under `src/`; C extensions are generated at wheel-build time by `mypyc` via `hatch-mypyc`. Downstream `riseproject-dev/python-wheels` built `black` `26.5.1`-`26.10.1` on `riscv64` with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage\n\n`black` `26.12.0` on PyPI publishes `black-26.12.0.tar.gz`, `black-26.12.0-py3-none-any.whl`, and mypyc-compiled `cp311`-`cp315` wheels for `manylinux_2_28_x86_64`, `macosx_x86_64`, `macosx_arm64`, `win_amd64`, and `win_arm64`. Because `black` ships platform-specific compiled wheels (doubling formatting performance per `docs/faq.md`) and lacks `manylinux_*_riscv64` wheels on PyPI, `close` does not apply. GitHub Releases (`cut_release.yml`) ship PyInstaller binaries for x86_64/arm64 Linux, x86_64/arm64 Windows, and macOS (no `riscv64`), and Docker Hub (`pyfound/black`) ships `linux/amd64` and `linux/arm64` (no `linux/riscv64`).\n\n### Build system and dependency availability\n\n- **Build & mypyc toolchain:** `hatchling>=1.27.0`, `hatch-vcs>=0.3.0`, `hatch-fancy-pypi-readme`, `hatch-mypyc>=0.16.0`, `mypy==2.4.1`, and `cibuildwheel==4.4.0` all ship `py3-none-any` wheels on public PyPI. `cibuildwheel==4.4.0` pins `quay.io/pypa/manylinux_2_39_riscv64`, which is AlmaLinux/RockyLinux 10 based, so the existing `[tool.cibuildwheel.linux]` `before-build = [\"yum install -y clang\"]` works directly.\n- **Runtime dependencies:** `click`, `mypy-extensions`, `packaging`, `pathspec`, `platformdirs`, and `pytokens==0.4.1` all ship `py3-none-any` wheels on public PyPI.\n- **Test dependencies (`test-groups = [\"tests\"]`, `test-extras = [\"d\", \"jupyter\"]`):** `pytest`, `pytest-xdist`, `ipython`, and `tokenize-rt` are `py3-none-any` on public PyPI; `aiohttp` (`3.14.1`), `multidict` (`6.8.0`), `propcache` (`0.5.2`), and `yarl` (`1.23.0`) all ship `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI. Only `frozenlist` (`1.8.0`, transitive dep of `aiohttp`) lacks a public PyPI `riscv64` wheel (sdist only on public PyPI; `cp312`-`cp314` wheels exist on `https://pypi.riseproject.dev/simple/frozenlist/`). If `frozenlist` sdist compilation fails or slows testing inside `manylinux_2_39_riscv64`, the worker should test public PyPI sdist build first and only consider `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` if required (noting upstream PRs strongly prefer public PyPI without third-party indexes).\n\n### Release graph, architecture precedent, and runner topology\n\n- **Release graph:** `.github/workflows/pypi_upload.yml` runs `configure` -> `mypyc` (and `hatch` in parallel) on PRs, pushes to `main`, and `release: [published]`, and runs `publish-mypyc` / `publish-hatch` on `release: [published]` via `pypa/gh-action-pypi-publish`. No fork guards block `configure`, `mypyc`, or `hatch` on forks.\n- **Runner topology classification:** `psf/black` uses an **existing native-per-architecture runner topology** with zero QEMU usage anywhere in `.github/workflows/`: `pypi_upload.yml` uses `windows-latest` (`AMD64`) and `windows-11-arm` (`ARM64`, added in `#4814`); `cut_release.yml` and `docker.yml` use `ubuntu-latest` (`amd64`) and `ubuntu-24.04-arm` (`arm64`, added in `#4773` and `#4054`). Therefore, adding a `linux --archs riscv64` row targeting `ubuntu-24.04-riscv` in `.github/workflows/pypi_upload.yml` matches upstream precedent and avoids prohibitively slow QEMU-emulated mypyc C compilation.\n- **Other release channels deferred:** `.github/workflows/cut_release.yml` (PyInstaller) is deferred because `pyinstaller` has no `riscv64` wheel on public PyPI, and `.github/workflows/docker.yml` is deferred because it is fork-guarded by `if: github.repository == 'psf/black'` and requires Docker Hub credentials.\n\n### Risks and open questions\n\n- **Downstream `26.12.0` failure:** `riseproject-dev/python-wheels` run `49297417135` failed on `black 26.12.0` across `cp311`-`cp315` at `Build wheels` (~325s), whereas `26.5.1`-`26.10.1` succeeded. The worker must reproduce and diagnose this on the fork CI (`ubuntu-24.04-riscv`) and check whether it stems from `mypy==2.4.1`, `cibuildwheel==4.4.0`, `PIP_UPLOADED_PRIOR_TO: P2D`, or `frozenlist` sdist building.\n- **Upstream runner availability:** `ubuntu-24.04-riscv` is available on the RISE fork (`riseproject-upstreaming/black`); when opening the upstream PR to `psf/black`, verify whether `psf/black` has GitHub-hosted or partner `ubuntu-24.04-riscv` runners enabled.\n- **Contribution rules:** Keep actions SHA-pinned for `zizmor.yml`, update `docs/faq.md`, and add a `CHANGES.md` entry under `### Packaging` for `changelog.yml`.",
+      "required_changes": [
+        "Add a `linux --archs riscv64` matrix entry using `ubuntu-24.04-riscv` to both `generate full matrix` and `generate partial matrix` in `.github/workflows/pypi_upload.yml`.",
+        "Diagnose and fix any `black 26.12.0` / `main` `cibuildwheel` build or test failure on `manylinux_2_39_riscv64` (such as `frozenlist` sdist or `mypy==2.4.1` issues) in `.github/workflows/pypi_upload.yml` or `pyproject.toml`.",
+        "Update `docs/faq.md` (`labels/mypyc-support`) to note `riscv64` Linux compiled wheel support.",
+        "Add a concise `### Packaging` entry in `CHANGES.md` referencing the PR number so `.github/workflows/changelog.yml` passes."
+      ],
+      "why": [
+        "PyPI `black` `26.12.0` ships compiled mypyc wheels for x86_64 Linux, macOS, and Windows, but none for `linux/riscv64`.",
+        "`cibuildwheel==4.4.0` already pins `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based), so `before-build = [\"yum install -y clang\"]` works without source patches.",
+        "`psf/black` uses native-per-architecture runner rows (`ubuntu-24.04-arm`, `windows-11-arm`), so a bounded `configuration_integration` patch adding `ubuntu-24.04-riscv` in `.github/workflows/pypi_upload.yml` follows upstream precedent.",
+        "All build and runtime dependencies are on public PyPI; only test transitive dep `frozenlist` lacks a public PyPI riscv64 wheel (sdist fallback or RISE index)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, README.md, docs/, ReadTheDocs, and GitHub Releases for any official project blog."
+        },
+        "findings": "`psf/black` does not maintain an official project blog. Release notes and platform support announcements are published in `CHANGES.md` and GitHub Releases.",
+        "justification": "Verified from `pyproject.toml` `[project.urls]`, `README.md`, `docs/`, and GitHub Releases that `psf/black` has no official blog and communicates releases through `CHANGES.md` and GitHub Releases.",
+        "queries": [
+          "grep -rniE 'blog|news|announce' ./fork/docs/ ./fork/README.md ./fork/pyproject.toml",
+          "Inspect https://black.readthedocs.io/en/stable/ and https://github.com/psf/black/releases/tag/26.12.0"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Documentation, Changelog, Repository, and Issues; no blog URL exists.",
+            "url": "https://github.com/psf/black/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Release announcements and highlights (such as dropping Python 3.10 and adding Python 3.15 wheels) are published directly in GitHub Releases and `CHANGES.md`.",
+            "url": "https://github.com/psf/black/releases/tag/26.12.0"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all relevant workflow files in ./fork/.github/workflows/, git history of wheel/release/test/docker workflows, recent upstream pypi_upload.yml runs, downstream python-wheels build-black.yml runs and job statuses, and cibuildwheel/manylinux riscv64 image definitions."
+        },
+        "findings": "Upstream `pypi_upload.yml` is green on `main`, has no fork guards blocking wheel builds/tests on forks, and runs a partial matrix on PRs (only `cp311-*` for Linux x86_64 unless the PR has the `ci: build all wheels` label). All multi-arch workflows in `psf/black` use native-per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`) with zero QEMU usage. Every `.yml` edit must pass `zizmor.yml`, and PRs must satisfy `changelog.yml`. Downstream `riseproject-dev/python-wheels` run `49297417135` shows `black 26.12.0` hit a failure in `Build wheels` across `cp311`-`cp315` on `ubuntu-24.04-riscv` (~325s), which the worker must diagnose and resolve (likely related to `mypy==2.4.1`, `cibuildwheel==4.4.0`, or test dependency resolution such as `frozenlist` sdist).",
+        "queries": [
+          "Inspect all 13 workflows in ./fork/.github/workflows/ and git log for pypi_upload.yml, docker.yml, cut_release.yml, test.yml, pyproject.toml",
+          "actions_list(owner='psf', repo='black', method='list_workflow_runs', resource_id='pypi_upload.yml')",
+          "actions_list(owner='riseproject-dev', repo='python-wheels', method='list_workflow_runs', resource_id='build-black.yml')",
+          "actions_list(owner='riseproject-dev', repo='python-wheels', method='list_workflow_jobs', resource_id='49297417135')",
+          "get_file_contents(owner='pypa', repo='cibuildwheel', path='cibuildwheel/resources/pinned_docker_images.cfg')",
+          "get_file_contents(owner='pypa', repo='manylinux', path='README.rst')"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `configure` job to generate `cibuildwheel` build identifiers (partial matrix on PRs unless labeled `ci: build all wheels`, full matrix on `release`), `mypyc` job to build/test wheels, `hatch` job for sdist+pure wheel, and `publish-mypyc`/`publish-hatch` on `release` events. No fork guard blocks `configure`, `mypyc`, or `hatch` on forks.",
+            "url": "https://github.com/psf/black/blob/main/.github/workflows/pypi_upload.yml"
+          },
+          {
+            "finding": "Uses native `ubuntu-latest` (`linux/amd64`) and `ubuntu-24.04-arm` (`linux/arm64`) runners; guarded by `if: github.repository == 'psf/black'`.",
+            "url": "https://github.com/psf/black/blob/main/.github/workflows/docker.yml"
+          },
+          {
+            "finding": "Builds PyInstaller binaries on native `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, and `macos-latest` runners.",
+            "url": "https://github.com/psf/black/blob/main/.github/workflows/cut_release.yml"
+          },
+          {
+            "finding": "Runs `zizmorcore/zizmor-action` on all `**.yml` changes; all actions must remain SHA-pinned with minimal permissions and `persist-credentials: false`.",
+            "url": "https://github.com/psf/black/blob/main/.github/workflows/zizmor.yml"
+          },
+          {
+            "finding": "Downstream `build-black.yml` for `black 26.12.0` failed across all 5 `cp311`-`cp315` `manylinux_riscv64` jobs in ~325s at the `Build wheels` step, whereas `26.5.1`-`26.10.1` succeeded.",
+            "url": "https://github.com/riseproject-dev/python-wheels/actions/runs/49297417135"
+          },
+          {
+            "finding": "Pins `[riscv64]` `manylinux_2_39` to `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based per `pypa/manylinux` `README.rst`, so `yum install -y clang` is supported).",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README, CONTRIBUTING, FAQ, getting started, Docker docs, and all contributing/release documentation files in ./fork/docs/."
+        },
+        "findings": "Documentation explicitly lists supported compiled-wheel platforms in `docs/faq.md` (`labels/mypyc-support`) and references it from `docs/contributing/release_process.md`. Adding `riscv64` compiled wheels requires updating `docs/faq.md` and adding a `CHANGES.md` entry under `### Packaging`.",
+        "highlights": [
+          "`docs/faq.md` (`labels/mypyc-support`) lists supported mypyc wheel platforms and should be updated when `riscv64` manylinux wheels are added.",
+          "`docs/contributing/the_basics.md` requires a `CHANGES.md` entry referencing `(#PR)` (enforced by `.github/workflows/changelog.yml`) unless labeled `ci: skip news`.",
+          "`docs/contributing/release_process.md` confirms `pypi_upload.yml` is the sole PyPI wheel release workflow and runs dry-run builds on PRs."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/docs/faq.md, ./fork/docs/getting_started.md, ./fork/docs/usage_and_configuration/black_docker_image.md",
+          "Read ./fork/docs/contributing/index.md, ./fork/docs/contributing/the_basics.md, ./fork/docs/contributing/release_process.md"
+        ],
+        "sources": [
+          {
+            "finding": "Section `What is compiled: yes/no all about in the version output?` explicitly states compiled mypyc wheels are available for 64-bit Windows (AMD and ARM), Linux (manylinux), and macOS (x86 and ARM), and notes musl-based and ARM Linux fall back to the pure-Python wheel.",
+            "url": "https://github.com/psf/black/blob/main/docs/faq.md"
+          },
+          {
+            "finding": "Documents contributor workflow: Python 3.13+ dev env, `tox -e run_self`, `pre-commit run -a`, `tox -e py`, and mandatory `CHANGES.md` entry referencing `(#PR)` unless labeled `ci: skip news`.",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/the_basics.md"
+          },
+          {
+            "finding": "Documents the full release automation pipeline (`prepare_release.yml` -> `cut_release.yml` -> `pypi_upload.yml` and `docker.yml`) and links `docs/faq.md` for supported mypyc platforms.",
+            "url": "https://github.com/psf/black/blob/main/docs/contributing/release_process.md"
+          },
+          {
+            "finding": "Documents official `pyfound/black` Docker Hub images and confirms compiled Black has been installed into the Docker image since `23.11.0`.",
+            "url": "https://github.com/psf/black/blob/main/docs/usage_and_configuration/black_docker_image.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports, scanned all 6571 lines of projects.yml for 'black' and 'psf', and ran GitHub code search across riseproject-dev/sw-ecosystem."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `psf/black` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, scanning all 6571 lines of `projects.yml`, and running code search across the repository; no matching report exists.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "search_code(query='black repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no `black.md` or `psf-black.md` report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6571-line manifest has no entry for `psf/black` or `black` (only `psf/requests` under `psf/`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all documentation, README, CONTRIBUTING, pyproject.toml, issue template config, and PR template in psf/black for official communication channels."
+        },
+        "findings": "`psf/black` does not maintain a project mailing list. Official project discussions occur on GitHub Issues/PRs and the `#black-formatter` channel on Python Discord.",
+        "justification": "Authoritative project sources (`README.md`, `docs/index.md`, `.github/ISSUE_TEMPLATE/config.yml`, and `.github/PULL_REQUEST_TEMPLATE.md`) list only GitHub Issues and Python Discord as communication channels; no mailing list exists for `psf/black`.",
+        "queries": [
+          "grep -rniE 'mailing|discourse|blog|discord' ./fork/docs/ ./fork/README.md ./fork/CONTRIBUTING.md ./fork/pyproject.toml ./fork/.github/",
+          "Inspect ./fork/.github/ISSUE_TEMPLATE/config.yml and ./fork/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directs users and contributors to GitHub Issues and the `#black-formatter` channel on Python Discord (`https://discord.gg/RtVdv86PrH`), listing no mailing list or Discourse category.",
+            "url": "https://github.com/psf/black/blob/main/.github/ISSUE_TEMPLATE/config.yml"
+          },
+          {
+            "finding": "Links only ReadTheDocs, GitHub, and Python Discord as official project channels; no mailing list exists.",
+            "url": "https://github.com/psf/black/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews and inline review comments on 7 merged CI, packaging, release, and FAQ PRs in psf/black."
+        },
+        "findings": "Active maintainers reviewing CI, packaging, and documentation changes are `@JelleZijlstra`, `@hauntsaninja`, `@cooperlees`, and `@cobaltt7` (with `@ichard26` historically managing mypyc deployment). They expect concise `CHANGES.md` entries under `### Packaging`, synchronized `docs/faq.md` updates, SHA-pinned actions passing `zizmor`, and green wheel build/test runs before merge.",
+        "highlights": [
+          "`@JelleZijlstra` and `@hauntsaninja` actively review `pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md` PRs (`#5616`, `#4773`, `#5254`).",
+          "Maintainers expect a concise one-line `CHANGES.md` entry under `### Packaging` referencing the PR number (`#4773`, `#4814`).",
+          "Workflow changes must keep actions SHA-pinned and pass `.github/workflows/zizmor.yml` and `.github/workflows/changelog.yml`."
+        ],
+        "queries": [
+          "pull_request_read(owner='psf', repo='black', pullNumber=4773, method='get_reviews|get_review_comments')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=4814, method='get_reviews|get_comments')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=4828, method='get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=4054, method='get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5254, method='get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5616, method='get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5668, method='get_reviews')"
+        ],
+        "sources": [
+          {
+            "finding": "`@JelleZijlstra` requested a concise one-line `CHANGES.md` entry (`- Releases now include arm64 Linux binaries (#4773)`) and approved the native arm64 runner addition.",
+            "url": "https://github.com/psf/black/pull/4773#discussion_r2418223426"
+          },
+          {
+            "finding": "`@JelleZijlstra` approved `@cobaltt7`'s PR updating Python version support, `pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md` together.",
+            "url": "https://github.com/psf/black/pull/5616#pullrequestreview-5641593949"
+          },
+          {
+            "finding": "`@hauntsaninja` approved `#5616` covering `pypi_upload.yml`, `pyproject.toml`, and `docs/faq.md`.",
+            "url": "https://github.com/psf/black/pull/5616#pullrequestreview-5642833081"
+          },
+          {
+            "finding": "`@hauntsaninja` approved bumping `cibuildwheel` in `pyproject.toml`.",
+            "url": "https://github.com/psf/black/pull/5254#pullrequestreview-4758526976"
+          },
+          {
+            "finding": "`@cooperlees` approved updating `cibuildwheel` configuration.",
+            "url": "https://github.com/psf/black/pull/4828#pullrequestreview-3440427275"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI, RISE Python Wheels index, Docker Hub (pyfound/black and python:3.15-slim), GitHub Releases (26.12.0), and wheel availability for all 24 build, runtime, test, and optional dependencies."
+        },
+        "findings": "All direct build dependencies (`hatchling`, `hatch-vcs`, `hatch-fancy-pypi-readme`, `hatch-mypyc`, `mypy==2.4.1`, `cibuildwheel==4.4.0`), all 6 direct runtime dependencies (`click`, `mypy-extensions`, `packaging`, `pathspec`, `platformdirs`, `pytokens==0.4.1`), and test dependencies (`pytest`, `pytest-xdist`, `ipython`, `tokenize-rt`, `aiohttp`, `multidict`, `propcache`, `yarl`) are available on public PyPI as `py3-none-any` or `manylinux_*_riscv64` wheels. The sole transitive C-extension test dependency lacking a public PyPI `riscv64` wheel is `frozenlist` (`1.8.0`, sdist on public PyPI; `cp312`-`cp314` wheels on `pypi.riseproject.dev`), which builds from sdist inside `manylinux_2_39_riscv64` (or uses RISE wheels if `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are set in `CIBW_TEST_ENVIRONMENT`). For optional/other channels, `pyinstaller` (`6.22.3`) lacks a public PyPI `riscv64` wheel (available on `pypi.riseproject.dev`), and `uvloop` (`0.24.0`) is sdist-only on both indexes.",
+        "queries": [
+          "fetch_content(url='https://pypi.org/simple/black/', mode='raw') and search for 26.12.0",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/black/', mode='raw')",
+          "fetch_content(url='https://hub.docker.com/v2/repositories/pyfound/black/tags/latest_release', mode='raw')",
+          "fetch_content(url='https://hub.docker.com/v2/repositories/library/python/tags/3.15-slim', mode='raw')",
+          "get_release_by_tag(owner='psf', repo='black', tag='26.12.0')",
+          "Audit all direct/transitive build, runtime, and test dependencies on https://pypi.org/pypi/<pkg>/<ver>/json, https://pypi.org/simple/<pkg>/, and https://pypi.riseproject.dev/simple/<pkg>/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `26.12.0` publishes `black-26.12.0.tar.gz`, `black-26.12.0-py3-none-any.whl`, and `cp311`-`cp315` compiled wheels for `manylinux_2_28_x86_64`, `macosx_x86_64`, `macosx_arm64`, `win_amd64`, and `win_arm64`, with zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/black/"
+          },
+          {
+            "finding": "RISE index publishes `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `26.5.1`, `26.10.0`, and `26.10.1`.",
+            "url": "https://pypi.riseproject.dev/simple/black/"
+          },
+          {
+            "finding": "`mypy==2.4.1` publishes `mypy-2.4.1-py3-none-any.whl` on public PyPI (no `riscv64` wheel on public PyPI); RISE index (`https://pypi.riseproject.dev/simple/mypy/`) also publishes compiled `mypy-2.4.1` `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels.",
+            "url": "https://pypi.org/simple/mypy/"
+          },
+          {
+            "finding": "`frozenlist` (transitive dependency of `aiohttp` used by `test-extras = [\"d\"]`) has no `riscv64` wheel on public PyPI (sdist `frozenlist-1.8.0.tar.gz` only), whereas `https://pypi.riseproject.dev/simple/frozenlist/` provides `frozenlist-1.8.0` `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels.",
+            "url": "https://pypi.org/simple/frozenlist/"
+          },
+          {
+            "finding": "`aiohttp-3.14.1` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels directly on public PyPI, as do `multidict` (`6.8.0`), `propcache` (`0.5.2`), and `yarl` (`1.23.0`).",
+            "url": "https://pypi.org/pypi/aiohttp/3.14.1/json"
+          },
+          {
+            "finding": "Docker Hub `pyfound/black:latest_release` ships only `linux/amd64` and `linux/arm64`; base image `python:3.15-slim` already supports `linux/riscv64`.",
+            "url": "https://hub.docker.com/v2/repositories/pyfound/black/tags/latest_release"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue #92 description, history.json (4 conversation items, 0 earlier plans or timeline entries), all comments on issue #92 (0 comments), and the linked downstream recipe and package manifest in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#92` has no prior plans, attempts, or comments. Owner `@luhenry` flagged `psf/black` as a level-0 candidate whose build and runtime dependencies are available on public PyPI without requiring `pypi.riseproject.dev`. The downstream `riseproject-dev/python-wheels` workflow successfully built `black` `26.5.1`-`26.10.1` mypyc wheels on `ubuntu-24.04-riscv` using Black's own `[tool.cibuildwheel]` configuration without patches.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=92, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-black.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/black.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `psf/black` (`black` distribution), identifying it as a level-0 candidate from the python-wheels dependency graph with version `26.10.1` lacking riscv64 wheels on PyPI. No comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/92"
+          },
+          {
+            "finding": "Downstream recipe builds riscv64 mypyc wheels on `ubuntu-24.04-riscv` by checking out the upstream tag and inheriting `[tool.cibuildwheel]` from `pyproject.toml`, overriding only the riscv64 image (`quay.io/pypa/manylinux_2_39_riscv64`) with a 120-minute timeout.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-black.yml"
+          },
+          {
+            "finding": "Records published `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `26.5.1`, `26.10.0`, and `26.10.1`, and pending `cp311`-`cp315` targets for `26.12.0`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/black.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in psf/black across 5 targeted queries for RISC-V/riscv64/rv64, manylinux/aarch64/arm64, and mypyc wheel issues; all queries returned complete unpaginated result sets (0 to 5 items each) and relevant issues were read in full."
+        },
+        "findings": "Zero open or closed issues in `psf/black` mention `riscv`, `riscv64`, or `rv64`. Architecture-addition precedent (`#4418`, `#4813`, `#3971`) shows maintainers accept native-runner additions for new architectures when the CI runner is available and tests pass cleanly.",
+        "queries": [
+          "search_issues(owner='psf', repo='black', query='riscv')",
+          "search_issues(owner='psf', repo='black', query='riscv riscv64 rv64 wheel mypyc architecture')",
+          "search_issues(owner='psf', repo='black', query='aarch64 arm64 linux wheel')",
+          "search_issues(owner='psf', repo='black', query='manylinux aarch64 arm64 linux')",
+          "search_issues(owner='psf', repo='black', query='mypyc wheel linux arm64')",
+          "issue_read(owner='psf', repo='black', issue_number=3376, method='get_comments')",
+          "issue_read(owner='psf', repo='black', issue_number=4418, method='get_comments')",
+          "issue_read(owner='psf', repo='black', issue_number=4813, method='get')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting arm64 Windows support, resolved by PR `#4814` adding native `windows-11-arm` runners for tests, binaries, and mypyc wheels.",
+            "url": "https://github.com/psf/black/issues/4813"
+          },
+          {
+            "finding": "Closed issue requesting ARM64 Linux standalone binary releases on GitHub Releases, resolved by PR `#4773` adding `ubuntu-22.04-arm` (later `ubuntu-24.04-arm`).",
+            "url": "https://github.com/psf/black/issues/4418"
+          },
+          {
+            "finding": "Closed issue on armv7 32-bit mypyc wheel build failure; `@ichard26` commented that they manage mypyc deployment and welcomed architecture toolchain fixes.",
+            "url": "https://github.com/psf/black/issues/3376"
+          },
+          {
+            "finding": "Closed issue tracking parallel `aarch64` and `x86_64` Docker CI builds, resolved by splitting builds onto native runners in `.github/workflows/docker.yml`.",
+            "url": "https://github.com/psf/black/issues/3971"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in psf/black for riscv (0 results), arm64 (34 results, inspected top 30), aarch64 (6 results), and cibuildwheel (inspected top 30), and read full diffs, reviews, and review comments of key architecture and wheel PRs."
+        },
+        "findings": "No upstream PR in `psf/black` has attempted `riscv64` wheels, binaries, or Docker images. Recent architecture PRs (`#4814`, `#4773`) establish clear precedent: add a dedicated native runner row to the relevant workflow matrix and add a one-line user-facing entry under `### Packaging` in `CHANGES.md`.",
+        "queries": [
+          "search_pull_requests(owner='psf', repo='black', query='riscv')",
+          "search_pull_requests(owner='psf', repo='black', query='arm64')",
+          "search_pull_requests(owner='psf', repo='black', query='aarch64')",
+          "search_pull_requests(owner='psf', repo='black', query='cibuildwheel')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=4814, method='get|get_files|get_reviews|get_comments')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=4773, method='get|get_files|get_reviews|get_review_comments')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5616, method='get|get_files|get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5254, method='get|get_files|get_reviews')",
+          "pull_request_read(owner='psf', repo='black', pullNumber=5027, method='get|get_reviews|get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR adding Windows ARM64 mypyc wheels in `.github/workflows/pypi_upload.yml` using a dedicated `windows-11-arm` row, plus `test.yml`, `upload_binary.yml`, and a `CHANGES.md` entry under `### Packaging`.",
+            "url": "https://github.com/psf/black/pull/4814"
+          },
+          {
+            "finding": "Merged PR adding Linux ARM64 PyInstaller executable on `ubuntu-22.04-arm` (now `ubuntu-24.04-arm`); `@JelleZijlstra` approved after suggesting a concise `CHANGES.md` entry.",
+            "url": "https://github.com/psf/black/pull/4773"
+          },
+          {
+            "finding": "Merged PR by `@cobaltt7` (approved by `@JelleZijlstra` and `@hauntsaninja`) dropping Python 3.10, adding Python 3.15 wheels, and bumping `mypy==2.4.1` and `cibuildwheel`.",
+            "url": "https://github.com/psf/black/pull/5616"
+          },
+          {
+            "finding": "Merged PR bumping `cibuildwheel` from `4.3.5` to `4.4.0` in `pyproject.toml`, which pins `quay.io/pypa/manylinux_2_39_riscv64`.",
+            "url": "https://github.com/psf/black/pull/5872"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official project URLs in pyproject.toml and PyPI metadata and fetched the live official documentation website at https://black.readthedocs.io/en/stable/."
+        },
+        "findings": "The official website (`https://black.readthedocs.io/en/stable/`) is rendered directly from `docs/` in `psf/black` via `.readthedocs.yaml`. There is no separate website repository or conflicting platform policy.",
+        "queries": [
+          "fetch_content(url='https://black.readthedocs.io/en/stable/', mode='readable')",
+          "Verify Project URLs in ./fork/pyproject.toml and https://pypi.org/pypi/black/json"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs website built directly from `docs/` in `psf/black` (currently serving Black `26.12.0` documentation), with no separate marketing site or out-of-repo architecture policy.",
+            "url": "https://black.readthedocs.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`psf/black` is a Python code formatter built with Hatch (`hatchling`, `hatch-vcs`, `hatch-fancy-pypi-readme`) that compiles performance-critical modules into CPython C extensions using `mypyc` (`hatch-mypyc` and `mypy==2.4.1`) via `cibuildwheel==4.4.0`. On PyPI, the latest release (`26.12.0`, released 2026-12-06) ships an sdist, a pure-Python fallback wheel (`py3-none-any`), and compiled `cp311`-`cp315` wheels for `manylinux_2_28_x86_64`, `macosx_x86_64`, `macosx_arm64`, `win_amd64`, and `win_arm64`, with no `riscv64` compiled wheels. `psf/black` also publishes PyInstaller binaries on GitHub Releases (x86_64 and arm64 Linux/Windows, macOS) and multi-arch Docker images (`pyfound/black`, `linux/amd64` and `linux/arm64`).\n\nNo upstream `psf/black` issue or PR has proposed `riscv64` support yet. `cibuildwheel==4.4.0` natively pins `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based, where `yum install -y clang` works), and `riseproject-dev/python-wheels` has already built `cp312`-`cp314` riscv64 mypyc wheels for `black` `26.5.1`, `26.10.0`, and `26.10.1` without source patches (though `26.12.0` failed in run `49297417135` and must be diagnosed during development). Because `psf/black` uses a native-per-architecture runner topology across its workflows (`ubuntu-24.04-arm`, `windows-11-arm`) with no QEMU setup, we recommend `develop` under `configuration_integration` to add `linux --archs riscv64` on `ubuntu-24.04-riscv` in `.github/workflows/pypi_upload.yml`, with `pyproject.toml`, `docs/faq.md`, and `CHANGES.md` in scope.",
+    "tracking_issue_description_digest": "d64419a4ad78b1b66689f31128978fb68b3195b74a7491f37226a5dcdc0942a8"
+  },
+  "digests": {
+    "artifact": "sha256:9cd7b709fe62dd5c379f301fad39c139aafa6cb2388113df03204bbff93a75f0"
+  },
+  "evidence_id": "plan-psf--black--92-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `psf/black`: PyPI `26.12.0` ships compiled `cp311`-`cp315` mypyc wheels for x86_64 Linux, macOS, and Windows (plus a pure-Python fallback wheel) but no `manylinux_riscv64` wheels. `cibuildwheel==4.4.0` natively pins `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based), all build/runtime dependencies are on public PyPI (only test transitive dep `frozenlist` lacks a public PyPI riscv64 wheel), and `psf/black` uses native-per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`). Scoped `allowed_paths` to `.github/workflows/pypi_upload.yml`, `pyproject.toml`, `docs/faq.md`, and `CHANGES.md`."
+}

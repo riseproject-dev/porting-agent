@@ -1,0 +1,669 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "ssciwr--clang-format-wheel/109",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.4",
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Bump to v23.1.8",
+          "ci: build and test riscv64 wheels",
+          "ci: use qemu for armv7l wheels",
+          "ci: bump QEMU binfmt image to v10.2.3 and cibuildwheel to v4.4",
+          "Update deprecated macos-13 intel mac runner to use macos-15-intel, bump actions"
+        ],
+        "observations": "Recent commits mix concise version-bump titles (`Bump to v23.1.8`, `v23.1.1`), Dependabot action bumps, and imperative CI commits (`ci: build and test riscv64 wheels`, `ci: use qemu for armv7l wheels`). No trailing periods appear in any of the 100 sampled commits. Only 1 of 59 human commits includes a `Signed-off-by:` trailer, so DCO sign-off is not required. PRs are typically 1 to 3 commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "c9934f8a825a..2800abe649a4"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`c9934f8a825a..2800abe649a4`): median title length 38, p90 54, max 113; no trailing periods; 4 recent CI commits use `ci:` prefix; `Signed-off-by:` appears almost exclusively on Dependabot commits (41/42).",
+            "url": "https://github.com/ssciwr/clang-format-wheel/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 113,
+          "median": 38,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "ssciwr/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory; `README.md` covers only usage and maintainer release steps.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/tree/main"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "ssciwr/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in the repository root, `.github/`, `docs/`, or `ssciwr/.github`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Verify wheel builds and pytest execution on a fork or via `workflow_dispatch` before merging `.github/workflows/release.yml` changes.",
+          "Keep QEMU-emulated Linux architectures grouped in the shared `emulation: [\"qemu\"]` matrix in `.github/workflows/release.yml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects CI workflow changes to fit the existing `cibuildwheel` matrix structure and pass a workflow_dispatch CI run without exceeding the 6-hour QEMU job timeout.",
+                "login": "lkeegan",
+                "review_urls": [
+                  "https://github.com/ssciwr/clang-format-wheel/pull/168#pullrequestreview-6350480469",
+                  "https://github.com/ssciwr/clang-format-wheel/pull/171"
+                ],
+                "role": "Active maintainer (`ssciwr` member)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR #168, PR #171, PR #172 touching .github/workflows/release.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@lkeegan` reviewed, approved, and merged PR `#168` modifying `.github/workflows/release.yml`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/168#pullrequestreview-6350480469"
+          },
+          {
+            "finding": "`@lkeegan` requested review from `@dokempf` on CMake/CI optimization PR `#172` and verified binary identity across platforms.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/172"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ssciwr--clang-format-wheel/109",
+    "dependency_graph": {
+      "assessment": "`clang-format` `23.1.8` has zero runtime dependencies, 5 direct PyPI reverse dependencies, and already lists both `manylinux` and `musllinux` `riscv64` wheels in the project graph. Comparing with `pyproject.toml`, the graph omits PEP 517 build-system (`scikit-build-core`, `cmake>=3.16.0`, `ninja>=1.10.0`) and dev-group (`pytest`, `pytest-git`) dependencies, all of which are already available on `riscv64` and succeeded in upstream CI run `49752094601`. Direct reverse dependents in the graph (`sphinx-immaterial`, `deepspeed`, `esphome`, `mmh3`, `xtgeo`) can now install `clang-format` `23.1.8` directly from PyPI on `riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/clang-format",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?direction ?rel ?target WHERE {\n  {\n    BIND(\"outgoing_pkg\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clang-format> ?rel ?target .\n    FILTER(?rel != core:hasPackage)\n  } UNION {\n    BIND(\"outgoing_ver\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/clang-format/23.1.8> ?rel ?target .\n  } UNION {\n    BIND(\"incoming_pkg\" AS ?direction)\n    ?target ?rel <https://packagegraph.github.io/d/pkg/pypi/index/any/clang-format> .\n    FILTER(?rel != core:isVersionOf)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "canonical_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/clang-format/23.1.8",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-immaterial/0.13.12",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/deepspeed/0.20.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome/2026.12.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mmh3/5.3.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/xtgeo/4.29.0"
+        ],
+        "riscv64_binaries_23_1_8": [
+          "clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl",
+          "clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl"
+        ],
+        "runtime_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ssciwr/clang-format-wheel` packages LLVM `clang-format` as a standalone `py2.py3` Python wheel on PyPI.",
+      "Upstream merged PR `#168` on 2026-12-15 adding `riscv64` to `.github/workflows/release.yml` for both `manylinux` and `musllinux`.",
+      "PyPI release `clang-format` `23.1.8` (2026-12-16) already publishes both `manylinux` and `musllinux` `riscv64` wheels.",
+      "Decision: `close` because the latest PyPI release (`23.1.8`) already installs on `riscv64` from PyPI and links this repository."
+    ],
+    "history": [
+      {
+        "decision": "Merged on 2026-12-15 by `@lkeegan` (`thanks, lgtm!`), adding `riscv64` to the QEMU-emulated `manylinux` and `musllinux` wheel build matrix in `.github/workflows/release.yml`, which subsequently produced and published official `riscv64` wheels on PyPI in release `v23.1.8`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/ssciwr/clang-format-wheel/pull/168#pullrequestreview-6350480469"
+        ],
+        "reviewers": [
+          "lkeegan"
+        ],
+        "url": "https://github.com/ssciwr/clang-format-wheel/pull/168"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Liam Keegan (`@lkeegan`)",
+        "role": "Active maintainer and `ssciwr` organization member; authored 26 of the last 100 commits, reviewed and merged PR `#168` (`ci: build and test riscv64 wheels`), authored PR `#171` (`update CI`) and PR `#172` (`Reduce compilation time`).",
+        "sources": [
+          "https://github.com/ssciwr/clang-format-wheel/pull/168#pullrequestreview-6350480469",
+          "https://github.com/ssciwr/clang-format-wheel/pull/171",
+          "https://github.com/ssciwr/clang-format-wheel/pull/172"
+        ]
+      },
+      {
+        "name": "Dominic Kempf (`@dokempf`)",
+        "role": "Project author (`pyproject.toml`) and maintainer; authored 26 of the last 100 commits, published `v23.1.3`, and is requested reviewer on PR `#172`.",
+        "sources": [
+          "https://github.com/ssciwr/clang-format-wheel/blob/main/pyproject.toml",
+          "https://github.com/ssciwr/clang-format-wheel/pull/172",
+          "https://github.com/ssciwr/clang-format-wheel/releases/tag/v23.1.3"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`CMakeLists.txt` downloads the matching LLVM `llvm-project-<version>.src.tar.xz` tarball via `ExternalProject_add`, configures Clang with `-DBUILD_SHARED_LIBS=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=`, builds the `clang-format` target with Ninja, strips the binary, and installs `clang-format`, `clang-format-diff.py`, and `git-clang-format` into the `clang_format` Python package (`wheel.py-api = \"py2.py3\"`). `.github/workflows/release.yml` runs `pypa/cibuildwheel@v4.4` with `CIBW_BUILD: cp311-${{ matrix.platform }}*` and executes `pytest {package}/test -vvv` (requiring `dev` group: `pytest`, `pytest-git`) on every built wheel, plus a separate `test-sdist` job on `ubuntu-latest`.",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `23.1.8` (uploaded 2026-12-16) publishes `clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl` and `clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl`.",
+          "kind": "pypi",
+          "name": "clang-format",
+          "riscv64": "published",
+          "url": "https://pypi.org/project/clang-format/"
+        },
+        {
+          "evidence": "GitHub Releases are tag-only releases created by `softprops/action-gh-release@v3` with no binary assets attached; all binary wheels are distributed via PyPI.",
+          "kind": "github_release",
+          "name": "ssciwr/clang-format-wheel releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ssciwr/clang-format-wheel/releases/tag/v23.1.8"
+        },
+        {
+          "evidence": "Downstream index hosts older `23.1.0` and `23.1.1` `manylinux_2_36_riscv64.manylinux_2_39_riscv64` wheels, now superseded by official PyPI `23.1.8`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pypi.riseproject.dev)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/clang-format/"
+        }
+      ],
+      "riscv64_toolchain": "Built and tested on `linux/riscv64` inside `pypa/cibuildwheel@v4.4` manylinux and musllinux containers under QEMU (`docker/setup-qemu-action@v4.4.0` with `tonistiigi/binfmt:qemu-v10.2.3`) on `ubuntu-latest`. Because `clang-format` is a standalone C++ executable packaged with `wheel.py-api = \"py2.py3\"`, a single `cp311` build produces a universal Python-version-independent `py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64` wheel and a `py2.py3-none-musllinux_1_2_riscv64` wheel. Both succeeded in release run `49752094601`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "close",
+      "next_steps": [
+        "Close tracking issue `riseproject-dev/porting-agent#109` as already resolved upstream on PyPI (`clang-format` `23.1.8`).",
+        "Optionally retire the downstream `riseproject-dev/python-wheels` `clang-format` recipe once downstream consumers switch to official PyPI `23.1.8` wheels."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes needed. `CMakeLists.txt` and `pyproject.toml` already build `clang-format` cleanly on `linux/riscv64` via `scikit-build-core`, CMake, and Ninja, as verified in release run `49752094601`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No changes needed. `test/test_clang_format.py` already runs inside `cibuildwheel` on both `manylinux-riscv64` and `musllinux-riscv64` and passed in release run `49752094601`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes needed. `.github/workflows/release.yml` already includes `riscv64` in its `manylinux` and `musllinux` matrix (added in PR `#168`) and published both `riscv64` wheels to PyPI in release `23.1.8`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes needed. `pyproject.toml` sets `wheel.py-api = \"py2.py3\"` with zero runtime dependencies, producing universal Python-version-independent `riscv64` wheels on PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes needed. `README.md` does not list per-architecture support tables and requires no update for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes needed. The repository contains no custom C/C++ or assembly sources; `CMakeLists.txt` compiles upstream LLVM `clang-format` sources, which already support `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Close this contribution because `clang-format` already ships official `riscv64` wheels on PyPI in its latest release (`23.1.8`, uploaded 2026-12-16) and PyPI metadata (`project_urls.Source`) links directly to `https://github.com/ssciwr/clang-format-wheel`.\n\nVerified PyPI `23.1.8` artifacts (`https://pypi.org/pypi/clang-format/23.1.8/json`):\n- `clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl`\n- `clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl`\n\nBecause `pyproject.toml` sets `wheel.py-api = \"py2.py3\"` and `requires_dist` is empty, these two wheels cover all Python versions on both glibc and musl `linux/riscv64` systems. Upstream merged PR `#168` (`ci: build and test riscv64 wheels`) on 2026-12-15, adding `riscv64` to the shared QEMU matrix in `.github/workflows/release.yml`, and the `v23.1.8` release workflow run (`49752094601`) passed both `ubuntu-latest :: manylinux-riscv64` and `ubuntu-latest :: musllinux-riscv64` jobs and published the wheels to PyPI. No upstream patch remains to be developed.",
+      "why": [
+        "Latest PyPI release `clang-format` `23.1.8` already publishes both `manylinux` and `musllinux` `py2.py3` wheels for `riscv64`.",
+        "PyPI metadata `project_urls.Source` links directly to `https://github.com/ssciwr/clang-format-wheel`.",
+        "Upstream already merged `riscv64` CI support in PR `#168` and verified all 22 release jobs in run `49752094601`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, metadata, and ssciwr organization repositories for any project blog or release announcement site."
+        },
+        "findings": "`ssciwr/clang-format-wheel` has no dedicated project blog; releases are published directly via GitHub tags and PyPI.",
+        "justification": "Verified from `README.md`, `pyproject.toml`, GitHub releases, and `ssciwr` organization repository search that no project blog exists for `clang-format-wheel`.",
+        "queries": [
+          "Inspected README.md, pyproject.toml, and ssciwr GitHub org repositories for project blog channels",
+          "pi-web-access web_search(query='ssciwr clang-format-wheel website OR blog OR announcement')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no project blog or external release announcement feed.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/README.md"
+          },
+          {
+            "finding": "Releases are announced solely via GitHub tags/releases and PyPI uploads.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflows, recent runs of release.yml, and all 22 jobs of the v23.1.8 tag release run (49752094601)."
+        },
+        "findings": "The repository has one checked-in workflow, `.github/workflows/release.yml` (plus dynamic Dependabot and CodeQL workflows). On 2026-12-16, tag `v23.1.8` triggered run `49752094601`, in which all 22 jobs succeeded, including `ubuntu-latest :: manylinux-riscv64` (job `153494669501`), `ubuntu-latest :: musllinux-riscv64` (job `153494560835`), `Build source distribution`, `Test build from source distribution`, and `Upload to PyPI` (`if: github.repository_owner == 'ssciwr'`). Each wheel job runs `pytest {package}/test -vvv` inside `cibuildwheel`.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) on ssciwr/clang-format-wheel",
+          "github-authenticated actions_list(list_workflow_runs, resource_id=release.yml) on ssciwr/clang-format-wheel",
+          "github-authenticated actions_list(list_workflow_jobs, resource_id=49752094601) on ssciwr/clang-format-wheel",
+          "Read fork/.github/workflows/release.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single release workflow builds `manylinux` and `musllinux` wheels for `armv7l`, `ppc64le`, `riscv64`, and `s390x` under QEMU (`tonistiigi/binfmt:qemu-v10.2.3`) via `pypa/cibuildwheel@v4.4`, plus native x86_64/i686/aarch64 Linux, Windows, and macOS wheels, then publishes to PyPI via trusted publishing.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Tag `v23.1.8` release run on 2026-12-16 completed with `conclusion: success` across all 22 jobs, including `ubuntu-latest :: manylinux-riscv64` and `ubuntu-latest :: musllinux-riscv64`, and `Upload to PyPI`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/actions/runs/49752094601"
+          },
+          {
+            "finding": "`ubuntu-latest :: manylinux-riscv64` succeeded on `v23.1.8`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/actions/runs/49752094601/job/153494669501"
+          },
+          {
+            "finding": "`ubuntu-latest :: musllinux-riscv64` succeeded on `v23.1.8`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/actions/runs/49752094601/job/153494560835"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and configuration files in the repository checkout and verified the linked upstream ClangFormat documentation URL."
+        },
+        "findings": "Repository documentation consists of `README.md`, `COPYING.md`, and `LICENSE.md` (there is no `docs/` directory). `README.md` does not enumerate supported CPU architectures, so no documentation update was needed for `riscv64`. Release instructions describe bumping `clang-format_version.txt` and pushing a `vX.Y.Z` tag (or running `workflow_dispatch`).",
+        "highlights": [
+          "`README.md` has no architecture support table and describes releases via `clang-format_version.txt` tags or `workflow_dispatch`.",
+          "`pyproject.toml` sets `wheel.py-api = \"py2.py3\"` with zero runtime dependencies and runs `pytest` inside `cibuildwheel`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/pyproject.toml, fork/CMakeLists.txt, fork/COPYING.md, fork/LICENSE.md",
+          "pi-web-access fetch_content on https://clang.llvm.org/docs/ClangFormat.html"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation via `pip`/`pipx`, `pre-commit` hooks (`pre-commit/mirrors-clang-format` and `ssciwr/clang-format-hook`), and the release process (editing `clang-format_version.txt` and tagging or `workflow_dispatch`). Lists no platform matrix table requiring updates.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/README.md"
+          },
+          {
+            "finding": "Configures `scikit-build-core` backend, `wheel.py-api = \"py2.py3\"`, `cmake.version = \">=3.16.0\"`, `ninja.version = \">=1.10.0\"`, `dev` test group (`pytest`, `pytest-git`), and `cibuildwheel` test command.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Upstream LLVM ClangFormat tool documentation linked in `pyproject.toml`; covers CLI usage rather than Python wheel packaging.",
+            "url": "https://clang.llvm.org/docs/ClangFormat.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for clang-format, clang-format-wheel, and ssciwr."
+        },
+        "findings": "No matching project report exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `ssciwr/clang-format-wheel` or `clang-format`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `clang-format-wheel`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "584 project reports checked; no report exists for `clang-format` or `clang-format-wheel` (only `llvm.md` and `llvm-propeller.md` matched `clang|llvm`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "No entry matches `ssciwr/clang-format-wheel` or `clang-format` (only `clang-sys` and `LLVM/Clang` matched).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files and metadata for mailing list, Discourse, Matrix, or forum channels."
+        },
+        "findings": "No mailing list or external forum exists for `ssciwr/clang-format-wheel`; all project discussions and architecture requests occur on GitHub Issues and Pull Requests.",
+        "justification": "Verified from `README.md`, `pyproject.toml`, and the GitHub issue corpus that `ssciwr/clang-format-wheel` has no mailing list or external discussion forum.",
+        "queries": [
+          "Inspected README.md, pyproject.toml, and GitHub repository metadata for mailing list or forum channels",
+          "pi-web-access web_search(query='ssciwr clang-format-wheel mailing list OR discourse OR forum')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no mailing list, forum, or external discussion channel links; all user support is conducted via GitHub Issues.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/README.md"
+          },
+          {
+            "finding": "Lists only the author contact email (`ssc@iwr.uni-heidelberg.de`) and no mailing list or forum URL.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed maintainer activity across the last 100 commits and recent architecture/CI pull requests, including PR #168's approval and PR #172's discussion."
+        },
+        "findings": "The active maintainers are Liam Keegan (`@lkeegan`, 26 of the last 100 commits, merged PR `#168` and PR `#171`) and Dominic Kempf (`@dokempf`, project author in `pyproject.toml`, 26 of the last 100 commits, requested reviewer on PR `#172`). `@lkeegan` explicitly approved and merged `riscv64` support via the existing QEMU matrix in PR `#168` without requesting native runners or structural changes, and is actively maintaining QEMU build times in PR `#172`.",
+        "highlights": [
+          "`@lkeegan` approved and merged PR `#168` (`ci: build and test riscv64 wheels`) on 2026-12-15 using the existing QEMU matrix.",
+          "`@lkeegan` and `@dokempf` are the two active maintainers (26 commits each in the last 100 commits); `@lkeegan` is optimizing QEMU build times in PR `#172`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) on PR #168, #171, #172, #137, #132, #125, #121",
+          "git -C fork log --no-merges -n 100 --format=%an"
+        ],
+        "sources": [
+          {
+            "finding": "`@lkeegan` approved PR `#168` (`ci: build and test riscv64 wheels`) with `thanks, lgtm!` and merged it on 2026-12-15, confirming acceptance of QEMU-based `riscv64` wheel builds.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/168#pullrequestreview-6350480469"
+          },
+          {
+            "finding": "`@lkeegan` noted QEMU CI jobs occasionally hit the 6-hour limit and proposed dropping unused `LLVMFrontendOpenMP` to cut QEMU build times from 4-6+ hours to 1-2 hours, requesting review from `@dokempf`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/172#issuecomment-7799280448"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified latest PyPI release 23.1.8 wheel artifacts and project_urls metadata, RISE PyPI simple index, GitHub release v23.1.8, and companion pre-commit hook repositories."
+        },
+        "findings": "PyPI `clang-format` latest release `23.1.8` (uploaded 2026-12-16) already ships official `py2.py3` riscv64 wheels for both glibc (`clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl`) and musl (`clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl`), alongside `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x` (manylinux + musllinux), Windows (`win32`, `win_amd64`, `win_arm64`), macOS (`x86_64`, `arm64`), and `clang_format-23.1.8.tar.gz`. PyPI `project_urls.Source` links directly to `https://github.com/ssciwr/clang-format-wheel`. Companion pre-commit repositories (`pre-commit/mirrors-clang-format` and `ssciwr/clang-format-hook`) install the PyPI package directly.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/clang-format/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/clang-format/23.1.8/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/clang-format/', mode='raw')",
+          "github-authenticated get_release_by_tag(owner=ssciwr, repo=clang-format-wheel, tag=v23.1.8)",
+          "github-authenticated list_releases on ssciwr/clang-format-hook and pre-commit/mirrors-clang-format"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `23.1.8` (uploaded 2026-12-16), `project_urls.Source` is `https://github.com/ssciwr/clang-format-wheel`, `requires_dist` is `null`, and it publishes 19 wheels + 1 sdist including `clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl` and `clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/clang-format/23.1.8/json"
+          },
+          {
+            "finding": "GitHub Release `v23.1.8` published 2026-12-16 by `github-actions[bot]` via `softprops/action-gh-release@v3` (tag release without binary wheel attachments; wheels are published to PyPI).",
+            "url": "https://github.com/ssciwr/clang-format-wheel/releases/tag/v23.1.8"
+          },
+          {
+            "finding": "RISE PyPI index hosts older downstream `manylinux_2_36_riscv64.manylinux_2_39_riscv64` wheels (`23.1.0`, `23.1.1`, etc.), now superseded by official PyPI `23.1.8`.",
+            "url": "https://pypi.riseproject.dev/simple/clang-format/"
+          },
+          {
+            "finding": "Companion backport pre-commit hook repository (latest release `v16.0.2`, 2023-04-21); consumes `clang-format` from PyPI rather than building separate binaries.",
+            "url": "https://github.com/ssciwr/clang-format-hook"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description, history conversation (4 items, 0 comments, 0 prior plans, 0 timeline entries), and the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#109` (opened by `@luhenry`, `authority: true`, on 2026-11-30) identified `ssciwr/clang-format-wheel` as a Level-0 riscv64 upstreaming candidate based on version `23.1.3`, which lacked a riscv64 wheel on PyPI at snapshot time. The history contains 4 conversation items (the description and 3 label/project events), zero comments, zero prior plans, and zero prior attempts. Subsequent upstream work in PR `#168` and release `v23.1.8` superseded the snapshot state by publishing official riscv64 wheels directly to PyPI.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#109",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#109",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-clang-format.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) on 2026-11-30 targeting `ssciwr/clang-format-wheel` (`clang-format`), analyzing version `23.1.3` before upstream released `23.1.8` with riscv64 wheels. No comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/109"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `clang-format` via `cibuildwheel` (`cp312-manylinux_riscv64`, `CMAKE_GENERATOR=Ninja`) from `ssciwr/clang-format-wheel` tags; notes `wheel.py-api = \"py2.py3\"` so one build serves every Python interpreter.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clang-format.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 37 issues in ssciwr/clang-format-wheel (single page, hasNextPage=false) across open and closed states, plus semantic search for RISC-V terms."
+        },
+        "findings": "All 37 issues in `ssciwr/clang-format-wheel` were reviewed (`hasNextPage: false`). There are no open or closed issues requesting or objecting to `riscv64` support. Architecture-related issues (`#21` musllinux, `#64` Linux aarch64, `#136` armv7l) were consistently accepted once `cibuildwheel` supported the target, while `#49` and `#124` document QEMU build-time and binfmt-version maintenance concerns.",
+        "queries": [
+          "github-authenticated list_issues(owner=ssciwr, repo=clang-format-wheel, perPage=100)",
+          "github-authenticated search_issues(owner=ssciwr, repo=clang-format-wheel, query='riscv riscv64 rv64 rvv')"
+        ],
+        "sources": [
+          {
+            "finding": "All 37 issues (2 open, 35 closed) were listed; zero issues mention riscv, riscv64, rv64, or rvv.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/issues"
+          },
+          {
+            "finding": "Request to build `armv7l` wheels; closed by `@lkeegan` via merged PR `#137`, demonstrating maintainer willingness to add architectures supported by `cibuildwheel`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/issues/136"
+          },
+          {
+            "finding": "Reported QEMU segfaults on emulated builds; resolved by pinning QEMU version in PR `#125`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/issues/124"
+          },
+          {
+            "finding": "Documented that emulated builds can approach GitHub Actions' 6-hour job timeout as LLVM grows; addressed historically and currently investigated further in open PR `#172`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/issues/49"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 135 pull requests across 2 pages (56 non-dependabot, 79 dependabot), searched for RISC-V terms, and read PR #168, PR #171, and PR #172 in full."
+        },
+        "findings": "Upstream already merged RISC-V wheel support in PR `#168` (`ci: build and test riscv64 wheels`, authored by `@justeph` as part of RISE work, approved with `thanks, lgtm!` and merged by `@lkeegan` on 2026-12-15). In PR `#168` comments, `@justeph` also offered to switch to native RISE RISC-V runners if preferred, and `@lkeegan` merged the QEMU matrix approach as-is, followed by PR `#171` bumping QEMU and `cibuildwheel` to `v4.4`. Open PR `#172` by `@lkeegan` is an optimization to cut QEMU compile times across all emulated architectures.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=ssciwr, repo=clang-format-wheel, state=all, perPage=100, page=1..2)",
+          "github-authenticated search_pull_requests(owner=ssciwr, repo=clang-format-wheel, query='riscv OR riscv64 OR rv64 OR rvv')",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments, get_files) on PR #168, #171, #172"
+        ],
+        "sources": [
+          {
+            "finding": "`ci: build and test riscv64 wheels` by `@justeph` (opened 2026-10-14, approved and merged by `@lkeegan` on 2026-12-15) added `riscv64` to the QEMU-emulated `manylinux` and `musllinux` matrix in `.github/workflows/release.yml`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/168"
+          },
+          {
+            "finding": "`update CI` by `@lkeegan` (merged 2026-12-16) moved `armv7l` to the same QEMU matrix alongside `ppc64le`, `riscv64`, and `s390x`, and bumped QEMU binfmt to `v10.2.3` and `cibuildwheel` to `v4.4`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/171"
+          },
+          {
+            "finding": "Open PR `Reduce compilation time` by `@lkeegan` (2026-12-17) aims to drop unused `LLVMFrontendOpenMP` link dependency to reduce QEMU build times from 4-6+ hours to 1-2 hours.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/pull/172"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata, pyproject.toml URLs, README.md, and ssciwr organization repositories for any dedicated project website."
+        },
+        "findings": "`ssciwr/clang-format-wheel` has no dedicated project website; `[project.urls]` points directly to GitHub and upstream LLVM `clang-format` docs, and `ssciwr` organization repositories contain no website for `clang-format-wheel`.",
+        "justification": "Verified from `pyproject.toml`, `README.md`, and `ssciwr` GitHub organization repository search that `ssciwr/clang-format-wheel` does not maintain a separate project website; all project documentation lives in the GitHub repository and PyPI description.",
+        "queries": [
+          "Inspected pyproject.toml [project.urls] and README.md for project website links",
+          "github-authenticated search_repositories(query='org:ssciwr clang-format OR github.io OR website OR blog')",
+          "pi-web-access fetch_content(url='https://ssc.iwr.uni-heidelberg.de/')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only upstream LLVM links (`http://clang.llvm.org/`, `https://clang.llvm.org/docs/ClangFormat.html`, `https://github.com/llvm/llvm-project/releases`) and `Source = https://github.com/ssciwr/clang-format-wheel`.",
+            "url": "https://github.com/ssciwr/clang-format-wheel/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "GitHub repository has no homepage website configured; PyPI and GitHub are the only project pages.",
+            "url": "https://github.com/ssciwr/clang-format-wheel"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ssciwr/clang-format-wheel` builds and publishes standalone `clang-format` binary wheels to PyPI using `scikit-build-core`, CMake `ExternalProject`, Ninja, and `cibuildwheel` (`wheel.py-api = \"py2.py3\"`, zero runtime dependencies). After tracking issue `riseproject-dev/porting-agent#109` analyzed `23.1.3` on 2026-11-30, upstream merged PR `#168` (`ci: build and test riscv64 wheels` by `@justeph`, approved and merged by `@lkeegan` on 2026-12-15) adding `riscv64` to the QEMU-emulated `manylinux` and `musllinux` matrix in `.github/workflows/release.yml`. Tag `v23.1.8` ran cleanly on 2026-12-16 and published both `clang_format-23.1.8-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl` and `clang_format-23.1.8-py2.py3-none-musllinux_1_2_riscv64.whl` to PyPI, with `project_urls.Source` linking `https://github.com/ssciwr/clang-format-wheel`. No further upstream work is needed, so the proposed decision is `close`.",
+    "tracking_issue_description_digest": "b80ad26852884a9b060ede8cd8f7e549a2664b593fdd52218d1a16b0063f2410"
+  },
+  "digests": {
+    "artifact": "sha256:2508d392c8ae53ed745a67fde8aeb8c67499edc96ea176ca4ad3068cdc913b60"
+  },
+  "evidence_id": "plan-ssciwr--clang-format-wheel--109-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream ssciwr/clang-format-wheel already merged riscv64 CI support in PR #168 (2026-12-15) and published official manylinux and musllinux py2.py3 riscv64 wheels in PyPI release 23.1.8 (2026-12-16) with project_urls.Source linking this repository. Recommending close."
+}

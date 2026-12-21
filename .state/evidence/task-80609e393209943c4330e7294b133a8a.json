@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/Deployment.yml",
+      ".github/workflows/EmbeddedBuild.yml",
+      "src/distribution.cmake"
+    ],
+    "base_ref": "master",
+    "base_sha": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "fix:",
+          "build:",
+          "chore:",
+          "feat:",
+          "ci:",
+          "docs:",
+          "refac:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-80609e393209943c4330e7294b133a8a",
+        "path": ".state/evidence/history-80609e393209943c4330e7294b133a8a.json",
+        "sha256": "2961baba4ce67ce0f704a8ea46b4851b040cef380ac78e0d1e09899fed90596c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`dearpygui` has zero direct or transitive runtime Python dependencies and is a direct dependency of `manim` (`0.22.1`).\n\nThis matches `setup.py` in the checkout, which declares no `install_requires`. Build-time Python requirements (`setuptools`, `wheel`) are pure-Python (`py3-none-any`) on public PyPI, and native dependencies (`imgui`, `implot`, `glfw`, `imnodes`, `ImGuiFileDialog`, `gl3w`, `stb`) are vendored in `thirdparty/` and link only against system X11/OpenGL libraries (`libGL`, `libXrandr`, `libXinerama`, `libXcursor`, `libXi`). Test execution (`testing/simple_tests.py`) uses Python stdlib `unittest` only."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/Deployment.yml",
+                ".github/workflows/EmbeddedBuild.yml",
+                "src/distribution.cmake"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All Linux wheel and embedded build configuration lives in these three files. `src/distribution.cmake` needs `Development.Module` for manylinux CPython builds; `Deployment.yml` needs `build-linux-riscv64-wheels` on `ubuntu-24.04-riscv` via `cibuildwheel`; `EmbeddedBuild.yml` needs `build-riscv64-Linux` on `ubuntu-24.04-riscv` (without `CXX: g++-10`).",
+                  "paths": [
+                    ".github/workflows/Deployment.yml",
+                    ".github/workflows/EmbeddedBuild.yml",
+                    "src/distribution.cmake"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`testing/simple_tests.py` uses Python stdlib `unittest` only and already passes unmodified on `linux/riscv64` in `riseproject-dev/python-wheels`. Wheel smoke testing can be invoked directly via `cibuildwheel` in `Deployment.yml` without modifying test files.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "PyPI and TestPyPI publishing is handled entirely by `deploy-packages` in `.github/workflows/Deployment.yml`, which must add `build-linux-riscv64-wheels` to `needs` and upload the `linuxriscv64build*/*` artifacts in both twine steps.",
+                  "paths": [
+                    ".github/workflows/Deployment.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` already builds Linux wheels cleanly for `riscv64` without modification (verified by `riseproject-dev/python-wheels` building `2.3.1` for `cp312`-`cp314` with no `setup.py` patch). No `pyproject.toml` or separate manifest exists.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` and `docs/source/about/repo-info.rst` list platforms only by OS and graphics API (`Linux` / `OpenGL 3`) without CPU architecture tables, and `#2625` did not alter documentation when adding `aarch64`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Audited `src/`, `sandbox/`, and `thirdparty/CMakeLists.txt`: zero x86/ARM/RISC-V assembly, intrinsics, or architecture-specific source guards exist in `src/`. All vendored C/C++ libraries already compile and pass unit tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "Upstream `src/distribution.cmake` declares `cmake_minimum_required (VERSION 3.16)`, whereas `Development.Module` was introduced in CMake 3.18; GitHub runners ship CMake 3.28+, but bumping to 3.18 or guarding by `CMAKE_VERSION` / `LINUX` avoids breaking older local CMake setups.",
+                "Upstream `Deployment.yml` builds `cp38`-`cp315` on x64/aarch64, whereas `manylinux_2_39_riscv64` containers support newer CPython versions (`cp312`-`cp314`+); clearly document the supported riscv64 Python range in the PR description.",
+                "`Deployment.yml` is `workflow_dispatch`-only, so wheel build verification on the fork requires manually dispatching the workflow with `deploy=false`."
+              ]
+            }
+          },
+          "evidence_id": "plan-hoffstadt--dearpygui--155-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-hoffstadt--dearpygui--155-r0.json",
+            "sha256": "8f3de440ea696d8ae40ef0ba86d11f894bb4f1400aad0c11bca299f30ed7b527"
+          },
+          "summary": "Planned develop (configuration_integration) for hoffstadt/DearPyGui (dearpygui): PyPI 2.3.1 has no riscv64 wheel or sdist, while downstream RISE builds prove dearpygui 2.3.1 builds and passes testing/simple_tests.py on manylinux_2_39_riscv64 with a 2-line FindPython Development.Module fix in src/distribution.cmake. Upstream uses a native-per-architecture runner topology (#2625 added ubuntu-22.04-arm to Deployment.yml and EmbeddedBuild.yml); adding ubuntu-24.04-riscv jobs to Deployment.yml (via cibuildwheel) and EmbeddedBuild.yml plus the src/distribution.cmake fix completes official riscv64 CI and PyPI wheel release support."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/hoffstadt/DearPyGui\n\n### Packages\n\ndearpygui\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dearpygui.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/dearpygui\n- version analysed: 2.3.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "61c561158e30087930f45a65c16dbb48ca3749ced6d4a62c43db7c39b1973172",
+        "id": 6703837559,
+        "number": 155,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/155"
+      }
+    },
+    "contribution_id": "hoffstadt--dearpygui/155",
+    "dedupe_key": "hoffstadt--dearpygui/155@g0.r1:development_patch",
+    "distributions": [
+      "dearpygui"
+    ],
+    "expected_head": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/DearPyGui",
+    "fork_name": "DearPyGui",
+    "fork_repository_id": 1506166681,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-hoffstadt--dearpygui--155-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 155,
+    "upstream": "hoffstadt/DearPyGui",
+    "upstream_facing": false,
+    "upstream_repository_id": 267649918
+  },
+  "digests": {
+    "task_id": "80609e393209943c4330e7294b133a8a8511eefd5bd8c530bcc70510581d274c"
+  },
+  "evidence_id": "task-80609e393209943c4330e7294b133a8a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task hoffstadt--dearpygui/155@g0.r1:development_patch"
+}

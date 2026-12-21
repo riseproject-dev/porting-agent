@@ -1,0 +1,705 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.1.0"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "generator": "maturin generate-ci github (v1.5.1)",
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        platform:\n          - runner: ubuntu-latest\n            target: x86_64\n          - runner: ubuntu-latest\n            target: x86\n          - runner: ubuntu-latest\n            target: aarch64\n          - runner: ubuntu-latest\n            target: armv7\n          - runner: ubuntu-latest\n            target: s390x\n          - runner: ubuntu-latest\n            target: ppc64le",
+          "origin": "generated",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -140,6 +140,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-latest\n             target: ppc64le\n+          - runner: ubuntu-latest\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v7\n       - uses: actions/setup-python@v7",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "dtolnay/rust-toolchain",
+            "actions/setup-python",
+            "PyO3/maturin-action"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Test and ship free-threaded Python support deliberately (#58)",
+          "Publish to PyPI with trusted publishing and create the GitHub release (#41)",
+          "Fix `import cel` failing in a clean install; smoke test the wheel in CI (#44)",
+          "ci: migrate macOS ARM64 wheels to macos-15",
+          "fix(pyi): correct cel.evaluate call signature (#27)"
+        ],
+        "observations": "Pull requests are typically squash-merged onto `main` with clear, imperative commit subjects and no trailing period. Conventional-commit prefixes (`ci:`, `fix(pyi):`, `feat:`, `docs:`) appear occasionally (4 of 70 commits, plus open PR `#68` `ci: migrate macOS ARM64 wheels to macos-15`) but are not required. No CLA or DCO (`Signed-off-by:`) is enforced. Longer PRs include structured Why/What bodies.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 70,
+          "range": "all 70 non-merge commits on main up to 9ebb7965cebcde61f3653feb5e4d79c9662cdbc8"
+        },
+        "sources": [
+          {
+            "finding": "Sampled all 70 non-merge commits on `main` up to `9ebb7965cebcde61f3653feb5e4d79c9662cdbc8`: median subject length 34 chars, p90 71 chars, max 102 chars; 0 subjects end with a period; 30 have bodies; 3 have `Signed-off-by:` trailers (not required).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/commits/main"
+          },
+          {
+            "finding": "Recent commits touching `.github/workflows/ci.yml` are squash-merged PRs with concise imperative titles such as `Test and ship free-threaded Python support deliberately (#58)` and `Publish to PyPI with trusted publishing and create the GitHub release (#41)`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/commits/main/.github/workflows/ci.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 102,
+          "median": 34,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing.md",
+            "summary": "Explains the three-layer architecture (Python API/CLI, PyO3 Rust wrapper in `src/lib.rs` and `src/context.rs`, upstream `cel` crate), local setup via `uv sync --dev` and `uv run maturin develop`, running tests with `uv run pytest`, formatting/linting (`cargo fmt`, `cargo clippy`, `ruff`), type-stub verification (`ty`/`mypy`), and the tag-driven PyPI trusted publishing release workflow.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/docs/contributing.md"
+          }
+        ],
+        "instructions": [
+          "Set up the development environment with `uv sync --dev` and build the extension with `uv run maturin develop`.",
+          "Run the test suite with `uv run pytest` and doc tests with `uv run --group docs pytest tests/test_docs.py -v` when touching code or docs.",
+          "Keep Rust code formatted with `cargo fmt` and clean under `cargo clippy --all-targets --all-features -- -D warnings`.",
+          "Keep Python code formatted and linted with `uv run ruff format --check .` and `uv run ruff check .`.",
+          "Include tests and documentation updates when adding user-facing behaviour."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Developer guide describing the Rust/PyO3/Python architecture, `uv` setup, `maturin develop`, `pytest` test categories, code style, type checking, and release process.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/docs/contributing.md"
+          },
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`; contributing guidance lives in `docs/contributing.md`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/tree/main"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep CI changes minimal and consistent with existing `PyO3/maturin-action@v1` matrix entries in `.github/workflows/ci.yml`.",
+          "Provide a concise Why/What PR description with evidence that the new `linux (ubuntu-latest, riscv64)` job builds wheels cleanly.",
+          "Ensure `uv run --group docs pytest tests/test_docs.py` passes if any documentation file is touched."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and idiomatic to `PyO3/maturin-action@v1`, explain why and what changed in the PR body, and ensure wheel artifacts match the `wheels-*` pattern collected by the `release` job.",
+                "login": "hardbyte",
+                "review_urls": [
+                  "https://github.com/hardbyte/python-common-expression-language/pull/58",
+                  "https://github.com/hardbyte/python-common-expression-language/pull/41",
+                  "https://github.com/hardbyte/python-common-expression-language/pull/68"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/getting-started/installation.md",
+            "reviewers": [
+              {
+                "expectations": "Keep documentation accurate and concise, and ensure `uv run --group docs pytest tests/test_docs.py` continues to pass.",
+                "login": "hardbyte",
+                "review_urls": [
+                  "https://github.com/hardbyte/python-common-expression-language/pull/26#issuecomment-3615451565",
+                  "https://github.com/hardbyte/python-common-expression-language/pull/58"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ci.yml",
+          "git log -- docs/getting-started/installation.md",
+          "Recent PRs touching .github/workflows/ci.yml and docs/"
+        ],
+        "sources": [
+          {
+            "finding": "`@hardbyte` authored and merged `.github/workflows/ci.yml` changes for free-threaded Python.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/58"
+          },
+          {
+            "finding": "`@hardbyte` authored and merged `.github/workflows/ci.yml` release-job changes.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/41"
+          },
+          {
+            "finding": "`@hardbyte` approved and merged external PR `#27`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/27#pullrequestreview-3625376215"
+          },
+          {
+            "finding": "`@hardbyte` requested tests and documentation on external feature PR `#26`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/26#issuecomment-3615451565"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "hardbyte--python-common-expression-language/129",
+    "dependency_graph": {
+      "assessment": "All direct runtime, build, and test dependencies of `common-expression-language` are available for `linux/riscv64` on public PyPI with no blockers.\n\nThe project graph matches `pyproject.toml`'s four direct runtime dependencies (`prompt-toolkit>=3.0.0`, `pygments>=2.0.0`, `rich>=13.0.0`, `typer>=0.12.0`) and identifies `nemoguardrails/0.25.0` as a reverse dependent. Note that the graph captures runtime PyPI metadata (including optional/platform edges such as `ipywidgets`, `pydantic`, and Windows-only `colorama` across versions of `rich`/`typer`), while omitting PEP 517 build-system (`maturin>=1.14,<2.0`), Rust crate (`pyo3` 0.29, `cel` 0.14.5, `chrono` 0.4.42, `log` 0.4.27, `pyo3-log` 0.13.4 in `Cargo.toml`), and dev/docs group dependencies (`pytest`, `mktestdocs`, `ruff`, `mypy` in `pyproject.toml`). Direct PyPI verification confirms `maturin` 1.16.0 ships a `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheel and all runtime and test dependencies ship pure-Python wheels on public PyPI, so no `pypi.riseproject.dev` extra index is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/common-expression-language",
+      "query": {
+        "direct_and_reverse_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?kind ?depName ?constraint ?extra WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/common-expression-language/0.10.0> core:hasDependency ?d .\n    ?d core:dependencyTarget ?target .\n    ?target core:identityName ?depName .\n    OPTIONAL { ?d core:versionConstraint ?constraint }\n    OPTIONAL { ?d pypi:extra ?extra }\n    BIND(\"direct\" AS ?kind)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/common-expression-language/0.10.0> core:directlyDependsOn+ ?target .\n    ?target core:identityName ?depName .\n    BIND(\"transitive\" AS ?kind)\n  } UNION {\n    ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/common-expression-language> .\n    ?rev core:packageName ?depName .\n    BIND(\"reverse\" AS ?kind)\n  }\n} ORDER BY ?kind ?depName",
+        "transitive_via_versions_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?directName ?transName WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/common-expression-language/0.10.0> core:directlyDependsOn ?d1 .\n  ?d1 core:identityName ?directName .\n  OPTIONAL {\n    ?d1Ver core:isVersionOf ?d1 .\n    ?d1Ver core:directlyDependsOn ?d2 .\n    ?d2 core:identityName ?transName .\n  }\n} ORDER BY ?directName ?transName"
+      },
+      "result": {
+        "direct_dependencies": [
+          "prompt-toolkit",
+          "pygments",
+          "rich",
+          "typer"
+        ],
+        "reverse_dependencies": [
+          "nemoguardrails/0.25.0"
+        ],
+        "transitive_dependencies": {
+          "prompt-toolkit": [
+            "wcwidth"
+          ],
+          "pygments": [
+            "colorama"
+          ],
+          "rich": [
+            "ipywidgets",
+            "markdown-it-py",
+            "pygments"
+          ],
+          "typer": [
+            "annotated-doc",
+            "colorama",
+            "pydantic",
+            "rich",
+            "shellingham"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`common-expression-language` wraps the Rust `cel` crate for Python 3.11+ via PyO3 and `maturin`.",
+      "PyPI 0.10.0 publishes `manylinux` wheels for 6 Linux architectures but omits `riscv64`; RISE builds 0.10.0 downstream without patches.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to the shared `ubuntu-latest` `linux` matrix in `.github/workflows/ci.yml`.",
+      "All runtime, build, and test dependencies are on public PyPI as pure-Python or `riscv64` wheels; no RISE extra index is needed.",
+      "Next: open a fork development patch adding `target: riscv64` to `.github/workflows/ci.yml` and verify wheel generation in CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Brian Thorne (`@hardbyte`)",
+        "role": "Repository owner, primary author, sole reviewer/merger, and PyPI package owner for `common-expression-language`.",
+        "sources": [
+          "https://github.com/hardbyte/python-common-expression-language/blob/main/pyproject.toml",
+          "https://github.com/hardbyte/python-common-expression-language/pull/27#pullrequestreview-3625376215",
+          "https://github.com/hardbyte/python-common-expression-language/pull/26#issuecomment-3615451565",
+          "https://github.com/hardbyte/python-common-expression-language/issues/47",
+          "https://pypi.org/project/common-expression-language/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development and CI use `uv` for Python environment management (`uv sync --dev --group docs`), `cargo` for Rust checks and unit tests (`cargo test --verbose`, `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`), `pytest` for the Python test suite (`uv run pytest --verbose --tb=short`, including free-threaded `3.14t` with `PYTHON_GIL=0`), `ruff` and `ty` for Python formatting, linting, and stub checking, and `maturin` (`uv run maturin develop` / `uv run maturin build --release`) for building the PyO3 extension.\n\nIn `.github/workflows/ci.yml`, the `test` job runs Rust and Python tests on `ubuntu-latest` across Python `3.11`, `3.12`, `3.13`, `3.14`, and `3.14t`; the `lint` job checks formatting, clippy, ruff, type stubs, and smoke-tests a release wheel in an empty virtualenv; the `linux`, `windows`, `macos`, and `sdist` jobs build release distributions with `PyO3/maturin-action@v1` after `[test, lint]`; and the `release` job publishes all `wheels-*` artifacts to PyPI and GitHub Releases on tag pushes.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.10.0 (2026-09-15) publishes 44 files: sdist plus wheels for macOS (`x86_64`, `arm64`), Windows (`win_amd64`, `win32`), and Linux `manylinux` (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`) across CPython 3.11-3.15/3.14t/3.15t and PyPy 3.11. Zero `riscv64` wheels exist.",
+          "kind": "pypi",
+          "name": "common-expression-language",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/common-expression-language/"
+        },
+        {
+          "evidence": "Tag release `v0.10.0` (published 2026-09-15 by `.github/workflows/ci.yml` `release` job) attaches the same `dist/*` wheel and sdist set downloaded from `wheels-*` artifacts, which contains no `riscv64` wheels.",
+          "kind": "github_release",
+          "name": "hardbyte/python-common-expression-language",
+          "riscv64": "absent",
+          "url": "https://github.com/hardbyte/python-common-expression-language/releases/tag/v0.10.0"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as a Tier 2 target with host tools in stable toolchains. `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and, under `manylinux: auto` on an `x86_64` `ubuntu-latest` host, cross-compiles inside `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (it also supports `manylinux: '2_39'` via `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` or native `quay.io/pypa/manylinux_2_39_riscv64:latest` on a riscv64 host).\n\nFor native builds or tests on `linux/riscv64`, `maturin` 1.16.0 publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI, and all runtime and test dependencies (`typer`, `rich`, `prompt-toolkit`, `pygments`, `click`, `shellingham`, `markdown-it-py`, `mdurl`, `wcwidth`, `annotated-doc`, `pytest`, `mktestdocs`) publish pure-Python `py3-none-any` / `py2.py3-none-any` wheels on public PyPI. Verified locally in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` that `riscv64` Linux provides Python 3.12.3, `cargo`, and `rustc`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "docs/getting-started/installation.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Create the minimal matrix patch on the fork `riscv64-dev` branch touching `.github/workflows/ci.yml`.",
+        "Run fork CI and inspect the generated `wheels-linux-riscv64` wheel tags (interpreter versions and `manylinux` tag), checking whether `manylinux: auto` (`manylinux_2_31`) or `manylinux: 2_39` is needed.",
+        "Verify the built `riscv64` wheel installs and passes `pytest` inside the `linux/riscv64` reproduction container."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding `- runner: ubuntu-latest` and `target: riscv64` to the `linux` job matrix in `.github/workflows/ci.yml` enables cross-compiled `manylinux_2_31_riscv64` wheel builds via `PyO3/maturin-action@v1` using the exact same shared-host pattern as `aarch64`, `armv7`, `s390x`, and `ppc64le`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `test` job runs on `ubuntu-latest` (x86_64) across Python 3.11-3.14 and 3.14t, matching how all other cross-compiled Linux targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) are handled; no separate test-file edits are required.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/ci.yml` already depends on `linux` and downloads `pattern: wheels-*` before publishing to PyPI and GitHub Releases, so `wheels-linux-riscv64` is automatically included with no changes to the `release` job.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `Cargo.toml` have no architecture restrictions, use `maturin>=1.14,<2.0`, and declare pure-Python runtime dependencies; no packaging metadata changes are needed for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/getting-started/installation.md` lists a subset of pre-built Linux wheel architectures (`x86_64, aarch64`); it is included in scope in case updating the platform list is desired, though other secondary Linux targets (`s390x`, `ppc64le`, `armv7`, `i686`) are currently omitted there.",
+          "paths": [
+            "docs/getting-started/installation.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected `src/lib.rs`, `src/context.rs`, and `python/cel/`; there is no architecture-specific code, assembly, `cfg(target_arch)`, or `unsafe` platform dispatch, and downstream `riseproject-dev/python-wheels` builds `0.10.0` on `riscv64` with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, low-risk `configuration_integration` patch in `.github/workflows/ci.yml` advances official `riscv64` wheel publication on both PyPI and GitHub Releases.\n\n- **Release coverage**: PyPI `0.10.0` and GitHub Release `v0.10.0` publish sdist plus wheels for macOS (`x86_64`, `arm64`), Windows (`win_amd64`, `win32`), and Linux `manylinux` (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`), with no `riscv64` wheel.\n- **Build system and dependencies**: Pure Rust/PyO3 extension (`pyo3` 0.29, `cel` 0.14.5) built by `maturin>=1.14,<2.0`. Public PyPI already hosts `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python wheels for every direct/transitive runtime and test dependency (`typer`, `rich`, `prompt-toolkit`, `pygments`, `click`, `shellingham`, `markdown-it-py`, `mdurl`, `wcwidth`, `annotated-doc`, `pytest`, `mktestdocs`). Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed.\n- **Existing architecture precedent**: `.github/workflows/ci.yml` uses a shared `ubuntu-latest` host topology where all six Linux architectures (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) run `PyO3/maturin-action@v1` with `manylinux: auto` and `args: --release --out dist --find-interpreter`. `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. Following this exact precedent (adding `- runner: ubuntu-latest` / `target: riscv64` to `linux.strategy.matrix.platform`) is strongly preferred over introducing a custom `ubuntu-24.04-riscv` runner.\n- **Release graph and fork guards**: The `linux` job uploads `wheels-linux-${{ matrix.platform.target }}` (`wheels-linux-riscv64`). On tag push (`refs/tags/*`), the `release` job downloads `pattern: wheels-*`, publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1` (OIDC trusted publishing), and creates the GitHub Release with `dist/*`. No fork guards block `test`, `lint`, or `linux` on forks.\n- **Risks**: Recent upstream PR runs (e.g. `50445609991` on 2026-12-19) show two pre-existing non-riscv64 CI failures on `main`: `macos-14` runner retirement (addressed by open upstream PR `#68`) and a `linux (ubuntu-latest, x86)` failure that cancels sibling Linux jobs via default `fail-fast: true`. In addition, the `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` image should be verified in fork CI to confirm which CPython versions (including `3.11`-`3.14`/`3.14t`) it builds and that `sccache: 'true'` works cleanly on `riscv64`.",
+      "required_changes": [
+        "Add `- runner: ubuntu-latest` with `target: riscv64` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/ci.yml`.",
+        "Verify in fork CI that `linux (ubuntu-latest, riscv64)` builds and uploads `wheels-linux-riscv64` artifacts cleanly via `PyO3/maturin-action@v1`."
+      ],
+      "why": [
+        "PyPI `0.10.0` ships 6 Linux `manylinux` architectures via `PyO3/maturin-action@v1` on `ubuntu-latest` but omits `riscv64`.",
+        "`PyO3/maturin-action@v1` natively supports `target: riscv64` under `manylinux: auto`, and the `release` job automatically publishes all `wheels-*` artifacts.",
+        "Zero source patches and zero RISE extra-index overrides are required; downstream `riseproject-dev/python-wheels` already builds `0.10.0` cleanly on `riscv64`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Authoritative project sources and web search checked for project blogs or release-announcement posts."
+        },
+        "findings": "No separate project blog or external release blog exists for `python-common-expression-language`; release notes are published in `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Authoritative project metadata and web search confirm the project has no dedicated blog; all announcements and release notes are published in `CHANGELOG.md` and GitHub Releases.",
+        "queries": [
+          "Checked README.md, pyproject.toml, and mkdocs.yml for blog or news links",
+          "pi-web-access web_search(query='\"hardbyte\" \"common-expression-language\" announcement OR release')"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published as GitHub Releases sourced from `CHANGELOG.md`; no separate project blog exists.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All workflows in .github/workflows/, complete git history of ci.yml, recent workflow runs and job outcomes, and PyO3/maturin-action riscv64 container mapping."
+        },
+        "findings": "`.github/workflows/ci.yml` uses a shared `ubuntu-latest` host topology for all six Linux architectures (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) via `PyO3/maturin-action@v1` with `manylinux: auto` and `sccache: 'true'`. There are no fork guards preventing CI from running on forks. The `release` job downloads `pattern: wheels-*` and publishes to PyPI via OIDC trusted publishing and creates the GitHub Release.\n\nTwo pre-existing CI issues on `main` were observed in late-2026 PR runs (`50445609991`): `macos-14` retired on 2026-11-02 (addressed by open PR `#68`), and `linux (ubuntu-latest, x86)` failed on that run, cancelling sibling `linux` jobs due to default `fail-fast: true`. Neither affects the `riscv64` build configuration itself, but the worker should account for them when interpreting full-workflow fork CI results.",
+        "queries": [
+          "Read .github/workflows/ci.yml, .github/workflows/security.yml, and git log -- .github/workflows/ci.yml in ./fork",
+          "github-authenticated actions_list(method=list_workflows, owner=hardbyte, repo=python-common-expression-language)",
+          "github-authenticated actions_list(method=list_workflow_runs, resource_id=178380702, perPage=15)",
+          "github-authenticated actions_list(method=list_workflow_jobs) for runs 35019646145 and 50445609991",
+          "github-authenticated get_file_contents(owner=PyO3, repo=maturin-action, path=src/containers.ts)"
+        ],
+        "sources": [
+          {
+            "finding": "CI workflow generated by `maturin generate-ci github` v1.5.1 and hand-extended. The `linux` job runs on `ubuntu-latest` for 6 targets (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) using `PyO3/maturin-action@v1` with `manylinux: auto` and uploads `wheels-linux-${{ matrix.platform.target }}`. No fork guards exist on build/test jobs; `release` runs only on tags (`refs/tags/`).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Latest push to `main` (2026-09-15) passed all 17 jobs, including all 6 `linux` cross-compiled wheel jobs (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/actions/runs/35019646145"
+          },
+          {
+            "finding": "Recent Dependabot PR run (2026-12-19) passed all `test`, `lint`, `sdist`, and `windows` jobs, but `linux (ubuntu-latest, x86)` failed (cancelling sibling Linux jobs via default `fail-fast`) and `macos (macos-14, aarch64)` was cancelled due to `macos-14` runner retirement (tracked in open PR `#68`).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/actions/runs/50445609991"
+          },
+          {
+            "finding": "`PyO3/maturin-action` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and under `manylinux: auto` on `ubuntu-latest` selects `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository documentation, README, changelog, developer guide, installation page, and MkDocs/Read the Docs configuration inspected."
+        },
+        "findings": "`docs/contributing.md` clearly documents the Rust/PyO3/Python architecture, local build and test commands (`uv sync --dev`, `uv run maturin develop`, `uv run pytest`), and the tag-based release process using PyPI trusted publishing. `docs/getting-started/installation.md` lists a subset of pre-built wheel platforms (`Linux: x86_64, aarch64`) and can optionally be updated to mention `riscv64` if desired, though existing secondary Linux architectures (`s390x`, `ppc64le`, `armv7`, `i686`) are not listed there either.",
+        "highlights": [
+          "`docs/contributing.md` documents `uv`/`maturin`/`pytest` workflows and tag-triggered PyPI trusted publishing via `ci.yml`.",
+          "`docs/getting-started/installation.md` lists only `x86_64` and `aarch64` under Linux wheels, omitting secondary Linux targets."
+        ],
+        "queries": [
+          "Read README.md, docs/contributing.md, docs/getting-started/installation.md, CHANGELOG.md, mkdocs.yml, and .readthedocs.yaml in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Developer guide documents architecture, `uv sync --dev`, `uv run maturin develop`, `uv run pytest`, `ruff`/`ty`/`mypy` checks, and the tag-driven PyPI trusted publishing release flow.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/docs/contributing.md"
+          },
+          {
+            "finding": "Installation troubleshooting section lists pre-built wheels for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, ARM64), and Windows (`x86_64`), omitting other Linux targets (`s390x`, `ppc64le`, `armv7`, `i686`, and `riscv64`).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/docs/getting-started/installation.md"
+          },
+          {
+            "finding": "Follows Keep a Changelog with an `## [Unreleased]` section used by the `release` job to generate GitHub release notes.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full directory listing of all 584 entries in riseproject-dev/sw-ecosystem/project-reports and all 6571 lines of projects.yml searched for common-expression-language, python-common-expression-language, cel, and hardbyte."
+        },
+        "findings": "No matching project report exists in `riseproject-dev/sw-ecosystem` (verified across all 584 files in `project-reports/` and all 6,571 lines of `projects.yml`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,571 lines of `riseproject-dev/sw-ecosystem/projects.yml`; no report or entry exists for `hardbyte/python-common-expression-language` or `common-expression-language`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 files in `project-reports/`; none match `common-expression-language`, `python-common-expression-language`, `cel`, or `hardbyte`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched all 6,571 lines of `projects.yml`; no entry exists for `common-expression-language` or `hardbyte/python-common-expression-language`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "All authoritative project metadata, README, docs, and web search checked for mailing list or forum channels."
+        },
+        "findings": "The project does not operate a mailing list or external discussion forum; all issue tracking and discussion happen on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project sources (`pyproject.toml`, `README.md`, `mkdocs.yml`, `docs/contributing.md`) and web search confirm `hardbyte/python-common-expression-language` has no mailing list, Discourse, or forum; all communication occurs on GitHub.",
+        "queries": [
+          "Checked README.md, pyproject.toml, mkdocs.yml, and docs/contributing.md for mailing list, forum, or Discourse links",
+          "pi-web-access web_search(query='\"python-common-expression-language\" hardbyte blog OR mailing list OR forum OR discourse')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only the GitHub repository (`Homepage` and `Repository`); no mailing list, Discourse, or chat channel is declared.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "README links only to Read the Docs, PyPI, GitHub, `cel.dev`, `cel-spec`, and the `cel` Rust crate; no mailing list exists.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All external contributor PRs and recent maintainer CI/release PRs inspected for review comments, approvals, and style expectations."
+        },
+        "findings": "Brian Thorne (`@hardbyte`) is the sole owner, primary author, reviewer, and PyPI release owner. Reviews of external PRs (`#26`, `#27`, `#19`) are welcoming and pragmatic: `@hardbyte` appreciates concise, well-explained changes with tests and docs where applicable, and merges focused fixes directly. In `#47` and `#68`, `@hardbyte` shows a clear preference for minimal, idiomatic `PyO3/maturin-action` matrix entries in `.github/workflows/ci.yml`.",
+        "highlights": [
+          "Brian Thorne (`@hardbyte`) is the sole owner, reviewer, and PyPI publisher.",
+          "External PRs (`#19`, `#26`, `#27`) are welcomed when concise, tested, and clearly motivated; `#47` endorses adding minimal `PyO3/maturin-action` matrix rows in `ci.yml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method=get_reviews/get_comments) for PRs #19, #26, #27, #38",
+          "github-authenticated pull_request_read(method=get) for maintainer PRs #39, #41, #42, #44, #58, #68"
+        ],
+        "sources": [
+          {
+            "finding": "`@hardbyte` (OWNER) approved and merged external PR `#27` (`fix(pyi): correct cel.evaluate call signature`) promptly with no bureaucracy.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/27#pullrequestreview-3625376215"
+          },
+          {
+            "finding": "`@hardbyte` asked external contributor `@m24130` to include tests and docs (`Awesome! Let's include tests and docs`), then incorporated the work in `#28`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/26#issuecomment-3615451565"
+          },
+          {
+            "finding": "`@hardbyte`'s own CI PRs explain clearly why and what changed, keep workflow additions minimal, and verify built wheels cleanly.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/58"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Public PyPI distribution and all direct/transitive build, runtime, and test dependencies audited alongside GitHub Releases and the RISE wheel index."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/ci.yml` in `hardbyte/python-common-expression-language` builds all wheels and publishes them directly to PyPI (via OIDC trusted publishing) and GitHub Releases on tag push.\n\nPublic PyPI audit of all build, runtime, and test dependencies:\n- Build: `maturin` 1.16.0 publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.\n- Direct runtime: `typer` 0.29.5, `rich` 15.0.0, `prompt-toolkit` 3.0.53, `pygments` 2.21.0 all publish `py3-none-any` wheels on public PyPI.\n- Transitive runtime: `click` 8.5.1, `shellingham` 1.5.4 (`py2.py3-none-any`), `markdown-it-py` 4.4.0, `mdurl` 0.1.2, `wcwidth` 0.9.6 (`py3-none-any` wheel alongside platform wheels), `annotated-doc` 0.0.7 all publish pure-Python wheels on public PyPI.\n- Test: `pytest` 9.2.0 and `mktestdocs` 0.2.5 publish `py3-none-any` wheels on public PyPI.\n\nNo `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` configuration is required.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/common-expression-language/json') and inspected 0.10.0 file list",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/common-expression-language/')",
+          "pi-web-access fetch_content for PyPI JSON of maturin, typer, rich, prompt-toolkit, pygments, pytest, mktestdocs, click, shellingham, markdown-it-py, mdurl, wcwidth, annotated-doc",
+          "github-authenticated get_latest_release(owner=hardbyte, repo=python-common-expression-language)"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `0.10.0` (2026-09-15, owned by `hardbyte`) ships sdist plus wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le` (`manylinux`), macOS (`x86_64`, `arm64`), and Windows (`win_amd64`, `win32`). Zero `riscv64` wheels are published.",
+            "url": "https://pypi.org/project/common-expression-language/"
+          },
+          {
+            "finding": "RISE index publishes `common_expression_language-0.10.0-cp31{2,3,4,4t,5,5t}-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built from upstream `v0.10.0` with no patches.",
+            "url": "https://pypi.riseproject.dev/simple/common-expression-language/"
+          },
+          {
+            "finding": "Build backend `maturin` `1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/project/maturin/"
+          },
+          {
+            "finding": "GitHub Release `v0.10.0` attaches the exact `dist/*` artifact set built by `.github/workflows/ci.yml`; adding `riscv64` to the `linux` job automatically adds `riscv64` wheels to both PyPI and GitHub Releases.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/releases/tag/v0.10.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full issue description, complete work history (4 conversation items, 0 prior plans, 0 prior attempts), and all tracking issue comments (0 comments) on riseproject-dev/porting-agent#129."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#129` (opened by `@luhenry`, command authority) identifies `hardbyte/python-common-expression-language` (`common-expression-language`) as a Level-0 riscv64 upstreaming candidate from the `riseproject-dev/python-wheels` dependency graph. There are no comments, no prior plans, and no prior development attempts in `/tmp/gh-aw/agent/history.json`. Downstream `riseproject-dev/python-wheels` already builds 0.10.0 wheels for `riscv64` with no patches needed (the `0.8.0`/`0.9.0` `typing.Annotated` patch was fixed upstream in PR `#44`, commit `212cf00`).",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#129",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=129)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) filed issue `riseproject-dev/porting-agent#129` requesting riscv64 upstreaming for `hardbyte/python-common-expression-language` (`common-expression-language`), noting it is a Level-0 candidate whose runtime, build, and test dependencies are on public PyPI without needing `pypi.riseproject.dev`. No comments have been posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/129"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `common-expression-language` on `riscv64` with `patches-required: false` (0.10.0 needs zero patches because upstream fixed `typing.Annotated` in `212cf00`) and runs pytest with two wall-clock performance tests deselected due to slower riscv64 runner speed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-common-expression-language.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 23 issues (open and closed) in hardbyte/python-common-expression-language listed and inspected, with full bodies read for packaging and wheel issues #45, #46, and #47."
+        },
+        "findings": "No upstream issue discusses `riscv64` or RISC-V support. All 23 issues were listed in full. The maintainer (`@hardbyte`) actively tracks wheel packaging improvements in `#45` (free-threaded wheels), `#46` (`abi3` evaluation), and `#47` (`musllinux_1_2` wheels). Issue `#47` shows `@hardbyte` directly favours adding small `PyO3/maturin-action` matrix entries to the existing `linux` job in `.github/workflows/ci.yml` so the `release` job's `wheels-*` glob collects them automatically.",
+        "queries": [
+          "github-authenticated list_issues(owner=hardbyte, repo=python-common-expression-language, perPage=100)",
+          "github-authenticated search_issues(owner=hardbyte, repo=python-common-expression-language, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=hardbyte, repo=python-common-expression-language, query='architecture platform aarch64 s390x ppc64le')",
+          "github-authenticated issue_read(method=get) for issues #45, #46, #47"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 23 issues (13 open, 10 closed) confirms zero issues mention `riscv`, `riscv64`, `rv64`, or `RVV`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/issues"
+          },
+          {
+            "finding": "`@hardbyte` opened `#47` proposing `musllinux_1_2` wheels by adding entries to the `linux` job in `.github/workflows/ci.yml` using `PyO3/maturin-action`, explicitly preferring minimal matrix additions that feed the `release` job's `wheels-*` glob.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/issues/47"
+          },
+          {
+            "finding": "`@hardbyte` opened `#46` to evaluate `abi3` wheels (`pyo3/abi3-py311`) to reduce per-Python wheel proliferation while keeping explicit `cp314t` wheels; still open and undecided.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/issues/46"
+          },
+          {
+            "finding": "`@hardbyte` opened `#45` on GIL release and free-threaded `cp314t` wheels; PR `#58` implemented deliberate free-threaded testing and wheel publishing.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/issues/45"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 55 pull requests (open, closed, and merged) in hardbyte/python-common-expression-language listed and searched, with full details and files inspected for all CI, release, and external-contributor PRs."
+        },
+        "findings": "All 55 pull requests were inspected. No PR has ever proposed `riscv64` support. Recent CI PRs (`#39`, `#41`, `#42`, `#44`, `#58`, `#68`) are all authored by `@hardbyte` and keep `.github/workflows/ci.yml` cleanly structured around `uv` for test/lint and `PyO3/maturin-action@v1` for wheel builds. External contributor PRs (`#19`, `#26`, `#27`) are welcomed and merged when focused and tested.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=hardbyte, repo=python-common-expression-language, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=hardbyte, repo=python-common-expression-language, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=hardbyte, repo=python-common-expression-language, query='architecture OR platform OR aarch64 OR s390x OR ppc64le OR manylinux')",
+          "github-authenticated pull_request_read(method=get/get_files/get_reviews/get_comments) for PRs #19, #26, #27, #38, #39, #41, #42, #44, #58, #68"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 55 PRs confirms zero PRs propose `riscv64` support (the single text match for `riscv64` is a Dependabot PR `#66` quoting `ruff` release notes).",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Merged PR `#58` by `@hardbyte` added `3.14t` testing and wheel builds across platforms, noting that Linux manylinux containers already produce `cp314t`/`cp315t` wheels automatically via `--find-interpreter`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/58"
+          },
+          {
+            "finding": "Open PR `#68` by `@hardbyte` migrates macOS ARM64 wheels from retired `macos-14` to `macos-15`, touching only `.github/workflows/ci.yml` without modifying `CHANGELOG.md`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/68"
+          },
+          {
+            "finding": "Merged PR `#41` switched PyPI publishing to `pypa/gh-action-pypi-publish@release/v1` with OIDC trusted publishing and added automatic GitHub Release creation attaching `dist/*`.",
+            "url": "https://github.com/hardbyte/python-common-expression-language/pull/41"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Read the Docs website linked from README.md and mkdocs.yml fetched and verified against repository docs/."
+        },
+        "findings": "The project's official website is `https://python-common-expression-language.readthedocs.io/en/latest/`, built directly from the repository's `docs/` directory via MkDocs and `.readthedocs.yaml`. It contains no separate governance, platform-support policy, or RISC-V discussion beyond what is in the repository.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://python-common-expression-language.readthedocs.io/en/latest/')",
+          "pi-web-access web_search for hardbyte/python-common-expression-language and Read the Docs pages"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation site built from `mkdocs.yml` via `.readthedocs.yaml` (`uv sync --group docs`); mirrors the repository `docs/` tree with no separate platform support announcements or RISC-V notes.",
+            "url": "https://python-common-expression-language.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`hardbyte/python-common-expression-language` publishes `common-expression-language` on PyPI, providing Python 3.11+ bindings and a CLI for Google's Common Expression Language (CEL) backed by Rust (`pyo3` 0.29 and `cel` 0.14.5) and built with `maturin>=1.14,<2.0`.\n\nThe latest PyPI release (`0.10.0`) ships `manylinux` wheels for six Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`), macOS (`x86_64`, `arm64`), and Windows (`win_amd64`, `win32`), plus an sdist, but no `riscv64` wheel. No upstream issue or PR has proposed `riscv64` support yet. Downstream `riseproject-dev/python-wheels` already builds and publishes `common-expression-language` `0.10.0` `riscv64` wheels (`cp312` to `cp315t`) on `https://pypi.riseproject.dev/simple/common-expression-language/` with zero patches.\n\nThe project has no architecture-specific source code, and its `.github/workflows/ci.yml` `linux` job already cross-compiles all six Linux targets on `ubuntu-latest` via `PyO3/maturin-action@v1` with `manylinux: auto`. `PyO3/maturin-action@v1` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, and the `release` job automatically collects every `wheels-*` artifact for PyPI trusted publishing and GitHub Releases. A bounded two-line matrix addition in `.github/workflows/ci.yml` (with an optional note in `docs/getting-started/installation.md`) is sufficient to add official `riscv64` wheel builds.",
+    "tracking_issue_description_digest": "c8e454bfb0b209f29be51f28a4d51dffbe372ce1aca06211be5c9b05694f7209"
+  },
+  "digests": {
+    "artifact": "sha256:c02817eb198297963aac54b6cff3a9651cf41df4923e4290884eceb78a88f7fa"
+  },
+  "evidence_id": "plan-hardbyte--python-common-expression-language--129-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `hardbyte/python-common-expression-language` (`common-expression-language`): PyPI 0.10.0 ships 6 Linux `manylinux` architectures via `PyO3/maturin-action@v1` on `ubuntu-latest` but omits `riscv64`. Adding `- runner: ubuntu-latest` / `target: riscv64` to `.github/workflows/ci.yml` follows the exact shared-host precedent, requires no source patches or RISE extra index, and automatically flows into the `release` job's `wheels-*` PyPI and GitHub Release publication."
+}

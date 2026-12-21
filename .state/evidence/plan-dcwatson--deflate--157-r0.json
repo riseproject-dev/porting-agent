@@ -1,0 +1,831 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v8.2.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-14]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -13,7 +13,7 @@ jobs:\n     timeout-minutes: 30\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-14]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-14]\n \n     steps:\n       - uses: actions/checkout@v7\n@@ -24,7 +24,7 @@ jobs:\n         uses: astral-sh/setup-uv@v8.2.0\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v4.1.0\n+        uses: pypa/cibuildwheel@v4.4.0\n \n       - uses: actions/upload-artifact@v7\n         with:",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v8.2.0",
+            "pypa/cibuildwheel@v4.1.0"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/ruff-action",
+              "version": "v4.0.0"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v8.2.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "astral-sh/setup-uv@v8.2.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Pin astral-sh/setup-uv",
+          "Update cibuildwheel, bundled libdeflate",
+          "Drop python 3.9, add python 3.14",
+          "ci: try uv",
+          "fix: ensure proper CMake version present",
+          "perf: release the GIL around libdeflate compress/decompress"
+        ],
+        "observations": "The repository has no enforced commit linter, CLA, or DCO. `@dcwatson` writes short, plain imperative titles starting with an uppercase letter and no prefix (for example `Pin astral-sh/setup-uv`, `Update cibuildwheel, bundled libdeflate`), while external contributors such as `@henryiii` and `@nkemnitz` often use lowercase conventional-commit prefixes (`ci:`, `fix:`, `feat:`, `perf:`). Neither style uses trailing periods (0/95). Keeping the contribution to a single focused commit with a short imperative title under 72 characters fits both styles.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 2,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "docs:",
+            "feat:",
+            "perf:",
+            "chore:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 95,
+          "range": "a163ee40..00977173 (all 95 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 95 non-merge commits in `main` (`a163ee40..00977173`): median title length 34 chars, p90 53 chars, max 81 chars, 0/95 end with a period, 68/95 capitalized after optional prefix, 14/95 have bodies, 6/95 have `Signed-off-by:`.",
+            "url": "https://github.com/dcwatson/deflate/commits/main"
+          },
+          {
+            "finding": "All 25 commits touching `.github/workflows/build.yml` use concise imperative titles without trailing periods, mostly sentence-cased without required prefixes (`@dcwatson`) or short conventional prefixes (`@henryiii`).",
+            "url": "https://github.com/dcwatson/deflate/commits/main/.github/workflows/build.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 81,
+          "median": 34,
+          "p90": 53
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Run the test suite with `uv run pytest` and ensure `ruff` checks pass as run by `.github/workflows/ci.yml`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/dcwatson/deflate"
+          },
+          {
+            "finding": "`README.md` documents local testing with `uv sync` and `uv run pytest`, and `.github/workflows/ci.yml` enforces `ruff` linting.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/dcwatson/deflate"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/dcwatson/deflate/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with the native-per-architecture runner matrix in `.github/workflows/build.yml`.",
+          "Ensure `cibuildwheel` tests the built wheels with `pytest {package}/tests` and `ci.yml` (`ruff` and `pytest`) continues to pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, clean workflow edits that keep `cibuildwheel` running `pytest` on built wheels and match the existing native-runner matrix layout.",
+                "login": "dcwatson",
+                "review_urls": [
+                  "https://github.com/dcwatson/deflate/pull/43#issuecomment-2099646625",
+                  "https://github.com/dcwatson/deflate/pull/48#issuecomment-2103516775"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects concise `pyproject.toml` configuration using `scikit-build-core` and `cibuildwheel` with `build[uv]` where supported, without breaking existing platforms or `ruff` checks.",
+                "login": "dcwatson",
+                "review_urls": [
+                  "https://github.com/dcwatson/deflate/pull/43#issuecomment-2099646625",
+                  "https://github.com/dcwatson/deflate/pull/48#issuecomment-2103516775",
+                  "https://github.com/dcwatson/deflate/pull/57#issuecomment-4780390410"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged PRs touching .github/workflows/build.yml and pyproject.toml (#43, #48, #50, #52, #55, #62)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/dcwatson/deflate/tree/main/.github"
+          },
+          {
+            "finding": "`@dcwatson` reviewed and merged `@henryiii`'s `pyproject.toml` and `.github/workflows/build.yml` changes.",
+            "url": "https://github.com/dcwatson/deflate/pull/43#issuecomment-2099646625"
+          },
+          {
+            "finding": "`@dcwatson` reviewed and merged Stable ABI and `cibuildwheel` test changes in `pyproject.toml` and `.github/workflows/build.yml`.",
+            "url": "https://github.com/dcwatson/deflate/pull/48#issuecomment-2103516775"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dcwatson--deflate/157",
+    "dependency_graph": {
+      "assessment": "`deflate` 0.9.0 has zero runtime dependencies, only one optional test dependency (`pytest`), and three direct reverse dependents in the graph (`asammdf`, `cloud-files`, `xarray-spatial`). Comparing against `fork/pyproject.toml`, `dependencies = []` confirms zero runtime dependencies, `[project.optional-dependencies].test = [\"pytest>=7\"]` matches the graph's single `directlyDependsOn` edge to `pytest`, and `[build-system].requires = [\"scikit-build-core>=0.9\"]` (omitted by the graph's runtime/extra dependency edges) is satisfied on `riscv64` via public PyPI pure-Python and `riscv64` wheels (`scikit-build-core`, `cmake`, `ninja`, `uv`). There are no conflicts or missing runtime edges.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/deflate",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?direction ?subject ?predicate ?target WHERE {\n  {\n    BIND(\"dependency\" AS ?direction)\n    ?subject core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/deflate> .\n    ?subject core:directlyDependsOn ?target .\n    BIND(core:directlyDependsOn AS ?predicate)\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?direction)\n    ?subject core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/deflate> .\n    BIND(core:directlyDependsOn AS ?predicate)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/deflate> AS ?target)\n  }\n} ORDER BY ?direction ?subject ?target"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "subject",
+            "predicate",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "dependency"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deflate/0.9.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asammdf/8.8.35"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deflate"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cloud-files/6.7.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deflate"
+              }
+            },
+            {
+              "direction": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/xarray-spatial/0.10.20"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deflate"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`dcwatson/deflate` is a C/Python wrapper around bundled `libdeflate` v1.26 built with `scikit-build-core` and CMake.",
+      "PyPI `deflate` 0.9.0 ships 27 wheels for x86_64, arm64/aarch64, and win32 across Linux, macOS, and Windows, but no `riscv64` wheels.",
+      "Docker verification on `linux/riscv64` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` from source and passed all 57 pytest tests using public PyPI alone.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` and bump `pypa/cibuildwheel` to `v4.4.0` in `.github/workflows/build.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Dan Watson (`@dcwatson`)",
+        "role": "Repository owner, sole maintainer, and PyPI release owner for `dcwatson/deflate`.",
+        "sources": [
+          "https://github.com/dcwatson/deflate/blob/main/pyproject.toml",
+          "https://github.com/dcwatson/deflate/issues/65#issuecomment-5397012565",
+          "https://github.com/dcwatson/deflate/pull/43#issuecomment-2099646625"
+        ]
+      },
+      {
+        "name": "Henry Schreiner (`@henryiii`)",
+        "role": "Key build-system and CI contributor (`scikit-build-core`, Stable ABI, PyPy, `uv`, Dependabot) across PRs `#43` through `#57`.",
+        "sources": [
+          "https://github.com/dcwatson/deflate/pull/43",
+          "https://github.com/dcwatson/deflate/pull/48",
+          "https://github.com/dcwatson/deflate/pull/52#pullrequestreview-2050836273"
+        ]
+      },
+      {
+        "name": "Thomas Waldmann (`@ThomasWaldmann`)",
+        "role": "Historical collaborator and contributor for tests, CI, and packaging (PRs `#15` through `#36`).",
+        "sources": [
+          "https://github.com/dcwatson/deflate/pull/29#issuecomment-1058353934",
+          "https://github.com/dcwatson/deflate/pull/33"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use `scikit-build-core>=0.9` with CMake (`>=3.26`) and Ninja, statically compiling the vendored `libdeflate` git submodule (or linking an external library via `LIBDEFLATE_PREFIX`). Unit tests run with `uv run pytest` (57 tests across `tests/test_adler32.py`, `tests/test_crc32.py`, and `tests/test_compress.py`). In CI, `.github/workflows/ci.yml` runs `astral-sh/ruff-action@v4.0.0` and `uv run pytest` on `ubuntu-latest` across Python 3.10 through 3.14, 3.14t, and PyPy 3.10. Wheel builds in `.github/workflows/build.yml` run `pypa/cibuildwheel@v4.1.0` with `build-frontend = \"build[uv]\"`, `test-extras = [\"test\"]`, and `test-command = \"pytest {package}/tests\"` on each native matrix runner.",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "C",
+        "Python",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.9.0 (2026-08-24) publishes 27 wheels (cp310, cp311-abi3, cp314t across manylinux_2_17/2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS x86_64/arm64, Windows win32/win_amd64/win_arm64) and deflate-0.9.0.tar.gz, with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "deflate",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/deflate/"
+        },
+        {
+          "evidence": "Only tag 0.7.0 (2024-05-09) has a GitHub Release; releases 0.8.0, 0.8.1, and 0.9.0 were uploaded to PyPI without GitHub Releases or git tags, and no riscv64 assets exist.",
+          "kind": "github_release",
+          "name": "dcwatson/deflate releases",
+          "riscv64": "absent",
+          "url": "https://github.com/dcwatson/deflate/releases"
+        }
+      ],
+      "riscv64_toolchain": "C/C++ and Python toolchains on `linux/riscv64` are fully supported. GCC 13.3.0, CMake 3.28.3, Ninja, and Python 3.12.3 inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` with bundled `libdeflate` v1.26 (which includes `lib/riscv/matchfinder_impl.h`) and passed all 57 pytest tests in 1.91s. `pypa/cibuildwheel` pins official `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` container images, and `astral-sh/setup-uv@v8.2.0` ships `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl` binaries. On public PyPI, `scikit-build-core` 1.2.1, `pytest` 9.2.0, `build` 1.6.1, `packaging` 26.4, `pathspec` 1.1.1, `pluggy` 1.7.0, `iniconfig` 2.3.1, `pygments` 2.21.0, `exceptiongroup` 1.3.2, `tomli` 2.5.0, and `typing-extensions` 4.16.0 are pure-Python (`py3-none-any`), while `cmake` 4.5.1, `ninja` 1.13.2, and `uv` 0.14.0 publish official `manylinux`/`musllinux` `riscv64` wheels."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 2-line change to `.github/workflows/build.yml` on the `riscv64-dev` branch.",
+        "Trigger `workflow_dispatch` on `.github/workflows/build.yml` in the fork to verify `ubuntu-24.04-riscv` builds and tests all `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp310`, `cp311-abi3`, `cp314t`) with `astral-sh/setup-uv@v8.2.0` and `build[uv]`.",
+        "Confirm `.github/workflows/ci.yml` (`ruff` and `pytest`) passes cleanly before preparing the upstream pull request."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` (matching the native `ubuntu-24.04-arm` precedent) and upgrade `pypa/cibuildwheel` from `v4.1.0` to `v4.4.0` so `action.yml` skips `actions/setup-python` on `riscv64` runners.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` automatically runs `pytest {package}/tests` inside every built wheel container via `[tool.cibuildwheel]` in `pyproject.toml`. `.github/workflows/ci.yml` only runs on `ubuntu-latest` (not even `ubuntu-24.04-arm`, Windows, or macOS) and needs no changes.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Releases are uploaded to PyPI manually by `@dcwatson` from the `cibw-wheels-*` and `cibw-sdist` artifacts produced by `.github/workflows/build.yml`; there is no publish job or separate release repository.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` already configures `scikit-build-core>=0.9`, `wheel.py-api = \"cp311\"`, `test-extras = [\"test\"]`, `test-command = \"pytest {package}/tests\"`, and `build-frontend = \"build[uv]\"`; included in `allowed_paths` in case `riscv64` wheel building requires a targeted `[tool.cibuildwheel]` adjustment.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not list supported wheel architectures and `CHANGELOG.md` is updated by `@dcwatson` at release time; no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/_deflate.c` is portable C using the Python Stable ABI, and vendored `libdeflate` v1.26 (`92e6a0db`) already includes `lib/riscv/matchfinder_impl.h` and compiled and passed all 57 tests on `linux/riscv64` with zero source edits.",
+          "paths": []
+        }
+      ],
+      "rationale": "`dcwatson/deflate` 0.9.0 is a Level-0 `riscv64` candidate whose C extension (`src/_deflate.c`) and vendored `libdeflate` v1.26 already compile cleanly and pass all 57 tests on `linux/riscv64` using only public PyPI dependencies (`scikit-build-core`, `cmake`, `ninja`, `uv`, `pytest` and its pure-Python dependencies all publish pure-Python or official `riscv64` wheels on public PyPI, so `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is unnecessary).\n\n`.github/workflows/build.yml` has no fork guards and uses an established native-per-architecture runner topology: `os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-14]`, with no QEMU and no `CIBW_ARCHS`. Adding `ubuntu-24.04-riscv` directly follows the `ubuntu-24.04-arm` precedent introduced in commit `4aa2d0be`. One technical requirement was identified in `pypa/cibuildwheel@v4.1.0`: its `action.yml` unconditionally runs `actions/setup-python@v6.2.0`, which fails on native `riscv64` runners. Upgrading `pypa/cibuildwheel` to `v4.4.0` adds the `runner.arch == 'X64' || runner.arch == 'ARM64'` guard so `cibuildwheel` falls back to system `python3` on `ubuntu-24.04-riscv` and builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp310`, `cp311-abi3`, `cp314t`) with `astral-sh/setup-uv@v8.2.0` (which already supports `riscv64gc-unknown-linux-gnu`).\n\n`pyproject.toml` is included in `allowed_paths` alongside `.github/workflows/build.yml` only as a contingency in case `build-frontend = \"build[uv]\"` hits any unexpected issue inside the `musllinux_1_2_riscv64` or `manylinux_2_39_riscv64` container on the `ubuntu-24.04-riscv` runner during CI verification.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/build.yml`.",
+        "Upgrade `pypa/cibuildwheel` from `v4.1.0` to `v4.4.0` in `.github/workflows/build.yml` so native `riscv64` runners bypass `actions/setup-python`."
+      ],
+      "why": [
+        "PyPI `deflate` 0.9.0 publishes 27 binary wheels across x86_64, arm64/aarch64, and win32, but no `riscv64` wheels.",
+        "Docker verification on `linux/riscv64` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` cleanly and passed all 57 pytest tests using public PyPI alone.",
+        "`.github/workflows/build.yml` already uses a native-per-architecture runner matrix (`ubuntu-24.04-arm`, `windows-11-arm`, `macos-14`), so adding `ubuntu-24.04-riscv` and bumping `pypa/cibuildwheel` to `v4.4.0` is a 2-line change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, and web search for project blogs or release announcement posts."
+        },
+        "findings": "No project blog or release announcement site exists for `dcwatson/deflate`.",
+        "justification": "Authoritative metadata in `README.md`, `CHANGELOG.md`, `pyproject.toml`, and PyPI lists no blog, and web search returned no blog posts about `dcwatson/deflate`.",
+        "queries": [
+          "Checked README.md, pyproject.toml, and PyPI metadata for blog links",
+          "pi-web-access web_search: '\"dcwatson\" deflate blog OR mailing list OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "Release changes are recorded only in `CHANGELOG.md` without links to external blog posts.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/CHANGELOG.md"
+          },
+          {
+            "finding": "No blog or release-announcement site is linked from PyPI.",
+            "url": "https://pypi.org/project/deflate/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 active GitHub Actions workflows, full commit history of `.github/workflows/build.yml` (25 commits), recent workflow runs including release build run 32739894584, upstream action implementations for `cibuildwheel` and `setup-uv`, and ran a live `linux/riscv64` Docker build and test."
+        },
+        "findings": "`.github/workflows/build.yml` uses a dedicated native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-14`) with no QEMU, no `CIBW_ARCHS`, and no fork guards. Adding `ubuntu-24.04-riscv` directly follows the `ubuntu-24.04-arm` precedent from commit `4aa2d0be`. However, `pypa/cibuildwheel@v4.1.0` unconditionally runs `actions/setup-python`, which fails on `riscv64`; upgrading to `pypa/cibuildwheel@v4.4.0` resolves this via its `runner.arch` guard and system `python3` fallback. `astral-sh/setup-uv@v8.2.0` already supports `riscv64gc-unknown-linux-gnu`. `.github/workflows/ci.yml` only tests on `ubuntu-latest` (not even `ubuntu-24.04-arm`), while `cibuildwheel` automatically runs `pytest {package}/tests` for every built wheel. Docker verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` and passed all 57 tests in 1.91s.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on dcwatson/deflate",
+          "github-authenticated list_commits(path='.github/workflows/build.yml') on dcwatson/deflate",
+          "git -C fork show 4aa2d0be8b8c1f31928d909cd41ed1cfc8b43371, 3f6b39cad9fb7f77836a722f5032fac02a2a6ba1, 3bebd8e02da77f96b88945b677a2c6624eaf80cf",
+          "github-authenticated get_file_contents on pypa/cibuildwheel@v4.1.0 and v4.4.0 (action.yml, pinned_docker_images.cfg, architecture.py) and astral-sh/setup-uv@v8.2.0 (platforms.ts, known-checksums.ts)",
+          "docker run --rm --platform linux/riscv64 ... pip install . pytest && pytest -v"
+        ],
+        "sources": [
+          {
+            "finding": "Wheel workflow triggers on `push: tags: ['*']` and `workflow_dispatch`, has no fork guards, and uses a native-per-architecture matrix: `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-14]` with `astral-sh/setup-uv@v8.2.0` and `pypa/cibuildwheel@v4.1.0`.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Added `ubuntu-24.04-arm` directly to `matrix.os` in `.github/workflows/build.yml` as a native runner row (no QEMU, no `CIBW_ARCHS`), establishing the Linux non-x86 architecture precedent.",
+            "url": "https://github.com/dcwatson/deflate/commit/4aa2d0be8b8c1f31928d909cd41ed1cfc8b43371"
+          },
+          {
+            "finding": "Extended the native runner matrix with `windows-11-arm` and `macos-15-intel`.",
+            "url": "https://github.com/dcwatson/deflate/commit/3f6b39cad9fb7f77836a722f5032fac02a2a6ba1"
+          },
+          {
+            "finding": "Successful `workflow_dispatch` Build run by `@dcwatson` on `00977173` (2026-08-24) that produced the 0.9.0 PyPI wheels and sdist.",
+            "url": "https://github.com/dcwatson/deflate/actions/runs/32739894584"
+          },
+          {
+            "finding": "`cibuildwheel@v4.1.0` unconditionally invokes `actions/setup-python@v6.2.0` without an arch guard, which fails on native `riscv64` runners.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.1.0/action.yml"
+          },
+          {
+            "finding": "`cibuildwheel@v4.4.0` guards `actions/setup-python` with `if: inputs.python-path == '' && (runner.arch == 'X64' || runner.arch == 'ARM64')` and falls back to system `python3` on native `riscv64` runners, while pinning `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.4.0/action.yml"
+          },
+          {
+            "finding": "`astral-sh/setup-uv@v8.2.0` maps `riscv64` to `riscv64gc` and ships known checksums for `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`.",
+            "url": "https://github.com/astral-sh/setup-uv/blob/v8.2.0/src/utils/platforms.ts"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and configuration files in the repository root and `.github/`."
+        },
+        "findings": "Documentation consists solely of `README.md` and `CHANGELOG.md`. There is no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request template. `README.md` does not list supported wheel architectures, so adding `riscv64` wheel builds requires no documentation updates.",
+        "highlights": [
+          "Repository documentation is limited to `README.md` and `CHANGELOG.md`, with no `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, or PR template.",
+          "`README.md` does not enumerate wheel architectures, so adding `riscv64` wheels requires no documentation edits."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CHANGELOG.md, fork/pyproject.toml, fork/CMakeLists.txt, fork/.gitmodules, fork/.pre-commit-config.yaml",
+          "github-authenticated get_file_contents on dcwatson/deflate root and .github/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the Python API, `pip install deflate`, optional `LIBDEFLATE_PREFIX` system-library build, and `uv sync && uv run pytest`; does not list wheel architectures.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/README.md"
+          },
+          {
+            "finding": "Maintained by `@dcwatson` per release; `0.9.0` is still labeled '(in development)' on `main`.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/CHANGELOG.md"
+          },
+          {
+            "finding": "Declares `scikit-build-core>=0.9`, `requires-python = \">=3.10\"`, no runtime dependencies, `wheel.py-api = \"cp311\"`, `cmake.version = \">=3.26\"`, `ruff` lint config, and `[tool.cibuildwheel]` with `build-frontend = \"build[uv]\"` and `test-command = \"pytest {package}/tests\"`.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Builds `_deflate` C extension with `USE_SABI 3.11` when `SKBUILD_SABI_COMPONENT` is set and statically links bundled `libdeflate` unless `LIBDEFLATE_PREFIX` is defined.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/CMakeLists.txt"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full `project-reports/` directory listing (584 files), full `projects.yml` (6,571 lines), and code search for `deflate` and `libdeflate` in `riseproject-dev/sw-ecosystem`."
+        },
+        "findings": "No matching report exists in `riseproject-dev/sw-ecosystem` for `dcwatson/deflate` (or `ebiggers/libdeflate`). Incidental mentions of `libdeflate` in `filament.md` and `wuffs.md` corroborate that `libdeflate` builds cleanly on `riscv64` and includes `lib/riscv/matchfinder_impl.h`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports`, scanning all 6,571 lines of `projects.yml`, and running GitHub code search: no report exists for `dcwatson/deflate`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports') -- 584 entries, 0 matches for deflate",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml') -- 6571 lines, 0 matches for deflate",
+          "github-authenticated search_code(query='deflate repo:riseproject-dev/sw-ecosystem')",
+          "github-authenticated search_code(query='libdeflate repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; none corresponds to `dcwatson/deflate` or `ebiggers/libdeflate`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains 6,571 lines with zero entries matching `deflate`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository docs, PyPI metadata, and web search for any project mailing list or forum."
+        },
+        "findings": "No mailing list exists for `dcwatson/deflate`; all discussion takes place on GitHub issues and pull requests.",
+        "justification": "`dcwatson/deflate` is a small single-maintainer repository whose `README.md`, `pyproject.toml`, and PyPI metadata reference no mailing list, and web search confirmed none exists.",
+        "queries": [
+          "Checked README.md, pyproject.toml, and PyPI metadata for mailing list links",
+          "pi-web-access web_search: '\"dcwatson\" deflate blog OR mailing list OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "No mailing list, forum, or chat channel is referenced in `README.md`.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/README.md"
+          },
+          {
+            "finding": "PyPI metadata lists only author email and GitHub repository; no mailing list exists.",
+            "url": "https://pypi.org/project/deflate/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all substantive PR comments and reviews across the repository's history (including all build/CI PRs)."
+        },
+        "findings": "`@dcwatson` is the sole repository owner and maintainer. He merges focused, well-tested CI and packaging PRs quickly with minimal ceremony (for example `#43`, `#44`, `#48`, `#50`, `#52`, `#53`, `#55`, `#62`) and explicitly values `cibuildwheel` testing built wheels. He declines changes that expand scope beyond `libdeflate`'s core wrapper mission (`#63`).",
+        "highlights": [
+          "`@dcwatson` is the sole maintainer and merges focused CI/packaging PRs quickly with minimal ceremony.",
+          "`@dcwatson` explicitly values `cibuildwheel` running `pytest` on built wheels (`#48`) and keeps PRs narrowly scoped (`#63`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on dcwatson/deflate PRs #63, #62, #57, #55, #53, #52, #51, #50, #48, #44, #43, #39, #33, #29",
+          "github-authenticated list_commits on dcwatson/deflate .github/workflows/build.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@dcwatson` welcomed `@henryiii`'s `scikit-build-core` migration PR `#43` and collaborated directly on CMake and `LIBDEFLATE_PREFIX` details.",
+            "url": "https://github.com/dcwatson/deflate/pull/43#issuecomment-2099646625"
+          },
+          {
+            "finding": "`@dcwatson` praised running tests against built wheels in `cibuildwheel` ('Love that it runs tests with the built wheels - hadn't seen that before').",
+            "url": "https://github.com/dcwatson/deflate/pull/48#issuecomment-2103516775"
+          },
+          {
+            "finding": "`@dcwatson` declined PR `#63` concisely because 4GiB+ compression is explicitly outside `libdeflate`'s design goals.",
+            "url": "https://github.com/dcwatson/deflate/pull/63#issuecomment-5132233204"
+          },
+          {
+            "finding": "`@henryiii` contributed and reviewed CI/uv/cibuildwheel improvements (`#43`, `#44`, `#48`, `#50`, `#52`, `#53`, `#55`).",
+            "url": "https://github.com/dcwatson/deflate/pull/52#pullrequestreview-2050836273"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `deflate` 0.9.0, GitHub Releases for `dcwatson/deflate`, RISE downstream index `pypi.riseproject.dev/simple/deflate/`, and every direct and transitive build/test dependency on public PyPI."
+        },
+        "findings": "PyPI is the sole release channel (`https://pypi.org/project/deflate/`); `@dcwatson` manually uploads artifacts from `.github/workflows/build.yml` and has no separate release repository. Release `0.9.0` ships 27 binary wheels across `x86_64`, `aarch64`/`arm64`, and `win32`, with no `riscv64` wheels on public PyPI. Every direct and transitive build and test dependency (`scikit-build-core` 1.2.1, `packaging` 26.4, `pathspec` 1.1.1, `pytest` 9.2.0, `pluggy` 1.7.0, `iniconfig` 2.3.1, `pygments` 2.21.0, `build` 1.6.1, `pyproject-hooks` 1.3.3, `exceptiongroup` 1.3.2, `tomli` 2.5.0, `typing-extensions` 4.16.0 as `py3-none-any`; `cmake` 4.5.1, `ninja` 1.13.2, and `uv` 0.14.0 as official `riscv64` manylinux/musllinux wheels) is available on public PyPI. Neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` nor `UV_EXTRA_INDEX_URL` pointing to `pypi.riseproject.dev` is needed.",
+        "queries": [
+          "pi-web-access fetch_content raw https://pypi.org/pypi/deflate/0.9.0/json",
+          "pi-web-access fetch_content raw https://pypi.riseproject.dev/simple/deflate/",
+          "python3 urllib audit of PyPI JSON for scikit-build-core, pytest, cmake, ninja, packaging, pathspec, pluggy, iniconfig, pygments, uv, build, pyproject-hooks, exceptiongroup, tomli, typing-extensions",
+          "github-authenticated list_releases on dcwatson/deflate"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.9.0` has 27 wheels (`cp310`, `cp311-abi3`, `cp314t` across Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`/`win_arm64`) and 1 sdist; no `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/deflate/0.9.0/json"
+          },
+          {
+            "finding": "RISE index hosts 4 downstream `riscv64` wheels for `deflate` 0.9.0 (`cp311-abi3` and `cp314t` for `manylinux_2_31`/`2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/deflate/"
+          },
+          {
+            "finding": "Only release `0.7.0` is published on GitHub Releases; PyPI uploads are manual from `build.yml` workflow artifacts, and there is no separate release repository.",
+            "url": "https://github.com/dcwatson/deflate/releases"
+          },
+          {
+            "finding": "Public PyPI `cmake` 4.5.1 publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "Public PyPI `ninja` 1.13.2 publishes `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/ninja/json"
+          },
+          {
+            "finding": "Public PyPI `uv` 0.14.0 publishes `uv-0.14.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `uv-0.14.0-py3-none-manylinux_2_31_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/uv/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history ledger, all issue comments (0), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#157` (opened by `@luhenry`, authority true, 0 comments, 0 prior plans or attempts) requests upstreaming `riscv64` wheel support for `dcwatson/deflate` (`deflate` package). The downstream recipe in `riseproject-dev/python-wheels` already builds `deflate` 0.9.0 cleanly on `riscv64` using `cibuildwheel` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (`cp311-abi3` and `cp314t`).",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json (4 conversation items, 0 plans, 0 timeline entries)",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#157",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-deflate.yml and docs/packages/deflate.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue opened by `@luhenry` identifying `dcwatson/deflate` 0.9.0 as a Level-0 riscv64 upstreaming candidate with no runtime dependencies and `scikit-build-core>=0.9` build dependency; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/157"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `deflate` 0.9.0 from commit `00977173` with `checkout-submodules: recursive` and overrides `build-frontend` to `build` only because the downstream reusable workflow does not install `uv` on the host runner.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-deflate.yml"
+          },
+          {
+            "finding": "Confirms downstream built and published 4 `riscv64` wheels for `deflate` 0.9.0 (`cp311-abi3` and `cp314t` for both `manylinux_2_31`/`2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deflate.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 28 issues (open and closed) in `dcwatson/deflate` in full (single page, `hasNextPage: false`) and ran semantic issue search for RISC-V terms."
+        },
+        "findings": "The entire upstream issue corpus of `dcwatson/deflate` (28 issues total: 1 open `#8`, 27 closed) contains no RISC-V or `riscv64` issues, objections, or prior discussions. Wheel-availability requests (`#40`, `#60`, `#65`) have been met positively by `@dcwatson`.",
+        "queries": [
+          "github-authenticated list_issues(owner=dcwatson, repo=deflate, perPage=100) -- retrieved all 28 issues (hasNextPage=false)",
+          "github-authenticated search_issues(owner=dcwatson, repo=deflate, query='riscv riscv64 rv64 rvv')",
+          "github-authenticated issue_read(get_comments) on dcwatson/deflate#65"
+        ],
+        "sources": [
+          {
+            "finding": "All 28 issues (1 open: `#8`, 27 closed) were inspected; zero issues mention RISC-V, `riscv64`, `rv64`, or RVV.",
+            "url": "https://github.com/dcwatson/deflate/issues"
+          },
+          {
+            "finding": "Issue `#65` requested a new PyPI release; `@dcwatson` replied 'I just released 0.9.0' on 2026-08-24.",
+            "url": "https://github.com/dcwatson/deflate/issues/65"
+          },
+          {
+            "finding": "Issue `#60` requested Python 3.13 wheels; `@dcwatson` released 0.8.0 using the Stable ABI so one wheel covers Python 3.11+.",
+            "url": "https://github.com/dcwatson/deflate/issues/60"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 41 pull requests (open, closed, merged, unmerged) in `dcwatson/deflate` in full and inspected comments, reviews, and diffs on all relevant build, CI, and packaging PRs."
+        },
+        "findings": "All 41 upstream PRs were inspected. None target `riscv64`. Build and CI modernization PRs (`#43`, `#44`, `#48`, `#50`, `#52`, `#53`, `#55`) from `@henryiii` were welcomed and merged quickly by `@dcwatson`, while out-of-scope functional changes like 4GiB+ decompression (`#63`) were declined with clear references to `libdeflate` goals. Open Dependabot PR `#64` is already proposing a `cibuildwheel` version bump.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=dcwatson, repo=deflate, state=all, perPage=100) -- retrieved all 41 PRs",
+          "github-authenticated search_pull_requests(owner=dcwatson, repo=deflate, query='riscv OR riscv64 OR rv64 OR rvv')",
+          "github-authenticated search_pull_requests(owner=dcwatson, repo=deflate, query='arm64 OR aarch64 OR wheel OR cibuildwheel')",
+          "github-authenticated pull_request_read(get_comments/get_reviews/get_diff) on #68, #64, #63, #62, #57, #55, #53, #52, #51, #50, #48, #44, #43, #39, #33, #29"
+        ],
+        "sources": [
+          {
+            "finding": "All 41 PRs (4 open: `#69`, `#68`, `#67`, `#64`; 37 closed) were inspected; zero PRs mention RISC-V or `riscv64`.",
+            "url": "https://github.com/dcwatson/deflate/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Open Dependabot PR `#64` proposes bumping `astral-sh/setup-uv` to `v10.0.1` and `pypa/cibuildwheel` to `v4.2.0` across `.github/workflows/build.yml` and `.github/workflows/ci.yml`.",
+            "url": "https://github.com/dcwatson/deflate/pull/64"
+          },
+          {
+            "finding": "Merged PR `#43` by `@henryiii` migrated the project to `scikit-build-core` and CMake with active collaboration from `@dcwatson`.",
+            "url": "https://github.com/dcwatson/deflate/pull/43"
+          },
+          {
+            "finding": "Merged PR `#48` by `@henryiii` adopted the Python 3.11+ Stable ABI and enabled `cibuildwheel` wheel testing.",
+            "url": "https://github.com/dcwatson/deflate/pull/48"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project metadata (`pyproject.toml`, `README.md`, PyPI project URLs) and web search for any standalone project website."
+        },
+        "findings": "No standalone project website exists for `dcwatson/deflate`; its sole homepage is the GitHub repository and its package listing is on PyPI.",
+        "justification": "Authoritative project metadata in `pyproject.toml`, `README.md`, and PyPI lists only `https://github.com/dcwatson/deflate`, and web search confirmed no separate website exists.",
+        "queries": [
+          "Checked pyproject.toml [project.urls] and PyPI metadata for deflate 0.9.0",
+          "pi-web-access web_search: '\"dcwatson\" deflate blog OR mailing list OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `Homepage = \"https://github.com/dcwatson/deflate\"` with no separate website.",
+            "url": "https://github.com/dcwatson/deflate/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only the GitHub repository as Homepage and no external documentation or website URL.",
+            "url": "https://pypi.org/project/deflate/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`dcwatson/deflate` is a thin Python C-extension wrapper around Eric Biggers' `libdeflate` (vendored as a git submodule at v1.26, commit `92e6a0db`), built with `scikit-build-core` and CMake using the Python Stable ABI (`cp311-abi3`) plus `cp310` and free-threaded `cp314t`. On PyPI, the latest release (`0.9.0`) publishes 27 binary wheels for `x86_64`, `aarch64`/`arm64`, and `win32` across Linux (`manylinux_2_17`/`2_28` and `musllinux_1_2`), macOS, and Windows, plus an sdist, with no `riscv64` wheels. There are no upstream RISC-V issues or PRs and no `sw-ecosystem` project report. All direct and transitive build and test dependencies (`scikit-build-core`, `cmake`, `ninja`, `uv`, `pytest`, and pure-Python helpers) already publish pure-Python or official `riscv64` wheels on public PyPI, so the RISE extra index is not required. Local `linux/riscv64` Docker verification compiled `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` cleanly and passed all 57 tests. Because `.github/workflows/build.yml` already uses a native-per-architecture runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-14`), the recommended change is to add `ubuntu-24.04-riscv` to `matrix.os` and upgrade `pypa/cibuildwheel` from `v4.1.0` to `v4.4.0` (which skips `actions/setup-python` on `riscv64` runners and falls back to system `python3`).",
+    "tracking_issue_description_digest": "1336ab26a57941756ae4c58fefd1bafeae5fff50e44df80c49aae5ab70eb8a98"
+  },
+  "digests": {
+    "artifact": "sha256:fce60e863f2ab80ddc6670f7ff1f5e74bd24a40d1e29d3eefd4e158daab389ab"
+  },
+  "evidence_id": "plan-dcwatson--deflate--157-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `dcwatson/deflate`: PyPI 0.9.0 lacks `riscv64` wheels, Docker verification on `linux/riscv64` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` and passed all 57 tests using public PyPI alone, and adding `ubuntu-24.04-riscv` plus bumping `pypa/cibuildwheel` to `v4.4.0` in `.github/workflows/build.yml` matches the existing native-runner matrix precedent (`ubuntu-24.04-arm`)."
+}

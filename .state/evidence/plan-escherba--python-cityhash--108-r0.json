@@ -1,0 +1,879 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "escherba--python-cityhash/108",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v2.23.3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "      - name: Set up Python\n        uses: actions/setup-python@v5\n        with:\n          python-version: '3.9'\n\n      - name: Set up QEMU\n        if: runner.os == 'Linux'\n        # uses: docker/setup-qemu-action@v1.0.1\n        uses: docker/setup-qemu-action@v3\n        with:\n          platforms: arm64\n\n      - name: Build wheels\n        # uses: joerick/cibuildwheel@v1.9.0\n        uses: pypa/cibuildwheel@v2.23.3\n        with:\n          output-dir: wheelhouse\n        env:\n          CIBW_BUILD: '{cp36,cp37,cp38,cp39,cp310,cp311,cp312,cp313,cp314}-{manylinux_x86_64,manylinux_aarch64,win32,win_amd64,macosx_x86_64} {cp39,cp310,cp311,cp312,cp313,cp314}-macosx_arm64'\n          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n          CIBW_ARCHS_LINUX: 'auto aarch64'\n          CIBW_ARCHS_MACOS: 'auto arm64'",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "@@ -22,22 +22,22 @@\n       - name: Set up Python\n         uses: actions/setup-python@v5\n         with:\n-          python-version: '3.9'\n+          python-version: '3.11'\n \n       - name: Set up QEMU\n         if: runner.os == 'Linux'\n         # uses: docker/setup-qemu-action@v1.0.1\n         uses: docker/setup-qemu-action@v3\n         with:\n-          platforms: arm64\n+          platforms: arm64,riscv64\n \n       - name: Build wheels\n         # uses: joerick/cibuildwheel@v1.9.0\n-        uses: pypa/cibuildwheel@v2.23.3\n+        uses: pypa/cibuildwheel@v3.4.1\n         with:\n           output-dir: wheelhouse\n         env:\n-          CIBW_BUILD: '{cp36,cp37,cp38,cp39,cp310,cp311,cp312,cp313,cp314}-{manylinux_x86_64,manylinux_aarch64,win32,win_amd64,macosx_x86_64} {cp39,cp310,cp311,cp312,cp313,cp314}-macosx_arm64'\n+          CIBW_BUILD: '{cp38,cp39,cp310,cp311,cp312,cp313,cp314}-{manylinux_x86_64,manylinux_aarch64,manylinux_riscv64,win32,win_amd64,macosx_x86_64} {cp39,cp310,cp311,cp312,cp313,cp314}-macosx_arm64'\n           CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n-          CIBW_ARCHS_LINUX: 'auto aarch64'\n+          CIBW_ARCHS_LINUX: 'auto aarch64 riscv64'\n           CIBW_ARCHS_MACOS: 'auto arm64'",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macOS-13"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Python-v3.14 support",
+          "minor workflow update (#98)",
+          "update publish workflow (#92)",
+          "add python 3.12 and 3.13 targets to publishing workflow (#90)",
+          "build updates (#71)"
+        ],
+        "observations": "Commits on `master` are almost all squash-merged single commits with short imperative subjects (e.g., `minor workflow update (#98)`, `add python 3.12 and 3.13 targets to publishing workflow (#90)`). 86 of 100 start lowercase and 11 start uppercase, 0 end with a period, 0 use colon prefixes, 28 include a short body, and 0 use `Signed-off-by:` or CLA/DCO trailers.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on master ending at 28696ac34bd3c2c1c98d406216adddc5aee1eb66"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` up to `28696ac34bd3c2c1c98d406216adddc5aee1eb66`: short, concise subjects (median 20 chars, p90 40 chars, max 61 chars), mostly lowercase, no conventional-commit prefixes, no trailing periods, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/escherba/python-cityhash/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 61,
+          "median": 20,
+          "p90": 40
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Provides quick-start contributor workflow using `make env`, `make test`, `make cpp-test`, and documents `cibuildwheel` wheel distribution platforms.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/README.md#development"
+          }
+        ],
+        "instructions": [
+          "Run Python unit tests with `pytest` (or `make test`) to verify changes.",
+          "Keep wheel-distribution workflow changes in `.github/workflows/publish.yml`, leaving `.github/workflows/build.yml` as PR verification (`#95`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`README.md` contains the project's `## Development` section describing local setup (`make env`, `make test`, `make cpp-test`) and distribution via `cibuildwheel` and GitHub Actions.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/README.md#development"
+          },
+          {
+            "finding": "Repository root has no separate `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/escherba/python-cityhash"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/escherba/python-cityhash"
+          },
+          {
+            "finding": "`.github/` contains only the `workflows/` subdirectory and no pull request template files.",
+            "url": "https://github.com/escherba/python-cityhash/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Place wheel-building and architecture target changes in `.github/workflows/publish.yml`, not `.github/workflows/build.yml` (`#95`).",
+          "Keep the PR concise, single-commit friendly, and backed by concrete `linux/riscv64` build and `pytest` verification evidence."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Modify `.github/workflows/publish.yml` (not `build.yml`) for wheel distribution, keep the diff minimal and following existing `cibuildwheel` / QEMU conventions, and document clearly how the change was tested.",
+                "login": "escherba",
+                "review_urls": [
+                  "https://github.com/escherba/python-cityhash/pull/95#issuecomment-3146718397",
+                  "https://github.com/escherba/python-cityhash/pull/98"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Keep `README.md` concise and accurate to the actual published wheel platforms under `### Distribution`.",
+                "login": "escherba",
+                "review_urls": [
+                  "https://github.com/escherba/python-cityhash/pull/96",
+                  "https://github.com/escherba/python-cityhash/pull/83"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow .github/workflows/publish.yml",
+          "git log --follow README.md",
+          "escherba/python-cityhash PRs #99, #98, #95, #92, #90, #71"
+        ],
+        "sources": [
+          {
+            "finding": "`@escherba` reviewed `.github/workflows/publish.yml` vs `build.yml` boundaries and requested wheel changes target `publish.yml`.",
+            "url": "https://github.com/escherba/python-cityhash/pull/95#issuecomment-3146718397"
+          },
+          {
+            "finding": "`@escherba` authored and merged `.github/workflows/publish.yml` updates (`ubuntu-24.04`, `pypa/cibuildwheel@v2.23.3`).",
+            "url": "https://github.com/escherba/python-cityhash/pull/98"
+          },
+          {
+            "finding": "`@escherba` authored and merged `README.md` updates alongside release changes.",
+            "url": "https://github.com/escherba/python-cityhash/pull/96"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "escherba--python-cityhash/108",
+    "dependency_graph": {
+      "assessment": "`cityhash` 0.4.10 has zero runtime dependencies and zero recorded reverse-dependency edges in `project-graph`, matching `setup.py` and `pyproject.toml`.\n\n- Runtime dependencies: none in either `project-graph` or `setup.py` (`install_requires` is absent).\n- Build dependencies (from `pyproject.toml`, not modeled as runtime edges in `project-graph`): `Cython`, `py-cpuinfo`, `setuptools`, `wheel`, all available as `py3-none-any` wheels on public PyPI.\n- Test dependencies (from `pyproject.toml` `[tool.cibuildwheel]` and `.github/workflows/publish.yml`): `pytest` (plus pure-Python transitive deps `iniconfig`, `packaging`, `pluggy`, `pygments`), all available as `py3-none-any` wheels on public PyPI.\n- Reverse dependencies: SPARQL queries against `<https://packagegraph.github.io/d/pkg/pypi/index/any/cityhash>` returned 0 non-version edges (packagegraph indexes package metadata and wheels without reverse-dependency edges for this package).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cityhash",
+      "query": {
+        "query": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cityhash/0.4.10> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#producedBinary> && ?p != <https://purl.org/packagegraph/ontology/pypi#classifierString>) } LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "p",
+            "o"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/cityhash/0.4.10"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#hasVersion"
+              }
+            },
+            {
+              "o": {
+                "type": "literal",
+                "value": "https://github.com/escherba/python-cityhash"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#homepage"
+              }
+            },
+            {
+              "o": {
+                "type": "literal",
+                "value": ">=3.6"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/pypi#requiresPython"
+              }
+            },
+            {
+              "o": {
+                "type": "literal",
+                "value": "Python bindings for CityHash and FarmHash"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#description"
+              }
+            },
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/distro/pypi"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#partOfDistribution"
+              }
+            },
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#Package"
+              },
+              "p": {
+                "type": "uri",
+                "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+              }
+            },
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/pypi#PythonPackage"
+              },
+              "p": {
+                "type": "uri",
+                "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+              }
+            },
+            {
+              "o": {
+                "type": "literal",
+                "value": "cityhash"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#packageName"
+              }
+            },
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cityhash"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isVersionOf"
+              }
+            },
+            {
+              "o": {
+                "type": "literal",
+                "value": "MIT"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#licenseName"
+              }
+            },
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://spdx.org/licenses/MIT"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#hasLicense"
+              }
+            },
+            {
+              "o": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+                "type": "literal",
+                "value": "false"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/pypi#yanked"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cityhash` (`escherba/python-cityhash`) provides Cython/C++ bindings for Google CityHash and FarmHash with zero runtime dependencies.",
+      "PyPI 0.4.10 ships `x86_64`, `aarch64`, `macosx`, and Windows wheels (`cp36`-`cp313`), but no `linux/riscv64` wheels.",
+      "Docker verification on `linux/riscv64` confirmed `setup.py` compiles cleanly with `g++` and passes 37/37 applicable `pytest` tests (4 x86-64 CRC tests skipped).",
+      "Decision: `develop` (`configuration_integration`) adding `manylinux_riscv64` to `.github/workflows/publish.yml` via shared `ubuntu-24.04` + QEMU.",
+      "All build and test dependencies (`Cython`, `py-cpuinfo`, `setuptools`, `wheel`, `pytest`) install as pure-Python wheels from public PyPI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Eugene Scherba (`@escherba`)",
+        "role": "Repository owner, sole active maintainer, and PyPI release publisher of `escherba/python-cityhash`.",
+        "sources": [
+          "https://github.com/escherba/python-cityhash/blob/master/setup.py",
+          "https://github.com/escherba/python-cityhash/pull/95#issuecomment-3146718397",
+          "https://github.com/escherba/python-cityhash/issues/88#issuecomment-2763012274"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use `setuptools` via `pyproject.toml` (`build-backend = \"setuptools.build_meta\"`, `requires = [\"Cython\", \"py-cpuinfo\", \"setuptools\", \"wheel\"]`) and `setup.py`.\n\n- PR verification workflow (`.github/workflows/build.yml`): runs `pip install --upgrade --upgrade-strategy eager setuptools wheel`, `pip install --upgrade --upgrade-strategy eager -r requirements.txt`, `python setup.py build_ext --inplace`, `pip install -e .`, and `python -m pytest` on `windows-latest`, `macos-latest`, and `ubuntu-latest` with Python 3.14.\n- Wheel build and test workflow (`.github/workflows/publish.yml`): runs `pypa/cibuildwheel` with `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: 'pytest -s {project}/tests'` on `ubuntu-24.04` (x86_64 and QEMU aarch64), `windows-2022`, and `macOS-13`.\n- Verified on `linux/riscv64` Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): `python setup.py build_ext --inplace`, `pip install --no-build-isolation --no-deps -e .`, and `python -m pytest -v` succeeded with 37 passed and 4 skipped (`tests/test_cityhashcrc.py`).",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `0.4.10` on `https://pypi.org/simple/cityhash/` ships 43 wheels (`cp36`-`cp313` for `manylinux_2_17_x86_64.manylinux2014_x86_64`, `manylinux_2_17_aarch64.manylinux2014_aarch64`, `macosx_10_9_x86_64`/`macosx_10_13_x86_64`, `macosx_11_0_arm64` for `cp39`-`cp313`, `win32`, `win_amd64`) and `cityhash-0.4.10.tar.gz`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "cityhash",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cityhash/"
+        },
+        {
+          "evidence": "Anaconda package page and `conda-forge/python-cityhash-feedstock` (`conda-forge.yml` and `recipe/meta.yaml`) publish `0.4.10` for `linux-64`, `osx-64`, `osx-arm64`, and `win-64` only.",
+          "kind": "distribution_package",
+          "name": "conda-forge/python-cityhash",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/python-cityhash"
+        },
+        {
+          "evidence": "GitHub Releases only exist up to tag `0.4.0` (2022-01-06) with source archives only; releases `0.4.1` through `0.4.10` are published directly to PyPI without GitHub release assets.",
+          "kind": "github_release",
+          "name": "escherba/python-cityhash releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/escherba/python-cityhash/releases"
+        },
+        {
+          "evidence": "Downstream `riseproject-dev/python-wheels` builds and publishes unofficial `cityhash-0.4.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `cityhash-0.4.10-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` from commit `28696ac34bd3c2c1c98d406216adddc5aee1eb66`.",
+          "kind": "other",
+          "name": "RISE downstream wheel index (cityhash)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cityhash/"
+        }
+      ],
+      "riscv64_toolchain": "C++11 compilation on `linux/riscv64` uses standard GCC (`g++` in `manylinux_2_39_riscv64` containers and `riscv64-linux-gnu-g++` on Ubuntu 24.04 riscv64). `src/city.cc` and `src/farm.cc` are portable little-endian C++ with no x86-only assumptions outside `#ifdef __SSE4_2__`, `#ifdef __AES__`, and `#if defined(__x86_64__)` guards. `pypa/cibuildwheel` supports `manylinux_riscv64` (`manylinux_2_39_riscv64`) out of the box since `v3.1.2` (`cp38`-`cp314` in `v3.4.1`; `cp39`-`cp315` in `v4.4.0`). All build and test dependencies (`Cython`, `py-cpuinfo`, `setuptools`, `wheel`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) have `py3-none-any` pure-Python wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish.yml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `.github/workflows/publish.yml` and `README.md` updates on the development branch.",
+        "Trigger `.github/workflows/publish.yml` via `workflow_dispatch` on the fork (or run `cibuildwheel` locally for `manylinux_riscv64`) to verify wheel builds and `pytest` execution for `cp38`-`cp314` `manylinux_riscv64` without regressions on `x86_64` and `aarch64`.",
+        "Verify `build.yml` remains green on PR checks and prepare a clean single-commit upstream PR with full verification evidence."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/publish.yml` controls the `cibuildwheel` wheel-build matrix, QEMU platforms, host Python version, and `cibuildwheel` action version. `setup.py` and `pyproject.toml` require no changes because `setup.py` already checks `TARGET_ARCH == \"x86_64\"` for SSE4.2/AES/`cityhashcrc`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/publish.yml` runs `CIBW_TEST_COMMAND: 'pytest -s {project}/tests'` inside each built `manylinux_riscv64` container. `tests/test_cityhash.py`, `tests/test_farmhash.py`, and `tests/test_cityhashcrc.py` require no changes (37 passed, 4 skipped on `linux/riscv64`). `.github/workflows/build.yml` is PR-only x64 verification and should not be modified per `#95`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/publish.yml` downloads all `cibw-*` artifacts and uploads them via `pypa/gh-action-pypi-publish@release/v1`, so `manylinux_riscv64` wheels built in `build_wheels` are automatically included in PyPI releases with no changes to the `publish` job.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `pyproject.toml`, and `MANIFEST.in` already package portable C++/Cython sources and set `python_requires='>=3.6'` without architecture restrictions; no packaging metadata changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` (`### Distribution`) enumerates the distributed wheel platforms (`windows-amd64`, `ubuntu-x86`, `linux-x86_64`, `linux-aarch64`, and `macosx-x86_64`) and should add `linux-riscv64`.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/city.cc`, `src/farm.cc`, `src/cityhash.pyx`, and `src/farmhash.pyx` compile cleanly on `linux/riscv64` using portable little-endian C++ paths (`#ifdef __SSE4_2__`, `#ifdef __AES__`, and `#if defined(__x86_64__)` are cleanly inactive on riscv64), verified in the `linux/riscv64` Docker container.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream `escherba/python-cityhash` already compiles and passes its test suite cleanly on `linux/riscv64` without any C++, Cython, or `setup.py` modifications (verified in the `linux/riscv64` Docker container: `setup.py build_ext --inplace` succeeded using `riscv64-linux-gnu-g++` and `pytest -v` passed 37 tests with the 4 optional x86-64 SSE4.2 `cityhashcrc` tests skipped). All build and test dependencies (`Cython`, `py-cpuinfo`, `setuptools`, `wheel`, `pytest`, and pytest's pure-Python transitive dependencies) install directly from public PyPI as `py3-none-any` wheels, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is required.\n\nFollowing the existing Linux architecture precedent in `.github/workflows/publish.yml` (shared `ubuntu-24.04` runner using `docker/setup-qemu-action@v3` and `CIBW_ARCHS_LINUX: 'auto aarch64'`, introduced in `#71` and updated in `#98`), `riscv64` should be added to the same shared QEMU job rather than introducing a separate `ubuntu-24.04-riscv` runner row. Because `pypa/cibuildwheel@v2.23.3` predates `riscv64` support (added in `v3.1.2`), the workflow must upgrade `pypa/cibuildwheel` to `v3.4.1` and bump host `actions/setup-python@v5` from `'3.9'` to `'3.11'` (the minimum host Python for `cibuildwheel` v3+). Choosing `v3.4.1` over `v4.4.0` preserves `cp38` wheel builds while dropping only long-EOL `cp36`/`cp37` and simultaneously enabling the `cp314` target that `@escherba` already added in `#99` (requested in `#100`). Adding `riscv64` to `docker/setup-qemu-action@v3` `platforms`, `CIBW_ARCHS_LINUX`, and `CIBW_BUILD` completes wheel building and testing (`pytest -s {project}/tests`) for `manylinux_riscv64`, and `README.md` can be updated to list `linux-riscv64` under `### Distribution`. Per `@escherba`'s explicit guidance in `#95`, `.github/workflows/build.yml` is left untouched.",
+      "required_changes": [
+        "In `.github/workflows/publish.yml`, bump `actions/setup-python@v5` `python-version` from `'3.9'` to `'3.11'` (required by `cibuildwheel` v3+).",
+        "In `.github/workflows/publish.yml`, update `docker/setup-qemu-action@v3` `platforms` from `arm64` to `arm64,riscv64`.",
+        "In `.github/workflows/publish.yml`, upgrade `pypa/cibuildwheel@v2.23.3` to `pypa/cibuildwheel@v3.4.1`.",
+        "In `.github/workflows/publish.yml`, add `riscv64` to `CIBW_ARCHS_LINUX` (`'auto aarch64 riscv64'`) and `manylinux_riscv64` to `CIBW_BUILD` (`cp38`-`cp314`), dropping EOL `cp36`/`cp37` unsupported by `cibuildwheel` v3.",
+        "In `README.md`, add `linux-riscv64` to the list of distributed wheel platforms under `### Distribution`."
+      ],
+      "risks": [
+        "Upgrading `pypa/cibuildwheel` from `v2.23.3` to `v3.4.1` drops EOL Python 3.6 and 3.7 wheel builds; note this tradeoff clearly in the PR description (while highlighting that it also unlocks Python 3.14 wheels requested in `#100`).",
+        "Running `cibuildwheel` for `x86_64`, `aarch64`, and `riscv64` under QEMU on one `ubuntu-24.04` job increases Linux job duration, though `cityhash` compiles only two small C++ extensions (`city.cc` and `farm.cc`) so total runtime should stay well within GitHub Actions limits.",
+        "`publish.yml` is `workflow_dispatch`-only, so the `publish` job will fail on a fork without PyPI credentials while `build_wheels` and `build_sdist` verify wheel creation and testing."
+      ],
+      "why": [
+        "`cityhash` 0.4.10 builds and passes 37/37 applicable `pytest` tests on `linux/riscv64` with zero source changes.",
+        "Every build and test dependency is on public PyPI as a `py3-none-any` wheel, so upstream CI needs no `pypi.riseproject.dev` index.",
+        "A 5-line update to `.github/workflows/publish.yml` adds `manylinux_riscv64` on the existing shared `ubuntu-24.04` + QEMU path."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, and web search for any official project blog or release announcements."
+        },
+        "findings": "No official project blog exists for `escherba/python-cityhash`.",
+        "justification": "Verified from `README.md`, PyPI metadata, and web search that `escherba/python-cityhash` has no project blog or external announcement channel.",
+        "queries": [
+          "Inspect README.md and repository files for blog links",
+          "pi-web-access web_search('\"python-cityhash\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no links to an official project blog or announcement feed.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/README.md"
+          },
+          {
+            "finding": "Project has no external blog or release announcement site; minor release notes appear only in GitHub PRs and commits.",
+            "url": "https://github.com/escherba/python-cityhash/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 2 active GitHub Actions workflows in the checkout, queried GitHub Actions workflow run history via github-authenticated, and traced workflow changes across PRs #71, #80, #90, #92, #95, #98, and #99."
+        },
+        "findings": "GitHub Actions currently retains 0 past workflow runs for `build.yml` and `publish.yml` (the most recent commits were in October 2025, past default log retention). Workflow history from git and PRs shows a consistent shared-runner + QEMU topology in `publish.yml`: Linux wheels (`x86_64` and `aarch64`) are built on a single `ubuntu-24.04` job using `docker/setup-qemu-action@v3` and `pypa/cibuildwheel`. There are no `github.repository == ...` fork guards preventing `build_wheels` or `build_sdist` from running via `workflow_dispatch` on a fork (only the downstream `publish` job requires the PyPI environment/token). Upgrading `pypa/cibuildwheel@v2.23.3` to `v3.4.1` (and host `python-version` from `'3.9'` to `'3.11'`) is technically required because `v2.23.3` predates `riscv64` support.",
+        "queries": [
+          "github-authenticated actions_list(escherba/python-cityhash, list_workflows)",
+          "github-authenticated actions_list(escherba/python-cityhash, list_workflow_runs, build.yml / publish.yml)",
+          "Read ./fork/.github/workflows/build.yml and ./fork/.github/workflows/publish.yml",
+          "git -C ./fork log --no-merges -n 100"
+        ],
+        "sources": [
+          {
+            "finding": "Manual `workflow_dispatch` workflow with `build_wheels` (`ubuntu-24.04`, `windows-2022`, `macOS-13`), `build_sdist`, and `publish` (`pypa/gh-action-pypi-publish@release/v1`). Uses `actions/setup-python@v5` (`3.9`), `docker/setup-qemu-action@v3` (`platforms: arm64`), and `pypa/cibuildwheel@v2.23.3` with `CIBW_ARCHS_LINUX: 'auto aarch64'`. No fork guards on `build_wheels` or `build_sdist`.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "PR and `master` push verification workflow running `pytest` on `windows-latest`, `macos-latest`, and `ubuntu-latest` (`architecture: x64`, Python 3.14). Does not build wheels.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/.github/workflows/build.yml"
+          },
+          {
+            "finding": "`cibuildwheel` enabled `riscv64` by default starting in `v3.1.2` (after dropping Python 3.6/3.7 and requiring host Python 3.11+ in `v3.0.0`). `v2.23.3` in upstream `publish.yml` does not support `riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/releases/tag/v3.1.2"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v3.4.1` supports `cp38`-`cp314` for `manylinux_riscv64` (`manylinux_2_39_riscv64`), preserving `cp38` compatibility while enabling both `riscv64` and `cp314`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.4.1/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and build-configuration file in the repository checkout and verified the complete root directory listing via GitHub API."
+        },
+        "findings": "All project documentation lives in `README.md`; there is no `docs/` directory, `CONTRIBUTING.md`, or `CODEOWNERS`. `README.md` explicitly enumerates the distributed wheel platforms under `### Distribution`, so adding `linux-riscv64` there keeps documentation aligned with `.github/workflows/publish.yml`. `setup.py` and `pyproject.toml` already support non-x86 64-bit Linux targets cleanly.",
+        "highlights": [
+          "All docs live in `README.md` (no `docs/` or `CONTRIBUTING.md`); `### Distribution` lists supported wheel platforms and should add `linux-riscv64`.",
+          "`setup.py` already gates SSE4.2, AES, and `cityhashcrc` behind `TARGET_ARCH == \"x86_64\"` and falls back cleanly on `riscv64`."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/setup.py, ./fork/pyproject.toml, ./fork/Makefile, ./fork/python.mk, ./fork/cpp.mk, ./fork/MANIFEST.in, ./fork/requirements.txt",
+          "github-authenticated get_file_contents(escherba/python-cityhash, /)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install cityhash`, `conda install -c conda-forge python-cityhash`), local Make workflow (`make env`, `make test`, `make cpp-test`), x86-64 SSE4.2 notes, and lists PyPI wheel platforms (`windows-amd64`, `ubuntu-x86`, `linux-x86_64`, `linux-aarch64`, `macosx-x86_64`) under `### Distribution`.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/README.md"
+          },
+          {
+            "finding": "Declares `python_requires='>=3.6'`, reads `TARGET_ARCH = os.environ.get('AUDITWHEEL_ARCH', platform.machine())`, and enables `-msse4.2`, `-maes`, and `cityhashcrc` only when `TARGET_ARCH == 'x86_64'` and `BITS == 64`.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/setup.py"
+          },
+          {
+            "finding": "Declares `setuptools.build_meta` with build requirements `Cython`, `py-cpuinfo`, `setuptools`, `wheel`, pytest options, and `[tool.cibuildwheel] test-requires = \"pytest\"`.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml for cityhash and python-cityhash."
+        },
+        "findings": "No ecosystem report exists for `escherba/python-cityhash` or `cityhash` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full 584-entry `project-reports` directory listing and `projects.yml` in `riseproject-dev/sw-ecosystem` with zero matches for `cityhash` or `python-cityhash`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains 0 entries matching `cityhash` or `python-cityhash`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains 0 matches for `cityhash` or `python-cityhash`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, setup.py, GitHub issues/PRs, and web search for any project mailing list or forum."
+        },
+        "findings": "No mailing list exists for `escherba/python-cityhash`; GitHub Issues and PRs are the sole communication channel.",
+        "justification": "Verified from `README.md`, `setup.py`, and repository history that this single-maintainer project uses GitHub Issues/PRs exclusively and has no mailing list.",
+        "queries": [
+          "Inspect README.md, setup.py, and GitHub repository for mailing list links",
+          "pi-web-access web_search('\"python-cityhash\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, Discourse, or external discussion channel; development and support occur on GitHub.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/README.md"
+          },
+          {
+            "finding": "All user requests and maintainer responses (wheel builds, platform support, bug reports) are conducted directly in GitHub Issues and PRs.",
+            "url": "https://github.com/escherba/python-cityhash/issues"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all external contributor PR discussions (#95, #26, #19, #16, #13) and wheel-request issue threads (#94, #88, #70) to identify maintainers and their stated review constraints."
+        },
+        "findings": "Eugene Scherba (`@escherba`) is the sole owner and maintainer of `escherba/python-cityhash`. He reviews PRs via issue comments rather than formal GitHub review threads, merges small and self-contained fixes promptly, and explicitly requires wheel-build changes to go in `.github/workflows/publish.yml` rather than `.github/workflows/build.yml`.",
+        "highlights": [
+          "Eugene Scherba (`@escherba`) is the sole maintainer and reviews via PR comments.",
+          "In `#95`, `@escherba` explicitly stated wheel-distribution changes belong in `.github/workflows/publish.yml`, not `.github/workflows/build.yml`.",
+          "Keep the PR small, self-contained, and verified with concrete `linux/riscv64` build/test evidence (`#70`, `#88`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(escherba/python-cityhash, 95/26/19/16/13, get_comments + get_reviews)",
+          "github-authenticated issue_read(escherba/python-cityhash, 94/88/70, get_comments)",
+          "git -C ./fork log --no-merges --format='%H|%an|%s' -n 120"
+        ],
+        "sources": [
+          {
+            "finding": "`@escherba` explicitly distinguished `build.yml` (PR verification only) from `publish.yml` (building and distributing wheels) and asked contributors to target `publish.yml` for wheel distribution changes.",
+            "url": "https://github.com/escherba/python-cityhash/pull/95#issuecomment-3146718397"
+          },
+          {
+            "finding": "`@escherba` welcomed the detailed `aarch64` bug report, verified the fix under Docker `--platform linux/aarch64`, and published `aarch64` wheels.",
+            "url": "https://github.com/escherba/python-cityhash/issues/70#issuecomment-1236186242"
+          },
+          {
+            "finding": "`@escherba` noted he maintains `python-cityhash` alongside a full-time job and appreciates straightforward, self-contained workflow updates.",
+            "url": "https://github.com/escherba/python-cityhash/issues/88#issuecomment-2763012274"
+          },
+          {
+            "finding": "`@escherba` promptly merged a minimal, focused external PR (`mossman`) fixing `py-cpuinfo` handling for non-x86 architectures.",
+            "url": "https://github.com/escherba/python-cityhash/pull/19"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI, RISE simple index, Conda-Forge feedstock/channel, GitHub Releases, and every direct and transitive build/test dependency wheel tag on both PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`cityhash` is officially released on PyPI (via `.github/workflows/publish.yml`) and redistributed on Conda-Forge (`conda-forge/python-cityhash-feedstock`). Neither channel ships `linux/riscv64` artifacts today. Every direct and transitive build and test dependency (`Cython`, `py-cpuinfo`, `setuptools`, `wheel`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) is available on public PyPI as a `py3-none-any` wheel, verified by installing and building inside the `linux/riscv64` Docker container without `PIP_EXTRA_INDEX_URL`.",
+        "queries": [
+          "pi-web-access fetch_content('https://pypi.org/simple/cityhash/', mode='raw') + get_search_content tail",
+          "pi-web-access fetch_content('https://pypi.riseproject.dev/simple/cityhash/', mode='raw')",
+          "pi-web-access fetch_content('https://pypi.org/simple/{cython,pytest,setuptools,wheel}/', mode='raw') + fetch_content('https://pypi.org/pypi/py-cpuinfo/json', mode='raw')",
+          "pi-web-access fetch_content('https://pypi.riseproject.dev/simple/{cython,py-cpuinfo,pytest,setuptools,wheel}/', mode='raw')",
+          "github-authenticated get_file_contents(conda-forge/python-cityhash-feedstock, conda-forge.yml + recipe/meta.yaml)",
+          "pi-web-access fetch_content('https://anaconda.org/conda-forge/python-cityhash', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest version `0.4.10` publishes 43 wheels (`cp36`-`cp313` for `manylinux_2_17_x86_64.manylinux2014_x86_64`, `manylinux_2_17_aarch64.manylinux2014_aarch64`, `macosx`, `win32`, `win_amd64`) plus `cityhash-0.4.10.tar.gz`; zero `riscv64` wheels and zero `cp314` wheels.",
+            "url": "https://pypi.org/simple/cityhash/"
+          },
+          {
+            "finding": "RISE index publishes unofficial `cityhash-0.4.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `cityhash-0.4.10-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/cityhash/"
+          },
+          {
+            "finding": "Public PyPI ships `cython-3.3.2-py3-none-any.whl` (pure-Python fallback wheel, no `riscv64` binary wheel needed; verified installable on `linux/riscv64` in Docker). RISE index also hosts `cython-3.3.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, but public PyPI alone suffices.",
+            "url": "https://pypi.org/simple/cython/"
+          },
+          {
+            "finding": "Latest release `9.0.0` publishes `py_cpuinfo-9.0.0-py3-none-any.whl` (pure-Python wheel).",
+            "url": "https://pypi.org/pypi/py-cpuinfo/json"
+          },
+          {
+            "finding": "Latest release `9.2.0` publishes `pytest-9.2.0-py3-none-any.whl`; all transitive dependencies (`iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`, `pygments-2.21.0`) also publish `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/simple/pytest/"
+          },
+          {
+            "finding": "Conda-Forge builds `python-cityhash` 0.4.10 from the PyPI sdist for `linux-64`, `osx-64`, `osx-arm64`, and `win-64` only (`linux-riscv64` is absent).",
+            "url": "https://github.com/conda-forge/python-cityhash-feedstock/blob/main/recipe/meta.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, all 4 history conversation entries, verified 0 additional live comments on riseproject-dev/porting-agent#108, and read the linked downstream recipe and package manifest in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#108` has no follow-up comments or prior plans/attempts in `history.json`. The command authority (`@luhenry`) requested upstreaming riscv64 wheel support for `cityhash` (`escherba/python-cityhash`), noting it is a Level-0 candidate that builds cleanly downstream in `riseproject-dev/python-wheels` with zero source patches and no dependency on `pypi.riseproject.dev`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent, 108, get_comments)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-cityhash.yml)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, docs/packages/cityhash.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) identifying `escherba/python-cityhash` (`cityhash` 0.4.10) as a Level-0 riscv64 upstreaming candidate whose build, runtime, and test dependencies are available on public PyPI without `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/108"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `cityhash` 0.4.10 from upstream commit `28696ac34bd3c2c1c98d406216adddc5aee1eb66` using `cibuildwheel` with `cibw-test-requires: pytest` and `cibw-test-command: pytest -s {project}/tests` and no patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cityhash.yml"
+          },
+          {
+            "finding": "Confirms downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels built for `cityhash` 0.4.10 on CPython 3.12 and 3.13.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cityhash.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the complete upstream issue corpus (all 10 issues total: 3 open, 7 closed; hasNextPage=false), ran targeted RISC-V and architecture searches, and read all wheel/platform issues (#100, #94, #88, #70) and their comments."
+        },
+        "findings": "There are zero RISC-V/riscv64 issues in `escherba/python-cityhash`. Past platform requests show `@escherba` is receptive to adding architecture support (`#70` for `aarch64`) and new Python targets (`#88`, `#100`) when given clean, working workflow updates, while preferring minimal maintenance overhead because he maintains the repo in his spare time.",
+        "queries": [
+          "github-authenticated list_issues(escherba/python-cityhash, state=all, perPage=100)",
+          "github-authenticated list_issues(escherba/python-cityhash, state=OPEN, perPage=100)",
+          "github-authenticated list_issues(escherba/python-cityhash, state=CLOSED, perPage=100)",
+          "github-authenticated search_issues(escherba/python-cityhash, 'riscv riscv64 rv64')",
+          "github-authenticated search_issues(escherba/python-cityhash, 'aarch64 arm64 wheel linux')",
+          "github-authenticated issue_read(escherba/python-cityhash, 100/94/88/70, get + get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "User requested `aarch64` wheels and reported `-maes` compilation failure on `linux/aarch64`; `@escherba` fixed `setup.py` to fall back to `platform.machine()` when `AUDITWHEEL_ARCH` is unset and published `aarch64` wheels.",
+            "url": "https://github.com/escherba/python-cityhash/issues/70"
+          },
+          {
+            "finding": "Users requested Python 3.12 and 3.13 wheels; `@escherba` updated `publish.yml` and released them, noting PyPI/GitHub workflow changes take time because he maintains the project alongside a full-time job.",
+            "url": "https://github.com/escherba/python-cityhash/issues/88"
+          },
+          {
+            "finding": "User requested Alpine (musl) wheels; closed after `@escherba` verified source installation on `python:3.11-alpine` worked following Cython 3.1 fixes in `#96`.",
+            "url": "https://github.com/escherba/python-cityhash/issues/94"
+          },
+          {
+            "finding": "Open issue requesting Python 3.14 wheels on PyPI; despite PR `#99` adding `cp314` to `CIBW_BUILD`, `cibuildwheel@v2.23.3` does not support `cp314` and no `cp314` wheels were published for `0.4.10`.",
+            "url": "https://github.com/escherba/python-cityhash/issues/100"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 90 pull requests in escherba/python-cityhash (page 1 returned 90, page 2 returned 0), ran RISC-V and architecture/wheel searches, and read all architecture, workflow, and external contributor PRs."
+        },
+        "findings": "There are zero RISC-V/riscv64 pull requests in `escherba/python-cityhash`. Of 90 total PRs, 82 were authored by `@escherba` and 8 by external contributors (6 merged, 2 closed unmerged). The closed Alpine PR (`#95`) provides a critical architectural constraint from `@escherba`: wheel-building changes belong exclusively in `.github/workflows/publish.yml`, never by repurposing `.github/workflows/build.yml`. Prior `aarch64` support (`#71`) established the shared `ubuntu-24.04` + `docker/setup-qemu-action` + `pypa/cibuildwheel` pattern.",
+        "queries": [
+          "github-authenticated list_pull_requests(escherba/python-cityhash, state=all, page=1..2, perPage=100)",
+          "github-authenticated search_pull_requests(escherba/python-cityhash, 'riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(escherba/python-cityhash, 'arm64 OR aarch64 OR wheel OR cibuildwheel OR linux OR alpine')",
+          "github-authenticated pull_request_read(escherba/python-cityhash, 99/98/96/95/92/90/71/26/19/16/13, get + comments + reviews + files)"
+        ],
+        "sources": [
+          {
+            "finding": "External PR attempting to add Alpine wheel builds was closed unmerged; `@escherba` explained that `build.yml` is solely for PR verification and `publish.yml` is the workflow for building and distributing wheels.",
+            "url": "https://github.com/escherba/python-cityhash/pull/95"
+          },
+          {
+            "finding": "`@escherba` updated `publish.yml` (`docker/setup-qemu-action`, `pypa/cibuildwheel`, `CIBW_ARCHS_LINUX: 'auto aarch64'`) and `setup.py` (`TARGET_ARCH = os.environ.get('AUDITWHEEL_ARCH', platform.machine())`) to support `aarch64` builds.",
+            "url": "https://github.com/escherba/python-cityhash/pull/71"
+          },
+          {
+            "finding": "`@escherba` updated `publish.yml` runners to `ubuntu-24.04` and `pypa/cibuildwheel` to `v2.23.3`.",
+            "url": "https://github.com/escherba/python-cityhash/pull/98"
+          },
+          {
+            "finding": "`@escherba` bumped version to `0.4.10`, regenerated Cython `.cpp` files with Cython 3.1.4, and added `cp314` to `build.yml` and `publish.yml`.",
+            "url": "https://github.com/escherba/python-cityhash/pull/99"
+          },
+          {
+            "finding": "External PR by `@mossman` merged by `@escherba` to catch `py-cpuinfo` exceptions so non-x86 and ARM architectures compile cleanly without SSE4.2.",
+            "url": "https://github.com/escherba/python-cityhash/pull/19"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata, setup.py, README.md, PyPI project URLs, and web search results for any separate project website."
+        },
+        "findings": "No separate project website exists; both `setup.py` and PyPI point directly to the GitHub repository.",
+        "justification": "Verified from `setup.py`, `README.md`, and PyPI metadata that `escherba/python-cityhash` has no standalone website outside GitHub and PyPI.",
+        "queries": [
+          "Inspect setup.py URL and PyPI metadata for cityhash",
+          "pi-web-access web_search('\"python-cityhash\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "`URL` is set directly to `https://github.com/escherba/python-cityhash` with no external documentation site.",
+            "url": "https://github.com/escherba/python-cityhash/blob/master/setup.py"
+          },
+          {
+            "finding": "PyPI project URLs list only `Homepage: https://github.com/escherba/python-cityhash` and the GitHub tarball download URL.",
+            "url": "https://pypi.org/project/cityhash/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`escherba/python-cityhash` (PyPI distribution `cityhash`, latest release `0.4.10`) provides Cython/C++ Python bindings for Google CityHash and FarmHash with zero runtime dependencies. PyPI currently distributes binary wheels for `manylinux_x86_64`, `manylinux_aarch64`, `macosx_x86_64`, `macosx_arm64`, `win32`, and `win_amd64` (CPython 3.6-3.13), plus a source distribution, but no `linux/riscv64` wheels.\n\nNo upstream C++ or `setup.py` changes are needed: `src/city.cc` and `src/farm.cc` compile portable little-endian C++ code on non-x86 architectures, `setup.py` already gates SSE4.2, AES, and the optional `cityhashcrc` extension behind `TARGET_ARCH == \"x86_64\"`, and `tests/test_cityhashcrc.py` skips cleanly when `cityhashcrc` is absent. Verified directly in the `linux/riscv64` reproduction container: `Cython`, `py-cpuinfo`, `setuptools`, `wheel`, and `pytest` all install from public PyPI as `py3-none-any` wheels, `setup.py build_ext --inplace` compiles cleanly with `riscv64-linux-gnu-g++`, and `python -m pytest -v` passes 37 tests with 4 optional CRC tests skipped.\n\nThe wheel-building workflow `.github/workflows/publish.yml` already uses a shared `ubuntu-24.04` runner with `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v2.23.3` (`CIBW_ARCHS_LINUX: 'auto aarch64'`). Adding `riscv64` requires upgrading `pypa/cibuildwheel` to `v3.4.1` (first major series with `riscv64` support, introduced in `v3.1.2`), bumping the host `actions/setup-python@v5` version from `3.9` to `3.11` as required by `cibuildwheel` v3+, adding `riscv64` to `docker/setup-qemu-action@v3` `platforms`, adding `riscv64` to `CIBW_ARCHS_LINUX`, and adding `manylinux_riscv64` to `CIBW_BUILD`. `README.md` also lists supported wheel platforms and can be updated to include `linux-riscv64`.",
+    "tracking_issue_description_digest": "2c4e25ca031c147554f02488129b14592e63192255c7b95b689b23413d07e2ac"
+  },
+  "digests": {
+    "artifact": "sha256:a6a0271aa8af46db11d0faffca5eccaee1bf2f3c3813103d57112deac6ab8ef8"
+  },
+  "evidence_id": "plan-escherba--python-cityhash--108-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and linux/riscv64 Docker verification for escherba/python-cityhash (cityhash 0.4.10). Source compiles cleanly with riscv64-linux-gnu-g++ and passes 37/37 applicable pytest tests (4 x86-64 CRC tests skipped) using public PyPI pure-Python wheels only. Recommended decision: develop (configuration_integration) scoped to .github/workflows/publish.yml and README.md to upgrade cibuildwheel to v3.4.1 and add manylinux_riscv64 on the existing shared ubuntu-24.04 + QEMU path."
+}

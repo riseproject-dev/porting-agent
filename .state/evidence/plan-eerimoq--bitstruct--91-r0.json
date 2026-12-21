@@ -1,0 +1,806 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n          - os: ubuntu-24.04-arm\n            architectures: auto armv7l\n          - os: macos-15-intel\n          - os: macos-15 # arm64\n          - os: windows-latest\n          - os: windows-11-arm\n      fail-fast: false",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -17,6 +17,7 @@ jobs:\n           - os: ubuntu-latest\n           - os: ubuntu-24.04-arm\n             architectures: auto armv7l\n+          - os: ubuntu-24.04-riscv\n           - os: macos-15-intel\n           - os: macos-15 # arm64\n           - os: windows-latest\n@@ -25,13 +26,8 @@ jobs:\n     steps:\n       - uses: actions/checkout@v4\n \n-      # Used to host cibuildwheel\n-      - uses: actions/setup-python@v4\n-        with:\n-          python-version: \"3.11\"\n-\n-      - name: Install cibuildwheel\n-        run: python -m pip install cibuildwheel\n-\n       - name: Build wheels\n-        run: python -m cibuildwheel --output-dir wheelhouse\n+        uses: pypa/cibuildwheel@v4\n         env:\n           CIBW_ARCHS: ${{ matrix.architectures || 'auto' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v4 (python-version: 3.11)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pythonpackage.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels for more architectures",
+          "Compile wheels for Inten macOS and Windows ARM",
+          "Add Python 3.15 to test matrix + freethreaded",
+          "Declare module to be usable without GIL",
+          "Fix pyproject license deprecation warnings"
+        ],
+        "observations": "Commits on `master` use short, plain, imperative or descriptive English titles without conventional-commit prefixes (`0/100` use `type:` prefixes). `@eerimoq`'s own commits frequently end with a period (`58/100` overall), while merged contributor PRs (`#50`, `#52`, `#54`, `#57`, `#58`) use capitalized imperative titles without a trailing period (for example `Build wheels for more architectures`, `Compile wheels for Inten macOS and Windows ARM`). Only `8/100` commits include a body and `5/100` include a `Signed-off-by:` trailer; neither is required. Single-commit or small clean PRs are typical.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "f24c36a4..d72675d0 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 100 non-merge commits (`f24c36a4..d72675d0`) on `master`, including all recent workflow commits (`#36`, `#50`, `#52`, `#54`, `#58`).",
+            "url": "https://github.com/eerimoq/bitstruct/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 24,
+          "p90": 53
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.rst",
+            "summary": "Short 6-step `Contributing` section advising contributors to fork the repository, install `requirements.txt`, implement the change with test cases, run `make test`, and create a pull request. No CLA, DCO, or changelog process is required.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/README.rst#contributing"
+          }
+        ],
+        "instructions": [
+          "Fork the repository and open a pull request against `master`.",
+          "Ensure tests pass (`make test` or `python -m pytest -v --assert=plain ./tests`; for release workflow changes, link a passing fork workflow run as done in `#50`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Contains the project's `Contributing` section with 6 steps: fork, install `requirements.txt`, implement feature/fix, add tests, run `make test`, and open a pull request.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/README.rst#contributing"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `FUNDING.yml` and `workflows/` (`pythonpackage.yml`, `release.yml`); no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/eerimoq/bitstruct/tree/d72675d079abf9d59dc1dfb16ef331073e037c8c/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep wheel builds in `.github/workflows/release.yml` (tags and `workflow_dispatch`), not per-commit CI (`pythonpackage.yml`), per `@eerimoq`'s fast-CI preference in `#20` and `#36`.",
+          "Use the native `ubuntu-24.04-riscv` runner rather than slow QEMU emulation, matching `ubuntu-24.04-arm` and `@eerimoq`'s build-time feedback in `#50`.",
+          "Provide a link to a passing `workflow_dispatch` run on the fork showing the `riscv64` wheels built and tested cleanly, following `@scootermon`'s precedent in `#50`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects fast release builds (under ~10 minutes per job, avoiding slow QEMU emulation), tag and `workflow_dispatch` triggers only, minimal diffs, and a link to a successful fork workflow run demonstrating the new wheels build and pass tests.",
+                "login": "eerimoq",
+                "review_urls": [
+                  "https://github.com/eerimoq/bitstruct/pull/36#issuecomment-1756890606",
+                  "https://github.com/eerimoq/bitstruct/pull/50#issuecomment-2834046271",
+                  "https://github.com/eerimoq/bitstruct/pull/54"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal setuptools and `[tool.cibuildwheel]` configuration without unnecessary build-backend rewrites.",
+                "login": "eerimoq",
+                "review_urls": [
+                  "https://github.com/eerimoq/bitstruct/pull/36",
+                  "https://github.com/eerimoq/bitstruct/pull/50",
+                  "https://github.com/eerimoq/bitstruct/issues/45#issuecomment-2508960355"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #36, #50, #52, #54, #58 touching .github/workflows/release.yml and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@eerimoq` reviewed and merged PR `#50` touching `.github/workflows/release.yml` and `pyproject.toml`, insisting on fast build times and native runners.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/50"
+          },
+          {
+            "finding": "`@eerimoq` reviewed and merged PR `#54` touching `.github/workflows/release.yml` within two hours.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/54"
+          },
+          {
+            "finding": "`@eerimoq` reviewed and merged PR `#36` touching `.github/workflows/release.yml` and `pyproject.toml`, enforcing tag/manual triggers for wheel builds.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/36"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "eerimoq--bitstruct/91",
+    "dependency_graph": {
+      "assessment": "`bitstruct` `8.24.0` has zero runtime dependencies and 5 direct reverse dependencies in the package graph (`asn1tools`, `cantools`, `ldfparser`, `cbitstruct`, `python-otbr-api`).\n\nThis matches `pyproject.toml` (`dependencies = []`, `requires-python = \">=3.9\"`). Build-time (`setuptools >= 68.0`) and test-time (`pytest` and its transitive dependencies `iniconfig`, `packaging`, `pluggy`, `pygments`) dependencies are not represented as runtime `core:directlyDependsOn` edges in the graph, and all of them are pure-Python `py3-none-any.whl` packages on public PyPI. No RISE index (`pypi.riseproject.dev`) is required to build or test `bitstruct` on riscv64.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/bitstruct",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?relation ?package ?name WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/bitstruct/8.24.0> core:directlyDependsOn ?package .\n    OPTIONAL { ?package core:identityName ?name }\n  }\n  UNION\n  {\n    BIND(\"reverse_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/bitstruct> core:isDirectDependencyOf ?package .\n    OPTIONAL { ?package core:packageName ?name }\n  }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "package",
+            "name"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "name": {
+                "type": "literal",
+                "value": "asn1tools"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/asn1tools/0.169.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "cantools"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cantools/46.0.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "ldfparser"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ldfparser/0.26.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "cbitstruct"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cbitstruct/1.2.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "name": {
+                "type": "literal",
+                "value": "python-otbr-api"
+              },
+              "package": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/python-otbr-api/3.2.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`bitstruct` is a Python library with an optional C extension (`bitstruct.c`) for packing and unpacking bit fields, maintained by Erik Moqvist (`@eerimoq`).",
+      "PyPI release `8.24.0` ships 99 wheels across x86_64, aarch64, armv7l, macOS, and Windows, but zero `riscv64` wheels.",
+      "The C extension compiles cleanly and passes all 51 `pytest` tests on `linux/riscv64` with zero architecture-specific changes.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel building to `.github/workflows/release.yml`.",
+      "Next step: add `ubuntu-24.04-riscv` to `release.yml`, switch cibuildwheel invocation off `actions/setup-python` on riscv64, and verify via `workflow_dispatch`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Erik Moqvist (`@eerimoq`)",
+        "role": "Repository owner, sole maintainer, reviewer, and PyPI release manager of `eerimoq/bitstruct`.",
+        "sources": [
+          "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/pyproject.toml",
+          "https://github.com/eerimoq/bitstruct/pull/50",
+          "https://github.com/eerimoq/bitstruct/pull/54",
+          "https://github.com/eerimoq/bitstruct/pull/36"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use PEP 517 `setuptools.build_meta` (`setuptools >= 68.0`, configured in `pyproject.toml` and `setup.py`, which builds the `bitstruct.c` C extension on CPython and skips it on PyPy).\n\n- Per-commit CI (`.github/workflows/pythonpackage.yml`): runs `python -m pip install .` and `python -m pytest -v --assert=plain ./tests` on `ubuntu-latest` across CPython `3.9` through `3.15` (including `3.14t` and `3.15t`) and PyPy `3.9` through `3.11`.\n- Release wheel builds (`.github/workflows/release.yml`): runs `python -m cibuildwheel --output-dir wheelhouse` on native runners (`ubuntu-latest`, `ubuntu-24.04-arm` with `CIBW_ARCHS=\"auto armv7l\"`, `macos-15-intel`, `macos-15`, `windows-latest`, `windows-11-arm`) with `[tool.cibuildwheel]` in `pyproject.toml` (`build-frontend = \"build\"`, `skip = \"pp*\"`, `test-requires = \"pytest\"`, `test-command = \"pytest  -v --assert=plain {project}/tests\"`).\n- Local `Makefile`: `make test` runs `python3 -m pip install -e .` and `python3 -m unittest`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 8.24.0 publishes 99 wheels across manylinux/musllinux (x86_64, aarch64, armv7l), macOS (x86_64, arm64), and Windows (win32, win_amd64, win_arm64), plus sdist, with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "bitstruct",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/bitstruct/"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 8 riscv64 wheels for bitstruct 8.23.0 (cp312, cp313, cp314, cp314t for manylinux_2_31/2_39_riscv64 and musllinux_1_2_riscv64) built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/bitstruct/"
+        },
+        {
+          "evidence": "Ubuntu source package bitstruct 8.23.0-1 builds binary package python3-bitstruct for Architectures: any (including riscv64).",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-bitstruct",
+          "riscv64": "published",
+          "url": "https://launchpad.net/ubuntu/+source/bitstruct"
+        },
+        {
+          "evidence": "Alpine Linux edge/testing ships py3-bitstruct 8.19.0-r2 for riscv64.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-bitstruct",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/testing/riscv64/py3-bitstruct"
+        }
+      ],
+      "riscv64_toolchain": "Fully supported on `linux/riscv64` with standard GCC and CPython (`3.9` through `3.15`, including free-threaded `3.14t` and `3.15t`). Latest `pypa/cibuildwheel` (`v4.4.0`, unpinned in `release.yml`) natively supports `riscv64` with pinned container images `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` and uses `build-frontend = \"build\"` (avoiding `uv`'s musllinux riscv64 limitation).\n\n- Verified directly on `linux/riscv64` in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, `Python 3.12.3`): `pip install /workspace` built `bitstruct-8.24.0-cp312-cp312-linux_riscv64.whl` with `bitstruct/c.cpython-312-riscv64-linux-gnu.so`, and `pytest -v --assert=plain /workspace/tests` passed all 51 tests in 0.81 s.\n- Caveat for `.github/workflows/release.yml`: `actions/setup-python@v4` does not support `riscv64` runners; `pypa/cibuildwheel` documents using the `pypa/cibuildwheel` GitHub Action (which skips `setup-python` on non-X64/ARM64 runners and uses system `python3`) or `pipx` / system `python3`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/release.yml` change on the fork's `riscv64-dev` branch.",
+        "Trigger `release.yml` via `workflow_dispatch` on the fork to confirm `Build wheels on ubuntu-24.04-riscv` succeeds and tests `bitstruct.c` across the CPython matrix (noting that the downstream `release` job will fail on missing `secrets.pypi_password` on a fork).",
+        "Prepare a concise single-commit PR for `eerimoq/bitstruct` linking the passing fork workflow run, following `#50` and `#54`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`release.yml` defines the `build_wheels` runner matrix (`ubuntu-24.04-riscv`) and `cibuildwheel` invocation (replacing or gating `actions/setup-python@v4` which does not support riscv64). `pyproject.toml` holds `[tool.cibuildwheel]` settings (`build-frontend = \"build\"`, `skip = \"pp*\"`) if any riscv64-specific cibuildwheel adjustment is needed.",
+          "paths": [
+            ".github/workflows/release.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` in `release.yml` runs `[tool.cibuildwheel]` `test-command = \"pytest  -v --assert=plain {project}/tests\"` inside every built riscv64 manylinux and musllinux container. `.github/workflows/pythonpackage.yml` is intentionally x86_64-only per `@eerimoq`'s fast-CI preference in `#20` and `#36` and should not be modified.",
+          "paths": [
+            ".github/workflows/release.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/release.yml` downloads all `wheel-*` and `sdist` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`) and publishes them with `pypa/gh-action-pypi-publish@release/v1`; adding `ubuntu-24.04-riscv` automatically uploads `wheel-ubuntu-24.04-riscv` into that publish pipeline.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` unconditionally compiles `bitstruct.c` on all CPython platforms and `MANIFEST.in` already includes all C/header/test/doc files, so neither requires changes. `pyproject.toml` is included for `[tool.cibuildwheel]` configuration.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/index.rst` do not enumerate supported wheel architectures or runners, so no documentation files need modification.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/bitstruct/c.c`, `src/bitstruct/bitstream.c`, and `src/bitstruct/bitstream.h` are portable C99 with zero architecture-specific `#ifdef`s; verified on `linux/riscv64` in Docker where `bitstruct.c` compiled cleanly and all 51 tests passed.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` patch to `.github/workflows/release.yml` can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels to PyPI releases.\n\n- **Release coverage & dependencies:** `bitstruct 8.24.0` publishes 99 wheels on PyPI across `x86_64`, `aarch64`, `armv7l`, macOS, and Windows, with zero `riscv64` wheels. Its build (`setuptools>=68.0`) and test (`pytest`) dependencies are all pure-Python `py3-none-any` wheels on public PyPI, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.\n- **Verified riscv64 build & tests:** Running `pip install /workspace` and `pytest -v --assert=plain /workspace/tests` inside the `linux/riscv64` reproduction container (`Python 3.12.3`) compiled `bitstruct/c.cpython-312-riscv64-linux-gnu.so` and passed all 51 tests in 0.81 s.\n- **Architecture precedent (native-per-architecture topology):** `.github/workflows/release.yml` uses dedicated native runners for every platform (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, `windows-latest`, `windows-11-arm`) with no QEMU step. In `#50`, `@eerimoq` explicitly pushed back on slow emulated `ppc64le` builds, and in `#54` merged native `macos-15-intel` and `windows-11-arm` rows within two hours. Adding `- os: ubuntu-24.04-riscv` follows this exact native-runner topology.\n- **Host Python / cibuildwheel detail:** `release.yml` currently runs `actions/setup-python@v4` (`python-version: \"3.11\"`), which does not support `riscv64`. Replacing those three manual setup/install/run steps with `uses: pypa/cibuildwheel@v4` (which automatically skips `setup-python` on non-X64/ARM64 runners and uses system `python3`, while keeping `cibuildwheel` on the floating `v4` line as noted in `#58`) or gating `setup-python` and using `pipx run cibuildwheel` on `ubuntu-24.04-riscv` resolves this cleanly. Latest `cibuildwheel` (`v4.4.0`) already includes pinned `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython 3.9-3.15t.\n- **Fork guards & risks:** `release.yml` has no fork guard (`github.repository == ...`) on `build_wheels` or `release`; during fork `workflow_dispatch` validation, `build_wheels` and `build_sdist` will run while `release` will fail on missing `secrets.pypi_password` (expected on a fork). Keep `pyproject.toml` in `allowed_paths` in case any `[tool.cibuildwheel]` option needs adjustment for riscv64 (e.g. if an older CPython tag lacks a riscv64 container image).",
+      "required_changes": [
+        "Add `- os: ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/release.yml`.",
+        "Replace the manual `actions/setup-python@v4` + `pip install cibuildwheel` + `python -m cibuildwheel` steps in `build_wheels` with `uses: pypa/cibuildwheel@v4` (or skip `setup-python` on `ubuntu-24.04-riscv` and run `cibuildwheel` via system `python3` / `pipx`) so the job runs on `ubuntu-24.04-riscv`.",
+        "Verify via `workflow_dispatch` on the fork that `Build wheels on ubuntu-24.04-riscv` produces and tests both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels cleanly and within a reasonable build time."
+      ],
+      "why": [
+        "PyPI `bitstruct 8.24.0` ships 99 wheels across x86_64, aarch64, armv7l, macOS, and Windows, but zero `riscv64` wheels.",
+        "The C extension (`bitstruct.c`) builds cleanly and passes all 51 `pytest` tests on `linux/riscv64` with no source changes and no RISE index dependencies.",
+        "`.github/workflows/release.yml` already uses dedicated native runners per architecture (`ubuntu-24.04-arm`, `windows-11-arm`), so adding `ubuntu-24.04-riscv` fits upstream precedent.",
+        "`@eerimoq` merges small, fast native-runner wheel PRs (`#50`, `#54`) promptly when verified with a passing fork run."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project metadata, README, docs, and web search for any project blog or external release announcements."
+        },
+        "findings": "The project does not maintain a blog or external release announcement feed; releases are cut via plain git tags (`Version X.Y.Z.`) that trigger `.github/workflows/release.yml`.",
+        "justification": "Neither `pyproject.toml`, `README.rst`, `docs/index.rst`, nor web search reveals any project blog or external release announcement channel for `eerimoq/bitstruct`.",
+        "queries": [
+          "inspected README.rst, pyproject.toml, docs/index.rst for blog or release-notes links",
+          "web_search '\"bitstruct\" Erik Moqvist mailing list OR blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "No blog or external announcement channel is listed in `[project.urls]`; releases are tagged in git and published directly to PyPI.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/pyproject.toml"
+          },
+          {
+            "finding": "Project uses plain git tags (e.g. `8.24.0`, `8.23.0`) without GitHub Release notes or external blog posts.",
+            "url": "https://github.com/eerimoq/bitstruct/tags"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 2 workflows (.github/workflows/pythonpackage.yml and .github/workflows/release.yml), all 25 recent workflow runs, all 8 jobs of the latest 8.24.0 Build & Release run, and the full git history of .github/workflows/."
+        },
+        "findings": "Upstream CI consists of two hand-written workflows: `pythonpackage.yml` (x86_64-only push/PR test matrix) and `release.yml` (tag and `workflow_dispatch` wheel/sdist build and PyPI publish). In `release.yml`, every Linux, macOS, and Windows target uses a dedicated native GitHub Actions runner with zero QEMU emulation; run `39952574034` (`8.24.0`) completed all 8 jobs cleanly.\n\nTwo critical CI details govern the riscv64 patch:\n- `release.yml` currently invokes `actions/setup-python@v4` with `python-version: \"3.11\"`, which does not support `riscv64` runners. Switching the wheel build step to `pypa/cibuildwheel` action (or skipping `setup-python` on `ubuntu-24.04-riscv` and invoking `pipx run cibuildwheel` / system `python3` venv) is required for `ubuntu-24.04-riscv` to run.\n- Neither `build_wheels` nor `release` has a fork guard (`github.repository == ...`), so on a fork `workflow_dispatch` will run `build_wheels` and `build_sdist` cleanly, while `release` will fail on missing `secrets.pypi_password` unless guarded or ignored during fork testing.",
+        "queries": [
+          "github-authenticated actions_list list_workflows eerimoq/bitstruct",
+          "github-authenticated actions_list list_workflow_runs eerimoq/bitstruct perPage=30",
+          "github-authenticated actions_list list_workflow_jobs eerimoq/bitstruct run=39952574034",
+          "git -C ./fork log -- .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels on `push: tags: ['*']` and `workflow_dispatch` across 6 dedicated native runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, `windows-latest`, `windows-11-arm`) with no QEMU setup and no fork guard on `build_wheels` or `release`.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Per-commit/PR test workflow running only on `ubuntu-latest` (x86_64) across CPython 3.9-3.15t and PyPy 3.9-3.11.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/.github/workflows/pythonpackage.yml"
+          },
+          {
+            "finding": "Latest `Build & Release` run for tag `8.24.0` succeeded in ~15 minutes total across all 8 jobs (`ubuntu-latest` 4m, `ubuntu-24.04-arm` 7m, `macos-15` 3m, `macos-15-intel` 7m, `windows-latest` 9m, `windows-11-arm` 13m, `build_sdist` <1m, `release` 2m).",
+            "url": "https://github.com/eerimoq/bitstruct/actions/runs/39952574034"
+          },
+          {
+            "finding": "Latest `pypa/cibuildwheel` (`v4.4.0`) pins both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container images under `[riscv64]`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`pypa/cibuildwheel` GitHub Action explicitly gates `actions/setup-python` on `runner.arch == 'X64' || runner.arch == 'ARM64'` and uses system `python3` on native `riscv64` runners.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/main/action.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and packaging metadata files in the repository checkout (README.rst, docs/index.rst, docs/conf.py, .readthedocs.yaml, pyproject.toml, setup.py, Makefile, MANIFEST.in)."
+        },
+        "findings": "Repository documentation is minimal and self-contained: `README.rst` (included verbatim by `docs/index.rst` for Read the Docs) covers installation, `bitstruct.c` usage and functional limitations, examples, and a short `Contributing` section. There are no `CONTRIBUTING.md`, `CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`, or `CHANGELOG` files, and no architecture matrix in the docs that would need updating for riscv64.",
+        "highlights": [
+          "`README.rst` and `docs/index.rst` are architecture-neutral and do not list supported wheel architectures, so no documentation edits are required.",
+          "`README.rst#contributing` specifies a lightweight workflow (fork, add tests, run `make test`, open a PR) with no CLA, DCO, or changelog requirement.",
+          "`pyproject.toml` already configures `cibuildwheel` with `build-frontend = \"build\"` and `pytest`, compatible with both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`."
+        ],
+        "queries": [
+          "read fork/README.rst, fork/docs/index.rst, fork/docs/conf.py, fork/.readthedocs.yaml, fork/pyproject.toml, fork/setup.py, fork/Makefile, fork/MANIFEST.in",
+          "find ./fork -maxdepth 4 -not -path './fork/.git/*'"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install bitstruct`), `bitstruct.c` limitations, usage examples, and a 6-step Contributing section (`pip install -r requirements.txt`, implement change + tests, run `make test`, open PR); does not list supported CPU architectures.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/README.rst"
+          },
+          {
+            "finding": "Includes `README.rst` and Sphinx autodoc API reference; contains no architecture support matrix.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/docs/index.rst"
+          },
+          {
+            "finding": "Declares `setuptools >= 68.0`, `requires-python = \">=3.9\"`, `dependencies = []`, and `[tool.cibuildwheel]` (`build-frontend = \"build\"`, `skip = \"pp*\"`, `test-requires = \"pytest\"`, `test-command = \"pytest  -v --assert=plain {project}/tests\"`).",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for 'bitstruct' and 'eerimoq'."
+        },
+        "findings": "No matching project report exists in `riseproject-dev/sw-ecosystem` (checked all 584 files in `project-reports/` and all 6,572 lines of `projects.yml` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`).",
+        "justification": "Verified absence by enumerating all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `bitstruct` and `eerimoq` with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `bitstruct`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line `projects.yml` contains zero matches for `bitstruct` or `eerimoq`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project sources (pyproject.toml, README.rst, docs/index.rst, GitHub repository) and web search for any mailing list or external discussion forum."
+        },
+        "findings": "No mailing list or external discussion forum exists for `eerimoq/bitstruct`; all support, design, and release discussions occur on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project metadata (`pyproject.toml` `[project.urls]`, `README.rst`, and `docs/index.rst`) links solely to GitHub and Read the Docs, confirming that `eerimoq/bitstruct` has no mailing list.",
+        "queries": [
+          "inspected README.rst, pyproject.toml, docs/index.rst, .github/FUNDING.yml for mailing list or forum links",
+          "web_search '\"bitstruct\" Erik Moqvist mailing list OR blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Documentation (Read the Docs), Issues, Source, and Homepage (GitHub); no mailing list or forum exists.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/pyproject.toml"
+          },
+          {
+            "finding": "Links only to GitHub and Read the Docs; all project discussion takes place on GitHub Issues and PRs.",
+            "url": "https://github.com/eerimoq/bitstruct/blob/d72675d079abf9d59dc1dfb16ef331073e037c8c/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every maintainer review comment and merge decision across all CI, packaging, architecture, and recent PRs (#20, #36, #40, #44, #50, #52, #54, #55, #57, #58, #59) and verified commit authorship."
+        },
+        "findings": "Erik Moqvist (`@eerimoq`) is the sole owner, reviewer, and release manager of `eerimoq/bitstruct`. His review history shows three clear, consistent constraints:\n- Fast CI and short release build times: in `#20` and `#36` he kept wheel builds off per-commit CI (`pythonpackage.yml`), and in `#50` he objected to slow QEMU-emulated `ppc64le` builds while gladly merging fast native `ubuntu-24.04-arm` builds (~6 min).\n- Small, focused changes: he merged `#54` (adding `macos-15-intel` and `windows-11-arm` to `release.yml`) within two hours, while questioning large build-system rewrites (`#45`/`#44`).\n- Practical verification: contributors like `@scootermon` in `#50` linked a fork workflow run showing the built wheels passing tests before merge.",
+        "highlights": [
+          "Erik Moqvist (`@eerimoq`) is the sole maintainer and release owner, merging small, well-tested native-runner wheel PRs (`#50`, `#54`) quickly.",
+          "`@eerimoq` strictly prefers fast CI: per-commit tests stay minimal (`#20`, `#36`), and release builds must avoid slow QEMU emulation (`#50`).",
+          "Keep the PR tightly scoped to `.github/workflows/release.yml` (avoiding build-system rewrites, which `@eerimoq` questioned in `#45`/`#44`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews, get_review_comments, get_comments for #20, #36, #40, #44, #50, #52, #54, #55, #57, #58, #59",
+          "git -C ./fork log --no-merges -n 100"
+        ],
+        "sources": [
+          {
+            "finding": "`@eerimoq` asked 'that's some crazy long build times. any way to speed it up?' when PR `#50` included emulated `ppc64le`, then merged promptly ('nice, thanks!') once native `ubuntu-24.04-arm` finished in ~6 minutes.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/50#issuecomment-2834046271"
+          },
+          {
+            "finding": "`@eerimoq` stated 'I prefer fast CI, so please change it to run on tags and workflow_dispatch' and requested tag-triggered PyPI publishing (`#36#discussion_r1359870707`).",
+            "url": "https://github.com/eerimoq/bitstruct/pull/36#issuecomment-1756890606"
+          },
+          {
+            "finding": "`@eerimoq` merged `@Lauszus`'s 2-line native-runner matrix addition (`macos-15-intel`, `windows-11-arm`) to `.github/workflows/release.yml` within 2 hours without requesting changes.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/54"
+          },
+          {
+            "finding": "`@eerimoq` reviews code carefully for complexity and regressions, closing `#59` because it added complexity with marginal benefit.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/59#issuecomment-6571014371"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI bitstruct 8.24.0 (all 99 published binary wheels + sdist), RISE simple index for bitstruct, public PyPI build/test dependencies (setuptools, pytest and its transitive deps), and Ubuntu/Alpine downstream distribution packages; confirmed no separate upstream release repository exists."
+        },
+        "findings": "Upstream releases directly from `.github/workflows/release.yml` to PyPI (`https://pypi.org/project/bitstruct/`) using `pypa/gh-action-pypi-publish@release/v1`; there is no separate release repository.\n\n- PyPI `8.24.0` ships 99 wheels covering `manylinux2014`/`manylinux_2_28`/`manylinux_2_31` and `musllinux_1_2` on `x86_64`, `aarch64`, and `armv7l`, plus macOS and Windows, with zero `riscv64` wheels.\n- Every build and test dependency (`setuptools>=68.0`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) is a pure-Python `py3-none-any.whl` on public PyPI; `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are NOT needed.\n- Downstream `riscv64` packages already exist in RISE's `python-wheels` index (`8.23.0`), Ubuntu (`python3-bitstruct` `8.23.0-1`), and Alpine (`py3-bitstruct` `8.19.0-r2`).",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/bitstruct/8.24.0/json",
+          "fetch_content https://pypi.riseproject.dev/simple/bitstruct/",
+          "fetch_content https://pypi.org/pypi/setuptools/84.2.1/json and https://pypi.org/pypi/pytest/9.2.0/json",
+          "project_graph_query core:producedBinary for bitstruct/8.24.0",
+          "fetch_content https://launchpad.net/ubuntu/+source/bitstruct"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `8.24.0` publishes 99 wheels for `x86_64`, `aarch64`, `armv7l`, `macosx`, and `win32`/`win_amd64`/`win_arm64` across CPython 3.9-3.15t, plus sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/bitstruct/8.24.0/"
+          },
+          {
+            "finding": "RISE index publishes 8 downstream `riscv64` wheels for `bitstruct 8.23.0` (`cp312`, `cp313`, `cp314`, `cp314t` for `manylinux_2_31/2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/bitstruct/"
+          },
+          {
+            "finding": "Build dependency `setuptools>=68.0` (latest `84.2.1`) publishes pure-Python `py3-none-any.whl` on public PyPI; no RISE index needed.",
+            "url": "https://pypi.org/project/setuptools/"
+          },
+          {
+            "finding": "Test dependency `pytest` (latest `9.2.0`) and its transitive deps (`iniconfig`, `packaging`, `pluggy`, `pygments`) are all pure-Python `py3-none-any.whl` on public PyPI (verified by clean `pip install pytest` on `linux/riscv64` in Docker).",
+            "url": "https://pypi.org/project/pytest/"
+          },
+          {
+            "finding": "Ubuntu packages `bitstruct` `8.23.0-1` as `python3-bitstruct` for `Architectures: any` (including `riscv64`).",
+            "url": "https://launchpad.net/ubuntu/+source/bitstruct"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, full history.json (5 conversation items, 0 prior plans, 0 prior timeline entries), live comments on riseproject-dev/porting-agent#91 (0 comments), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#91` (filed by `@luhenry`, `authority: true`) identifies `eerimoq/bitstruct` as a Level-0 riscv64 upstreaming candidate whose build (`setuptools>=68.0`) and test (`pytest`) dependencies are all on public PyPI without needing `pypi.riseproject.dev`. There are no comments on `#91` and no earlier planning or development generations in `history.json`. Note that the issue description analysed `8.23.0`, while upstream has since tagged and released `8.24.0` (`d72675d079abf9d59dc1dfb16ef331073e037c8c`), which still lacks riscv64 wheels on PyPI.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#91",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-bitstruct.yml and docs/packages/bitstruct.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting upstreaming of `eerimoq/bitstruct` (distribution `bitstruct`) as a Level-0 riscv64 candidate with no RISE index dependencies; 0 comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/91"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `bitstruct` riscv64 manylinux and musllinux wheels on `ubuntu-24.04-riscv` via `pypa/cibuildwheel`, testing both `bitstruct.c` `.so` import and `pytest -v --assert=plain {project}/tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bitstruct.yml"
+          },
+          {
+            "finding": "Tracks `bitstruct` 8.23.0 (8 published riscv64 wheels for cp312-cp314t) and 8.24.0 (pending build).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/bitstruct.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 31 issues (open and closed, `hasNextPage: false`) in eerimoq/bitstruct and read full threads of all packaging, wheel, build, and Python-support issues (#45, #46, #47, #51, #56)."
+        },
+        "findings": "All 31 issues in `eerimoq/bitstruct` were enumerated with complete pagination (`hasNextPage: false`). No upstream issue mentions RISC-V or `riscv64`. Packaging and wheel issues (`#45`, `#46`, `#47`, `#51`) show that `@eerimoq` welcomes focused community contributions for prebuilt wheels ('Feel free to help out' in `#47`) while strongly preferring minimal, low-complexity changes over broad build-system rewrites (`#45`).",
+        "queries": [
+          "github-authenticated list_issues eerimoq/bitstruct perPage=100 orderBy=UPDATED_AT direction=DESC",
+          "github-authenticated issue_read get and get_comments for #45, #46, #47, #51, #56"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 31 issues in `eerimoq/bitstruct` (open and closed): zero issues mention `riscv`, `riscv64`, or `rv64`.",
+            "url": "https://github.com/eerimoq/bitstruct/issues"
+          },
+          {
+            "finding": "Closed issue requesting Python 3.13 prebuilt wheels; `@eerimoq` replied 'Feel free to help out' and subsequently released wheels.",
+            "url": "https://github.com/eerimoq/bitstruct/issues/47"
+          },
+          {
+            "finding": "Open issue about building without gcc; `@eerimoq` pushed back on `@zariiii9003`'s large CMake/scikit-build-core rewrite (`#44`) asking 'Tons on changes. Are all really necessary? Why use scikit?'.",
+            "url": "https://github.com/eerimoq/bitstruct/issues/45"
+          },
+          {
+            "finding": "Open issue requesting a pure-Python wheel on PyPI; no maintainer response.",
+            "url": "https://github.com/eerimoq/bitstruct/issues/46"
+          },
+          {
+            "finding": "Open issue from `@scootermon` asking for a release after `#50` added arm64/armv7l wheels.",
+            "url": "https://github.com/eerimoq/bitstruct/issues/51"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 32 pull requests (open, closed, merged, unmerged) in eerimoq/bitstruct and read full conversations, reviews, file lists, and diffs for all CI, wheel, architecture, and recent PRs."
+        },
+        "findings": "All 32 pull requests in `eerimoq/bitstruct` were reviewed. No PR mentions `riscv64` or RISC-V. The architecture-wheel precedent is clear and consistent: `#36` established tag-only `cibuildwheel` builds in `.github/workflows/release.yml`, `#50` established dedicated native Linux runners (`ubuntu-24.04-arm`) while dropping slow QEMU-emulated `ppc64le` at `@eerimoq`'s request, and `#54` added `macos-15-intel` and `windows-11-arm` as additional native matrix rows. Meanwhile `#20` shows `@eerimoq` does not want extra architecture jobs in per-commit CI (`pythonpackage.yml`).",
+        "queries": [
+          "github-authenticated list_pull_requests eerimoq/bitstruct state=all perPage=100",
+          "github-authenticated pull_request_read get, get_comments, get_reviews, get_files for #20, #36, #40, #44, #50, #52, #54, #55, #57, #58, #59, #60, #62, #63",
+          "github-authenticated pull_request_read get_diff for #50, #54"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@scootermon` adding native `ubuntu-24.04-arm` (`auto armv7l`) wheels to `.github/workflows/release.yml` after dropping slow emulated `ppc64le` in response to `@eerimoq`'s build-time concern.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/50"
+          },
+          {
+            "finding": "Merged PR by `@Lauszus` adding native `macos-15-intel` and `windows-11-arm` rows to `.github/workflows/release.yml`; merged by `@eerimoq` within two hours.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/54"
+          },
+          {
+            "finding": "Merged PR by `@zariiii9003` introducing `pyproject.toml` and `cibuildwheel` in `.github/workflows/release.yml`; `@eerimoq` required wheel builds to run only on tags and `workflow_dispatch` to keep per-commit CI fast.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/36"
+          },
+          {
+            "finding": "Closed unmerged PR adding `ppc64le` to `.travis.yml`; `@eerimoq` rejected extra per-commit CI jobs due to runtime overhead, suggesting tagged-release builds instead.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/20"
+          },
+          {
+            "finding": "Merged PR by `@lemenkov` fixing `float16` big-endian packing in `src/bitstruct/c.c`; shows `@eerimoq` merges clean architecture fixes promptly.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/55"
+          },
+          {
+            "finding": "Merged PR by `@Lauszus` adding Python 3.15 and `3.15t` to `pythonpackage.yml`, noting `cibuildwheel` is intentionally unpinned in `release.yml`.",
+            "url": "https://github.com/eerimoq/bitstruct/pull/58"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml [project.urls] and README.rst for all project websites and fetched the official Read the Docs site at https://bitstruct.readthedocs.io/en/latest/."
+        },
+        "findings": "The project's only external website is its Read the Docs documentation (`https://bitstruct.readthedocs.io/en/latest/`), which renders `docs/index.rst` and `README.rst` directly. `Homepage` and `Source` in `pyproject.toml` both point to `https://github.com/eerimoq/bitstruct`. There are no additional architecture notes or announcements on the website.",
+        "queries": [
+          "fetch_content https://bitstruct.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation site rendered directly from `docs/index.rst` and `README.rst`; contains no separate platform or architecture policy.",
+            "url": "https://bitstruct.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`eerimoq/bitstruct` is a small, zero-runtime-dependency Python package with an optional CPython C extension (`bitstruct.c`, compiled from `src/bitstruct/c.c` and `src/bitstruct/bitstream.c`) that performs bit-level packing and unpacking. Release `8.24.0` on PyPI publishes 99 binary wheels built via `cibuildwheel` on dedicated native GitHub Actions runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, `windows-latest`, `windows-11-arm`), with no `riscv64` wheels.\n\nAll build (`setuptools>=68.0`) and test (`pytest`) dependencies are pure-Python wheels on public PyPI, so upstream does not need `pypi.riseproject.dev`. The C sources contain no architecture-specific `#ifdef`s and were verified inside the `linux/riscv64` Docker reproduction image (`Python 3.12.3`), where `bitstruct.c` compiled cleanly and all 51 tests passed in 0.81 s. Because `.github/workflows/release.yml` already uses dedicated native runners per architecture (and `@eerimoq` explicitly rejected slow emulated builds in `#50`), the recommended path is `develop` under `configuration_integration`: add an `ubuntu-24.04-riscv` row to `.github/workflows/release.yml` and handle `cibuildwheel` hosting without `actions/setup-python` on riscv64 (for example via `pypa/cibuildwheel@v4` or system `python3` / `pipx`).",
+    "tracking_issue_description_digest": "6729e882c18c5ffd15187af25c21ae87efed1866a664602b81883e7ed4d7757a"
+  },
+  "digests": {
+    "artifact": "sha256:b38b7536865d7fab811b89759fda1576fabcd2620797d668bd83a033d270fb73"
+  },
+  "evidence_id": "plan-eerimoq--bitstruct--91-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `eerimoq/bitstruct` (PyPI `8.24.0` has 99 wheels and 0 `riscv64` wheels). Verified `bitstruct.c` builds cleanly and passes all 51 `pytest` tests on `linux/riscv64` in Docker with zero source changes and no RISE index dependencies. `.github/workflows/release.yml` uses dedicated native runners per architecture (`ubuntu-24.04-arm`, `windows-11-arm`, `macos-15-intel`, `macos-15`), so adding `ubuntu-24.04-riscv` and switching from `actions/setup-python@v4` to `pypa/cibuildwheel@v4` (or system `python3` on riscv64) adds official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+}

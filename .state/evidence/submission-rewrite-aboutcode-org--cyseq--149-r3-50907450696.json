@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "approved_head": "5386e422d962bd6ed597a03373006b4610f01873",
+    "artifact": {
+      "artifact_id": 17484367687,
+      "expires_at": "2027-01-20T22:02:17Z",
+      "run_id": "50907450696"
+    },
+    "base_sha": "b40e0f1c657065f16b7044e485887922f9f4c458",
+    "body": "## What's changed?\n`cyseq` does not yet publish Linux `riscv64` wheels on PyPI. Because `src/cyseq/_seq.pyx` uses portable Cython and C++11 STL with no architecture-specific code and all build and test dependencies are available as pure-Python wheels on PyPI, `cyseq` builds and passes its test suite cleanly on `linux/riscv64`.\n\nThis PR adds a native `ubuntu-24.04-riscv` (`arch: riscv64`, `build: \"cp{310,311,312,313,314,315}-*\"`) matrix row to:\n- `build_wheels` in `.github/workflows/test-and-build.yml`\n- `build-wheels` in `.github/workflows/pypi-release.yml`\n\nThis follows the existing `ubuntu-24.04-arm` native-runner topology, keeps both workflow matrices synchronized, preserves all existing 40-character SHA action pins and `permissions: {}` blocks, and uses `pypa/cibuildwheel` v4.3.5 (with its default `manylinux_2_39` and `musllinux_1_2` riscv64 images) on [RISC-V GitHub Runners](https://ci.riseproject.dev/). Each built wheel is tested in CI via `CIBW_TEST_COMMAND: pytest -vvs {project}/tests`, and release wheels are collected automatically into the `cyseq-*` artifact merge and PyPI publish jobs.\n\n## Related issue\nNone (no upstream issue was opened for Linux riscv64 wheel support).\n\n## Checklist\n\n- [x] I understand the problem and implemented the solution using appropriate functions.\n\n- [ ] I added or updated tests to cover my changes. (Not applicable for new unit tests: this is a CI workflow configuration change only. The added `ubuntu-24.04-riscv` matrix row executes the existing `pytest -vvs {project}/tests` suite inside `cibuildwheel` against every built CPython 3.10-3.15 `riscv64` wheel.)\n\n- [x] I verified my changes by running linting, ensuring all local tests pass, and confirming that CI checks succeed. (Validated both workflow YAML files with PyYAML, built and passed `pytest -vvs tests` in a `linux/riscv64` container, and verified fork CI passing across all Linux, `ubuntu-24.04-riscv`, Windows, sdist, and `docs-ci.yml` jobs; GitHub-hosted macOS runners were unavailable on the fork and are unchanged in this PR.)",
+    "candidate_tree": "09f827cc5d91aa1b0e42b68c229492981442603d",
+    "clean_tree": "76b36fc93d65fb462a76f7393d47a91b433d177e",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nBuild, test, and release Linux riscv64 wheels for CPython 3.10-3.15\nin test-and-build.yml and pypi-release.yml using cibuildwheel on\nubuntu-24.04-riscv via RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "76b36fc93d65fb462a76f7393d47a91b433d177e"
+      }
+    ],
+    "head": "fa98ca99e812d742b08a175a9b523c4844fea3d3",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699",
+    "text_digest": "13c11b8403d37b553cbbffdfbb8fc2bfc6f8f6953bd2ae5211513b5a50ba4701",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699"
+  },
+  "evidence_id": "submission-rewrite-aboutcode-org--cyseq--149-r3-50907450696",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

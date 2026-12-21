@@ -1,0 +1,797 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "thewhaleking--cy-scale-codec/148",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/deploypypi.yml",
+          "proposed_change": "For the active upstream repository `thewhaleking/cyscale` (not this parked `latent-to/cyscale` contribution):\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-latest]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v8.0.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/unittests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "astral-sh/setup-uv@v8.0.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Declare python-version in build-wheels",
+          "Bump workflow versions",
+          "Add Python 3.14 builds",
+          "Also deploy pypi release to github",
+          "Decode `BTreeMap` as a dict instead of a list of tuples (#5)"
+        ],
+        "observations": "97 of 100 sampled non-merge commits start with an uppercase letter and 0 use conventional-commit prefixes (`feat:`, `ci:`, etc.). Titles are usually brief plain phrases (median 24 chars), though two recent commits placed full paragraphs in the subject line (up to 426 chars). Only 4 commits carry `Signed-off-by:` trailers (all from Dependabot), and no DCO or CLA check is configured. PR `#5` was squash-merged with `(#5)` appended.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "e9e8d66579..0a77d19ebd (100 most recent non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`e9e8d66579..0a77d19ebd`, 2026-03-26 to 2026-08-09): plain sentence-style titles without conventional-commit prefixes, median 24 chars, p90 44 chars, max 426 chars.",
+            "url": "https://github.com/latent-to/cyscale/commits/0a77d19ebd23f36fccec44e376e04addfcc67c00"
+          }
+        ],
+        "title_lengths": {
+          "max": 426,
+          "median": 24,
+          "p90": 44
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md` exists.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no contributing guide exists.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00/.github"
+          },
+          {
+            "finding": "`README.md` Development section documents `./dev.sh` usage and Cython `.c` regeneration rules, with no CLA/DCO or changelog requirements.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md` exists.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00/.github"
+          },
+          {
+            "finding": "`docs/` contains only `examples.md`, `index.md`, and `reference/`; no pull request template exists.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and aligned with existing native-runner `cibuildwheel` workflow structure.",
+          "If any `.pyx` file is touched, regenerate only the corresponding `.c` file via `./dev.sh build` (`setup.py`), never standalone `cythonize`.",
+          "Verify unit tests pass under `pytest` with `base58>=2.0.1`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Expects focused, minimal changes that keep CI green; for Cython edits expects regenerated `.c` files via `setup.py` (not standalone `cythonize`), and for workflow changes uses concise commits and native GitHub-hosted runners.",
+                "login": "thewhaleking",
+                "review_urls": [
+                  "https://github.com/latent-to/cyscale/pull/5#pullrequestreview-4468048767",
+                  "https://github.com/latent-to/cyscale/pull/4#pullrequestreview-4383274001",
+                  "https://github.com/latent-to/cyscale/pull/3#pullrequestreview-4281160876"
+                ],
+                "role": "Sole active maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ in latent-to/cyscale",
+          "PR reviews across latent-to/cyscale #1-#6"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/latent-to/cyscale/tree/0a77d19ebd23f36fccec44e376e04addfcc67c00"
+          },
+          {
+            "finding": "`@thewhaleking` reviewed and merged PR `#5`, the only human PR in the repository.",
+            "url": "https://github.com/latent-to/cyscale/pull/5#pullrequestreview-4468048767"
+          },
+          {
+            "finding": "`@thewhaleking` authored every modern commit to `.github/workflows/deploypypi.yml`.",
+            "url": "https://github.com/latent-to/cyscale/commits/0a77d19ebd23f36fccec44e376e04addfcc67c00/.github/workflows/deploypypi.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "thewhaleking--cy-scale-codec/148",
+    "dependency_graph": {
+      "assessment": "`cyscale` has zero required runtime dependencies, 5 optional dependencies (all available on public PyPI for `riscv64`), and 2 reverse dependents (`async-substrate-interface` and `bittensor-cli`).\n\nComparing `project_graph_query` against `pyproject.toml` and `setup.py`:\n- **Runtime dependencies**: none (`dependencies = []` in `pyproject.toml`).\n- **Optional dependencies**: the graph's 5 `core:directlyDependsOn` edges on `cyscale/0.8.1` (`base58`, `coverage`, `pytest`, `cython`, `requests`) correspond directly to `pyproject.toml`'s `[project.optional-dependencies]` (`test`: `coverage`, `pytest`, `base58>=2.0.1`; `cython`: `Cython>=3.0`; `requests`: `requests>=2.24.0`). The graph does not separate optional extras from required runtime dependencies, and omits PEP 517 build-backend requirements (`setuptools>=64`, `wheel`) as well as hop-2 transitive edges from package-identity nodes.\n- **Build & test `riscv64` availability**: every build and test dependency (`setuptools`, `wheel`, `base58`, `pytest`, `coverage`, `requests`, `Cython`, `cibuildwheel`) publishes pure-Python `py3-none-any` wheels (and `coverage` also ships `riscv64` wheels) on public PyPI; `pypi.riseproject.dev` is not needed.\n- **Reverse dependencies**: `async-substrate-interface/2.2.1` and `bittensor-cli/9.23.2` depend directly on `cyscale`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?source ?target WHERE {\n  {\n    VALUES ?source { <https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1> }\n    ?source core:directlyDependsOn ?target .\n    BIND(\"direct_dependency\" AS ?relation)\n  } UNION {\n    VALUES ?source { <https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1> }\n    ?source core:directlyDependsOn ?mid .\n    ?mid core:directlyDependsOn ?target .\n    BIND(\"transitive_dependency_hop2\" AS ?relation)\n  } UNION {\n    VALUES ?target { <https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale> }\n    ?source core:directlyDependsOn ?target .\n    BIND(\"reverse_dependency\" AS ?relation)\n  }\n} ORDER BY ?relation ?source ?target"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "source",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/base58"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/coverage"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cython"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale/0.8.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/requests"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/async-substrate-interface/2.2.1"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              },
+              "source": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bittensor-cli/9.23.2"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cyscale"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cyscale` is a Cython-accelerated SCALE codec library for Substrate blockchains with zero runtime dependencies.",
+      "PyPI `cyscale` `0.8.1` ships 45 wheels for x86_64/aarch64 Linux, macOS, and Windows across CPython 3.10-3.14, with no `riscv64` wheels.",
+      "The sole maintainer (`@thewhaleking`) moved canonical development and PyPI Trusted Publishing to `thewhaleking/cyscale` on 2026-12-15 (`v0.8.1`).",
+      "Decision: park this contribution because the tracked repository `latent-to/cyscale` is superseded and no longer publishes `cyscale` to PyPI.",
+      "Next step: close `riseproject-dev/porting-agent#148` and open a new tracking issue targeting `thewhaleking/cyscale` for a `deploypypi.yml` matrix addition."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "BD Himes (`@thewhaleking`)",
+        "role": "Sole active maintainer, author, code reviewer, and PyPI release owner of `cyscale` (formerly under `latent-to/cyscale`, now under `thewhaleking/cyscale`).",
+        "sources": [
+          "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/pyproject.toml",
+          "https://github.com/latent-to/cyscale/pull/5#pullrequestreview-4468048767",
+          "https://github.com/thewhaleking/cyscale/commit/115729438819cf419d981a45f802a78fd07c9446"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Building from source uses PEP 517 `setuptools.build_meta` with `setup.py` compiling 8 Cython extensions (`scalecodec._scale_bytes`, `_value_decode`, `_primitives`, `_compact`, `utils._math`, `utils._ss58`, `base`, `types`). Pre-generated `.c` files are committed in `scalecodec/`, so `setup.py` falls back to compiling those `.c` files directly when Cython is not installed.\n\n- Local build/test: `./dev.sh build` (or `uv run --no-project --with cython --with setuptools python setup.py build_ext --inplace`) and `./dev.sh test` (`uv run --with base58 pytest test/`).\n- Unit test CI (`.github/workflows/unittests.yml`): runs `uv sync --extra test --group dev` and `uv run pytest` on `ubuntu-latest` for Python `3.10`-`3.14`.\n- Release CI (`.github/workflows/deploypypi.yml`): runs `python -m cibuildwheel --output-dir wheelhouse` with `cibuildwheel==3.4.1` and `CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*` across 6 native runners, plus `python -m build --sdist` on `ubuntu-latest`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `0.8.1` (2026-12-15, published from `thewhaleking/cyscale`) contains 45 wheels for x86_64/aarch64 Linux, macOS, and Windows (cp310-cp314) plus sdist, with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "cyscale",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cyscale/"
+        },
+        {
+          "evidence": "Release `v0.8.1` (2026-12-15) attaches the same 46 PyPI artifacts (no `riscv64` wheels).",
+          "kind": "github_release",
+          "name": "thewhaleking/cyscale",
+          "riscv64": "absent",
+          "url": "https://github.com/thewhaleking/cyscale/releases"
+        },
+        {
+          "evidence": "Latest release `v0.8.0` (2026-08-09) attaches 46 artifacts (no `riscv64` wheels); repository has been superseded by `thewhaleking/cyscale` for `v0.8.1`.",
+          "kind": "github_release",
+          "name": "latent-to/cyscale",
+          "riscv64": "absent",
+          "url": "https://github.com/latent-to/cyscale/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 6 `riscv64` wheels for `0.8.0` (`cp312`-`cp314` x `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (cyscale)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cyscale/"
+        }
+      ],
+      "riscv64_toolchain": "All 8 Cython extensions compile from standard portable C with no inline assembly, SIMD intrinsics, or architecture-specific `#ifdef` branches; SCALE encoding is little-endian and `riscv64` is little-endian. CPython 3.12-3.14 on `linux/riscv64` is supported by `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers in `cibuildwheel>=3.4.1` on GitHub's native `ubuntu-24.04-riscv` runner, as already demonstrated by `riseproject-dev/python-wheels`'s `build-cyscale.yml` for `cyscale` `0.8.0`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Close `riseproject-dev/porting-agent#148` as superseded by the repository move to `thewhaleking/cyscale`.",
+        "Open a new upstreaming tracking issue for `https://github.com/thewhaleking/cyscale` (`cyscale` `0.8.1`) so the controller forks the active PyPI publishing repository.",
+        "In that new contribution, add `ubuntu-24.04-riscv` to `.github/workflows/deploypypi.yml` (`strategy.matrix.os`) and verify `cibuildwheel` wheel builds and tests on `linux/riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "In the active upstream (`thewhaleking/cyscale`), `.github/workflows/deploypypi.yml` defines the `build-wheels` native-runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, etc.) running `cibuildwheel==3.4.1`; adding `ubuntu-24.04-riscv` here enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds. Parked here because `latent-to/cyscale` is superseded.",
+          "paths": [
+            ".github/workflows/deploypypi.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/unittests.yml` runs unit tests on `ubuntu-latest` for Python 3.10-3.14 and does not build wheels. `deploypypi.yml` currently runs `cibuildwheel` without `CIBW_TEST_COMMAND` on all architectures; optional wheel testing can be considered in `deploypypi.yml` when porting `thewhaleking/cyscale`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `approve-and-publish` job in `.github/workflows/deploypypi.yml` downloads all `cibw-wheels-*` artifacts with `merge-multiple: true` and publishes them to PyPI and GitHub Releases automatically, so adding `ubuntu-24.04-riscv` to `build-wheels` propagates `riscv64` wheels to both release channels in `thewhaleking/cyscale`.",
+          "paths": [
+            ".github/workflows/deploypypi.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` require only `setuptools>=64` and `wheel`, compile pre-generated `.c` sources when Cython is absent, and contain no architecture-specific packaging metadata or exclusions.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `docs/` do not enumerate supported wheel architectures or platform matrices, so no documentation file needs updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All 8 Cython extensions (`scalecodec/*.pyx`, `scalecodec/utils/*.pyx`) and their pre-generated `.c` files use portable little-endian C with no inline assembly, SIMD intrinsics, or architecture checks, and already build and pass all unit tests on `linux/riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "This contribution must be **parked** because the upstream repository attached to `riseproject-dev/porting-agent#148` (`latent-to/cyscale`, repository ID `808633677`) is no longer the active upstream or PyPI publishing repository for `cyscale`.\n\n- **Repository move / split**: When `riseproject-dev/porting-agent#148` was filed on 2026-11-30 with `https://github.com/thewhaleking/cy-scale-codec`, GitHub redirected that URL to `latent-to/cyscale` (`v0.8.0`, last commit `0a77d19ebd` on 2026-08-09). On 2026-12-14, sole maintainer BD Himes (`@thewhaleking`) created a separate repository `https://github.com/thewhaleking/cyscale` (repository ID `1496519894`), pushed the full history, updated maintainer email (`b@latent.to` -> `thewhaleking@icloud.com`) and `[project.urls]` (`https://github.com/thewhaleking/cyscale`) on 2026-12-15, and published `cyscale` `0.8.1` to PyPI from `thewhaleking/cyscale` via GitHub Actions Trusted Publishing (run `49576929338`).\n- **Why not `develop`**: The fork `riseproject-upstreaming/cyscale` is forked from `latent-to/cyscale` and cannot open a pull request against `thewhaleking/cyscale`. Merging a workflow change into `latent-to/cyscale` would not affect PyPI releases of `cyscale`.\n- **Why not `close`**: PyPI `cyscale` `0.8.1` still ships 0 `riscv64` wheels (45 wheels for x86_64/aarch64 Linux, macOS, and Windows across CPython 3.10-3.14, plus sdist).\n- **Technical readiness for a new issue on `thewhaleking/cyscale`**: `cyscale` has zero runtime dependencies, portable Cython/C sources with no architecture-specific code, all build/test dependencies on public PyPI, and a native-per-architecture runner matrix in `.github/workflows/deploypypi.yml` (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-latest`) using `cibuildwheel==3.4.1`. Adding `ubuntu-24.04-riscv` (following the `ubuntu-24.04-arm` precedent) to `thewhaleking/cyscale` is a bounded `configuration_integration` patch.",
+      "required_changes": [
+        "No code changes should be pushed to `latent-to/cyscale`.",
+        "In a new tracking issue targeting `thewhaleking/cyscale`, add `ubuntu-24.04-riscv` to `.github/workflows/deploypypi.yml` (following `ubuntu-24.04-arm`)."
+      ],
+      "why": [
+        "Tracked repository `latent-to/cyscale` is superseded: `@thewhaleking` moved canonical development and PyPI Trusted Publishing to `thewhaleking/cyscale` on 2026-12-15 (`v0.8.1`).",
+        "A PR from `riseproject-upstreaming/cyscale` can only target `latent-to/cyscale` and would not add `riscv64` wheels to official PyPI releases of `cyscale`.",
+        "Re-file an upstreaming tracking issue pointing directly to `https://github.com/thewhaleking/cyscale`, where adding `ubuntu-24.04-riscv` to `.github/workflows/deploypypi.yml` is a clean `configuration_integration` change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked https://latent.to/, README.md, pyproject.toml, and web search results for any official project or maintainer blog."
+        },
+        "findings": "Neither `cyscale` nor `latent.to` maintains a project blog or announcement feed; releases are announced solely via GitHub Releases and PyPI.",
+        "justification": "Verified via `https://latent.to/`, `README.md`, `pyproject.toml`, and PyPI metadata that no official project or organization blog exists.",
+        "queries": [
+          "pi_web_access fetch_content on https://latent.to/",
+          "pi_web_access web_search for '\"latent.to\" cyscale OR \"cy-scale-codec\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Organization page has no blog or news section.",
+            "url": "https://latent.to/"
+          },
+          {
+            "finding": "PyPI listing contains only the README and GitHub links, with no blog or release-announcement site.",
+            "url": "https://pypi.org/project/cyscale/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 3 repository workflows (.github/workflows/deploypypi.yml, unittests.yml, dependency-review.yml), their full git history (24 commits), recent workflow runs in both latent-to/cyscale and thewhaleking/cyscale, and all 8 jobs of the v0.8.0 release run."
+        },
+        "findings": "The CI and release topology uses native-per-architecture GitHub-hosted runners rather than QEMU emulation on `ubuntu-latest`: `.github/workflows/deploypypi.yml` runs `cibuildwheel==3.4.1` across `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, and `macos-latest` with `CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*` and no `CIBW_TEST_COMMAND`. There are no fork guards (`github.repository == ...`) in `deploypypi.yml` or `unittests.yml`, though `deploypypi.yml` triggers only on `workflow_dispatch` and `approve-and-publish` uses `environment: release`.\n\nA local QEMU `linux/riscv64` Docker check (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) running `pip install --no-build-isolation --no-deps .` timed out after 300s during GCC compilation of the 8 Cython-generated `.c` extensions under user-mode emulation (not a build failure; downstream `riseproject-dev/python-wheels` already built and passed all tests for `0.8.0` on native `ubuntu-24.04-riscv`).\n\nNote on `CIBW_BUILD` for `riscv64`: `cibuildwheel==3.4.1` supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, but downstream `cyscale.yaml` only produced CPython 3.12-3.14 wheels (CPython 3.10/3.11 are absent from the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images, so `cibuildwheel` skips unavailable interpreters automatically or builds the supported subset). When porting `thewhaleking/cyscale`, `ubuntu-24.04-riscv` matches the existing native-runner matrix precedent.",
+        "queries": [
+          "github_authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on latent-to/cyscale",
+          "github_authenticated actions_list(list_workflow_runs) on thewhaleking/cyscale",
+          "git log -- .github/workflows/ in local checkout of latent-to/cyscale",
+          "docker run --rm --platform linux/riscv64 reproduction image build check on ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written `workflow_dispatch` release workflow using `cibuildwheel==3.4.1` on a native-per-architecture runner matrix: `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-latest]`, building `cp310-*` through `cp314-*`, then publishing to PyPI via OIDC and creating a GitHub Release.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/.github/workflows/deploypypi.yml"
+          },
+          {
+            "finding": "Unit test workflow running on `ubuntu-latest` for Python 3.10-3.14 via `astral-sh/setup-uv@v8.0.0`, `uv sync --extra test --group dev`, and `uv run pytest`; triggered on `push`/`pull_request` to `[master, develop]` only when `scalecodec/**` or `test/**` change, plus `workflow_dispatch`.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/.github/workflows/unittests.yml"
+          },
+          {
+            "finding": "Last release run on `latent-to/cyscale` (`v0.8.0`, 2026-08-09): all 8 jobs succeeded (6 wheel jobs on native runners, `Build sdist`, `approve-and-publish`); `ubuntu-24.04-arm` took 22 minutes and `ubuntu-latest` took 21 minutes.",
+            "url": "https://github.com/latent-to/cyscale/actions/runs/31332524012"
+          },
+          {
+            "finding": "Release run on `thewhaleking/cyscale` (`v0.8.1`, 2026-12-15) using an identical `deploypypi.yml` succeeded and published `cyscale` `0.8.1` to PyPI, proving PyPI Trusted Publishing moved to `thewhaleking/cyscale`.",
+            "url": "https://github.com/thewhaleking/cyscale/actions/runs/49576929338"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, dev.sh, pyproject.toml, setup.py, and docs/index.md, and verified the complete file list of docs/ and the repository root."
+        },
+        "findings": "The project documentation consists of `README.md`, `dev.sh`, and `docs/` (`index.md`, `examples.md`, and API reference files). There is no `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request template. `README.md` documents local development via `./dev.sh` and specifies two Cython conventions: always regenerate `.c` files through `setup.py` (never the standalone `cythonize` CLI) and only commit `.c` files whose `.pyx` source actually changed. No documentation page enumerates supported CPU architectures or wheel platforms, so adding `riscv64` wheel builds requires no documentation edits.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` and `dev.sh` document local build and test workflows.",
+          "Pre-generated Cython `.c` files are committed so sdist builds need only `setuptools>=64`, `wheel`, and a C compiler.",
+          "Documentation contains no supported-architecture table, so wheel-matrix changes need no documentation updates."
+        ],
+        "queries": [
+          "Read README.md, dev.sh, pyproject.toml, setup.py, docs/index.md in checkout of latent-to/cyscale",
+          "List docs/ and root directory on latent-to/cyscale via github_authenticated get_file_contents"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install cyscale`), API divergence from `py-scale-codec`, performance benchmarks, and development conventions via `./dev.sh` (regenerate `.c` files via `setup.py`, commit `.c` only when `.pyx` changed); lists no platform/architecture restrictions.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/README.md"
+          },
+          {
+            "finding": "POSIX shell wrapper using `uv` and `git` for `build`, `rebuild-all`, `test` (`uv run --with base58 pytest test/`), and `bench`.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/dev.sh"
+          },
+          {
+            "finding": "Inherited SCALE codec overview and type examples (still references `pip install scalecodec`); contains no architecture or wheel-platform matrix documentation.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/docs/index.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 and ran repository-wide code search for 'cyscale'."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `cyscale` or `cy-scale-codec` at `riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1`. The string `cyscale` appears only in `project-graph-mcp/pypi-packages.txt`.",
+        "justification": "Verified at `riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1` via full directory listing of `project-reports/` (584 files) and repository code search that no matching report or `projects.yml` entry exists.",
+        "queries": [
+          "github_authenticated get_file_contents on riseproject-dev/sw-ecosystem project-reports/ (584 entries)",
+          "github_authenticated search_code for 'cyscale repo:riseproject-dev/sw-ecosystem'",
+          "github_authenticated list_commits on riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; none match `cyscale`, `cy-scale-codec`, or `scalecodec` (only unrelated `maxscale.md`, `scale.md`, `timescaledb.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Code search across `riseproject-dev/sw-ecosystem` for `cyscale` matched only `project-graph-mcp/pypi-packages.txt`, confirming no entry in `projects.yml` or `project-reports/`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository documentation, package metadata, PyPI page, and organization landing page for any mailing list, Google Group, Discourse, or Matrix/Discord archive."
+        },
+        "findings": "No mailing list or discussion forum exists for `cyscale`. All project metadata and documentation direct users exclusively to GitHub.",
+        "justification": "Authoritative project sources (`README.md`, `pyproject.toml`, PyPI metadata, `https://latent.to/`) list no mailing list, forum, or archived community channel.",
+        "queries": [
+          "Inspect README.md, pyproject.toml, docs/index.md, and https://latent.to/ for mailing list or forum references",
+          "pi_web_access web_search for '\"latent.to\" cyscale OR \"cy-scale-codec\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no mailing list, forum, or chat links; issue reporting is directed only to GitHub Issues via `pyproject.toml`.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/README.md"
+          },
+          {
+            "finding": "Declares only GitHub URLs (`Homepage`, `Bug Reports`, `Source`) and maintainer email; no mailing list exists.",
+            "url": "https://github.com/latent-to/cyscale/blob/0a77d19ebd23f36fccec44e376e04addfcc67c00/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every review, review thread, and comment across all 6 PRs in latent-to/cyscale plus the last 100 non-merge commits and the 2 newer commits in thewhaleking/cyscale."
+        },
+        "findings": "BD Himes (`@thewhaleking`) is the sole active maintainer, reviewer, and release owner: he authored nearly all commits since the Cython fork, reviewed and merged `#3`, `#4`, and `#5`, and triggered all 24 `deploypypi.yml` runs on `latent-to/cyscale` as well as the `v0.8.1` release run on `thewhaleking/cyscale`. `@camfairchild` was requested as a reviewer on `#5` but left no review. On `#5`, `@thewhaleking` accepted a clean PR with regenerated `.c` files and fixed an edge case directly before merging. Most importantly, `@thewhaleking` moved active maintenance and PyPI publishing to `thewhaleking/cyscale` on 2026-12-14/15.",
+        "highlights": [
+          "BD Himes (`@thewhaleking`) is the sole active maintainer, reviewer, and release owner across both repositories.",
+          "In `#5`, `@thewhaleking` gave concise approval and fixed an edge case directly before merging.",
+          "On 2026-12-15, `@thewhaleking` moved maintainer email, `[project.urls]`, and PyPI publishing to `thewhaleking/cyscale` (`v0.8.1`)."
+        ],
+        "queries": [
+          "github_authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments) on latent-to/cyscale PRs #1 through #6",
+          "git log --no-merges -n 100 on latent-to/cyscale checkout",
+          "github_authenticated get_commit on thewhaleking/cyscale commits 6c71d8883b and 1157294388"
+        ],
+        "sources": [
+          {
+            "finding": "`@thewhaleking` approved and merged `#5` with comment: 'Looks good. I caught and updated for an edge case.' Shows hands-on review and willingness to fix edge cases directly before merging.",
+            "url": "https://github.com/latent-to/cyscale/pull/5#pullrequestreview-4468048767"
+          },
+          {
+            "finding": "`@thewhaleking` approved and merged Dependabot PR `#3` (`Bump urllib3 from 2.6.3 to 2.7.0`).",
+            "url": "https://github.com/latent-to/cyscale/pull/3#pullrequestreview-4281160876"
+          },
+          {
+            "finding": "`@thewhaleking` approved and merged Dependabot PR `#4` (`Bump idna from 3.11 to 3.15`).",
+            "url": "https://github.com/latent-to/cyscale/pull/4#pullrequestreview-4383274001"
+          },
+          {
+            "finding": "On 2026-12-15, `@thewhaleking` updated `[project.urls]` in `thewhaleking/cyscale` to point to `https://github.com/thewhaleking/cyscale` and switched author email to `thewhaleking@icloud.com`, then released `v0.8.1` to PyPI.",
+            "url": "https://github.com/thewhaleking/cyscale/commit/115729438819cf419d981a45f802a78fd07c9446"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release (0.8.1) and prior release (0.8.0), GitHub Releases on both latent-to/cyscale and thewhaleking/cyscale, the RISE simple index for cyscale, and public PyPI wheels for all build, test, and optional dependencies."
+        },
+        "findings": "`cyscale` releases to PyPI (`https://pypi.org/project/cyscale/`) and GitHub Releases via `.github/workflows/deploypypi.yml`. Critically, the release repository changed on 2026-12-15: `v0.8.0` (2026-08-09) was the last release from `latent-to/cyscale`, whereas `v0.8.1` (2026-12-15) was built and published from `thewhaleking/cyscale` (`https://github.com/thewhaleking/cyscale/releases/tag/v0.8.1`).\n\nNeither `0.8.0` nor `0.8.1` on PyPI includes `riscv64` wheels. All build, test, and optional dependencies are available on public PyPI without needing `pypi.riseproject.dev`: `setuptools` (`84.2.1`, pure `py3-none-any`), `wheel` (`0.48.0`, pure `py3-none-any`), `base58` (`2.2.0`, pure `py3-none-any`), `pytest` (`9.2.0`, pure `py3-none-any`), `coverage` (`7.18.0`, pure `py3-none-any` plus 14 `riscv64` wheels), `requests` (`2.34.2`, pure `py3-none-any`), `Cython` (`3.3.2`, pure `py3-none-any` wheel available), and `cibuildwheel` (`4.4.0` / `3.4.1`, pure `py3-none-any`). Therefore, no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` setting is needed.",
+        "queries": [
+          "Inspect https://pypi.org/pypi/cyscale/json (0.8.1 latest and 0.8.0 release files)",
+          "Inspect https://pypi.riseproject.dev/simple/cyscale/",
+          "github_authenticated list_releases on latent-to/cyscale and thewhaleking/cyscale",
+          "Check PyPI wheel availability for setuptools, wheel, base58, pytest, coverage, requests, Cython, cibuildwheel"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `0.8.1` (uploaded 2026-12-15T15:48:39Z) with `project_urls` pointing to `https://github.com/thewhaleking/cyscale` and 46 files: 45 wheels (`cp310`-`cp314` x `manylinux2014/2_17/2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_{x86_64,arm64}`, `win32`, `win_amd64`, `win_arm64`) plus `cyscale-0.8.1.tar.gz`. Zero `riscv64` wheels exist.",
+            "url": "https://pypi.org/pypi/cyscale/json"
+          },
+          {
+            "finding": "Published 2026-12-15 by `github-actions[bot]` from `thewhaleking/cyscale` run `49576929338`, confirming `thewhaleking/cyscale` is now the live PyPI and GitHub release repository.",
+            "url": "https://github.com/thewhaleking/cyscale/releases/tag/v0.8.1"
+          },
+          {
+            "finding": "Last release published from `latent-to/cyscale` was `v0.8.0` on 2026-08-09; no `v0.8.1` tag or release exists on `latent-to/cyscale`.",
+            "url": "https://github.com/latent-to/cyscale/releases/tag/v0.8.0"
+          },
+          {
+            "finding": "Hosts 6 downstream `riscv64` wheels for `cyscale` `0.8.0` (`cp312`, `cp313`, `cp314` x `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), built from `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/cyscale/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire immutable description and history of riseproject-dev/porting-agent#148 (4 conversation items, 0 comments, 0 prior plans, 0 timeline entries) plus the linked downstream recipe and package manifest in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#148` was opened on 2026-11-30 by `@luhenry` (command authority) referencing `https://github.com/thewhaleking/cy-scale-codec` and `cyscale` `0.8.0`. Because `thewhaleking/cy-scale-codec` was previously transferred to `latent-to/cyscale` (repository ID `808633677`), GitHub redirected the controller to `latent-to/cyscale` and forked `riseproject-upstreaming/cyscale` from it. There are no comments, prior plans, or prior worker attempts in `history.json`.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` confirms that `cyscale` `0.8.0` builds cleanly with `cibuildwheel` on native `riscv64` for both `manylinux` and `musllinux` (CPython 3.12-3.14) and passes the entire `pytest` suite using only `pytest` and `base58>=2.0.1` from public PyPI.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json conversation items",
+          "github_authenticated issue_read(get_comments) on riseproject-dev/porting-agent#148",
+          "github_authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-cyscale.yml and docs/packages/cyscale.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue filed by `@luhenry` on 2026-11-30 requesting upstreaming of `cyscale` (`0.8.0`) from `https://github.com/thewhaleking/cy-scale-codec` as a Level-0 python-wheels candidate with zero runtime dependencies; no follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/148"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `cyscale` `0.8.0` via `cibuildwheel` with `quay.io/pypa/musllinux_1_2_riscv64`, tests with `pytest` and `base58>=2.0.1`, verifies compiled `.so` extensions, and passes the full `test/` suite.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cyscale.yml"
+          },
+          {
+            "finding": "Confirms published downstream riscv64 wheels for `cyscale` `0.8.0` across CPython 3.12, 3.13, and 3.14 on both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (CPython 3.11 entries have no wheel files).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyscale.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues (open and closed) in both latent-to/cyscale (0 total) and thewhaleking/cyscale (0 total), and ran semantic issue search for RISC-V, architecture, platform, and wheel terms."
+        },
+        "findings": "Neither `latent-to/cyscale` nor the newly created `thewhaleking/cyscale` has any open or closed issues. There are no prior RISC-V, `riscv64`, `rv64`, RVV, or wheel-architecture requests, objections, or maintainer policy statements in either issue tracker.",
+        "queries": [
+          "github_authenticated list_issues(owner=latent-to, repo=cyscale, perPage=100)",
+          "github_authenticated search_issues(owner=latent-to, repo=cyscale, query='riscv riscv64 rv64 architecture platform wheel')",
+          "github_authenticated list_issues(owner=thewhaleking, repo=cyscale, perPage=20)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues total across all states (open and closed); no RISC-V or architecture support discussions exist.",
+            "url": "https://github.com/latent-to/cyscale/issues"
+          },
+          {
+            "finding": "New canonical repository created 2026-12-14 also has 0 issues total across all states.",
+            "url": "https://github.com/thewhaleking/cyscale/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 6 pull requests in latent-to/cyscale (PRs #1 through #6, all closed: 5 merged, 1 closed unmerged) and confirmed 0 pull requests in thewhaleking/cyscale."
+        },
+        "findings": "Across all 6 pull requests in `latent-to/cyscale` (`#1`-`#6`) and 0 pull requests in `thewhaleking/cyscale`, there is no prior RISC-V or `riscv64` pull request. Five of the six PRs in `latent-to/cyscale` are Dependabot dependency updates (`#1`-`#4` merged; `#6` closed because `@thewhaleking` bumped `setuptools` directly in commit `6d944cf3`). The sole human PR (`#5`) was a functional change to `BTreeMap` decoding reviewed and merged by `@thewhaleking`.",
+        "queries": [
+          "github_authenticated list_pull_requests(owner=latent-to, repo=cyscale, state=all, perPage=100)",
+          "github_authenticated search_pull_requests(owner=latent-to, repo=cyscale, query='riscv OR riscv64 OR rv64 OR arch OR wheel')",
+          "github_authenticated list_pull_requests(owner=thewhaleking, repo=cyscale, state=all, perPage=20)"
+        ],
+        "sources": [
+          {
+            "finding": "Exactly 6 PRs exist in `latent-to/cyscale`: Dependabot bumps `#1`, `#2`, `#3`, `#4` (merged), `#6` (closed unmerged, superseded by direct commit `6d944cf3`), and feature PR `#5` (`Decode BTreeMap as a dict instead of a list of tuples`, merged).",
+            "url": "https://github.com/latent-to/cyscale/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Only non-bot PR in the repository: authored by `@basfroman`, reviewed and merged by `@thewhaleking`, with `@camfairchild` requested as reviewer; included regenerated `types.c` alongside `.pyx` edits.",
+            "url": "https://github.com/latent-to/cyscale/pull/5"
+          },
+          {
+            "finding": "Zero pull requests exist in `thewhaleking/cyscale` as of 2026-12-21.",
+            "url": "https://github.com/thewhaleking/cyscale/pulls?q=is%3Apr"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, PyPI project URLs, and https://latent.to/ to verify whether cyscale has a dedicated project website."
+        },
+        "findings": "`cyscale` has no dedicated project website outside GitHub and PyPI. Both `pyproject.toml` and PyPI metadata list only GitHub repository URLs, and `https://latent.to/` is a minimal organization link page with no `cyscale` content.",
+        "justification": "Verified via `pyproject.toml`, PyPI `cyscale` metadata, and `https://latent.to/` that `cyscale` has no standalone project website; GitHub and PyPI are the only web presence.",
+        "queries": [
+          "pi_web_access fetch_content on https://latent.to/",
+          "pi_web_access web_search for '\"latent.to\" cyscale OR \"cy-scale-codec\"'",
+          "Check [project.urls] in pyproject.toml and PyPI cyscale 0.8.1 metadata"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal organization landing page listing only GitHub (`latent-to`), X (`latentholdings`), `tao.app`, email (`hello@latent.to`), and a Bittensor validator address; no `cyscale` pages or docs.",
+            "url": "https://latent.to/"
+          },
+          {
+            "finding": "PyPI `0.8.1` Project URLs (`Homepage`, `Bug Reports`, `Source`) all point solely to `https://github.com/thewhaleking/cyscale`; no external website is declared.",
+            "url": "https://pypi.org/project/cyscale/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cyscale` is a Python/Cython SCALE codec library (`scalecodec` module) maintained by BD Himes (`@thewhaleking`), with 8 Cython extensions and pre-generated `.c` sources committed in the repository. Neither `0.8.0` nor the latest PyPI release `0.8.1` ships `linux/riscv64` wheels on public PyPI, though downstream `riseproject-dev/python-wheels` already builds and tests `cyscale` `0.8.0` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.12-3.14.\n\nThis contribution must be **parked** because the upstream repository resolved for `riseproject-dev/porting-agent#148` (`latent-to/cyscale`, repository ID `808633677`) is no longer the canonical repository or PyPI release source for `cyscale`. On 2026-12-14, `@thewhaleking` created a separate repository `thewhaleking/cyscale` (repository ID `1496519894`), pushed the full history from `0a77d19ebd`, updated maintainer email and `[project.urls]` in `pyproject.toml` to point to `https://github.com/thewhaleking/cyscale`, and published `cyscale` `0.8.1` to PyPI from `thewhaleking/cyscale` via GitHub Actions Trusted Publishing on 2026-12-15. Opening a PR against `latent-to/cyscale` would target a stale repository and would not add `riscv64` wheels to official PyPI releases. Operators should instead file a new upstreaming request targeting `https://github.com/thewhaleking/cyscale`, where adding `ubuntu-24.04-riscv` to `.github/workflows/deploypypi.yml` is a clean `configuration_integration` change.",
+    "tracking_issue_description_digest": "ec6d2108e0425015523a495cd5d6d41d979aeabb25688800cef0daeed211104f"
+  },
+  "digests": {
+    "artifact": "sha256:3b32f0fbdd7aaf0063eb29c2c5e7e21dd1b9d1d6f37f7af0d2b6ca9a16f4b03e"
+  },
+  "evidence_id": "plan-thewhaleking--cy-scale-codec--148-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked: the tracked repository latent-to/cyscale (v0.8.0, 2026-08-09) has been superseded by thewhaleking/cyscale, which published cyscale 0.8.1 to PyPI on 2026-12-15 via Trusted Publishing. Neither release includes riscv64 wheels; re-file a tracking issue targeting https://github.com/thewhaleking/cyscale for a configuration_integration addition of ubuntu-24.04-riscv to .github/workflows/deploypypi.yml."
+}

@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "artifact": {
+      "artifact_id": 17484219656,
+      "run_id": "50907472336"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiabip158#1`, given that the worker sandbox holds no signing keys and upstream requires signed commits?\n\nAll 19 jobs of `.github/workflows/build.yml` passed on `a9a3f698d9a93f8963f546ea9886078d118632bb` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869448, including all four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv`. The only failure is `Check commit signing` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869419/job/157076131154 (grouped with skipped `dependency-review` run https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869493): `chia-network/actions/check-commit-signing@main` runs `git verify-commit` and rejects unsigned commits `24ee42e9bb3e1045ebb16aab0d381157659630d4` and `a9a3f698d9a93f8963f546ea9886078d118632bb`. Upstream passes this check on signed PRs (e.g. https://github.com/Chia-Network/chiabip158/actions/runs/50841457127), so Rules 3 and 5 forbid disabling it without human direction. Separately, `.github/workflows/rust.yml` is `disabled_manually` on the fork and did not run.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` on the fork, and have a human sign the clean commit before opening the upstream PR to `Chia-Network/chiabip158` (optionally re-enabling `.github/workflows/rust.yml` on the fork).\n2. Sign the commits on `riscv64-dev` (or enable signing in the push pipeline) so `check-commit-signing.yml` passes unmodified on both fork and upstream.\n3. Park this contribution if the pipeline cannot support repositories requiring signed commits.\n\nRecommendation: Option 1 if a human will sign the upstream PR commit, or Option 2 if pipeline commit signing is available.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          ".github/workflows/check-commit-signing.yml (run 50887869419, job 157076131154) fails because commits 24ee42e9bb3e1045ebb16aab0d381157659630d4 and a9a3f698d9a93f8963f546ea9886078d118632bb are unsigned; the worker sandbox holds no GPG/SSH signing keys, and upstream actively enforces this check so Rules 3 and 5 do not allow disabling it autonomously."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiabip158#1`, given that the worker sandbox holds no signing keys and upstream requires signed commits?\n\nAll 19 jobs of `.github/workflows/build.yml` passed on `a9a3f698d9a93f8963f546ea9886078d118632bb` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869448, including all four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv`. The only failure is `Check commit signing` in https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869419/job/157076131154 (grouped with skipped `dependency-review` run https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869493): `chia-network/actions/check-commit-signing@main` runs `git verify-commit` and rejects unsigned commits `24ee42e9bb3e1045ebb16aab0d381157659630d4` and `a9a3f698d9a93f8963f546ea9886078d118632bb`. Upstream passes this check on signed PRs (e.g. https://github.com/Chia-Network/chiabip158/actions/runs/50841457127), so Rules 3 and 5 forbid disabling it without human direction. Separately, `.github/workflows/rust.yml` is `disabled_manually` on the fork and did not run.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` on the fork, and have a human sign the clean commit before opening the upstream PR to `Chia-Network/chiabip158` (optionally re-enabling `.github/workflows/rust.yml` on the fork).\n2. Sign the commits on `riscv64-dev` (or enable signing in the push pipeline) so `check-commit-signing.yml` passes unmodified on both fork and upstream.\n3. Park this contribution if the pipeline cannot support repositories requiring signed commits.\n\nRecommendation: Option 1 if a human will sign the upstream PR commit, or Option 2 if pipeline commit signing is available.",
+        "expected_head": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+        "failure_cluster": "ci_commit_signing_required",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local riscv64 container build and test reproduction was not re-run because no files were modified and all 19 jobs of .github/workflows/build.yml (including all four Wheel - Ubuntu 3.11..3.14 RISC-V jobs) already passed on head a9a3f698d9a93f8963f546ea9886078d118632bb in run 50887869448.",
+          "Fork CI for .github/workflows/rust.yml did not run because the workflow is disabled_manually on riseproject-upstreaming/chiabip158."
+        ],
+        "validation_performed": [
+          "Inspected fork workflow runs on riseproject-upstreaming/chiabip158 for head a9a3f698d9a93f8963f546ea9886078d118632bb: build.yml run 50887869448 passed all 19 jobs (including Wheel - Ubuntu 3.11/3.12/3.13/3.14 RISC-V on ubuntu-24.04-riscv); dependency-review.yml run 50887869493 skipped; check-commit-signing.yml run 50887869419 failed on Check commit signing.",
+          "Inspected fork workflow states via GitHub API: build.yml, check-commit-signing.yml, and dependency-review.yml are active; rust.yml is disabled_manually.",
+          "Inspected upstream check-commit-signing.yml runs on Chia-Network/chiabip158 (e.g. run 50841457127: success) and fork/.github/workflows/check-commit-signing.yml plus git log --show-signature confirming commits 24ee42e9bb3e1045ebb16aab0d381157659630d4 and a9a3f698d9a93f8963f546ea9886078d118632bb are unsigned."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chiabip158--103-r2-50907472336",
+    "report": {
+      "approaches": [
+        {
+          "description": "Checked all fork workflow runs, check runs on riseproject-upstreaming/chiabip158#1, fork workflow states, upstream check-commit-signing.yml runs on Chia-Network/chiabip158, and commit signatures in ./fork.",
+          "evidence": "build.yml run 50887869448 passed all 19 jobs including Wheel - Ubuntu 3.11/3.12/3.13/3.14 RISC-V; dependency-review.yml run 50887869493 skipped; rust.yml is disabled_manually on the fork; check-commit-signing.yml run 50887869419 job 157076131154 failed on unsigned commits 24ee42e9bb3e1045ebb16aab0d381157659630d4 and a9a3f698d9a93f8963f546ea9886078d118632bb; upstream run 50841457127 passed.",
+          "lesson": "The riscv64 wheel workflow changes already pass fork CI completely; the only blocker is cryptographic commit signing enforced by upstream, which requires human direction.",
+          "outcome": "adopted",
+          "title": "Audit fork and upstream CI runs for head a9a3f698d9a93f8963f546ea9886078d118632bb"
+        },
+        {
+          "description": "Evaluated whether check-commit-signing.yml qualifies for a Rule 3 {debug} disable commit.",
+          "evidence": "Upstream run https://github.com/Chia-Network/chiabip158/actions/runs/50841457127 shows Check commit signing runs and passes upstream on signed PRs; it is not cancelled, unsupported_runner, upstream-failing, or fork-only.",
+          "lesson": "Rules 3 and 5 forbid disabling a passing upstream check autonomously; ask a human via needs_clarification.",
+          "outcome": "abandoned",
+          "title": "Disabling check-commit-signing.yml in a {debug} commit without human approval"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose CI failure ci-1505995733-50887869493-1 on fork PR riseproject-upstreaming/chiabip158#1 and verify all workflow runs and upstream baseline behavior",
+          "why": "Determine whether the failure is caused by the riscv64 patch, falls under a Rule 3 {debug} exception, or requires a human decision."
+        }
+      ],
+      "contribution_id": "chia-network--chiabip158/103",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chiabip158/actions/runs/50887869419/job/157076131154 reported UNSIGNED for 24ee42e9bb3e1045ebb16aab0d381157659630d4 and a9a3f698d9a93f8963f546ea9886078d118632bb.",
+          "what": "Check commit signing job failed on unsigned commits in fork CI"
+        }
+      ],
+      "history_digest": "d4ac21a0ffe7f2004c19a72094a2c1be56ebc2fdf7720beee836b93d0be687a1",
+      "open_items": [
+        "Human decision needed on whether to authorize a fork-only {debug} disable of .github/workflows/check-commit-signing.yml (with human signing before upstream submission), sign commits on riscv64-dev / in the push pipeline, or park the contribution.",
+        ".github/workflows/rust.yml is currently disabled_manually on riseproject-upstreaming/chiabip158; confirm whether it should be re-enabled on the fork to verify Build - Ubuntu RISC-V in CI."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole fork CI failure on a9a3f698d9a93f8963f546ea9886078d118632bb: all 19 jobs of build.yml (including all four Wheel - Ubuntu 3.11..3.14 RISC-V jobs) passed in run 50887869448, while check-commit-signing.yml failed in run 50887869419 because pipeline-pushed commits are unsigned. Requested human clarification since the worker holds no signing keys and Rules 3 and 5 prohibit disabling an upstream-passing check without human authorization.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI build.yml run 50887869448 on a9a3f698d9a93f8963f546ea9886078d118632bb",
+          "evidence": "All 19 jobs succeeded, including Wheel - Ubuntu 3.11/3.12/3.13/3.14 RISC-V on ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI check-commit-signing.yml run 50887869419 on a9a3f698d9a93f8963f546ea9886078d118632bb",
+          "evidence": "Job 157076131154 failed because commits 24ee42e9bb3e1045ebb16aab0d381157659630d4 and a9a3f698d9a93f8963f546ea9886078d118632bb lack GPG/SSH signatures.",
+          "result": "failed"
+        },
+        {
+          "check": "Upstream check-commit-signing.yml baseline on Chia-Network/chiabip158",
+          "evidence": "Upstream run 50841457127 succeeded on signed PR #100.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork workflow status for .github/workflows/rust.yml",
+          "evidence": "Workflow id 462821678 has state disabled_manually on riseproject-upstreaming/chiabip158.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chiabip158/103@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50907472336"
+    }
+  },
+  "digests": {
+    "report": "4e26ce54ac08c2a4d76bd28e419e2fd60d165e1d389cb8cbac795c39345858c4"
+  },
+  "evidence_id": "report-chia-network--chiabip158--103-r2-50907472336",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole fork CI failure on a9a3f698d9a93f8963f546ea9886078d118632bb: all 19 jobs of build.yml (including all four Wheel - Ubuntu 3.11..3.14 RISC-V jobs) passed in run 50887869448, while check-commit-signing.yml failed in run 50887869419 because pipeline-pushed commits are unsigned. Requested human clarification since the worker holds no signing keys and Rules 3 and 5 prohibit disabling an upstream-passing check without human authorization."
+}

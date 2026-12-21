@@ -1,0 +1,1041 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 12,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false # Keep going even if one matrix build fails.\n      matrix:\n        os:\n          - ubuntu-latest\n          - windows-2022\n          - macos-latest    # ARM64",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-test-release.yml",
+          "proposed_change": "--- a/.github/workflows/build-test-release.yml\n+++ b/.github/workflows/build-test-release.yml\n@@ -36,10 +36,19 @@ jobs:\n     strategy:\n       fail-fast: false # Keep going even if one matrix build fails.\n       matrix:\n-        os:\n-          - ubuntu-latest\n-          - windows-2022\n-          - macos-latest    # ARM64\n+        include:\n+          - os: ubuntu-latest\n+            arch: x86_64\n+          - os: ubuntu-latest\n+            arch: riscv64\n+            qemu: true\n+          - os: windows-2022\n+            arch: amd64\n+          - os: macos-latest\n+            arch: arm64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "hendrikmuhs/ccache-action",
+              "sha": "d13549f86cd58e3d99fb3f66158fef93990948af",
+              "version": "v1.2.28"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "ktbarrett/setup-verilator",
+              "sha": "16f13f69df81c521346de67b5d05d4c3590c0dbd",
+              "version": "v0.1.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "msys2/setup-msys2",
+              "sha": "3c51bf698df1e37b2261f53cb67797b97761185c",
+              "version": "v2.31.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "nickg/setup-nvc",
+              "version": "v1"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7.1.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/regression-tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": true,
+              "label": "self-hosted"
+            },
+            {
+              "custom": true,
+              "label": "cocotb-private-ubuntu-22.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7.1.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-test-dev.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Drop official support for Intel macOS",
+          "Support Python 3.15",
+          "Bump C++ standard to C++20",
+          "Turn off repair wheel command",
+          "Set minimum supported MacOS version in cibuildwheel"
+        ],
+        "observations": "Commits on `master` predominantly use plain, capitalized, imperative-mood subjects without conventional-commit prefixes (only 8 of 100 used a prefix such as `docs:` or `ci:`) and without trailing periods (99 of 100). `docs/source/contributing.rst` recommends keeping the subject under 50 characters and wrapping body lines at 72 characters; in practice median subject length is 46 characters and 62% of commits include a body explaining rationale. DCO `Signed-off-by:` trailers are not required (only 15/100, mostly automated dependency bumps). Pull requests are typically squash-merged or rebased cleanly without `(#N)` in most commit titles (1/100 had `(#N)`).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 50,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "db56c6c63e..7a25a1ace5 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Explicitly specifies: first line below 50 characters, blank line, body explaining why wrapped below 72 characters, and 'Fixes #nnn' issue reference when applicable.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+          },
+          {
+            "finding": "Measured last 100 non-merge commits (`db56c6c63e..7a25a1ace5`): median subject 46 chars, p90 61 chars, max 92 chars; 80/100 capitalized imperative titles without prefixes; 1/100 trailing period; 15/100 Signed-off-by (mostly dependabot); 62/100 include a body.",
+            "url": "https://github.com/cocotb/cocotb/commits/7a25a1ace5826f730648d42be6310a7acee65e49"
+          }
+        ],
+        "title_lengths": {
+          "max": 92,
+          "median": 46,
+          "p90": 61
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Short entry point welcoming contributions and linking to the Development & Community guide at docs/source/contributing.rst.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/contributing.rst",
+            "summary": "Comprehensive contributor guide covering project scope, testing, the assigned-issue requirement for contributors with fewer than 3 merged PRs, maintainer pre-approval, BSD-3-Clause licensing, PEP 8 and Google C++ formatting, commit message conventions, and newsfragments.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+          },
+          {
+            "path": "docs/source/newsfragments/README.rst",
+            "summary": "Instructions for authoring towncrier newsfragments named `<ISSUE_OR_PR>.<TYPE>.rst` as a single ReST line with full-sentence action wording and no leading bullet.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/newsfragments/README.rst"
+          }
+        ],
+        "instructions": [
+          "Contributors with fewer than 3 merged PRs in cocotb/cocotb must be assigned an open issue by a maintainer and link it with a closing keyword (e.g. Closes #N) in the PR description, or requires-issue.yml automatically closes the PR.",
+          "All code must be licensed under BSD-3-Clause, and new non-example files must include the standard 3-line SPDX BSD-3-Clause copyright header.",
+          "Python code must follow PEP 8 (checked via ruff and mypy in pyproject.toml); C++ code follows Google C++ Style Guide with 4-space indentation (clang-format).",
+          "Update documentation under docs/source/ whenever documented behavior or platform support changes.",
+          "Add a single-line towncrier newsfragment under docs/source/newsfragments/<ISSUE_OR_PR>.<TYPE>.rst for user-visible changes.",
+          "Keep commit subject lines below 50 characters, separate the body with a blank line, explain why changes were made, and wrap body lines below 72 characters.",
+          "All existing tests must pass and at least one maintainer (other than the author) must approve before merge."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/source/contributing.rst",
+          "docs/source/newsfragments/README.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Points contributors to `docs/source/contributing.rst`.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Defines the assigned-issue rule, BSD-3-Clause licensing, coding standards, commit message rules, documentation, and newsfragment requirements.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+          },
+          {
+            "finding": "Specifies `<ISSUE_OR_PR>.<TYPE>.rst` naming and single-line ReST sentence format for towncrier newsfragments.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/newsfragments/README.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template found at `.github/PULL_REQUEST_TEMPLATE.md` containing the assigned-issue warning, rationale prompt, and checklist.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Open or comment on an issue and wait for a maintainer to assign it to you (if fewer than 3 merged PRs in cocotb/cocotb)",
+              "Link that open issue in the PR description using Closes #NUMBER or Fixes #NUMBER outside HTML comments",
+              "Explain why you are proposing this change",
+              "Read CONTRIBUTING.md",
+              "Extend or add a test under tests/test_cases/",
+              "Add documentation under docs/source/, docstrings in Python code, or Doxygen markup in C/C++ code",
+              "Add a newsfragment under docs/source/newsfragments/ (see docs/source/newsfragments/README.rst)",
+              "Use closes #XXXX to auto-close the issue that this PR fixes"
+            ],
+            "content": "<!--\n\nThanks for improving cocotb! Here are some points to make this as smooth as possible.\nNot all of them may be applicable.\n\nUnless you have at least 3 PRs merged in cocotb/cocotb, you must:\n\n* Open or comment on an issue and wait for a maintainer to assign it to you.\n* Link that open issue in this PR's description using `Closes #NUMBER`,\n  `Fixes #NUMBER`, or any other GitHub-supported closing keyword.\n  Put the reference outside this HTML comment so GitHub recognizes it.\n\nPRs that do not meet this requirement will be automatically closed.\n\nMost important: please explain *why* you are proposing this change.\n\n* Make sure you have read https://github.com/cocotb/cocotb/blob/master/CONTRIBUTING.md\n* Extend or add a test under `tests/test_cases/`.\n* Add documentation under `docs/source/`,\n  docstrings in Python code, or Doxygen markup in C/C++ code.\n  Use ``versionadded``/``versionchanged``/``deprecated``.\n* Add a newsfragment - see `docs/source/newsfragments/README.rst`.\n* Use `closes #XXXX` to auto-close the issue that this PR fixes (if such).\n\n-->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Verify cibuildwheel build identifiers and run the Release workflow to prove wheels build and pass smoke tests before asking for merge (`#5863`, `#5974`).",
+          "Include at least basic smoke testing of release wheel artifacts for any newly added architecture (`#4943`).",
+          "Keep release pipeline changes minimal and avoid breaking or slowing down existing Linux `x86_64`, Windows `x86_64`, and macOS `arm64` jobs (`#4943`, `#5974`).",
+          "Keep `noxfile.py` compliant with `ruff` and `mypy`.",
+          "Add a concise single-line past-tense towncrier newsfragment under `docs/source/newsfragments/` (`#5974`, `#5056`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-test-release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects cibuildwheel build identifiers and CI matrix changes to be verified with an actual Release workflow run before merge, preserving existing Linux, Windows, and macOS builds.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects minimal, low-risk release workflow changes and at least basic smoke testing of every built release wheel architecture.",
+                "login": "imphil",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/4943#pullrequestreview-3194481234"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/regression-tests.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects regression workflow changes to keep PR CI latency low and avoid breaking existing simulator or OS jobs.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/generate-envs.py",
+            "reviewers": [
+              {
+                "expectations": "Expects generated matrices for all four groups (`ci-free`, `ci-licensed`, `extended`, `experimental`) to be verified.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects CI environment matrix updates to align with `docs/source/platform_support.rst`.",
+                "login": "marlonjames",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5056#pullrequestreview-3315876103"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean, well-commented `[tool.cibuildwheel]` settings verified against an actual wheel build run.",
+                "login": "cmarqu",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/4938#pullrequestreview-3177654303",
+                  "https://github.com/cocotb/cocotb/pull/5863#pullrequestreview-5639803735"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects cibuildwheel build selectors and comments to stay accurate and not disturb existing platform wheel identifiers.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "noxfile.py",
+            "reviewers": [
+              {
+                "expectations": "Expects `noxfile.py` to remain mypy-clean (`[tool.mypy]` checks `modules = [\"noxfile\"]`) and keep local wheel builds reproducible.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/source/platform_support.rst",
+            "reviewers": [
+              {
+                "expectations": "Expects platform support docs to accurately reflect what is built and tested in CI.",
+                "login": "marlonjames",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5056#pullrequestreview-3315876103"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects Sphinx docs to build cleanly without spelling or syntax errors.",
+                "login": "cmarqu",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5863#pullrequestreview-5639803735"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/source/newsfragments/*",
+            "reviewers": [
+              {
+                "expectations": "Expects a single concise past-tense sentence on one line without a leading bullet, following `docs/source/newsfragments/README.rst`.",
+                "login": "ktbarrett",
+                "review_urls": [
+                  "https://github.com/cocotb/cocotb/pull/5974#discussion_r4916537282"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs and commits touching .github/workflows/build-test-release.yml, .github/workflows/regression-tests.yml, .github/generate-envs.py, pyproject.toml, noxfile.py, docs/source/platform_support.rst, docs/source/newsfragments/*"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/cocotb/cocotb/tree/7a25a1ace5826f730648d42be6310a7acee65e49/.github"
+          },
+          {
+            "finding": "`@ktbarrett` reviewed `.github/workflows/build-test-release.yml`, `.github/generate-envs.py`, `pyproject.toml`, `docs/source/platform_support.rst`, and `docs/source/newsfragments/`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5974"
+          },
+          {
+            "finding": "`@imphil` reviewed release build matrix changes in `.github/workflows/build-test-release.yml` and `pyproject.toml`.",
+            "url": "https://github.com/cocotb/cocotb/pull/4943"
+          },
+          {
+            "finding": "`@cmarqu` reviewed `pyproject.toml`, `.github/generate-envs.py`, `docs/source/platform_support.rst`, and `docs/source/newsfragments/`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5863"
+          },
+          {
+            "finding": "`@marlonjames` reviewed `.github/generate-envs.py`, `docs/source/platform_support.rst`, and `docs/source/newsfragments/`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5056"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "User-visible changes such as adding Linux riscv64 wheel support require a single-line towncrier newsfragment under docs/source/newsfragments/.",
+          "id": "newsfragment",
+          "paths": [
+            "docs/source/newsfragments/*"
+          ],
+          "source_url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+        }
+      ]
+    },
+    "contribution_id": "cocotb--cocotb/127",
+    "dependency_graph": {
+      "assessment": "All 3 direct runtime dependencies of `cocotb` (`find_libpython`, `exceptiongroup`, `pytest`) are pure Python on public PyPI, and 6 downstream EDA packages depend directly on `cocotb`.\n\n- **Runtime match**: The project graph for `cocotb` `2.1.0` matches `pyproject.toml` on `master` (`find_libpython`, `exceptiongroup; python_version < '3.11'`, `pytest >= 6`). Note that the graph's transitive edges for `pytest` include optional/dev extras from `pytest` metadata (such as `numpy`, `xmlschema`, `hypothesis`) that are not required to install or run `pytest`.\n- **Build-system difference (omitted from PyPI runtime graph)**: `pyproject.toml` on `master` uses `scikit-build-core>=1.0`, `packaging`, and `dynamic-metadata` (all pure-Python `py3-none-any`), plus `cmake` and `ninja` (both available on public PyPI as `manylinux_2_31_riscv64` wheels, verified in `ubuntu-24.04-riscv` Docker).\n- **Test dependencies**: Simulator-agnostic release smoke tests require only `pytest>=6` and `pexpect` (both pure Python on public PyPI). Full `test_common` in `pyproject.toml` additionally lists `IPython<9.17` (pure Python), `psutil`, and `matplotlib`; `psutil` and `matplotlib` do not have `riscv64` wheels on public PyPI (only on `https://pypi.riseproject.dev/simple`), which does not block wheel building or simulator-agnostic smoke testing.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cocotb",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?relation ?version ?other WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?relation)\n    ?verPkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cocotb> .\n    ?verPkg core:hasVersion ?version .\n    ?other core:isDirectDependencyOf ?verPkg .\n  }\n  UNION\n  {\n    BIND(\"reverse_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cocotb> core:isDirectDependencyOf ?other .\n    BIND(\"\" AS ?version)\n  }\n} ORDER BY ?relation ?version ?other"
+      },
+      "result": {
+        "direct_dependencies_2_1_0": [
+          "exceptiongroup",
+          "find-libpython",
+          "pytest"
+        ],
+        "reverse_dependencies": [
+          "cocotb-bus/0.3.0",
+          "cocotb-coverage/2.0",
+          "cocotb-test/0.3.0",
+          "lambdalib/0.13.4",
+          "pyuvm/5.0.0",
+          "siliconcompiler/0.39.2"
+        ],
+        "transitive_dependencies_of_direct_deps": {
+          "exceptiongroup": [
+            "pytest",
+            "typing-extensions"
+          ],
+          "find-libpython": [],
+          "pytest": [
+            "argcomplete",
+            "asynctest",
+            "attrs",
+            "colorama",
+            "coverage",
+            "exceptiongroup",
+            "hypothesis",
+            "iniconfig",
+            "mock",
+            "numpy",
+            "packaging",
+            "pexpect",
+            "pluggy",
+            "pygments",
+            "pytest-xdist",
+            "pyyaml",
+            "requests",
+            "setuptools",
+            "tomli",
+            "xmlschema"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "cocotb is a Python and C++20 RTL verification framework built with `scikit-build-core` and CMake, publishing binary wheels to PyPI via `cibuildwheel`.",
+      "PyPI `2.1.0` ships 28 wheels for Linux `x86_64`, Windows `x86_64`, and macOS, with no `riscv64` wheels; native C++ sources are architecture-neutral.",
+      "All build, runtime, and simulator-agnostic test dependencies are available on public PyPI for `riscv64`, so upstream needs no RISE wheel index.",
+      "Decision is `develop` (`configuration_integration`) to add `manylinux_riscv64` wheels (`libstdc++-static`) and container smoke tests to the release workflow."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Kaleb Barrett (`@ktbarrett`)",
+        "role": "Core maintainer; primary author and reviewer of CI workflows, `pyproject.toml`, `noxfile.py`, `cibuildwheel`, and platform support.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst",
+          "https://github.com/cocotb/cocotb/pull/5974#pullrequestreview-6335125592",
+          "https://github.com/cocotb/cocotb/pull/4943"
+        ]
+      },
+      {
+        "name": "Philipp Wagner (`@imphil`)",
+        "role": "Core maintainer and PyPI Owner; oversees release automation, Trusted Publishing, and platform-support policy.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst",
+          "https://github.com/cocotb/cocotb/pull/4943#pullrequestreview-3194481234",
+          "https://github.com/cocotb/cocotb/issues/2930#issuecomment-1084921266"
+        ]
+      },
+      {
+        "name": "Colin Marquardt (`@cmarqu`)",
+        "role": "Core maintainer; reviews `cibuildwheel` configuration, Python version updates, and documentation.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst",
+          "https://github.com/cocotb/cocotb/pull/4938#pullrequestreview-3177654303",
+          "https://github.com/cocotb/cocotb/pull/5863#pullrequestreview-5639803735"
+        ]
+      },
+      {
+        "name": "Marlon James (`@marlonjames`)",
+        "role": "Core maintainer; reviews platform-support documentation and CI matrix updates.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst",
+          "https://github.com/cocotb/cocotb/pull/5056#pullrequestreview-3315876103"
+        ]
+      },
+      {
+        "name": "Tomasz Hemperek (`@themperek`)",
+        "role": "Core maintainer and PyPI Maintainer listed in `pyproject.toml` and `docs/source/contributors.rst`.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst",
+          "https://pypi.org/pypi/cocotb/2.1.0/json"
+        ]
+      },
+      {
+        "name": "Eric Wieser (`@eric-wieser`)",
+        "role": "Core maintainer listed in `docs/source/contributors.rst`.",
+        "sources": [
+          "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "cocotb builds its Python packages (`cocotb`, `cocotb_previews`, `cocotb_tools`, `pygpi`) and 14 C++20 shared libraries (`cocotb_bootstrap`, `gpi`, `simulator`, and per-simulator VPI/VHPI/FLI libraries) using `scikit-build-core>=1.0` and `CMakeLists.txt` (CMake >=3.18).\n\n- Release wheels and sdist are built via `nox -s release_build` (`noxfile.py`), which runs `cibuildwheel==4.3.4` (`release_build_wheel`) and `python -m build --sdist` (`release_build_sdist`) inside `.github/workflows/build-test-release.yml`.\n- Development tests run via `.github/workflows/build-test-dev.yml` calling `.github/workflows/regression-tests.yml` with matrix environments generated by `.github/generate-envs.py` (`ci-free` on GitHub-hosted runners and `ci-licensed` on self-hosted runners), executing `nox -k \"dev_test and <sim> and <lang>\"`.\n- Release tests run via `build-test-release.yml` calling `regression-tests.yml` with `test_task: release_test`, installing the built wheel and sdist and running `cocotb-config --version`, simulator-agnostic tests (`pytest -s -v -k \"not simulator_required\"`), and simulator-specific tests (`pytest -s -v -k \"simulator_required\"`).",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "cibuildwheel",
+        "nox"
+      ],
+      "languages": [
+        "Python",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 2.1.0 (https://pypi.org/pypi/cocotb/2.1.0/json) publishes 28 wheels (cp39-cp314 and cp314t for manylinux2014_x86_64, macosx_*_x86_64, macosx_11_0_arm64, win_amd64) and cocotb-2.1.0.tar.gz, with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cocotb",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cocotb/"
+        },
+        {
+          "evidence": "Final tags create GitHub Releases via build-test-release.yml with links to docs and PyPI (pip install cocotb==<version>); no binary assets are attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "cocotb/cocotb GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/cocotb/cocotb/releases"
+        },
+        {
+          "evidence": "docs/source/install.rst notes third-party packaging via GNU Guix (guix install python-cocotb); cocotb does not maintain or publish distribution binaries there.",
+          "kind": "distribution_package",
+          "name": "GNU Guix python-cocotb",
+          "riscv64": "not_applicable",
+          "url": "https://docs.cocotb.org/en/stable/install.html#installation-via-alternative-package-managers"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64`, GCC 13+ (verified `g++ 13.3.0` on Ubuntu 24.04 riscv64) fully supports C++20, `-flto`, and `-static-libstdc++`. `CMakeLists.txt` and `src/cocotb/share/lib/` contain no architecture-specific assembly, intrinsics, or `#ifdef` checks.\n\n- Build backend dependencies (`scikit-build-core>=1.0`, `packaging`, `dynamic-metadata`) are pure Python (`py3-none-any`), and `cmake` (`4.5.1`) and `ninja` (`1.13.2`) ship `manylinux_2_31_riscv64` wheels on public PyPI (verified via `pip install` in `ubuntu-24.04-riscv` Docker).\n- `cibuildwheel==4.3.4` supports `manylinux_riscv64` using the Fedora-based `manylinux_2_39` image. Because `CMakeLists.txt` links `-static-libstdc++` on Linux and `manylinux_2_39_riscv64` does not preinstall `libstdc++.a`, `dnf -y install libstdc++-static` must run in `before-all` for `*-manylinux_riscv64`.\n- Runtime and simulator-agnostic smoke-test dependencies (`find_libpython`, `exceptiongroup`, `pytest`, `pexpect`) are pure Python on public PyPI. Full `test_common` adds `psutil` and `matplotlib` (which lack public PyPI `riscv64` wheels but are available on `https://pypi.riseproject.dev/simple` if ever needed for full simulator regressions)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-test-release.yml",
+        ".github/workflows/regression-tests.yml",
+        ".github/generate-envs.py",
+        "pyproject.toml",
+        "noxfile.py",
+        "docs/source/platform_support.rst",
+        "docs/source/newsfragments/*"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Develop and verify the `configuration_integration` patch on the fork branch (`riscv64-dev`) by triggering `.github/workflows/build-test-release.yml` via `workflow_dispatch` and confirming all `manylinux_2_39_riscv64` wheels build and pass container smoke tests.",
+        "Check wall-clock duration and `cibuildwheel==4.3.4` Python interpreter coverage (`cp39`-`cp315`) on `manylinux_2_39_riscv64` during the fork run.",
+        "Before opening an upstream PR, account for `cocotb/cocotb`'s `requires-issue.yml` policy (an open issue assigned by a maintainer and linked via `Closes #N` is required for accounts with fewer than 3 merged PRs)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheel building is configured in `pyproject.toml` (`[tool.cibuildwheel]` `build`, `[[tool.cibuildwheel.overrides]]` for `*-manylinux_riscv64` with `before-all = \"dnf -y install libstdc++-static\"`), invoked by `noxfile.py` (`release_build` / `release_build_wheel`), and orchestrated by `.github/workflows/build-test-release.yml` (`build_release` matrix + QEMU setup + `CIBW_ARCHS_LINUX`).",
+          "paths": [
+            "pyproject.toml",
+            "noxfile.py",
+            ".github/workflows/build-test-release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Container smoke tests (`cocotb-config --version` and `pytest -v -k \"not simulator_required\"`) belong in `pyproject.toml` (`[[tool.cibuildwheel.overrides]]` `test-requires` / `test-command`) executed during `build-test-release.yml`. `.github/workflows/regression-tests.yml` and `.github/generate-envs.py` are included in case a riscv64 test job or fork guard interaction is needed.",
+          "paths": [
+            "pyproject.toml",
+            ".github/workflows/build-test-release.yml",
+            ".github/workflows/regression-tests.yml",
+            ".github/generate-envs.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build-test-release.yml` uploads per-matrix `cocotb-dist-*` artifacts (must use unique artifact names per OS/arch pair so `ubuntu-latest` `x86_64` and `riscv64` do not collide) and merges them in `deploy_pypi` for PyPI Trusted Publishing. Adding the `github.repository == 'cocotb/cocotb'` fork guard to `test_release_licensed` also touches this file.",
+          "paths": [
+            ".github/workflows/build-test-release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds `[build-system]`, `[project]`, and `[tool.cibuildwheel]`; adding `cp*-manylinux_riscv64` to `build` and the `*-manylinux_riscv64` override for `libstdc++-static` and smoke tests is the only packaging metadata change needed.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/source/platform_support.rst` documents supported Linux architectures, and `docs/source/contributing.rst` plus `.github/PULL_REQUEST_TEMPLATE.md` require a single-line towncrier newsfragment under `docs/source/newsfragments/` for user-visible changes.",
+          "paths": [
+            "docs/source/platform_support.rst",
+            "docs/source/newsfragments/*"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Verified `CMakeLists.txt` and all C++20 sources under `src/cocotb/share/lib/` contain zero architecture-specific assembly, intrinsics, or CPU `#ifdef` guards; `-static-libstdc++` works unmodified on `linux/riscv64` once `libstdc++-static` is installed in the `manylinux_2_39_riscv64` container.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can add official `manylinux_2_39_riscv64` wheel builds and container smoke tests to `cocotb/cocotb`'s existing `cibuildwheel` release pipeline without touching native C++ sources or requiring `pypi.riseproject.dev`.\n\n- **Release coverage**: PyPI `cocotb` `2.1.0` (`https://pypi.org/pypi/cocotb/2.1.0/json`) publishes 28 wheels (`cp39`-`cp314` + `cp314t`) for `manylinux2014_x86_64`, `macosx_*_x86_64` (since dropped on `master` in `#5974`), `macosx_11_0_arm64`, and `win_amd64`, plus `cocotb-2.1.0.tar.gz`. There are zero `riscv64` wheels on public PyPI. Downstream `riseproject-dev/python-wheels` already publishes `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `2.0.1` and `2.1.0` (`cp312`, `cp313`).\n- **Build system and dependencies**: `master` builds via `scikit-build-core>=1.0`, `packaging`, `dynamic-metadata`, and `CMakeLists.txt` (C++20, 14 shared libraries, `-static-libstdc++` on Linux). All build, runtime (`find_libpython`, `exceptiongroup`, `pytest`), and simulator-agnostic smoke-test (`pytest`, `pexpect`) dependencies are available on public PyPI as `py3-none-any` or `manylinux_2_31_riscv64` (`cmake 4.5.1`, `ninja 1.13.2`) wheels, verified in `ubuntu-24.04-riscv` Docker. No `PIP_EXTRA_INDEX_URL` / `PIP_PREFER_BINARY` pointing to `pypi.riseproject.dev` is needed. Only `dnf -y install libstdc++-static` in `before-all` for `*-manylinux_riscv64` is needed because `manylinux_2_39_riscv64` does not ship `libstdc++.a`.\n- **Release graph**: `.github/workflows/build-test-release.yml` runs `build_release` -> `test_release` (`ci-free`) + `test_release_licensed` (`ci-licensed`) -> `deploy_pypi` (on `v*` tags via PyPI Trusted Publishing, merging all `cocotb-dist-*` artifacts) -> `github_release` + `backport_release_notes`.\n- **Architecture precedent and runner topology**: `build-test-release.yml` currently uses one matrix row per OS/architecture (`ubuntu-latest`, `windows-2022`, `macos-latest` ARM64; formerly `macos-15-intel` until `#5974`) with no QEMU and no `aarch64`/`s390x`/`ppc64le`/`loong64` Linux builds. Because `cocotb/cocotb` does not have custom `ubuntu-24.04-riscv` runners configured, adding a dedicated `ubuntu-latest` matrix row that enables `docker/setup-qemu-action` and sets `CIBW_ARCHS_LINUX=riscv64` (so `x86_64` builds are not slowed down and forks can run it on standard GitHub-hosted runners) is the cleanest portable approach. Note that QEMU emulation of 7 CPython versions x 14 C++20 `-flto` libraries is slow (a single-interpreter Docker build timed out at 300s under QEMU), so `cibuildwheel` smoke tests (`cocotb-config --version` and `pytest -v -k \"not simulator_required\" {project}/tests/pytest`) should run in `[[tool.cibuildwheel.overrides]]` for `*-manylinux_riscv64`, keeping `release_build` well within GitHub Actions limits.\n- **Fork guards**: `build-test-dev.yml` guards `test_dev_licensed` with `if: github.repository == 'cocotb/cocotb'`, whereas `build-test-release.yml` omits that guard on `test_release_licensed` (which targets `self-hosted, cocotb-private-ubuntu-22.04`). Adding `if: github.repository == 'cocotb/cocotb'` to `test_release_licensed` (matching `build-test-dev.yml`) prevents fork runs of `build-test-release.yml` from hanging on private runners.\n- **Contribution rules and risks**: `.github/workflows/requires-issue.yml` auto-closes upstream PRs from authors with fewer than 3 merged PRs unless a maintainer assigns them an open issue linked with `Closes #N`. Upstream maintainers (`@imphil` in `#4943`) require smoke testing of every release architecture and concise single-line towncrier newsfragments (`docs/source/newsfragments/`). Main risks are QEMU wall-clock build time across `cp39`-`cp315` (mitigated by running `riscv64` in its own matrix row and checking whether `cp39`-`cp315` are all present in `manylinux_2_39_riscv64` under `cibuildwheel==4.3.4`) and maintainer appetite for maintaining an emulated Linux architecture without a native simulator regression job.",
+      "required_changes": [
+        "Add `cp*-manylinux_riscv64` to `[tool.cibuildwheel].build` in `pyproject.toml` and add a `[[tool.cibuildwheel.overrides]]` block for `*-manylinux_riscv64` installing `libstdc++-static` in `before-all` and running simulator-agnostic `pytest` smoke tests (`pytest>=6`, `pexpect`).",
+        "Update `.github/workflows/build-test-release.yml` to add a dedicated `ubuntu-latest` `riscv64` matrix entry with `docker/setup-qemu-action`, `CIBW_ARCHS_LINUX: riscv64`, unique artifact names (`cocotb-dist-${{ matrix.os }}-${{ matrix.arch }}`), and a `github.repository == 'cocotb/cocotb'` guard on `test_release_licensed` matching `build-test-dev.yml`.",
+        "Avoid duplicate sdist uploads from the `riscv64` matrix row (run `nox -s release_build_wheel` for the `riscv64` entry or keep `merge-multiple: true` clean).",
+        "Add a concise single-line towncrier newsfragment under `docs/source/newsfragments/` and update `docs/source/platform_support.rst` if appropriate for the tested wheel scope."
+      ],
+      "why": [
+        "PyPI `cocotb` `2.1.0` ships 28 wheels for `x86_64` Linux, `x86_64` Windows, and macOS, with zero `riscv64` wheels.",
+        "Native C++20 sources are architecture-neutral and all build, runtime, and smoke-test dependencies resolve from public PyPI on `riscv64`.",
+        "A bounded `configuration_integration` patch can add `cp*-manylinux_riscv64` builds (installing `libstdc++-static` in `before-all`) and container smoke tests to `build-test-release.yml`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 13 blog posts in cocotb/cocotb-web/_posts/, read the CI and 2.0/2.1 release announcement posts in full, and ran web search for cocotb riscv64 discussions."
+        },
+        "findings": "All 13 posts on the official cocotb blog (`cocotb/cocotb-web/_posts/`) were reviewed by title and the CI and 2.0/2.1 release posts were read. No blog post discusses `riscv64` host support (external web mentions of cocotb + RISC-V are all about using cocotb to verify RISC-V CPU RTL). The CI blog post reinforces `@imphil`'s principle of testing the exact PyPI release binaries while keeping PR CI latency low.",
+        "queries": [
+          "github-authenticated get_file_contents cocotb/cocotb-web _posts",
+          "github-authenticated get_file_contents cocotb/cocotb-web _posts/2023-11-01-ci.md, 2025-11-19-cocotb-2.0.md, 2026-09-01-cocotb-2.1.md",
+          "pi-web-access web_search 'cocotb riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Contains all 13 official cocotb blog posts (2022-02-09 through 2026-09-01); none discuss RISC-V host packaging.",
+            "url": "https://github.com/cocotb/cocotb-web/tree/master/_posts"
+          },
+          {
+            "finding": "`@imphil` emphasized testing the exact release binaries uploaded to PyPI while keeping PR check latency around 15 minutes.",
+            "url": "https://github.com/cocotb/cocotb-web/blob/master/_posts/2023-11-01-ci.md"
+          },
+          {
+            "finding": "`@ktbarrett` announced cocotb 2.1.0 focusing on concurrency primitives and developer experience, with no architecture-support changes.",
+            "url": "https://github.com/cocotb/cocotb-web/blob/master/_posts/2026-09-01-cocotb-2.1.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 15 workflow files in .github/workflows/, the last 15 commits on build-test-release.yml and pyproject.toml, the last 5 Release workflow runs, and all 33 jobs of run 50730032026 on base_sha 7a25a1ace5826f730648d42be6310a7acee65e49."
+        },
+        "findings": "The release pipeline in `.github/workflows/build-test-release.yml` uses a native-per-OS matrix (`ubuntu-latest`, `windows-2022`, `macos-latest`) without QEMU, running `nox -s release_build` (`cibuildwheel==4.3.4` + `build --sdist`).\n\n- On `base_sha` `7a25a1ace5` (run `50730032026`), all three wheel build jobs and `ci-free` release tests pass; only the private `ci-licensed` VCS job failed.\n- `build-test-release.yml` triggers on `push` to `master`, `stable/**`, `v*` tags, and `workflow_dispatch`; it does not run on `pull_request`.\n- `test_release_licensed` in `build-test-release.yml` lacks the `github.repository == 'cocotb/cocotb'` fork guard present in `build-test-dev.yml`, so running `build-test-release.yml` on a fork will fail or stall waiting for self-hosted `cocotb-private-ubuntu-22.04` runners unless guarded.\n- Local Docker check (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): verified `g++ 13.3.0`, `cmake 3.28.3`, and `pip install` of all build/runtime/smoke-test dependencies (`scikit-build-core 1.2.1`, `packaging 26.4`, `dynamic-metadata 0.7.0`, `cmake 4.5.1` `manylinux_2_31_riscv64`, `ninja 1.13.2` `manylinux_2_31_riscv64`, `pytest 9.2.0`, `find_libpython 0.5.1`, `pexpect 4.9.0`) from public PyPI; compiling all 14 C++20 `-flto` libraries under QEMU user-mode emulation exceeded 300s, confirming that QEMU builds should run in their own parallel matrix job so they do not delay `x86_64` wheel builds.",
+        "queries": [
+          "github-authenticated list_commits repo:cocotb/cocotb path=.github/workflows/build-test-release.yml",
+          "github-authenticated list_commits repo:cocotb/cocotb path=pyproject.toml",
+          "github-authenticated actions_list(list_workflow_runs) build-test-release.yml and list_workflow_jobs run 50730032026",
+          "local checkout inspection of .github/workflows/*, .github/generate-envs.py, .github/detect_changes.py, noxfile.py, CMakeLists.txt"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels via `nox -s release_build` on `ubuntu-latest`, `windows-2022`, and `macos-latest` (ARM64), uploads `cocotb-dist-*`, runs `test_release` (`ci-free`) and `test_release_licensed` (`ci-licensed`, no fork guard), and publishes tagged releases to PyPI via Trusted Publishing.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/.github/workflows/build-test-release.yml"
+          },
+          {
+            "finding": "Release workflow on `base_sha` `7a25a1ace5`: all three `build_release` jobs (`ubuntu-latest`, `windows-2022`, `macos-latest`) and all `ci-free` regression jobs succeeded; the overall run failed only on `ci-licensed` self-hosted `vcs|Y-2026.03`.",
+            "url": "https://github.com/cocotb/cocotb/actions/runs/50730032026"
+          },
+          {
+            "finding": "Dev CI guards `test_dev_licensed` with `if: github.repository == 'cocotb/cocotb' && needs.changes.outputs.run_tests == 'true'`, unlike `build-test-release.yml`.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/.github/workflows/build-test-dev.yml"
+          },
+          {
+            "finding": "Automatically closes PRs from contributors with fewer than 3 merged PRs in `cocotb/cocotb` unless an open issue is assigned to them and linked with a closing keyword.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/.github/workflows/requires-issue.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contribution, governance, installation, release, platform-support, and newsfragment documentation in the checkout and cross-checked live Read the Docs output."
+        },
+        "findings": "cocotb's documentation is thorough and up to date with `master`.\n\n- `docs/source/platform_support.rst` states only 64-bit operating systems, Python, and simulators are supported, limits official support to CI-tested platforms, and currently lists only `amd64` Linux distributions (RHEL 8/9/10, Ubuntu 22.04/24.04/26.04, Debian 12/13), `x86_64` Windows 10/11, and `ARM64` macOS 11+.\n- `docs/source/contributing.rst` mandates an assigned open issue for contributors with fewer than 3 merged PRs (enforced by `.github/workflows/requires-issue.yml`), a towncrier newsfragment for user-visible changes, and commit messages with `<50` char titles and `<72` char body lines.\n- `docs/source/maintaining.rst` confirms that pushing a `vX.Y.Z` tag triggers `.github/workflows/build-test-release.yml` to build, test, and publish all wheels to PyPI via Trusted Publishing.",
+        "highlights": [
+          "`docs/source/platform_support.rst` limits official support to CI-tested 64-bit platforms (`amd64` Linux, `x86_64` Windows, `ARM64` macOS) and welcomes contributors helping maintain new platforms.",
+          "`docs/source/contributing.rst` enforces an assigned open issue for contributors with fewer than 3 merged PRs and requires a `docs/source/newsfragments/` entry for user-visible changes.",
+          "`docs/source/maintaining.rst` confirms `.github/workflows/build-test-release.yml` is the sole PyPI wheel build and Trusted Publishing pipeline."
+        ],
+        "queries": [
+          "local checkout read: README.md, CONTRIBUTING.md, docs/source/contributing.rst, docs/source/platform_support.rst, docs/source/install.rst, docs/source/maintaining.rst, docs/source/contributors.rst, docs/source/newsfragments/README.rst",
+          "pi-web-access fetch_content https://docs.cocotb.org/en/stable/platform_support.html"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only 64-bit platforms (`amd64` Linux, `x86_64` Windows, `ARM64` macOS), states official support is limited to what is tested in CI, and invites contributors to reach out if willing to help maintain a new platform.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/platform_support.rst"
+          },
+          {
+            "finding": "Documents the assigned-issue requirement (<3 merged PRs), BSD-3-Clause license header, PEP 8 / Google C++ style, commit message limits (<50 char title, <72 char body wrap), and towncrier newsfragments.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+          },
+          {
+            "finding": "Documents the 3-step automated release pipeline (`release-1-prepare.yml`, `release-2-tag.yml`, `build-test-release.yml`, `release-3-backport-notes.yml`) and PyPI Trusted Publishing environment `pypi`.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/maintaining.rst"
+          },
+          {
+            "finding": "Lists the 6 official maintainers (`@ktbarrett`, `@themperek`, `@marlonjames`, `@cmarqu`, `@imphil`, `@eric-wieser`) and FOSSi Foundation governance.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributors.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,573 lines of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "Verified at `riseproject-dev/sw-ecosystem` commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no project report or `projects.yml` entry exists for `cocotb/cocotb`.",
+        "justification": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,573 lines of projects.yml at revision 87dbb7c2da5f7416d9332c687c028270e06ae3d1; neither contains any entry matching cocotb.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6573 lines)",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 entries and zero files matching `cocotb`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Contains 6,573 lines with zero occurrences of `cocotb`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, docs/source/contributing.rst, docs/source/further_resources.rst, and cocotb/cocotb-web for all official community communication channels."
+        },
+        "findings": "Authoritative project documentation (`README.md`, `docs/source/contributing.rst`, and `cocotb/cocotb-web`) confirms cocotb does not operate a public mailing list; community discussions take place on GitHub Issues, GitHub Discussions, and Gitter (`https://gitter.im/cocotb/Lobby`).",
+        "justification": "Verified across README.md, docs/source/contributing.rst, docs/source/further_resources.rst, and cocotb/cocotb-web that cocotb has no official mailing list; it uses GitHub Issues, GitHub Discussions, and Gitter instead.",
+        "queries": [
+          "local checkout inspection of README.md, docs/source/contributing.rst, docs/source/further_resources.rst",
+          "github-authenticated get_file_contents cocotb/cocotb-web _config.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Gitter (`https://gitter.im/cocotb/Lobby`), GitHub Discussions, and GitHub Issues as the official community channels, with no mailing list.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/README.md"
+          },
+          {
+            "finding": "Directs contributors to Gitter, GitHub Issues, or contacting maintainers directly; references no mailing list archive.",
+            "url": "https://github.com/cocotb/cocotb/blob/7a25a1ace5826f730648d42be6310a7acee65e49/docs/source/contributing.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, inline comments, and discussion threads on the 5 most relevant CI, wheel-build, and platform-support PRs (#5974, #5056, #4943, #4938, #5863) and verified active maintainers from recent commits and docs/source/contributors.rst."
+        },
+        "findings": "Active maintainers on CI, packaging, and platform support are `@ktbarrett`, `@imphil`, `@cmarqu`, and `@marlonjames`.\n\n- `@ktbarrett` is the most active reviewer and author on `pyproject.toml`, `noxfile.py`, and `.github/workflows/build-test-release.yml`; he expects proof that the release build workflow passes (`#5863`) and clean single-line newsfragments (`#5974`).\n- `@imphil` owns PyPI Trusted Publishing and release policy; he insists on smoke-testing every release artifact architecture (`#4943`) and keeping changes to the release pipeline minimal and low-risk.\n- `@cmarqu` and `@marlonjames` review packaging, `cibuildwheel` config, and documentation updates (`#4938`, `#5056`, `#5863`).",
+        "highlights": [
+          "`@ktbarrett` and `@imphil` are the primary reviewers for `cibuildwheel`, `build-test-release.yml`, and platform-support changes.",
+          "`@imphil` requires at least basic smoke testing of release wheel artifacts for every added architecture (`#4943`).",
+          "`@ktbarrett` expects verified `cibuildwheel` runs (`#5863`) and concise single-line towncrier newsfragments (`#5974`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get, get_reviews, get_review_comments, get_comments) on #5974, #5056, #4943, #4938, #5863",
+          "github-authenticated list_commits path=.github/workflows/build-test-release.yml, pyproject.toml, noxfile.py, docs/source/platform_support.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@ktbarrett` reviewed the towncrier newsfragment wording directly (ensuring concise past-tense release-note style) and approved after verifying matrix and wheel-identifier parity.",
+            "url": "https://github.com/cocotb/cocotb/pull/5974#discussion_r4916537282"
+          },
+          {
+            "finding": "`@imphil` required at least basic smoke testing of release artifacts for every supported architecture and cautioned against large release-pipeline refactors right before a release.",
+            "url": "https://github.com/cocotb/cocotb/pull/4943#issuecomment-3252340202"
+          },
+          {
+            "finding": "`@marlonjames` approved adding explicit macOS `arm64` support once CI, `platform_support.rst`, and a `.feature.rst` newsfragment were updated together.",
+            "url": "https://github.com/cocotb/cocotb/pull/5056#pullrequestreview-3315876103"
+          },
+          {
+            "finding": "`@cmarqu` approved Python 3.15 support after `@ktbarrett` ran the Release workflow to prove `cibuildwheel` succeeded end-to-end.",
+            "url": "https://github.com/cocotb/cocotb/pull/5863#pullrequestreview-5639803735"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 5 repositories in org:cocotb, latest 10 GitHub Releases on cocotb/cocotb, all 29 distribution files of cocotb 2.1.0 on public PyPI, and all cocotb wheels on pypi.riseproject.dev."
+        },
+        "findings": "There is no separate release or wheel-building repository in the `cocotb` organization; all PyPI wheels and sdists are built and published directly from `cocotb/cocotb` via `.github/workflows/build-test-release.yml` using PyPI OIDC Trusted Publishing.\n\n- Public PyPI `cocotb` `2.1.0` (`https://pypi.org/pypi/cocotb/2.1.0/json`) has `Repository: https://github.com/cocotb/cocotb`, 28 binary wheels for `x86_64` Linux, `x86_64` Windows, and `arm64`/`x86_64` macOS, and 0 `riscv64` wheels.\n- `https://pypi.riseproject.dev/simple/cocotb/` carries downstream `riscv64` wheels for `2.0.1` and `2.1.0` (`cp312`, `cp313`).",
+        "queries": [
+          "github-authenticated search_repositories query='org:cocotb'",
+          "github-authenticated list_releases cocotb/cocotb",
+          "pi-web-access fetch_content https://pypi.org/pypi/cocotb/2.1.0/json and https://pypi.riseproject.dev/simple/cocotb/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `2.1.0` ships 28 wheels (`cp39`-`cp314` + `cp314t` for `manylinux2014_x86_64`, `macosx_*_x86_64`, `macosx_11_0_arm64`, `win_amd64`) and `cocotb-2.1.0.tar.gz`; zero `riscv64` wheels exist.",
+            "url": "https://pypi.org/project/cocotb/2.1.0/"
+          },
+          {
+            "finding": "Hosts downstream `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `2.0.1` and `2.1.0` (`cp312`, `cp313`).",
+            "url": "https://pypi.riseproject.dev/simple/cocotb/"
+          },
+          {
+            "finding": "All releases (`v2.1.0` latest, 2026-08-30) are tagged and published directly from `cocotb/cocotb`; no separate release repository exists among the 5 `org:cocotb` repos (`cocotb`, `cocotb-bus`, `copra`, `cocotb-benchmark-results`, `cocotb-web`).",
+            "url": "https://github.com/cocotb/cocotb/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#127 (0 comments), and the linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#127` was opened by `@luhenry` (command authority) with no follow-up comments and no prior planning or development generations in `history.json`.\n\n- The issue analyzed `cocotb` `2.1.0` (which used `setuptools` + `setuptools-git-versioning`); on current `master` (`7a25a1ace5`), upstream has since migrated to `scikit-build-core>=1.0`, `CMakeLists.txt`, and `dynamic-metadata`.\n- The downstream `python-wheels` recipe revealed a critical `manylinux_2_39_riscv64` requirement: `CMakeLists.txt` still passes `-static-libstdc++` on Linux, and the Fedora-based `manylinux_2_39_riscv64` container lacks `libstdc++.a` unless `dnf -y install libstdc++-static` is run in `before-all`.\n- Downstream also verified that `tests/pytest/test_ipython_support.py` imports `pexpect` at collection time even when deselected via `-k \"not simulator_required\"`, so `pexpect` is needed alongside `pytest` for container smoke tests.",
+        "queries": [
+          "history.json conversation items for cocotb--cocotb/127",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#127",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cocotb.yml and docs/packages/cocotb.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `cocotb/cocotb` (`cocotb`), noting it is a Level-0 dependency-graph candidate that can build and test riscv64 wheels without `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/127"
+          },
+          {
+            "finding": "Downstream `cibuildwheel` recipe builds `manylinux_riscv64` wheels using `cibw-before-all-linux: dnf -y install libstdc++-static` (required for `-static-libstdc++`) and smoke-tests with `pytest>=6 pexpect` running `python -m pytest -v -k \"not simulator_required\" tests/pytest`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cocotb.yml"
+          },
+          {
+            "finding": "Records published downstream `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for cocotb `2.0.1` and `2.1.0` on CPython 3.12 and 3.13.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cocotb.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed upstream issues for RISC-V/riscv64/rv64 (0 matches), architecture/wheel/manylinux topics (3 matches), and listed every issue labeled category:packaging (41 total, 1 page) and category:OS:Linux (3 total, 1 page). Read full bodies and comments of #2930, #3080, #5136, #2318, and #5970."
+        },
+        "findings": "There are zero upstream issues requesting or rejecting `riscv64` support in `cocotb/cocotb`.\n\n- Issue `#2930` is the main architecture-support precedent: maintainers were receptive to non-`x86_64` architectures when CI testing is feasible (`@ktbarrett` encouraged a QEMU/Docker PR; `@imphil` linked support decisions to user/simulator ecosystem demand and CI testability).\n- Issue `#3080` explains why `CMakeLists.txt` still links `-static-libstdc++` on Linux (compatibility with simulators bundling older `libstdc++`), directly explaining why `libstdc++-static` is needed in the `manylinux_2_39_riscv64` container.\n- Issue `#5970` shows maintainers will drop an architecture if its CI becomes unmaintainable or times out.",
+        "queries": [
+          "github-authenticated search_issues repo:cocotb/cocotb query='riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:cocotb/cocotb query='arm64 aarch64 linux wheel manylinux'",
+          "github-authenticated list_issues repo:cocotb/cocotb labels=['category:packaging'] (all 41 issues)",
+          "github-authenticated list_issues repo:cocotb/cocotb labels=['category:OS:Linux'] (all 3 issues)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'Support for archs other than x86_64': `@imphil` noted `aarch64` Linux was in line with platform support policy as EDA tools add support, and `@ktbarrett` welcomed a QEMU+Docker PR before later closing it when macOS `arm64` shipped in 2.0.",
+            "url": "https://github.com/cocotb/cocotb/issues/2930"
+          },
+          {
+            "finding": "Closed issue 'libstdc++-static is required on some distributions': `@imphil` confirmed cocotb links `-static-libstdc++` since `#3002` for simulator compatibility and documented the `libstdc++-static` dependency.",
+            "url": "https://github.com/cocotb/cocotb/issues/3080"
+          },
+          {
+            "finding": "Closed issue 'Intel macOS builds fail': `@ktbarrett` initiated dropping Intel macOS when Homebrew removed Intel bottles and CI timed out, explicitly listing the release build, CI generator, and `platform_support.rst` as the files to update.",
+            "url": "https://github.com/cocotb/cocotb/issues/5970"
+          },
+          {
+            "finding": "Closed issue 'Investigate why Linux wheels are so much larger than Windows and Mac wheels': `@ktbarrett` noted debug info (`-g`) and static libstdc++ contribute to Linux wheel size and kept current flags.",
+            "url": "https://github.com/cocotb/cocotb/issues/5136"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V terms (4 unrelated matches: dependabot bumps and a Makefile error message PR) and for cibuildwheel/aarch64/arm64/manylinux (36 total, inspected page 1 of 30 and read full diffs/reviews/comments of #5974, #5056, #4943, #4938, and #5863)."
+        },
+        "findings": "No upstream PR has ever proposed or attempted `riscv64` support (the 4 PRs matching `riscv` were unrelated dependency bumps and a Makefile error-reporting PR).\n\n- The clearest architecture-change precedents are `#4943`, `#5056`, and `#5974`. Together they establish the exact set of files maintainers expect an architecture change to touch (`pyproject.toml`, `.github/workflows/build-test-release.yml`, `docs/source/platform_support.rst`, a towncrier newsfragment under `docs/source/newsfragments/`, and `.github/generate-envs.py` when regression jobs change).\n- Both `@imphil` and `@ktbarrett` require release wheels to be smoke-tested in CI rather than shipped untested.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:cocotb/cocotb query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests repo:cocotb/cocotb query='cibuildwheel OR aarch64 OR arm64 OR manylinux'",
+          "github-authenticated list_pull_requests repo:cocotb/cocotb state=closed sort=updated perPage=20"
+        ],
+        "sources": [
+          {
+            "finding": "Merged Dec 2026 ('Drop official support for Intel macOS'): updated `.github/generate-envs.py`, `.github/workflows/build-test-release.yml`, `pyproject.toml`, `docs/source/platform_support.rst`, and `docs/source/newsfragments/5970.removal.rst`; approved by `@ktbarrett`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5974"
+          },
+          {
+            "finding": "Merged Sep 2025 ('Build release bdists for Mac against ARM and x86'): `@ktbarrett` removed 32-bit Linux/Windows wheels because they lacked CI testing, and `@imphil` stated every release architecture needs at least basic smoke testing of release artifacts.",
+            "url": "https://github.com/cocotb/cocotb/pull/4943"
+          },
+          {
+            "finding": "Merged Oct 2025 ('Explicitly support MacOS arm64'): added `macos` ARM64 CI coverage, `platform_support.rst` entry, and `docs/source/newsfragments/5056.feature.rst`; approved by `@marlonjames`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5056"
+          },
+          {
+            "finding": "Merged Sep 2025 ('Fix cibuildwheel config'): `@ktbarrett` tuned `[tool.cibuildwheel]` flags; approved by `@cmarqu`.",
+            "url": "https://github.com/cocotb/cocotb/pull/4938"
+          },
+          {
+            "finding": "Merged Oct 2026 ('Support Python 3.15'): `@ktbarrett` verified the release build workflow ran cleanly before merge; approved by `@cmarqu`.",
+            "url": "https://github.com/cocotb/cocotb/pull/5863"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official homepage https://www.cocotb.org/ and inspected the website source repository cocotb/cocotb-web."
+        },
+        "findings": "The official website (`https://www.cocotb.org/`, sourced from `cocotb/cocotb-web`) provides high-level marketing, release blog posts, and links to `docs.cocotb.org`, GitHub, and Gitter. It contains no separate platform-support policy or `riscv64` statements beyond what is in `docs.cocotb.org`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.cocotb.org/",
+          "github-authenticated get_file_contents cocotb/cocotb-web / and _config.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Official homepage describes cocotb as a Python RTL verification framework on Windows, Linux, and macOS, linking to docs.cocotb.org for installation and platform support.",
+            "url": "https://www.cocotb.org/"
+          },
+          {
+            "finding": "Confirms the official contact email (`cocotb@fossi-foundation.org`) and Jekyll site structure (`blog.html`, `_posts/`).",
+            "url": "https://github.com/cocotb/cocotb-web/blob/master/_config.yml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "cocotb (`cocotb/cocotb`) is a coroutine-based cosimulation framework for writing VHDL and Verilog testbenches in Python, backed by C++20 shared libraries (GPI, PyGPI, and simulator VPI/VHPI/FLI adapters) compiled via `scikit-build-core` and CMake. The latest PyPI release (`2.1.0`) publishes 28 binary wheels covering Linux `x86_64`, Windows `x86_64`, and macOS `arm64`/`x86_64` (Intel macOS was subsequently dropped on `master` in `#5974`), plus a source distribution, with no `riscv64` wheels.\n\nAll C++20 native sources under `src/cocotb/share/lib/` and `CMakeLists.txt` are architecture-neutral with zero CPU-specific assembly or preprocessor guards. Every build, runtime, and simulator-agnostic test dependency (`scikit-build-core`, `packaging`, `dynamic-metadata`, `cmake`, `ninja`, `find_libpython`, `exceptiongroup`, `pytest`, `pexpect`) resolves from public PyPI on `linux/riscv64` as pure-Python or `manylinux_2_31_riscv64` wheels. Downstream `riseproject-dev/python-wheels` already builds and smoke-tests `cocotb` `manylinux_2_39_riscv64` wheels by installing `libstdc++-static` in the Fedora-based `manylinux_2_39` container to satisfy `-static-libstdc++` in `CMakeLists.txt`. A bounded `configuration_integration` change can add `cp*-manylinux_riscv64` wheel builds and container smoke tests to upstream's `cibuildwheel` release workflow.",
+    "tracking_issue_description_digest": "c8142c5af895b613d674ed381d5c799c26584392f6641ba6ffef7261dcbd613f"
+  },
+  "digests": {
+    "artifact": "sha256:b6ddf43e8da8667e1d07a1eeaf2456af3b165821153d5f4d49e438e3b2a3e541"
+  },
+  "evidence_id": "plan-cocotb--cocotb--127-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "cocotb 2.1.0 on PyPI publishes 28 binary wheels for Linux x86_64, Windows x86_64, and macOS, with zero riscv64 wheels. Upstream master uses scikit-build-core, CMakeLists.txt (portable C++20, -static-libstdc++ on Linux), nox, and cibuildwheel 4.3.4. All build, runtime, and simulator-agnostic smoke-test dependencies resolve from public PyPI on linux/riscv64 without pypi.riseproject.dev. Recommending develop (configuration_integration) to add cp*-manylinux_riscv64 wheel builds (with dnf -y install libstdc++-static in before-all) and container smoke tests to .github/workflows/build-test-release.yml and pyproject.toml, plus a towncrier newsfragment."
+}

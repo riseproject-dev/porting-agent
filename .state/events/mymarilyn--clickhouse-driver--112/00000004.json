@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T22:18:30.289931+00:00",
+  "cause": {
+    "id": "50907628270",
+    "type": "result"
+  },
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-mymarilyn--clickhouse-driver--112-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50912499906
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

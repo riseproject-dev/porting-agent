@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "approved_head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "artifact": {
+      "artifact_id": 17483428553,
+      "expires_at": "2027-01-20T22:00:50Z",
+      "run_id": "50907455148"
+    },
+    "base_sha": "7c554276859a2a1f73e884a150a362899fb1b223",
+    "body": "## Changes\n\nAdd emulated `riscv64` Linux binary wheel builds (`manylinux` and `musllinux`) to the release workflow:\n\n- Add split `manylinux` and `musllinux` `riscv64` matrix rows on `ubuntu-latest` with QEMU in `.github/workflows/publish.yml`, following the existing `ppc64le` split-libc pattern.\n- Add `riscv64` to `CIBW_TEST_SKIP` (`cp31{2,3,4,4t}-*linux_{ppc64le,s390x,armv7l,riscv64}`) so emulated wheel testing covers the oldest, newest, and free-threaded Python versions like the other emulated architectures.\n- Update the `**UNRELEASED**` Linux binary wheels entry in `docs/versionhistory.rst` to include `riscv64`.\n\nVerified building the Rust extension with `RUSTFLAGS=\"--deny warnings\"` and running the full `pytest` test suite (606 passed) on `linux/riscv64`.\n\n## Checklist\n\nIf this is a user-facing code change, like a bugfix or a new feature, please ensure that\nyou've fulfilled the following conditions (where applicable):\n\n- [ ] You've added tests (in `tests/`) which would fail without your patch (not applicable: workflow and changelog change only; existing tests run via `CIBW_TEST_COMMAND` on built wheels)\n- [ ] You've updated the documentation (in `docs/`), in case of behavior changes or new\nfeatures (not applicable beyond `docs/versionhistory.rst`: wheel architectures are not listed elsewhere in `docs/`)\n- [x] You've added a new changelog entry (in `docs/versionhistory.rst`).\n\nIf this is a trivial change, like a typo fix or a code reformatting, then you can ignore\nthese instructions.\n\n### Updating the changelog\n\nUpdated the existing `**UNRELEASED**` Linux binary wheels entry in `docs/versionhistory.rst` to include `riscv64`. There is no linked issue; the entry can be updated with the PR link after this pull request is opened if preferred.",
+    "candidate_tree": "d73733900c949a1e3e02e7c8cd0c4e725c66b893",
+    "clean_tree": "3b433c2da09bc89c19b24add18a7e0c89b57a8b6",
+    "commits": [
+      {
+        "message": "Add riscv64 Linux binary wheels\n\nAdd emulated riscv64 manylinux and musllinux jobs to the binary-wheels\nmatrix in .github/workflows/publish.yml following the ppc64le split-libc\nprecedent, include riscv64 in CIBW_TEST_SKIP to test the oldest, newest,\nand free-threaded Python versions under emulation, and update\ndocs/versionhistory.rst.",
+        "tree": "3b433c2da09bc89c19b24add18a7e0c89b57a8b6"
+      }
+    ],
+    "head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f",
+    "text_digest": "15d6dbdb902d4b67f8a6b4a163f07a497247be6e84c544a8e6eb7a4307967520",
+    "title": "Add riscv64 Linux binary wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f"
+  },
+  "evidence_id": "submission-rewrite-agronholm--cbor2--100-r3-50907455148",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

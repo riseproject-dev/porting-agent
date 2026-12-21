@@ -1,0 +1,791 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "08eba0b27e820071cde6df949e0beb9ba4906955",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+              "version": "v5"
+            },
+            {
+              "name": "actions-rs/toolchain",
+              "sha": "16499b5e05bf2e26879000db0c1d13f7e13fa3af",
+              "version": "v1"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "86b9d133d34bc1b40018696f782949dac11bd380",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "330a01c490aca151604b8cf639adc76d48f6c5d4",
+              "version": "v5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  linux-cross:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target: [aarch64, armv7, s390x, ppc64le, ppc64]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "@@ -133,7 +133,7 @@ jobs:\n   linux-cross:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64gc-unknown-linux-gnu]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "actions-rs/toolchain"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "08eba0b27e820071cde6df949e0beb9ba4906955",
+              "version": "v4"
+            },
+            {
+              "name": "actions-rs/toolchain",
+              "sha": "16499b5e05bf2e26879000db0c1d13f7e13fa3af",
+              "version": "v1"
+            },
+            {
+              "name": "actions-rs/cargo",
+              "sha": "844f36862e911db73fe0815f00a4a2602c279505",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions-rs/toolchain"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Pin GitHub Actions to specific SHAs (45 actions in 2 files) (#132)",
+          "feat: add CODEOWNERS file (#105)",
+          "Restore the Source Distribution to Build Output (#73)",
+          "Revise GitHub Release Workflow (#68)",
+          "feat: update GHA to build musllinux wheels (#45)"
+        ],
+        "observations": "Pull requests are squash-merged into `main` with the GitHub PR number appended (e.g. `(#132)`). Titles are short and descriptive (median 32 chars, max 68 chars in the last 100 commits), usually imperative, without a mandatory conventional-commit prefix (`feat:` and `chore:` appear in only 3 of 100 commits). `Signed-off-by:` trailers appear only on automated Dependabot commits (9/100), not human commits. Most human commits have no body (79/100 empty).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "feat:",
+            "chore:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on main ending at 322e4c59b2b7b5058f315fda27fa0a007f9088b2"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `main` (out of 329 total non-merge commits): median title length 32, p90 48, max 68; mixed capitalization; occasional `feat:`/`chore:` prefixes (3/100); `Signed-off-by:` only on Dependabot commits (9/100).",
+            "url": "https://github.com/dbt-labs/dbt-extractor/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 32,
+          "p90": 48
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains fork-and-PR contribution workflow targeting `main`, mandatory dbt Labs CLA (`@cla-bot check` if needed), local setup with Rust and Python (`pip install -e .`), testing via `make test`, and maintainer review and approval of first-time contributor CI runs.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the dbt Labs Contributor License Agreement (CLA) before a PR can be merged; comment `@cla-bot check` if the CLA bot needs a rerun.",
+          "Target the `main` branch for all community pull requests.",
+          "Run `make test` (or `cargo test`) to verify automated tests pass.",
+          "Follow the PR template in `.github/pull_request_template.md` (`### Description` and `### Checklist`).",
+          "Note that `changie new` in the PR template is inherited boilerplate and `CHANGELOG.md` is updated manually during release version-bump PRs."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found root `CONTRIBUTING.md` specifying CLA signing, `main` target branch, fork-and-PR workflow, `pip install -e .`, and `make test`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Linked high-level dbt Labs OSS contributor expectations document.",
+            "url": "https://docs.getdbt.com/docs/contributing/oss-expectations"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single pull request template found at `.github/pull_request_template.md`; includes `resolves #`, `### Description`, and a 5-item `### Checklist`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I have read [the contributing guide](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md) and understand what's expected of me",
+              "I have signed the [CLA](https://docs.getdbt.com/docs/contributor-license-agreements)",
+              "I have run this code in development and it appears to resolve the stated issue",
+              "I have [opened an issue to add/update docs](https://github.com/dbt-labs/docs.getdbt.com/issues/new/choose), or docs changes are not required/relevant for this PR",
+              "I have run `changie new` to [create a changelog entry](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md#Adding-CHANGELOG-Entry)"
+            ],
+            "content": "resolves #\n\n<!---\n  Include the number of the issue addressed by this PR above if applicable.\n  PRs for code changes without an associated issue *will not be merged*.\n  See CONTRIBUTING.md for more information.\n-->\n\n### Description\n\n<!---\n  Describe the Pull Request here. Add any references and info to help reviewers\n  understand your changes. Include any tradeoffs you considered.\n-->\n\n### Checklist\n\n- [ ] I have read [the contributing guide](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md) and understand what's expected of me\n- [ ] I have signed the [CLA](https://docs.getdbt.com/docs/contributor-license-agreements)\n- [ ] I have run this code in development and it appears to resolve the stated issue\n- [ ] I have [opened an issue to add/update docs](https://github.com/dbt-labs/docs.getdbt.com/issues/new/choose), or docs changes are not required/relevant for this PR\n- [ ] I have run `changie new` to [create a changelog entry](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md#Adding-CHANGELOG-Entry)",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "### Description",
+              "### Checklist"
+            ],
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep all GitHub Actions references pinned to 40-character commit SHAs with trailing version comments (matching `#132`).",
+          "Preserve existing `macos`, `windows`, `linux`, `linux-cross`, `musllinux`, `musllinux-cross`, `publish-test`, and `publish-prod` jobs and single sdist generation.",
+          "Keep the diff minimal and aligned with the existing `linux-cross` matrix on `ubuntu-latest`."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@dbt-labs/core-group"
+            ],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Verifies exact GitHub Actions workflow syntax, OIDC `id-token: write` permissions, environment names (`pypitest`, `pypiprod`), and artifact upload/download layout.",
+                "login": "emmyoop",
+                "review_urls": [
+                  "https://github.com/dbt-labs/dbt-extractor/pull/69#pullrequestreview-1543999293",
+                  "https://github.com/dbt-labs/dbt-extractor/pull/70#pullrequestreview-1544329796"
+                ],
+                "role": "Maintainer reviewing release workflow changes"
+              },
+              {
+                "expectations": "Expects minimal, well-scoped diffs to `.github/workflows/release.yml` that keep existing wheel targets and publish jobs intact.",
+                "login": "ChenyuLInx",
+                "review_urls": [
+                  "https://github.com/dbt-labs/dbt-extractor/pull/131#pullrequestreview-3405957415",
+                  "https://github.com/dbt-labs/dbt-extractor/pull/111#pullrequestreview-2747289262"
+                ],
+                "role": "Core maintainer approving release and workflow updates"
+              },
+              {
+                "expectations": "Checks that PyPI publish output stays clean (single sdist, no duplicate or broken artifacts) and matches existing target conventions.",
+                "login": "nathaniel-may",
+                "review_urls": [
+                  "https://github.com/dbt-labs/dbt-extractor/pull/41#pullrequestreview-824320982",
+                  "https://github.com/dbt-labs/dbt-extractor/pull/68#pullrequestreview-1540153858"
+                ],
+                "role": "Original author reviewing platform wheel workflow PRs"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs touching .github/workflows/release.yml (#41, #45, #68, #69, #70, #73, #131, #132)"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `* @dbt-labs/core-group` as code owner for all paths including `.github/workflows/release.yml`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@emmyoop` reviewed `.github/workflows/release.yml` for exact OIDC `permissions` and `environment` configuration.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/69#pullrequestreview-1543999293"
+          },
+          {
+            "finding": "`@ChenyuLInx` reviewed and approved `.github/workflows/release.yml` action update.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/131#pullrequestreview-3405957415"
+          },
+          {
+            "finding": "`@fa-assistant` approved pinning all actions in `.github/workflows/ci.yml` and `.github/workflows/release.yml` to commit SHAs.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/132#pullrequestreview-3466403096"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dbt-labs--dbt-extractor/153",
+    "dependency_graph": {
+      "assessment": "`dbt-extractor` has zero Python runtime dependencies and is a direct dependency of `dbt-core` (`1.12.8`) and `dbt-autofix` (`0.22.6`).\n\n- Graph vs checkout comparison: the graph reports no `directlyDependsOn` or `hasDependency` edges for `dbt-extractor` `0.6.0`, matching `pyproject.toml` (`requires_dist: null` on PyPI).\n- Build dependencies are not represented as graph edges: `pyproject.toml` requires `maturin>=1.1` (available as `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI) and `Cargo.toml` requires pure-Rust/C99 crates (`pyo3`, `rayon`, `tree-sitter`, `tree-sitter-jinja2`, `thiserror`), none of which block `riscv64`.\n- No conflicts or omissions affect `riscv64` enablement; publishing upstream `riscv64` wheels directly unblocks `dbt-core` and `dbt-autofix` on `linux/riscv64`.",
+      "canonical_project": "dbt-extractor",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rel ?other ?otherName ?otherVer WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-extractor> ?rel ?other .\n    FILTER(?rel IN (core:isDirectDependencyOf, core:directlyDependsOn, core:hasDependency))\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-extractor/0.6.0> ?rel ?other .\n    FILTER(?rel IN (core:isDirectDependencyOf, core:directlyDependsOn, core:hasDependency))\n  }\n  OPTIONAL { ?other core:packageName ?otherName . }\n  OPTIONAL { ?other core:hasVersion ?v . ?v core:versionString ?otherVer . }\n} LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-extractor",
+        "direct_dependencies": [],
+        "latest_version": "0.6.0",
+        "published_binaries_0_6_0_count": 15,
+        "reverse_dependencies": [
+          {
+            "package": "dbt-core",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-core/1.12.8",
+            "version": "1.12.8"
+          },
+          {
+            "package": "dbt-autofix",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/dbt-autofix/0.22.6",
+            "version": "0.22.6"
+          }
+        ],
+        "riscv64_binary_present": false
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`dbt-extractor` is a Rust/PyO3 Jinja extractor for `dbt-core` published to PyPI as `cp39-abi3` wheels with zero runtime dependencies.",
+      "PyPI `0.6.0` ships 15 wheels across x86_64, i686, aarch64, armv7l, s390x, ppc64le, ppc64, macOS, and Windows, but no `riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64gc-unknown-linux-gnu` to `linux-cross` in `.github/workflows/release.yml`.",
+      "The pinned `PyO3/maturin-action` (`v1.49.4`) already maps `riscv64gc-unknown-linux-gnu` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `ubuntu-latest`.",
+      "Next step: add `riscv64gc-unknown-linux-gnu` to the `linux-cross` matrix in `.github/workflows/release.yml` and validate the built wheel on `linux/riscv64`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Sriram R (`@sriramr98`)",
+        "role": "Recent maintainer approving and merging PRs (`#143` in April 2026).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/143#pullrequestreview-4161974525"
+        ]
+      },
+      {
+        "name": "Chenyu Li (`@ChenyuLInx`)",
+        "role": "Core maintainer approving release and workflow PRs (`#111`, `#131`).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/111#pullrequestreview-2747289262",
+          "https://github.com/dbt-labs/dbt-extractor/pull/131#pullrequestreview-3405957415"
+        ]
+      },
+      {
+        "name": "Emily Rockman (`@emmyoop`)",
+        "role": "Maintainer who authored `0.6.0` release prep (`#111`) and reviewed PyPI release workflow changes (`#69`, `#70`).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/69#pullrequestreview-1543999293",
+          "https://github.com/dbt-labs/dbt-extractor/pull/70#pullrequestreview-1544329796"
+        ]
+      },
+      {
+        "name": "Gerry Shank (`@gshank`)",
+        "role": "Core maintainer who approved `CODEOWNERS` addition (`#105`).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/105#pullrequestreview-2609634236"
+        ]
+      },
+      {
+        "name": "Peter Webb (`@peterallenwebb`)",
+        "role": "Maintainer and `Cargo.toml` author who restructured `.github/workflows/release.yml` (`#68`, `#69`, `#70`, `#73`).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/68",
+          "https://github.com/dbt-labs/dbt-extractor/pull/73"
+        ]
+      },
+      {
+        "name": "Nathaniel May (`@nathaniel-may`)",
+        "role": "Original author listed in `Cargo.toml` and reviewer of platform wheel PRs (`#41`, `#68`).",
+        "sources": [
+          "https://github.com/dbt-labs/dbt-extractor/pull/41#pullrequestreview-824320982",
+          "https://github.com/dbt-labs/dbt-extractor/pull/68#pullrequestreview-1540153858"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Rust CI (`.github/workflows/ci.yml`): runs `cargo build --tests` (with `RUSTFLAGS=\"-D warnings\"`), `cargo test`, `cargo fmt --all -- --`, and `cargo clippy --all` on `ubuntu-latest` using `actions-rs/toolchain` (`stable`, `minimal`) and `actions-rs/cargo`.\n- Local development (`Makefile` and `CONTRIBUTING.md`): `make build` (`cargo build --release`), `make test` (`cargo build && cargo test`), and `pip install -e .` (via `maturin>=1.1` PEP 517 backend).\n- Release wheel builds (`.github/workflows/release.yml`): triggered manually via `workflow_dispatch`; builds `cp39-abi3` wheels using `PyO3/maturin-action` across `macos`, `windows`, `linux`, `linux-cross`, `musllinux`, and `musllinux-cross`, smoke-tests import on native `macos`, `windows`, and `linux` (`x86_64`), and publishes to TestPyPI or PyPI via `pypa/gh-action-pypi-publish` with OIDC trusted publishing.",
+      "build_systems": [
+        "cargo",
+        "maturin"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `dbt-extractor` `0.6.0` (uploaded 2025-04-07) publishes 15 `cp39-abi3` wheels (`macosx_10_12_x86_64`, `macosx_10_12_universal2`, `win32`, `win_amd64`, `manylinux_2_17_{x86_64,i686,aarch64,armv7l,s390x,ppc64le,ppc64}`, `musllinux_1_2_{x86_64,i686,aarch64,armv7l}`) and `dbt_extractor-0.6.0.tar.gz`, with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "dbt-extractor",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/dbt-extractor/"
+        }
+      ],
+      "riscv64_toolchain": "- Rust target `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools in stable `rustc`/`rustup`; `riscv64gc-unknown-linux-musl` is Tier 2 without host tools.\n- Build backend `maturin>=1.1` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI (and `maturin-1.7.1-py3-none-manylinux_2_34_riscv64.whl` on `https://pypi.riseproject.dev/simple/maturin/`).\n- Cross-compilation in `.github/workflows/release.yml` uses `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`), whose `DEFAULT_CONTAINERS.x64['riscv64gc-unknown-linux-gnu']` already configures `auto` and `'2_31'` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n- `Cargo.toml` depends only on `pyo3 0.24.1` (`abi3-py39`, `extension-module`), `rayon 1.5.1` (`1.10.0` in `Cargo.lock`), `tree-sitter 0.20.8` (`0.20.10`), `tree-sitter-jinja2 v0.2.0` (C99 grammar compiled via `cc`), and `thiserror 2.0.12`, with zero runtime Python dependencies."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Edit `.github/workflows/release.yml` on the fork branch to add `riscv64gc-unknown-linux-gnu` to `linux-cross`.",
+        "Verify the `linux-cross` `riscv64gc-unknown-linux-gnu` wheel build produces a valid `cp39-abi3-manylinux_2_31_riscv64.whl` containing `dbt_extractor/dbt_extractor.abi3.so`.",
+        "Install and smoke-test the built wheel (`dbt_extractor.py_extract_from_source`) in the `linux/riscv64` reproduction container."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `riscv64gc-unknown-linux-gnu` to the `linux-cross` job's `strategy.matrix.target` list so `PyO3/maturin-action` builds the `cp39-abi3-manylinux_2_31_riscv64` wheel on `ubuntu-latest`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` runs Rust unit/integration tests, fmt, and clippy on `ubuntu-latest` (`x86_64`), and `linux-cross` in `release.yml` does not run target tests for any cross-compiled architecture (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`). Runtime verification of the built `riscv64` wheel can be performed in the `linux/riscv64` reproduction container during development.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`publish-test` and `publish-prod` already depend on `linux-cross` and download all uploaded wheel artifacts with `merge-multiple: true`, so adding `riscv64gc-unknown-linux-gnu` to `linux-cross` automatically includes the `riscv64` wheel in PyPI releases.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.1`, `requires-python = \">=3.9\"`) and `Cargo.toml` (`pyo3 0.24.1` with `abi3-py39`) are architecture-independent and require no changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `CONTRIBUTING.md`, and `docs/release/release_process.md` contain no architecture matrix or platform list that needs updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected all files in `src/` and `tests/` plus `dbt-labs/tree-sitter-jinja2` (`v0.2.0`): zero `target_arch` conditionals, assembly, or architecture-specific Rust/C code exist.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage and build dependencies\n`dbt-extractor` `0.6.0` publishes 15 `cp39-abi3` wheels and an sdist to PyPI (`manylinux_2_17_{x86_64,i686,aarch64,armv7l,s390x,ppc64le,ppc64}`, `musllinux_1_2_{x86_64,i686,aarch64,armv7l}`, macOS `x86_64`/`universal2`, Windows `win32`/`win_amd64`), with no `riscv64` wheel. It has zero Python runtime dependencies (`requires_dist: null`), its build backend `maturin>=1.1` already ships `riscv64` wheels on public PyPI (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`), and its Rust/C99 dependencies (`pyo3 0.24.1`, `rayon`, `tree-sitter`, `tree-sitter-jinja2`, `thiserror`) contain no architecture-specific code. Downstream `riseproject-dev/python-wheels` already builds and verifies `dbt-extractor` `0.6.0` for `linux/riscv64`. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` setting is needed.\n\n### Release graph and architecture precedent\n`.github/workflows/release.yml` is triggered manually via `workflow_dispatch` and builds all Linux cross-architecture wheels in a single shared `linux-cross` job on `runs-on: ubuntu-latest` using `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`) with `manylinux: auto` and `target: [aarch64, armv7, s390x, ppc64le, ppc64]`. Every `linux-cross` matrix leg uploads `linux-cross-${{ matrix.target }}-wheels`, which `publish-test` and `publish-prod` collect via `actions/download-artifact` (`merge-multiple: true`).\n\nFollowing this established shared `ubuntu-latest` cross-compilation topology (rather than introducing a dedicated `ubuntu-24.04-riscv` runner job), adding `riscv64gc-unknown-linux-gnu` to `linux-cross`'s `target` list works directly with the currently pinned `PyO3/maturin-action` (`v1.49.4`), because `DEFAULT_CONTAINERS.x64['riscv64gc-unknown-linux-gnu'].auto` already resolves to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (note that the short alias `riscv64` was only added later in `PyO3/maturin-action#399` / `v1.50.0`, so using the full triple `riscv64gc-unknown-linux-gnu` avoids bumping the pinned action SHA). PyPI Warehouse (`pypi/warehouse#18390`) accepts `manylinux_2_31_riscv64` wheels (the same tag used by `maturin` itself on PyPI). `musllinux-cross` currently builds only `aarch64` and `armv7` (omitting `s390x`, `ppc64le`, `ppc64`) and `v1.49.4` has no default `riscv64gc-unknown-linux-musl` container entry, so focusing on `linux-cross` (`manylinux`) matches upstream precedent.\n\n### Fork guards, contribution rules, and risks\n- Fork guards: none in `.github/workflows/ci.yml` or `.github/workflows/release.yml`.\n- Contribution rules: dbt Labs CLA is required; PR template at `.github/pull_request_template.md` applies; keep all Actions SHA-pinned per `#132`.\n- Upstream `riscv64` history: none (0 issues, 0 PRs).\n- Risks: (1) `release.yml` is `workflow_dispatch`-only, so PR checks run `ci.yml` only; the worker should verify the `linux-cross` `riscv64gc-unknown-linux-gnu` wheel build on the fork via `workflow_dispatch` (or equivalent container check) and test installing and importing the built wheel in the `linux/riscv64` reproduction container. (2) Upstream maintainer review cadence is slow (Windows ARM64 PR `#142` has been open since April 2026), and upstream cuts releases manually as needed.",
+      "required_changes": [
+        "Add `riscv64gc-unknown-linux-gnu` to `jobs.linux-cross.strategy.matrix.target` in `.github/workflows/release.yml`."
+      ],
+      "why": [
+        "PyPI `dbt-extractor` `0.6.0` ships 15 `cp39-abi3` wheels across 7 Linux arches, macOS, and Windows, but no `riscv64` wheel.",
+        "The existing `linux-cross` job in `.github/workflows/release.yml` already cross-compiles non-x86 Linux wheels on `ubuntu-latest` via `PyO3/maturin-action`.",
+        "Pinned `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`) already maps `riscv64gc-unknown-linux-gnu` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+        "All dependencies (`maturin>=1.1`, Rust crates) work on `riscv64` with zero runtime dependencies and no `pypi.riseproject.dev` index needed."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official dbt Developer Blog at https://docs.getdbt.com/blog and its full RSS feed (rss.xml, 28222 bytes) for mentions of dbt-extractor or riscv64."
+        },
+        "findings": "- The official dbt Developer Blog is hosted at `https://docs.getdbt.com/blog`.\n- Scanning its RSS feed found no posts discussing `dbt-extractor` architecture support or `riscv64`.",
+        "queries": [
+          "fetch_content('https://docs.getdbt.com/blog')",
+          "fetch_content('https://docs.getdbt.com/blog/rss.xml')"
+        ],
+        "sources": [
+          {
+            "finding": "Official dbt Labs Developer Blog (linked from docs.getdbt.com navigation; `www.getdbt.com/blog` returns 404).",
+            "url": "https://docs.getdbt.com/blog"
+          },
+          {
+            "finding": "Full RSS feed scanned: zero mentions of `dbt-extractor`, `dbt_extractor`, `riscv`, or `risc-v`.",
+            "url": "https://docs.getdbt.com/blog/rss.xml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflows, recent workflow runs, pinned PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 (v1.49.4) vs main, and tested compilation in the linux/riscv64 reproduction container."
+        },
+        "findings": "- `.github/workflows/ci.yml` passes on `main` (`322e4c59b2b7b5058f315fda27fa0a007f9088b2`, run `24832665688`). Recent PR runs (`#144` pyo3 0.29.0, `#146` codespell) failed for PR-specific reasons.\n- `.github/workflows/release.yml` has 0 retained runs (`release.yml` was last run on 2025-04-07 for `0.6.0`, beyond the Actions retention window) and contains no `github.repository` fork guards.\n- Because `linux-cross` runs on `ubuntu-latest` with `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`) and `manylinux: auto`, adding `riscv64gc-unknown-linux-gnu` to `linux-cross`'s `target` matrix works without bumping the pinned action SHA and produces `cp39-abi3-manylinux_2_31_riscv64.whl` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n- Local check in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (`cargo test --locked`): compiled all 42 dependencies including `tree-sitter 0.20.10`, `tree-sitter-jinja2 v0.2.0`, `pyo3 0.24.1`, and `rayon 1.10.0` cleanly on `linux/riscv64`, but timed out at 300s under QEMU emulation while compiling `quickcheck`, so it is recorded as an incomplete local test check.",
+        "queries": [
+          "actions_list(method='list_workflows', owner='dbt-labs', repo='dbt-extractor')",
+          "actions_list(method='list_workflow_runs', owner='dbt-labs', repo='dbt-extractor', perPage=30)",
+          "actions_list(method='list_workflow_runs', owner='dbt-labs', repo='dbt-extractor', resource_id='release.yml')",
+          "get_file_contents(owner='PyO3', repo='maturin-action', path='src/index.ts', sha='86b9d133d34bc1b40018696f782949dac11bd380')",
+          "get_file_contents(owner='PyO3', repo='maturin-action', path='src/containers.ts', ref='main')",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v $PWD/fork:/workspace:ro ... cargo test --locked"
+        ],
+        "sources": [
+          {
+            "finding": "Runs `build`, `test`, `fmt`, and `check` (clippy) on `ubuntu-latest` for `push` to `main` and `pull_request`; no fork guards.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Manual `workflow_dispatch` workflow building wheels across `macos`, `windows`, `linux`, `linux-cross`, `musllinux`, and `musllinux-cross` with `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`), then downloading all artifacts with `merge-multiple: true` in `publish-test`/`publish-prod`; no fork guards.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Pinned `v1.49.4` already defines `DEFAULT_CONTAINERS.x64['riscv64gc-unknown-linux-gnu']` with `auto: 'ghcr.io/rust-cross/manylinux_2_31-cross:riscv64'`, while short alias `riscv64` was only added later in `PyO3/maturin-action#399` (`v1.50.0`).",
+            "url": "https://github.com/PyO3/maturin-action/commit/86b9d133d34bc1b40018696f782949dac11bd380"
+          },
+          {
+            "finding": "Documents that `v1.51.0` maps `manylinux: 2_39` on x64 runners to the native riscv64 image (`exec format error`), whereas `auto` / `2_31` uses the x64 cross container `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (and `main` later fixed `2_39` to `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64`).",
+            "url": "https://github.com/PyO3/maturin-action/issues/481"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation files in ./fork (README.md, CONTRIBUTING.md, CHANGELOG.md, docs/release/release_process.md, .github/CODEOWNERS, .github/pull_request_template.md) and linked dbt Labs contributor docs."
+        },
+        "findings": "- Repository documentation (`README.md`, `CONTRIBUTING.md`, `docs/release/release_process.md`) contains no architecture matrix or platform-support table requiring updates.\n- Contributors must sign the dbt Labs CLA (`@cla-bot check` if needed) and target `main`.\n- `CHANGELOG.md` is updated manually during version-bump release PRs (`#111`), not via `changie` (the `.github/pull_request_template.md` `changie new` checklist item is inherited from `dbt-oss-template` and no `.changie.yaml` exists in this repo).",
+        "highlights": [
+          "Contributors must sign the dbt Labs CLA and target `main`; releases are triggered manually via `workflow_dispatch` on `.github/workflows/release.yml`.",
+          "Repository docs (`README.md`, `docs/release/release_process.md`) have no platform matrix that requires updating for `riscv64`.",
+          "`CHANGELOG.md` is edited only in release version-bump PRs; the PR template's `changie new` item is unused template boilerplate."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CONTRIBUTING.md, fork/CHANGELOG.md, fork/docs/release/release_process.md, fork/.github/CODEOWNERS",
+          "fetch_content('https://docs.getdbt.com/docs/contributing/oss-expectations')",
+          "fetch_content('https://docs.getdbt.com/docs/contributor-license-agreements')"
+        ],
+        "sources": [
+          {
+            "finding": "Describes the parser/type-checker/extractor architecture and links to dbt Community Slack (`community.getdbt.com`), Discourse (`discourse.getdbt.com`), and `CONTRIBUTING.md`; makes no architecture-specific support claims.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/README.md"
+          },
+          {
+            "finding": "Requires signing the dbt Labs Contributor License Agreement (CLA), targeting `main`, and running `make test`; notes releases occur as needed rather than on a fixed cadence.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents the manual release workflow: bump version in `Cargo.toml`, merge PR, trigger `Actions > Release > Run workflow` with `publish: true`, and verify on PyPI.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/docs/release/release_process.md"
+          },
+          {
+            "finding": "dbt Labs OSS contributor expectations guide linked from `CONTRIBUTING.md`; directs community discussions to Discourse and Slack.",
+            "url": "https://docs.getdbt.com/docs/contributing/oss-expectations"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for dbt, dbt-extractor, or extractor."
+        },
+        "findings": "- No ecosystem report exists for `dbt-labs/dbt-extractor` in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `projects.yml` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report or project entry exists for `dbt-labs/dbt-extractor`.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "get_commit(owner='riseproject-dev', repo='sw-ecosystem', sha='main')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 report files; none match `dbt-extractor`, `dbt`, or `extractor`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full 6572-line catalog searched case-insensitively for `dbt` and `extractor`; zero matching entries.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified from README.md and docs.getdbt.com that dbt Labs uses Discourse (discourse.getdbt.com) and Slack (community.getdbt.com) rather than a traditional mailing list, and searched Discourse JSON API for dbt-extractor and riscv64."
+        },
+        "findings": "- `dbt-labs/dbt-extractor` has no traditional mailing list; `README.md` directs users and contributors to dbt Community Discourse (`https://discourse.getdbt.com`) and dbt Community Slack (`http://community.getdbt.com/`).\n- Searching dbt Community Discourse for `dbt-extractor` and `riscv64` returned zero RISC-V discussions or maintainer objections.",
+        "queries": [
+          "fetch_content('https://discourse.getdbt.com/search.json?q=dbt-extractor')",
+          "fetch_content('https://discourse.getdbt.com/search.json?q=riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Returns user help topics mentioning `dbt-extractor` in `dbt-core` environments (e.g., Windows DLL import issues), with no architecture-porting or `riscv64` threads.",
+            "url": "https://discourse.getdbt.com/search.json?q=dbt-extractor"
+          },
+          {
+            "finding": "Returns 0 topics and 0 posts on dbt Community Discourse mentioning `riscv64`.",
+            "url": "https://discourse.getdbt.com/search.json?q=riscv64"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected .github/CODEOWNERS and read reviews, inline review comments, and discussion comments across all recent and workflow-related PRs in dbt-labs/dbt-extractor."
+        },
+        "findings": "- `.github/CODEOWNERS` assigns all paths (`*`) to `@dbt-labs/core-group`.\n- Recent approvals and merges were performed by `@sriramr98` (`#143`), `@fa-assistant` (`#132`), `@ChenyuLInx` (`#131`, `#111`), `@gshank` (`#105`), and `@aranke` (`#104`), with earlier release-workflow reviews by `@emmyoop` (`#69`, `#70`), `@mikealfare` (`#73`), and `@nathaniel-may` (`#41`, `#68`).\n- Reviewers scrutinize PyPI release workflow details (OIDC permissions, artifact download paths, sdist generation, SHA-pinned actions) and keep workflow diffs minimal.\n- External architecture PR `#142` (Windows ARM64) has sat unreviewed since April 2026, indicating low maintainer bandwidth for external PRs.",
+        "highlights": [
+          "`.github/CODEOWNERS` assigns `*` to `@dbt-labs/core-group`; recent merges were by `@sriramr98`, `@ChenyuLInx`, and `@fa-assistant`.",
+          "Past `release.yml` reviews (`#68`, `#69`, `#70`, `#132`) emphasize minimal diffs, SHA-pinned actions, and preserving sdist and OIDC publish behavior.",
+          "External PR `#142` (Windows ARM64) remains unreviewed since April 2026, so upstream review turnaround may be slow."
+        ],
+        "queries": [
+          "read fork/.github/CODEOWNERS",
+          "pull_request_read(method='get_reviews' / 'get_review_comments' / 'get_comments') on PRs #41, #45, #68, #69, #70, #72, #73, #74, #104, #105, #111, #131, #132, #142, #143"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns ownership of all files (`*`) to `@dbt-labs/core-group`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@emmyoop` requested changes on `.github/workflows/release.yml` to verify exact OIDC `permissions` placement (`id-token: write`) and exact environment names (`pypiprod`).",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/69#pullrequestreview-1543999293"
+          },
+          {
+            "finding": "`@nathaniel-may` carefully checked sdist publication behavior on PyPI when `release.yml` was updated.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/68#pullrequestreview-1540153858"
+          },
+          {
+            "finding": "All GitHub Actions in `ci.yml` and `release.yml` were pinned to commit SHAs in `#132` (approved by `@fa-assistant`).",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/132#pullrequestreview-3466403096"
+          },
+          {
+            "finding": "Most recent merged PR (`2026-04-23`), approved and merged by `@sriramr98`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/143#pullrequestreview-4161974525"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected PyPI JSON for dbt-extractor 0.6.0 and maturin 1.16.0, RISE wheel index pages for dbt-extractor and maturin, GitHub releases and tags (both empty), Cargo.toml (publish=false), and PyPI warehouse PR #18390."
+        },
+        "findings": "- PyPI is the sole release channel (`Cargo.toml` sets `publish = false`, and GitHub Releases and git tags are both empty).\n- `dbt-extractor` `0.6.0` publishes 15 `cp39-abi3` wheels on PyPI for Linux, macOS, and Windows, but no `riscv64` wheel.\n- All build dependencies (`maturin>=1.1`) are already available as `riscv64` wheels on public PyPI (`maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`), and `dbt-extractor` has zero runtime Python dependencies; no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.\n- PyPI Warehouse (`pypi/warehouse#18390`) accepts both `manylinux_2_31_riscv64` and `manylinux_2_39_riscv64` wheels.",
+        "queries": [
+          "fetch_content('https://pypi.org/pypi/dbt-extractor/0.6.0/json', mode='raw')",
+          "fetch_content('https://pypi.org/pypi/maturin/1.16.0/json', mode='raw')",
+          "fetch_content('https://pypi.riseproject.dev/simple/dbt-extractor/', mode='raw')",
+          "fetch_content('https://pypi.riseproject.dev/simple/maturin/', mode='raw')",
+          "list_releases(owner='dbt-labs', repo='dbt-extractor')",
+          "list_tags(owner='dbt-labs', repo='dbt-extractor')",
+          "pull_request_read(method='get_files', owner='pypi', repo='warehouse', pullNumber=18390)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.6.0` (2025-04-07) has 15 `cp39-abi3` wheels and 1 sdist (`dbt_extractor-0.6.0.tar.gz`), `requires_python: '>=3.9'`, `requires_dist: null`, and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/dbt-extractor/0.6.0/json"
+          },
+          {
+            "finding": "Build backend `maturin` `1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` directly on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/1.16.0/json"
+          },
+          {
+            "finding": "RISE index hosts `dbt_extractor-0.6.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, proving `dbt-extractor` `0.6.0` builds and runs on `linux/riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/dbt-extractor/"
+          },
+          {
+            "finding": "Merged 2025-07-23; added `riscv64` to `_jointlinux_arches` in PyPI Warehouse, enabling both `manylinux_*_riscv64` (including `manylinux_2_31_riscv64` and `manylinux_2_39_riscv64`) and `musllinux_*_riscv64` uploads.",
+            "url": "https://github.com/pypi/warehouse/pull/18390"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full frozen tracking issue description, local task history (/tmp/gh-aw/agent/history.json), live issue metadata and comments (0 comments), and the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "- Tracking issue `riseproject-dev/porting-agent#153` was filed by `@luhenry` (`authority: true`) with no follow-up comments and no prior planning or development generations in `/tmp/gh-aw/agent/history.json`.\n- The issue identifies `dbt-extractor` (`0.6.0`) as a Level-0 `riscv64` candidate whose build requirement (`maturin>=1.1`) is available on public PyPI and whose runtime dependencies are empty, so upstream does not require `pypi.riseproject.dev`.\n- The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `dbt-extractor` `0.6.0` compiles cleanly for `linux/riscv64` and produces a working `cp39-abi3` extension module (`dbt_extractor/dbt_extractor.abi3.so`).",
+        "queries": [
+          "issue_read(method='get', owner='riseproject-dev', repo='porting-agent', issue_number=153)",
+          "issue_read(method='get_comments', owner='riseproject-dev', repo='porting-agent', issue_number=153)",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-dbt-extractor.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting upstreaming of `riscv64` support for `dbt-labs/dbt-extractor` (`dbt-extractor` 0.6.0) as a Level-0 candidate with no runtime dependencies and `maturin>=1.1` build requirement; 0 comments and no earlier plans or attempts.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/153"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `dbt-extractor` 0.6.0 (pinned to commit `89d46724fc9c7dcd94a03f58342bc4f0d2b7a82e`) as a single `cp39-abi3` `manylinux_riscv64` wheel on `ubuntu-24.04-riscv` using `cibuildwheel` with `pip` frontend (noting repo-root `build.py` shadows `python -m build`) and verifies `dbt_extractor.py_extract_from_source`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dbt-extractor.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 19 issues in dbt-labs/dbt-extractor (4 open, 15 closed, hasNextPage=false for both) and ran targeted searches for RISC-V and architecture/platform issues."
+        },
+        "findings": "- Zero issues in `dbt-labs/dbt-extractor` mention `riscv`, `riscv64`, `rv64`, or `RVV` across all 4 open and 15 closed issues.\n- Historical packaging issues (`#40` macOS Apple Silicon, `#52` additional Linux builds, `#71` missing sdist) show maintainers have consistently accepted platform wheel coverage expansions in `.github/workflows/release.yml`.\n- Open issue `#145` (`pyproject.toml` missing `version` / `dynamic`) affects `uv` sdist builds, making prebuilt `riscv64` wheels on PyPI even more valuable for users.",
+        "queries": [
+          "list_issues(owner='dbt-labs', repo='dbt-extractor', state='OPEN', perPage=100)",
+          "list_issues(owner='dbt-labs', repo='dbt-extractor', state='CLOSED', perPage=100)",
+          "search_issues(owner='dbt-labs', repo='dbt-extractor', query='riscv64 riscv rv64')",
+          "search_issues(owner='dbt-labs', repo='dbt-extractor', query='architecture platform linux wheel arm64 aarch64')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue by `@nathaniel-may` tracking restoration of additional Linux wheel builds (`musllinux` and cross-arch builds) after a temporary revert.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/issues/52"
+          },
+          {
+            "finding": "Closed issue noting `0.5.0` lacked an sdist on PyPI and had no git tag; resolved by `#73` which restored `--sdist` in `release.yml`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/issues/71"
+          },
+          {
+            "finding": "Open issue by `@cclauss` reporting installation failure on free-threaded Python 3.14t/3.15t due to `pyo3 0.24.1` (unrelated to standard `cp39-abi3` riscv64 wheels).",
+            "url": "https://github.com/dbt-labs/dbt-extractor/issues/133"
+          },
+          {
+            "finding": "Open issue by `@rwberendsen` noting `pyproject.toml` omits `version` or `dynamic = [\"version\"]`, causing `uv pip install --no-binary :all:` to fail when building from sdist.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/issues/145"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 126 pull requests in dbt-labs/dbt-extractor across pages 1 (100 PRs) and 2 (26 PRs), plus targeted searches for RISC-V and architecture/platform PRs."
+        },
+        "findings": "- Zero pull requests in `dbt-labs/dbt-extractor` mention `riscv`, `riscv64`, or `rv64` across all 126 PRs.\n- Architecture additions (`#41`, `#45`, `#68`, `#142`) modify only `.github/workflows/release.yml`.\n- PR `#132` established a strict requirement that all GitHub Actions in `.github/workflows/` are pinned to 40-character commit SHAs with trailing version comments.\n- Open PR `#142` (Windows ARM64) shows slow maintainer review cadence on external PRs in 2026 (only Dependabot PR `#143` was merged since November 2025).",
+        "queries": [
+          "list_pull_requests(owner='dbt-labs', repo='dbt-extractor', state='all', perPage=100, page=1)",
+          "list_pull_requests(owner='dbt-labs', repo='dbt-extractor', state='all', perPage=100, page=2)",
+          "search_pull_requests(owner='dbt-labs', repo='dbt-extractor', query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner='dbt-labs', repo='dbt-extractor', query='arm64 OR aarch64 OR s390x OR ppc64le OR linux OR musllinux')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@kwigley` adding macOS arm64 (`universal2`) wheel support to `.github/workflows/release.yml`, approved by `@jtcohen6` and `@nathaniel-may`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/41"
+          },
+          {
+            "finding": "Merged PR by `@kwigley` adding `musllinux` and `musllinux-cross` jobs to `.github/workflows/release.yml`, approved by `@leahwicz`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/45"
+          },
+          {
+            "finding": "Merged PR by `@peterallenwebb` migrating `release.yml` to `maturin` 1.1+ and current `PyO3/maturin-action` cross-compilation jobs (`linux-cross` and `musllinux-cross`).",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/68"
+          },
+          {
+            "finding": "Merged PR by `@ddk-dbt` pinning all 45 GitHub Actions references in `.github/workflows/ci.yml` and `.github/workflows/release.yml` to full 40-char commit SHAs.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/132"
+          },
+          {
+            "finding": "Open PR by `@MugundanMCW` (2026-04-16) proposing Windows ARM64 wheel builds in `.github/workflows/release.yml`; unreviewed as of 2026-10-09 despite follow-up pings from `@anthony-linaro` and `@xieofxie`.",
+            "url": "https://github.com/dbt-labs/dbt-extractor/pull/142"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official dbt Labs documentation site (docs.getdbt.com) linked from README.md and CONTRIBUTING.md for contributor policies, CLA requirements, and any dbt-extractor architecture documentation."
+        },
+        "findings": "- `dbt-extractor` does not maintain a standalone project website; `Cargo.toml` points to `https://github.com/dbt-labs/dbt-parser-generator/` (its former repo name) and `README.md` links to `https://docs.getdbt.com`.\n- `docs.getdbt.com` covers general dbt Labs OSS contribution expectations and CLA signing, with no platform-support restrictions blocking `riscv64`.",
+        "queries": [
+          "fetch_content('https://docs.getdbt.com/docs/contributing/oss-expectations')",
+          "fetch_content('https://docs.getdbt.com/docs/contributor-license-agreements')",
+          "web_search('\"dbt-extractor\" site:docs.getdbt.com OR site:getdbt.com')"
+        ],
+        "sources": [
+          {
+            "finding": "Official dbt Labs contributor expectations page; covers PR review process and community channels with no architecture-specific restrictions.",
+            "url": "https://docs.getdbt.com/docs/contributing/oss-expectations"
+          },
+          {
+            "finding": "Official dbt Labs CLA documentation referenced in `CONTRIBUTING.md` and `.github/pull_request_template.md`.",
+            "url": "https://docs.getdbt.com/docs/contributor-license-agreements"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`dbt-labs/dbt-extractor` is a Rust library with PyO3 Python bindings (`abi3-py39`, `extension-module`) built with `maturin` that parses Jinja templates in dbt SQL models using `tree-sitter` and `tree-sitter-jinja2`. Its latest PyPI release (`0.6.0`, uploaded 2025-04-07) publishes 15 `cp39-abi3` wheels and an sdist across Linux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`, `ppc64` manylinux plus `x86_64`, `i686`, `aarch64`, `armv7l` musllinux), macOS, and Windows, but omits `riscv64`.\n\nNo upstream `riscv64` issues or pull requests exist, and the Rust/C codebase contains no architecture-specific code. The existing `.github/workflows/release.yml` already cross-compiles non-x86 Linux architectures on `ubuntu-latest` in the `linux-cross` job using `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`), which natively maps `riscv64gc-unknown-linux-gnu` with `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. Adding `riscv64gc-unknown-linux-gnu` to `linux-cross` is a bounded one-line configuration change that follows the established cross-compilation precedent and produces PyPI-compatible `cp39-abi3-manylinux_2_31_riscv64` wheels without needing `pypi.riseproject.dev`.",
+    "tracking_issue_description_digest": "d89bf90857fa60bbb3d1ce683744514e43820485e5f18a3033e1c9d4a691a812"
+  },
+  "digests": {
+    "artifact": "sha256:a6648bbdb77b2dc7a764efa9571a6c0c264ebb0b59e1cb3f9b0ddec1d164c381"
+  },
+  "evidence_id": "plan-dbt-labs--dbt-extractor--153-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for dbt-labs/dbt-extractor (decision: develop, admission_class: configuration_integration). PyPI 0.6.0 ships 15 cp39-abi3 wheels across 7 Linux architectures, macOS, and Windows, but omits riscv64. The existing linux-cross job in .github/workflows/release.yml runs on ubuntu-latest with PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 (v1.49.4), which already maps riscv64gc-unknown-linux-gnu with manylinux: auto to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64. Adding riscv64gc-unknown-linux-gnu to the linux-cross matrix is a minimal, bounded change with zero runtime dependencies and no need for pypi.riseproject.dev."
+}

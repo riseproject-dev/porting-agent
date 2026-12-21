@@ -1,0 +1,687 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "tktech--can_ada/97",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "        env:\n          CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x\n          CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n          CIBW_BUILD: \"${{ matrix.py }}-*\"\n          CIBW_TEST_REQUIRES: pytest\n          CIBW_TEST_COMMAND: 'python -m pytest \"{project}/tests\"'",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -115,7 +115,7 @@ jobs:\n       - name: Build & test wheels\n         uses: pypa/cibuildwheel@v4.3.5\n         env:\n-          CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x\n+          CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x riscv64\n           CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n           CIBW_BUILD: \"${{ matrix.py }}-*\"\n           CIBW_TEST_REQUIRES: pytest",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7.1.0",
+            "pypa/cibuildwheel@v4.3.5",
+            "docker/setup-qemu-action@v4.4.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Axe old CI/CD runs when a new one gets pushed.",
+          "Switch back to the ARM MacOS runners, appear to be faster.",
+          "CI/CD cleanups, added docstrings to the bindings.",
+          "Upgrade vendored Ada to 3.4.4",
+          "Adding 3.14 and bumping action versions"
+        ],
+        "observations": "Commits in `TkTech/can_ada` use concise, plain-English subject lines starting with a capital letter (55 of 57 non-merge commits) without conventional-commit prefixes or trailers. Most subjects are single sentences under 68 characters; no `Signed-off-by:` or CLA requirement exists. Pull requests are merged with standard merge commits (`Merge pull request #N from ...`), and a single clean commit is appropriate for a 1-line workflow change.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 57,
+          "range": "7e489956ef86..0958d50928d4 (all 57 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 57 non-merge commits on `main` (`7e489956ef86..0958d50928d4`): 55/57 start with an uppercase letter, 47/57 end with a period, 0/57 have a commit body, 0/57 have `Signed-off-by:` trailers, and no conventional-commit prefixes are used.",
+            "url": "https://github.com/TkTech/can_ada/commits/62f7ed9e54341f0c996fe04a226b4f26c1474574"
+          },
+          {
+            "finding": "The 21 commits touching `.github/workflows/ci.yml` (and its predecessor `release.yml`) use short, plain-English capitalized subject lines without prefixes.",
+            "url": "https://github.com/TkTech/can_ada/commits/62f7ed9e54341f0c996fe04a226b4f26c1474574/.github/workflows/ci.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 88,
+          "median": 40,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/TkTech/can_ada/tree/62f7ed9e54341f0c996fe04a226b4f26c1474574"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml` and `workflows/`; no contributing guide exists.",
+            "url": "https://github.com/TkTech/can_ada/tree/62f7ed9e54341f0c996fe04a226b4f26c1474574/.github"
+          },
+          {
+            "finding": "Owner's `.github` repository contains only `FUNDING.yml`, with no account-wide `CONTRIBUTING.md` or PR template.",
+            "url": "https://github.com/TkTech/.github/blob/2321ea0409f5473fad1e104debdcf00cd2f913e8/FUNDING.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/TkTech/can_ada/tree/62f7ed9e54341f0c996fe04a226b4f26c1474574"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml` and `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/TkTech/can_ada/tree/62f7ed9e54341f0c996fe04a226b4f26c1474574/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and consistent with existing workflow style in `.github/workflows/ci.yml`.",
+          "Verify all CI jobs (`build`, `sdist`, and `build_wheels` across `cp39` through `cp315`) build and pass `pytest` cleanly."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, well-tested changes that keep CI clean and passing across the full Python matrix without unnecessary complexity or formatting inconsistencies.",
+                "login": "TkTech",
+                "review_urls": [
+                  "https://github.com/TkTech/can_ada/pull/1#pullrequestreview-1433025175",
+                  "https://github.com/TkTech/can_ada/pull/13#issuecomment-3812482500"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow -- .github/workflows/ci.yml",
+          "PR #15, #13, #12, #3, #1 reviews and merges"
+        ],
+        "sources": [
+          {
+            "finding": "`@TkTech` authored and merged `#15`, which created `.github/workflows/ci.yml` from `.github/workflows/release.yml` and `.github/workflows/test.yml`.",
+            "url": "https://github.com/TkTech/can_ada/pull/15"
+          },
+          {
+            "finding": "`@TkTech` reviewed and merged `#1`, checking formatting consistency and accuracy.",
+            "url": "https://github.com/TkTech/can_ada/pull/1#pullrequestreview-1433025175"
+          },
+          {
+            "finding": "`@TkTech` reviewed `#13`, checking test coverage and behavioral compatibility.",
+            "url": "https://github.com/TkTech/can_ada/pull/13#issuecomment-3812482500"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "tktech--can_ada/97",
+    "dependency_graph": {
+      "assessment": "`can-ada` 3.1.0 has zero runtime dependencies and zero reverse dependencies recorded in the project graph, with only optional test/benchmark extras and pure-Python/riscv64-ready build dependencies.\n\nComparison with the checkout (`pyproject.toml`):\n- Runtime dependencies: none in `pyproject.toml`. The four `directlyDependsOn` edges in the graph (`pytest`, `pytest-benchmark`, `ada-url`, `yarl`) all correspond to `[project.optional-dependencies].test` (`extra == \"test\"`), not runtime requirements.\n- Build dependencies: `pyproject.toml` declares `[build-system].requires = [\"scikit-build-core>=0.10\", \"nanobind>=2.0.0\"]`, which are omitted from the PyPI wheel metadata edges in the graph (a known limitation of PyPI wheel metadata, which records `Requires-Dist` rather than `build-system.requires`). Both are pure-Python (`py3-none-any`) on public PyPI, and CMake/Ninja both have `riscv64` wheels on public PyPI.\n- CI test dependencies: `.github/workflows/ci.yml` installs only `pytest` (not `pytest-benchmark`, `ada-url`, or `yarl`, which are only used for local `--runslow` benchmarks). `pytest` and all its transitive runtime dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) are pure-Python (`py3-none-any`) on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/can-ada",
+      "query": {
+        "queries": [
+          "SELECT ?dep ?p ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/can-ada/3.1.0> ?p ?dep . OPTIONAL { ?dep <https://purl.org/packagegraph/ontology/core#identityName> ?depName } }",
+          "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?depName ?transName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/can-ada/3.1.0> core:directlyDependsOn ?dep . ?dep core:identityName ?depName . OPTIONAL { ?depPkg core:isVersionOf ?dep . ?depPkg core:directlyDependsOn ?trans . ?trans core:identityName ?transName . } } LIMIT 100",
+          "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkgName ?ver WHERE { ?dep core:dependencyTarget <https://packagegraph.github.io/d/pkg/pypi/index/any/can-ada> . ?pkg core:hasDependency ?dep . OPTIONAL { ?pkg core:packageName ?pkgName } OPTIONAL { ?pkg core:hasVersion ?ver } } LIMIT 50"
+        ]
+      },
+      "result": {
+        "direct_dependencies_recorded_in_graph": [
+          "pytest",
+          "pytest-benchmark",
+          "ada-url",
+          "yarl"
+        ],
+        "package": "can-ada",
+        "published_3_1_0_linux_architectures": [
+          "x86_64",
+          "aarch64",
+          "ppc64le",
+          "s390x"
+        ],
+        "published_3_1_0_riscv64_wheels": 0,
+        "requires_python": ">=3.9",
+        "reverse_dependencies_in_graph": [],
+        "version": "3.1.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`can_ada` (`can-ada` on PyPI) provides C++20 `nanobind` Python bindings for vendored Ada 3.4.4, a WHATWG-compliant URL parser.",
+      "Release `v3.1.0` ships 91 binary wheels on PyPI for CPython 3.9 to 3.15 across x86_64, aarch64, ppc64le, s390x, macOS, and Windows, but zero `riscv64` wheels.",
+      "All build and test dependencies are available on public PyPI for `riscv64`; a local `linux/riscv64` Docker build succeeded and all 12 pytest tests passed.",
+      "Decision: `develop` (`configuration_integration`) to append `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/ci.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Tyler Kennedy (`@TkTech`)",
+        "role": "Repository owner, sole maintainer, author of `pyproject.toml`, and release manager who publishes PyPI releases and maintains `.github/workflows/ci.yml`.",
+        "sources": [
+          "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/pyproject.toml",
+          "https://github.com/TkTech/can_ada/pull/15",
+          "https://github.com/TkTech/can_ada/releases/tag/v3.1.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds compile the C++20 `nanobind` extension module (`src/binding.cpp` and vendored `src/ada.cpp`) via `scikit-build-core>=0.10`, `nanobind>=2.0.0`, CMake (`>=3.15`, `CMAKE_CXX_STANDARD 20`), and Ninja (`pip install -e .` or `pip install .`).\n\nCI in `.github/workflows/ci.yml` runs four jobs:\n- `build`: installs `build-essential` on Linux, runs `pip install -e '.'` and `pip install pytest`, and executes `pytest` across `ubuntu-24.04`, `macos-26`, and `windows-2025` for Python `3.9` through `3.15`.\n- `sdist`: builds the source distribution with `python -m build . --sdist` on `ubuntu-latest` (Python 3.9) and runs `pytest`.\n- `build_wheels`: builds and tests wheels via `pypa/cibuildwheel@v4.3.5` across `ubuntu-24.04`, `windows-2025`, and `macos-26` for `cp39` through `cp315`, running `python -m pytest \"{project}/tests\"` with `CIBW_TEST_REQUIRES: pytest`.\n- `upload_all`: downloads all `dist-*` artifacts and publishes to PyPI on `release` (`published`) events via `pypa/gh-action-pypi-publish@v1.14.3`.",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `can-ada==3.1.0` lists 92 files (1 sdist and 91 wheels) for CPython 3.9-3.15 on Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x` for `manylinux_2_28` and `musllinux_1_2`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`win32`, `win_amd64`), with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "can-ada",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/can-ada/"
+        },
+        {
+          "evidence": "GitHub Releases (`v3.1.0`, `v3.0.0`, etc.) publish source tags and release notes only and trigger `.github/workflows/ci.yml` to upload wheels to PyPI; no binary assets are attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "TkTech/can_ada releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/TkTech/can_ada/releases/tag/v3.1.0"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `can-ada` 3.0.0 `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.12, 3.13, and 3.14 built from `riseproject-dev/python-wheels`; upstream 3.1.0 has no wheels there or on PyPI.",
+          "kind": "other",
+          "name": "RISE python-wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/can-ada/"
+        }
+      ],
+      "riscv64_toolchain": "C++20 compiler support on `linux/riscv64` is mature in GCC (GCC 13.3.0 in `ubuntu-24.04` and the compilers bundled in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`). Vendored `src/ada.h` and `src/ada.cpp` (Ada 3.4.4) compile cleanly on standard `rv64gc` and already include optional RVV intrinsics guarded by `#if defined(__riscv_v) && __riscv_v_intrinsic >= 11000`. All Python build and test dependencies are available on public PyPI for `riscv64`: `scikit-build-core==1.2.1` (`py3-none-any`), `nanobind==3.1.0` (`py3-none-any`), `pytest==9.2.0` (`py3-none-any`), `cmake==4.5.1` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`), `ninja==1.13.2` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`), and all transitive dependencies (`pathspec`, `packaging`, `pluggy`, `iniconfig`, `pygments`) are pure-Python (`py3-none-any`). Verified locally in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3, GCC 13.3.0, CMake 3.28.3, Ninja): `pip install -v .` built `can_ada-3.1.0-cp312-cp312-linux_riscv64.whl` and `pytest -v` passed (`12 passed, 1 skipped in 0.73s`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Create the 1-line commit updating `CIBW_ARCHS_LINUX` in `.github/workflows/ci.yml` on the fork development branch.",
+        "Run the `CI and release` workflow on the fork pull request and verify that all `ubuntu-24.04` `build_wheels` jobs (`cp39` through `cp315`) build, test, and upload both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels within runner time limits."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yml` defines `build_wheels` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`; appending `riscv64` enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds across `cp39`..`cp315`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` configures `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: 'python -m pytest \"{project}/tests\"'` inside `build_wheels`, so adding `riscv64` to `CIBW_ARCHS_LINUX` automatically tests every built `riscv64` wheel under QEMU.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/ci.yml` uploads all `./wheelhouse/*.whl` files from `build_wheels` as `dist-${{ matrix.os }}-${{ matrix.py }}` and `upload_all` downloads `dist-*` and publishes to PyPI on `release` (`published`); no separate release workflow or repository exists.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `CMakeLists.txt` are architecture-neutral (`scikit-build-core>=0.10`, `nanobind>=2.0.0`, `CMAKE_CXX_STANDARD 20`) and already build a valid `linux_riscv64` wheel without modification.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` states only that binary wheels are available for most platforms without enumerating specific architectures; no other documentation files exist in the repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/binding.cpp` is portable `nanobind` C++20 code and vendored `src/ada.h` / `src/ada.cpp` (Ada 3.4.4) already compile cleanly on `riscv64` (including optional `#if defined(__riscv_v)` RVV guards) and pass all 12 pytest tests.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded 1-line workflow change in `.github/workflows/ci.yml` can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.9 through 3.15 directly to upstream's CI and PyPI release pipeline.\n\nKey evidence:\n- **Release coverage**: `can-ada==3.1.0` on PyPI publishes 91 wheels covering `cp39` through `cp315` on Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x` for both `manylinux_2_28` and `musllinux_1_2`), macOS, and Windows, with 0 `riscv64` wheels.\n- **Architecture precedent**: Since its initial release workflow (`7663cfd`), `TkTech/can_ada` has built all non-x86_64 Linux architectures (`aarch64`, `ppc64le`, `s390x`) on a single shared `ubuntu-24.04` host using `docker/setup-qemu-action@v4.4.0` (`platforms: all`) and `CIBW_ARCHS_LINUX`. Following this established shared-QEMU precedent, `riscv64` belongs in `CIBW_ARCHS_LINUX` (`auto aarch64 ppc64le s390x riscv64`) rather than a separate native `ubuntu-24.04-riscv` runner row.\n- **Toolchain and dependency readiness**: `pypa/cibuildwheel@v4.3.5` natively supports `riscv64` across `cp39`..`cp315` with pinned `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images. All build and test dependencies (`scikit-build-core`, `nanobind`, `pytest`, `cmake`, `ninja`, and their transitive dependencies) are available on public PyPI as `py3-none-any` or `riscv64` wheels, so no `PIP_EXTRA_INDEX_URL` pointing to `pypi.riseproject.dev` is needed.\n- **Local riscv64 verification**: Building from the upstream checkout inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` compiled `can_ada-3.1.0-cp312-cp312-linux_riscv64.whl` cleanly and passed all 12 pytest tests (`12 passed, 1 skipped in 0.73s`).\n- **Fork CI and release graph**: `build`, `sdist`, and `build_wheels` have no fork guards and run automatically on `pull_request`; `upload_all` is gated on `release` (`published`) and automatically collects all `dist-*` artifacts, so `riscv64` wheels will publish to PyPI on the next upstream release.\n- **Risk**: Building C++20 `src/ada.cpp` under QEMU user-mode emulation adds wall-clock time to each `ubuntu-24.04` `build_wheels` matrix job (14 additional wheel builds per Python version across `manylinux` and `musllinux`, i.e., 2 wheels per `py` matrix job). Monitoring job duration on the fork PR will confirm whether QEMU build times stay well within GitHub Actions limits.",
+      "required_changes": [
+        "Append `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/ci.yml` (`CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x riscv64`)."
+      ],
+      "why": [
+        "`can-ada` 3.1.0 ships 91 binary wheels on PyPI across Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x`), macOS, and Windows, but zero `riscv64` wheels.",
+        "`.github/workflows/ci.yml` already uses `docker/setup-qemu-action@v4.4.0` (`platforms: all`) and `pypa/cibuildwheel@v4.3.5`, which natively supports `riscv64` for `cp39`..`cp315`.",
+        "All build and test dependencies are available on public PyPI for `riscv64`, and a local `linux/riscv64` Docker build passed all 12 pytest tests with zero source changes.",
+        "Appending `riscv64` to `CIBW_ARCHS_LINUX` is a 1-line change matching the existing shared-QEMU multi-architecture precedent."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the author's blog index at https://tkte.ch/ and read the full article introducing can_ada (2024-03-15 'Parsing URLs in Python')."
+        },
+        "findings": "Tyler Kennedy's blog (`https://tkte.ch/`) contains one article about `can_ada` (`Parsing URLs in Python`, 2024-03-15), which explains its origin and performance goals compared to `ada-python` and `urllib.parse`. It states no architectural exclusions or CI constraints against `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(url=https://tkte.ch/, mode=readable)",
+          "pi-web-access fetch_content(url=https://tkte.ch/articles/2024/03/15/parsing-urls-in-python.html, mode=readable)"
+        ],
+        "sources": [
+          {
+            "finding": "Author `@TkTech` explains the motivation for `can_ada` (faster compiled Python bindings for Ada than CFFI-based `ada-python` and WHATWG compliance vs `urllib.parse`). No platform restrictions or objections to additional architectures are stated.",
+            "url": "https://tkte.ch/articles/2024/03/15/parsing-urls-in-python.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow file .github/workflows/ci.yml, its complete 21-commit git history back to initial creation (7663cfd), all 4 GitHub Actions runs, all 44 jobs of the v3.1.0 release run, cibuildwheel v4.3.5 riscv64 configuration, and executed a full linux/riscv64 build and test in Docker."
+        },
+        "findings": "Since its first release workflow in commit `7663cfd` (2023-05-18), `can_ada` has built non-x86_64 Linux wheels (`aarch64`, `ppc64le`, `s390x`) on a shared `ubuntu` runner using `docker/setup-qemu-action` (`platforms: all`) and `CIBW_ARCHS_LINUX`. In PR `#15`, the maintainer consolidated testing and releasing into `.github/workflows/ci.yml` on `ubuntu-24.04`, upgraded to `docker/setup-qemu-action@v4.4.0` and `pypa/cibuildwheel@v4.3.5`, and expanded `py` to `cp39`..`cp315`. All 44 jobs of the `v3.1.0` release run (`42478080889`) succeeded. Because `cibuildwheel@v4.3.5` natively supports `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) for every Python version in `matrix.py`, adding `riscv64` to `CIBW_ARCHS_LINUX` follows the exact shared-QEMU precedent with a 1-line edit. There are no fork guards preventing `build`, `sdist`, or `build_wheels` from running on a fork PR. Local verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed `pip install -v .` builds `can_ada-3.1.0-cp312-cp312-linux_riscv64.whl` and `pytest -v` passes (`12 passed, 1 skipped in 0.73s`).",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows, owner=TkTech, repo=can_ada)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=TkTech, repo=can_ada, perPage=30)",
+          "github-authenticated actions_list(method=list_workflow_jobs, owner=TkTech, repo=can_ada, resource_id=42478080889, perPage=100)",
+          "git -C ./fork log --follow --oneline -- .github/workflows/ci.yml",
+          "github-authenticated get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/pinned_docker_images.cfg, ref=refs/tags/v4.3.5)",
+          "github-authenticated get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/build-platforms.toml, ref=refs/tags/v4.3.5)",
+          "docker run --rm --platform linux/riscv64 ... pip install -v . && pytest -v"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow triggers on `pull_request`, `release` (`published`), and `workflow_dispatch`. `build_wheels` runs on `ubuntu-24.04` with `docker/setup-qemu-action@v4.4.0` (`platforms: all`) and `pypa/cibuildwheel@v4.3.5` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x` and `CIBW_BUILD: \"${{ matrix.py }}-*\"` (`cp39`..`cp315`). No fork guards exist on `build`, `sdist`, or `build_wheels`.",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Latest release run (`v3.1.0`, 2026-11-08) succeeded across all 44 jobs, including all 7 `ubuntu-24.04` `build_wheels` jobs (`cp39` through `cp315`) and `upload_all`.",
+            "url": "https://github.com/TkTech/can_ada/actions/runs/42478080889"
+          },
+          {
+            "finding": "`cibuildwheel@v4.3.5` pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` for `[riscv64]` by default.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`cibuildwheel@v4.3.5` defines `cp39` through `cp315` identifiers for both `manylinux_riscv64` and `musllinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation, configuration, and metadata files in the repository (README.md, pyproject.toml, CMakeLists.txt, LICENSE, .github/FUNDING.yml) and recent GitHub release notes (v3.0.0, v3.1.0)."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request template. `README.md` is the sole user documentation; it states that binary wheels are available for most platforms and does not enumerate individual CPU architectures, so no documentation edit is required when adding `riscv64` wheels. `pyproject.toml` and `CMakeLists.txt` are completely architecture-neutral.",
+        "highlights": [
+          "`README.md` states binary wheels are available for most platforms without listing architectures, so no doc update is needed.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/` directory, or PR template exists in `TkTech/can_ada`.",
+          "`pyproject.toml` and `CMakeLists.txt` require C++20, `scikit-build-core>=0.10`, and `nanobind>=2.0.0`, with no architecture-specific config."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/pyproject.toml, ./fork/CMakeLists.txt, ./fork/LICENSE",
+          "github-authenticated get_file_contents(owner=TkTech, repo=can_ada, path=/)",
+          "github-authenticated get_file_contents(owner=TkTech, repo=can_ada, path=.github)",
+          "github-authenticated get_release_by_tag(owner=TkTech, repo=can_ada, tag=v3.1.0)",
+          "github-authenticated get_release_by_tag(owner=TkTech, repo=can_ada, tag=v3.0.0)"
+        ],
+        "sources": [
+          {
+            "finding": "States 'Binary wheels are available for most platforms. If not available, a C++20-or-greater compiler will be required to build the underlying Ada library.' Lists no specific platform or architecture table.",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/README.md"
+          },
+          {
+            "finding": "Declares `scikit-build-core>=0.10` and `nanobind>=2.0.0` as build requirements, `requires-python = \">=3.9\"`, MIT license, and optional `test` extra (`pytest`, `pytest-benchmark`, `ada_url`, `yarl`).",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/pyproject.toml"
+          },
+          {
+            "finding": "Requires CMake `3.15...3.30` and `CMAKE_CXX_STANDARD 20`, building `nanobind_add_module(can_ada src/binding.cpp src/ada.cpp)` with no architecture-specific flags.",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/CMakeLists.txt"
+          },
+          {
+            "finding": "Release notes for `v3.1.0` note C++20 is now required for source builds, Ada was updated to 3.4.4, and CPython 3.15 binary wheels were added.",
+            "url": "https://github.com/TkTech/can_ada/releases/tag/v3.1.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,571 lines of riseproject-dev/sw-ecosystem/projects.yml for can_ada, can-ada, tktech, and ada."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `TkTech/can_ada` (`can-ada`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing and searching all 6,571 lines of `projects.yml` in `riseproject-dev/sw-ecosystem`; no matching report or project entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report matching `can_ada`, `can-ada`, or `ada` (only unrelated substring matches `karmada.md`, `libcurl.md`, `osv-scanner.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of all 6,571 lines of `projects.yml` returned 0 entries matching `can_ada`, `can-ada`, `tktech`, or `ada`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project files (README.md, pyproject.toml, .github/FUNDING.yml), GitHub repository pages, PyPI project metadata, and the author's website for any mailing list, Discourse, Google Group, or forum."
+        },
+        "findings": "No mailing list exists for `TkTech/can_ada`; all project communication takes place through GitHub Issues and Pull Requests.",
+        "justification": "Verified across `pyproject.toml`, `README.md`, `.github/FUNDING.yml`, PyPI metadata, and `https://tkte.ch/` that `TkTech/can_ada` is a single-maintainer repository that does not operate a mailing list or external forum.",
+        "queries": [
+          "Inspect ./fork/README.md, ./fork/pyproject.toml, ./fork/.github/FUNDING.yml, and https://tkte.ch/ for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "Metadata lists only `Homepage = \"https://github.com/tktech/can_ada\"` and the author's email; no mailing list or discussion forum is configured.",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/pyproject.toml"
+          },
+          {
+            "finding": "No mailing list, chat channel, or external forum is referenced anywhere in `README.md`.",
+            "url": "https://github.com/TkTech/can_ada/blob/62f7ed9e54341f0c996fe04a226b4f26c1474574/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every review, inline review thread, and PR/issue comment across all 5 PRs and all relevant issues in TkTech/can_ada."
+        },
+        "findings": "`@TkTech` (Tyler Kennedy) is the sole owner, maintainer, and release manager of `TkTech/can_ada`. Past reviews on `#1` and `#13` show concise, practical feedback focused on formatting consistency, accurate claims, and passing tests. `@TkTech` actively maintains multi-architecture Linux wheel builds (`x86_64`, `aarch64`, `ppc64le`, `s390x`) via `cibuildwheel` and QEMU, and recently updated the CI workflow in `#15` to `cibuildwheel@v4.3.5`.",
+        "highlights": [
+          "Tyler Kennedy (`@TkTech`) is the sole maintainer and release owner of `TkTech/can_ada`.",
+          "Past reviews (`#1`, `#13`) are concise and practical, focusing on clean formatting, accurate behavior, and passing CI tests.",
+          "`@TkTech` already maintains QEMU-based multi-arch Linux wheels (`aarch64`, `ppc64le`, `s390x`) on `cibuildwheel@v4.3.5`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) for PRs #1, #3, #12, #13, #15",
+          "github-authenticated issue_read(get_comments) for issues #7, #8, #14"
+        ],
+        "sources": [
+          {
+            "finding": "In `#1`, `@TkTech` reviewed `@lemire`'s README PR with brief, friendly inline comments requesting formatting consistency and accurate benchmark phrasing, and merged promptly once addressed.",
+            "url": "https://github.com/TkTech/can_ada/pull/1#pullrequestreview-1433025175"
+          },
+          {
+            "finding": "In `#13`, `@TkTech` reviewed the contributor's PR carefully for semantic compatibility and test coverage, and shared benchmark observations about `nanobind` glue overhead.",
+            "url": "https://github.com/TkTech/can_ada/pull/13#issuecomment-3812482500"
+          },
+          {
+            "finding": "In `#3`, `@anonrig` (upstream Ada maintainer) and `@owocado` approved `@TkTech`'s migration to `nanobind` and CMake.",
+            "url": "https://github.com/TkTech/can_ada/pull/3#pullrequestreview-1988062734"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release files for can-ada 3.1.0 and every direct and transitive build/test dependency on public PyPI, plus the RISE downstream index and GitHub Releases."
+        },
+        "findings": "Upstream releases are published directly from `.github/workflows/ci.yml` (`upload_all`) to PyPI (`can-ada`) on GitHub Release publication; there is no separate release or wheel-builder repository. Public PyPI `can-ada==3.1.0` has 91 binary wheels and 0 `riscv64` wheels. Every direct and transitive build and test dependency is already served for `riscv64` on public PyPI: `scikit-build-core==1.2.1` (`py3-none-any`), `nanobind==3.1.0` (`py3-none-any`), `pytest==9.2.0` (`py3-none-any`), `pathspec==1.1.1` (`py3-none-any`), `packaging==26.4` (`py3-none-any`), `pluggy==1.7.0` (`py3-none-any`), `iniconfig==2.3.1` (`py3-none-any`), `pygments==2.21.0` (`py3-none-any`), `cmake==4.5.1` (`manylinux_2_31_riscv64`, `musllinux_1_2_riscv64`), and `ninja==1.13.2` (`manylinux_2_31_riscv64`, `musllinux_1_2_riscv64`). No `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` fallback is required.",
+        "queries": [
+          "HTTP GET https://pypi.org/pypi/can-ada/json (version 3.1.0, 92 files)",
+          "HTTP GET https://pypi.org/pypi/scikit-build-core/json, nanobind/json, pytest/json, cmake/json, ninja/json",
+          "pi-web-access fetch_content(url=https://pypi.riseproject.dev/simple/can-ada/, mode=raw)",
+          "github-authenticated list_releases(owner=TkTech, repo=can_ada, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `can-ada==3.1.0` publishes 92 files (1 sdist and 91 wheels) for CPython 3.9-3.15 across Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x` on `manylinux_2_28` and `musllinux_1_2`), macOS, and Windows; 0 `riscv64` wheels exist.",
+            "url": "https://pypi.org/project/can-ada/"
+          },
+          {
+            "finding": "Public PyPI `cmake==4.5.1` publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/project/cmake/"
+          },
+          {
+            "finding": "Public PyPI `ninja==1.13.2` publishes `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/project/ninja/"
+          },
+          {
+            "finding": "RISE downstream index hosts `can-ada` 3.0.0 `riscv64` wheels for `cp312`, `cp313`, and `cp314` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), confirming `cibuildwheel` compatibility.",
+            "url": "https://pypi.riseproject.dev/simple/can-ada/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full frozen tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior timeline entries), live GitHub comments (0 comments), and linked downstream recipe and metadata in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#97` opened by `@luhenry` (command authority) requests upstream `riscv64` support for `TkTech/can_ada` (`can-ada`). There are no prior plans, no worker attempts, and no comments on the tracking issue. The issue identifies `can-ada` as a Level-0 candidate whose build requirements (`nanobind>=2.0.0`, `scikit-build-core>=0.10`), runtime dependencies (none), and test requirements (`pytest`) are all satisfied by public PyPI. The linked downstream recipe in `riseproject-dev/python-wheels` confirms `cibuildwheel` builds and tests `can-ada` on both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` without patches.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#97",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=97)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-can-ada.yml)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/can-ada.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) requested upstreaming `riscv64` wheel support for `TkTech/can_ada` (`can-ada`), noting it is a Level-0 candidate whose build and test dependencies are all on public PyPI without needing `pypi.riseproject.dev`. Zero comments have been posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/97"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `can-ada` `riscv64` wheels with `cibuildwheel` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and tests them with `pytest {project}/tests` using only `pytest`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-can-ada.yml"
+          },
+          {
+            "finding": "Downstream package metadata records `can-ada` 3.0.0 wheels published for CPython 3.12, 3.13, and 3.14 (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). Upstream has since released 3.1.0.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/can-ada.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 10 issues (totalCount: 10, hasNextPage: false) across open and closed states in TkTech/can_ada, plus semantic searches for RISC-V and architecture/wheel topics, and read comments on packaging/release issues."
+        },
+        "findings": "All 10 issues in `TkTech/can_ada` (1 open: `#2`; 9 closed: `#4` to `#11`, `#14`) were listed and inspected. Zero issues mention `riscv64`, `RISC-V`, `rv64`, or architecture exclusions. There is no prior request, objection, or rejection regarding `riscv64` support.",
+        "queries": [
+          "github-authenticated list_issues(owner=TkTech, repo=can_ada, perPage=100)",
+          "github-authenticated search_issues(owner=TkTech, repo=can_ada, query='riscv64 risc-v rv64')",
+          "github-authenticated search_issues(owner=TkTech, repo=can_ada, query='wheel architecture linux platform')",
+          "github-authenticated issue_read(method=get_comments) for issues #14, #11, #8, #7"
+        ],
+        "sources": [
+          {
+            "finding": "In `#14`, `@TkTech` explained that `src/ada.h` and `src/ada.cpp` are vendored unaltered from `ada-url/ada` singleheader builds, and confirmed release `3.1.0` shipped with Ada 3.4.4.",
+            "url": "https://github.com/TkTech/can_ada/issues/14"
+          },
+          {
+            "finding": "In `#11`, `@anonrig` (Ada upstream maintainer) recommended upgrading vendored Ada before the C++20 v3 release; later resolved by upgrading to Ada 3.4.1 in v3.0.0 and 3.4.4 in v3.1.0.",
+            "url": "https://github.com/TkTech/can_ada/issues/11"
+          },
+          {
+            "finding": "In `#7`, `@TkTech` resolved missing typing stubs in wheels/sdists by adding the `can_ada-stubs` stub-only package in `pyproject.toml`.",
+            "url": "https://github.com/TkTech/can_ada/issues/7"
+          },
+          {
+            "finding": "In `#8`, `@kseistrup` announced an AUR package `python-can_ada-git` and `@TkTech` responded positively.",
+            "url": "https://github.com/TkTech/can_ada/issues/8"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 5 pull requests (open, closed, and merged: #1, #3, #12, #13, #15) in TkTech/can_ada, plus PR searches for RISC-V and wheel builds, and read reviews, comments, and changed files."
+        },
+        "findings": "All 5 pull requests in `TkTech/can_ada` (`#1`, `#3`, `#12`, `#13`, `#15`) were inspected in full. No PR has proposed or discussed `riscv64` support. PR `#15` recently modernized the CI workflow to `pypa/cibuildwheel@v4.3.5` and `docker/setup-qemu-action@v4.4.0`, which already include full `riscv64` support out of the box.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=TkTech, repo=can_ada, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=TkTech, repo=can_ada, query='riscv64 OR risc-v OR rv64')",
+          "github-authenticated search_pull_requests(owner=TkTech, repo=can_ada, query='riscv64 OR risc-v OR wheel OR cibuildwheel')",
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_files) on PRs #15, #13, #12, #3, #1"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#15` (2026-11-08, by `@TkTech`) upgraded vendored Ada to 3.4.4, switched `CMakeLists.txt` to C++20, unified `.github/workflows/test.yml` and `.github/workflows/release.yml` into `.github/workflows/ci.yml`, upgraded to `pypa/cibuildwheel@v4.3.5` and `docker/setup-qemu-action@v4.4.0`, and added `cp315`.",
+            "url": "https://github.com/TkTech/can_ada/pull/15"
+          },
+          {
+            "finding": "Merged PR `#3` (2026-01-28, by `@TkTech`, approved by `@anonrig` and `@owocado`) migrated bindings from `pybind11` to `nanobind` + `scikit-build-core` + CMake for a 30-33% speedup.",
+            "url": "https://github.com/TkTech/can_ada/pull/3"
+          },
+          {
+            "finding": "Open PR `#13` (by `@albertedwardson`) adds `urllib.parse.ParseResult` compatibility; unrelated to CI, packaging, or architecture support.",
+            "url": "https://github.com/TkTech/can_ada/pull/13"
+          },
+          {
+            "finding": "Merged PR `#1` (by `@lemire`, reviewed by `@TkTech`) improved `README.md` with WHATWG compliance examples and benchmarks.",
+            "url": "https://github.com/TkTech/can_ada/pull/1"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the project's homepage (GitHub repo), the author's personal website (tkte.ch linked from pyproject.toml author email and README example), and the upstream Ada library website (ada-url.com linked from README)."
+        },
+        "findings": "`can_ada` has no dedicated project website beyond its GitHub repository (`https://github.com/tktech/can_ada`, declared as `Homepage` in `pyproject.toml`) and its PyPI project page. The author's personal site (`https://tkte.ch/`) and the upstream Ada website (`https://ada-url.com/`) were fetched and reviewed; neither publishes a platform support matrix or mentions `riscv64` restrictions for `can_ada`.",
+        "queries": [
+          "pi-web-access fetch_content(url=https://tkte.ch/, mode=readable)",
+          "pi-web-access fetch_content(url=https://ada-url.com/, mode=readable)"
+        ],
+        "sources": [
+          {
+            "finding": "Author Tyler Kennedy's website lists technical articles including the 2024-03-15 post on URL parsing in Python introducing `can_ada`; no separate documentation site or support matrix for `can_ada` exists.",
+            "url": "https://tkte.ch/"
+          },
+          {
+            "finding": "Upstream Ada C++ URL parser website linked from `README.md`; focuses on the C++ library and links to `ada-url/ada` on GitHub rather than `can_ada` Python wheels.",
+            "url": "https://ada-url.com/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`TkTech/can_ada` (PyPI distribution `can-ada`) provides fast C++20 Python bindings for the vendored single-header Ada URL parser (`ada-url/ada` v3.4.4), built with `scikit-build-core`, `nanobind`, CMake, and Ninja. The latest PyPI release (`3.1.0`, published 2026-11-08) publishes 91 wheels covering CPython 3.9 through 3.15 across Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x` on both `manylinux_2_28` and `musllinux_1_2`), macOS, and Windows, plus a source distribution, with no `riscv64` wheels. Upstream CI in `.github/workflows/ci.yml` already runs `docker/setup-qemu-action@v4.4.0` (`platforms: all`) and `pypa/cibuildwheel@v4.3.5` on `ubuntu-24.04`, and `cibuildwheel@v4.3.5` natively supports `riscv64` for `cp39` through `cp315` using `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`. All build and test dependencies are pure-Python or ship `riscv64` wheels on public PyPI, so no RISE extra index is needed. A native-architecture `linux/riscv64` container build from the upstream checkout compiled cleanly and passed all 12 pytest cases. Recommending `develop` (`configuration_integration`) scoped to `.github/workflows/ci.yml` to append `riscv64` to `CIBW_ARCHS_LINUX`.",
+    "tracking_issue_description_digest": "c0c1d670ef1801876eb14dae3a7f51b9558c540ee03282c0f515ca225432e38b"
+  },
+  "digests": {
+    "artifact": "sha256:6dc23e011147bdcf84de925925eec786c40903a7d998f9b78648cec0160fe41b"
+  },
+  "evidence_id": "plan-tktech--can_ada--97-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and riscv64 Docker verification for TkTech/can_ada (can-ada 3.1.0). All build and test dependencies are available on public PyPI for riscv64, local linux/riscv64 build and pytest (12 passed, 1 skipped) succeeded without source changes, and .github/workflows/ci.yml already runs cibuildwheel@v4.3.5 with QEMU on ubuntu-24.04. Recommending develop (configuration_integration) scoped to .github/workflows/ci.yml to append riscv64 to CIBW_ARCHS_LINUX."
+}

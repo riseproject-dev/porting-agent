@@ -1,0 +1,675 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n        python: [\"cp313\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -34,6 +34,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -47,7 +48,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n@@ -58,6 +59,7 @@ jobs:\n       - uses: actions/setup-python@v7\n         with:\n           python-version: ${{ env.PYTHON_VERSION }}\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cibuildwheel",
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "install in right folder",
+          "use full tarball",
+          "badges",
+          "Bump actions/setup-python from 6 to 7",
+          "[pre-commit.ci] pre-commit autoupdate"
+        ],
+        "observations": "Human commits by `@nim65s` are concise lowercase descriptions without prefixes or trailing periods (`install in right folder`, `use full tarball`, `badges`). Bot commits use `Bump <action> from <old> to <new>` or `[pre-commit.ci] pre-commit autoupdate`. `Signed-off-by:` appears only on Dependabot commits (5 of 16), never on human commits. Sibling `riscv64` PRs in `org:cmake-wheel` use concise titles such as `ci: build and test riscv64 wheels` or `Add riscv64 wheel build and test`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 16,
+          "range": "31a800d..2d4decb (all 16 non-merge commits on cmeel)"
+        },
+        "sources": [
+          {
+            "finding": "Inspected all 16 non-merge commits on the `cmeel` base branch (`31a800d..2d4decb`): 8 short human commits by Guilhem Saurel (`@nim65s`) and 8 bot commits (`dependabot[bot]`, `pre-commit-ci[bot]`).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/commits/cmeel"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 28,
+          "p90": 37
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root has no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory; `cmake-wheel/.github` organization repo does not exist (404).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/tree/cmeel"
+          },
+          {
+            "finding": "Configures `cmake-format`, `pre-commit-sort`, `toml-sort-fix`, and `pre-commit-hooks` (`check-yaml`, `check-toml`, `end-of-file-fixer`, `mixed-line-ending`, etc.).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "Requires `check-macos-linux` and `pre-commit.ci - pr` to pass before merge.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains only `.git-blame-ignore-revs`, `.github`, `.mergify.yml`, `.pre-commit-config.yaml`, `CMakeLists.txt`, `README.md`, and `pyproject.toml`; no PR template or `docs/` directory exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/tree/cmeel"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/release.yml`; no PR template exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/tree/cmeel/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All matrix jobs rolled up into `check-macos-linux` must pass in CI.",
+          "Changes must pass `.pre-commit-config.yaml` hooks (`check-yaml`, `end-of-file-fixer`, `mixed-line-ending`).",
+          "Keep `.github/workflows/release.yml` aligned with the existing native runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`) and avoid touching unrelated jobs or packaging files."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and consistent with existing `ubuntu-24.04` and `ubuntu-24.04-arm` matrix entries; ensure `check-macos-linux` and all `.pre-commit-config.yaml` checks (`check-yaml`, `end-of-file-fixer`, `mixed-line-ending`) pass.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml",
+                  "https://github.com/cmake-wheel/cmeel-libomp/pull/1",
+                  "https://github.com/cmake-wheel/cmeel/pull/30"
+                ],
+                "role": "Repository creator, maintainer, and sole required reviewer in .mergify.yml"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".mergify.yml",
+          "PRs #1..#9 in cmake-wheel/cmeel-libomp",
+          "reviewed-by:nim65s in org:cmake-wheel"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `.mergify.yml` designates `@nim65s` as the sole required approver (`approved-reviews-by = nim65s`) and requires `check-macos-linux` and `pre-commit.ci - pr`.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml"
+          },
+          {
+            "finding": "Merged by `@nim65s` after `.github/workflows/release.yml` CI passed.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/pull/1"
+          },
+          {
+            "finding": "Reviewed and merged by `@nim65s` in `cmake-wheel/cmeel`.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-libomp/121",
+    "dependency_graph": {
+      "assessment": "`cmeel-libomp` is not yet indexed in `project-graph`, while its build/runtime dependencies (`cmeel`, `lit`, and `cmake`) are indexed and fully available on public PyPI for `riscv64`.\n\nQuerying `project_graph_query` for `cmeel-libomp` (`core:packageName`, `core:identityName`, and PyPI identity URI) returned zero bindings, which is an omission in the graph snapshot (likely because `cmeel-libomp` was first published on 2026-01-17). Comparing against the checkout's `pyproject.toml` and PyPI metadata:\n- Build dependencies: `cmeel[build]` (which pulls `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`, and `tomli>=2.1.0` on Python <3.11) and `lit`.\n- Runtime dependency: `cmeel` (automatically added by the `cmeel` backend, confirmed in PyPI `requires_dist: ['cmeel', 'lit; extra == \"build\"']`).\n- Test dependencies in CI: `wheel`, `simple503` (and its 10 pure-Python transitive deps), `cmeel`, and `lit`.\n- `project-graph` confirms `cmake` is a direct dependency of `cmeel/0.62.0` and shows 25 `cmeel`-ecosystem reverse dependencies of `cmeel`.",
+      "canonical_project": "cmeel-libomp",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?identity ?identityName ?rel ?related WHERE {\n  VALUES (?identity ?identityName) {\n    (<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-libomp> \"cmeel-libomp\")\n    (<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel> \"cmeel\")\n    (<https://packagegraph.github.io/d/pkg/pypi/index/any/lit> \"lit\")\n    (<https://packagegraph.github.io/d/pkg/pypi/index/any/cmake> \"cmake\")\n  }\n  ?identity core:identityName ?identityName .\n  OPTIONAL {\n    { ?identity core:isDirectDependencyOf ?related . BIND(\"isDirectDependencyOf\" AS ?rel) }\n    UNION\n    { ?identity core:directlyDependsOn ?related . BIND(\"directlyDependsOn\" AS ?rel) }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "cmake_reverse_dependencies_includes_cmeel": "cmeel/0.62.0",
+        "cmeel_libomp_present": false,
+        "cmeel_reverse_dependencies_count": 25,
+        "cmeel_reverse_dependencies_sample": [
+          "eigenpy/3.13.0",
+          "libcoal/3.0.3",
+          "proxsuite/0.8.4",
+          "cmeel-assimp/6.0.5",
+          "cmeel-qhull/8.0.2.1",
+          "cmeel-tinyxml2/11.0.0",
+          "cmeel-boost/1.90.0",
+          "cmeel-zlib/1.3.2"
+        ],
+        "lit_pypi_reverse_dependencies": [
+          "reqif/0.1.1",
+          "xdsl/0.80.0",
+          "triton-ascend/3.6.0.post3"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmeel-libomp` packages LLVM's OpenMP runtime (`libomp` 21.1.8) as a `cmeel` Python wheel on PyPI and GitHub Releases.",
+      "PyPI 21.1.8 ships x86_64 and aarch64 `manylinux_2_28` plus macOS wheels, with no `riscv64` wheel; RISE builds `manylinux_2_39_riscv64` downstream.",
+      "Decision: develop a bounded CI configuration change in `.github/workflows/release.yml` using the native `ubuntu-24.04-riscv` runner.",
+      "All direct and transitive build, test, and runtime dependencies are available on public PyPI for `riscv64` without an extra index.",
+      "Next: add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices, set `CIBW_MANYLINUX_RISCV64_IMAGE`, and verify on fork CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Repository creator, primary maintainer, sole approving reviewer in `.mergify.yml`, and sole GPG-verified release owner in `.github/workflows/release.yml`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.github/workflows/release.yml",
+          "https://github.com/cmake-wheel/cmeel-libomp/pull/1"
+        ]
+      },
+      {
+        "name": "hrp2-14 (`@hrp2-14`)",
+        "role": "Trusted auto-merge author listed alongside `@nim65s` in `.mergify.yml`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built by `.github/workflows/release.yml` in the `wheel` job via `pipx install cibuildwheel` and `cibuildwheel` with `CIBW_BUILD: cp313-*`, `CIBW_SKIP: *-musllinux* *i686`, `CIBW_REPAIR_WHEEL_COMMAND: \"\"`, and `CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"`. `cmeel` invokes `CMakeLists.txt`, which downloads `llvm-project-21.1.8.src.tar.xz` (SHA-256 verified) via `ExternalProject_Add` and compiles its `openmp/` subdirectory into `cmeel.prefix/` (`has-sitelib = false`, `run-tests = false`).\n\nBuilt wheels are tested in `test-wheel` by generating a local PEP 503 index with `simple503` and installing `cmeel`, `lit`, and `cmeel-libomp` via `pip` on Python 3.13. The `sdist` and `test-sdist` jobs build and install the source distribution on `ubuntu-24.04`. All matrix jobs roll up into `check-macos-linux` (`re-actors/alls-green@release/v1`), and `v*` tags trigger `release` to publish to GitHub Releases and PyPI.",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "CMake",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `cmeel-libomp` 21.1.8 lists 4 wheels (`macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`) and 1 sdist (`cmeel_libomp-21.1.8.tar.gz`), with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "cmeel-libomp",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-libomp/"
+        },
+        {
+          "evidence": "Release `v21.1.8.c0` (published 2026-01-17 by `github-actions[bot]` from `.github/workflows/release.yml`) uploads the exact wheel and sdist artifacts produced by the workflow matrix, which excludes `riscv64`.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-libomp releases",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-libomp/releases/tag/v21.1.8.c0"
+        }
+      ],
+      "riscv64_toolchain": "Native Linux `riscv64` builds run on the `ubuntu-24.04-riscv` partner runner inside `quay.io/pypa/manylinux_2_39_riscv64` via `cibuildwheel` (4.4.0, pure-Python wheel on PyPI). The `cmeel` build backend (0.62.0, `py3-none-any`), `lit` (23.1.8, `py3-none-any`), `cmake` (4.5.1, `manylinux_2_31_riscv64`), `git-archive-all` (1.24.0, `py2.py3-none-any`), `packaging` (26.4, `py3-none-any`), and `wheel` (0.48.0, `py3-none-any`) all install from public PyPI on `riscv64`. LLVM 21.1.8 `openmp/` natively detects `riscv64` via `__riscv` / `__riscv_xlen` in `LibompGetArchitecture.cmake` and `config-ix.cmake`, and probes `-msse2` via `check_cxx_compiler_flag` so GCC on `riscv64` compiles cleanly without patches."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the matrix and `CIBW_MANYLINUX_RISCV64_IMAGE` update to `.github/workflows/release.yml` on the fork.",
+        "Run fork CI and verify `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux` succeed.",
+        "Confirm YAML validity and pre-commit hooks (`check-yaml`, `end-of-file-fixer`, `mixed-line-ending`) pass before nominating for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` in `.github/workflows/release.yml`. `CMakeLists.txt` requires no changes because LLVM 21.1.8 `openmp/` builds natively for `riscv64`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Add `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`, and configure `mirror` on `actions/setup-python@v7` for `ubuntu-24.04-riscv` if needed so Python 3.13 installs cleanly before `simple503` indexing and `pip install` verification.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.release` in `.github/workflows/release.yml` already depends on `test-wheel`, merges all downloaded wheel artifacts, and publishes `dist/cmeel_libomp*.{whl,tar.gz}` to GitHub Releases and PyPI; it automatically picks up the new `riscv64` wheel.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` has no architecture filters or platform-specific build dependencies (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\", \"lit\"]`, `has-sitelib = false`, `run-tests = false`), and all dependencies are on public PyPI for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 5-line file with badges and a link to `https://openmp.llvm.org/`; it contains no supported-architecture list or platform matrix to update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The repository contains no C/C++ or assembly source files; `CMakeLists.txt` fetches upstream LLVM 21.1.8 (`openmp/`), which already supports `riscv64` natively as verified by the downstream RISE wheel build.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` change to `.github/workflows/release.yml` can add official Linux `riscv64` wheel builds, tests, and releases for `cmeel-libomp`.\n\n- **Release coverage**: PyPI (`cmeel-libomp` 21.1.8) and GitHub Release `v21.1.8.c0` ship `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` wheels plus an sdist, with no `riscv64` wheel.\n- **Upstream buildability**: Downstream `riseproject-dev/python-wheels` (`build-cmeel-libomp.yml`) already builds `cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl` from `v21.1.8.c0` with `cibuildwheel` and zero source patches because LLVM 21.1.8 `openmp/` natively detects `riscv64`.\n- **Dependency availability**: Every direct and transitive build, runtime, and test dependency (`cmeel` 0.62.0, `lit` 23.1.8, `cmake` 4.5.1 `manylinux_2_31_riscv64`, `git-archive-all` 1.24.0, `packaging` 26.4, `wheel` 0.48.0, `simple503` 0.4.0 and its 10 deps, `build` 1.6.1, `cibuildwheel` 4.4.0) is available as a pure-Python or `riscv64` wheel on public PyPI; no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` setting is needed.\n- **Architecture precedent & topology**: `.github/workflows/release.yml` uses a native per-architecture runner topology (`ubuntu-24.04` for x86_64, `ubuntu-24.04-arm` for aarch64), not QEMU on a single host. Adding `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os`, along with `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` and (if needed for Python 3.13 on `ubuntu-24.04-riscv`) the RISE `python-versions` mirror on `actions/setup-python@v7`, matches both the repo's native topology and sibling `org:cmake-wheel` PRs (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-qhull#28`).\n- **Release graph & fork guards**: No fork guard blocks `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check` (`check-macos-linux`). `jobs.release` runs only on `v*` tags and automatically downloads and publishes all wheel artifacts to GitHub Releases and PyPI.\n- **Risks**: Upstream CI execution of `ubuntu-24.04-riscv` requires the RISE RISC-V GitHub Runners app (`https://ci.riseproject.dev/`) to be installed on `cmake-wheel/cmeel-libomp`; also note that on `ubuntu-24.04-riscv`, `test-wheel` must upgrade `pip` (which the workflow already does via `python -m pip install -U pip`) before installing `manylinux_2_39_riscv64` wheels.",
+      "required_changes": [
+        "Add `\"ubuntu-24.04-riscv\"` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Add `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` to the `cibuildwheel` step `env` in `jobs.wheel`.",
+        "Verify `actions/setup-python@v7` with `python-version: 3.13` on `ubuntu-24.04-riscv` in `jobs.test-wheel`, adding `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}` if required for `riscv64` Python 3.13 resolution."
+      ],
+      "why": [
+        "`cmeel-libomp` 21.1.8 on PyPI lacks a `riscv64` wheel, while RISE's downstream recipe already builds and smoke-tests `manylinux_2_39_riscv64` with zero patches.",
+        "`.github/workflows/release.yml` already uses a native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`) with no fork guards on build/test jobs.",
+        "All build, runtime, and test dependencies (`cmeel`, `lit`, `cmake`, `wheel`, `simple503`, `cibuildwheel`) are on public PyPI for `riscv64`, so no extra index is needed."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official project links and ran web search for cmeel/cmake-wheel blog posts or announcements regarding riscv64."
+        },
+        "findings": "The `cmake-wheel` organization and `cmeel-libomp` do not publish a project blog. Web search for `\"cmeel\" riscv64 OR risc-v` returned only GitHub README/CHANGELOG, Read the Docs, and piwheels pages, with no blog posts discussing `riscv64` support.",
+        "justification": "Authoritative project sources (`cmake-wheel/cmeel/README.md` and `cmeel.readthedocs.io`) confirm no project blog exists, and web search found no third-party blog posts about `cmeel-libomp` on `riscv64`.",
+        "queries": [
+          "pi-web-access web_search '\"cmeel\" riscv64 OR risc-v'",
+          "Inspect cmake-wheel/cmeel README.md, cmeel.readthedocs.io, and cmake-wheel/cmeel-libomp pyproject.toml for blog links"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to PyPI, Read the Docs, GitHub, and Matrix; no project blog exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/main/README.md"
+          },
+          {
+            "finding": "Official documentation site contains user/packaging guides and changelog only, with no blog or news feed.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire release.yml workflow, Mergify and pre-commit configs, all 11 historical release.yml workflow runs, and job breakdowns of the two failing runs."
+        },
+        "findings": "`.github/workflows/release.yml` is the sole workflow in the repository. It uses a native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) rather than QEMU emulation, and sets `CIBW_MANYLINUX_X86_64_IMAGE` and `CIBW_MANYLINUX_AARCH64_IMAGE` explicitly. There are no `github.repository` fork guards on `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check` (`check-macos-linux`). Adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` (plus `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, and checking whether `actions/setup-python@v7` needs the RISE `python-versions` mirror for `3.13` on `ubuntu-24.04-riscv`) integrates `riscv64` end-to-end into `check-macos-linux`, GitHub Releases, and PyPI publishing. Note that `ubuntu-24.04-riscv` requires the RISE RISC-V GitHub Runners app (`https://ci.riseproject.dev/`) to be enabled upstream.",
+        "queries": [
+          "Read fork/.github/workflows/release.yml, fork/.mergify.yml, fork/.pre-commit-config.yaml, fork/.github/dependabot.yml",
+          "github-authenticated actions_list list_workflow_runs cmake-wheel/cmeel-libomp release.yml perPage=30",
+          "github-authenticated actions_list list_workflow_jobs cmake-wheel/cmeel-libomp run 43911908790 and run 34881129312"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for `wheel` and `test-wheel` on `cp313`, has no fork guards on build/test/check jobs, and gates `release` on `startsWith(github.ref, 'refs/tags/v')` plus `@nim65s` GPG tag verification.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest PR run (`#9`) succeeded on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `sdist`, and `Test sdist`, while `Build cp313 macos-15` was cancelled (causing `check-macos-linux` to fail).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/actions/runs/43911908790"
+          },
+          {
+            "finding": "Push run on `cmeel` after merging `#8` failed on `Build cp313 ubuntu-24.04-arm` (cancelling siblings via default fail-fast), while the preceding PR run 34870811919 on the same commit passed all jobs.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/actions/runs/34881129312"
+          },
+          {
+            "finding": "Mergify requires `check-macos-linux` and `pre-commit.ci - pr` plus either approval by `@nim65s` or an allowed author (`@nim65s`, `@hrp2-14`, or bots).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in cmake-wheel/cmeel-libomp and the cmeel documentation on GitHub and Read the Docs."
+        },
+        "findings": "`cmake-wheel/cmeel-libomp` has only a 5-line `README.md` and no `docs/` directory. The parent `cmeel` documentation at `https://cmeel.readthedocs.io/en/latest/` documents PEP 621 packaging and installation via `pip`, with no architecture restrictions or platform table to update. Neither repo contains a `CONTRIBUTING.md` or PR template.",
+        "highlights": [
+          "`README.md` is a 5-line summary with badges and no supported-platform table, so no documentation edits are needed.",
+          "`cmeel` docs on Read the Docs confirm standard PEP 517/621 wheel builds with no architecture restrictions."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/pyproject.toml, fork/CMakeLists.txt",
+          "github-authenticated get_file_contents cmake-wheel/cmeel README.md, docs/packaging-guide.md, docs/user-guide.md",
+          "pi-web-access fetch_content https://cmeel.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 5-line README with PyPI and Release badges and a link to https://openmp.llvm.org/; no platform support matrix or architecture documentation.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Documents PEP 621 / `cmeel` packaging conventions (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, automatic `cmeel` runtime dependency) with no architecture restrictions.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/main/docs/packaging-guide.md"
+          },
+          {
+            "finding": "Official `cmeel` documentation site (Read the Docs) covering user guide, packaging guide, and `cmeel` module; lists no platform exclusions or contribution guide.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full projects.yml registry and listed project-reports/ in riseproject-dev/sw-ecosystem for cmeel-libomp, cmeel, libomp, and openmp."
+        },
+        "findings": "No ecosystem report exists for `cmake-wheel/cmeel-libomp` in `riseproject-dev/sw-ecosystem`. While `project-reports/openmp.md` exists for the general OpenMP specification and libgomp/libomp runtimes, it does not cover the `cmake-wheel/cmeel-libomp` Python wheel packaging project.",
+        "justification": "Verified by inspecting `projects.yml` and listing `project-reports/` in `riseproject-dev/sw-ecosystem`: no report matches `cmake-wheel/cmeel-libomp` or `cmeel`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no entry for `cmake-wheel/cmeel-libomp` or `cmeel`; line 4339 only lists `OpenMP (libgomp/libomp)` as a synonym under the general OpenMP specification entry (`https://www.openmp.org/`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains no `cmeel-libomp.md` or `cmeel.md` report (only `openmp.md` and `llvm.md` for the general OpenMP specification and LLVM toolchain).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project files in cmake-wheel/cmeel-libomp and cmake-wheel/cmeel for mailing list or forum links."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-libomp` nor the parent `cmake-wheel/cmeel` project operates a mailing list. Authoritative project documentation lists only GitHub Issues/PRs and the `#cmake-wheel:matrix.org` Matrix room.",
+        "justification": "Authoritative project sources (`cmake-wheel/cmeel/README.md` and `cmake-wheel/cmeel-libomp/README.md`) confirm the project uses GitHub and Matrix (`#cmake-wheel:matrix.org`) and does not maintain a mailing list.",
+        "queries": [
+          "Inspect cmake-wheel/cmeel-libomp README.md and pyproject.toml for communication channels",
+          "Inspect cmake-wheel/cmeel README.md and docs/index.rst for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only GitHub and a Matrix chat room (`https://matrix.to/#/#cmake-wheel:matrix.org`) as community channels; no mailing list exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/main/README.md"
+          },
+          {
+            "finding": "Lists no mailing list, forum, or chat channel.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked reviews on all 9 PRs in cmake-wheel/cmeel-libomp, searched org:cmake-wheel for reviews by `@nim65s` (14 PRs), and inspected .mergify.yml and GPG tag verification in release.yml."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`) is the creator, primary maintainer, sole required reviewer in `.mergify.yml`, and sole GPG-verified release owner in `.github/workflows/release.yml`. `@hrp2-14` is also listed as a trusted auto-merge author in `.mergify.yml`. All 9 PRs in `cmake-wheel/cmeel-libomp` are bot PRs with no review comments; Mergify enforces `check-macos-linux` and `pre-commit.ci - pr` (`.pre-commit-config.yaml` checks YAML validity, line endings, EOF newlines, TOML sorting, and CMake formatting).",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole maintainer, required reviewer in `.mergify.yml`, and GPG-verified release owner.",
+          "Mergify requires `check-macos-linux` and `pre-commit.ci - pr` (including `check-yaml`, EOF newline, and line-ending hooks) to pass."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews cmake-wheel/cmeel-libomp PRs #1..#9",
+          "github-authenticated search_pull_requests 'org:cmake-wheel reviewed-by:nim65s'",
+          "Read fork/.mergify.yml and fork/.github/workflows/release.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Names `@nim65s` as the sole approving reviewer (`approved-reviews-by = nim65s`) and requires `check-macos-linux` and `pre-commit.ci - pr` to pass.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.mergify.yml"
+          },
+          {
+            "finding": "Release job imports `https://github.com/nim65s.gpg` and verifies tag signatures against fingerprint `9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`, establishing `@nim65s` as the sole release owner.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Dependabot PR `#1` was merged directly by `@nim65s`; PRs `#2` through `#8` were auto-merged by `mergify[bot]` with zero human review comments.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/pull/1"
+          },
+          {
+            "finding": "Reviewed and merged by `@nim65s` in `cmake-wheel/cmeel`, showing preference for small, focused, CI-verified changes.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON metadata and exact wheel filenames for cmeel-libomp and all direct and transitive build/test/runtime dependencies, plus RISE simple index and GitHub Releases."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/release.yml` builds and publishes directly to GitHub Releases and PyPI (`pypa/gh-action-pypi-publish@release/v1`). On public PyPI, `cmeel-libomp` 21.1.8 lacks a `riscv64` wheel (only x86_64/aarch64 Linux and macOS wheels plus sdist exist). Every direct and transitive build, runtime, and test dependency is available on public PyPI for `riscv64` without needing `https://pypi.riseproject.dev/simple`: `cmeel` 0.62.0 (`py3-none-any`), `lit` 23.1.8 (`py3-none-any`), `cmake` 4.5.1 (`manylinux_2_31_riscv64`), `git-archive-all` 1.24.0 (`py2.py3-none-any`), `packaging` 26.4 (`py3-none-any`), `wheel` 0.48.0 (`py3-none-any`), `cibuildwheel` 4.4.0 (`py3-none-any`), `build` 1.6.1 (`py3-none-any`), `pyproject-hooks` 1.3.3 (`py3-none-any`), and `simple503` 0.4.0 plus all 10 of its runtime dependencies (`airium`, `apeye`, `click`, `consolekit`, `dist-meta`, `dom-toml`, `domdf-python-tools`, `natsort`, `shippinglabel`, `typing-extensions`), all `py3-none-any`. Therefore, neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is needed.",
+        "queries": [
+          "Query https://pypi.org/pypi/{cmeel-libomp,cmeel,lit,cmake,git-archive-all,packaging,wheel,tomli,simple503,build,cibuildwheel}/json and transitive simple503/build deps",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/cmeel-libomp/",
+          "github-authenticated get_release_by_tag cmake-wheel/cmeel-libomp v21.1.8.c0"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 21.1.8 publishes 4 wheels (`macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`) and 1 sdist; no `riscv64` wheel is published.",
+            "url": "https://pypi.org/project/cmeel-libomp/21.1.8/"
+          },
+          {
+            "finding": "Publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/project/cmake/4.5.1/"
+          },
+          {
+            "finding": "Publishes `cmeel-0.62.0-py3-none-any.whl`; its `[build]` extra depends on `cmake>=3.31.2`, `git-archive-all` (`py2.py3-none-any`), `packaging>=24.2` (`py3-none-any`), and `wheel>=0.45.1` (`py3-none-any`).",
+            "url": "https://pypi.org/project/cmeel/0.62.0/"
+          },
+          {
+            "finding": "Hosts downstream RISE wheel `cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl` built from `v21.1.8.c0`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-libomp/"
+          },
+          {
+            "finding": "GitHub Release `v21.1.8.c0` is published directly by `.github/workflows/release.yml` (no separate release repository).",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/releases/tag/v21.1.8.c0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full frozen tracking issue description, all 4 conversation items in history.json, verified zero comments on riseproject-dev/porting-agent#121, and read the full downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#121` (opened by `@luhenry`, labeled `upstreaming-request`, no prior plans or worker attempts in `history.json`) identifies `cmake-wheel/cmeel-libomp` 21.1.8 as a Level-0 `riscv64` upstreaming candidate. The linked downstream recipe (`riseproject-dev/python-wheels`) confirms that LLVM 21.1.8's `openmp/` builds cleanly on `riscv64` with `cibuildwheel` and `cmeel` without patches or an extra PyPI index, and passes wheel-content and `ctypes` smoke tests.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#121",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cmeel-libomp.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requested upstreaming `riscv64` support for `cmake-wheel/cmeel-libomp` (`cmeel-libomp` 21.1.8) as a Level-0 candidate whose dependencies are all on public PyPI; zero follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/121"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl` via `cibuildwheel` with `CIBW_REPAIR_WHEEL_COMMAND=''` and zero patches, confirming `libomp.so`, `libgomp.so`, `omp.h`, and `ctypes.CDLL(...).omp_get_num_procs` work on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-libomp.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues (open and closed) in cmake-wheel/cmeel-libomp (0 total) and all 9 issues in cmake-wheel/cmeel (complete, hasNextPage=false)."
+        },
+        "findings": "`cmake-wheel/cmeel-libomp` has zero issues across all states. Checking the parent build backend repository `cmake-wheel/cmeel` (9 total issues) also revealed no `riscv64` issues, blockers, or maintainer objections to adding new Linux architectures.",
+        "queries": [
+          "github-authenticated list_issues cmake-wheel/cmeel-libomp perPage=100",
+          "github-authenticated list_issues cmake-wheel/cmeel perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues (open or closed), confirming no prior riscv64 issue or objection exists in cmake-wheel/cmeel-libomp.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/issues"
+          },
+          {
+            "finding": "All 9 issues in the parent `cmake-wheel/cmeel` repository cover Windows sitelib, dynamic versions, Conda, and PEP 829; none object to or discuss Linux `riscv64`.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 9 PRs (1 open, 8 merged) in cmake-wheel/cmeel-libomp and all 15 matching PRs across org:cmake-wheel, reading diffs and comments on sibling riscv64 PRs."
+        },
+        "findings": "No `riscv64` PR exists yet in `cmake-wheel/cmeel-libomp`; all 9 historical PRs (`#1` to `#9`) are bot updates. Across the `cmake-wheel` organization, 7 open sibling `riscv64` PRs by `@luhenry` (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-gklib#21`, `cmake-wheel/cmeel-qhull#28`, `cmake-wheel/cmeel-coinutils#27`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-octomap#32`, `cmake-wheel/cmeel-tinyxml2#31`) follow the exact same pattern of adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` in `.github/workflows/release.yml`, with no maintainer objections recorded so far.",
+        "queries": [
+          "github-authenticated list_pull_requests cmake-wheel/cmeel-libomp state=all perPage=100",
+          "github-authenticated search_pull_requests cmake-wheel/cmeel-libomp 'riscv OR riscv64 OR arm64 OR aarch64 OR manylinux'",
+          "github-authenticated search_pull_requests 'org:cmake-wheel riscv OR riscv64'",
+          "github-authenticated pull_request_read get_diff cmake-wheel/cmeel-zlib#23, cmake-wheel/cmeel-gklib#21, cmake-wheel/cmeel-qhull#28"
+        ],
+        "sources": [
+          {
+            "finding": "All 9 PRs (`#1` through `#9`) are automated dependency/action bumps by `dependabot[bot]` and `pre-commit-ci[bot]`; no architecture or riscv64 PR has been opened yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/pulls"
+          },
+          {
+            "finding": "Open sibling PR by `@luhenry` adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel`, setting `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, and passing the RISE `python-versions` mirror to `actions/setup-python@v7` on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/cmake-wheel/cmeel-zlib/pull/23"
+          },
+          {
+            "finding": "Open sibling PR by `@luhenry` adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` and setting `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` for `cp313`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qhull/pull/28"
+          },
+          {
+            "finding": "Open sibling PR by `@luhenry` adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` for `cp313`, verifying `manylinux_2_39_riscv64` wheel build and `simple503` install.",
+            "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked homepage and upstream URLs declared in pyproject.toml and the official cmeel Read the Docs website."
+        },
+        "findings": "`cmeel-libomp` does not have a standalone website; its `pyproject.toml` points `homepage` to its GitHub repository and `upstream` to `https://openmp.llvm.org/`. The `cmake-wheel` ecosystem website is `https://cmeel.readthedocs.io/en/latest/`, which focuses on `cmeel` usage and packaging.",
+        "queries": [
+          "pi-web-access fetch_content https://cmeel.readthedocs.io/en/latest/",
+          "Inspect pyproject.toml [project.urls] in cmake-wheel/cmeel-libomp and cmake-wheel/cmeel"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation website for the `cmeel` ecosystem; describes packaging CMake projects as wheels with no architecture exclusions.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Declares `homepage = \"https://github.com/cmake-wheel/cmeel-libomp\"` and `upstream = \"https://openmp.llvm.org/\"`; no separate project website exists for `cmeel-libomp`.",
+            "url": "https://github.com/cmake-wheel/cmeel-libomp/blob/cmeel/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-libomp` is a minimal `cmeel` packaging repository that builds LLVM's OpenMP runtime (`llvm-project` 21.1.8, `openmp/` subdirectory) into Python-version-independent (`py3-none-*`) binary wheels using CMake `ExternalProject_Add` and `cibuildwheel`.\n\nIts latest release (`v21.1.8.c0`, published on PyPI as `cmeel-libomp` 21.1.8) ships `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` wheels plus an sdist, but no `riscv64` wheel. The downstream RISE recipe in `riseproject-dev/python-wheels` already builds and smoke-tests `cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl` with zero source patches because upstream LLVM 21.1.8 OpenMP already supports `riscv64` natively.\n\nBecause `.github/workflows/release.yml` already uses a native per-architecture runner topology (`ubuntu-24.04` and `ubuntu-24.04-arm`), has no fork guards on build or test jobs, and every build, runtime, and test dependency (`cmeel`, `lit`, `cmake`, `git-archive-all`, `packaging`, `wheel`, `simple503`, `cibuildwheel`) has a pure-Python or `riscv64` wheel on public PyPI, a bounded `configuration_integration` patch to `.github/workflows/release.yml` can add official `riscv64` wheel builds, tests, and releases.",
+    "tracking_issue_description_digest": "2af8794a1df110ec1c333417e58aac725fa853e948678623cbfb89b7bd00a4fe"
+  },
+  "digests": {
+    "artifact": "sha256:927d2d5dd40f7d5ffc02fb8dc49debd9db6512de98a7eed9220eaec5e8530283"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-libomp--121-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration change to .github/workflows/release.yml to build, test, and publish Linux riscv64 manylinux_2_39 wheels for cmeel-libomp using the native ubuntu-24.04-riscv runner, matching the repository's existing native per-architecture runner topology (ubuntu-24.04, ubuntu-24.04-arm). All build, runtime, and test dependencies are available on public PyPI for riscv64 without an extra index, and upstream LLVM 21.1.8 openmp builds cleanly on riscv64 without source patches."
+}

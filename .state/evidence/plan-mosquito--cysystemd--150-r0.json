@@ -1,0 +1,654 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "Add a sibling `wheels-riscv64` job mirroring `wheels-aarch64`, using `runs-on: ubuntu-24.04-riscv`, `container: quay.io/pypa/manylinux_2_39_riscv64`, and `matrix.python: [cp39-cp39, cp310-cp310, cp311-cp311, cp312-cp312, cp313-cp313, cp314-cp314]`, uploading `wheel-riscv64-${{ matrix.python }}`, and add `wheels-riscv64` to the `pypi` job's `needs` list.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python (sdist job only)",
+            "container /opt/python/${{ matrix.python }}/bin/pip (manylinux wheel jobs)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "setup.py: support Python 3.14 and build wheels for it",
+          "no fail-fast for debs",
+          "Add CI/CD",
+          "fix: prevent segfault on unicode surrogate characters",
+          "Don't log notifications"
+        ],
+        "observations": "Commit messages are short, informal, and direct (median 18 characters, 90th percentile 46 characters). No conventional-commit prefix, CLA, or `Signed-off-by:` DCO trailer is required; both capitalized and lowercase imperative or descriptive titles are accepted, and a single concise commit with a short explanatory body is the cleanest fit for an external PR.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "last 120 non-merge commits on master ending at 58d45c088aa84c0237161daba5c153553b7f1c8b"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 120 non-merge commits on `master` (out of 148 total non-merge commits): median title length 18 chars, p90 46 chars, max 90 chars; 18/120 include a body; 2/120 have `Signed-off-by:`; 1/120 ends with a period; no required prefix (only 5/120 use `fix:`).",
+            "url": "https://github.com/mosquito/cysystemd/commits/58d45c088aa84c0237161daba5c153553b7f1c8b"
+          }
+        ],
+        "title_lengths": {
+          "max": 90,
+          "median": 18,
+          "p90": 46
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/mosquito/cysystemd/tree/58d45c088aa84c0237161daba5c153553b7f1c8b"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` and no contributing document.",
+            "url": "https://github.com/mosquito/cysystemd/tree/58d45c088aa84c0237161daba5c153553b7f1c8b/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/mosquito/cysystemd/tree/58d45c088aa84c0237161daba5c153553b7f1c8b"
+          },
+          {
+            "finding": "`.github/` contains only the `workflows/` subdirectory and no pull request template.",
+            "url": "https://github.com/mosquito/cysystemd/tree/58d45c088aa84c0237161daba5c153553b7f1c8b/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the existing direct `manylinux` container job pattern in `.github/workflows/publish.yml` rather than introducing `cibuildwheel`.",
+          "Keep the PR concise, single-purpose, and cleanly structured without unrelated formatting or documentation churn.",
+          "Verify that `wheels-riscv64` builds, repairs with `auditwheel`, and uploads artifacts matching the `wheel-*` pattern consumed by the `pypi` job."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, direct GitHub Actions jobs using official `quay.io/pypa/manylinux_*` containers and native runners rather than introducing `cibuildwheel` or extra build wrappers; expects changes to stay tightly scoped to the goal.",
+                "login": "mosquito",
+                "review_urls": [
+                  "https://github.com/mosquito/cysystemd/pull/70#pullrequestreview-3017104508",
+                  "https://github.com/mosquito/cysystemd/pull/52#pullrequestreview-772616835"
+                ],
+                "role": "Repository owner and sole author of `.github/workflows/publish.yml`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/publish.yml",
+          "Recent merged PRs in mosquito/cysystemd (#73, #70, #61, #52, #39)"
+        ],
+        "sources": [
+          {
+            "finding": "All 4 commits creating and refining `.github/workflows/publish.yml` were authored by `@mosquito`.",
+            "url": "https://github.com/mosquito/cysystemd/commits/58d45c088aa84c0237161daba5c153553b7f1c8b/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "`@mosquito` is the sole approving reviewer and merger of external pull requests.",
+            "url": "https://github.com/mosquito/cysystemd/pull/70#pullrequestreview-3017104508"
+          },
+          {
+            "finding": "`@mosquito` declined adopting `cibuildwheel`, preferring direct `manylinux` container jobs in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/mosquito/cysystemd/pull/47"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "mosquito--cysystemd/150",
+    "dependency_graph": {
+      "assessment": "Zero direct Python runtime dependencies and zero recorded reverse dependencies in the project graph, matching `setup.py` and PyPI metadata. The canonical PyPI package node `https://packagegraph.github.io/d/pkg/pypi/index/any/cysystemd/2.0.5` resolves cleanly in `project_graph_query`, recording `homepage: https://github.com/mosquito/cysystemd`, `requiresPython: <4,>=3.8`, Apache 2.0 license, and 14 `manylinux_2_34` wheels (`x86_64` and `aarch64`) with no `core:hasDependency` edges.\n\nBuild-time dependencies are not modeled as PyPI runtime edges in the graph; checkout inspection of `setup.py` and `.github/workflows/publish.yml` shows `Cython`, `setuptools`, `wheel` (all available as pure-Python `py3-none-any` wheels on public PyPI), and the native system library `libsystemd` (`systemd-devel` in `manylinux_2_39_riscv64`). No Debian `python3-cysystemd` package node is present in the graph.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cysystemd",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?role ?pkg ?pkgName ?depType ?target ?targetName WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?role)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cysystemd/2.0.5> AS ?pkg)\n    ?pkg core:packageName ?pkgName .\n    ?pkg core:hasDependency ?dep .\n    OPTIONAL { ?dep core:dependencyType ?depType }\n    OPTIONAL { ?dep core:dependencyTarget ?target . OPTIONAL { ?target core:identityName ?targetName } }\n  }\n  UNION\n  {\n    BIND(\"reverse_dependency\" AS ?role)\n    ?dep core:dependencyTarget <https://packagegraph.github.io/d/pkg/pypi/index/any/cysystemd> .\n    OPTIONAL { ?dep core:dependencyType ?depType }\n    ?pkg core:hasDependency ?dep .\n    OPTIONAL { ?pkg core:packageName ?pkgName }\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cysystemd> AS ?target)\n    BIND(\"cysystemd\" AS ?targetName)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "role",
+            "pkg",
+            "pkgName",
+            "depType",
+            "target",
+            "targetName"
+          ]
+        },
+        "results": {
+          "bindings": []
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cysystemd` is a Cython wrapper for Linux `libsystemd` (`sd_daemon`, `sd_journal`, `sd_id128`) with zero Python runtime dependencies.",
+      "PyPI 2.0.5 ships `manylinux_2_34` wheels for `x86_64` and `aarch64` (`cp38`-`cp314`), with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add a native `wheels-riscv64` job to `.github/workflows/publish.yml`.",
+      "Next: build `cp39`-`cp314` wheels in `quay.io/pypa/manylinux_2_39_riscv64` on `ubuntu-24.04-riscv` and wire them into the `pypi` job."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Dmitry Orlov (`@mosquito`)",
+        "role": "Sole repository owner, primary author (~95% of commits), reviewer, and PyPI package owner for `cysystemd`.",
+        "sources": [
+          "https://github.com/mosquito/cysystemd",
+          "https://pypi.org/pypi/cysystemd/2.0.5/json",
+          "https://github.com/mosquito/cysystemd/pull/70#pullrequestreview-3017104508"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`cysystemd` is built via `setup.py` (no `pyproject.toml`) using `setuptools`, `Cython`, and `wheel`, compiling three Cython extensions (`cysystemd/_daemon.pyx`, `cysystemd/_journal.pyx`, `cysystemd/reader.pyx`) linked against `libsystemd` (`-lsystemd`). In `.github/workflows/publish.yml`, release wheels are built inside `quay.io/pypa/manylinux_2_34_*` containers after installing `systemd-devel` via `yum install -y systemd-devel`, running `pip wheel . --no-build-isolation --no-deps -w /tmp/raw/`, and repairing with `auditwheel repair`.\n\nThe repository has no `tests/` directory, no test runner configuration, and no CI test job. Downstream validation in `riseproject-dev/python-wheels` runs a Python smoke test that imports the compiled `.so` extensions (`_daemon`, `_journal`, `reader`), checks `__version__` and `journal.Priority`, calls `daemon.notify` and `journal.send`, and verifies `JournalReader` instantiation.",
+      "build_systems": [
+        "setuptools",
+        "Cython"
+      ],
+      "languages": [
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 2.0.5 (2026-03-04) publishes `cysystemd-2.0.5.tar.gz` and 14 `manylinux_2_34` wheels covering `cp38`-`cp314` for `x86_64` and `aarch64`, with no `riscv64` wheels (verified via https://pypi.org/pypi/cysystemd/2.0.5/json).",
+          "kind": "pypi",
+          "name": "cysystemd",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cysystemd/"
+        },
+        {
+          "evidence": "Release 2.0.5 attaches the sdist, x86_64 and aarch64 `manylinux_2_34` wheels from `.github/workflows/publish.yml`, and amd64 `.deb` packages (`jammy`, `noble`, `bookworm`) from `.github/workflows/deb.yml`, with no `riscv64` artifacts.",
+          "kind": "github_release",
+          "name": "mosquito/cysystemd GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/mosquito/cysystemd/releases/tag/2.0.5"
+        }
+      ],
+      "riscv64_toolchain": "Official `quay.io/pypa/manylinux_2_39_riscv64` container images (AlmaLinux 10, glibc 2.39, GCC, `systemd-devel` via `yum`/`dnf`) are published on Quay.io (`latest` tag updated 2026-12-19) and bundle CPython `cp39`-`cp314` (plus `3.14t`/`3.15`; `cp38` is not included). `manylinux_2_34` does not provide a `riscv64` image. All Python build dependencies (`Cython` 3.3.2, `setuptools` 84.2.1, `wheel` 0.48.0) publish pure-Python `py3-none-any` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `wheels-riscv64` job and `pypi.needs` update in `.github/workflows/publish.yml` on the `riscv64-dev` branch.",
+        "Use a temporary debug commit to run `wheels-riscv64` on the fork (`ubuntu-24.04-riscv` + `quay.io/pypa/manylinux_2_39_riscv64`), verify all matrix Python versions build, repair with `auditwheel`, and pass a wheel import smoke test.",
+        "Drop the temporary debug commit so the final branch contains only the clean `.github/workflows/publish.yml` change ready for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/publish.yml` defines the release wheel build jobs (`wheels-x86_64`, `wheels-aarch64`) and needs a sibling `wheels-riscv64` job using `ubuntu-24.04-riscv` and `quay.io/pypa/manylinux_2_39_riscv64`. `Makefile` and `scripts/make-wheels.sh` are local developer helpers not invoked by CI.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The repository has no `tests/` directory or separate test workflow. Any lightweight post-build wheel import smoke test for `riscv64` belongs in `.github/workflows/publish.yml`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish.yml` handles both GitHub Release uploads (`softprops/action-gh-release@v2`) and PyPI publishing (`pypi` job). `wheels-riscv64` must upload `wheel-riscv64-${{ matrix.python }}` artifacts and be added to `pypi.needs`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` (`platforms=[\"POSIX\"]`, `Operating System :: POSIX :: Linux`) and `debian/control` (`Architecture: any`) are already architecture-neutral. `.github/workflows/deb.yml` builds amd64-only `.deb` packages with no `aarch64` precedent, so no packaging file changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` describes `manylinux_2_34` binary wheels generally and requires no change to publish `riscv64` wheels; avoiding unsolicited documentation edits keeps the upstream PR minimal and aligned with `@mosquito`'s review style.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All Cython sources (`cysystemd/_daemon.pyx`, `cysystemd/_journal.pyx`, `cysystemd/reader.pyx`) and `.pxd` headers wrap standard `libsystemd` C APIs with zero architecture-specific code, assembly, or conditional compilation, and already compile cleanly on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Release coverage\n\n`cysystemd` 2.0.5 on PyPI (`https://pypi.org/project/cysystemd/`) and GitHub Releases (`https://github.com/mosquito/cysystemd/releases/tag/2.0.5`) ships the source distribution and 14 `manylinux_2_34` wheels covering `cp38`-`cp314` for `x86_64` and `aarch64`, plus amd64-only `.deb` packages. No `riscv64` wheels or packages are published upstream.\n\n### Build system, native dependencies, and dependency availability\n\n`cysystemd` builds three Cython extensions (`_daemon`, `_journal`, `reader`) via `setup.py` linking against `libsystemd`. All Python build dependencies (`Cython` 3.3.2, `setuptools` 84.2.1, `wheel` 0.48.0) publish pure-Python `py3-none-any` wheels on public PyPI, and there are zero runtime Python dependencies. Upstream CI therefore does not require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true`. Inside `quay.io/pypa/manylinux_2_39_riscv64`, `yum install -y systemd-devel` provides the `libsystemd` headers and shared libraries that `auditwheel repair` bundles.\n\nA local Docker check on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed that `pip install setuptools wheel Cython` installs cleanly from public PyPI on `riscv64` and Cythonizes all three `.pyx` files without error; compilation stopped only at `#include <systemd/sd-daemon.h>` because `ports.ubuntu.com` is outside the sandbox allowlist so `apt-get install libsystemd-dev` could not run. Full wheel compilation and smoke testing on `riscv64` are already corroborated by RISE's downstream `python-wheels` build (`cysystemd-2.0.5-cp312/cp313/cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`).\n\n### Release graph and architecture precedent\n\n`.github/workflows/publish.yml` triggers on `release: types: [published]` with four jobs: `sdist`, `wheels-x86_64` (`runs-on: ubuntu-latest`, `container: quay.io/pypa/manylinux_2_34_x86_64`), `wheels-aarch64` (`runs-on: ubuntu-24.04-arm`, `container: quay.io/pypa/manylinux_2_34_aarch64`), and `pypi` (`needs: [sdist, wheels-x86_64, wheels-aarch64]`, downloading `pattern: 'wheel-*'` and publishing via `pypa/gh-action-pypi-publish@release/v1`).\n\nThis is an existing **native-per-architecture runner topology**, not a shared `ubuntu-latest` QEMU matrix. Adding a sibling `wheels-riscv64` job with `runs-on: ubuntu-24.04-riscv` and `container: quay.io/pypa/manylinux_2_39_riscv64` (because `manylinux_2_34` has no `riscv64` image) directly matches `wheels-aarch64`. Because `manylinux_2_39_riscv64` bundles CPython `cp39`-`cp314` (dropping EOL `cp38`), the `wheels-riscv64` Python matrix should target `[cp39-cp39, cp310-cp310, cp311-cp311, cp312-cp312, cp313-cp313, cp314-cp314]` (verifying installed `/opt/python/*` tags on the runner during development). The `pypi` job's `needs` list must include `wheels-riscv64`.\n\n### Fork guards, triggers, and risks\n\n- **No fork guards**: `.github/workflows/publish.yml` has no `github.repository == 'mosquito/cysystemd'` guard.\n- **Release-only trigger**: `publish.yml` triggers only on `release: types: [published]`, so pushing to a PR branch does not run it automatically. During fork development, the worker will need a temporary debug commit (removed before submission) to trigger `wheels-riscv64` on the fork and skip `softprops/action-gh-release` and `pypi` publication, verifying wheel build, `auditwheel repair`, and a smoke import test on `ubuntu-24.04-riscv`.\n- **Runner availability upstream**: `ubuntu-24.04-riscv` is a RISE-sponsored/partner GitHub runner label; if upstream does not yet have access to `ubuntu-24.04-riscv` on `mosquito/cysystemd`, the maintainer may ask about runner availability during PR review.\n- **CPython 3.9/3.10/3.11 verification**: RISE's downstream `python-wheels` built `cp312`-`cp314` (leaving `3.11` unbuilt in `cysystemd.yaml`); the worker must verify which of `cp39`-`cp314` are present and build cleanly in `quay.io/pypa/manylinux_2_39_riscv64` and adjust the matrix to the verified set.",
+      "required_changes": [
+        "Add a `wheels-riscv64` job to `.github/workflows/publish.yml` using `runs-on: ubuntu-24.04-riscv` and `container: quay.io/pypa/manylinux_2_39_riscv64`, mirroring `wheels-aarch64`.",
+        "Set the `wheels-riscv64` Python matrix to the CPython versions present in `quay.io/pypa/manylinux_2_39_riscv64` (expected `cp39-cp39` through `cp314-cp314`, omitting EOL `cp38-cp38`) and verify each builds and repairs cleanly with `auditwheel`.",
+        "Upload each repaired wheel as `wheel-riscv64-${{ matrix.python }}` and attach it to the GitHub Release via `softprops/action-gh-release@v2`.",
+        "Add `wheels-riscv64` to the `pypi` job's `needs` array in `.github/workflows/publish.yml`."
+      ],
+      "why": [
+        "`cysystemd` 2.0.5 has no `riscv64` wheels on PyPI or GitHub Releases, and its Cython sources are already architecture-neutral.",
+        "`.github/workflows/publish.yml` already uses a native-per-architecture runner topology (`ubuntu-24.04-arm` + `manylinux` container), making `wheels-riscv64` a clean sibling job.",
+        "All build dependencies (`Cython`, `setuptools`, `wheel`) ship pure-Python wheels on public PyPI, and `quay.io/pypa/manylinux_2_39_riscv64` is available on Quay.io."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web for author blog posts, release announcements, and RISC-V mentions for cysystemd."
+        },
+        "findings": "No project blog or external announcement channel exists for `mosquito/cysystemd`; release notes are published solely via GitHub Releases and `README.md`.",
+        "justification": "Repository links, GitHub Releases, and web searches confirm there is no official blog or external release announcement site for `cysystemd`.",
+        "queries": [
+          "pi-web-access web_search: '\"cysystemd\" mosquito blog OR announcement'",
+          "pi-web-access web_search: '\"cysystemd\" riscv64 OR \"riscv\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published directly as GitHub Releases with auto-generated changelogs, with no linked external blog.",
+            "url": "https://github.com/mosquito/cysystemd/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected both active GitHub Actions workflows, their complete git commit history on master, Actions API workflow metadata/runs, and local wheel-build scripts."
+        },
+        "findings": "GitHub Actions CI was introduced by `@mosquito` on 2026-03-04 (commits `ed3d897f` through `4fd11154`) across two workflows: `.github/workflows/publish.yml` and `.github/workflows/deb.yml`. Both trigger solely on `release: types: [published]`; there is no `push` or `pull_request` CI workflow, and neither workflow has a fork guard.\n\nIn `publish.yml`, `wheels-aarch64` establishes an explicit native-per-architecture runner topology (`runs-on: ubuntu-24.04-arm` + `container: quay.io/pypa/manylinux_2_34_aarch64`). Each wheel job installs `systemd-devel` via `yum`, sets the version with `scripts/bump_version.py`, installs `Cython setuptools wheel`, builds with `pip wheel . --no-build-isolation --no-deps`, repairs with `auditwheel repair`, uploads artifact `wheel-<arch>-<python>`, and attaches to the GitHub Release. The `pypi` job downloads `pattern: 'wheel-*'` and `sdist` and publishes via OIDC trusted publishing.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) on mosquito/cysystemd",
+          "git -C fork log --stat -- .github/ Makefile scripts/make-wheels.sh",
+          "Read fork/.github/workflows/publish.yml, fork/.github/workflows/deb.yml, fork/Makefile, fork/scripts/make-wheels.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Triggered only on `release: types: [published]`. Defines `sdist` (`ubuntu-latest`), `wheels-x86_64` (`ubuntu-latest`, `quay.io/pypa/manylinux_2_34_x86_64`), `wheels-aarch64` (`ubuntu-24.04-arm`, `quay.io/pypa/manylinux_2_34_aarch64`), and `pypi` (`needs: [sdist, wheels-x86_64, wheels-aarch64]`, downloads `pattern: 'wheel-*'`, publishes via `pypa/gh-action-pypi-publish@release/v1`). No fork guard.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Triggered only on `release: types: [published]`. Builds amd64-only `.deb` packages on `ubuntu-latest` for `jammy`, `noble`, and `bookworm` (no `aarch64` or other architecture precedent).",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/.github/workflows/deb.yml"
+          },
+          {
+            "finding": "Local helper `linux_wheel` target runs `docker run` against `quay.io/pypa/manylinux_2_34_x86_64` and `quay.io/pypa/manylinux_2_34_aarch64` calling `scripts/make-wheels.sh`; not invoked by GitHub Actions CI.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/Makefile"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation and packaging metadata files in full and verified absence of docs/, CONTRIBUTING, CODEOWNERS, and PR templates."
+        },
+        "findings": "`README.md` is the only documentation file in the repository; there is no `docs/` directory, no `CONTRIBUTING` guide, no `DEVELOPMENT.md`, no `CODEOWNERS`, and no pull request template. `README.md` notes that binary wheels currently use `manylinux_2_34` (bundling shared libraries via `auditwheel`) and advises installing from source with `libsystemd-dev`/`systemd-devel` if ABI issues occur. `setup.py` and `debian/control` (`Architecture: any`) are already architecture-neutral.",
+        "highlights": [
+          "`README.md` is the sole documentation file; there is no `docs/`, `CONTRIBUTING`, `CODEOWNERS`, or PR template.",
+          "`setup.py` declares `platforms=[\"POSIX\"]`, `python_requires=\">=3.8, <4\"`, and zero runtime dependencies.",
+          "`README.md` documents `manylinux_2_34` wheels for modern Linux systems with no restrictions against adding `riscv64`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.py, fork/MANIFEST.in, fork/debian/control, fork/debian/rules",
+          "github-authenticated get_file_contents on mosquito/cysystemd root and .github/ to check for CONTRIBUTING, CODEOWNERS, PR templates, docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `manylinux_2_34` binary wheels, Debian packages on GitHub Releases, source installation requiring `libsystemd-dev`/`systemd-devel`, v2.0.0 breaking changes, and API usage examples. Contains no contribution or architecture policy.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/README.md"
+          },
+          {
+            "finding": "Declares `platforms=[\"POSIX\"]`, `Operating System :: POSIX :: Linux`, `python_requires=\">=3.8, <4\"`, CPython 3.8-3.14 classifiers, Apache 2.0 license, and zero `install_requires`.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and scanned all 6571 lines of projects.yml on main."
+        },
+        "findings": "No ecosystem report exists for `mosquito/cysystemd` in `riseproject-dev/sw-ecosystem`; the only mention of `cysystemd` in that repository is as an entry in `project-graph-mcp/pypi-packages.txt`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6571 lines of `projects.yml` on `main` with zero matches for `cysystemd` or `mosquito/cysystemd`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports, ref=main)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml, ref=main)",
+          "github-authenticated search_code('cysystemd repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports on `main` contains no report matching `cysystemd` or `systemd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6571-line `projects.yml` on `main` contains zero entries matching `cysystemd` or `mosquito/cysystemd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, and web search for any mailing list, Google Group, Discourse, or chat channel."
+        },
+        "findings": "No mailing list exists for `mosquito/cysystemd`; all user and contributor discussions take place on GitHub Issues and Pull Requests.",
+        "justification": "Project metadata in `setup.py`, `README.md`, and PyPI plus web search confirm no mailing list or external discussion forum exists for `cysystemd`.",
+        "queries": [
+          "Checked README.md, setup.py, and PyPI metadata for mailing list or forum links",
+          "pi-web-access web_search: '\"cysystemd\" mosquito website OR documentation OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel; all issue tracking and discussion occur on GitHub.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/README.md"
+          },
+          {
+            "finding": "Lists only the GitHub repository and issue tracker (`https://github.com/mosquito/cysystemd/issues`) and author email `me@mosquito.su`.",
+            "url": "https://pypi.org/pypi/cysystemd/2.0.5/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed commit authorship across recent history and read reviews/comments on merged and closed PRs affecting packaging, CI, and Cython code."
+        },
+        "findings": "Dmitry Orlov (`@mosquito`) is the sole repository owner, PyPI owner, and active reviewer/merger. Reviews are concise and pragmatic: `@mosquito` accepts small, focused PRs without formal templates, CLA, or DCO requirements, prefers native GitHub Actions workflows with direct `quay.io/pypa/manylinux_*` containers over `cibuildwheel` (closed `#47`), and merges clean changes promptly.",
+        "highlights": [
+          "Dmitry Orlov (`@mosquito`) is the sole owner, maintainer, and PyPI publisher of `mosquito/cysystemd`.",
+          "Reviews are concise and pragmatic; focused PRs without unnecessary tooling churn (`#73`, `#70`) are merged cleanly.",
+          "`@mosquito` prefers direct `quay.io/pypa/manylinux_*` container jobs on native GitHub Actions runners over `cibuildwheel` (`#47`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) on #73, #70, #61, #52, #47, #39",
+          "git -C fork log --no-merges --format='%an <%ae>' -n 120"
+        ],
+        "sources": [
+          {
+            "finding": "`@mosquito` approved and merged PR `#70` directly after a concise, single-purpose patch.",
+            "url": "https://github.com/mosquito/cysystemd/pull/70#pullrequestreview-3017104508"
+          },
+          {
+            "finding": "`@mosquito` reviewed Cython memory allocation details inline on PR `#52` (`PyMem_Calloc` vs `PyMem_Malloc`) and merged once verified.",
+            "url": "https://github.com/mosquito/cysystemd/pull/52#pullrequestreview-772616835"
+          },
+          {
+            "finding": "`@mosquito` expressed preference for GitHub Actions over third-party CI when native architecture runners are available, and accepted pragmatic wheel-building contributions.",
+            "url": "https://github.com/mosquito/cysystemd/pull/39#issuecomment-775149254"
+          },
+          {
+            "finding": "`@mosquito` merged `@mswart`'s focused Python 3.14 wheel PR `#73` without requiring extra ceremony, then implemented the GitHub Actions release workflow the same day.",
+            "url": "https://github.com/mosquito/cysystemd/pull/73"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI and GitHub Releases for cysystemd 2.0.5, audited all build dependencies (Cython, setuptools, wheel) on public PyPI and pypi.riseproject.dev, and verified Quay.io manylinux_2_39_riscv64 container availability and CPython versions."
+        },
+        "findings": "`cysystemd` 2.0.5 on PyPI and GitHub Releases ships `manylinux_2_34` wheels for `x86_64` and `aarch64` (`cp38`-`cp314`) and no `riscv64` wheels. All build dependencies (`Cython` 3.3.2, `setuptools` 84.2.1, `wheel` 0.48.0) publish pure-Python `py3-none-any` wheels on public PyPI, so upstream CI needs neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true`.\n\nFor the container image, `quay.io/pypa/manylinux_2_34_riscv64` does not exist; `quay.io/pypa/manylinux_2_39_riscv64` is the official PyPA manylinux image for `riscv64` and bundles CPython `cp39`-`cp314` (omitting EOL `cp38`).",
+        "queries": [
+          "pi-web-access fetch_content(raw) https://pypi.org/pypi/cysystemd/2.0.5/json",
+          "pi-web-access fetch_content(raw) https://pypi.org/simple/cython/, https://pypi.org/pypi/setuptools/84.2.1/json, https://pypi.org/pypi/wheel/0.48.0/json",
+          "pi-web-access fetch_content(raw) https://pypi.riseproject.dev/simple/cysystemd/ and https://pypi.riseproject.dev/simple/cython/",
+          "pi-web-access fetch_content(raw) https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=5&onlyActiveTags=true and manylinux_2_34_riscv64",
+          "github-authenticated get_release_by_tag(mosquito/cysystemd, 2.0.5) and get_file_contents(pypa/manylinux, README.rst & docker/Dockerfile)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 2.0.5 publishes `cysystemd-2.0.5.tar.gz` and 14 `manylinux_2_34` wheels (`cp38`-`cp314` for `x86_64` and `aarch64`), zero `riscv64` wheels, and zero `requires_dist`.",
+            "url": "https://pypi.org/pypi/cysystemd/2.0.5/json"
+          },
+          {
+            "finding": "Public PyPI has no `riscv64` binary wheels for `Cython`, but latest `Cython` 3.3.2 publishes pure-Python `cython-3.3.2-py3-none-any.whl` (and `cython-3.3.2.tar.gz`), installable on `riscv64` without compiling Cython.",
+            "url": "https://pypi.org/simple/cython/"
+          },
+          {
+            "finding": "Public PyPI publishes pure-Python `setuptools-84.2.1-py3-none-any.whl`.",
+            "url": "https://pypi.org/pypi/setuptools/84.2.1/json"
+          },
+          {
+            "finding": "Public PyPI publishes pure-Python `wheel-0.48.0-py3-none-any.whl`.",
+            "url": "https://pypi.org/pypi/wheel/0.48.0/json"
+          },
+          {
+            "finding": "RISE index currently hosts downstream wheels `cysystemd-2.0.5-cp312/cp313/cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/cysystemd/"
+          },
+          {
+            "finding": "RISE index hosts compiled `cython-3.3.0-cp312/cp313/cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, though upstream CI does not need it because public PyPI ships `cython-3.3.2-py3-none-any.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/cython/"
+          },
+          {
+            "finding": "Confirms active `quay.io/pypa/manylinux_2_39_riscv64:latest` image (updated 2026-12-19, tag `2026.12.19-1`), whereas `quay.io/pypa/manylinux_2_34_riscv64` does not exist.",
+            "url": "https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=5&onlyActiveTags=true"
+          },
+          {
+            "finding": "Confirms `manylinux_2_34` supports `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x`, while `riscv64` is provided via `manylinux_2_39` (and `musllinux_1_2`). `docker/Dockerfile` builds CPython `3.9`-`3.14` (no `3.8`).",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all 4 history conversation entries, verified zero issue comments, and read both linked downstream python-wheels files in full."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#150` requests upstreaming `riscv64` wheel support for `mosquito/cysystemd` (latest version 2.0.5). The history contains only the initial issue description from `@luhenry` (`authority: true`), the `upstreaming-request` label, and project-board events, with no prior plans, attempts, or comments.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` confirms that `cysystemd` 2.0.5 builds cleanly on `riscv64` inside `manylinux_2_39_riscv64` after installing `systemd-devel` and passes a runtime import and `libsystemd` call smoke test.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#150",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#150",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-cysystemd.yml and docs/packages/cysystemd.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` opened tracking issue `riseproject-dev/porting-agent#150` identifying `mosquito/cysystemd` 2.0.5 as a Level-0 riscv64 upstreaming candidate with zero runtime dependencies and no need for `pypi.riseproject.dev`. No comments have been posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/150"
+          },
+          {
+            "finding": "RISE downstream workflow builds `cysystemd` 2.0.5 `riscv64` wheels using `cibuildwheel` with `dnf install -y systemd-devel`, `pip install -U Cython setuptools`, `--no-build-isolation`, and a Python import/API smoke test on `ubuntu-24.04-riscv` without any source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cysystemd.yml"
+          },
+          {
+            "finding": "Confirms published downstream wheels `cysystemd-2.0.5-cp312/cp313/cp314-cp312/cp313/cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` built cleanly from upstream tag `2.0.5`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cysystemd.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 38 issues in mosquito/cysystemd (single page, hasNextPage=false), ran semantic search for architecture and wheel terms, and read full discussions of architecture/wheel issues #45, #62, and #8."
+        },
+        "findings": "All 38 issues in `mosquito/cysystemd` were enumerated and reviewed. There are no prior issues requesting or discussing RISC-V or `riscv64` support.\n\nHistorical wheel discussions (`#45`, `#62`) show that `@mosquito` initially hesitated to publish binary wheels due to `linux_aarch64` tag rejection and `libsystemd` ABI concerns, but resolved both by switching to `manylinux_2_34` containers with `auditwheel repair` and automating wheel publishing for `x86_64` and `aarch64` in `.github/workflows/publish.yml` in March 2026.",
+        "queries": [
+          "github-authenticated list_issues(owner=mosquito, repo=cysystemd, perPage=100) [all states]",
+          "github-authenticated search_issues(owner=mosquito, repo=cysystemd, query='riscv riscv64 rv64 arm64 aarch64 wheel')",
+          "github-authenticated issue_read(get, get_comments) on mosquito/cysystemd#45, #62, #8"
+        ],
+        "sources": [
+          {
+            "finding": "Full corpus of 38 issues (2 open: `#71`, `#72`; 36 closed) contains zero mentions of RISC-V, `riscv64`, `rv64`, or `RVV`.",
+            "url": "https://github.com/mosquito/cysystemd/issues"
+          },
+          {
+            "finding": "In `#45` (2021-06-15), `@multani` requested `arm64` wheels on PyPI. `@mosquito` shared the `twine upload` error showing PyPI rejected bare `linux_aarch64` tags before `auditwheel`/manylinux repair was adopted.",
+            "url": "https://github.com/mosquito/cysystemd/issues/45"
+          },
+          {
+            "finding": "In `#62` (2023-12-13), `@mosquito` initially expressed concern about bundling `libsystemd` in wheels, but subsequently reversed course in 2024-2026 by shipping `manylinux_2_34` wheels for `x86_64` and `aarch64` via GitHub Actions in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/mosquito/cysystemd/issues/62"
+          },
+          {
+            "finding": "In `#8` (2018), Raspberry Pi installation issues were traced solely to outdated `setuptools`/virtualenv on Python 2.7, with no architecture bug in `cysystemd`.",
+            "url": "https://github.com/mosquito/cysystemd/issues/8"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all pull requests in mosquito/cysystemd across all states (open, closed, merged) and read full descriptions, comments, and reviews for wheel/CI/recent PRs #73, #70, #47, #39, #61, and #52."
+        },
+        "findings": "No pull request in `mosquito/cysystemd` mentions RISC-V or `riscv64`. The pull request history reveals an important tooling preference: `@mosquito` closed the `cibuildwheel` PR (`#47`) unmerged and instead hand-wrote `.github/workflows/publish.yml` using direct `container: quay.io/pypa/manylinux_*` jobs with native GitHub runners (`ubuntu-latest` for `x86_64` and `ubuntu-24.04-arm` for `aarch64`). Any `riscv64` contribution should follow this exact native-container job pattern rather than introducing `cibuildwheel`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=mosquito, repo=cysystemd, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=mosquito, repo=cysystemd, query='riscv OR riscv64 OR arm64 OR aarch64 OR wheel OR ci')",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews) on #73, #70, #47, #39, #61, #52"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#73` (2026-03-04) by `@mswart` added Python 3.14 support to `setup.py` and `scripts/make-wheels.sh` and prompted `@mosquito` to add `.github/workflows/publish.yml` and release 2.0.5 the same day.",
+            "url": "https://github.com/mosquito/cysystemd/pull/73"
+          },
+          {
+            "finding": "Closed unmerged PR `#47` (2021) by `@greut` proposed `cibuildwheel`, which `@mosquito` did not adopt; instead, `.github/workflows/publish.yml` directly runs `quay.io/pypa/manylinux_*` containers with explicit `pip wheel` and `auditwheel repair` steps.",
+            "url": "https://github.com/mosquito/cysystemd/pull/47"
+          },
+          {
+            "finding": "Merged PR `#39` (2021) by `@greut` added `aarch64` wheel builds on Travis CI because GitHub Actions lacked `aarch64` runners at the time; `@mosquito` later migrated to native GitHub Actions `ubuntu-24.04-arm` runners in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/mosquito/cysystemd/pull/39"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project URLs in setup.py, PyPI JSON metadata, README.md, and web search results."
+        },
+        "findings": "The project has no standalone website or external documentation site; all official links point to the GitHub repository and PyPI.",
+        "justification": "Authoritative metadata in `setup.py`, `README.md`, and PyPI JSON (`home_page` and `project_urls`) point solely to GitHub (`https://github.com/mosquito/cysystemd`), and web search confirms no standalone project website exists.",
+        "queries": [
+          "Inspected setup.py url/project_urls, PyPI metadata project_urls/home_page, and README.md",
+          "pi-web-access web_search: '\"cysystemd\" mosquito website OR documentation OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `home_page` and `project_urls` (`Homepage`, `Source`, `Tracker`, `Releases`) all point exclusively to `https://github.com/mosquito/cysystemd`.",
+            "url": "https://pypi.org/pypi/cysystemd/2.0.5/json"
+          },
+          {
+            "finding": "Declares `url=\"https://github.com/mosquito/cysystemd\"` with no separate website or ReadTheDocs link.",
+            "url": "https://github.com/mosquito/cysystemd/blob/58d45c088aa84c0237161daba5c153553b7f1c8b/setup.py"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`mosquito/cysystemd` is a Linux-only Python package wrapping `libsystemd` through three Cython extensions (`cysystemd._daemon`, `cysystemd._journal`, and `cysystemd.reader`) with no Python runtime dependencies. Version 2.0.5 on PyPI and GitHub Releases ships `manylinux_2_34` wheels for `x86_64` and `aarch64` (`cp38`-`cp314`) built in `.github/workflows/publish.yml` using dedicated native runners (`ubuntu-latest` and `ubuntu-24.04-arm`), plus amd64-only `.deb` packages built in `.github/workflows/deb.yml`, with no `riscv64` artifacts.\n\nNo architecture-specific code exists in the Cython sources, and RISE's downstream `python-wheels` recipe already builds `cysystemd` 2.0.5 wheels for `riscv64` cleanly without source patches. All build dependencies (`Cython`, `setuptools`, `wheel`) publish pure-Python `py3-none-any` wheels on public PyPI, so upstream CI does not need `pypi.riseproject.dev`. A bounded `configuration_integration` change in `.github/workflows/publish.yml` can add a sibling `wheels-riscv64` job on `ubuntu-24.04-riscv` using `quay.io/pypa/manylinux_2_39_riscv64` (for CPython `cp39`-`cp314`, since `manylinux_2_34` has no `riscv64` image and `manylinux_2_39` drops `cp38`) and add `wheels-riscv64` to the `pypi` job's `needs` list.",
+    "tracking_issue_description_digest": "17374f34f442f77f755291bd6e5c39f3ca2908c75b2040b5b666f2ba2de60c43"
+  },
+  "digests": {
+    "artifact": "sha256:cdb4df5b6957ef383f11ea58beb13cc1d6cbc2b90bf7eef8e7eaf1c2e791a9d7"
+  },
+  "evidence_id": "plan-mosquito--cysystemd--150-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream and dependency research for mosquito/cysystemd (2.0.5). Recommending develop (configuration_integration) scoped to .github/workflows/publish.yml to add a native wheels-riscv64 job on ubuntu-24.04-riscv using quay.io/pypa/manylinux_2_39_riscv64 and wire it into the pypi publish job."
+}

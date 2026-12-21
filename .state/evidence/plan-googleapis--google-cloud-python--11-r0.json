@@ -1,0 +1,889 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "11d5960a326750d5838078e36cf38b85af677262",
+              "version": "v4"
+            },
+            {
+              "name": "actions/checkout",
+              "sha": "df4cb1c069e1874edd31b4311f1884172cec0e10",
+              "version": "v6.0.3"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "version": "v6"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/unittest.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "df4cb1c069e1874edd31b4311f1884172cec0e10",
+              "version": "v6.0.3"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/google-crc32c-riscv64-wheels.yml",
+          "proposed_change": "Add an optional path-filtered workflow triggered on PRs touching `packages/google-crc32c/**` that registers `riscv64` QEMU binfmt via `docker/setup-qemu-action`, checks out with `submodules: recursive`, and runs `packages/google-crc32c/scripts/manylinux/build_on_centos.sh` inside `quay.io/pypa/manylinux_2_39_riscv64` (plus `twine check`) so `riscv64` wheel builds and tests are verified on public PRs and forks.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "quay.io/pypa/manylinux_2_39_riscv64"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "feat(crc32c): add Python 3.15 wheel build support (#18416)",
+          "chore(crc32c): retire direct worker-to-PyPI twine upload in release scripts (#18877)",
+          "chore(crc32c): run manylinux wheel validation and upload in isolated Python 3.12 venv (#18453)",
+          "chore(crc32c): set up release scripts (#18400)",
+          "chore: drop Python 3.10 from Core and Auth packages (#19625)"
+        ],
+        "observations": "All 150 sampled non-merge commits on `main` use Conventional Commits with an optional package scope such as `feat(crc32c):` or `chore(crc32c):`, imperative lowercase summary after the colon, and no trailing period. PRs are squash-merged onto `main` with the GitHub PR number appended (`(#NNNNN)`). The `conventionalcommits.org` check validates PR titles, and `release-please` uses `feat:`/`fix:` prefixes to bump versions and generate changelogs.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "chore:",
+            "test:",
+            "docs:",
+            "ci:",
+            "perf:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "HEAD~150..HEAD (non-merge commits on main as of 460cb7f1eb60917472c97ea826b26b8ebf6a020d)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 150 most recent non-merge commits on `main`: 100% follow Conventional Commits (`fix:`, `chore:`, `feat:`, `test:`, `docs:`, `ci:`, `perf:`), 0% end with a period, median title length 74, p90 95, max 133, 137/150 include a body, and `Signed-off-by:` is not required (1/150).",
+            "url": "https://github.com/googleapis/google-cloud-python/commits/main"
+          },
+          {
+            "finding": "Repository runs the `conventionalcommits.org` automated check on pull requests.",
+            "url": "https://github.com/googleapis/google-cloud-python/runs/70000099982"
+          }
+        ],
+        "title_lengths": {
+          "max": 133,
+          "median": 74,
+          "p90": 95
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Root contributing guide: requires signing the Google CLA, running `nox -s unit` and `nox -s lint`/`format`, keeping 100% statement coverage on Python code changes, updating docs when behavior changes, and using descriptive Conventional Commit messages.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/CONTRIBUTING.rst"
+          },
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "GitHub contributing summary stating all submissions require a signed Google CLA (`cla/google`) and pull request review.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "packages/google-crc32c/CONTRIBUTING.rst",
+            "summary": "Package pointer delegating to root `CONTRIBUTING.rst` and package `noxfile.py`.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/packages/google-crc32c/CONTRIBUTING.rst"
+          }
+        ],
+        "instructions": [
+          "Sign a Google Individual or Corporate Contributor License Agreement (CLA) so the `cla/google` check passes.",
+          "Use Conventional Commits format for PR titles and commits (`feat(crc32c): ...` or `feat(google-crc32c): ...`) to satisfy the `conventionalcommits.org` check.",
+          "Reference the tracking upstream issue (`Fixes #16517`) in the PR description using `.github/PULL_REQUEST_TEMPLATE.md`.",
+          "Ensure `nox -s unit` and `nox -s lint` pass and do not decrease Python statement coverage.",
+          "Update relevant documentation (`packages/google-crc32c/README.md`) when adding supported wheel architectures."
+        ],
+        "searched": [
+          "CONTRIBUTING.rst",
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "packages/google-crc32c/CONTRIBUTING.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Main contributing guide covering CLA, fork workflow, `nox` sessions (`unit`, `lint`, `format`, `cover`), PEP8/ruff/flake8 style, 100% coverage for Python source, and SemVer.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Summarizes Google CLA requirement (`https://cla.developers.google.com/`), PR review requirement, and Google Open Source Community Guidelines.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Points contributors to root `CONTRIBUTING.rst` and package-local `noxfile.py`, `setup.py`, and `pyproject.toml`.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/packages/google-crc32c/CONTRIBUTING.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single repository-wide PR template requiring issue link (`Fixes #<issue_number_goes_here>`), tests/linter passing, no coverage decrease, and doc updates if necessary.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Make sure to open an issue as a bug/issue before writing your code",
+              "Ensure the tests and linter pass",
+              "Code coverage does not decrease (if any source code was changed)",
+              "Appropriate docs were updated (if necessary)"
+            ],
+            "content": "Thank you for opening a Pull Request! Before submitting your PR, there are a few things you can do to make sure it goes smoothly:\n- [ ] Make sure to open an issue as a [bug/issue](https://github.com/googleapis/google-cloud-python/issues) before writing your code!  That way we can discuss the change, evaluate designs, and agree on the general idea\n- [ ] Ensure the tests and linter pass\n- [ ] Code coverage does not decrease (if any source code was changed)\n- [ ] Appropriate docs were updated (if necessary)\n\nFixes #<issue_number_goes_here> 🦕",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Use `packages/google-crc32c/scripts/python_versions.yaml` as the single source of truth for Python versions; do not hardcode version lists.",
+          "Always pass `CRC32C_PURE_PYTHON=0` so wheel builds fail loudly rather than shipping pure-Python wheels.",
+          "Validate every expected ABI and architecture (`x86_64`, `aarch64`, `riscv64`) in `publish_python_wheel.sh` and run `twine check` inside the isolated container venv.",
+          "Keep `BUILD_PYTHON` single-version override working for local developer builds and emit `${ABI_TAG}_${ARCH}_sponge_log.xml` JUnit test reports.",
+          "Pin GitHub Actions to full commit SHAs with version comments and keep any added workflow strictly path-filtered to `packages/google-crc32c/**` with `permissions: contents: read`."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@googleapis/cloud-sdk-python-team"
+            ],
+            "path": "packages/google-crc32c/scripts/manylinux/build.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects clean container-isolated wheel builds without host apt/PPA changes, properly quoted shell variables, `CRC32C_PURE_PYTHON=0` enforcement, and compatibility with Kokoro / OSS Exit Gate.",
+                "login": "daniel-sanche",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/18877#pullrequestreview-5760318684",
+                  "https://github.com/googleapis/google-cloud-python/pull/18453#pullrequestreview-5306984264"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), approves `google-crc32c` manylinux and Kokoro changes"
+              },
+              {
+                "expectations": "Expects `BUILD_PYTHON` single-version override support, proper shell quoting, and verification against `scripts/python_versions.yaml`.",
+                "login": "ohmayr",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/18400#pullrequestreview-5250376851",
+                  "https://github.com/googleapis/google-cloud-python/pull/18877#pullrequestreview-5760132185"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), author and reviewer of `google-crc32c` wheel release scripts"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@googleapis/cloud-sdk-python-team"
+            ],
+            "path": "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects every version in `scripts/python_versions.yaml` to exist in the container (hard-fail if missing), `CRC32C_PURE_PYTHON=0`, `auditwheel repair`, `check_crc32c_extension.py`, and `pytest` with JUnit XML `${ABI_TAG}_${ARCH}_sponge_log.xml`.",
+                "login": "ohmayr",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/18400#pullrequestreview-5250376851",
+                  "https://github.com/googleapis/google-cloud-python/pull/18416#pullrequestreview-5242345381"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), reviewer of `build_on_centos.sh`"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@googleapis/cloud-sdk-python-team"
+            ],
+            "path": "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects isolated Python 3.12 venv inside the manylinux container, explicit presence check for every expected ABI and architecture wheel, and `twine check` validation without direct PyPI upload.",
+                "login": "daniel-sanche",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/18877#pullrequestreview-5760318684",
+                  "https://github.com/googleapis/google-cloud-python/pull/18453#pullrequestreview-5306984264"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), approves `publish_python_wheel.sh`"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@googleapis/cloud-sdk-python-team"
+            ],
+            "path": "packages/google-crc32c/README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects package documentation to stay concise and accurate to supported Python versions and published wheel platforms.",
+                "login": "daniel-sanche",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/19625#pullrequestreview-6419369312"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), reviews `google-crc32c` package docs and metadata"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@googleapis/cloud-sdk-python-team"
+            ],
+            "path": ".github/workflows/google-crc32c-riscv64-wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects path-filtered workflows scoped to the affected package, minimal `permissions: contents: read`, and SHA-pinned GitHub Actions matching repository conventions.",
+                "login": "daniel-sanche",
+                "review_urls": [
+                  "https://github.com/googleapis/google-cloud-python/pull/19628#pullrequestreview-6445506688"
+                ],
+                "role": "Maintainer (`@googleapis/cloud-sdk-python-team`), reviews repository CI workflows"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching packages/google-crc32c/scripts/manylinux/ and packages/google-crc32c/ (#18877, #18453, #18416, #18400, #19625, #19628)"
+        ],
+        "sources": [
+          {
+            "finding": "Catch-all rule `* @googleapis/cloud-sdk-python-team` owns `packages/google-crc32c/` and `.github/workflows/`.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@daniel-sanche` reviewed and approved `@ohmayr`'s changes to `packages/google-crc32c/scripts/manylinux/build.sh` and `publish_python_wheel.sh`.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/18877"
+          },
+          {
+            "finding": "`@ohmayr` reviewed and approved `@daniel-sanche`'s changes to `packages/google-crc32c/scripts/manylinux/` and `python_versions.yaml`.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/18400"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "googleapis--google-cloud-python/11",
+    "dependency_graph": {
+      "assessment": "`google-crc32c` is a Level-0 package with zero direct or transitive runtime dependencies and 20 direct reverse dependents in the graph. The graph matches `packages/google-crc32c/pyproject.toml` and `setup.py` (`install_requires=[]`, no runtime `dependencies`). Build-time and test-time dependencies (`setuptools`, `wheel`, `cmake`, `auditwheel`, `pytest`, `twine`, `pkginfo`) are not represented as runtime edges in the graph; manual audit against PyPI confirms all are available for `linux/riscv64` on public PyPI (pure-Python wheels plus `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), and the only native library dependency is the vendored `google/crc32c` git submodule. Notable reverse dependents include `google-cloud-storage`, `google-resumable-media`, `google-cloud-bigtable`, `bigframes`, `zarr`, `numcodecs`, `aiortc`, and `oracledb`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/google-crc32c",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkgVer ?dep WHERE { ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/google-crc32c> ; core:directlyDependsOn ?dep . } ORDER BY ?pkgVer ?dep LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dependent WHERE { ?dependent core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/google-crc32c> . } ORDER BY ?dependent LIMIT 200",
+        "versions_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?verStr WHERE { ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/google-crc32c> ; core:hasVersion ?v . ?v core:versionString ?verStr . } ORDER BY ?verStr LIMIT 50"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/google-crc32c",
+        "direct_runtime_dependencies": [],
+        "latest_version_in_graph": "1.9.1",
+        "reverse_direct_dependencies": [
+          "aider-chat/0.86.2",
+          "aiortc/1.17.2",
+          "beaker-py/2.8.1",
+          "bigframes/2.55.0",
+          "cloud-files/6.7.1",
+          "crackle-codec/0.55.3",
+          "encord/0.2.9",
+          "gcp-storage-emulator/2026.7.19",
+          "google-cloud-bigtable/2.52.0",
+          "google-cloud-storage/3.18.2",
+          "google-resumable-media/2.11.1",
+          "kcli/99.0.202612200915",
+          "moonshine-voice/0.1.6",
+          "numcodecs/0.17.1",
+          "openlineage-integration-common/1.56.0",
+          "openmetadata-ingestion/2.1.2.0",
+          "oracledb/26.2.0",
+          "snakemake-storage-plugin-gcs/1.1.4",
+          "tink/1.16.1",
+          "zarr/3.4.2"
+        ],
+        "reverse_direct_dependencies_count": 20,
+        "versions_count": 31
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`google-crc32c` is a Python C extension wrapping `google/crc32c`, maintained in the `googleapis/google-cloud-python` monorepo under `packages/google-crc32c/`.",
+      "PyPI `1.9.1` ships wheels for `x86_64`, `aarch64`, macOS, and Windows, but no `riscv64` wheel; all build and test dependencies are on public PyPI for `riscv64`.",
+      "The C extension and `google/crc32c` submodule build and pass 184 tests (4 skipped) natively on `linux/riscv64` in Docker without source changes.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_2_39_riscv64` builds to the manylinux scripts and optional GitHub Actions PR verification."
+    ],
+    "history": [
+      {
+        "decision": "Feature request `Add riscv64 (RISC-V) manylinux wheel builds` opened by `@gounthar` and transferred from `googleapis/python-crc32c` by `@parthea` (`type: feature request`, `api: storage`, `priority: p3`). No objections from maintainers.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/googleapis/google-cloud-python/issues/16517#issuecomment-4172734732"
+        ],
+        "reviewers": [
+          "`@parthea`"
+        ],
+        "url": "https://github.com/googleapis/google-cloud-python/issues/16517"
+      },
+      {
+        "decision": "PR `feat: add riscv64 manylinux wheel builds` by `@gounthar` targeting `googleapis/python-crc32c` was closed by `@parthea` on 2026-04-01 because the package migrated to `googleapis/google-cloud-python`, with an explicit request to open a new PR in `google-cloud-python`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/googleapis/python-crc32c/pull/337#issuecomment-4172740700"
+        ],
+        "reviewers": [
+          "`@parthea`"
+        ],
+        "url": "https://github.com/googleapis/python-crc32c/pull/337"
+      },
+      {
+        "decision": "Follow-up PR `feat(google-crc32c): add riscv64 manylinux wheel builds` by `@gounthar` (2026-04-05) has received no human maintainer review, has merge conflicts after `#18400`/`#18877`, places its GitHub Actions workflow in an invalid nested path `packages/google-crc32c/.github/workflows/`, leaves legacy `hypriot/qemu-register`, omits `CRC32C_PURE_PYTHON=0`, and skips `publish_python_wheel.sh` validation.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/googleapis/google-cloud-python/pull/16559"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Daniel Sanche (`@daniel-sanche`)",
+        "role": "Primary reviewer and maintainer for `google-crc32c` release scripts, Kokoro configs, and Python version updates (`@googleapis/cloud-sdk-python-team`).",
+        "sources": [
+          "https://github.com/googleapis/google-cloud-python/pull/18877#pullrequestreview-5760318684",
+          "https://github.com/googleapis/google-cloud-python/pull/18453#pullrequestreview-5306984264",
+          "https://github.com/googleapis/google-cloud-python/commit/6389ee65c4e4e51aeb7471ec32dc942cd0cd9471"
+        ]
+      },
+      {
+        "name": "Omair Naveed (`@ohmayr`)",
+        "role": "Maintainer and reviewer for `google-crc32c` wheel build scripts, OSS Exit Gate migration, and Kokoro release configurations.",
+        "sources": [
+          "https://github.com/googleapis/google-cloud-python/commit/36302972f9c8ed60a2f3755da85ca242058a5310",
+          "https://github.com/googleapis/google-cloud-python/pull/18400#pullrequestreview-5250376851",
+          "https://github.com/googleapis/google-cloud-python/commit/47b2845c8b4113fd0633242c439d150b8f684888"
+        ]
+      },
+      {
+        "name": "Anthonios Partheniou (`@parthea`)",
+        "role": "Maintainer who oversaw the `python-crc32c` migration into `google-cloud-python`, transferred `#16517`, and invited the `riscv64` PR on `google-cloud-python`.",
+        "sources": [
+          "https://github.com/googleapis/python-crc32c/pull/337#issuecomment-4172740700",
+          "https://github.com/googleapis/google-cloud-python/issues/16517#issuecomment-4172734732"
+        ]
+      },
+      {
+        "name": "Chalmer Lowe (`@chalmerlowe`)",
+        "role": "Maintainer for handwritten core packages including `google-crc32c` Python version matrix updates (`#19625`, `#19628`).",
+        "sources": [
+          "https://github.com/googleapis/google-cloud-python/commit/037092e2b121be6d248c710ff3d031e46b8a8451",
+          "https://github.com/googleapis/google-cloud-python/commit/6f8a7e79629e624a0016dffb820706db61103f55"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Linux release and presubmit wheels are built by `packages/google-crc32c/scripts/manylinux/build.sh`, which initializes the `google/crc32c` git submodule and runs `packages/google-crc32c/scripts/manylinux/build_on_centos.sh` inside PyPA manylinux containers (`quay.io/pypa/manylinux2014_x86_64`, then `quay.io/pypa/manylinux2014_aarch64` via QEMU). `build_on_centos.sh` installs `openssl-devel`, installs `cmake >= 3.12.0` and `scripts/dev-requirements.txt` (`auditwheel`, `setuptools`, `wheel`), compiles `libcrc32c.so` with CMake (`-DCMAKE_BUILD_TYPE=Release -DCRC32C_BUILD_TESTS=no -DCRC32C_BUILD_BENCHMARKS=no -DBUILD_SHARED_LIBS=yes -DCMAKE_POLICY_VERSION_MINIMUM=3.12`), builds wheels for every CPython version in `scripts/python_versions.yaml` (`3.11` through `3.15`) with `CRC32C_PURE_PYTHON=0`, repairs them with `auditwheel repair`, installs each wheel in a fresh venv, and runs `scripts/check_crc32c_extension.py` and `pytest tests`.\n\nAfterward, `build.sh` runs `packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh` in `manylinux2014_x86_64` to verify every expected ABI/architecture wheel exists and passes `twine check`. Kokoro release (`.kokoro/release/crc32c/linux/linux_wheel.cfg` and `common.cfg`) exports `wheels/*.whl` to GCS for the OSS Exit Gate pipeline to publish to PyPI. GitHub Actions `.github/workflows/unittest.yml` runs `nox -s unit` with `CRC32C_PURE_PYTHON=1` (pure-Python fallback only) and does not build C-extension wheels.",
+      "build_systems": [
+        "setuptools",
+        "cmake",
+        "manylinux"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 1.9.1 (https://pypi.org/pypi/google-crc32c/json) publishes 30 wheels (cp310..cp315 for manylinux2014_x86_64, manylinux2014_aarch64, macosx_12_0_x86_64, macosx_12_0_arm64, win_amd64) and google_crc32c-1.9.1.tar.gz, with 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "google-crc32c",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/google-crc32c/"
+        },
+        {
+          "evidence": "GitHub Releases for google-crc32c-v1.9.1 (created by release-please) publish changelog notes and source tarballs only; binary wheels are published exclusively to PyPI via Kokoro and OSS Exit Gate.",
+          "kind": "github_release",
+          "name": "googleapis/google-cloud-python (google-crc32c-v*)",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/googleapis/google-cloud-python/releases/tag/google-crc32c-v1.9.1"
+        }
+      ],
+      "riscv64_toolchain": "Official PyPA `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based, glibc 2.39) provides GCC, `dnf`, and CPython 3.11 through 3.15 under `/opt/python/cp311-cp311` .. `cp315-cp315`. `manylinux2014` (CentOS 7) and `manylinux_2_28` (AlmaLinux 8) do not exist for `riscv64`.\n\nAll Python build, repair, validation, and test dependencies are available on public PyPI for `linux/riscv64` without `pypi.riseproject.dev`: `cmake 4.5.1` publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`; `auditwheel 6.8.2`, `setuptools 84.2.1`, `wheel 0.48.0`, `pytest 9.2.0`, `twine 7.0.0`, and `pkginfo 2.0` all publish pure-Python `py3-none-any` wheels.\n\nVerified locally in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, GCC 13.3.0, CMake 3.28.3, Python 3.12.3): `google/crc32c` at `02e65f4fd3065d27b2e29324800ca6d04df16126` compiled cleanly to `libcrc32c.so` (portable scalar path, SSE4.2 and ARM64 disabled), `CRC32C_PURE_PYTHON=0 pip wheel .` built `google_crc32c-1.9.1-cp312-cp312-linux_riscv64.whl`, `google_crc32c.implementation == 'c'`, `scripts/check_crc32c_extension.py` succeeded, and `pytest -v tests` reported `184 passed, 4 skipped`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        "packages/google-crc32c/scripts/manylinux/build.sh",
+        "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+        "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh",
+        "packages/google-crc32c/README.md",
+        ".github/workflows/google-crc32c-riscv64-wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the bounded `configuration_integration` changes on the fork branch `riscv64-dev`.",
+        "Verify `manylinux_2_39_riscv64` wheel builds, `auditwheel repair`, `twine check`, `check_crc32c_extension.py`, and `pytest` across Python 3.11-3.15 in CI.",
+        "Open the upstream PR against `googleapis/google-cloud-python` referencing `Fixes #16517` with a Conventional Commit title `feat(crc32c): add riscv64 manylinux wheel builds`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`build.sh` drives all Linux wheel builds for both Kokoro presubmit and release; it needs `tonistiigi/binfmt --install arm64,riscv64` (replacing `hypriot/qemu-register`) and a `quay.io/pypa/manylinux_2_39_riscv64` container step with `CRC32C_PURE_PYTHON=0`. `build_on_centos.sh` needs `dnf`/`yum` portability for AlmaLinux/RockyLinux 10 (`manylinux_2_39_riscv64`) while preserving `manylinux2014` compatibility.",
+          "paths": [
+            "packages/google-crc32c/scripts/manylinux/build.sh",
+            "packages/google-crc32c/scripts/manylinux/build_on_centos.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`build_on_centos.sh` already installs each repaired wheel into a fresh venv and runs `scripts/check_crc32c_extension.py` and `pytest` with `${ABI_TAG}_${ARCH}_sponge_log.xml` output. Because Kokoro presubmit does not run on forks and `.github/workflows/unittest.yml` only tests `CRC32C_PURE_PYTHON=1`, adding `.github/workflows/google-crc32c-riscv64-wheels.yml` provides public PR and fork CI verification of `manylinux_2_39_riscv64` wheel builds and tests.",
+          "paths": [
+            "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+            ".github/workflows/google-crc32c-riscv64-wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`publish_python_wheel.sh` validates built wheels before Kokoro exports `wheels/*.whl` to GCS for the OSS Exit Gate release pipeline; `riscv64` must be added to `for ARCH in x86_64 aarch64`. `.kokoro/release/crc32c/linux/common.cfg` and `linux_wheel.cfg` already glob `wheels/*.whl` and `**/*sponge_log.xml` and require no changes.",
+          "paths": [
+            "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`packages/google-crc32c/pyproject.toml`, `setup.cfg`, and `setup.py` are already architecture-neutral (`setuptools.Extension` linking `crc32c` with `CRC32C_PURE_PYTHON=0` override) and target Python 3.11-3.15; no packaging metadata changes are required for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`packages/google-crc32c/README.md` enumerates published Linux wheel platforms (`manylinux2010` x86_64/i686, `manylinux2014` aarch64) and should be updated to include `manylinux_2_39` `riscv64`.",
+          "paths": [
+            "packages/google-crc32c/README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`packages/google-crc32c/src/google_crc32c/_crc32c.c` is portable CPython C-API code with no architecture conditionals, and the pinned `google/crc32c` submodule (`02e65f4fd3065d27b2e29324800ca6d04df16126`) builds cleanly on `linux/riscv64` using its portable scalar path (verified in Docker: 184 passed, 4 skipped).",
+          "paths": []
+        }
+      ],
+      "rationale": "`google-crc32c` is a Level-0 package with zero runtime dependencies that unblocks 8 downstream `python-wheels` ports (and 20 direct reverse dependents in the package graph including `google-cloud-storage`, `google-resumable-media`, `google-cloud-bigtable`, `bigframes`, and `zarr`). Latest PyPI release `1.9.1` publishes wheels for `manylinux2014_x86_64`, `manylinux2014_aarch64`, `macosx_12_0_x86_64`, `macosx_12_0_arm64`, and `win_amd64`, but zero `riscv64` wheels.\n\nWe verified in Docker (`linux/riscv64`) that `google/crc32c` (`02e65f4fd3065d27b2e29324800ca6d04df16126`) and `google-crc32c` (`1.9.1` on `main`) build cleanly as a C extension wheel (`implementation == 'c'`) and pass `184 passed, 4 skipped` in `pytest` with zero source changes. Every build and test dependency (`cmake 4.5.1` with `manylinux_2_31_riscv64` wheel, plus pure-Python `auditwheel`, `setuptools`, `wheel`, `pytest`, `twine`, `pkginfo`) is available on public PyPI, requiring no `pypi.riseproject.dev` index.\n\nUpstream architecture precedent (`googleapis/python-crc32c#39` and `#61`, plus current `packages/google-crc32c/scripts/manylinux/build.sh`) uses a single x86_64 Linux host running sequential PyPA manylinux Docker containers with QEMU user-mode emulation for non-x86_64 targets (`aarch64`). Official releases are cut by Kokoro (`.kokoro/release/crc32c/linux/linux_wheel.cfg` -> `build.sh` -> `.kokoro/release/crc32c/linux/common.cfg` exporting `wheels/*.whl` to GCS for OSS Exit Gate). Because `manylinux2014` and `manylinux_2_28` have no `riscv64` image, `riscv64` must use the official PyPA `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10) image, which provides CPython 3.11-3.15 matching `scripts/python_versions.yaml`.\n\nThe stale open PR `#16559` (from April 2026) conflicts with the Sept-Nov 2026 release script overhaul (`#18400`, `#18453`, `#18877`), puts its GitHub Actions workflow in an invalid nested path, leaves legacy `hypriot/qemu-register` (which lacks `riscv64` binfmt), omits `CRC32C_PURE_PYTHON=0`, and skips `publish_python_wheel.sh` validation. A clean `configuration_integration` patch addresses all of these:\n- Replace `hypriot/qemu-register` in `packages/google-crc32c/scripts/manylinux/build.sh` with `tonistiigi/binfmt --install arm64,riscv64` and add a `quay.io/pypa/manylinux_2_39_riscv64` build step with `--env CRC32C_PURE_PYTHON=0`.\n- Update `packages/google-crc32c/scripts/manylinux/build_on_centos.sh` so package installation works with both `dnf` (AlmaLinux/RockyLinux 10 in `manylinux_2_39_riscv64`) and `yum` (CentOS 7 in `manylinux2014`), and verify `cmake` wheel installation.\n- Add `riscv64` to the `for ARCH in x86_64 aarch64` wheel presence check in `packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh`.\n- Update `packages/google-crc32c/README.md` to document `manylinux_2_39` `riscv64` Linux wheels.\n- Add a path-filtered GitHub Actions workflow `.github/workflows/google-crc32c-riscv64-wheels.yml` (using SHA-pinned actions, `ubuntu-latest`, and `docker/setup-qemu-action` for `riscv64`) so `riscv64` manylinux wheel builds and tests are verified on forks and upstream PRs.\n\nMain risks: (1) QEMU emulation time for 5 CPython versions (3.11-3.15) on `ubuntu-latest` and Kokoro Linux workers (mitigated by `google/crc32c` compiling in seconds and `_crc32c.c` being a single small C file); (2) maintainers may prefer not to add a new GitHub Actions workflow if Kokoro presubmit covers `build.sh` internally, in which case the workflow can be dropped cleanly on review without affecting Kokoro release builds.",
+      "required_changes": [
+        "Replace `hypriot/qemu-register` with `tonistiigi/binfmt --install arm64,riscv64` and add a `quay.io/pypa/manylinux_2_39_riscv64` build invocation (with `CRC32C_PURE_PYTHON=0`) in `packages/google-crc32c/scripts/manylinux/build.sh`.",
+        "Make `openssl-devel` installation in `packages/google-crc32c/scripts/manylinux/build_on_centos.sh` work on both `dnf` (`manylinux_2_39_riscv64`) and `yum` (`manylinux2014`).",
+        "Add `riscv64` to the `ARCH` validation loop in `packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh`.",
+        "Update the Linux wheels section of `packages/google-crc32c/README.md` to list `manylinux_2_39` `riscv64`.",
+        "Add a path-filtered `.github/workflows/google-crc32c-riscv64-wheels.yml` workflow to build, repair, and test `manylinux_2_39_riscv64` wheels on PRs touching `packages/google-crc32c/**`."
+      ],
+      "why": [
+        "`google-crc32c 1.9.1` publishes no `riscv64` wheel on PyPI, yet builds and passes 184 tests natively on `linux/riscv64` with zero source changes.",
+        "All build, repair, and test dependencies (`cmake`, `auditwheel`, `setuptools`, `wheel`, `pytest`, `twine`) are on public PyPI for `riscv64`.",
+        "Maintainers invited a `google-cloud-python` PR (`googleapis/python-crc32c#337`) and the existing open PR `#16559` is stale and broken against `main`.",
+        "A bounded `configuration_integration` patch extends `scripts/manylinux/` to build, test, and validate `manylinux_2_39_riscv64` wheels for Kokoro/Exit Gate."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Google Cloud Developers & Practitioners blog channel for any google-crc32c or Python client library riscv64 announcements."
+        },
+        "findings": "No Google Cloud blog post addresses `google-crc32c` `riscv64` wheel support or states any restriction on adding `riscv64` manylinux wheels.",
+        "queries": [
+          "pi-web-access fetch_content on https://cloud.google.com/blog/topics/developers-practitioners"
+        ],
+        "sources": [
+          {
+            "finding": "Google Cloud developer blog focuses on cloud services and developer tooling; no posts discuss `google-crc32c` architecture wheel policies or `riscv64` support.",
+            "url": "https://cloud.google.com/blog/topics/developers-practitioners"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 18 workflows in fork/.github/workflows/, all Kokoro presubmit and release configs for crc32c, and complete commit history of packages/google-crc32c/scripts/manylinux and .kokoro/release/crc32c in google-cloud-python."
+        },
+        "findings": "Official `google-crc32c` Linux wheels are built in Google-internal Kokoro (`.kokoro/presubmit/linux/presubmit-linux.cfg` and `.kokoro/release/crc32c/linux/linux_wheel.cfg`), both of which execute `packages/google-crc32c/scripts/manylinux/build.sh`. Architecture precedent is a single x86_64 Linux host running sequential manylinux Docker containers with QEMU user-mode emulation for non-x86_64 architectures (`aarch64`). Because Kokoro does not run on external GitHub forks, `.github/workflows/unittest.yml` only exercises the pure-Python fallback (`CRC32C_PURE_PYTHON=1`) on PRs. Adding a path-filtered GitHub Actions workflow `.github/workflows/google-crc32c-riscv64-wheels.yml` (using `ubuntu-latest` + `docker/setup-qemu-action` for `riscv64` + `quay.io/pypa/manylinux_2_39_riscv64`, without fork guards) gives public CI verification on both forks and upstream PRs.",
+        "queries": [
+          "Inspect fork/.github/workflows/*, fork/.kokoro/release/crc32c/*, fork/.kokoro/presubmit/linux/presubmit-linux.cfg",
+          "github-authenticated list_commits on packages/google-crc32c/scripts/manylinux and .kokoro/release/crc32c",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) on googleapis/google-cloud-python"
+        ],
+        "sources": [
+          {
+            "finding": "Runs `quay.io/pypa/manylinux2014_x86_64`, `hypriot/qemu-register`, `quay.io/pypa/manylinux2014_aarch64`, and `publish_python_wheel.sh` sequentially on a single Linux host.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/packages/google-crc32c/scripts/manylinux/build.sh"
+          },
+          {
+            "finding": "Kokoro release exports `github/google-cloud-python/packages/google-crc32c/wheels/*.whl` and `**/*sponge_log.xml` to GCS for OSS Exit Gate publishing; no `.kokoro/` edit is needed for additional architectures.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.kokoro/release/crc32c/linux/common.cfg"
+          },
+          {
+            "finding": "PR `#18877` (2026-11-04) retired direct `twine upload` from Kokoro workers; `publish_python_wheel.sh` now validates wheels for every ABI and architecture and runs `twine check` before Exit Gate aggregation.",
+            "url": "https://github.com/googleapis/google-cloud-python/commit/36302972f9c8ed60a2f3755da85ca242058a5310"
+          },
+          {
+            "finding": "GitHub Actions PR workflow runs `nox -s unit` (with `CRC32C_PURE_PYTHON=1`, pure-Python fallback) on `ubuntu-22.04` for Python 3.10-3.15; no fork guard blocks `unittest.yml`, whereas `main.yml` and post-submit jobs have `github.repository == 'googleapis/google-cloud-python'` guards.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/.github/workflows/unittest.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository-root and package-level contributing, building, support, and README docs in fork/, plus PyPA manylinux documentation for manylinux_2_39_riscv64."
+        },
+        "findings": "Repository and package documentation clearly define the wheel build workflow (`scripts/manylinux/build.sh`), the Google CLA and Conventional Commits requirements, and the supported Python versions (`scripts/python_versions.yaml`, `pyproject.toml`, `setup.cfg`: Python 3.11-3.15). `packages/google-crc32c/README.md` enumerates published Linux wheel platforms and is the documentation file to update for `manylinux_2_39` `riscv64`. PyPA's `manylinux` README confirms `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based) is the official `manylinux` image for `riscv64`.",
+        "highlights": [
+          "`packages/google-crc32c/BUILDING.md` and `README.md` document `./scripts/manylinux/build.sh` and the published Linux wheel architectures (`x86_64`, `aarch64`).",
+          "`CONTRIBUTING.rst` requires a signed Google CLA (`cla/google`), Conventional Commit titles, and passing `nox` lint/unit checks.",
+          "PyPA's `manylinux` docs confirm `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10) is the official manylinux image for `riscv64`."
+        ],
+        "queries": [
+          "Read fork/CONTRIBUTING.rst, fork/.github/CONTRIBUTING.md, fork/SUPPORT.md, fork/README.rst",
+          "Read fork/packages/google-crc32c/README.md, BUILDING.md, CONTRIBUTING.rst",
+          "Read pypa/manylinux README.rst and docker/Dockerfile for manylinux_2_39_riscv64 details"
+        ],
+        "sources": [
+          {
+            "finding": "Documents published Linux wheels (`manylinux2010` x86_64/i686 and `manylinux2014` aarch64); should be updated when `manylinux_2_39` `riscv64` wheels are added.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/packages/google-crc32c/README.md"
+          },
+          {
+            "finding": "Documents local wheel building with `./scripts/manylinux/build.sh`, recursive submodule checkout, and verification via `scripts/check_crc32c_extension.py`.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/packages/google-crc32c/BUILDING.md"
+          },
+          {
+            "finding": "Requires Google CLA signature (`cla/google` check), Conventional Commits (`conventionalcommits.org` check), `nox -s lint`/`format`/`unit`, and 100% statement coverage on Python source changes.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Confirms `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based, glibc 2.39) is the official PyPA manylinux image for `riscv64`, supporting Debian 13+, Ubuntu 24.04+, and RHEL 10+.",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full directory listing of riseproject-dev/sw-ecosystem/project-reports and full projects.yml."
+        },
+        "findings": "No `sw-ecosystem` project report exists for `googleapis/google-cloud-python` or `google-crc32c`. The related report `project-reports/crc32c.md` covers the underlying C++ library `google/crc32c`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports/` and searching `projects.yml` for `google-cloud-python`, `google-crc32c`, `python-crc32c`, and `crc32c`: no report exists for `googleapis/google-cloud-python` or `google-crc32c` (only `project-reports/crc32c.md` for `google/crc32c`).",
+        "queries": [
+          "github-authenticated get_file_contents(path='project-reports') on riseproject-dev/sw-ecosystem",
+          "github-authenticated get_file_contents(path='projects.yml') on riseproject-dev/sw-ecosystem and search for google-crc32c, google-cloud-python, python-crc32c, crc32c",
+          "github-authenticated get_file_contents(path='project-reports/crc32c.md') on riseproject-dev/sw-ecosystem"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no entry for `googleapis/google-cloud-python`, `google-crc32c`, or `googleapis/python-crc32c`; the only matching substring entry is `crc32c` pointing to `https://github.com/google/crc32c`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Covers the separate C++ library `google/crc32c` (which `google-crc32c` vendors as a git submodule), confirming its portable scalar fallback works on `riscv64` while hardware acceleration is x86-64/ARM64 only.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/crc32c.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative support, README, and contributing documents in googleapis/google-cloud-python for mailing lists, Google Groups, or forums."
+        },
+        "findings": "No public project mailing list exists for `googleapis/google-cloud-python` or `google-crc32c`; all community discussion is conducted on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project documents (`SUPPORT.md`, `CONTRIBUTING.rst`, `README.rst`) list GitHub Issues and Google Cloud Support as the only communication channels and define no mailing list or public forum for `google-cloud-python` or `google-crc32c`.",
+        "queries": [
+          "Read fork/SUPPORT.md, fork/README.rst, fork/CONTRIBUTING.rst, and fork/packages/google-crc32c/README.md for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all client library bugs, feature requests, and support discussions to GitHub Issues (`googleapis/google-cloud-python/issues`) or Google Cloud Customer Care; lists no mailing list.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/SUPPORT.md"
+          },
+          {
+            "finding": "Directs all contribution discussions to GitHub issues and pull requests; references no mailing list or Google Group.",
+            "url": "https://github.com/googleapis/google-cloud-python/blob/main/CONTRIBUTING.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All recent PR reviews touching packages/google-crc32c/scripts/manylinux/, .kokoro/release/crc32c/, and packages/google-crc32c/ in googleapis/google-cloud-python, plus CODEOWNERS and python-crc32c#337."
+        },
+        "findings": "Active maintainers for `packages/google-crc32c/` and its release scripts are `@daniel-sanche`, `@ohmayr`, `@parthea`, `@chalmerlowe`, and `@hj690` under `@googleapis/cloud-sdk-python-team` (`.github/CODEOWNERS`). Recent reviews on `#18400`, `#18416`, `#18453`, and `#18877` establish clear constraints:\n- Keep `scripts/python_versions.yaml` as the single source of truth for CPython versions (currently 3.11-3.15).\n- Always set `CRC32C_PURE_PYTHON=0` in wheel builds so compilation failures never silently produce pure-Python wheels.\n- Validate every built ABI and architecture in `publish_python_wheel.sh` and run `twine check` inside the isolated container venv (avoiding host `apt`/PPA mutations).\n- Quote shell variables cleanly, support single-version `BUILD_PYTHON` overrides, and generate JUnit XML logs (`${ABI_TAG}_${ARCH}_sponge_log.xml`).",
+        "highlights": [
+          "`@daniel-sanche` and `@ohmayr` review `packages/google-crc32c/scripts/manylinux/` under `@googleapis/cloud-sdk-python-team`.",
+          "Reviews on `#18400`, `#18453`, and `#18877` require `python_versions.yaml` as single source of truth, `CRC32C_PURE_PYTHON=0`, per-arch wheel validation in `publish_python_wheel.sh`, and no host `apt` changes.",
+          "`@parthea` explicitly invited re-opening the `riscv64` wheel PR in `googleapis/google-cloud-python` when closing `googleapis/python-crc32c#337`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments) on googleapis/google-cloud-python#18877, #18453, #18416, #18400, #19625, #19628",
+          "github-authenticated pull_request_read(get_comments) on googleapis/python-crc32c#337",
+          "Read fork/.github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "`@daniel-sanche` approved `#18877` (`@ohmayr` author) refactoring `scripts/manylinux/build.sh` and `publish_python_wheel.sh` for OSS Exit Gate; review feedback emphasized proper shell variable quoting and clean Docker `--env` usage.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/18877#pullrequestreview-5760318684"
+          },
+          {
+            "finding": "`@daniel-sanche` approved `#18453` (`@hj690` author) moving `publish_python_wheel.sh` into an isolated Python 3.12 venv inside the manylinux container to avoid host distro dependencies.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/18453#pullrequestreview-5306984264"
+          },
+          {
+            "finding": "`@ohmayr` approved `#18400` (`@daniel-sanche` author) centralizing Python versions in `scripts/python_versions.yaml`, enforcing `CRC32C_PURE_PYTHON=0` in Kokoro, and validating every expected wheel with `twine check`.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/18400#pullrequestreview-5250376851"
+          },
+          {
+            "finding": "`@parthea` closed `googleapis/python-crc32c#337` due to the monorepo migration and invited opening the riscv64 wheel PR in `googleapis/google-cloud-python`.",
+            "url": "https://github.com/googleapis/python-crc32c/pull/337#issuecomment-4172740700"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Latest public PyPI release of google-crc32c (1.9.1) and all build/test/validation dependencies, RISE PyPI index, and GitHub Releases in both googleapis/google-cloud-python and archived googleapis/python-crc32c."
+        },
+        "findings": "Public PyPI `google-crc32c 1.9.1` ships no `riscv64` wheels. All build, repair, validation, and test dependencies (`cmake`, `auditwheel`, `setuptools`, `wheel`, `pytest`, `twine`, `pkginfo`) are available on public PyPI for `linux/riscv64` (either as `manylinux_2_31_riscv64` wheels for `cmake` or pure-Python `py3-none-any` wheels), so upstream CI and Kokoro need neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true`. Official release artifacts are exported from Kokoro to GCS and published to PyPI by Google's OSS Exit Gate pipeline.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/google-crc32c/json, cmake/json, auditwheel/json, setuptools/json, wheel/json, pytest/json, twine/json, pkginfo/json",
+          "Fetch https://pypi.riseproject.dev/simple/google-crc32c/",
+          "github-authenticated get_release_by_tag(google-crc32c-v1.9.1) on googleapis/google-cloud-python",
+          "github-authenticated list_releases on googleapis/python-crc32c"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.9.1` publishes 30 wheels (`cp310`-`cp315` x `manylinux2014_x86_64`, `manylinux2014_aarch64`, `macosx_12_0_x86_64`, `macosx_12_0_arm64`, `win_amd64`) plus `google_crc32c-1.9.1.tar.gz`; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/google-crc32c/json"
+          },
+          {
+            "finding": "RISE index currently hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `google-crc32c` `1.8.0`, `1.9.0`, and `1.9.1`.",
+            "url": "https://pypi.riseproject.dev/simple/google-crc32c/"
+          },
+          {
+            "finding": "`cmake 4.5.1` on public PyPI publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl`, so `pip install 'cmake >= 3.12.0'` resolves natively on `riscv64` without compiling CMake.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "Monorepo release tag `google-crc32c-v1.9.1` (2026-12-03) confirms releases are actively cut from `googleapis/google-cloud-python`.",
+            "url": "https://github.com/googleapis/google-cloud-python/releases/tag/google-crc32c-v1.9.1"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (5 conversation items, 0 prior plans, 0 prior attempts), issue comments (0 comments), and linked downstream python-wheels recipe."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#11` has no follow-up comments and no prior plans or worker attempts in `history.json`. It requests upstreaming `riscv64` support for `google-crc32c` in `googleapis/google-cloud-python`. The linked downstream recipe in `riseproject-dev/python-wheels` already demonstrates clean `riscv64` builds for versions `1.8.0`, `1.9.0`, and `1.9.1` using the standard CMake build of the `google/crc32c` submodule and `CRC32C_PURE_PYTHON=0`.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#11",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-google-crc32c.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority) targeting `googleapis/google-cloud-python` package `google-crc32c`, identifying it as a Level-0 riscv64 upstreaming candidate that unblocks 8 downstream python-wheels ports and needs no `pypi.riseproject.dev` index.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/11"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `google-crc32c` from `googleapis/google-cloud-python` tag `google-crc32c-v{version}` with recursive submodules, CMake `-DCMAKE_POLICY_VERSION_MINIMUM=3.12`, `CRC32C_PURE_PYTHON=0`, and tests with `pytest` and `implementation == 'c'`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-google-crc32c.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete issue listing of archived googleapis/python-crc32c (54 closed, 0 open), complete open api: storage issues in googleapis/google-cloud-python (28 issues), and full read of #16517, #16520, #16516, and python-crc32c#39."
+        },
+        "findings": "There is an active upstream feature request `#16517` (`Add riscv64 (RISC-V) manylinux wheel builds`) transferred to `googleapis/google-cloud-python` by `@parthea` after the monorepo migration. No maintainer has rejected `riscv64` support. Historical issue `googleapis/python-crc32c#39` shows maintainers previously welcomed community contributions adding Linux architecture wheel builds (`aarch64`) via QEMU in `scripts/manylinux/build.sh`.",
+        "queries": [
+          "github-authenticated issue_read(get, get_comments) on googleapis/google-cloud-python#16517",
+          "github-authenticated list_issues(labels=['api: storage'], state='OPEN') on googleapis/google-cloud-python",
+          "github-authenticated issue_read(get, get_comments) on googleapis/google-cloud-python#16520 and #16516",
+          "github-authenticated list_issues(state='OPEN' and 'CLOSED') on googleapis/python-crc32c (all 54 closed, 0 open)",
+          "github-authenticated issue_read(get, get_comments) on googleapis/python-crc32c#39"
+        ],
+        "sources": [
+          {
+            "finding": "Open feature request `Add riscv64 (RISC-V) manylinux wheel builds` opened by `@gounthar` on 2026-03-18 and transferred from `googleapis/python-crc32c` by `@parthea` on 2026-04-01 (`type: feature request`, `api: storage`, `priority: p3`).",
+            "url": "https://github.com/googleapis/google-cloud-python/issues/16517"
+          },
+          {
+            "finding": "Tracks post-monorepo-migration Kokoro release setup for `google-crc32c` (`@ohmayr`, `@daniel-sanche`); releases were later re-enabled and `1.9.0`/`1.9.1` shipped from `google-cloud-python`.",
+            "url": "https://github.com/googleapis/google-cloud-python/issues/16520"
+          },
+          {
+            "finding": "Open feature request for `win_arm64` wheels on `google-crc32c`; notes that wheel builds run in internal Kokoro rather than GitHub Actions.",
+            "url": "https://github.com/googleapis/google-cloud-python/issues/16516"
+          },
+          {
+            "finding": "Historical precedent for adding `manylinux2014_aarch64` wheels via QEMU in `scripts/manylinux/build.sh`, accepted and closed by `@crwilcox` via `googleapis/python-crc32c#61`.",
+            "url": "https://github.com/googleapis/python-crc32c/issues/39"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All RISC-V PRs across both googleapis/google-cloud-python and archived googleapis/python-crc32c, plus recent crc32c build/release PRs (#18400, #18416, #18453, #18877, #19625, #19628) and historical aarch64/cibuildwheel PRs (#61, #103)."
+        },
+        "findings": "An open community PR `#16559` by `@gounthar` (following `googleapis/python-crc32c#337`, where `@parthea` invited a PR in `google-cloud-python`) has sat untouched since April 2026 and is broken against current `main`. Specifically, `#16559`: (a) places its workflow at `packages/google-crc32c/.github/workflows/riscv64-wheels.yml`, which GitHub Actions ignores; (b) conflicts with the Sept-Nov 2026 release script overhaul (`#18400`, `#18453`, `#18877`); (c) leaves `hypriot/qemu-register` in `build.sh`, which does not register `riscv64` binfmt; (d) does not pass `CRC32C_PURE_PYTHON=0` to the `riscv64` container; (e) does not update `publish_python_wheel.sh` to validate `riscv64` wheels; and (f) does not ensure `dnf`/`yum` compatibility on `manylinux_2_39_riscv64`. A clean, tested PR against current `main` can supersede `#16559` and resolve `#16517`.",
+        "queries": [
+          "github-authenticated search_pull_requests(query='riscv OR riscv64') on googleapis/google-cloud-python",
+          "github-authenticated search_pull_requests(query='crc32c') on googleapis/google-cloud-python",
+          "github-authenticated pull_request_read(get, get_diff, get_comments, get_reviews, get_review_comments, get_check_runs) on googleapis/google-cloud-python#16559",
+          "github-authenticated search_pull_requests(query='riscv OR riscv64 OR aarch64 OR manylinux OR musllinux OR cibuildwheel') on googleapis/python-crc32c",
+          "github-authenticated pull_request_read on googleapis/python-crc32c#337, #61, #103"
+        ],
+        "sources": [
+          {
+            "finding": "Open, unreviewed PR by `@gounthar` (2026-04-05) attempting to add `manylinux_2_39_riscv64` wheel builds; stale for 8+ months with merge conflicts against `#18400`/`#18877`, puts its GitHub Actions workflow in an invalid nested path `packages/google-crc32c/.github/workflows/riscv64-wheels.yml`, leaves legacy `hypriot/qemu-register`, omits `riscv64` from `publish_python_wheel.sh`, and does not guard `yum` vs `dnf`.",
+            "url": "https://github.com/googleapis/google-cloud-python/pull/16559"
+          },
+          {
+            "finding": "Predecessor PR by `@gounthar` (2026-03-18) closed by `@parthea` on 2026-04-01 with explicit invitation: 'Please could you open a new PR in https://github.com/googleapis/google-cloud-python?'.",
+            "url": "https://github.com/googleapis/python-crc32c/pull/337"
+          },
+          {
+            "finding": "Merged PR adding `manylinux2014_aarch64` wheels to `scripts/manylinux/build.sh` using QEMU emulation on the shared Linux build host.",
+            "url": "https://github.com/googleapis/python-crc32c/pull/61"
+          },
+          {
+            "finding": "Historical PR that briefly introduced `cibuildwheel` in 2021; `google-crc32c` subsequently standardized on Kokoro + `scripts/manylinux/build.sh` for official Linux wheel releases.",
+            "url": "https://github.com/googleapis/python-crc32c/pull/103"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Google Cloud Python documentation portal, Python Client Libraries reference index, and PyPI project page for google-crc32c."
+        },
+        "findings": "The official Google Cloud Python documentation portal (`cloud.google.com/python/docs`) and client library reference index impose no policy against `riscv64` wheels. The PyPI project page for `google-crc32c` mirrors `packages/google-crc32c/README.md` and confirms no `riscv64` wheel is currently published.",
+        "queries": [
+          "pi-web-access fetch_content on https://cloud.google.com/python/docs",
+          "pi-web-access fetch_content on https://docs.cloud.google.com/python/docs/reference.md.txt",
+          "pi-web-access fetch_content on https://pypi.org/project/google-crc32c/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Google Cloud Python documentation portal links to setup guides and the Python client library reference index; no architecture-specific wheel policy or RISC-V restriction is stated.",
+            "url": "https://cloud.google.com/python/docs"
+          },
+          {
+            "finding": "Lists all Python Google Cloud Client Libraries and their documentation links; `google-crc32c` is documented via its GitHub README and PyPI page.",
+            "url": "https://docs.cloud.google.com/python/docs/reference.md.txt"
+          },
+          {
+            "finding": "PyPI project page renders `packages/google-crc32c/README.md` and lists release `1.9.1` with wheels for `x86_64`, `aarch64`, macOS, and Windows only.",
+            "url": "https://pypi.org/project/google-crc32c/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`google-crc32c` (currently `1.9.1` on PyPI and `main`, targeting CPython 3.11 through 3.15 after Python 3.10 was dropped in `#19625` and `#19628`) is a Python wrapper around the `google/crc32c` C++ library submodule (`packages/google-crc32c/google_crc32c`, pinned at `02e65f4fd3065d27b2e29324800ca6d04df16126`). It was migrated from the archived `googleapis/python-crc32c` repository into `googleapis/google-cloud-python/packages/google-crc32c/` in April 2026.\n\nPublic PyPI `google-crc32c 1.9.1` publishes 30 binary wheels across `manylinux2014_x86_64`, `manylinux2014_aarch64`, `macosx_12_0_x86_64`, `macosx_12_0_arm64`, and `win_amd64`, plus an sdist, with zero `riscv64` wheels. RISE currently builds and hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels downstream on `pypi.riseproject.dev` because 8 downstream `python-wheels` ports depend on it.\n\nUpstream Linux wheel builds are driven by `packages/google-crc32c/scripts/manylinux/build.sh` (invoked by both Kokoro presubmit and Kokoro release, which exports `wheels/*.whl` to GCS for the OSS Exit Gate release pipeline). Following the existing `aarch64` precedent in `build.sh` (QEMU user-mode emulation on the single Linux host), a bounded `configuration_integration` patch can switch binfmt registration from legacy `hypriot/qemu-register` to `tonistiigi/binfmt`, add a `quay.io/pypa/manylinux_2_39_riscv64` build step, make `build_on_centos.sh` compatible with `dnf`/`yum` on AlmaLinux/RockyLinux 10, validate `riscv64` wheels in `publish_python_wheel.sh`, update `packages/google-crc32c/README.md`, and optionally add a path-filtered GitHub Actions workflow `.github/workflows/google-crc32c-riscv64-wheels.yml` for PR verification.",
+    "tracking_issue_description_digest": "acfb7e230e1a164d133b64deacdcae3d9ae59872053347b60f196413022e3295"
+  },
+  "digests": {
+    "artifact": "sha256:71b324bbb21dc43122e55be6fe1cf2d6ef6551d3808bb09d1a4ca1bc4e2b930e"
+  },
+  "evidence_id": "plan-googleapis--google-cloud-python--11-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and riscv64 Docker verification for google-crc32c in googleapis/google-cloud-python. Public PyPI 1.9.1 ships no riscv64 wheel, while the C extension and google/crc32c submodule build cleanly and pass 184 tests (4 skipped) natively on linux/riscv64 with all build/test dependencies available on public PyPI. Recommending develop (configuration_integration) to add quay.io/pypa/manylinux_2_39_riscv64 builds to packages/google-crc32c/scripts/manylinux/, validate riscv64 wheels in publish_python_wheel.sh, update packages/google-crc32c/README.md, and add a path-filtered GitHub Actions verification workflow."
+}

@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "artifact": {
+      "artifact_id": 17484367687,
+      "run_id": "50907450696"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "5386e422d962bd6ed597a03373006b4610f01873",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "5386e422d962bd6ed597a03373006b4610f01873"
+      },
+      "series": {
+        "bytes": 2011,
+        "sha256": "ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699",
+        "text": "From 53595a3fe2536a6c5d9900427a26ff0f4b1dd14c Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 15:39:34 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nBuild, test, and release Linux riscv64 wheels for CPython 3.10-3.15\nin test-and-build.yml and pypi-release.yml using cibuildwheel on\nubuntu-24.04-riscv via RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\n---\n .github/workflows/pypi-release.yml   | 4 ++++\n .github/workflows/test-and-build.yml | 4 ++++\n 2 files changed, 8 insertions(+)\n\ndiff --git a/.github/workflows/pypi-release.yml b/.github/workflows/pypi-release.yml\nindex d18afb2..ab273d5 100644\n--- a/.github/workflows/pypi-release.yml\n+++ b/.github/workflows/pypi-release.yml\n@@ -45,6 +45,10 @@ jobs:\n                     build: \"cp{310,311,312,313,314,315}-*\"\n                     CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n \n+                  - os: ubuntu-24.04-riscv\n+                    arch: riscv64\n+                    build: \"cp{310,311,312,313,314,315}-*\"\n+\n                   - os: macos-latest\n                     arch: universal2\n                     build: \"cp{310,311,312,313,314,315}-*\"\ndiff --git a/.github/workflows/test-and-build.yml b/.github/workflows/test-and-build.yml\nindex 6d4127a..d810602 100644\n--- a/.github/workflows/test-and-build.yml\n+++ b/.github/workflows/test-and-build.yml\n@@ -52,6 +52,10 @@ jobs:\n                       build: \"cp{310,311,312,313,314,315}-*\"\n                       CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n \n+                    - os: ubuntu-24.04-riscv\n+                      arch: riscv64\n+                      build: \"cp{310,311,312,313,314,315}-*\"\n+\n                     - os: macos-latest\n                       arch: universal2\n                       build: \"cp{310,311,312,313,314,315}-*\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt commit 460a242926374b9028e2242601fd22c548fd9e03 on base_sha b40e0f1c657065f16b7044e485887922f9f4c458 as commit 53595a3fe2536a6c5d9900427a26ff0f4b1dd14c on branch rewrite, preserving exact tree 76b36fc93d65fb462a76f7393d47a91b433d177e, Signed-off-by: trailer, and Rule 8 reference, and wrote the PR description filling all three AboutCode org template sections.",
+          "evidence": "git rev-parse HEAD^{tree} == 460a242926374b9028e2242601fd22c548fd9e03^{tree} (76b36fc93d65fb462a76f7393d47a91b433d177e); git diff HEAD 460a242926374b9028e2242601fd22c548fd9e03 empty; series sha256 ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699; 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "The approved non-debug commit already satisfies all AboutCode commit and reviewer expectations; omitting the {debug} commit and filling the org-level PR template cleanly passes review.",
+          "outcome": "adopted",
+          "title": "Single clean commit on rewrite branch with AboutCode PR template description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read plan.json contribution_guidelines, history.json, aboutcode-org/.github PR template, recent cyseq PRs/commits, and workflow files",
+          "why": "Verify upstream commit conventions, PR template headings and checklist, reviewer expectations, and approved commit range before rewriting."
+        },
+        {
+          "what": "Cherry-picked non-debug commit 460a242926374b9028e2242601fd22c548fd9e03 onto branch rewrite at base_sha and refined commit message wording",
+          "why": "Drop the fork-only {debug} commit 5386e422d962bd6ed597a03373006b4610f01873 while keeping the final tree identical to the approved non-debug commit and conforming to all commit rules."
+        },
+        {
+          "what": "Wrote upstream PR title and description matching aboutcode-org/.github pull_request_template.md and ran 3-reviewer independent review loop",
+          "why": "Ensure exact template compliance, honest checklist answers, factual accuracy, and zero defects before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "aboutcode-org--cyseq/149",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "9740d30be1359f2db3275b3bda897ebab24b5b3d6cc96a31a93164658c4eda94",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699 and text digest 13c11b8403d37b553cbbffdfbb8fc2bfc6f8f6953bd2ae5211513b5a50ba4701 covering commit conventions/tree equivalence, PR template compliance, and reviewer expectations/accuracy. All three returned OK with no P0, P1, or P2 findings.",
+        "text_digest": "13c11b8403d37b553cbbffdfbb8fc2bfc6f8f6953bd2ae5211513b5a50ba4701"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved non-debug commit of aboutcode-org/cyseq on base_sha b40e0f1c657065f16b7044e485887922f9f4c458 on branch rewrite (omitting the fork-only {debug} commit), prepared the upstream PR title and description following the AboutCode org PR template, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence against approved non-debug commit",
+          "evidence": "git -C fork rev-parse HEAD^{tree} and 460a242926374b9028e2242601fd22c548fd9e03^{tree} both equal 76b36fc93d65fb462a76f7393d47a91b433d177e; empty git diff.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution verification",
+          "evidence": "Subject 30 chars (<=50), capitalized, imperative, no trailing period; body lines <=67 chars (<=72); Rule 8 reference and Signed-off-by: trailer present; no {debug} commits or AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and text digest verification",
+          "evidence": "Contains ## What's changed?, ## Related issue, ## Checklist; no placeholders, no @ mentions, no U+2014; text_digest 13c11b8403d37b553cbbffdfbb8fc2bfc6f8f6953bd2ae5211513b5a50ba4701.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (round 1, 3 reviewers)",
+          "evidence": "All 3 fresh read-only reviewers (commit conventions/tree, PR template/description, reviewer expectations/accuracy) returned OK with 0 findings on series ef9d61a9dfe4f27e39cf7be1ef3b7e281b72226ab25c52576338554c1fc1f699.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "aboutcode-org--cyseq/149@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50907450696"
+    }
+  },
+  "digests": {
+    "report": "5fd0cc0a0d7bb32786eb572e40118f96ba8ea9c52ed5eb2ca925e68cf69cd5f8"
+  },
+  "evidence_id": "report-aboutcode-org--cyseq--149-r3-50907450696",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved non-debug commit of aboutcode-org/cyseq on base_sha b40e0f1c657065f16b7044e485887922f9f4c458 on branch rewrite (omitting the fork-only {debug} commit), prepared the upstream PR title and description following the AboutCode org PR template, and passed 1 round of 3-reviewer independent review cleanly."
+}

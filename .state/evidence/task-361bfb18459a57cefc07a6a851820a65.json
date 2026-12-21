@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "f91239d8f04835292188d0755b84512372ba38ac",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-361bfb18459a57cefc07a6a851820a65",
+        "path": ".state/evidence/history-361bfb18459a57cefc07a6a851820a65.json",
+        "sha256": "fcdad38253772bc8f5f40f6a14cdef16ada197dcf6e3c600b8bc8b4cb2d9f7b7"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cydifflib` `1.2.0` is a Level-0 package with zero runtime dependencies and one recorded reverse dependent (`hdx-python-utilities` `4.2.8`).\n\nComparison with checkout metadata:\n- `pyproject.toml` confirms zero `[project].dependencies` (matching the empty `direct_runtime_dependencies` in the project graph) and `requires-python = \">= 3.9\"`.\n- Build-time dependencies (`scikit-build-core>=0.11`, `Cython>=3.0.12,<3.1.0`) and CI test dependency (`pytest`) are not represented as runtime edges in the project graph, which tracks PyPI distribution `Requires-Dist` metadata; all of them were independently audited on PyPI and confirmed available as pure-Python `py3-none-any`/`py2.py3-none-any` wheels."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build.yml` defines `build_sdist` and `build_wheels_linux` (`pypa/cibuildwheel@v2.23.2`, `arch: [auto, aarch64, ppc64le, s390x]`). It must be updated to upgrade `pypa/cibuildwheel` to `v3.4.1` and add `riscv64` (with `pp39-*`/`pp310-*`/`pp311-*` exclusions). `CMakeLists.txt` and `src/cydifflib/CMakeLists.txt` contain no architecture-specific flags or checks and need no changes.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/build.yml` configures `CIBW_TEST_REQUIRES: pytest`, `CIBW_TEST_COMMAND: pytest {package}/tests`, and `CIBW_TEST_SKIP: \"{*_{aarch64,ppc64le,s390x},*musllinux_*}\"`. Adding `riscv64` to `CIBW_TEST_SKIP` matches the existing QEMU-emulated architecture policy; `tests/test_cydifflib.py` is pure Python and needs no changes.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`deploy-wheels` in `.github/workflows/build.yml` already depends on `build_wheels_linux` and downloads `pattern: artifact-*` for `pypa/gh-action-pypi-publish@v1.12.4` on `release: [published]`. Wheels uploaded by the new `riscv64` matrix jobs automatically flow into PyPI releases without modifying `deploy-wheels`.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `MANIFEST.in`, and `tools/sdist.patch` contain no `[tool.cibuildwheel]` table and no platform or architecture restrictions. All build and test dependencies are pure-Python wheels on public PyPI.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` states generically that binary wheels are provided for all common platforms and does not list CPU architectures; `CHANGELOG.md` is maintained at release time by `@maxbachmann`. No documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/cydifflib/_initialize.pyx` is portable Cython/C++17 using standard library containers (`vector`, `algorithm`, `unordered_map`) with no architecture-specific assembly, intrinsics, or `#ifdef` dispatch. Downstream `riseproject-dev/python-wheels` already compiles it for `riscv64` unmodified.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-rapidfuzz--cydifflib--146-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-rapidfuzz--cydifflib--146-r0.json",
+            "sha256": "a789f8056b1f1fb20f55dc2274247677979ee5bbedd8031df31aa0cc3f7a43d4"
+          },
+          "summary": "Planned a bounded configuration_integration contribution for rapidfuzz/CyDifflib (cydifflib) to add riscv64 Linux wheel builds in .github/workflows/build.yml by upgrading pypa/cibuildwheel from v2.23.2 to v3.4.1 and adding riscv64 to the existing shared ubuntu-latest + QEMU matrix (following ppc64le/s390x precedent). All build and test dependencies are pure-Python wheels on public PyPI, no source changes are needed, and the sole maintainer (@maxbachmann) has already welcomed riscv64 wheels in sibling repo rapidfuzz/RapidFuzz."
+        }
+      ],
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/rapidfuzz/CyDifflib\n\n### Packages\n\ncydifflib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cydifflib.yml (cibuildwheel)\n- version analysed: 1.2.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.11`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "795fb2ee627276f9665dff2f80a6b841cd452e31bccaca0c26ecde71851aa8db",
+        "id": 6703812143,
+        "number": 146,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/146"
+      }
+    },
+    "contribution_id": "rapidfuzz--cydifflib/146",
+    "dedupe_key": "rapidfuzz--cydifflib/146@g0.r1:development_patch",
+    "distributions": [
+      "cydifflib"
+    ],
+    "expected_head": "f91239d8f04835292188d0755b84512372ba38ac",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/CyDifflib",
+    "fork_name": "CyDifflib",
+    "fork_repository_id": 1506167210,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-rapidfuzz--cydifflib--146-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 146,
+    "upstream": "rapidfuzz/CyDifflib",
+    "upstream_facing": false,
+    "upstream_repository_id": 405099286
+  },
+  "digests": {
+    "task_id": "361bfb18459a57cefc07a6a851820a6579cb85a7a778eed57ce680a60c49c05e"
+  },
+  "evidence_id": "task-361bfb18459a57cefc07a6a851820a65",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task rapidfuzz--cydifflib/146@g0.r1:development_patch"
+}

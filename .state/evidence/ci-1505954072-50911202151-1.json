@@ -1,0 +1,248 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064623,
+        "name": "Python 3.12 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064710,
+        "name": "Python =3.9[build=*_pypy] @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064789,
+        "name": "Python 3.7 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064859,
+        "name": "Python 2.7 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064884,
+        "name": "Python 3.11 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064899,
+        "name": "Python 3.8 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064945,
+        "name": "Python 3.6 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156064955,
+        "name": "Python 3.7 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065045,
+        "name": "Python 3.13 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065051,
+        "name": "Python 3.6 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065056,
+        "name": "Python 3.9 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065057,
+        "name": "Python 3.11 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065093,
+        "name": "Python 3.15 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065094,
+        "name": "Python 3.10 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065098,
+        "name": "Python 3.15 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065113,
+        "name": "Python 3.12 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065128,
+        "name": "Python 3.9 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065168,
+        "name": "Python 3.14 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065196,
+        "name": "Python 3.14 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065211,
+        "name": "Python 3.8 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065311,
+        "name": "Python 3.10 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157156065916,
+        "name": "Python 3.13 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cheetah3",
+    "repository_id": 1505954072,
+    "run_attempt": 1,
+    "run_id": 50911202151,
+    "test_merge_sha": null,
+    "workflow_id": 462782460,
+    "workflow_path": ".github/workflows/test-publish.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "debug_present": false,
+  "evidence_id": "ci-1505954072-50911202151-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test-publish.yaml run 50911202151 attempt 1: passed"
+}

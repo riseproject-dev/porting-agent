@@ -1,0 +1,799 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "          else\n            echo \"linux=$(echo -n '${{ steps.all-build-identifiers.outputs.linux }}' | awk '{print $NF}')\" >> $GITHUB_OUTPUT",
+          "origin": "hand_written",
+          "path": ".github/workflows/python-distributions.yml",
+          "proposed_change": "--- a/.github/workflows/python-distributions.yml\n+++ b/.github/workflows/python-distributions.yml\n@@ -43,7 +43,8 @@ jobs:\n             echo 'windows=${{ steps.all-build-identifiers.outputs.windows }}' >> $GITHUB_OUTPUT\n             echo 'macos=${{ steps.all-build-identifiers.outputs.macos }}' >> $GITHUB_OUTPUT\n           else\n-            echo \"linux=$(echo -n '${{ steps.all-build-identifiers.outputs.linux }}' | awk '{print $NF}')\" >> $GITHUB_OUTPUT\n+            # Only build a single non-riscv64 Linux wheel on PRs; riscv64 wheels are built for main/releases\n+            echo \"linux=$(echo -n '${{ steps.all-build-identifiers.outputs.linux }}' | tr ' ' '\\n' | grep -v riscv64 | tail -1)\" >> $GITHUB_OUTPUT",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "jelmer/inquest",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pythontest.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Windows ARM64 CI support",
+          "Cross-compile macOS x86_64 wheels on arm64 runners",
+          "Restore macOS x86_64 wheel builds",
+          "Set MACOSX_DEPLOYMENT_TARGET=10.12 for x86_64 wheel builds",
+          "Add support for Python 3.15"
+        ],
+        "observations": "Commits use concise imperative subjects without trailing periods (0/120 end with a period). Most titles start with a capitalized verb (80/120) or an optional subsystem prefix like `refs:`, `server:`, `patch:`, or `ci(deps):` (40/120). Roughly two-thirds (78/120) include a short explanatory body; only 4/120 have `Signed-off-by:` trailers (not required). Recent CI/wheel PRs (`#2550`, `#2139`, `#2136`) are single-commit PRs.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "last 120 non-merge commits ending at 5e1c4f77c934e23538899d36331453b9f1a0ea2f"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 120 non-merge commits on `main` up to `5e1c4f77c934e23538899d36331453b9f1a0ea2f`.",
+            "url": "https://github.com/jelmer/dulwich/commits/5e1c4f77c934e23538899d36331453b9f1a0ea2f"
+          },
+          {
+            "finding": "Merged architecture wheel PR used a single concise imperative commit: `Add Windows ARM64 CI support`.",
+            "url": "https://github.com/jelmer/dulwich/pull/2550"
+          }
+        ],
+        "title_lengths": {
+          "max": 94,
+          "median": 51,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Requires all functionality in pure Python with optional Rust extensions, mandatory `ruff check`, `ruff format --check`, `mypy dulwich`, and `codespell` checks, unit tests for bug fixes/features, optional <= 3-line `NEWS` updates, dual Apache-2.0 OR GPL-2.0-or-later licensing, and human-owned, high-quality PRs.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/CONTRIBUTING.rst"
+          }
+        ],
+        "instructions": [
+          "Run `ruff check`, `ruff format --check`, `mypy dulwich`, and `codespell --config .codespellrc .`; these checks are mandatory for merge.",
+          "Keep PRs small, self-contained, and free of unrelated reformatting, clearly explaining why the change is useful (`https://jelmer.uk/pages/pr-advice.html`).",
+          "Where possible include concise `NEWS` entries (3 lines or less) for user-facing changes (not required for pure CI/packaging PRs like `#2550` and `#2139`).",
+          "Contributions must be licensed under Apache-2.0 OR GPL-2.0-or-later.",
+          "Do not add co-authored-by trailers for bots or trigger automated review bots on the repository."
+        ],
+        "searched": [
+          "CONTRIBUTING.rst",
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributor guide covering pure-Python policy, Rust extensions, NEWS entries, testing, ruff/mypy/codespell checks, PR submission, and licensing.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Linked from `CONTRIBUTING.rst`; details Jelmer's preferences for small, self-contained PRs with clear rationale and no unrelated reformatting.",
+            "url": "https://jelmer.uk/pages/pr-advice.html"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `CODEOWNERS`, `FUNDING.yml`, `dependabot.yml`, and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/jelmer/dulwich/tree/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github"
+          },
+          {
+            "finding": "Root directory listing and `docs/` listing contain no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/jelmer/dulwich/tree/5e1c4f77c934e23538899d36331453b9f1a0ea2f"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff minimal and limited to `pyproject.toml` and `.github/workflows/python-distributions.yml`.",
+          "Use the existing shared `ubuntu-latest` + `docker/setup-qemu-action@v4.4.0` Linux wheel topology rather than introducing custom or third-party runners.",
+          "Do not add `riscv64` jobs to `.github/workflows/pythontest.yml`.",
+          "In `python-distributions.yml`, ensure normal PRs do not pay the cost of slow QEMU `riscv64` wheel builds (mirroring the `win_arm64` PR filter from `#2550`), while building the full `riscv64` matrix on `main`, `master`, and `refs/tags/dulwich-*`.",
+          "Verify that `riscv64` wheel building actually succeeds end-to-end in CI before final submission."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@jelmer"
+            ],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, targeted `[tool.cibuildwheel]` configuration changes that follow existing architecture patterns and pass all existing CI checks without breaking other platforms.",
+                "login": "jelmer",
+                "review_urls": [
+                  "https://github.com/jelmer/dulwich/pull/2550#pullrequestreview-5679899057",
+                  "https://github.com/jelmer/dulwich/pull/2550#pullrequestreview-5765786657"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@jelmer"
+            ],
+            "path": ".github/workflows/python-distributions.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects wheel builds to use standard free GitHub-hosted runners whenever possible, to avoid adding heavy extra architecture builds to normal PRs (reserving full non-x86 matrices for `main`, `master`, and release tags), and not to add extra runner matrices to `pythontest.yml`.",
+                "login": "jelmer",
+                "review_urls": [
+                  "https://github.com/jelmer/dulwich/pull/2550#issuecomment-6558466750",
+                  "https://github.com/jelmer/dulwich/pull/2550#discussion_r4398525146"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "commits and PRs touching pyproject.toml and .github/workflows/python-distributions.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `* @jelmer` to all files including `pyproject.toml` and `.github/workflows/python-distributions.yml`.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@jelmer` reviewed and merged `#2550` touching both `pyproject.toml` and `.github/workflows/python-distributions.yml`.",
+            "url": "https://github.com/jelmer/dulwich/pull/2550"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dulwich--dulwich/161",
+    "dependency_graph": {
+      "assessment": "All required runtime and build dependencies of `dulwich` 1.2.22 are pure-Python wheels on public PyPI, and 21 indexed PyPI packages (including `poetry`, `dvc`, `conda-lock`, `reno`) depend directly on `dulwich`. The graph lists 18 direct dependencies on `dulwich/1.2.22`, matching `pyproject.toml`: 2 runtime dependencies (`urllib3>=2.2.2` and `typing-extensions>=4.6.0` for Python < 3.12) plus 16 optional-extra dependencies (`aiohttp`, `atheris`, `codespell`, `dissolve`, `fastimport`, `gpg`, `hypothesis`, `merge3`, `munkres`, `mypy`, `paramiko`, `patiencediff`, `pysequoia`, `rich`, `ruff`, `sha1dc`). Build-system dependencies (`setuptools>=77.0.0`, `setuptools-rust`, `wheel`) are not modeled as `isDirectDependencyOf` edges in the graph, so they were verified directly against `pyproject.toml`, `setup.py`, and PyPI; all are pure-Python `py3-none-any` wheels. No RISE index settings are required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/dulwich",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/dulwich/1.2.22> . } ORDER BY ?dep LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/dulwich> core:isDirectDependencyOf ?rev . } ORDER BY ?rev LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies": [
+          "urllib3",
+          "typing-extensions",
+          "aiohttp",
+          "atheris",
+          "codespell",
+          "dissolve",
+          "fastimport",
+          "gpg",
+          "hypothesis",
+          "merge3",
+          "munkres",
+          "mypy",
+          "paramiko",
+          "patiencediff",
+          "pysequoia",
+          "rich",
+          "ruff",
+          "sha1dc"
+        ],
+        "reverse_dependencies": [
+          "airflow-dbt-python/3.6.2",
+          "alita-sdk/0.5.18",
+          "comet-ml/3.59.1",
+          "conda-lock/4.1.0",
+          "dbt-metricflow/0.16.0",
+          "doccmd/2026.12.14",
+          "dvc-studio-client/0.24.0",
+          "dvc/3.67.1",
+          "farm-haystack/1.26.4.post0",
+          "kserve-storage/0.21.0",
+          "localstack-ext/2026.3.0",
+          "magic-wormhole-mailbox-server/0.8.0",
+          "magic-wormhole-transit-relay/0.5.0",
+          "magic-wormhole/0.25.0",
+          "metricflow/0.214.0",
+          "openstackdocstheme/3.7.1",
+          "poetry/2.5.3",
+          "prowler/5.55.0",
+          "reno/4.1.0",
+          "scmrepo/3.6.2",
+          "xandikos/0.4.11"
+        ],
+        "reverse_dependency_count": 21,
+        "version": "1.2.22"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Dulwich is a Python Git library with optional PyO3 Rust extensions (`_objects`, `_pack`, `_diff_tree`).",
+      "PyPI 1.2.22 ships native wheels for Linux x86_64/aarch64, macOS, Windows, and Android, plus `py3-none-any`, but no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` manylinux wheel builds in `pyproject.toml` and `python-distributions.yml`.",
+      "Upstream already builds `aarch64` wheels on shared `ubuntu-latest` with QEMU; adding `riscv64` follows that exact precedent without needing RISE index settings."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jelmer Vernooij (`@jelmer`)",
+        "role": "Creator, repository owner (`* @jelmer` in `.github/CODEOWNERS`), and primary reviewer/merger for all core, packaging, and CI changes.",
+        "sources": [
+          "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/CODEOWNERS",
+          "https://github.com/jelmer/dulwich/pull/2550",
+          "https://github.com/jelmer/dulwich/pull/2595"
+        ]
+      },
+      {
+        "name": "Mark Mikofski (`@mikofski`)",
+        "role": "CODEOWNER for `dulwich/contrib/release_robot.py` and its test only (not involved in `pyproject.toml` or `.github/workflows/`).",
+        "sources": [
+          "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/CODEOWNERS"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python builds use `setuptools>=77.0.0` (`setuptools.build_meta`) with optional `RustExtension` targets defined in `setup.py` for `crates/objects`, `crates/pack`, and `crates/diff-tree` (`PURE=true` or `--pure` builds pure-Python wheels without Rust). CI tests run in `.github/workflows/pythontest.yml` across `ubuntu-latest`, `macos-latest`, and `windows-latest` for Python 3.10 through 3.15: `ruff check .`, `ruff format --check .`, `mypy dulwich`, `python setup.py build_ext -i` (with `RUSTFLAGS=\"-D warnings\"`), `cargo test`, `codespell --config .codespellrc .`, `jelmer/inquest@main` (running `tests.test_suite`), `python -m unittest discover property_tests`, and `python -m unittest contrib.test_suite`. Release distributions are built in `.github/workflows/python-distributions.yml` using `cibuildwheel` (native wheels), `PURE=true python -m build --wheel` (pure wheel), and `python -m build --sdist` (sdist).",
+      "build_systems": [
+        "setuptools",
+        "setuptools-rust",
+        "cargo",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 1.2.22 publishes 63 wheels (manylinux_2_28_x86_64, manylinux_2_28_aarch64, macosx x86_64/arm64, win32/win_amd64/win_arm64, android arm64_v8a/x86_64 for CPython 3.10-3.15 including free-threaded 3.14t/3.15t, plus dulwich-1.2.22-py3-none-any.whl) and an sdist, with no riscv64 wheels.",
+          "kind": "pypi",
+          "name": "dulwich",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/dulwich/"
+        },
+        {
+          "evidence": "GitHub Releases publish source tags (`dulwich-1.2.22`, `dulwich-1.2.21`, etc.) without binary wheel assets; binary wheels are published solely to PyPI by `python-distributions.yml`.",
+          "kind": "github_release",
+          "name": "jelmer/dulwich",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/jelmer/dulwich/releases"
+        },
+        {
+          "evidence": "Tracking issue `riseproject-dev/porting-agent#161` notes Ubuntu 26.04 provides `python3-dulwich` on riscv64.",
+          "kind": "distribution_package",
+          "name": "python3-dulwich (Ubuntu 26.04 riscv64)",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/search?keywords=python3-dulwich"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels built by `riseproject-dev/python-wheels` for versions 1.2.13 through 1.2.17 (cp312, cp313, cp314, cp314t).",
+          "kind": "other",
+          "name": "RISE Python wheels index (dulwich)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/dulwich/"
+        }
+      ],
+      "riscv64_toolchain": "Rust target `riscv64gc-unknown-linux-gnu` is Tier 2 with host tools in Rust (installed via `rustup` in `cibuildwheel`'s `before-build` hook). All 21 crates in `Cargo.lock` (`pyo3` 0.30.1, `memchr` 2.8.3, `similar` 3.2.1, `libc` 0.2.191, `bstr`, `once_cell`, `portable-atomic`, `syn`, `quote`, `proc-macro2`, `target-lexicon`, etc.) are pure Rust or standard `libc` bindings with zero architecture-specific assembly or `-sys` native libraries. `cibuildwheel` (currently v4.x on PyPI) natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64`. All Python build and runtime dependencies (`setuptools>=77.0.0`, `setuptools-rust`, `wheel`, `cibuildwheel`, `urllib3>=2.2.2`, `typing-extensions>=4.6.0`) publish pure-Python `py3-none-any` wheels on public PyPI; `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        "pyproject.toml",
+        ".github/workflows/python-distributions.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `[tool.cibuildwheel.linux]` `archs` addition in `pyproject.toml` and verify a `manylinux_riscv64` wheel builds and passes in `python-distributions.yml` on the fork.",
+        "Add the PR-only filter in `select-build-identifiers` (mirroring `win_arm64`) for the final upstream submission so normal PRs remain fast while `main`/tags publish `riscv64` wheels.",
+        "Run `ruff check`, `ruff format --check`, `mypy dulwich`, and `codespell --config .codespellrc .` to satisfy `CONTRIBUTING.rst`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`pyproject.toml` defines `[tool.cibuildwheel.linux]` `archs = [\"auto\", \"aarch64\"]` and `before-build`; adding `\"riscv64\"` enables `manylinux_2_39_riscv64` wheel builds. `.github/workflows/python-distributions.yml` computes the matrix via `cibuildwheel --platform linux --print-build-identifiers` and selects PR identifiers in `select-build-identifiers` (needs adjustment if `riscv64` is reserved for `main`/tags per `#2550`).",
+          "paths": [
+            "pyproject.toml",
+            ".github/workflows/python-distributions.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/pythontest.yml` runs on `ubuntu-latest`, `macos-latest`, and `windows-latest`; in `#2550`, `@jelmer` explicitly asked not to add extra architecture runner rows to `pythontest.yml` due to CI resource usage.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/python-distributions.yml` downloads all `artifact-*` outputs from `build-wheels` and uploads them to PyPI via `pypa/gh-action-pypi-publish@v1.14.3` on `refs/tags/dulwich-*` pushes. No other release workflow or repository exists.",
+          "paths": [
+            ".github/workflows/python-distributions.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds the `[tool.cibuildwheel.linux]` table controlling Linux wheel architectures and container build commands; `setup.py` and `MANIFEST.in` are architecture-independent.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.rst`, `CONTRIBUTING.rst`, nor `docs/` lists supported wheel architectures, and recent wheel-architecture PRs (`#2550`, `#2139`) did not modify `NEWS` or docs.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All three Rust PyO3 crates (`crates/objects`, `crates/pack`, `crates/diff-tree`) use pure Rust (`pyo3`, `memchr`, `similar`, `libc`) with zero architecture-specific assembly, intrinsics, or `target_arch` conditionals. The sole `platform.machine()` check in `dulwich/config.py:1442` is Windows registry lookup only.",
+          "paths": []
+        }
+      ],
+      "rationale": "Dulwich publishes native Rust-accelerated wheels (`dulwich._objects`, `dulwich._pack`, `dulwich._diff_tree`) on PyPI for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), Windows (`win32`, `win_amd64`, `win_arm64`), and Android (`arm64_v8a`, `x86_64`), alongside a slower pure-Python fallback wheel (`py3-none-any`). Adding `riscv64` manylinux wheels brings Linux RISC-V to parity with Linux `aarch64` and Windows `arm64`.\n\n- **Runner topology and precedent**: `.github/workflows/python-distributions.yml` uses a shared `ubuntu-latest` host with `docker/setup-qemu-action@v4.4.0` for all Linux architectures listed in `[tool.cibuildwheel.linux]` `archs = [\"auto\", \"aarch64\"]` in `pyproject.toml`. Adding `\"riscv64\"` to `archs` follows this exact shared-host QEMU precedent without introducing custom runners (`ubuntu-24.04-riscv` is unnecessary unless QEMU fails).\n- **PR resource constraint from `#2550`**: In `#2550`, `@jelmer` explicitly asked to avoid running slow/extra non-x86 architecture builds on normal PRs (reserving `win_arm64` for `main`/`master`/tags) and rejected adding new architecture runners to `pythontest.yml`. Because `select-build-identifiers` currently picks the last Linux identifier (`awk '{print $NF}'`) on PRs, appending `riscv64` to `archs` would switch every PR's Linux wheel check to a slow QEMU `riscv64` Rust build unless `select-build-identifiers` filters out `riscv64` on PRs (mirroring the `win_arm64` filter in `#2550`).\n- **Dependency and build readiness**: Downstream `riseproject-dev/python-wheels` (`build-dulwich.yml`) already builds `dulwich` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on `quay.io/pypa/manylinux_2_39_riscv64` using upstream's unmodified `pyproject.toml` `before-build` (`yum -y install libatomic` + `rustup`). All build and runtime dependencies (`setuptools>=77.0.0`, `setuptools-rust`, `wheel`, `cibuildwheel`, `urllib3>=2.2.2`, `typing-extensions>=4.6.0`) are pure-Python wheels on public PyPI, requiring no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` changes.\n- **Risks**: QEMU user-mode Rust/PyO3 compilation on `ubuntu-latest` is slow (a local Docker `linux/riscv64` `cargo test` check timed out at 5 minutes during crate compilation), so development CI on the fork must verify that a `manylinux_riscv64` wheel job completes well within GitHub Actions' job timeout and that `yum -y install libatomic` works in `cibuildwheel`'s default `manylinux_2_39_riscv64` image.",
+      "required_changes": [
+        "Add `\"riscv64\"` to `[tool.cibuildwheel.linux].archs` in `pyproject.toml` (`archs = [\"auto\", \"aarch64\", \"riscv64\"]`).",
+        "Update `select-build-identifiers` in `.github/workflows/python-distributions.yml` so normal PRs do not build slow QEMU `riscv64` wheels (mirroring the `win_arm64` PR filter from `#2550`), while `main`, `master`, and `refs/tags/dulwich-*` build all `riscv64` identifiers.",
+        "Verify `before-build` (`yum -y install libatomic` + `rustup`) and QEMU build time in a real `build-wheels` CI run on the fork before finalizing."
+      ],
+      "why": [
+        "`dulwich` 1.2.22 publishes native Rust wheels on PyPI for Linux `x86_64`/`aarch64`, macOS, Windows, and Android, but omits `riscv64`.",
+        "Upstream already builds Linux `aarch64` wheels on shared `ubuntu-latest` via `cibuildwheel` + QEMU, so adding `riscv64` to `[tool.cibuildwheel.linux].archs` is a minimal, bounded configuration change.",
+        "Downstream `riseproject-dev/python-wheels` already builds working `manylinux_2_39_riscv64` wheels using upstream's unmodified `before-build`, and all build/runtime dependencies are pure Python on public PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered maintainer Jelmer Vernooij's blog (`https://jelmer.uk/`) from `CONTRIBUTING.rst` and checked the homepage, FOSS category, and archives page."
+        },
+        "findings": "Jelmer Vernooij's blog (`https://jelmer.uk/`) contains his PR guidelines (`https://jelmer.uk/pages/pr-advice.html`) but no blog posts regarding RISC-V or Dulwich wheel architecture policy.",
+        "queries": [
+          "fetch_content(url='https://jelmer.uk/')",
+          "fetch_content(url='https://www.jelmer.uk/category/foss.html')",
+          "fetch_content(url='https://www.jelmer.uk/archives.html')"
+        ],
+        "sources": [
+          {
+            "finding": "Maintainer's personal blog; recent FOSS posts cover other projects (e.g., Mailsift) with no Dulwich RISC-V or wheel packaging announcements.",
+            "url": "https://jelmer.uk/"
+          },
+          {
+            "finding": "Checked archives listing; no posts matching `dulwich`, `riscv`, or `wheel`.",
+            "url": "https://www.jelmer.uk/archives.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflow files in `.github/workflows/`, recent commit history of `python-distributions.yml` and `pyproject.toml`, recent scheduled CI runs and per-job conclusions, and ran a Docker `linux/riscv64` check with the reproduction image."
+        },
+        "findings": "Upstream's Linux wheel topology is a shared `ubuntu-latest` host using `docker/setup-qemu-action@v4.4.0` and `[tool.cibuildwheel.linux]` `archs = [\"auto\", \"aarch64\"]` in `pyproject.toml`. Every build identifier gets its own parallel `build-wheels` matrix job (`fail-fast: true`). On PRs (`select-build-identifiers` `else` branch), Linux currently picks only the last identifier via `awk '{print $NF}'` (currently `cp315t-manylinux_aarch64`), whereas `main`, `master`, and `refs/tags/dulwich-*` build all Linux identifiers. There are no fork guards preventing `build-wheels` from running on forks.\n\nDocker check on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed `riscv64` environment (`Python 3.12.3`, `rustc 1.100.1`, `cargo 1.100.1`); running `RUSTFLAGS=\"-D warnings\" cargo test --workspace` under QEMU user-mode emulation downloaded all crates and compiled `target-lexicon`, `proc-macro2`, `syn`, `libc`, `memchr`, `similar`, `pyo3-ffi`, `pyo3`, and `pyo3-macros` cleanly with no errors before hitting the 300-second command timeout, confirming QEMU Rust compilation is slow (so PR filtering and job runtime should be accounted for).",
+        "queries": [
+          "list_commits(owner='jelmer', repo='dulwich', path='.github/workflows/python-distributions.yml', perPage=20)",
+          "list_commits(owner='jelmer', repo='dulwich', path='pyproject.toml', perPage=20)",
+          "actions_list(owner='jelmer', repo='dulwich', method='list_workflow_runs', resource_id='python-distributions.yml', perPage=5)",
+          "actions_list(owner='jelmer', repo='dulwich', method='list_workflow_jobs', resource_id='50826386691', perPage=100)",
+          "actions_list(owner='jelmer', repo='dulwich', method='list_workflow_runs', resource_id='pythontest.yml', perPage=5)",
+          "docker run --rm --platform linux/riscv64 ... cargo test --workspace"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `define-matrix` (`cibuildwheel --platform linux --print-build-identifiers`) and runs all Linux wheel builds on shared `ubuntu-latest` with `docker/setup-qemu-action@v4.4.0`. No fork guards on wheel jobs; `publish` runs only on `refs/tags/dulwich-*` pushes.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/workflows/python-distributions.yml"
+          },
+          {
+            "finding": "Latest scheduled `Build Python distributions` run on `5e1c4f77`: all 16 Linux manylinux wheel jobs (CPython 3.10-3.15 and 3.14t/3.15t for `x86_64` and `aarch64`) succeeded on `ubuntu-latest`.",
+            "url": "https://github.com/jelmer/dulwich/actions/runs/50826386691"
+          },
+          {
+            "finding": "Runs style, mypy, Rust build/tests, codespell, unittest, hypothesis, and contrib tests on `ubuntu-latest`, `macos-latest`, `windows-latest` across Python 3.10-3.15. No fork guards.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/workflows/pythontest.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `README.rst`, `CONTRIBUTING.rst`, directory listing of `docs/`, online Sphinx documentation at `dulwich.io/docs/` (redirecting to Read the Docs), and `@jelmer`'s PR advice page."
+        },
+        "findings": "Project documentation (`README.rst`, `CONTRIBUTING.rst`, `docs/`, and `dulwich.io/docs/`) does not enumerate supported CPU architectures or wheel matrices, so no documentation file needs updating for `riscv64`. `CONTRIBUTING.rst` specifies mandatory style checks (`ruff`, `mypy`, `codespell`), recommends keeping PRs small and well-explained per `https://jelmer.uk/pages/pr-advice.html`, and asks for concise `NEWS` entries where appropriate for user-facing improvements.",
+        "highlights": [
+          "No docs list a platform wheel matrix, so adding `riscv64` wheels requires no documentation edits.",
+          "`CONTRIBUTING.rst` requires passing `ruff`, `mypy`, and `codespell`, and `https://jelmer.uk/pages/pr-advice.html` asks for small, self-contained PRs explaining the why.",
+          "`CONTRIBUTING.rst` suggests concise `NEWS` entries where possible, though recent CI wheel PRs (`#2550`, `#2139`) omitted `NEWS`."
+        ],
+        "queries": [
+          "read(fork/README.rst)",
+          "read(fork/CONTRIBUTING.rst)",
+          "find ./fork/docs -maxdepth 2 -type f",
+          "fetch_content(url='https://www.dulwich.io/docs/')",
+          "fetch_content(url='https://jelmer.uk/pages/pr-advice.html')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents pure-Python requirement, optional Rust extensions, mandatory `ruff`/`mypy`/`codespell` checks, optional `NEWS` updates (<= 3 lines), dual Apache-2.0 OR GPL-2.0-or-later licensing, and strict human authorship / anti-slop PR expectations.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Describes pure-Python Git implementation with optional Rust extensions, CPython 3.10+ and PyPy support, website `https://www.dulwich.io/`, OFTC `#dulwich`, and `dulwich-discuss` mailing list. Contains no platform/architecture wheel matrix.",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/README.rst"
+          },
+          {
+            "finding": "Emphasizes small, self-contained PRs, clear 'why' explanations, avoiding unrelated formatting changes, and self-reviewing diffs and commit messages.",
+            "url": "https://jelmer.uk/pages/pr-advice.html"
+          },
+          {
+            "finding": "Sphinx documentation mirrors `README.rst` installation notes and tutorials; contains no architecture wheel table needing updates.",
+            "url": "https://www.dulwich.io/docs/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `dulwich`."
+        },
+        "findings": "No ecosystem report or registry entry for `dulwich` exists in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml`; `dulwich` is absent from both.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; none matches `dulwich`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched all 6,572 lines (SHA `696588c47826914210935fdab5ef646dcdc0fce7`); zero occurrences of `dulwich`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered `dulwich-discuss` Google Group from `README.rst`, fetched the public archive index of recent discussions, and attempted the group search endpoint."
+        },
+        "findings": "`dulwich-discuss` on Google Groups is a low-volume user/developer list with only a few threads over the past several years; development and packaging discussions happen on GitHub issues and PRs. No RISC-V discussions were found in the visible archive.",
+        "queries": [
+          "fetch_content(url='https://groups.google.com/g/dulwich-discuss')",
+          "fetch_content(url='https://groups.google.com/g/dulwich-discuss/search?q=riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Low-traffic mailing list with recent threads spanning 2022-2026 (checkout regression, git-bisect, MemoryRepo, protocol v2); no RISC-V or wheel-architecture threads appear. Google Groups search URL requires JS rendering.",
+            "url": "https://groups.google.com/g/dulwich-discuss"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `.github/CODEOWNERS` and inspected reviews and comments on architecture/packaging PRs (`#2550`, `#2139`, `#1037`) and recent code PRs (`#2595`)."
+        },
+        "findings": "Jelmer Vernooij (`@jelmer`) is the sole owner (`* @jelmer` in `.github/CODEOWNERS`) and reviews/merges all core and CI PRs. His review of `#2550` establishes clear constraints for new architecture support: do not add extra runner rows to `pythontest.yml`, keep wheel builds on standard GitHub-hosted runners (`ubuntu-latest` with QEMU for Linux), and avoid adding heavy non-x86 wheel builds to normal PRs (build full architecture matrices on `main`, `master`, and release tags).",
+        "highlights": [
+          "`@jelmer` (`* @jelmer` in `.github/CODEOWNERS`) is the sole maintainer reviewing and merging CI and packaging PRs.",
+          "In `#2550`, `@jelmer` accepted release wheel builds for a new architecture but rejected adding new runner matrices to `pythontest.yml` and asked to avoid extra arch builds on normal PRs.",
+          "Keeping Linux `riscv64` on the existing shared `ubuntu-latest` + QEMU workflow and out of normal PR matrices directly aligns with `@jelmer`'s stated constraints."
+        ],
+        "queries": [
+          "read(fork/.github/CODEOWNERS)",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=2550, method='get_reviews|get_review_comments|get_comments')",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=2595, method='get_reviews|get_review_comments')",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=1037, method='get_comments')",
+          "list_pull_requests(owner='jelmer', repo='dulwich', state='closed', sort='updated', direction='desc', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `* @jelmer` as sole owner of the repository (with `@mikofski` owning only `dulwich/contrib/release_robot.py` and its test).",
+            "url": "https://github.com/jelmer/dulwich/blob/5e1c4f77c934e23538899d36331453b9f1a0ea2f/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@jelmer` stated: 'I'm happy to have wheels built for windows on arm for releases, but I'd rather avoid it for normal PRs due to the resource usage and the unlikeliness that the Windows build will break on ARM but not on x86.'",
+            "url": "https://github.com/jelmer/dulwich/pull/2550#issuecomment-6558466750"
+          },
+          {
+            "finding": "`@jelmer` requested removing ARM64 test jobs from `.github/workflows/pythontest.yml` ('Please don't add here, this uses too many resources') and initially asked to keep wheel builds on standard runners (`discussion_r4398525146`).",
+            "url": "https://github.com/jelmer/dulwich/pull/2550#discussion_r4398496560"
+          },
+          {
+            "finding": "`@jelmer` reviews PRs directly, enforces backwards compatibility and minimal targeted changes, and approves promptly once review comments are addressed.",
+            "url": "https://github.com/jelmer/dulwich/pull/2595#pullrequestreview-6095169389"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI for `dulwich` 1.2.22 and all build/runtime dependencies, RISE PyPI index `https://pypi.riseproject.dev/simple/`, GitHub Releases of `jelmer/dulwich`, and confirmed no separate release repository exists."
+        },
+        "findings": "Dulwich publishes directly from `jelmer/dulwich` (`.github/workflows/python-distributions.yml` `publish` job via PyPI Trusted Publishing `pypa/gh-action-pypi-publish@v1.14.3`) to `https://pypi.org/project/dulwich/`; there is no separate release repository. PyPI 1.2.22 has no `riscv64` wheels (only falling back to `py3-none-any` without Rust extensions). All build and runtime dependencies (`setuptools` 84.2.1, `setuptools-rust` 1.14.0, `wheel` 0.48.0, `cibuildwheel` 4.x, `urllib3` 2.8.1, `typing-extensions` 4.15.0) are pure-Python `py3-none-any` wheels on public PyPI, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is needed.",
+        "queries": [
+          "fetch_content(url='https://pypi.org/pypi/dulwich/1.2.22/json', mode='raw')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/dulwich/', mode='raw')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/urllib3/2.8.1/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/setuptools-rust/1.14.0/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/typing-extensions/4.15.0/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/setuptools/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/wheel/json', mode='raw')",
+          "get_latest_release(owner='pypa', repo='cibuildwheel')",
+          "list_releases(owner='jelmer', repo='dulwich', perPage=10)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 1.2.22 publishes 63 wheels covering Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`/`win_arm64`, Android `arm64_v8a`/`x86_64`, and `py3-none-any`, plus sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/dulwich/1.2.22/"
+          },
+          {
+            "finding": "Hosts downstream `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `dulwich` 1.2.13-1.2.17 (cp312, cp313, cp314, cp314t). None of `dulwich`'s build or runtime dependencies require the RISE index.",
+            "url": "https://pypi.riseproject.dev/simple/dulwich/"
+          },
+          {
+            "finding": "Publishes pure-Python `urllib3-2.8.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/project/urllib3/2.8.1/"
+          },
+          {
+            "finding": "Publishes pure-Python `setuptools_rust-1.14.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/project/setuptools-rust/1.14.0/"
+          },
+          {
+            "finding": "Publishes pure-Python `typing_extensions-4.15.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/project/typing-extensions/4.15.0/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description and history.json (4 conversation items, 0 comments, 0 prior plans or attempts) for `riseproject-dev/porting-agent#161`, plus the linked downstream `riseproject-dev/python-wheels` build recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#161` identifies `dulwich` as a Level-0 upstreaming candidate whose build (`setuptools>=77.0.0`, `setuptools-rust`) and runtime (`urllib3>=2.2.2`, `typing_extensions>=4.6.0` on Python < 3.12) dependencies are all available as pure-Python wheels on public PyPI. No comments or prior planning attempts exist in the history. The downstream `riseproject-dev/python-wheels` recipe builds `dulwich` wheels using `quay.io/pypa/manylinux_2_39_riscv64` without needing any patches to `dulwich` or overrides to `[tool.cibuildwheel.linux].before-build`, proving that upstream's Rust extension build works out of the box on riscv64.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=161, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-dulwich.yml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='docs/packages/dulwich.yaml')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/_build-cibuildwheel.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming for `dulwich` (`https://github.com/dulwich/dulwich`, canonical `jelmer/dulwich`) as a Level-0 candidate whose runtime and build dependencies are all on public PyPI without needing `pypi.riseproject.dev`. No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
+          },
+          {
+            "finding": "Downstream workflow builds riscv64 wheels for `dulwich` using `cibuildwheel` on `ubuntu-24.04-riscv` with `quay.io/pypa/manylinux_2_39_riscv64` without overriding upstream's `pyproject.toml` `before-build`, confirming `yum -y install libatomic` and `rustup` work in that container.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dulwich.yml"
+          },
+          {
+            "finding": "Records published `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `dulwich` 1.2.13-1.2.17 on CPython 3.12, 3.13, 3.14, and 3.14t.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dulwich.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `jelmer/dulwich` for RISC-V, architecture support, manylinux/musllinux wheels, and Rust wheel builds; read full threads for `#856`, `#1007`, and `#1303`."
+        },
+        "findings": "Zero issues in `jelmer/dulwich` mention `riscv`, `riscv64`, or `rv64`. Historical architecture and wheel issues (`#856` for `aarch64`, `#1007` for `musllinux`, `#1303` for macOS) show that `@jelmer` is receptive to adding platform wheel builds via `cibuildwheel` when contributors provide clean, reliable CI configurations that do not destabilize existing builds.",
+        "queries": [
+          "search_issues(owner='jelmer', repo='dulwich', query='riscv riscv64 rv64')",
+          "search_issues(owner='jelmer', repo='dulwich', query='aarch64 arm64 manylinux wheels')",
+          "search_issues(owner='jelmer', repo='dulwich', query='rust wheels platform')",
+          "issue_read(owner='jelmer', repo='dulwich', issue_number=856, method='get')",
+          "issue_read(owner='jelmer', repo='dulwich', issue_number=1007, method='get_comments')",
+          "issue_read(owner='jelmer', repo='dulwich', issue_number=1303, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Requested publishing `aarch64` binary wheels to PyPI so users do not build from source; closed after `aarch64` wheel publishing was added.",
+            "url": "https://github.com/jelmer/dulwich/issues/856"
+          },
+          {
+            "finding": "Requested `musllinux` wheels; `@jelmer` welcomed extending the wheel workflow, leading to `#1037` adopting `cibuildwheel` (though `musllinux` was later skipped in `pyproject.toml`).",
+            "url": "https://github.com/jelmer/dulwich/issues/1007"
+          },
+          {
+            "finding": "Tracked restoring macOS wheels after a delocate failure; `@jelmer` temporarily reverted broken wheels when they broke overall CI, emphasizing that wheel builds must not destabilize CI.",
+            "url": "https://github.com/jelmer/dulwich/issues/1303"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in `jelmer/dulwich` for RISC-V, `cibuildwheel`, and non-x86 architectures; inspected all 15 open PRs and read full diffs/comments/reviews of `#2550`, `#2139`, `#2136`, `#1037`, and `#1772`."
+        },
+        "findings": "No upstream PR in `jelmer/dulwich` has ever proposed or discussed `riscv64` support (the sole search hit `#1772` is a Dependabot `ruff` bump). The most relevant recent precedent is `#2550` (merged 2026-11-04), where `@jelmer` accepted adding `win_arm64` wheel builds in `pyproject.toml` and `python-distributions.yml` once `pythontest.yml` was left untouched and normal PRs were kept lightweight (building `win_arm64` on `main`/tags only). Neither `#2550` nor `#2139` modified `NEWS`.",
+        "queries": [
+          "search_pull_requests(owner='jelmer', repo='dulwich', query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner='jelmer', repo='dulwich', query='cibuildwheel OR aarch64 OR arm64')",
+          "search_pull_requests(owner='jelmer', repo='dulwich', query='manylinux OR s390x OR ppc64le OR loong64')",
+          "list_pull_requests(owner='jelmer', repo='dulwich', state='open', perPage=30)",
+          "list_pull_requests(owner='jelmer', repo='dulwich', state='closed', sort='updated', direction='desc', perPage=30)",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=2550, method='get|get_comments|get_reviews|get_review_comments|get_files')",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=2139, method='get')",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=2136, method='get')",
+          "pull_request_read(owner='jelmer', repo='dulwich', pullNumber=1037, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR adding Windows ARM64 (`win_arm64`) wheels in `pyproject.toml` and `.github/workflows/python-distributions.yml`. `@jelmer` rejected adding ARM64 test jobs to `pythontest.yml` and asked to build `win_arm64` wheels only on `main`/tags, not on normal PRs, to conserve CI resources.",
+            "url": "https://github.com/jelmer/dulwich/pull/2550"
+          },
+          {
+            "finding": "Merged PR by `@jelmer` cross-compiling macOS `x86_64` wheels on free `macos-latest` arm64 runners instead of paid `macos-latest-large` runners, showing strong sensitivity to runner cost and availability.",
+            "url": "https://github.com/jelmer/dulwich/pull/2139"
+          },
+          {
+            "finding": "Adopted `cibuildwheel` for building Linux (`x86_64` and `aarch64`), macOS, and Windows wheels in `.github/workflows/python-distributions.yml`.",
+            "url": "https://github.com/jelmer/dulwich/pull/1037"
+          },
+          {
+            "finding": "Only PR matching `riscv64`: an unrelated Dependabot bump of `ruff` from 0.12.8 to 0.12.9 whose upstream release notes mentioned ruff riscv64 binaries.",
+            "url": "https://github.com/jelmer/dulwich/pull/1772"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Dulwich homepage (`https://www.dulwich.io/`) and checked the self-hosted code link (`https://www.dulwich.io/code/`)."
+        },
+        "findings": "The official website `https://www.dulwich.io/` highlights pure-Python portability and optional Rust extensions across Linux, macOS, and Windows without listing per-architecture wheel support or mentioning RISC-V.",
+        "queries": [
+          "fetch_content(url='https://www.dulwich.io/')",
+          "fetch_content(url='https://www.dulwich.io/code/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official homepage describes Dulwich as pure Python with optional Rust extensions on Linux, macOS, and Windows for Python 3.10+ and PyPy, linking to GitHub (`https://github.com/dulwich/dulwich`), Read the Docs, and API docs. No RISC-V mentions.",
+            "url": "https://www.dulwich.io/"
+          },
+          {
+            "finding": "Returned HTTP 404; primary active development and issue tracking take place on GitHub (`jelmer/dulwich`).",
+            "url": "https://www.dulwich.io/code/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Dulwich (`jelmer/dulwich`, also reached via `dulwich/dulwich`) is a Python Git implementation with three optional Rust PyO3 extension modules (`dulwich._objects`, `dulwich._pack`, `dulwich._diff_tree`) built via `setuptools` and `setuptools-rust`. Release `1.2.22` on PyPI publishes native wheels for Linux `manylinux_2_28_x86_64` and `manylinux_2_28_aarch64`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`/`win_arm64`, and Android `arm64_v8a`/`x86_64`, alongside a pure-Python fallback wheel (`py3-none-any`) and source distribution. There are no `riscv64` wheels on PyPI, and no prior RISC-V issues or PRs exist upstream.\n\nUpstream builds Linux wheels in `.github/workflows/python-distributions.yml` on shared `ubuntu-latest` runners with `docker/setup-qemu-action@v4.4.0` using `[tool.cibuildwheel.linux]` in `pyproject.toml` (`archs = [\"auto\", \"aarch64\"]`, `skip = \"*-musllinux_*\"`). Downstream RISE builds in `riseproject-dev/python-wheels` already produce working `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `dulwich` using upstream's unmodified `pyproject.toml` `before-build` command, and all build and runtime dependencies (`setuptools`, `setuptools-rust`, `wheel`, `cibuildwheel`, `urllib3`, `typing-extensions`) are pure-Python wheels on public PyPI. The recommended plan is `develop` under `configuration_integration` scoped to `pyproject.toml` and `.github/workflows/python-distributions.yml`.",
+    "tracking_issue_description_digest": "623c89f332e74166c88ec43aaa10c03293d5ec67653e1275efa147dc8ab82693"
+  },
+  "digests": {
+    "artifact": "sha256:6ba8bddfc1c799ae13582777bba4843efcd5a46762a910e17afe675da954f751"
+  },
+  "evidence_id": "plan-dulwich--dulwich--161-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `jelmer/dulwich` (`dulwich` 1.2.22). Upstream publishes native PyO3 Rust wheels on PyPI for Linux x86_64/aarch64, macOS, Windows (including win_arm64), and Android plus a pure-Python fallback wheel, but no riscv64 wheels. Upstream already builds Linux aarch64 wheels on shared `ubuntu-latest` runners via `cibuildwheel` and `docker/setup-qemu-action@v4.4.0`, and all build/runtime dependencies are pure-Python wheels on public PyPI. Scoped `allowed_paths` to `pyproject.toml` and `.github/workflows/python-distributions.yml` to add `riscv64` to `[tool.cibuildwheel.linux].archs` and keep normal PR builds lightweight per maintainer `@jelmer`'s precedent in `#2550`."
+}

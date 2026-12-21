@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "artifact": {
+      "artifact_id": 17483428553,
+      "run_id": "50907455148"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50"
+      },
+      "series": {
+        "bytes": 2705,
+        "sha256": "534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f",
+        "text": "From 4e03da5ba15aba31e829d11729a99b2adf52b2ce Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 16:20:56 +0000\nSubject: [PATCH] Add riscv64 Linux binary wheels\n\nAdd emulated riscv64 manylinux and musllinux jobs to the binary-wheels\nmatrix in .github/workflows/publish.yml following the ppc64le split-libc\nprecedent, include riscv64 in CIBW_TEST_SKIP to test the oldest, newest,\nand free-threaded Python versions under emulation, and update\ndocs/versionhistory.rst.\n---\n .github/workflows/publish.yml | 9 ++++++++-\n docs/versionhistory.rst       | 2 +-\n 2 files changed, 9 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex b401986..8898ba2 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -27,6 +27,13 @@ jobs:\n           # GitHub's ARM runners can't run 32-bit ARM code, so this has to be emulated too\n           - os: ubuntu-latest\n             archs: armv7l\n+          # Emulated riscv64 builds are split into two jobs to cut down the time needed for building\n+          - os: ubuntu-latest\n+            archs: riscv64\n+            libc: manylinux\n+          - os: ubuntu-latest\n+            archs: riscv64\n+            libc: musllinux\n           - os: ubuntu-24.04-arm\n             archs: auto\n           - os: windows-latest\n@@ -58,7 +65,7 @@ jobs:\n         CIBW_TEST_GROUPS: \"test-wheels\"\n         # Testing is slow on the emulated architectures, so only test the oldest and newest Python\n         # versions there, plus free-threaded Python\n-        CIBW_TEST_SKIP: \"cp31{2,3,4,4t}-*linux_{ppc64le,s390x,armv7l}\"\n+        CIBW_TEST_SKIP: \"cp31{2,3,4,4t}-*linux_{ppc64le,s390x,armv7l,riscv64}\"\n         CIBW_TEST_COMMAND: \"pytest {project}/tests\"\n         # Install Rust in cibuildwheel environments (the minimal profile leaves out the\n         # documentation and tools that are slow to install, especially under emulation)\ndiff --git a/docs/versionhistory.rst b/docs/versionhistory.rst\nindex b348c48..77407ab 100644\n--- a/docs/versionhistory.rst\n+++ b/docs/versionhistory.rst\n@@ -8,7 +8,7 @@ This library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.\n **UNRELEASED**\n \n - Dropped support for Python 3.10\n-- Added binary wheels for the ppc64le, s390x and armv7l architectures on Linux (except for\n+- Added binary wheels for the ppc64le, s390x, armv7l and riscv64 architectures on Linux (except for\n   musllinux on s390x and armv7l)\n - Improved encoder performance by reducing the per-value overhead\n - Improved decoder performance, particularly when decoding strings and maps\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 7c554276859a2a1f73e884a150a362899fb1b223 and cherry-picked c942826f31f93ccd23e573f1ba72d8d23c9ac425 ('Add riscv64 Linux binary wheels'), dropping all three {debug} commits. Drafted the PR title and body preserving ## Changes, ## Checklist, and ### Updating the changelog verbatim.",
+          "evidence": "rewrite HEAD 4e03da5ba15aba31e829d11729a99b2adf52b2ce tree 3b433c2da09bc89c19b24add18a7e0c89b57a8b6 matches approved non-debug commit c942826f31f9^{tree}; series.mbox sha256 534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f; text_digest 15d6dbdb902d4b67f8a6b4a163f07a497247be6e84c544a8e6eb7a4307967520; 3/3 reviewers returned OK.",
+          "lesson": "The approved non-debug commit already conformed to all agronholm/cbor2 commit rules and needed no code or message changes beyond dropping {debug} commits.",
+          "outcome": "adopted",
+          "title": "Single non-debug cherry-pick onto base_sha with verbatim PR template structure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect task.json, plan.json, history.json, .github/pull_request_template.md, AGENTS.md, recent upstream PRs, and git commits in ./fork",
+          "why": "Verify commit conventions, PR template sections, reviewer expectations, absence of duplicate upstream PRs, and exact non-debug commits to carry forward."
+        },
+        {
+          "what": "Cherry-pick the single non-debug commit c942826f31f9 onto base_sha 7c554276859a on branch rewrite and draft the PR title and body in /tmp/gh-aw/agent/review-loop/text.md",
+          "why": "Exclude the three fork-only {debug} commits while preserving the exact approved tree and matching upstream PR template and commit rules."
+        },
+        {
+          "what": "Run Round 1 of the independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Validate commit rules, attribution, tree equivalence, PR template compliance, scope, and factual accuracy before producing porting-out/."
+        }
+      ],
+      "contribution_id": "agronholm--cbor2/100",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "a8c79439c6268944848baf91ca37ca910525990881cafb1437467e4774d8beec",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (commit conventions/attribution/tree equivalence, PR template/contributing guidelines, scope/factual accuracy/series requirements) against series.mbox (sha256 534d1c1cc1925e1cef501fdca2fac44ac2926008014b2b4ea7539845ac47cd6f) and text.md (text_digest 15d6dbdb902d4b67f8a6b4a163f07a497247be6e84c544a8e6eb7a4307967520). All 3 returned Verdict: OK with zero findings; loop stopped cleanly with no post-review changes.",
+        "text_digest": "15d6dbdb902d4b67f8a6b4a163f07a497247be6e84c544a8e6eb7a4307967520"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for agronholm/cbor2 on branch rewrite by cherry-picking the single non-debug commit onto base_sha (7c554276859a), drafting the upstream PR title and description per .github/pull_request_template.md and AGENTS.md, and passing a 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between branch rewrite HEAD and approved non-debug commit",
+          "evidence": "git -C fork rev-parse HEAD^{tree} == c942826f31f9^{tree} == 3b433c2da09bc89c19b24add18a7e0c89b57a8b6; riscv64 branch unchanged at 5d0e9b53c03a.",
+          "result": "passed"
+        },
+        {
+          "check": "Duplicate upstream PR/issue check in agronholm/cbor2",
+          "evidence": "GitHub search for riscv64 issues and PRs in agronholm/cbor2 returned 0 results.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1: 3/3 fresh reviewers (commit conventions/tree, PR template/guidelines, scope/accuracy) returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "50907455148"
+    }
+  },
+  "digests": {
+    "report": "751c8b183518a5c3deff9cb7d6615f61fbd5b6125c3d25df23d4ec40f9dd6d12"
+  },
+  "evidence_id": "report-agronholm--cbor2--100-r3-50907455148",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for agronholm/cbor2 on branch rewrite by cherry-picking the single non-debug commit onto base_sha (7c554276859a), drafting the upstream PR title and description per .github/pull_request_template.md and AGENTS.md, and passing a 3-reviewer independent review loop cleanly."
+}

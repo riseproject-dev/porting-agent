@@ -1,0 +1,718 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish-twine.yaml",
+          "proposed_change": "--- a/.github/workflows/publish-twine.yaml\n+++ b/.github/workflows/publish-twine.yaml\n@@ -11,7 +11,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-latest]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: build wheels for Linux aarch64 (fixes #19)",
+          "CI: only publish to PyPI on a release",
+          "CI: switch to -m build",
+          "CI: switch to trusted publishing",
+          "CI: test with 3.15 and 3.15t"
+        ],
+        "observations": "All 153 non-merge commits start with a capital letter and omit trailing periods. Workflow commits consistently use the `CI: ` prefix followed by a lowercase imperative verb (e.g., `CI: build wheels for Linux aarch64 (fixes #19)`, `CI: switch to -m build`, `CI: only publish to PyPI on a release`). Only Dependabot commits include `Signed-off-by:` trailers; human commits do not require DCO/CLA or bodies. A single clean commit is appropriate for this change.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI: "
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 153,
+          "range": "d6b2a61a680..fe838b4e7df5 (all non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 153 non-merge commits from initial commit `d6b2a61a680` to `fe838b4e7df5`: short imperative titles, median 27 chars, p90 46 chars, max 99 chars, 0 trailing periods, 0 lowercase starts, and `CI: ` prefix used on 23 workflow commits.",
+            "url": "https://github.com/sebastinas/cwcwidth/commits/main"
+          },
+          {
+            "finding": "Precedent commit for Linux aarch64 wheels uses title `CI: build wheels for Linux aarch64 (fixes #19)` with no body and no Signed-off-by trailer.",
+            "url": "https://github.com/sebastinas/cwcwidth/commit/45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7"
+          }
+        ],
+        "title_lengths": {
+          "max": 99,
+          "median": 27,
+          "p90": 46
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Ensure `ruff format --check --diff`, `ruff check`, and `codespell` pass (`.github/workflows/lint.yaml`).",
+          "Ensure `python -m build` and `pytest --import-mode=importlib tests` pass with `LC_ALL=C.UTF-8` and `LANG=C.UTF-8` (`.github/workflows/build.yaml`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING*` or `DEVELOPMENT.md` file exists.",
+            "url": "https://github.com/sebastinas/cwcwidth/tree/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6"
+          },
+          {
+            "finding": "CI enforces `ruff format --check --diff`, `ruff check`, and `codespell` (skipping `_impl.c`) on every push and pull request.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/.github/workflows/lint.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing shows no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/sebastinas/cwcwidth/tree/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6"
+          },
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/sebastinas/cwcwidth/tree/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/.github"
+          },
+          {
+            "finding": "`docs/` contains only `.gitignore`, `conf.py`, and `index.rst`; no pull request template exists.",
+            "url": "https://github.com/sebastinas/cwcwidth/tree/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff minimal and strictly scoped to riscv64 wheel support, following the `ubuntu-24.04-arm` precedent in commit `45c9782`.",
+          "Ensure all existing CI workflows (`CI` and `Linters`) remain green and verify `publish-twine.yaml` via `workflow_dispatch` on the fork."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish-twine.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow diffs minimal and consistent with existing conventions (such as adding `ubuntu-24.04-riscv` alongside `ubuntu-24.04-arm` in `matrix.os`).",
+                "login": "sebastinas",
+                "review_urls": [
+                  "https://github.com/sebastinas/cwcwidth/pull/31",
+                  "https://github.com/sebastinas/cwcwidth/pull/30",
+                  "https://github.com/sebastinas/cwcwidth/commit/45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI changes focused and passing all existing lint and build checks without adding out-of-context modifications.",
+                "login": "sebastinas",
+                "review_urls": [
+                  "https://github.com/sebastinas/cwcwidth/pull/31",
+                  "https://github.com/sebastinas/cwcwidth/pull/32#pullrequestreview-5887949180"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged PRs touching .github/workflows/ (#31, #30, #29, #28, #27, #26, #25, #24, #23, #22)",
+          "Human PRs (#9, #32)"
+        ],
+        "sources": [
+          {
+            "finding": "`@sebastinas` reviewed PR `#32` and requested removing out-of-context changes.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/32#pullrequestreview-5887949180"
+          },
+          {
+            "finding": "`@sebastinas` merged PR `#9` directly without extra process requirements.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/9"
+          },
+          {
+            "finding": "`@sebastinas` authored and committed the aarch64 wheel matrix update in `.github/workflows/publish-twine.yaml`.",
+            "url": "https://github.com/sebastinas/cwcwidth/commit/45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "sebastinas--cwcwidth/145",
+    "dependency_graph": {
+      "assessment": "`cwcwidth` 0.1.13 has zero runtime dependencies and two direct PyPI reverse dependencies (`bpython` 0.26 and `curtsies` 0.4.3) in the project graph. This matches `pyproject.toml` (`dependencies` omitted) and `docs/index.rst` (which lists `curtsies` and `bpython` as users). The project graph does not record PEP 517 build-system requirements; from `pyproject.toml` and CI workflows, the build/test dependencies are `setuptools >= 77.0.3`, `Cython >= 3.1`, `build`, `pytest`, and `cibuildwheel`, all of which ship pure-Python `py3-none-any` wheels on public PyPI with no riscv64 blockers.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cwcwidth",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#> SELECT DISTINCT ?rel ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cwcwidth/0.1.13> ?rel ?dep . FILTER(?rel IN (core:dependsOn, core:directDependency, pypi:requiresDist, core:buildDependsOn, core:runtimeDependsOn)) OPTIONAL { ?dep core:identityName ?depName } } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?name ?ver WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cwcwidth> core:isDirectDependencyOf ?pkg . OPTIONAL { ?pkg core:packageName ?name } OPTIONAL { ?pkg core:hasVersion ?ver } } ORDER BY ?pkg LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "latest_version": "0.1.13",
+        "requires_python": ">=3.11",
+        "reverse_dependencies": [
+          {
+            "name": "bpython",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/bpython/0.26",
+            "ver": "https://packagegraph.github.io/d/ver/pypi/index/bpython/0.26"
+          },
+          {
+            "name": "curtsies",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/curtsies/0.4.3",
+            "ver": "https://packagegraph.github.io/d/ver/pypi/index/curtsies/0.4.3"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cwcwidth` provides Cython bindings for POSIX `wcwidth` and `wcswidth` with zero runtime dependencies.",
+      "PyPI v0.1.13 ships 53 wheels across x86_64, aarch64, macOS arm64, and Windows, but no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding `ubuntu-24.04-riscv` to `.github/workflows/publish-twine.yaml`.",
+      "Native `linux/riscv64` builds (regular and `USE_LIMITED_API=1`) and all 12 pytest tests pass using public PyPI dependencies only.",
+      "Next step: implement and verify the workflow matrix addition on the fork via `workflow_dispatch` before upstream submission."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Sebastian Ramacher (`@sebastinas`)",
+        "role": "Repository owner, sole author, primary reviewer, PyPI release owner, and Debian/Ubuntu maintainer of `python-cwcwidth`.",
+        "sources": [
+          "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/pyproject.toml",
+          "https://github.com/sebastinas/cwcwidth/releases/tag/v0.1.13",
+          "https://github.com/sebastinas/cwcwidth/pull/32#pullrequestreview-5887949180",
+          "https://launchpad.net/ubuntu/+source/python-cwcwidth"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Build sdist and wheel: `python -m build` (or `USE_LIMITED_API=1 python -m build` for `cp311-abi3` limited API wheels).\n- Install built wheel: `python -m pip install --no-index --find-links dist cwcwidth`.\n- Run test suite: `LC_ALL=C.UTF-8 LANG=C.UTF-8 python -m pytest --import-mode=importlib tests` (12 unittest cases in `tests/test_cwcwidth.py`).\n- CI workflows: `.github/workflows/build.yaml` runs `python -m build` and `pytest` on `ubuntu-latest`, `macos-latest`, and `windows-latest` for Python `3.11`-`3.15` and `3.15t`, plus a `build-limited-api` job. `.github/workflows/lint.yaml` runs `ruff format --check --diff`, `ruff check`, and `codespell`. `.github/workflows/publish-twine.yaml` runs `python -m cibuildwheel --output-dir dist` (twice: standard and `USE_LIMITED_API=1` with `CIBW_SKIP=cp3??t-*`) on `[ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]`, builds an sdist, and publishes via `pypa/gh-action-pypi-publish@release/v1`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel",
+        "build"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `cwcwidth` 0.1.13 lists 54 files (53 wheels for `x86_64`, `aarch64`, `macosx_11_0_arm64`, `win32`, `win_amd64` and 1 sdist `cwcwidth-0.1.13.tar.gz`) and 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "cwcwidth",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cwcwidth/"
+        },
+        {
+          "evidence": "GitHub releases contain only release notes and source archives; binary wheels are published to PyPI via `.github/workflows/publish-twine.yaml` on `release: [published]`.",
+          "kind": "github_release",
+          "name": "sebastinas/cwcwidth releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/sebastinas/cwcwidth/releases/tag/v0.1.13"
+        },
+        {
+          "evidence": "Ubuntu publishes `python3-cwcwidth` (source package `python-cwcwidth` 0.1.13-1, Architecture: any, maintained by Sebastian Ramacher) including riscv64.",
+          "kind": "distribution_package",
+          "name": "python-cwcwidth (Ubuntu/Debian)",
+          "riscv64": "published",
+          "url": "https://launchpad.net/ubuntu/+source/python-cwcwidth"
+        },
+        {
+          "evidence": "Downstream RISE wheel index hosts `cwcwidth` 0.1.12 `cp311-abi3` and `cp314t` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE python-wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cwcwidth/"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64`, `cwcwidth` compiles `cwcwidth/_impl.pyx` via Cython to C and links only against system libc's POSIX `wcwidth(3)` and `wcswidth(3)` using GCC (`riscv64-linux-gnu-gcc`), with no architecture-specific assembly or intrinsics (`cwcwidth/wcwidth.c` is Windows-only). Verified in the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): `cython-3.3.2-py3-none-any.whl`, `setuptools-84.2.1-py3-none-any.whl`, `build-1.6.1-py3-none-any.whl`, and `pytest-9.2.0-py3-none-any.whl` all installed directly from public PyPI; `cwcwidth-0.1.13-cp312-cp312-linux_riscv64.whl` built and passed 12/12 pytest cases in 0.39s, and `USE_LIMITED_API=1` built `cwcwidth-0.1.13-cp311-abi3-linux_riscv64.whl`. `cibuildwheel` 4.4.0 (pure-Python `py3-none-any`) natively supports `manylinux` and `musllinux` `riscv64` images on a `linux/riscv64` runner."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish-twine.yaml",
+        ".github/workflows/build.yaml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the matrix addition to `.github/workflows/publish-twine.yaml` on the fork branch `riscv64-dev`.",
+        "Trigger `publish-twine.yaml` via `workflow_dispatch` on the fork and inspect the uploaded `wheels-ubuntu-24.04-riscv` artifact for `manylinux` and `musllinux` `riscv64` wheels.",
+        "Confirm `build.yaml` and `lint.yaml` pass on the development PR before preparing the single-commit upstream PR titled `CI: build wheels for Linux riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`publish-twine.yaml` runs `cibuildwheel` on `matrix.os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]` to build standard and `USE_LIMITED_API=1` wheels. Adding `ubuntu-24.04-riscv` enables native riscv64 wheel builds.",
+          "paths": [
+            ".github/workflows/publish-twine.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`build.yaml` runs `python -m build` and `pytest` on `push` and `pull_request` across `[ubuntu-latest, macos-latest, windows-latest]`. Including it in `allowed_paths` allows optional riscv64 CI test coverage if desired, though upstream currently omits `ubuntu-24.04-arm` from `build.yaml`.",
+          "paths": [
+            ".github/workflows/build.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `publish-twine.yaml` downloads all artifacts matching `wheels*` (`wheels-${{ matrix.os }}`) and uploads them to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes riscv64 wheels in releases.",
+          "paths": [
+            ".github/workflows/publish-twine.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture-specific restrictions (`requires-python >= 3.11`, `Cython >= 3.1`, `setuptools >= 77.0.3`, `environment-pass = [\"USE_LIMITED_API\"]`). Native riscv64 wheel builds succeed without metadata changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `docs/index.rst`, and `CHANGELOG.md` do not list supported CPU architectures or wheel platforms, and were not modified when `ubuntu-24.04-arm` was added in commit `45c9782`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`cwcwidth/_impl.pyx` and `cwcwidth/wcwidth_compat.h` wrap system libc POSIX `wcwidth(3)` and `wcswidth(3)` on Linux (`cwcwidth/wcwidth.c` is Windows-only). No architecture-specific code or assembly exists, and both regular and limited-API builds plus all 12 tests pass on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can directly add official `riscv64` wheel building and publishing to `sebastinas/cwcwidth`:\n\n- **Release coverage**: PyPI `cwcwidth` 0.1.13 publishes 53 binary wheels (`manylinux`/`musllinux` `x86_64` and `aarch64`, `macosx_11_0_arm64`, `win32`, `win_amd64` across Python 3.11-3.15, `3.14t`/`3.15t`, and `cp311-abi3`) plus an sdist, with no `riscv64` wheels.\n- **Architecture precedent**: Commit `45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7` ('CI: build wheels for Linux aarch64 (fixes #19)') established a dedicated native-per-architecture Linux runner topology in `.github/workflows/publish-twine.yaml` (`os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]`), with no QEMU emulation or shared `CIBW_ARCHS_LINUX` list. Adding `ubuntu-24.04-riscv` to `matrix.os` matches this exact topology.\n- **Dependencies and toolchain**: `cwcwidth` has zero runtime dependencies. Every build and test dependency (`Cython >= 3.1`, `setuptools >= 77.0.3`, `cibuildwheel`, `build`, `pytest`) publishes `py3-none-any` wheels on public PyPI, so `pypi.riseproject.dev` (`PIP_EXTRA_INDEX_URL`) is not needed. Both standard (`cp312`) and limited-API (`cp311-abi3`) wheels built cleanly in the `linux/riscv64` reproduction container, and all 12 tests passed.\n- **Release graph and fork guards**: `.github/workflows/publish-twine.yaml` triggers on `release: [published]` and `workflow_dispatch` with no fork guards; `publish` runs only on `release: [published]` and automatically merges all `wheels*` artifacts (`wheels-${{ matrix.os }}`) for OIDC Trusted Publishing to PyPI.\n- **Risks to verify during development**: Verify that `actions/setup-python@v7` with `python-version: '3.x'` succeeds on `ubuntu-24.04-riscv` (or falls back cleanly to system Python if needed) and that `cibuildwheel` produces both standard and `cp311-abi3` `manylinux`/`musllinux` `riscv64` wheels when dispatched on the fork.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/publish-twine.yaml`.",
+        "Verify on the fork via `workflow_dispatch` that `actions/setup-python@v7` and `cibuildwheel` build standard and `cp311-abi3` `manylinux`/`musllinux` `riscv64` wheels cleanly on `ubuntu-24.04-riscv`."
+      ],
+      "why": [
+        "PyPI `cwcwidth` 0.1.13 ships 53 wheels across x86_64, aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+        "`.github/workflows/publish-twine.yaml` already uses a native-per-architecture Linux runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`), established for `#19`.",
+        "All build and test dependencies are pure-Python `py3-none-any` wheels on public PyPI, and native `linux/riscv64` builds and all 12 tests pass."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project documentation, metadata, and maintainer homepage for any project blog or announcement channel."
+        },
+        "findings": "No project blog or external announcement channel exists; release announcements are published only in GitHub Releases and `CHANGELOG.md`.",
+        "justification": "Verified that neither the repository metadata nor the maintainer's personal website (`https://ramacher.at/`) hosts a project blog; all release announcements appear solely in GitHub Releases and `CHANGELOG.md`.",
+        "queries": [
+          "Checked pyproject.toml, README.md, docs/index.rst, and https://ramacher.at/ for project blog or news feeds"
+        ],
+        "sources": [
+          {
+            "finding": "Maintainer's personal website contains academic publications and talks only, with no software blog or `cwcwidth` announcements.",
+            "url": "https://ramacher.at/"
+          },
+          {
+            "finding": "Release notes are published exclusively via GitHub Releases and `CHANGELOG.md`.",
+            "url": "https://github.com/sebastinas/cwcwidth/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 3 repository workflows inspected in full, complete git history of `.github/workflows/publish-twine.yaml` reviewed, and recent runs/jobs of `build.yaml` and `publish-twine.yaml` (including v0.1.13 release run 43416958187) inspected."
+        },
+        "findings": "Upstream CI consists of three hand-written workflows (`build.yaml`, `lint.yaml`, `publish-twine.yaml`) with no fork guards (`github.repository` checks). Release wheel building uses a native-per-architecture runner topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-latest`) rather than QEMU emulation on `ubuntu-latest`. `publish-twine.yaml` supports `workflow_dispatch`, enabling direct verification of wheel builds on a fork without triggering the `publish` job (which is gated by `if: github.event_name == 'release' && github.event.action == 'published'`).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on sebastinas/cwcwidth",
+          "git log --stat -- .github/workflows/publish-twine.yaml in ./fork",
+          "git show 45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7 in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`build_wheels` runs `cibuildwheel` on `matrix.os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]`, first for standard wheels and then with `USE_LIMITED_API=1` (`CIBW_SKIP: cp3??t-*`, `continue-on-error: true`). Triggered on `release: [published]` and `workflow_dispatch`; `publish` runs only on `release: [published]` with no repository fork guard.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/.github/workflows/publish-twine.yaml"
+          },
+          {
+            "finding": "Commit `45c9782` ('CI: build wheels for Linux aarch64 (fixes #19)') added `ubuntu-24.04-arm` as a single-line edit to `matrix.os` in `.github/workflows/publish-twine.yaml`, establishing a native-per-architecture Linux runner topology.",
+            "url": "https://github.com/sebastinas/cwcwidth/commit/45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7"
+          },
+          {
+            "finding": "v0.1.13 release run succeeded across all 6 jobs: `Build wheels on ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-latest`, `Build sdist`, and `Publish to PyPI`.",
+            "url": "https://github.com/sebastinas/cwcwidth/actions/runs/43416958187"
+          },
+          {
+            "finding": "CI workflow runs on `push` and `pull_request` across `[ubuntu-latest, macos-latest, windows-latest]` for Python 3.11-3.15 and 3.15t plus a `build-limited-api` job. No fork guards.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/.github/workflows/build.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository documentation and metadata files read in full; verified absence of CONTRIBUTING, CODEOWNERS, and PR templates."
+        },
+        "findings": "Repository documentation (`README.md`, `docs/index.rst`, `CHANGELOG.md`) describes the module API, `USE_LIMITED_API`, and build requirements (`Cython >= 3.1`, `setuptools >= 77.0.3`), without listing supported CPU architectures or wheel platforms. No `CONTRIBUTING.md`, `CODEOWNERS`, `DEVELOPMENT.md`, or PR templates exist.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` and `docs/index.rst` list no architecture table.",
+          "`CHANGELOG.md` is maintained per release and was not modified when `ubuntu-24.04-arm` was added in commit `45c9782`."
+        ],
+        "queries": [
+          "Read README.md, CHANGELOG.md, docs/index.rst, docs/conf.py, pyproject.toml, setup.py in ./fork",
+          "github-authenticated get_file_contents on repository root and .github/ of sebastinas/cwcwidth"
+        ],
+        "sources": [
+          {
+            "finding": "Documents POSIX.1-2001/2008 `wcwidth`/`wcswidth` bindings, optional `Cython >= 3.1` build dependency, `USE_LIMITED_API` env var, and usage; lists no CPU architecture matrix.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/README.md"
+          },
+          {
+            "finding": "Lists release highlights by version (0.1 through 0.1.13); updated only at release time, not in architecture-addition commits such as `45c9782`.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/CHANGELOG.md"
+          },
+          {
+            "finding": "Sphinx documentation covering `wcwidth` and `wcswidth` API, usage examples, and known users (`curtsies`, `bpython`); no platform or architecture table.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/docs/index.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 files) and full contents of `projects.yml` (6572 lines)."
+        },
+        "findings": "No ecosystem report exists for `cwcwidth` in `riseproject-dev/sw-ecosystem` (0 matches in `project-reports/` and `projects.yml`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `riseproject-dev/sw-ecosystem/projects.yml`; no entry exists for `sebastinas/cwcwidth` or `cwcwidth`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports) [584 entries checked]",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml) [6572 lines checked for wcwidth/sebastinas]"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 report entries; 0 entries match `cwcwidth` or `wcwidth`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched all 6572 lines for `wcwidth` and `sebastinas`; 0 matches found.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project metadata, documentation, and PyPI project URLs for any mailing list, Google Group, or forum."
+        },
+        "findings": "No project mailing list exists; all issue tracking and discussion happens on the GitHub repository `sebastinas/cwcwidth`.",
+        "justification": "Authoritative project metadata (`pyproject.toml`, `README.md`, `docs/index.rst`, and PyPI metadata) lists only the GitHub repository `sebastinas/cwcwidth` and declares no mailing list, forum, or chat channel.",
+        "queries": [
+          "Inspected pyproject.toml, README.md, docs/index.rst, .github/FUNDING.yml, and PyPI project_urls for mailing list links"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only `Homepage = \"https://github.com/sebastinas/cwcwidth\"` and author email; no mailing list or discussion forum is configured.",
+            "url": "https://github.com/sebastinas/cwcwidth/blob/fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6/pyproject.toml"
+          },
+          {
+            "finding": "PyPI metadata lists only the GitHub repository URL and no mailing list or external tracker.",
+            "url": "https://pypi.org/project/cwcwidth/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All human PRs (#9, #32), all Dependabot PRs, all issue comments by `@sebastinas`, and commit authorship across the full repository history."
+        },
+        "findings": "Sebastian Ramacher (`@sebastinas`) is the sole author, maintainer, and release owner of `sebastinas/cwcwidth` (and also maintains `python-cwcwidth` in Debian/Ubuntu). He responds promptly to wheel-platform requests (`#13`, `#18`, `#19`), prefers minimal, focused diffs (`#9`, `#32`), and uses concise imperative commit messages prefixed with `CI:` for workflow changes.",
+        "highlights": [
+          "Sebastian Ramacher (`@sebastinas`) is the sole maintainer and release owner; he quickly accepts small, focused changes (`#9`, `#19`).",
+          "In PR `#32`, `@sebastinas` asked to keep diffs strictly in scope; match the one-line `ubuntu-24.04-arm` precedent from commit `45c9782`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) on #32 and #9",
+          "github-authenticated issue_read(get_comments) on #19, #18, #13, #5",
+          "git log --format='%an <%ae>' in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`@sebastinas` reviewed PR `#32` and asked to keep out-of-context material (`uwcwidth`) out of the diff.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/32#pullrequestreview-5887949180"
+          },
+          {
+            "finding": "`@sebastinas` merged `@mgorny`'s focused one-line `pyproject.toml` fix within hours without requesting extra process steps.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/9"
+          },
+          {
+            "finding": "`@sebastinas` adopted `ubuntu-24.04-arm` in `.github/workflows/publish-twine.yaml` to satisfy Linux arm64 wheel requests.",
+            "url": "https://github.com/sebastinas/cwcwidth/issues/19"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 0.1.13 (all 54 artifacts), all build/test dependencies on public PyPI, RISE wheel index, GitHub Releases, and Ubuntu package metadata; verified no separate wheel-release repository exists."
+        },
+        "findings": "Releases are published directly from `sebastinas/cwcwidth` to PyPI via `.github/workflows/publish-twine.yaml` using OIDC Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`); there is no separate release repository. PyPI `0.1.13` ships no `riscv64` wheels. Every build and test dependency (`Cython`, `setuptools`, `build`, `pytest`, `cibuildwheel` and their transitive dependencies `packaging`, `pyproject_hooks`, `iniconfig`, `pluggy`, `pygments`) is available on public PyPI as `py3-none-any` wheels, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "Fetched https://pypi.org/pypi/cwcwidth/json and https://pypi.org/pypi/{Cython,setuptools,pytest,build,cibuildwheel}/json",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/cwcwidth/)",
+          "pi-web-access fetch_content(https://launchpad.net/ubuntu/+source/python-cwcwidth)",
+          "github-authenticated get_latest_release(owner=sebastinas, repo=cwcwidth)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.1.13` (`requires-python >=3.11`, `requires-dist: None`) has 53 wheels (`manylinux`/`musllinux` `x86_64` & `aarch64`, `macosx_11_0_arm64`, `win32`/`win_amd64` for `cp311`-`cp315`, `cp314t`/`cp315t`, `cp311-abi3`) and 1 sdist; 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/cwcwidth/json"
+          },
+          {
+            "finding": "`Cython` 3.3.2 ships `cython-3.3.2-py3-none-any.whl` on public PyPI, so `Cython >= 3.1` installs on `riscv64` without compiling from source or using `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "`cibuildwheel` 4.4.0 ships `cibuildwheel-4.4.0-py3-none-any.whl` on public PyPI; `setuptools` 84.2.1, `build` 1.6.1, and `pytest` 9.2.0 also ship `py3-none-any` wheels.",
+            "url": "https://pypi.org/pypi/cibuildwheel/json"
+          },
+          {
+            "finding": "RISE index currently serves 4 riscv64 wheels for `cwcwidth` 0.1.12 (`cp311-abi3` and `cp314t` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/cwcwidth/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (4 conversation items, 0 earlier plans, 0 prior attempts), live comments (0 comments), and linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#145` (by `@luhenry`) identifies `sebastinas/cwcwidth` as a Level-0 riscv64 upstreaming candidate whose build, runtime, and test dependencies are all available on public PyPI. There are no comments, no prior plans, and no prior worker attempts in `history.json`. Since the issue was filed against version 0.1.12, upstream released 0.1.13 (2026-11-13) with `setuptools >= 77.0.3`, trusted publishing, and both standard and limited-API wheels for existing platforms, still without riscv64.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=145)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-cwcwidth.yml)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/cwcwidth.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `sebastinas/cwcwidth` (`cwcwidth`), noting Level-0 dependency status (no RISE index needed), downstream cibuildwheel recipe, and Ubuntu `python3-cwcwidth` package. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/145"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cwcwidth` 0.1.12 on riscv64 using `cibuildwheel` for `cp311-abi3` (`USE_LIMITED_API=1`) and `cp314t`, running `pytest tests -v` with `LC_ALL=C.UTF-8 LANG=C.UTF-8`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cwcwidth.yml"
+          },
+          {
+            "finding": "Confirms downstream RISE index publishes 0.1.12 `cp311-abi3` and `cp314t` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels; upstream has since released 0.1.13.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cwcwidth.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Entire upstream issue corpus (all 9 issues, hasNextPage=false) inspected, with full bodies and comments read for all architecture, wheel, and build issues."
+        },
+        "findings": "There are 9 total issues in `sebastinas/cwcwidth` (all closed) and zero issues mentioning RISC-V or `riscv64`. Issue `#19` provides a direct, positive precedent for adding new Linux wheel architectures: `@nijel` requested Linux arm64 wheels via `ubuntu-24.04-arm`, and `@sebastinas` implemented it directly in `.github/workflows/publish-twine.yaml` with no objections.",
+        "queries": [
+          "github-authenticated list_issues(owner=sebastinas, repo=cwcwidth, perPage=100) [all states, totalCount=9]",
+          "github-authenticated search_issues(owner=sebastinas, repo=cwcwidth, query='riscv riscv64 rv64 architecture wheel')",
+          "github-authenticated issue_read(get & get_comments) on #19, #18, #17, #13, #5"
+        ],
+        "sources": [
+          {
+            "finding": "Issue `#19` ('Linux arm64 wheels') by `@nijel` requested native Linux arm64 wheels using `ubuntu-24.04-arm` in GitHub Actions; `@sebastinas` closed it as completed on 2025-10-28 with commit `45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7`.",
+            "url": "https://github.com/sebastinas/cwcwidth/issues/19"
+          },
+          {
+            "finding": "Issue `#18` ('Python 3.13 wheels') by `@legoktm` requested Python 3.13 wheels; `@sebastinas` responded within two days and published them.",
+            "url": "https://github.com/sebastinas/cwcwidth/issues/18"
+          },
+          {
+            "finding": "Issue `#13` ('Provide Python 3.12 wheels') by `@tysonclugg`; `@sebastinas` closed it by releasing 0.1.9 with Python 3.12 wheels.",
+            "url": "https://github.com/sebastinas/cwcwidth/issues/13"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Entire upstream PR corpus (all 22 PRs: 1 open, 21 merged; 20 dependabot and 2 human PRs) listed and all non-bot PRs read in full including review threads."
+        },
+        "findings": "There are 22 pull requests in the repository's history (20 Dependabot action bumps and 2 human PRs: `#9` merged, `#32` open). Zero PRs touch RISC-V or `riscv64`. The maintainer merges small, focused PRs quickly and expects changes to stay strictly in scope.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=sebastinas, repo=cwcwidth, state=all, perPage=100) [all 22 PRs]",
+          "github-authenticated search_pull_requests(owner=sebastinas, repo=cwcwidth, query='riscv OR riscv64 OR rv64 OR arm64 OR wheel')",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments) on #32 and #9"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR `#32` ('Revise timing results in README') by `@jquast`; `@sebastinas` left an inline review comment asking to keep unrelated content (`uwcwidth`) out of context.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/32"
+          },
+          {
+            "finding": "Merged PR `#9` ('Remove redundant wheel dep from pyproject.toml') by `@mgorny`; merged cleanly by `@sebastinas` within hours with no extra ceremony.",
+            "url": "https://github.com/sebastinas/cwcwidth/pull/9"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project Homepage in pyproject.toml (GitHub repo), hosted Read the Docs site (`cwcwidth.readthedocs.io`), and maintainer's personal website (`ramacher.at`)."
+        },
+        "findings": "The project's `pyproject.toml` lists `https://github.com/sebastinas/cwcwidth` as its Homepage. A Read the Docs site exists at `https://cwcwidth.readthedocs.io/en/latest/` mirroring `docs/index.rst`, and contains no architecture support constraints or RISC-V discussion.",
+        "queries": [
+          "pi-web-access fetch_content(https://cwcwidth.readthedocs.io/en/latest/)",
+          "pi-web-access fetch_content(https://ramacher.at/)"
+        ],
+        "sources": [
+          {
+            "finding": "Renders `docs/index.rst` with Sphinx 5.3.0; lists API docs, example usage, and users (`curtsies`, `bpython`) with no platform support policy or RISC-V notes.",
+            "url": "https://cwcwidth.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Maintainer Sebastian Ramacher's academic personal homepage; contains cryptography publications/talks and no `cwcwidth` blog or support policy.",
+            "url": "https://ramacher.at/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`sebastinas/cwcwidth` is a small, mature Cython/C Python extension wrapping POSIX `wcwidth(3)` and `wcswidth(3)` (falling back to Markus Kuhn's `wcwidth.c` only on Windows). Its latest PyPI release (`0.1.13`, released 2026-11-13) publishes 53 binary wheels for Linux `x86_64` and `aarch64` (`manylinux` and `musllinux`), macOS `arm64`, and Windows `win32`/`win_amd64` across Python 3.11 through 3.15 (including free-threaded `3.14t`/`3.15t` and `cp311-abi3`), plus an sdist, with no `riscv64` wheels.\n\nUpstream already uses a native-per-architecture Linux runner topology in `.github/workflows/publish-twine.yaml` (`os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]`), introduced in commit `45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7` to resolve `#19` (Linux arm64 wheels). Adding `ubuntu-24.04-riscv` to that matrix is a bounded one-line `configuration_integration` change. All build and test dependencies (`Cython >= 3.1`, `setuptools >= 77.0.3`, `cibuildwheel`, `build`, `pytest`) are pure-Python `py3-none-any` wheels on public PyPI, and a native `linux/riscv64` container check confirmed both regular and `USE_LIMITED_API=1` wheels build cleanly and pass all 12 tests.",
+    "tracking_issue_description_digest": "2e436a82513a62b937bad154d224ec6b6e3801f53d6bb46a4050d190bd8ea6e6"
+  },
+  "digests": {
+    "artifact": "sha256:258de9a6025c0863737af55fca7ebbdf65b5483f765f8edc4acf91e87cb32e22"
+  },
+  "evidence_id": "plan-sebastinas--cwcwidth--145-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for sebastinas/cwcwidth: PyPI 0.1.13 ships 53 wheels without riscv64, publish-twine.yaml already uses a native-per-architecture Linux runner matrix (ubuntu-latest, ubuntu-24.04-arm), all build/test dependencies are py3-none-any wheels on public PyPI, and native linux/riscv64 regular and limited-API wheel builds plus all 12 pytest tests pass."
+}

@@ -1,0 +1,1004 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n        python: [\"cp314\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -47,7 +47,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/download-artifact@v8\n@@ -58,6 +58,7 @@ jobs:\n       - uses: actions/setup-python@v7\n         with:\n           python-version: ${{ env.PYTHON_VERSION }}\n+          mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}\n       - name: index\n         run: |\n           python -m pip install -U pip",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cibuildwheel",
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: update",
+          "update packaging",
+          "fix license",
+          "fix cmake",
+          "no pypy builds"
+        ],
+        "observations": "Human commit titles by `@nim65s` are very short (4 to 23 characters), lowercase imperative or descriptive phrases without trailing periods (0 of 29 commits end with a period), occasionally using a `ci:` prefix (e.g., `ci: update`). Only `dependabot[bot]` commits include `Signed-off-by:` trailers (8 of 29); none of the 14 human commits use `Signed-off-by:`. PRs are merged via merge commits (standard GitHub merge via Mergify).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 29,
+          "range": "561f9a0..59fa0f5 (all 29 non-merge commits on branch cmeel)"
+        },
+        "sources": [
+          {
+            "finding": "All 29 non-merge commits on `cmeel` (`561f9a0..59fa0f5`) were measured: 14 human commits by Guilhem Saurel (`@nim65s`) and 15 automated commits by `dependabot[bot]` and `pre-commit-ci[bot]`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/commits/f2b993975a9a6ec37c84af85e904ca7b2d44bb20"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 33,
+          "p90": 40
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Ensure all jobs in `.github/workflows/release.yml` pass so `check-macos-linux` succeeds (required by `.mergify.yml`).",
+          "Ensure YAML syntax, trailing newlines, and line endings satisfy `.pre-commit-config.yaml` (`pre-commit.ci - pr` is required by `.mergify.yml`).",
+          "Target the default `cmeel` branch."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "cmake-wheel/.github (404 Not Found)",
+          "cmake-wheel/cmeel/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING*` or `DEVELOPMENT.md` files; contributor checks are defined in `.pre-commit-config.yaml` and `.mergify.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/tree/f2b993975a9a6ec37c84af85e904ca7b2d44bb20"
+          },
+          {
+            "finding": "Pre-commit hooks enforce `check-yaml`, `end-of-file-fixer`, `mixed-line-ending`, `toml-sort-fix`, and `pre-commit-sort` on pull requests via `pre-commit.ci - pr`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "cmake-wheel/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/release.yml`; no pull request template exists in the repo or in an org-level `cmake-wheel/.github` repo (404).",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/tree/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the workflow diff minimal and consistent with the existing `wheel` and `test-wheel` `os` matrices.",
+          "Ensure `check-macos-linux` passes on all runners (including `ubuntu-24.04-riscv`) and YAML formatting passes `pre-commit.ci - pr`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `.github/workflows/release.yml` concise and consistent with the existing native per-architecture `cibuildwheel` matrix, ensure `check-macos-linux` and `pre-commit.ci - pr` pass, and avoid unnecessary changes outside the workflow.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel-qpoases/pull/17"
+                ],
+                "role": "Sole maintainer and Mergify-approved reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".mergify.yml",
+          "PR #17 on cmake-wheel/cmeel-qpoases"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `.mergify.yml` names `@nim65s` as the sole approving reviewer (`approved-reviews-by = nim65s`).",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.mergify.yml"
+          },
+          {
+            "finding": "`@nim65s` authored and merged the only non-bot PR touching `.github/workflows/release.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/pull/17"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+    "dependency_graph": {
+      "assessment": "`cmeel-qpoases` is not indexed in `project-graph`, while its sole runtime/build backend `cmeel` is indexed with 25 `cmeel-*` and robotics reverse dependents.\n\nReconciling with `pyproject.toml`, `cmake-wheel/cmeel/pyproject.toml`, and PyPI metadata:\n- Runtime dependency: `cmeel` (`cmeel-0.62.0-py3-none-any.whl`; only requires `tomli>=2.1.0` on Python < 3.11).\n- Build dependencies (`cmeel[build]`): `cmeel`, `cmake>=3.31.2` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` on public PyPI), `git-archive-all` (`git_archive_all-1.23.1-py2.py3-none-any.whl`), `packaging>=24.2` (`packaging-26.0-py3-none-any.whl`), `wheel>=0.45.1` (`wheel-0.46.3-py3-none-any.whl`).\n- CI test/tooling dependencies: `cibuildwheel` (`cibuildwheel-3.4.0-py3-none-any.whl`, with `patchelf` marker restricted to `x86_64|arm64|aarch64`), `simple503` (`simple503-0.4.0-py3-none-any.whl` and pure-Python transitive deps), and `build` (`build-1.4.0-py3-none-any.whl`).\n- No dependency requires `pypi.riseproject.dev`.",
+      "canonical_project": "cmeel-qpoases",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?subject ?predicate ?object WHERE {\n  {\n    ?subject core:packageName \"cmeel-qpoases\" .\n    ?subject ?predicate ?object .\n  }\n  UNION\n  {\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel> AS ?subject)\n    BIND(core:isDirectDependencyOf AS ?predicate)\n    ?subject ?predicate ?object .\n  }\n  UNION\n  {\n    ?subject core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0> .\n    BIND(core:isDirectDependencyOf AS ?predicate)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0> AS ?object)\n  }\n} ORDER BY ?subject ?object LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "subject",
+            "predicate",
+            "object"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-assimp/6.0.5"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-boost/1.90.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-cereal/1.3.2"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-console-bridge/1.0.2.3"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-eigen/3.4.1"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-octomap/1.10.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-qhull/8.0.2.1"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-simde/0.8.2"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml/2.6.2.3"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-tinyxml2/11.0.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-urdfdom-headers/3.0.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-urdfdom/6.0.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-zlib/1.3.2"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/coal-library/3.0.1"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/coal/3.0.3"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/eigenpy/3.13.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/example-robot-data/6.0.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/hpp-fcl/2.4.4"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/jrl-cmakemodules/2.1.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/libcoal/3.0.3"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/libpinocchio/4.1.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pin/4.1.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/placo/0.13.0"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/proxsuite/0.8.4"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            },
+            {
+              "object": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/rhoban-cmeel-jsoncpp/1.9.4.9"
+              },
+              "predicate": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "subject": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmake-wheel/cmeel-qpoases` packages the C++ `qpOASES` library as a `cmeel` Python wheel on PyPI and GitHub Releases.",
+      "Release `3.2.2` ships `x86_64` and `aarch64` Linux and macOS wheels, with no `riscv64` wheel published upstream yet.",
+      "Decision: `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/release.yml`.",
+      "All build, runtime, and test dependencies are available on public PyPI for `riscv64`; no extra package index is required.",
+      "Next: add `ubuntu-24.04-riscv` to `wheel` and `test-wheel` matrices with the RISE Python mirror for `actions/setup-python@v7`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Sole maintainer, PyPI owner (`Nim65s`), GPG release tag signer (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`), and required Mergify reviewer.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.github/workflows/release.yml",
+          "https://github.com/cmake-wheel/cmeel-qpoases/pull/17",
+          "https://pypi.org/pypi/cmeel-qpoases/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built in `.github/workflows/release.yml` by `pipx install cibuildwheel` followed by `cibuildwheel` with `CIBW_BUILD: cp314-*`, `CIBW_SKIP: \"*-musllinux* *i686\"`, `CIBW_REPAIR_WHEEL_COMMAND: \"\"`, and `CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"`. The PEP 517 backend `cmeel` (`pyproject.toml`) applies `cmeel.patch` (bumping `cmake_minimum_required` to 3.18), configures `qpOASES` with `-DBUILD_SHARED_LIBS=ON` and `-DBUILD_TESTING=OFF` (`run-tests = false`), and packages `libqpOASES.so` and headers into `cmeel.prefix/` as a Python-version-independent wheel (`has-sitelib = false`, producing `py3-none-<platform>`).\n\nWheel testing runs in the `test-wheel` job on the same `os` matrix: it downloads `wheelhouse`, sets up Python 3.14 via `actions/setup-python@v7`, indexes `wheelhouse` with `simple503`, installs `cmeel` from PyPI, and installs `cmeel-qpoases` from the local `file://` index. Source distribution packaging and installation are tested on `ubuntu-24.04` in `sdist` (`python -m build -nso dist .`) and `test-sdist` (`python -m pip install dist/cmeel_qpoases*.tar.gz`).",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "cibuildwheel",
+        "python-build"
+      ],
+      "languages": [
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `cmeel-qpoases` 3.2.2 (`https://pypi.org/pypi/cmeel-qpoases/3.2.2/json`) lists four wheels (`cmeel_qpoases-3.2.2-1-py3-none-macosx_10_9_x86_64.whl`, `cmeel_qpoases-3.2.2-1-py3-none-macosx_11_0_arm64.whl`, `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_28_aarch64.whl`, `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_28_x86_64.whl`) and `cmeel_qpoases-3.2.2.tar.gz`; no `riscv64` wheel is present.",
+          "kind": "pypi",
+          "name": "cmeel-qpoases",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-qpoases/"
+        },
+        {
+          "evidence": "Latest GitHub Release `v3.2.2.c1` (`https://github.com/cmake-wheel/cmeel-qpoases/releases/tag/v3.2.2.c1`, published 2026-07-08 by `github-actions[bot]`) is created by the `release` job in `.github/workflows/release.yml` from the same `wheel` and `sdist` artifacts uploaded to PyPI, with no `riscv64` wheel.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-qpoases",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-qpoases/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++ compilation on `linux/riscv64` is fully supported by GCC and CMake inside `cibuildwheel`'s default `quay.io/pypa/manylinux_2_39_riscv64` container image on `ubuntu-24.04-riscv`. `qpOASES` is portable standard C++ with no architecture-specific assembly, SIMD intrinsics, or CPU detection.\n\nIn `test-wheel`, `actions/setup-python@v7` defaults to `https://raw.githubusercontent.com/actions/python-versions/main`, which has zero `riscv64` binaries. Passing `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}` resolves `python-3.14.11-linux-24.04-riscv64.tar.gz` (and earlier 3.14.x builds) from `riseproject-dev/python-versions` without changing behavior on other runners. All Python build, runtime, and test dependencies (`cmeel` 0.62.0, `cmake` 4.5.1 `manylinux_2_31_riscv64`, `git-archive-all` 1.23.1, `packaging` 26.0, `wheel` 0.46.3, `cibuildwheel` 3.4.0, `simple503` 0.4.0 and its pure-Python dependencies) install directly from public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Add the conditional `mirror` input for `ubuntu-24.04-riscv` to `actions/setup-python@v7` in `jobs.test-wheel`.",
+        "Run CI on the fork and verify `Build cp314 ubuntu-24.04-riscv`, `Test cp314 ubuntu-24.04-riscv`, existing platform jobs, and `check-macos-linux` all succeed."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`jobs.wheel` builds all platform wheels via `cibuildwheel` on `matrix.os`; adding `ubuntu-24.04-riscv` builds `cmeel_qpoases-*-py3-none-manylinux_2_39_riscv64.whl` using `cibuildwheel`'s default `manylinux_2_39_riscv64` image.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`jobs.test-wheel` indexes and installs each built wheel on `matrix.os` using `actions/setup-python@v7` and `simple503`; adding `ubuntu-24.04-riscv` and the RISE `python-versions` `mirror` tests the `riscv64` wheel natively and wires it into `check-macos-linux`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.release` downloads all `wheel` and `sdist` artifacts with `merge-multiple: true` and publishes `dist/cmeel_qpoases*.{whl,tar.gz}` to GitHub Releases and PyPI; no separate release-job edits are required once `ubuntu-24.04-riscv` is in `wheel` and `test-wheel`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`cmeel[build]`, `has-sitelib = false`, `-DBUILD_SHARED_LIBS=ON`) and `cmeel.patch` are architecture-independent and already produce a valid `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 3-line description with no architecture support table or CI matrix documentation, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Upstream `coin-or/qpOASES` (submodule `680f18c8ef0018a120e1604b769f056e8368df97`) is portable standard C++ with zero architecture-specific assembly, SIMD intrinsics, or CPU conditionals, and compiles cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded 3-line workflow update in `.github/workflows/release.yml` enables native `linux/riscv64` wheel building, testing, and automatic release publication to both GitHub Releases and PyPI:\n\n- **Release coverage**: PyPI `cmeel-qpoases` 3.2.2 and GitHub Release `v3.2.2.c1` ship `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` `py3-none` wheels plus an sdist, with `riscv64` absent.\n- **Build system and dependencies**: `pyproject.toml` uses `cmeel[build]` to compile `qpOASES` (portable standard C++ with no architecture-specific assembly or intrinsics, patched via `cmeel.patch` for CMake >= 3.18) with `-DBUILD_SHARED_LIBS=ON` and `has-sitelib = false`, producing a single `py3-none-manylinux_2_39_riscv64` wheel. Every direct and transitive build, runtime, and test dependency (`cmeel` 0.62.0, `cmake` 4.5.1 `manylinux_2_31_riscv64`, `git-archive-all` 1.23.1, `packaging` 26.0, `wheel` 0.46.3, `cibuildwheel` 3.4.0, `simple503` 0.4.0) is available on public PyPI, so `PIP_EXTRA_INDEX_URL` / `PIP_PREFER_BINARY` are not needed. Downstream `riseproject-dev/python-wheels` already builds and smoke-tests `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl` from `v3.2.2.c1`.\n- **Architecture precedent**: Since PR `#17`, `.github/workflows/release.yml` uses a native per-architecture runner matrix (`os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]`) rather than a shared QEMU host. Adding `ubuntu-24.04-riscv` directly follows this precedent and matches the open sibling PRs in `org:cmake-wheel` (`cmake-wheel/cmeel-coinutils#27`, `cmake-wheel/cmeel-console-bridge#29`).\n- **Python setup on `ubuntu-24.04-riscv`**: `test-wheel` runs `actions/setup-python@v7` with `python-version: 3.14`. Because `actions/python-versions` has no `riscv64` builds, `test-wheel` must pass `mirror: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main' || '' }}` (which resolves `python-3.14.11-linux-24.04-riscv64.tar.gz` from `riseproject-dev/python-versions` while leaving other runners unchanged).\n- **Release graph and fork guards**: `release` depends on `test-wheel` and `test-sdist`, merges all uploaded artifacts (`merge-multiple: true`), and publishes to GitHub Releases and PyPI on `refs/tags/v*.c*`. No fork guards block `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check-macos-linux` on forks.\n- **Risks**: Low. Potential risks are `cibuildwheel` image defaults on `ubuntu-24.04-riscv` (already verified working in `riseproject-dev/python-wheels`) and `pre-commit.ci` YAML formatting checks (easily verified locally).",
+      "required_changes": [
+        "Edit `.github/workflows/release.yml` to add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` `os` matrices and configure `actions/setup-python@v7` `mirror` for `ubuntu-24.04-riscv`."
+      ],
+      "why": [
+        "Upstream `cmeel-qpoases` 3.2.2 publishes Linux `x86_64` and `aarch64` wheels on PyPI and GitHub Releases, but no `riscv64` wheel.",
+        "`.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`), so adding `ubuntu-24.04-riscv` is a 3-line workflow change.",
+        "All build, runtime, and test dependencies (`cmeel`, `cmake`, `cibuildwheel`, `simple503`) are available on public PyPI for `riscv64`, and the downstream RISE build already succeeds with zero source patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all official project links in `cmake-wheel/cmeel-qpoases`, `cmake-wheel/cmeel`, and `cmeel.readthedocs.io` for a project blog or announcement feed."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-qpoases` nor `cmake-wheel/cmeel` publishes a blog; release changes are tracked via GitHub Releases and `CHANGELOG.md`.",
+        "justification": "Official metadata in `cmake-wheel/cmeel-qpoases/pyproject.toml`, `cmake-wheel/cmeel/pyproject.toml`, and `cmeel.readthedocs.io` lists no project blog or announcement site.",
+        "queries": [
+          "inspect cmake-wheel/cmeel README.md, cmeel.readthedocs.io, and cmeel-qpoases pyproject.toml for blog or news links"
+        ],
+        "sources": [
+          {
+            "finding": "Official site links only Source Code, Issue Tracker, Changelog, and Documentation, with no blog or news section.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`[project.urls]` contains only `Changelog`, `Documentation`, and `Homepage`; no blog exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (1 repo workflow `.github/workflows/release.yml` plus 2 dynamic Dependabot workflows), all 12 recent `release.yml` runs, and per-job outcomes of runs `43911962192` and `34878901816`."
+        },
+        "findings": "`.github/workflows/release.yml` is the sole GitHub Actions workflow (`.cirrus.yml` is a legacy macOS-arm64-only config gated on `$CIRRUS_TAG =~ 'v.*' && $CIRRUS_REPO_OWNER == 'cmake-wheel'`). In PR `#17`, CI moved from `cmeel docker` + QEMU on `ubuntu-latest` to native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) running `cibuildwheel` with `python: [\"cp314\"]`. All Linux jobs pass reliably, and no fork guard prevents running `wheel`, `test-wheel`, `sdist`, `test-sdist`, and `check-macos-linux` on forks.",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows, owner=cmake-wheel, repo=cmeel-qpoases)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=cmake-wheel, repo=cmeel-qpoases, resource_id=release.yml)",
+          "github-authenticated actions_list(method=list_workflow_jobs, owner=cmake-wheel, repo=cmeel-qpoases, resource_id=43911962192)",
+          "github-authenticated actions_list(method=list_workflow_jobs, owner=cmake-wheel, repo=cmeel-qpoases, resource_id=34878901816)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow triggers on `push` (`branches: [cmeel]`, `tags: [\"v*.c*\"]`) and `pull_request` (`branches: [cmeel]`). No fork guards block `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check`; only `release` is gated on `startsWith(github.ref, 'refs/tags/v')`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest push on `cmeel` (`f2b9939`, 2026-09-14) succeeded across all 11 active jobs: `Build cp314` and `Test cp314` on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, and `macos-15`, plus `sdist`, `Test sdist`, and `check-macos-linux`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/actions/runs/34878901816"
+          },
+          {
+            "finding": "PR `#25` (`[pre-commit.ci] pre-commit autoupdate`, 2026-11-16) failed only because `Build cp314 macos-15` was cancelled; both Linux builds (`ubuntu-24.04` and `ubuntu-24.04-arm`), `macos-15-intel`, `sdist`, and `Test sdist` succeeded.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/actions/runs/43911962192"
+          },
+          {
+            "finding": "Release commit `cb9a5ad` (`Cmeel Release v3.2.2.c0`, 2026-07-08) updated `python` in `.github/workflows/release.yml` from `cp313` to `cp314` and tightened tag trigger to `v*.c*`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/commit/cb9a5ade772608c14c29d324dbf44a003691eb47"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in `cmake-wheel/cmeel-qpoases` and the `cmeel` build backend README, packaging guide, and user guide in `cmake-wheel/cmeel`."
+        },
+        "findings": "`cmake-wheel/cmeel-qpoases` has only a 3-line `README.md` with no architecture matrix or build instructions to update. Packaging behavior is documented in `cmake-wheel/cmeel/docs/packaging-guide.md`, and code formatting/YAML hygiene is enforced via `.pre-commit-config.yaml` and `pre-commit.ci - pr`.",
+        "highlights": [
+          "`README.md` has no supported-platform table, so no documentation edits are needed for `riscv64`.",
+          "`cmeel` with `has-sitelib = false` produces a single `py3-none-manylinux_2_39_riscv64` wheel covering all Python >= 3.10 interpreters.",
+          "`.pre-commit-config.yaml` enforces `check-yaml`, `end-of-file-fixer`, and `mixed-line-ending` via `pre-commit.ci - pr`."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/pyproject.toml, ./fork/.mergify.yml, ./fork/.pre-commit-config.yaml",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel, path=README.md)",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel, path=docs/packaging-guide.md)",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel, path=docs/user-guide.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 3-line README linking `coin-or/qpOASES` with no architecture support table or platform list to update.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/README.md"
+          },
+          {
+            "finding": "Documents PEP 621 `pyproject.toml`, automatic application of `cmeel.patch`, `configure-args`, `run-tests`, and `has-sitelib = false` (which emits `py3-none-<platform>` wheels).",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/docs/packaging-guide.md"
+          },
+          {
+            "finding": "Defines pre-commit hooks (`cmake-format`, `pre-commit-sort`, `toml-sort-fix`, and `pre-commit-hooks` including `check-yaml`, `end-of-file-fixer`, `mixed-line-ending`) enforced by `pre-commit.ci - pr`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and the full `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `cmeel-qpoases`, `qpoases`, or `cmeel`."
+        },
+        "findings": "No ecosystem report exists for `cmake-wheel/cmeel-qpoases` or `qpOASES` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified absence by listing all 584 files in `project-reports` and searching the entire `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports, fields=[name,type])",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 files in `project-reports`; zero entries match `cmeel-qpoases`, `qpoases`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Searched full 182,766-byte `projects.yml`; zero lines match `qpoases` or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `cmake-wheel/cmeel-qpoases` README/`pyproject.toml`, `cmake-wheel/cmeel` README, and `cmeel.readthedocs.io` for mailing lists or forums."
+        },
+        "findings": "The `cmake-wheel` organization and `cmeel-qpoases` do not maintain a mailing list; project communication uses GitHub issues/PRs and the `#cmake-wheel:matrix.org` Matrix room.",
+        "justification": "Authoritative project sources (`cmake-wheel/cmeel/README.md`, `cmeel.readthedocs.io`, and `cmeel-qpoases/pyproject.toml`) publish no mailing list and direct contributors exclusively to GitHub and Matrix.",
+        "queries": [
+          "inspect cmake-wheel/cmeel README.md and https://cmeel.readthedocs.io/en/latest/ for communication channels",
+          "inspect ./fork/README.md and ./fork/pyproject.toml for mailing list links"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only the Matrix chat room (`https://matrix.to/#/#cmake-wheel:matrix.org`) and GitHub repository; no mailing list exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/README.md"
+          },
+          {
+            "finding": "Project Links section lists only Source Code, Issue Tracker, Changelog, and Documentation; no mailing list is published.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked reviews and comments on the only human PR (`#17`) in `cmake-wheel/cmeel-qpoases`, checked `.mergify.yml` merge rules, checked sibling `cmake-wheel` riscv64 PRs, and inspected recent human PRs in `cmake-wheel/cmeel`."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`) is the sole maintainer and release owner (verified via `.mergify.yml`, GPG key verification in `.github/workflows/release.yml`, PyPI ownership `Nim65s`, and authorship of all 14 human commits). External PRs require `check-macos-linux` and `pre-commit.ci - pr` to pass plus approval from `@nim65s`. No prior review objections to `riscv64` exist across `cmake-wheel`.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole maintainer, PyPI owner, and GPG-verified release signer.",
+          "Mergify requires `check-macos-linux`, `pre-commit.ci - pr`, and approval from `@nim65s` for external PRs.",
+          "Keep `.github/workflows/release.yml` minimal and aligned with the existing native per-architecture `os` matrix."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method=get_reviews, owner=cmake-wheel, repo=cmeel-qpoases, pullNumber=17)",
+          "github-authenticated pull_request_read(method=get_comments, owner=cmake-wheel, repo=cmeel-coinutils, pullNumber=27)",
+          "github-authenticated pull_request_read(method=get_comments, owner=cmake-wheel, repo=cmeel-console-bridge, pullNumber=29)",
+          "github-authenticated search_pull_requests(owner=cmake-wheel, repo=cmeel, query='-author:app/dependabot -author:app/pre-commit-ci')"
+        ],
+        "sources": [
+          {
+            "finding": "Mergify auto-merges when `check-macos-linux` and `pre-commit.ci - pr` pass and either `@nim65s` approves or the author is `@nim65s`, `@hrp2-14`, or a configured bot.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.mergify.yml"
+          },
+          {
+            "finding": "Authored and merged by `@nim65s` without review comments; shows preference for concise, uniform `release.yml` matrices across `cmake-wheel` repositories.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/pull/17"
+          },
+          {
+            "finding": "Release job imports `https://github.com/nim65s.gpg` and verifies tag signature `9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`, confirming `@nim65s` is the sole release owner.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (`cmeel-qpoases` 3.2.2 and all build/runtime/test dependencies), GitHub Releases (`v3.2.2.c1`), and downstream `pypi.riseproject.dev` + `riseproject-dev/python-wheels`."
+        },
+        "findings": "Upstream publishes to both GitHub Releases and PyPI from a single `release` job in `.github/workflows/release.yml` that downloads all `wheel` and `sdist` artifacts (`merge-multiple: true`), so adding `ubuntu-24.04-riscv` to `wheel` automatically includes `cmeel_qpoases-*-py3-none-manylinux_2_39_riscv64.whl` in both channels on the next signed `v*.c*` tag. All build, runtime, and test dependencies (`cmeel` 0.62.0, `cmake` 4.5.1 `manylinux_2_31_riscv64`, `git-archive-all` 1.23.1, `packaging` 26.0, `wheel` 0.46.3, `cibuildwheel` 3.4.0, `simple503` 0.4.0 and its pure-Python dependencies) are on public PyPI; `PIP_EXTRA_INDEX_URL` is not needed.",
+        "queries": [
+          "fetch_content(url='https://pypi.org/pypi/cmeel-qpoases/3.2.2/json', mode='raw')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/cmeel-qpoases/', mode='raw')",
+          "github-authenticated get_release_by_tag(owner=cmake-wheel, repo=cmeel-qpoases, tag='v3.2.2.c1')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path='docs/packages/cmeel-qpoases.yaml')"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `cmeel-qpoases` 3.2.2 ships `macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, and `manylinux_2_28_x86_64` wheels (`py3-none`) plus sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/cmeel-qpoases/3.2.2/json"
+          },
+          {
+            "finding": "GitHub Release `v3.2.2.c1` is published by `.github/workflows/release.yml` (`gh release create` + `pypa/gh-action-pypi-publish`) using all merged `wheel` and `sdist` artifacts.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/releases/tag/v3.2.2.c1"
+          },
+          {
+            "finding": "Public PyPI ships `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`, satisfying `cmeel[build]` without `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/cmake/4.5.1/json"
+          },
+          {
+            "finding": "Downstream RISE index hosts `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl` built from `v3.2.2.c1` on 2026-11-11 via `riseproject-dev/python-wheels`, proving the build succeeds cleanly on `riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-qpoases/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), and complete work history (4 conversation items, 0 prior plans, 0 prior attempts)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#123` was created by `@luhenry` (authority) with no follow-up comments, no prior plans, and no prior development attempts. It identifies `cmake-wheel/cmeel-qpoases` as a Level-0 upstreaming candidate whose dependencies are satisfied on public PyPI and links the working downstream `cibuildwheel` recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "github-authenticated issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=123)",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=123)",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting upstreaming of `riscv64` wheel support for `cmake-wheel/cmeel-qpoases` (distribution `cmeel-qpoases`, version 3.2.2) as a Level-0 candidate whose build (`cmeel[build]`) and runtime (`cmeel`) dependencies are available on public PyPI without `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/123"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cmeel-qpoases` `v3.2.2.c1` with `cibuildwheel` (`cp312-manylinux_riscv64`, `CIBW_REPAIR_WHEEL_COMMAND=''`, `submodules: true`) and verifies `cmeel.prefix/lib/libqpOASES.so.3.2` and `cmeel.prefix/include/qpOASES.hpp` plus `ctypes.CDLL` load on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-qpoases.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues in `cmake-wheel/cmeel-qpoases` (0 total), all issues in `cmake-wheel/cmeel` (9 total), and recent issues in `coin-or/qpOASES` (top 30 of 152)."
+        },
+        "findings": "There are zero issues in `cmake-wheel/cmeel-qpoases` and no `riscv64` issues or objections in `cmake-wheel/cmeel`. Upstream `coin-or/qpOASES` issue `coin-or/qpOASES#157` (CMake 4 minimum version) is already addressed in `cmake-wheel/cmeel-qpoases` via `cmeel.patch`.",
+        "queries": [
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel-qpoases, perPage=100)",
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel, perPage=50)",
+          "github-authenticated list_issues(owner=coin-or, repo=qpOASES, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 0 issues (open or closed), confirming no prior `riscv64` issue, objection, or rejection exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/issues"
+          },
+          {
+            "finding": "All 9 issues (open and closed) in `cmake-wheel/cmeel` concern Windows sitelib, PEP 829, Conda, dynamic versions, or Python 3.8/3.9; none mention `riscv64` or reject non-x86 Linux wheel targets.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          },
+          {
+            "finding": "Recent issues in upstream `coin-or/qpOASES` cover CMake 4 compatibility (`coin-or/qpOASES#157`, already patched by `cmeel.patch`), CTest/CI, and solver bugs, with no `riscv64` blockers.",
+            "url": "https://github.com/coin-or/qpOASES/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 25 pull requests (open and closed) in `cmake-wheel/cmeel-qpoases`, searched all `org:cmake-wheel` PRs for `riscv`/`riscv64`, and searched `coin-or/qpOASES` PRs for `riscv`/`riscv64`."
+        },
+        "findings": "No `riscv64` pull request has been opened in `cmake-wheel/cmeel-qpoases` or `coin-or/qpOASES`. PR `#17` established the current native per-architecture `cibuildwheel` runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, macOS). Seven sibling `cmake-wheel/cmeel-*` repositories (`cmeel-coinutils`, `cmeel-console-bridge`, `cmeel-gklib`, `cmeel-octomap`, `cmeel-qhull`, `cmeel-tinyxml2`, `cmeel-zlib`) have open `riscv64` PRs following this exact runner-matrix pattern, with no rejections.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=cmake-wheel, repo=cmeel-qpoases, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(query='org:cmake-wheel riscv OR riscv64')",
+          "github-authenticated search_pull_requests(owner=coin-or, repo=qpOASES, query='riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "All 25 PRs (`#1` through `#25`) were enumerated: 24 are automated `dependabot[bot]` or `pre-commit-ci[bot]` updates, and 1 (`#17`) is a human packaging PR by `@nim65s`. None involve `riscv64`.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "PR `#17` (`update packaging + bump`, merged 2026-01-16 by `@nim65s`) migrated `.github/workflows/release.yml` from `cmeel docker` + QEMU on `ubuntu-latest` to `cibuildwheel` on native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`).",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/pull/17"
+          },
+          {
+            "finding": "Open sibling PR by `@luhenry` in `org:cmake-wheel` adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` in `.github/workflows/release.yml` plus `mirror` for `actions/setup-python@v7`; no maintainer objections recorded.",
+            "url": "https://github.com/cmake-wheel/cmeel-coinutils/pull/27"
+          },
+          {
+            "finding": "Open sibling PR by `@luhenry` in `org:cmake-wheel` adding `ubuntu-24.04-riscv` to `.github/workflows/release.yml`; part of 7 open `riscv64` PRs across `cmake-wheel/cmeel-*` repositories.",
+            "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `project.urls` in `cmeel-qpoases` (`homepage` points to GitHub) and fetched the official `cmeel` ReadTheDocs website (`https://cmeel.readthedocs.io/en/latest/`)."
+        },
+        "findings": "`cmeel-qpoases` has no standalone website (its PyPI and `pyproject.toml` homepage points to GitHub). The parent `cmeel` project hosts documentation at `https://cmeel.readthedocs.io/en/latest/`, which covers PEP 517/600/621 packaging and has no restrictions against `riscv64`.",
+        "queries": [
+          "fetch_content(url='https://cmeel.readthedocs.io/en/latest/', mode='readable')",
+          "inspect project.urls in ./fork/pyproject.toml and cmake-wheel/cmeel/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Official `cmeel` documentation site hosts the packaging guide, user guide, module reference, internal API, and changelog; it links back to `cmake-wheel/cmeel` on GitHub and contains no architecture-exclusion policy.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`[project.urls]` lists only `homepage = \"https://github.com/cmake-wheel/cmeel-qpoases\"`; there is no separate project website.",
+            "url": "https://github.com/cmake-wheel/cmeel-qpoases/blob/f2b993975a9a6ec37c84af85e904ca7b2d44bb20/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-qpoases` is a `cmeel` packaging repository maintained by Guilhem Saurel (`@nim65s`) that builds the C++ `coin-or/qpOASES` library (v3.2.2, pinned via git submodule at `680f18c8ef0018a120e1604b769f056e8368df97`) into Python-version-independent wheels (`py3-none-<platform>`) using CMake and `cibuildwheel`. Upstream release `v3.2.2.c1` publishes `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_9_x86_64`, and `macosx_11_0_arm64` wheels plus an sdist to GitHub Releases and PyPI, with no `riscv64` wheel.\n\nThe existing `.github/workflows/release.yml` uses a native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for both `wheel` and `test-wheel`, feeds all uploaded artifacts into the tag-gated `release` job, and aggregates checks in `check-macos-linux`. Every direct and transitive build, runtime, and test dependency (`cmeel`, `cmake`, `git-archive-all`, `packaging`, `wheel`, `cibuildwheel`, `simple503`) has compatible `riscv64` or `py3-none-any` wheels on public PyPI, and `riseproject-dev/python-wheels` already builds and smoke-tests `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl` from `v3.2.2.c1` with zero source patches. We recommend `develop` under `configuration_integration` scoped to `.github/workflows/release.yml`.",
+    "tracking_issue_description_digest": "18520f9e525ef00ca4380bc9e9ae7e93d414bbe60a2da67581a38544c1270ad0"
+  },
+  "digests": {
+    "artifact": "sha256:910f216cb269fb0e076328b2ebd7dbf04aef06c021d90382e89c232cab64c1b9"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-qpoases--123-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for cmake-wheel/cmeel-qpoases scoped to .github/workflows/release.yml: add ubuntu-24.04-riscv to the native per-architecture wheel and test-wheel matrices with the riseproject-dev/python-versions mirror for actions/setup-python@v7. All build, runtime, and test dependencies are available on public PyPI for riscv64, and downstream python-wheels already builds cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl with no source changes."
+}

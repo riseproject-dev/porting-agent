@@ -1,0 +1,834 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "sha": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+              "version": "v4"
+            }
+          ],
+          "generator": "maturin generate-ci github",
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "  linux:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target:\n          - x86_64\n          - x86\n          - aarch64\n          - armv7\n          - s390x\n          - ppc64le\n...\n  musllinux:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target:\n          - x86_64\n          - x86\n          - aarch64\n          - armv7",
+          "origin": "looks_generated",
+          "path": ".github/workflows/pypi.yml",
+          "proposed_change": "--- a/.github/workflows/pypi.yml\n+++ b/.github/workflows/pypi.yml\n@@ -22,6 +22,7 @@ jobs:\n           - armv7\n           - s390x\n           - ppc64le\n+          - riscv64\n     steps:\n       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v6\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n@@ -50,6 +51,7 @@ jobs:\n           - x86\n           - aarch64\n           - armv7\n+          - riscv64\n     steps:\n       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v6\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "PyO3/maturin-action"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+              "version": "v6"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "sha": "eedcf2fb1c22f010a0eb66b92f378c110977f266",
+              "version": "v2"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/setup-node",
+              "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "actions/setup-node"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "actions/create-github-app-token",
+              "version": "v3.4.0"
+            },
+            {
+              "name": "release-plz/action",
+              "version": "v0.5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release-plz.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "dtolnay/rust-toolchain"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: pin GitHub Actions to SHA digests (#181)",
+          "fix(ci): update tag globs and macos runners (#157)",
+          "ci: fix libduckdb download w/ cache (#252)",
+          "feat(python): add a Validator class that compiles the schema once (#274)",
+          "feat: use trusted publishing for all releasing (#116)"
+        ],
+        "observations": "Human PRs are squash-merged onto `main` with `(#NNN)` appended. `RELEASING.md` requests Conventional Commits (e.g. `ci: build riscv64 Python wheels`), and `CONTRIBUTING.md` requests <=50-char subject lines and 72-char wrapped bodies. `Signed-off-by:` trailers appear only on Dependabot commits (68/100) and are not required for human contributors. No trailing periods appear on any of the 100 sampled titles.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 50,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "ci:",
+            "chore:",
+            "docs:",
+            "feat(python):",
+            "fix(ci):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "bb992534e2..bbd10c6be0"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`bb992534e2..bbd10c6be0`): median title length 64 chars (including `(#NNN)` PR suffix), p90 84, max 93; 0 trailing periods; 89/100 use Conventional Commit prefixes (`chore(deps):`, `chore:`, `fix:`, `ci:`, `feat(python):`, `docs:`), while some human squash-merged PRs omit prefixes.",
+            "url": "https://github.com/developmentseed/cql2-rs/commits/main"
+          },
+          {
+            "finding": "Explicitly requests 50-character maximum commit subject lines and 72-character body wrapping.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Explicitly asks contributors to use Conventional Commits for commit and PR titles.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/RELEASING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 93,
+          "median": 64,
+          "p90": 84
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers local Rust/Python/WASM testing (`uv sync`, `scripts/test`, `scripts/lint`), benchmarks, and PR submission rules (standard 50/72 git commit formatting, squashing CI fixups via `git rebase -i`).",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "RELEASING.md",
+            "summary": "Documents `release-plz` automated releases, Conventional Commits for commit/PR titles, recording user-visible changes under `## [Unreleased]` in `CHANGELOG.md`, and `cql2-v*` tag fan-out to `pypi.yml`, `npm.yml`, and `docs.yml`.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/RELEASING.md"
+          }
+        ],
+        "instructions": [
+          "Use Conventional Commits for commit and PR titles (per `RELEASING.md`).",
+          "Record user-visible changes under `## [Unreleased]` in `CHANGELOG.md` (per `RELEASING.md`).",
+          "Keep git commit subject lines at most 50 characters and wrap commit bodies at 72 characters (per `CONTRIBUTING.md`).",
+          "Squash CI fixup commits into their relevant commits with `git rebase -i` before submission (per `CONTRIBUTING.md`).",
+          "Run `scripts/test` and `scripts/lint` when changing code (per `CONTRIBUTING.md`).",
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs (`zizmor` policy, per `#181`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "RELEASING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Specifies test commands (`scripts/test`, `scripts/lint`), git commit formatting (50-char subject, 72-char body wrap), and rebasing/squashing fixups.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Specifies Conventional Commits for commit and PR titles and recording user-visible changes under `## [Unreleased]` in `CHANGELOG.md`.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/RELEASING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/developmentseed/cql2-rs/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow edits minimal and consistent with the existing `PyO3/maturin-action` matrix on `ubuntu-latest`.",
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs (`#181`).",
+          "Record the new `riscv64` wheel target under `## [Unreleased]` in `CHANGELOG.md` in Keep a Changelog style (`RELEASING.md`).",
+          "Verify `pypi.yml` builds both `manylinux` and `musllinux` `riscv64` wheels cleanly via `workflow_dispatch` on the fork."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pypi.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, non-intrusive workflow changes that preserve existing matrix and release behavior.",
+                "login": "bitner",
+                "review_urls": [
+                  "https://github.com/developmentseed/cql2-rs/pull/116#pullrequestreview-3450672984",
+                  "https://github.com/developmentseed/cql2-rs/pull/252#pullrequestreview-4812030984"
+                ],
+                "role": "Maintainer and co-author"
+              },
+              {
+                "expectations": "Expects SHA-pinned GitHub Actions (`zizmor` clean), Conventional Commit titles, and verified workflow behavior.",
+                "login": "gadomski",
+                "review_urls": [
+                  "https://github.com/developmentseed/cql2-rs/pull/181#pullrequestreview-4055685881",
+                  "https://github.com/developmentseed/cql2-rs/pull/157"
+                ],
+                "role": "Maintainer and CI/release workflow author"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.md",
+            "reviewers": [
+              {
+                "expectations": "Expects user-visible changes to be recorded concisely under `## [Unreleased]` following Keep a Changelog format.",
+                "login": "gadomski",
+                "review_urls": [
+                  "https://github.com/developmentseed/cql2-rs/pull/306#pullrequestreview-6373618926",
+                  "https://github.com/developmentseed/cql2-rs/pull/300#pullrequestreview-6255359532"
+                ],
+                "role": "Maintainer and release-plz configurator"
+              },
+              {
+                "expectations": "Expects `CHANGELOG.md` entries to concisely state what changed and which files or user-facing behavior are affected.",
+                "login": "bitner",
+                "review_urls": [
+                  "https://github.com/developmentseed/cql2-rs/pull/300#pullrequestreview-6224432460"
+                ],
+                "role": "Maintainer and co-author"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "GitHub PR reviews on .github/workflows/pypi.yml and CHANGELOG.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@bitner` reviewed and approved `.github/workflows/pypi.yml`.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/116#pullrequestreview-3450672984"
+          },
+          {
+            "finding": "`@gadomski` reviewed and approved SHA-pinning changes across `.github/workflows/*.yml`.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/181#pullrequestreview-4055685881"
+          },
+          {
+            "finding": "`@gadomski` reviewed and approved PR `#306` modifying `CHANGELOG.md` and Python bindings.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/306#pullrequestreview-6373618926"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Record the user-visible addition of riscv64 Python wheels under `## [Unreleased]` in `CHANGELOG.md`.",
+          "id": "changelog-unreleased",
+          "paths": [
+            "CHANGELOG.md"
+          ],
+          "source_url": "https://github.com/developmentseed/cql2-rs/blob/main/RELEASING.md"
+        }
+      ]
+    },
+    "contribution_id": "developmentseed--cql2-rs/137",
+    "dependency_graph": {
+      "assessment": "`cql2` has zero runtime Python dependencies in the project graph and one recorded reverse dependent (`stac-fastapi-pgstac` 7.4.3).\n\nComparing graph data with the checkout:\n\n- **Runtime dependencies**: Both the project graph (`0` outgoing `directlyDependsOn`/`hasDependency` edges) and PyPI 0.6.1 metadata (`requires_dist: null`) confirm `cql2` has no Python runtime dependencies.\n- **Build and dev dependencies** (omitted from PyPI runtime graph edges): `pyproject.toml` declares build backend `maturin>=1.7,<2.0` (which publishes `riscv64` wheels on public PyPI) and dev dependencies including `pytest>=8.3.3` (`py3-none-any`), `mypy`, `ruff`, and `mkdocs`.\n- **Rust dependencies** (omitted from PyPI graph): `python/Cargo.toml` links `cql2`, `cql2-cli`, `pyo3` 0.30.1 (`abi3-py310`), `pythonize`, `clap`, and `serde_json`. Among 316 transitive crates in `Cargo.lock`, `psm` 0.1.24 (`stacker` 0.1.25) explicitly supports `riscv64` (`src/arch/riscv64.s`), and `libduckdb-sys` is dev-only in the root `cql2` crate (not linked into `cql2-python`).\n- **Reverse dependencies**: `stac-fastapi-pgstac` 7.4.3 directly depends on `cql2` on PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cql2",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?s ?p ?o WHERE {\n  VALUES ?cql {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cql2>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cql2/0.6.1>\n  }\n  { ?s core:directlyDependsOn ?cql . BIND(\"rev_direct\" AS ?p) BIND(?cql AS ?o) }\n  UNION\n  { ?s core:hasDependency ?cql . BIND(\"rev_dep\" AS ?p) BIND(?cql AS ?o) }\n  UNION\n  { ?cql core:directlyDependsOn ?o . BIND(\"direct_dep\" AS ?p) BIND(?cql AS ?s) }\n  UNION\n  { ?cql core:hasDependency ?o . BIND(\"dep\" AS ?p) BIND(?cql AS ?s) }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "s",
+            "p",
+            "o"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "o": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/cql2"
+              },
+              "p": {
+                "type": "literal",
+                "value": "rev_direct"
+              },
+              "s": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/stac-fastapi-pgstac/7.4.3"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cql2-rs` is a Rust CQL2 parser and validator with Python (`cql2`), CLI (`cql2-cli`), and WASM (`cql2-wasm`) packages.",
+      "PyPI `cql2` 0.6.1 ships `cp310-abi3` Linux wheels for 6 manylinux and 4 musllinux targets, with `riscv64` absent.",
+      "The pinned `PyO3/maturin-action` v1.51.0 already supports `target: riscv64` for both `manylinux: auto` and `musllinux_1_2`.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `.github/workflows/pypi.yml` and record it in `CHANGELOG.md`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "David Bitner (`@bitner`)",
+        "role": "Co-author (`Cargo.toml`), repository maintainer, and primary reviewer/merger of workflow and core PRs.",
+        "sources": [
+          "https://github.com/developmentseed/cql2-rs/blob/main/Cargo.toml",
+          "https://github.com/developmentseed/cql2-rs/pull/116#pullrequestreview-3450672984",
+          "https://github.com/developmentseed/cql2-rs/pull/252#pullrequestreview-4812030984"
+        ]
+      },
+      {
+        "name": "Pete Gadomski (`@gadomski`)",
+        "role": "Co-author (`Cargo.toml`), release/CI workflow author (`#116`, `#140`, `#157`), and active PR reviewer.",
+        "sources": [
+          "https://github.com/developmentseed/cql2-rs/blob/main/Cargo.toml",
+          "https://github.com/developmentseed/cql2-rs/pull/116",
+          "https://github.com/developmentseed/cql2-rs/pull/181#pullrequestreview-4055685881",
+          "https://github.com/developmentseed/cql2-rs/pull/300#pullrequestreview-6190973030"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The workspace is built and tested in `.github/workflows/ci.yml` on `ubuntu-latest`:\n\n- Rust (`test` and `clippy` jobs): `cargo fmt --check`, `cargo check --workspace`, `cargo test --workspace`, `scripts/test-postgis`, and `cargo clippy --workspace --all-targets -- -D warnings`. Dev-dependency `duckdb` downloads prebuilt `libduckdb` via `DUCKDB_DOWNLOAD_LIB = \"1\"` in `.cargo/config.toml`.\n- Python (`test-python` job, Python 3.10 to 3.14 via `astral-sh/setup-uv`): `uv run mypy python`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`, and `uv run cql2 < examples/text/example01.txt`.\n- WebAssembly (`wasm-nodejs` and `wasm-web` jobs): `wasm-pack build`, `wasm-pack test`, and `npm --prefix wasm test`.\n- Python wheel release (`.github/workflows/pypi.yml`): triggered on `cql2-v*` tags and `workflow_dispatch`; builds `cp310-abi3` wheels across Linux (`manylinux: auto`), musllinux (`manylinux: musllinux_1_2`), Windows, and macOS via `PyO3/maturin-action`, plus an sdist, then attests and publishes `wheels-*/*` to PyPI via Trusted Publishing.",
+      "build_systems": [
+        "cargo",
+        "maturin",
+        "uv",
+        "wasm-pack",
+        "release-plz"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "JavaScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `cql2` 0.6.1 lists 14 `cp310-abi3` wheels (`manylinux2014`/`manylinux_2_17` for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`; `musllinux_1_2` for `x86_64`, `i686`, `aarch64`, `armv7l`; `macosx_10_12_x86_64`, `macosx_11_0_arm64`; `win32`, `win_amd64`) and `cql2-0.6.1.tar.gz`, with zero `riscv64` files in `https://pypi.org/simple/cql2/`.",
+          "kind": "pypi",
+          "name": "cql2",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cql2/"
+        },
+        {
+          "evidence": "Source-only Rust library crate (latest 0.6.1, published by `release-plz` from `.github/workflows/release-plz.yml`); contains no architecture-specific code.",
+          "kind": "crates_io",
+          "name": "cql2",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/cql2"
+        },
+        {
+          "evidence": "Source-only Rust CLI crate (latest 0.6.1, published by `release-plz`); compiles from source on any Rust-supported target including `riscv64gc-unknown-linux-gnu`.",
+          "kind": "crates_io",
+          "name": "cql2-cli",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/cql2-cli"
+        },
+        {
+          "evidence": "Architecture-independent WebAssembly package (`--target web`, latest 0.5.6 on npm, published by `.github/workflows/npm.yml`).",
+          "kind": "npm",
+          "name": "cql2-wasm",
+          "riscv64": "not_applicable",
+          "url": "https://www.npmjs.com/package/cql2-wasm"
+        },
+        {
+          "evidence": "GitHub Releases (`cql2-v0.6.1`, `cql2-cli-v0.6.1`) are created by `release-plz` with source archives and release notes only; no prebuilt binaries are attached.",
+          "kind": "github_release",
+          "name": "developmentseed/cql2-rs",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/developmentseed/cql2-rs/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl` as Tier 2 targets with host tools. In `.github/workflows/pypi.yml`, the already-pinned `PyO3/maturin-action` v1.51.0 (`e83996d129638aa358a18fbd1dfb82f0b0fb5d3b`) cross-compiles `target: riscv64` on `ubuntu-latest` (`x86_64`) using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`manylinux: musllinux_1_2`).\n\nAll `cql2-python` (`python/Cargo.toml`) dependencies are compatible with `riscv64`: `pyo3` 0.30.1 (`abi3-py310`) builds a single wheel for CPython 3.10+, and `psm` 0.1.24 (transitive via `pest_stack_guard` / `stacker`) explicitly supports `riscv64` via `src/arch/riscv64.s`. `cql2` has zero runtime Python dependencies; build backend `maturin>=1.7,<2.0` publishes `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI, and `pytest` is pure-Python (`py3-none-any`). No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/pypi.yml",
+        "CHANGELOG.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 2-line matrix addition in `.github/workflows/pypi.yml` and update `CHANGELOG.md` on the fork branch `riscv64-dev`.",
+        "Trigger `.github/workflows/pypi.yml` via `workflow_dispatch` on the fork to verify both `wheels-linux-riscv64` (`manylinux`) and `wheels-musllinux-riscv64` (`musllinux_1_2`) build cleanly.",
+        "If feasible, smoke-test the built `riscv64` wheel in the `ubuntu-24.04-riscv` container with `pytest python/tests` before nominating for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/pypi.yml` defines the `linux` (`manylinux: auto`) and `musllinux` (`manylinux: musllinux_1_2`) wheel build matrices using `PyO3/maturin-action` v1.51.0 on `ubuntu-latest`. Adding `- riscv64` to both matrices enables `riscv64` wheel builds.",
+          "paths": [
+            ".github/workflows/pypi.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` runs only on `ubuntu-latest` (`x86_64`) and downloads prebuilt `x86_64` `libduckdb`; none of the existing non-x86_64 Linux targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) have CI test jobs in `ci.yml` or `pypi.yml`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/pypi.yml` already depends on `[linux, musllinux, windows, macos, sdist]` and globs `wheels-*/*`, so adding `- riscv64` to `linux` and `musllinux` automatically includes both wheels in provenance attestation and PyPI upload.",
+          "paths": [
+            ".github/workflows/pypi.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.7,<2.0`) and `python/Cargo.toml` (`pyo3` 0.30.1 with `abi3-py310`) are architecture-neutral and need no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`RELEASING.md` instructs contributors to record user-visible changes under `## [Unreleased]` in `CHANGELOG.md`. `README.md` and `docs/python.md` are architecture-neutral and need no changes.",
+          "paths": [
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspection of `src/`, `cli/`, and `python/` found zero architecture-specific Rust or C code; transitive `psm` 0.1.24 already includes `src/arch/riscv64.s`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` Python wheels to `developmentseed/cql2-rs` is a clean, bounded `configuration_integration` change.\n\n- **Release coverage**: PyPI `cql2` 0.6.1 publishes `cp310-abi3` wheels for Linux manylinux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`), musllinux (`x86_64`, `i686`, `aarch64`, `armv7l`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`), plus an sdist; `riscv64` is absent. Crates.io (`cql2`, `cql2-cli`) and npm (`cql2-wasm`) are architecture-independent source/WASM artifacts.\n- **Build system and dependencies**: `cql2` builds via `maturin>=1.7,<2.0` and `pyo3` 0.30.1 (`abi3-py310`), has zero runtime Python dependencies (`requires_dist: null`), and needs no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY`. Both `maturin` and `pytest` are available on public PyPI for `riscv64`. Among Rust transitive crates, `psm` 0.1.24 (`stacker`) explicitly supports `riscv64` (`src/arch/riscv64.s`), and `cql2` has no architecture-specific source code.\n- **Release graph**: `release-plz` tags `cql2-v*`, which triggers `.github/workflows/pypi.yml`. Its `linux`, `musllinux`, `windows`, `macos`, and `sdist` jobs upload `wheels-*` artifacts; the `release` job downloads `wheels-*/*`, generates build provenance attestations, and publishes to PyPI on `refs/tags/`. Adding `riscv64` to the `linux` and `musllinux` target matrices automatically includes `wheels-linux-riscv64` and `wheels-musllinux-riscv64` in attestation and upload.\n- **Architecture precedent**: All Linux architectures (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) share `ubuntu-latest` (`x86_64`) via `PyO3/maturin-action` cross-compilation containers. The pinned `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0) already maps `target: riscv64` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (`manylinux: musllinux_1_2`). Following this shared topology is far cleaner and more maintainable than introducing a dedicated `ubuntu-24.04-riscv` runner.\n- **Fork guards and validation**: Neither `linux` nor `musllinux` in `pypi.yml` has a fork guard, and `pypi.yml` supports `workflow_dispatch` (skipping PyPI upload when not on a tag ref), so the worker can verify both `riscv64` wheel builds directly on the fork.\n- **Risks**: Low. The main risk is whether any crate added after 0.6.0 (such as `pest_stack_guard`/`stacker` 0.1.25/`psm` 0.1.24 or `ring` if enabled) hits a cross-compiler flag issue inside `manylinux_2_31-cross:riscv64` or `rust-musl-cross:riscv64gc-musl`, similar to `CFLAGS_s390x_unknown_linux_gnu` for `s390x`. Running `pypi.yml` via `workflow_dispatch` on the fork will verify both targets before upstream submission.",
+      "required_changes": [
+        "Add `- riscv64` to `jobs.linux.strategy.matrix.target` in `.github/workflows/pypi.yml`.",
+        "Add `- riscv64` to `jobs.musllinux.strategy.matrix.target` in `.github/workflows/pypi.yml`.",
+        "Add a concise entry under `## [Unreleased]` in `CHANGELOG.md` noting `riscv64` Linux wheel builds."
+      ],
+      "why": [
+        "PyPI `cql2` 0.6.1 ships `cp310-abi3` wheels for 6 manylinux and 4 musllinux targets, but `riscv64` is missing.",
+        "`.github/workflows/pypi.yml` already pins `PyO3/maturin-action` v1.51.0, which natively supports `target: riscv64` for both `manylinux: auto` and `musllinux_1_2` on `ubuntu-latest`.",
+        "Downstream `riseproject-dev/python-wheels` already builds and passes upstream `pytest` for `cql2` 0.6.0 on `riscv64`, with zero runtime dependencies and no custom PyPI index required."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Development Seed's official blog index at https://developmentseed.org/blog/ for any cql2-rs or RISC-V announcements."
+        },
+        "findings": "No blog posts on Development Seed's website discuss `cql2-rs` packaging constraints or `riscv64` architecture policy.",
+        "queries": [
+          "pi-web-access fetch_content on https://developmentseed.org/blog/ (filtered for cql2, riscv, rust, stac)"
+        ],
+        "sources": [
+          {
+            "finding": "Development Seed blog index returned no posts discussing `cql2-rs` or `riscv64` support.",
+            "url": "https://developmentseed.org/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 committed workflows in .github/workflows/, complete commit history of pypi.yml (15 commits) and recent 20 commits of ci.yml, recent workflow runs, and pinned PyO3/maturin-action v1.51.0 source."
+        },
+        "findings": "All Linux wheel builds in `.github/workflows/pypi.yml` share `ubuntu-latest` (`x86_64`) via `PyO3/maturin-action` cross-compilation containers, with zero fork guards on build jobs. The pinned `PyO3/maturin-action` v1.51.0 already supports `target: riscv64` for both `manylinux: auto` and `manylinux: musllinux_1_2`. `.github/workflows/ci.yml` runs only on `ubuntu-latest` (`x86_64`) and downloads prebuilt `x86_64` `libduckdb`; it has no multi-architecture test matrix. In the riscv64 Docker reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), we verified `rustc 1.100.1`, `cargo`, `gcc`, and `Python 3.12.3` are present; a cold emulated `cargo build -p cql2-python` of all 316 crates exceeded the 300s probe timeout and is not used as build evidence.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) on developmentseed/cql2-rs",
+          "github-authenticated actions_list(list_workflow_runs) for pypi.yml and ci.yml",
+          "github-authenticated list_commits for .github/workflows/pypi.yml and .github/workflows/ci.yml",
+          "github-authenticated get_file_contents on PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b src/index.ts",
+          "Docker riscv64 probe on ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702"
+        ],
+        "sources": [
+          {
+            "finding": "Builds Linux manylinux (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) and musllinux (`x86_64`, `x86`, `aarch64`, `armv7`) `cp310-abi3` wheels on `ubuntu-latest` with `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0); no fork guards on build jobs; `release` downloads `wheels-*/*` and publishes only on `refs/tags/`.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/.github/workflows/pypi.yml"
+          },
+          {
+            "finding": "Latest `pypi.yml` release run for `cql2-v0.6.1` completed with `success` on 2026-11-04; all 5 recent `pypi.yml` runs (`cql2-v0.5.5` through `cql2-v0.6.1`) succeeded.",
+            "url": "https://github.com/developmentseed/cql2-rs/actions/runs/41932645909"
+          },
+          {
+            "finding": "Pinned v1.51.0 defines `TARGET_ALIASES.manylinux.riscv64 = 'riscv64gc-unknown-linux-gnu'` (`auto` -> `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) and `TARGET_ALIASES.musllinux.riscv64 = 'riscv64gc-unknown-linux-musl'` (`musllinux_1_2` -> `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl`).",
+            "url": "https://github.com/PyO3/maturin-action/blob/e83996d129638aa358a18fbd1dfb82f0b0fb5d3b/src/index.ts"
+          },
+          {
+            "finding": "`psm` maps `(\"riscv64\", _, _, _)` to `src/arch/riscv64.s`, confirming the transitive `stacker`/`psm` dependency supports `riscv64`.",
+            "url": "https://github.com/rust-lang/stacker/blob/master/psm/build.rs"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level and docs/ markdown documentation files and build manifests in the upstream checkout at bbd10c6be0fd225a9351b5773daa0fa812e7f3b6."
+        },
+        "findings": "Documentation (`README.md`, `docs/python.md`, `docs/cli.md`) is architecture-neutral and does not list supported wheel platforms. `CONTRIBUTING.md` and `RELEASING.md` specify Conventional Commits, 50-char commit subject / 72-char body wrap, squashed fixups, and updating `## [Unreleased]` in `CHANGELOG.md` for user-visible changes.",
+        "highlights": [
+          "`RELEASING.md` instructs contributors to use Conventional Commits and record user-visible changes under `## [Unreleased]` in `CHANGELOG.md`.",
+          "`CONTRIBUTING.md` asks for standard git commit formatting (50-char subject, 72-char body wrap) and clean squashed history.",
+          "`docs/python.md` and `README.md` are architecture-neutral and require no platform-table updates."
+        ],
+        "queries": [
+          "Read ./fork/README.md, CONTRIBUTING.md, RELEASING.md, CHANGELOG.md, mkdocs.yml, docs/python.md, docs/cli.md",
+          "grep over ./fork/src, ./fork/cli, ./fork/python for target_arch, riscv, aarch64, s390x, ppc64, asm!"
+        ],
+        "sources": [
+          {
+            "finding": "Requests unit tests for features/bugs, standard git commit formatting (50-char subject, 72-char body wrap), and clean squashed history via `git rebase -i`.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents Conventional Commits for commit/PR titles, recording user-visible changes under `## [Unreleased]` in `CHANGELOG.md`, and `release-plz` automated tagging (`cql2-v*`) that fans out to `pypi.yml`, `npm.yml`, and `docs.yml`.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/RELEASING.md"
+          },
+          {
+            "finding": "Architecture-neutral Python API documentation (`python -m pip install cql2`); does not enumerate supported wheel architectures.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/docs/python.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `developmentseed/cql2-rs` or `cql2` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=project-reports (584 entries checked for cql2 or developmentseed)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=projects.yml (filtered for cql2 or developmentseed)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no entry matching `cql2`, `cql2-rs`, or `developmentseed`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "`projects.yml` contains zero lines matching `cql2` or `developmentseed`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative repository metadata and documentation files for any mailing list, Discourse, or chat channel."
+        },
+        "findings": "Development Seed manages `cql2-rs` discussions exclusively through GitHub Issues and Pull Requests; no mailing list exists.",
+        "justification": "Authoritative project sources (`README.md`, `CONTRIBUTING.md`, `mkdocs.yml`, `Cargo.toml`) reference only GitHub (`developmentseed/cql2-rs`) and `docs.rs`; no project mailing list exists.",
+        "queries": [
+          "Inspected README.md, CONTRIBUTING.md, RELEASING.md, mkdocs.yml, and Cargo.toml for mailing list, forum, or chat links"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only GitHub repository, docs.rs, and CONTRIBUTING.md; no mailing list or external forum exists.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/README.md"
+          },
+          {
+            "finding": "Social links include only GitHub (`fontawesome/brands/github`); no mailing list is configured.",
+            "url": "https://github.com/developmentseed/cql2-rs/blob/main/mkdocs.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed maintainer approval and inline review comments on all non-bot workflow PRs and recent Python/CI PRs in developmentseed/cql2-rs."
+        },
+        "findings": "The two active maintainers and crate authors are David Bitner (`@bitner`) and Pete Gadomski (`@gadomski`). Both review workflow and Python PRs constructively, prefer minimal non-intrusive changes, enforce SHA-pinned GitHub Actions (`#181`), and expect clean commit history and `CHANGELOG.md` entries for user-visible changes.",
+        "highlights": [
+          "Active maintainers are David Bitner (`@bitner`) and Pete Gadomski (`@gadomski`), who review both workflow and Python PRs.",
+          "Workflow changes must keep GitHub Actions pinned to full 40-char commit SHAs (enforced since `#181`).",
+          "Maintainers favor minimal, non-intrusive changes and record user-visible updates under `## [Unreleased]` in `CHANGELOG.md`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments) on #116, #157, #181, #252, #274, #300, #306"
+        ],
+        "sources": [
+          {
+            "finding": "`@bitner` approved `@gadomski`'s PR `#116` establishing `.github/workflows/pypi.yml` with `PyO3/maturin-action` trusted publishing.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/116#pullrequestreview-3450672984"
+          },
+          {
+            "finding": "`@gadomski` approved PR `#181` pinning all GitHub Actions in `.github/workflows/*.yml` to full commit SHAs (`zizmor` compliance).",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/181#pullrequestreview-4055685881"
+          },
+          {
+            "finding": "`@gadomski` requested minimal, clean tests without unnecessary external system dependencies and reviewed architecture trade-offs with `@bitner` before approving.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/300#pullrequestreview-6190973030"
+          },
+          {
+            "finding": "`@gadomski` gave concrete API design feedback on Python bindings and approved promptly once addressed.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/274#pullrequestreview-5674784508"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI, RISE PyPI index, crates.io, npm, and GitHub Releases for cql2 and its Python build/test dependencies."
+        },
+        "findings": "PyPI is the only release channel with architecture-specific binaries (`cql2` wheels), and `riscv64` is absent there. All build (`maturin`) and test (`pytest`) dependencies are available for `riscv64` on public PyPI, and `cql2` has zero runtime Python dependencies.",
+        "queries": [
+          "pi-web-access fetch_content(raw) on https://pypi.org/pypi/cql2/0.6.1/json and https://pypi.org/simple/cql2/",
+          "pi-web-access fetch_content(raw) on https://pypi.riseproject.dev/simple/cql2/",
+          "pi-web-access fetch_content(raw) on https://pypi.org/pypi/maturin/1.12.6/json and https://pypi.org/pypi/pytest/9.0.2/json",
+          "pi-web-access fetch_content(raw) on https://crates.io/api/v1/crates/cql2, https://crates.io/api/v1/crates/cql2-cli, https://registry.npmjs.org/cql2-wasm/latest"
+        ],
+        "sources": [
+          {
+            "finding": "Latest `cql2` 0.6.1 has `requires_python: '>=3.10'`, `requires_dist: null`, and 14 `cp310-abi3` wheels + 1 sdist; no `riscv64` wheels exist.",
+            "url": "https://pypi.org/pypi/cql2/0.6.1/json"
+          },
+          {
+            "finding": "Hosts downstream-built `cql2-0.6.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `cql2-0.6.0-cp310-abi3-musllinux_1_2_riscv64.whl` from `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/cql2/"
+          },
+          {
+            "finding": "Public PyPI ships `maturin-1.12.6-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`, and `pytest` 9.0.2 ships `pytest-9.0.2-py3-none-any.whl`.",
+            "url": "https://pypi.org/pypi/maturin/1.12.6/json"
+          },
+          {
+            "finding": "Crates `cql2` and `cql2-cli` are at 0.6.1 on crates.io (source crates); `cql2-wasm` is at 0.5.6 on npm.",
+            "url": "https://crates.io/crates/cql2"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json conversation (4 items), and verified zero comments on riseproject-dev/porting-agent#137."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#137` was opened by `@luhenry` (`authority: true`) requesting riscv64 upstreaming of `cql2` from `developmentseed/cql2-rs`. There are no comments, prior plans, or prior development attempts. The issue notes `cql2` is a Level-0 candidate whose build (`maturin<2.0,>=1.7`) and test (`pytest`) dependencies are available on public PyPI without requiring `pypi.riseproject.dev`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/history.json (4 conversation items, 0 prior plans, 0 timeline entries)",
+          "github-authenticated issue_read(get, get_comments) on riseproject-dev/porting-agent#137"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) requested riscv64 upstreaming for `developmentseed/cql2-rs` package `cql2` as a Level-0 python-wheels candidate with no runtime dependencies and downstream recipe `riseproject-dev/python-wheels/.github/workflows/build-cql2.yml`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/137"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `cql2` `cp310-abi3` manylinux and musllinux `riscv64` wheels using `cibuildwheel` + `rustup` and passes `python -m pytest -v python/tests` on CPython 3.12, 3.13, and 3.14.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cql2.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 44 issues (4 open, 40 closed; single page each, hasNextPage=false) in developmentseed/cql2-rs and inspected relevant wheel and release issues."
+        },
+        "findings": "No upstream issue in `developmentseed/cql2-rs` has requested, discussed, or rejected `riscv64` support. Packaging issues (`#93`, `#108`, `#128`, `#139`) show active maintainer interest in broad Python wheel availability via `cp310-abi3` and automated releases.",
+        "queries": [
+          "github-authenticated list_issues(state=OPEN, perPage=100) on developmentseed/cql2-rs (4 issues)",
+          "github-authenticated list_issues(state=CLOSED, perPage=100) on developmentseed/cql2-rs (40 issues)",
+          "github-authenticated issue_read(get_comments) on developmentseed/cql2-rs#93"
+        ],
+        "sources": [
+          {
+            "finding": "All 44 open and closed issues were enumerated; zero issues mention `riscv`, `riscv64`, or `rv64`.",
+            "url": "https://github.com/developmentseed/cql2-rs/issues"
+          },
+          {
+            "finding": "Issue `#93` (`python 3.14 Wheels missing`) prompted switching to `cp310-abi3` wheels per `@kylebarron` and `@gadomski`, simplifying multi-Python wheel distribution.",
+            "url": "https://github.com/developmentseed/cql2-rs/issues/93"
+          },
+          {
+            "finding": "Issue `#139` (`Use release-plz`) transitioned releases to `release-plz`, which publishes crates.io releases and creates `cql2-v*` tags that fan out to `pypi.yml`.",
+            "url": "https://github.com/developmentseed/cql2-rs/issues/139"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in developmentseed/cql2-rs for riscv/riscv64/rv64 and workflow/pypi changes, plus inspected all PRs touching .github/workflows/pypi.yml and recent maintainer reviews."
+        },
+        "findings": "No upstream PR has proposed or rejected `riscv64` wheels or CI. Matches for `riscv` in PR search were only dependabot PRs mentioning `riscv` in upstream dependency changelogs (`#154`, `#189`, `#198`, `#303`, `#304`). Workflow PRs `#116`, `#157`, `#181`, and `#198` establish the exact conventions for `.github/workflows/pypi.yml`: `ubuntu-latest` cross-compilation via `PyO3/maturin-action` pinned by commit SHA.",
+        "queries": [
+          "github-authenticated list_pull_requests(state=all, perPage=100) on developmentseed/cql2-rs",
+          "github-authenticated search_pull_requests(query='riscv OR riscv64 OR rv64') on developmentseed/cql2-rs",
+          "github-authenticated search_pull_requests(query='pypi OR workflow OR ci') on developmentseed/cql2-rs",
+          "github-authenticated pull_request_read(get, get_files, get_reviews) on #116, #140, #157, #181, #189, #252, #274, #300, #306"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#116` (`feat: use trusted publishing for all releasing`, by `@gadomski`, approved by `@bitner`) introduced `.github/workflows/pypi.yml` with Linux manylinux (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) and musllinux (`x86_64`, `x86`, `aarch64`, `armv7`) matrices using `PyO3/maturin-action`.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/116"
+          },
+          {
+            "finding": "PR `#157` (`fix(ci): update tag globs and macos runners`, by `@gadomski`) aligned `pypi.yml` and `npm.yml` tag triggers with `cql2-v*` from `release-plz`.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/157"
+          },
+          {
+            "finding": "PR `#181` (`ci: pin GitHub Actions to SHA digests`, by `@lhoupert`, approved by `@gadomski`) pinned all GitHub Actions in `.github/workflows/*.yml` to full 40-char commit SHAs for `zizmor` compliance.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/181"
+          },
+          {
+            "finding": "Dependabot PR `#198` updated `PyO3/maturin-action` in `.github/workflows/pypi.yml` to commit `e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0), which includes `riscv64` support.",
+            "url": "https://github.com/developmentseed/cql2-rs/pull/198"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official MkDocs documentation site referenced in mkdocs.yml (https://developmentseed.org/cql2-rs/latest/ and /python/)."
+        },
+        "findings": "The official website (`https://developmentseed.org/cql2-rs/latest/`, built from `docs/` via `mkdocs` and `mike`) documents installation via `pip install cql2` and API usage without restricting or listing target CPU architectures.",
+        "queries": [
+          "pi-web-access fetch_content on https://developmentseed.org/cql2-rs/latest/",
+          "pi-web-access fetch_content on https://developmentseed.org/cql2-rs/latest/python/"
+        ],
+        "sources": [
+          {
+            "finding": "Official site describes cql2-rs Python, JavaScript/WASM, CLI, and Rust interfaces; matches `docs/index.md` with no architecture support matrix or RISC-V notes.",
+            "url": "https://developmentseed.org/cql2-rs/latest/"
+          },
+          {
+            "finding": "Python page instructs `python -m pip install cql2` and lists API docs; contains no platform or architecture restrictions.",
+            "url": "https://developmentseed.org/cql2-rs/latest/python/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`developmentseed/cql2-rs` is a Rust workspace implementing OGC Common Query Language (CQL2) parsing, validation, reduction, and SQL translation, published as Rust crates (`cql2`, `cql2-cli`), a PyO3/maturin Python package (`cql2` on PyPI), and a WebAssembly npm package (`cql2-wasm`).\n\nOn PyPI, `cql2` 0.6.1 publishes `cp310-abi3` wheels for Linux (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le` on manylinux; `x86_64`, `i686`, `aarch64`, `armv7l` on musllinux), macOS, and Windows, plus an sdist, with no `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` already builds and tests `cql2` 0.6.0 `cp310-abi3` manylinux and musllinux `riscv64` wheels for Python 3.12 to 3.14.\n\nUpstream `.github/workflows/pypi.yml` already pins `PyO3/maturin-action` at v1.51.0 (`e83996d129638aa358a18fbd1dfb82f0b0fb5d3b`), which natively maps `target: riscv64` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (under `manylinux: auto`) and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` (under `manylinux: musllinux_1_2`) on `ubuntu-latest`. Adding `- riscv64` to the `linux` and `musllinux` matrices in `.github/workflows/pypi.yml` and noting the change under `## [Unreleased]` in `CHANGELOG.md` is a bounded `configuration_integration` patch that requires no source code changes or custom index configuration.",
+    "tracking_issue_description_digest": "98913f879184f608a6b2468e514b620821fdb92225c72fa7a1d6b48f64f5ddc8"
+  },
+  "digests": {
+    "artifact": "sha256:d7796761e6ebc0af89deb3b4630ab6a522cb624d4e529abeee6cac214d680d5a"
+  },
+  "evidence_id": "plan-developmentseed--cql2-rs--137-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for developmentseed/cql2-rs: PyPI cql2 0.6.1 lacks riscv64 wheels, while .github/workflows/pypi.yml already pins PyO3/maturin-action v1.51.0 with native riscv64 support for both manylinux (auto) and musllinux_1_2 on ubuntu-latest. Scoped to .github/workflows/pypi.yml and CHANGELOG.md."
+}

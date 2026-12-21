@@ -1,0 +1,858 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/Deployment.yml",
+          "proposed_change": "Add `build-linux-riscv64-wheels` job on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` (producing `manylinux_2_39_riscv64` wheels and testing with `testing/simple_tests.py`), upload artifact `linuxriscv64build`, add `build-linux-riscv64-wheels` to `deploy-packages.needs`, and upload `linuxriscv64build*/*` in both PyPI and TestPyPI twine steps.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest-xlarge"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/EmbeddedBuild.yml",
+          "proposed_change": "Add `build-riscv64-Linux` job on `ubuntu-24.04-riscv` mirroring `build-aarch64-Linux` (without `CXX: g++-10`, using system `g++` 13) gated by the existing `[individual]` / `[linux]` commit message condition.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "MacOS-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "thirdparty/cpython source build"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "build: Disabled precompiled headers on Linux and macOS due to errors in GitHub build.",
+          "ci: version 2.3",
+          "chore: update to Python 3.15",
+          "Added aarch64 build and upload to deployment file.",
+          "Added aarch64 check to PR build file."
+        ],
+        "observations": "Most maintainer commits use conventional-style prefixes (`fix:`, `build:`, `chore:`, `ci:`, `feat:`, `docs:`, `refac:`), sometimes with a space-separated scope like `fix (fonts):`, though unprefixed titles from external PRs (such as `#2625`) are also merged as-is. Titles frequently end with a period (90/120) and capitalize the first word after the prefix, while bodies are optional (29/120 have bodies) and `Signed-off-by:` trailers are not used (0/120). No CLA or DCO check is enforced.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "fix:",
+            "build:",
+            "chore:",
+            "feat:",
+            "ci:",
+            "docs:",
+            "refac:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "b7f747da7f..4ce7337c64 (last 120 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`b7f747da7f..4ce7337c64`) on `master`, plus 15 recent commits touching `.github/workflows/`, `src/distribution.cmake`, `setup.py`, and `CMakeLists.txt`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 156,
+          "median": 66,
+          "p90": 102
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Brief contributing guide asking contributors to discuss changes with repository owners first and listing documentation, wiki, bug reports, and demo improvements.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Keep changes aligned with existing code and preserve backward compatibility (per `What's going on?` wiki).",
+          "Fill out `**Description:**` and `**Concerning Areas:**` from `.github/PULL_REQUEST_TEMPLATE.md` and remove the reminder checklist before opening the PR.",
+          "Do not patch vendored third-party submodules (`thirdparty/imgui`, etc.) directly because submodule updates overwrite local edits (per `#1830`).",
+          "Do not rename existing workflow job names such as `build-Ubuntu` because branch protection rules depend on them (per `#2603`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Requests discussing changes with repository owners first and notes general contribution areas.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Current 2026 project status page edited by `@v-ein` stating PRs are accepted if clean, aligned with existing code, and non-breaking.",
+            "url": "https://github.com/hoffstadt/DearPyGui/wiki/What's-going-on%3F"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template at `.github/PULL_REQUEST_TEMPLATE.md` requiring `**Description:**` and `**Concerning Areas:**` sections and a reminder checklist to be removed before submitting.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "listed all necessary tickets with the \"closes\" keyword,",
+              "added reviewers,",
+              "proof-read the description in the Preview tab,",
+              "removed this checklist from PR description :) (yes, this checklist is for *you*, not for us - use it as a reminder)."
+            ],
+            "content": "<!-- Don't forget to use the reviewer settings to notify any required reviewers. -->\n<!-- Using \"Closes #issue-number\" will link and autoclose an issue that this pull fixes upon accepting pull request.  If you want to close multiple issues, type \"closes\" or \"fixes\" in front of each number (e.g. \"closes #123, closes #456\"). -->\n\n**Description:**\n<!-- A clear and concise description of what the pull request contains. -->\n\n**Concerning Areas:**\n<!--A clear and concise description of any concerning areas that may need extra attention during the pull request.-->\n\n**A checklist on final steps:**\n\nI confirm that I have:\n- [ ] listed all necessary tickets with the \"closes\" keyword,\n- [ ] added reviewers,\n- [ ] proof-read the description in the Preview tab,\n- [ ] removed this checklist from PR description :) (yes, this checklist is for *you*, not for us - use it as a reminder).",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "**Description:**",
+              "**Concerning Areas:**"
+            ],
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Match artifact names exactly between wheel build jobs and both PyPI and TestPyPI `twine upload` commands in `Deployment.yml`.",
+          "Include both `Deployment.yml` and `EmbeddedBuild.yml` updates for a new Linux architecture, following `#2625`.",
+          "Do not rename existing workflow jobs (such as `build-Ubuntu`) or drop existing Python versions.",
+          "Provide evidence of passing CI runs on the fork (as done in `#2603`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/Deployment.yml",
+            "reviewers": [
+              {
+                "expectations": "Verifies artifact naming consistency between build jobs and `deploy-packages` twine uploads, keeps existing Python versions intact, and expects corresponding PR check coverage in `EmbeddedBuild.yml`.",
+                "login": "v-ein",
+                "review_urls": [
+                  "https://github.com/hoffstadt/DearPyGui/pull/2603#discussion_r2920797216",
+                  "https://github.com/hoffstadt/DearPyGui/pull/2625#pullrequestreview-4027146113",
+                  "https://github.com/hoffstadt/DearPyGui/pull/2666#pullrequestreview-5903604577"
+                ],
+                "role": "Lead active maintainer and workflow reviewer"
+              },
+              {
+                "expectations": "Reviews release workflow changes and triggers `Deployment.yml` runs on `master`.",
+                "login": "hoffstadt",
+                "review_urls": [
+                  "https://github.com/hoffstadt/DearPyGui/pull/2603#pullrequestreview-3923669139",
+                  "https://github.com/hoffstadt/DearPyGui/pull/2666#pullrequestreview-5573322493"
+                ],
+                "role": "Repository owner and release publisher"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/EmbeddedBuild.yml",
+            "reviewers": [
+              {
+                "expectations": "Requested adding new Linux architectures to PR build checks in `EmbeddedBuild.yml` while preserving existing job names (`build-Ubuntu`) so branch protection checks continue to match.",
+                "login": "v-ein",
+                "review_urls": [
+                  "https://github.com/hoffstadt/DearPyGui/pull/2603#issuecomment-4044690191",
+                  "https://github.com/hoffstadt/DearPyGui/pull/2625#pullrequestreview-4027146113"
+                ],
+                "role": "Lead active maintainer and workflow reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@hoffstadt"
+            ],
+            "path": "src/distribution.cmake",
+            "reviewers": [
+              {
+                "expectations": "Ensures CMake distribution changes do not regress Windows, macOS, or Linux GitHub Actions builds.",
+                "login": "v-ein",
+                "review_urls": [
+                  "https://github.com/hoffstadt/DearPyGui/commit/36ab190fa05b7930ffa95f5b742e0af311587a5a",
+                  "https://github.com/hoffstadt/DearPyGui/commit/88aa8cc1f41d3c1badbe77195039b09fba16f20b"
+                ],
+                "role": "Lead active maintainer and recent author of CMake distribution fixes"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs and commits touching .github/workflows/Deployment.yml, .github/workflows/EmbeddedBuild.yml, and src/distribution.cmake"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `@hoffstadt` as code owner for `/src/distribution.cmake`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@v-ein` reviewed `.github/workflows/Deployment.yml` and `.github/workflows/EmbeddedBuild.yml` for Linux `aarch64`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2603"
+          },
+          {
+            "finding": "`@v-ein` approved and merged `.github/workflows/Deployment.yml` and `.github/workflows/EmbeddedBuild.yml` for Linux `aarch64`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2625"
+          },
+          {
+            "finding": "`@v-ein` actively maintains `src/distribution.cmake` for cross-platform GitHub Actions builds.",
+            "url": "https://github.com/hoffstadt/DearPyGui/commit/36ab190fa05b7930ffa95f5b742e0af311587a5a"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "hoffstadt--dearpygui/155",
+    "dependency_graph": {
+      "assessment": "`dearpygui` has zero direct or transitive runtime Python dependencies and is a direct dependency of `manim` (`0.22.1`).\n\nThis matches `setup.py` in the checkout, which declares no `install_requires`. Build-time Python requirements (`setuptools`, `wheel`) are pure-Python (`py3-none-any`) on public PyPI, and native dependencies (`imgui`, `implot`, `glfw`, `imnodes`, `ImGuiFileDialog`, `gl3w`, `stb`) are vendored in `thirdparty/` and link only against system X11/OpenGL libraries (`libGL`, `libXrandr`, `libXinerama`, `libXcursor`, `libXi`). Test execution (`testing/simple_tests.py`) uses Python stdlib `unittest` only.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkg ?detail WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1> core:directlyDependsOn ?pkg .\n    BIND(\"direct_dependency\" AS ?relation)\n    BIND(\"\" AS ?detail)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1> core:hasDependency ?d .\n    ?d core:dependencyTarget ?pkg .\n    OPTIONAL { ?d core:dependencyType ?detail }\n    BIND(\"has_dependency\" AS ?relation)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1> core:directlyDependsOn+ ?pkg .\n    BIND(\"transitive_dependency\" AS ?relation)\n    BIND(\"\" AS ?detail)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui> .\n    BIND(\"reverse_dependency\" AS ?relation)\n    BIND(\"\" AS ?detail)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui> core:isDirectDependencyOf ?pkg .\n    BIND(\"reverse_dependency_direct\" AS ?relation)\n    BIND(\"\" AS ?detail)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1> ?p ?detail .\n    FILTER(?p IN (core:packageName, core:homepage, core:licenseName, core:description, core:upstreamRepository, core:repository))\n    BIND(STRAFTER(STR(?p), \"#\") AS ?relation)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1> AS ?pkg)\n  }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "pkg",
+            "detail"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "detail": {
+                "type": "literal",
+                "value": ""
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/manim/0.22.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "detail": {
+                "type": "literal",
+                "value": "https://github.com/hoffstadt/DearPyGui"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "homepage"
+              }
+            },
+            {
+              "detail": {
+                "type": "literal",
+                "value": "DearPyGui: A simple Python GUI Toolkit"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "description"
+              }
+            },
+            {
+              "detail": {
+                "type": "literal",
+                "value": "dearpygui"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "packageName"
+              }
+            },
+            {
+              "detail": {
+                "type": "literal",
+                "value": "MIT"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dearpygui/2.3.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "licenseName"
+              }
+            },
+            {
+              "detail": {
+                "type": "literal",
+                "value": ""
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/manim/0.22.1"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency_direct"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`DearPyGui` is a C++17 and Python GUI toolkit wrapping Dear ImGui, ImPlot, imnodes, and GLFW, published as binary wheels on PyPI.",
+      "PyPI `2.3.1` ships `win_amd64`, `macosx_13_0_arm64`, `manylinux1_x86_64`, and `manylinux2014_aarch64` wheels, with no `riscv64` wheel or sdist.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` CI and `manylinux_2_39_riscv64` wheel builds.",
+      "Next: patch `src/distribution.cmake` for `Development.Module` and add riscv64 jobs to `Deployment.yml` and `EmbeddedBuild.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Vladimir Ein (`@v-ein`)",
+        "role": "Active lead maintainer who reviews and merges PRs (including `#2625` and `#2666`), maintains CMake/build files, and publishes GitHub releases (`v2.1.0`-`v2.3.1`).",
+        "sources": [
+          "https://github.com/hoffstadt/DearPyGui/pull/2625",
+          "https://github.com/hoffstadt/DearPyGui/releases/tag/v2.3.1",
+          "https://github.com/hoffstadt/DearPyGui/wiki/What's-going-on%3F"
+        ]
+      },
+      {
+        "name": "Jonathan Hoffstadt (`@hoffstadt`)",
+        "role": "Repository owner, co-author, sole CODEOWNERS entry for CMake/setup/thirdparty files, and `Deployment.yml` PyPI release trigger.",
+        "sources": [
+          "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CODEOWNERS",
+          "https://github.com/hoffstadt/DearPyGui/actions/runs/25236122463",
+          "https://github.com/hoffstadt/DearPyGui/pull/2666"
+        ]
+      },
+      {
+        "name": "Preston Cothren (`@Pcothren`)",
+        "role": "Co-author and maintainer (reviewed earlier architecture/thirdparty PRs such as `#1830`).",
+        "sources": [
+          "https://github.com/hoffstadt/DearPyGui/blob/master/README.md",
+          "https://github.com/hoffstadt/DearPyGui/pull/1830"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheel builds run `python -m setup bdist_wheel` (via `setup.py`), which invokes `cmake .. -DMVDIST_ONLY=True -DMVDPG_VERSION=<ver> -DMV_PY_VERSION=<major.minor>` and `cmake --build cmake-build-local --config Release`, producing `_dearpygui.so` under `output/dearpygui`.\n\nPR CI in `.github/workflows/EmbeddedBuild.yml` initializes all git submodules, builds `thirdparty/cpython` (`--with-pydebug --enable-shared`), and builds `DearPyGui` with `cmake .. -DMV_TESTS_ONLY=True`. Python unit tests live in `testing/simple_tests.py` and run with stdlib `unittest` (`python -m unittest -v testing/simple_tests.py`).",
+      "build_systems": [
+        "setuptools",
+        "cmake"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 2.3.1 (2026-05-02) publishes 26 wheels: win_amd64 (cp38-cp314), macosx_13_0_arm64 (cp310-cp314), manylinux1_x86_64 (cp38-cp314), and manylinux2014_aarch64 (cp38-cp314). No sdist and no riscv64 wheel exist on PyPI.",
+          "kind": "pypi",
+          "name": "dearpygui",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/dearpygui/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v2.3.1, published 2026-05-02) contain release notes and source tags only (0 binary assets); binary distributions are published exclusively to PyPI.",
+          "kind": "github_release",
+          "name": "hoffstadt/DearPyGui Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/hoffstadt/DearPyGui/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++17 toolchain (`g++ 13.3.0`, `cmake 3.28.3`, glibc 2.39) and Python 3.12.3 headers are verified available in `ubuntu-24.04-riscv` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`). Unlike `ubuntu-22.04` / `ubuntu-22.04-arm`, `ubuntu-24.04-riscv` does not ship `g++-10`, so riscv64 jobs must use the default `g++` rather than `CXX: g++-10`.\n\n`actions/setup-python@v5` does not provide prebuilt `riscv64` CPython archives. For multi-version wheel builds on `ubuntu-24.04-riscv`, `pypa/cibuildwheel` provides native `manylinux_2_39_riscv64` containers (`cp312`, `cp313`, `cp314`, and newer when added to manylinux) with `auditwheel` repair. All build/test Python dependencies (`setuptools`, `wheel`) are pure-Python (`py3-none-any`) on public PyPI; `pypi.riseproject.dev` is not needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/Deployment.yml",
+        ".github/workflows/EmbeddedBuild.yml",
+        "src/distribution.cmake"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the 3-file `configuration_integration` patch on the `riscv64-dev` branch of `riseproject-upstreaming/DearPyGui`.",
+        "Verify `EmbeddedBuild.yml` passes on `pull_request` (including `build-riscv64-Linux` and existing x64/aarch64/Windows/macOS jobs) and trigger `Deployment.yml` (`deploy=false`) on the fork to confirm `manylinux_2_39_riscv64` wheels build and pass `testing/simple_tests.py`.",
+        "Check that Windows, macOS, Linux x64, and Linux aarch64 builds remain green with the `src/distribution.cmake` change before upstreaming."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All Linux wheel and embedded build configuration lives in these three files. `src/distribution.cmake` needs `Development.Module` for manylinux CPython builds; `Deployment.yml` needs `build-linux-riscv64-wheels` on `ubuntu-24.04-riscv` via `cibuildwheel`; `EmbeddedBuild.yml` needs `build-riscv64-Linux` on `ubuntu-24.04-riscv` (without `CXX: g++-10`).",
+          "paths": [
+            ".github/workflows/Deployment.yml",
+            ".github/workflows/EmbeddedBuild.yml",
+            "src/distribution.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`testing/simple_tests.py` uses Python stdlib `unittest` only and already passes unmodified on `linux/riscv64` in `riseproject-dev/python-wheels`. Wheel smoke testing can be invoked directly via `cibuildwheel` in `Deployment.yml` without modifying test files.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "PyPI and TestPyPI publishing is handled entirely by `deploy-packages` in `.github/workflows/Deployment.yml`, which must add `build-linux-riscv64-wheels` to `needs` and upload the `linuxriscv64build*/*` artifacts in both twine steps.",
+          "paths": [
+            ".github/workflows/Deployment.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` already builds Linux wheels cleanly for `riscv64` without modification (verified by `riseproject-dev/python-wheels` building `2.3.1` for `cp312`-`cp314` with no `setup.py` patch). No `pyproject.toml` or separate manifest exists.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `docs/source/about/repo-info.rst` list platforms only by OS and graphics API (`Linux` / `OpenGL 3`) without CPU architecture tables, and `#2625` did not alter documentation when adding `aarch64`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Audited `src/`, `sandbox/`, and `thirdparty/CMakeLists.txt`: zero x86/ARM/RISC-V assembly, intrinsics, or architecture-specific source guards exist in `src/`. All vendored C/C++ libraries already compile and pass unit tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "DearPyGui is a Level-0 riscv64 candidate with zero runtime Python dependencies, zero architecture-specific code in `src/`, and proven green `manylinux_2_39_riscv64` builds and unit tests (`testing/simple_tests.py`) in `riseproject-dev/python-wheels`.\n\nUpstream's CI uses a native-per-architecture runner topology rather than a shared `ubuntu-latest` + QEMU matrix: PR `#2625` added dedicated `ubuntu-22.04-arm` jobs to both `.github/workflows/Deployment.yml` (`build-linux-aarch64-wheels`) and `.github/workflows/EmbeddedBuild.yml` (`build-aarch64-Linux`). Following this exact precedent with `ubuntu-24.04-riscv` is clean, fast, and aligned with `@v-ein`'s review expectations from `#2603` and `#2625`.\n\nThree technical details must be handled in the patch:\n- `src/distribution.cmake` currently calls `find_package (Python ${MV_PY_VERSION} EXACT COMPONENTS Development)`, which requires `Development.Embed` (`libpython`). In `manylinux_2_39_riscv64` containers, CPython is built with `Py_ENABLE_SHARED=0` and ships no `libpython`, causing configure to fail. Changing this to `Development.Module` (and `Python_Development.Module_FOUND`, with CMake >= 3.18 or Linux-conditional handling so Windows `target_link_libraries` with `${Python_LIBRARIES}` stays unaffected) fixes manylinux builds while preserving all existing platforms.\n- `actions/setup-python@v5` does not provide prebuilt `riscv64` Python binaries, and `manylinux1`/`manylinux2014` tags do not exist for `riscv64`. Using `pypa/cibuildwheel` inside `build-linux-riscv64-wheels` on `ubuntu-24.04-riscv` (with `LDFLAGS=\"-Wl,--as-needed\"` and X11/OpenGL/libxcrypt devel packages, as proven in `riseproject-dev/python-wheels/blob/main/.github/workflows/build-dearpygui.yml`) builds properly audited `manylinux_2_39_riscv64` wheels across supported CPython versions and runs `testing/simple_tests.py` inside the container.\n- `ubuntu-24.04-riscv` ships `g++ 13.3.0` and does not have `g++-10`, so `build-riscv64-Linux` in `EmbeddedBuild.yml` must omit `CXX: g++-10`.",
+      "required_changes": [
+        "Update `src/distribution.cmake` to request `Development.Module` from `FindPython` (preserving Windows linking and Linux/macOS builds).",
+        "Add `build-linux-riscv64-wheels` on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` to `.github/workflows/Deployment.yml` and wire its artifacts into `deploy-packages` for both PyPI and TestPyPI.",
+        "Add `build-riscv64-Linux` on `ubuntu-24.04-riscv` (using default `g++`, not `g++-10`) to `.github/workflows/EmbeddedBuild.yml`."
+      ],
+      "risks": [
+        "Upstream `src/distribution.cmake` declares `cmake_minimum_required (VERSION 3.16)`, whereas `Development.Module` was introduced in CMake 3.18; GitHub runners ship CMake 3.28+, but bumping to 3.18 or guarding by `CMAKE_VERSION` / `LINUX` avoids breaking older local CMake setups.",
+        "Upstream `Deployment.yml` builds `cp38`-`cp315` on x64/aarch64, whereas `manylinux_2_39_riscv64` containers support newer CPython versions (`cp312`-`cp314`+); clearly document the supported riscv64 Python range in the PR description.",
+        "`Deployment.yml` is `workflow_dispatch`-only, so wheel build verification on the fork requires manually dispatching the workflow with `deploy=false`."
+      ],
+      "why": [
+        "PyPI `dearpygui` `2.3.1` has no `riscv64` wheel or sdist, while downstream RISE builds prove `2.3.1` builds and passes tests on `manylinux_2_39_riscv64`.",
+        "Upstream uses a native-per-architecture runner topology (`#2625` added `ubuntu-22.04-arm`), so `ubuntu-24.04-riscv` fits the established design.",
+        "Only a bounded 3-file `configuration_integration` patch (`Deployment.yml`, `EmbeddedBuild.yml`, `src/distribution.cmake`) is needed."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, Read the Docs homepage, GitHub Discussions Announcements, and web search for an official project blog."
+        },
+        "findings": "DearPyGui does not maintain an official blog. Announcements and project status updates are posted in GitHub Discussions (`Announcement` category) and on the GitHub Wiki.",
+        "justification": "Verified from `README.md`, `docs/source/about/repo-info.rst`, GitHub Discussions, and web search that no official DearPyGui blog exists.",
+        "queries": [
+          "read README.md and docs/source/about/repo-info.rst for official blog or news links",
+          "web_search '\"DearPyGui\" \"mailing list\" OR blog OR forum'"
+        ],
+        "sources": [
+          {
+            "finding": "Project release and status announcements are published in GitHub Discussions Announcements and the GitHub Wiki rather than a separate blog.",
+            "url": "https://github.com/hoffstadt/DearPyGui/discussions/categories/announcement"
+          },
+          {
+            "finding": "Project status updates are maintained on the GitHub Wiki rather than an external blog.",
+            "url": "https://github.com/hoffstadt/DearPyGui/wiki/What's-going-on%3F"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active workflows in the repository, recent workflow runs for EmbeddedBuild.yml, static-analysis.yml, and Deployment.yml, and verified the ubuntu-24.04-riscv reproduction container environment."
+        },
+        "findings": "Upstream has 3 workflows: `Deployment.yml` (wheel builds + PyPI upload on `workflow_dispatch`), `EmbeddedBuild.yml` (PR/push/schedule embedded debug build), and `static-analysis.yml` (PVS-Studio on `ubuntu-22.04`, which fails on push without license or non-PR context). Neither `Deployment.yml` nor `EmbeddedBuild.yml` has fork guards.\n\nDocker verification on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` confirmed Ubuntu 24.04.5 LTS (`riscv64`), glibc 2.39, `g++ 13.3.0`, `cmake 3.28.3`, Python 3.12.3 headers, and absence of `g++-10`.",
+        "queries": [
+          "actions_list list_workflows on hoffstadt/DearPyGui",
+          "actions_list list_workflow_runs on hoffstadt/DearPyGui (all workflows and Deployment.yml)",
+          "read .github/workflows/Deployment.yml, .github/workflows/EmbeddedBuild.yml, .github/workflows/static-analysis.yml in ./fork",
+          "docker run --rm --platform linux/riscv64 reproduction image toolchain inspection"
+        ],
+        "sources": [
+          {
+            "finding": "Manual `workflow_dispatch` release pipeline with native per-architecture jobs (`windows-2022`, `macos-latest-xlarge`, `ubuntu-22.04`, `ubuntu-22.04-arm`), no fork guards, and `deploy-packages` uploading all wheel artifacts to PyPI/TestPyPI.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/workflows/Deployment.yml"
+          },
+          {
+            "finding": "PR, push, weekly schedule, and dispatch workflow building `thirdparty/cpython` and `DearPyGui` (`-DMV_TESTS_ONLY=True`) on `windows-2022`, `MacOS-latest`, `ubuntu-22.04`, and `ubuntu-22.04-arm` with no fork guards.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/workflows/EmbeddedBuild.yml"
+          },
+          {
+            "finding": "Most recent `Deployment.yml` run (2026-05-01, triggered by `@hoffstadt` on `master`) succeeded, producing the `v2.3.1` wheels including `manylinux2014_aarch64`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/actions/runs/25236122463"
+          },
+          {
+            "finding": "Most recent `EmbeddedBuild.yml` run on `master` head `4ce7337c64935fa752d3b025c674b5934a83d42b` (2026-12-19) succeeded across all 4 platform jobs.",
+            "url": "https://github.com/hoffstadt/DearPyGui/actions/runs/50533280669"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository-level governance, contribution, and platform documentation files plus Read the Docs sources and GitHub Wiki status page."
+        },
+        "findings": "Documentation describes platform support by operating system and graphics API (`Linux` / `OpenGL 3`) rather than CPU architecture, and neither `README.md` nor `docs/` was modified when `aarch64` support was added in `#2625`.\n\nThe GitHub Wiki page `What's going on?` (updated May 2026 by `@v-ein`) explains that the project is in maintenance mode and accepts clean, non-breaking pull requests that align with existing code.",
+        "highlights": [
+          "Dear PyGui is in maintenance mode (`What's going on?` wiki, May 2026) and accepts clean, non-breaking PRs aligned with existing code.",
+          "Docs list platforms by OS and graphics API (`Linux` / `OpenGL 3`) rather than CPU architecture, so no doc updates are required."
+        ],
+        "queries": [
+          "read README.md, .github/CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md, .github/CODEOWNERS in ./fork",
+          "read docs/source/about/repo-info.rst, docs/source/about/what-why.rst, docs/source/tutorials/first-steps.rst in ./fork",
+          "web_search for hoffstadt/DearPyGui Wiki 'What's going on?'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Windows 10 (DirectX 11), macOS (Metal), Linux (OpenGL 3), and Raspberry Pi 4 (OpenGL ES, v1.6) as supported platforms without restricting Linux CPU architectures.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/README.md"
+          },
+          {
+            "finding": "Asks contributors to discuss changes with repository owners before making changes and notes core backend restructuring (an older notice).",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Updated by `@v-ein` on 2026-05-05: states Dear PyGui is in maintenance mode focusing on bug fixes and backward compatibility, and PRs are accepted if in line with existing code and non-breaking.",
+            "url": "https://github.com/hoffstadt/DearPyGui/wiki/What's-going-on%3F"
+          },
+          {
+            "finding": "Lists official community channels (Discord, Reddit, GitHub Discussions, YouTube) and the same OS-level platform table as `README.md`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/docs/source/about/repo-info.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `hoffstadt/DearPyGui` / `dearpygui` in `riseproject-dev/sw-ecosystem` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `project-reports/` and searching the full `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report or entry exists for DearPyGui.",
+        "queries": [
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports (584 files listed)",
+          "get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched for dear, pygui, hoffstadt)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no report matching `dearpygui`, `DearPyGui`, or `imgui`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` (182,762 bytes) returned zero entries matching `dear`, `pygui`, or `hoffstadt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, docs/source/about/repo-info.rst, GitHub Discussions, and web search for any project mailing list."
+        },
+        "findings": "DearPyGui does not operate a mailing list. Official community and support channels listed in `README.md` and `docs/source/about/repo-info.rst` are Discord, Reddit (`r/DearPyGui`), GitHub Discussions, and GitHub Issues.",
+        "justification": "Verified from authoritative project documentation (`README.md` and `docs/source/about/repo-info.rst`) and web search that DearPyGui has no mailing list; all async discussions happen on GitHub Issues, GitHub Discussions, Discord, and Reddit.",
+        "queries": [
+          "read README.md Support and Resources sections and docs/source/about/repo-info.rst for official communication channels",
+          "web_search '\"DearPyGui\" \"mailing list\" OR blog OR forum'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Support section lists only Discord (`https://discord.gg/tyE7Gu4`) and Reddit (`https://www.reddit.com/r/DearPyGui/`), plus GitHub Discussions for FAQ; no mailing list exists.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/README.md"
+          },
+          {
+            "finding": "GitHub Discussions serves as the project's public forum and announcement channel in place of a mailing list.",
+            "url": "https://github.com/hoffstadt/DearPyGui/discussions"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected CODEOWNERS, recent merged PRs and their reviews/comments, and commit history for all build and workflow files."
+        },
+        "findings": "Active maintenance and release publishing is shared between `@v-ein` (lead active maintainer for bug fixes, PR reviews, and `v2.1.0`-`v2.3.1` GitHub releases) and `@hoffstadt` (repository owner, CODEOWNERS entry for CMake/setup files, and `Deployment.yml` trigger/PyPI publisher).\n\nFrom `#2603`, `#2625`, and `#2666`, reviewers expect:\n- Both `Deployment.yml` (wheel build + `deploy-packages.needs` + `twine upload` for PyPI and TestPyPI) and `EmbeddedBuild.yml` (PR build check) updated together for a new Linux architecture.\n- No renaming of existing CI job names (`build-Ubuntu`) and no dropping of existing Python versions.\n- Clean, minimal diffs with verified CI runs on the contributor's fork.",
+        "highlights": [
+          "`@v-ein` and `@hoffstadt` review and merge CI/packaging PRs; `@hoffstadt` owns `src/distribution.cmake` in `CODEOWNERS`.",
+          "In `#2603`/`#2625`, `@v-ein` asked for both `Deployment.yml` and `EmbeddedBuild.yml` coverage and preserved existing job names."
+        ],
+        "queries": [
+          "read .github/CODEOWNERS in ./fork",
+          "pull_request_read get_reviews and get_review_comments on #2603, #2625, #2666, #2187, #1830",
+          "list_commits on src/distribution.cmake and .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `@hoffstadt` as sole code owner for `src/distribution.cmake`, `CMakeLists.txt`, `setup.py`, `/thirdparty/`, `/scripts/`, and `/docs/*`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/blob/master/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@v-ein` reviewed `.github/workflows/Deployment.yml` carefully, catching an artifact prefix typo (`linuxaarchbuild`), requesting `EmbeddedBuild.yml` PR check coverage, and preserving existing job names.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2603#discussion_r2920797216"
+          },
+          {
+            "finding": "`@v-ein` approved and merged the clean follow-up PR adding Linux `aarch64` to both `Deployment.yml` and `EmbeddedBuild.yml`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2625#issuecomment-4150923950"
+          },
+          {
+            "finding": "Both `@hoffstadt` and `@v-ein` approved Python 3.15 wheel support in `Deployment.yml` and `setup.py`; `@v-ein` explicitly requested keeping Python 3.8-3.9 intact.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2666#pullrequestreview-5573322493"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release (2.3.1) wheel tags, RISE PyPI index, GitHub Releases, and build-time dependency wheel availability on PyPI."
+        },
+        "findings": "DearPyGui releases exclusively through `.github/workflows/Deployment.yml` in this repository (no separate release repository) directly to PyPI (`dearpygui`) and TestPyPI via `twine upload`.\n\nPyPI `2.3.1` ships 26 wheels (`cp38`-`cp314` for `win_amd64`, `manylinux1_x86_64`, `manylinux2014_aarch64`; `cp310`-`cp314` for `macosx_13_0_arm64`) and no sdist or `riscv64` wheels. All build dependencies (`setuptools`, `wheel`) are pure-Python on public PyPI, and there are no runtime or test dependencies, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/dearpygui/json and https://pypi.org/simple/dearpygui/",
+          "fetch_content https://pypi.riseproject.dev/simple/dearpygui/",
+          "get_release_by_tag v2.3.1 on hoffstadt/DearPyGui",
+          "fetch_content https://pypi.org/pypi/setuptools/json and https://pypi.org/pypi/wheel/json"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.3.1` has 26 wheels (`win_amd64`, `macosx_13_0_arm64`, `manylinux1_x86_64`, `manylinux2014_aarch64`), no sdist, and 0 `riscv64` files across all versions.",
+            "url": "https://pypi.org/simple/dearpygui/"
+          },
+          {
+            "finding": "RISE index hosts 3 downstream wheels for `2.3.1`: `cp312`, `cp313`, and `cp314` tagged `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/dearpygui/"
+          },
+          {
+            "finding": "GitHub Release `v2.3.1` (published 2026-05-02 by `@v-ein`) has 0 binary assets; PyPI is the sole binary release channel.",
+            "url": "https://github.com/hoffstadt/DearPyGui/releases/tag/v2.3.1"
+          },
+          {
+            "finding": "`setuptools` (84.2.1) and `wheel` (0.48.0) publish pure-Python `py3-none-any` wheels on public PyPI; no RISE extra index is needed.",
+            "url": "https://pypi.org/project/setuptools/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read complete history.json (4 conversation items, 0 plans, 0 timeline entries), full tracking issue description and comments (0 comments), and all linked downstream recipe and patch files in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#155` (opened by `@luhenry`, command authority) requests upstreaming riscv64 support for `hoffstadt/DearPyGui` (`dearpygui`). There are no prior plans, worker attempts, or comments on the tracking issue.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` proves that `dearpygui` 2.3.1 builds and passes `testing/simple_tests.py` cleanly on `linux/riscv64` (`cp312`, `cp313`, `cp314`) inside `manylinux_2_39_riscv64` once `src/distribution.cmake` requests `Development.Module` instead of `Development` from `FindPython` and `LDFLAGS=\"-Wl,--as-needed\"` is set for Rocky Linux's linker.",
+        "queries": [
+          "history.json (/tmp/gh-aw/agent/history.json) for hoffstadt--dearpygui/155",
+          "issue_read get and get_comments on riseproject-dev/porting-agent#155",
+          "get_file_contents on riseproject-dev/python-wheels .github/workflows/build-dearpygui.yml, docs/packages/dearpygui.yaml, and patches/dearpygui/2.3.1/0001-cmake-request-only-Development.Module-from-FindPython.patch"
+        ],
+        "sources": [
+          {
+            "finding": "Authority description by `@luhenry` identifies `hoffstadt/DearPyGui` (`dearpygui` 2.3.1) as a Level-0 riscv64 upstreaming candidate with no runtime or test dependencies and only `setuptools>=40.8.0` as build requirement; no comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/155"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `dearpygui` `manylinux_2_39_riscv64` wheels via `cibuildwheel`, installing X11/OpenGL/libxcrypt devel RPMs, setting `LDFLAGS=\"-Wl,--as-needed\"`, and verifying with `python -m unittest -v testing/simple_tests.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dearpygui.yml"
+          },
+          {
+            "finding": "Downstream patch changes `find_package (Python ${MV_PY_VERSION} EXACT COMPONENTS Development)` to `Development.Module` in `src/distribution.cmake` because manylinux CPython builds with `Py_ENABLE_SHARED=0` and ships no `libpython`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/403ec1337a1e563675db7284c813e61f3696da4b/patches/dearpygui/2.3.1/0001-cmake-request-only-Development.Module-from-FindPython.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus (all states, incomplete_results: false) for RISC-V, Linux architecture wheels, and build/packaging topics; read full threads of relevant architecture and release issues."
+        },
+        "findings": "There are zero open or closed issues mentioning RISC-V, `riscv64`, `risc-v`, or `rv64` in `hoffstadt/DearPyGui`.\n\nLinux architecture wheel history shows clear precedent: in 2021 (`#1443`), `@hoffstadt` preferred native GitHub Actions runners over external release pipelines, and in 2026 (`#2388`), once native `ubuntu-22.04-arm` runners were available, maintainers welcomed and merged community PR `#2625` adding Linux `aarch64` builds and PyPI deployment.",
+        "queries": [
+          "search_issues repo:hoffstadt/DearPyGui query: 'riscv riscv64 risc-v rv64'",
+          "search_issues repo:hoffstadt/DearPyGui query: 'aarch64 arm64 linux wheel manylinux'",
+          "search_issues repo:hoffstadt/DearPyGui query: 'cibuildwheel sdist manylinux linux build'",
+          "issue_read get and get_comments on hoffstadt/DearPyGui issues #2388, #1443, #1959, #2667"
+        ],
+        "sources": [
+          {
+            "finding": "User feature request to compile and publish Linux `aarch64` wheels to PyPI; resolved by `#2603`/`#2625` once GitHub provided native ARM runners.",
+            "url": "https://github.com/hoffstadt/DearPyGui/issues/2388"
+          },
+          {
+            "finding": "Earlier 2021 request for Linux `aarch64` wheels; `@hoffstadt` declined third-party/external wheel building at the time, preferring GitHub Actions runners directly in the repo.",
+            "url": "https://github.com/hoffstadt/DearPyGui/issues/1443"
+          },
+          {
+            "finding": "Python 3.15 wheel request; `@v-ein` confirmed maintainers work in spare time and release periodically from `master` without fixed ETAs.",
+            "url": "https://github.com/hoffstadt/DearPyGui/issues/2667"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full PR corpus (all states, incomplete_results: false) for RISC-V and architecture/deployment changes, listed the 30 most recently updated PRs, and inspected diffs, reviews, and threads for all relevant PRs."
+        },
+        "findings": "No open, closed, or merged PRs mention RISC-V or `riscv64`.\n\nPR `#2625` (and its predecessor `#2603`) defines the exact upstream pattern for adding a new Linux architecture:\n- Add a dedicated native runner job to `.github/workflows/Deployment.yml`, wire it into `deploy-packages.needs`, and upload its artifact prefix in both `PyPi Deployment` and `Test PyPi Deployment`.\n- Add a corresponding PR check job to `.github/workflows/EmbeddedBuild.yml` gated by the `[individual]` / `[linux]` commit message expression.\n- Do not rename existing job names such as `build-Ubuntu` because repository branch protection checks depend on them.",
+        "queries": [
+          "search_pull_requests repo:hoffstadt/DearPyGui query: 'riscv OR riscv64 OR risc-v OR rv64'",
+          "search_pull_requests repo:hoffstadt/DearPyGui query: 'aarch64 OR arm64 OR manylinux OR cibuildwheel OR Deployment'",
+          "list_pull_requests repo:hoffstadt/DearPyGui state:all sort:updated direction:desc perPage:30",
+          "pull_request_read get, get_comments, get_reviews, get_review_comments, get_files, get_diff on #2603, #2625, #2666, #2187, #1830"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@Jah-On` (approved and merged by `@v-ein` on 2026-03-29) adding `build-linux-aarch64-wheels` to `.github/workflows/Deployment.yml` and `build-aarch64-Linux` to `.github/workflows/EmbeddedBuild.yml` using `ubuntu-22.04-arm`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2625"
+          },
+          {
+            "finding": "Predecessor PR to `#2625`; `@v-ein` asked to add `aarch64` to PR checks in `EmbeddedBuild.yml`, caught an artifact naming mismatch (`linuxaarchbuild`), and noted not to rename existing `build-Ubuntu` job name due to branch protection rules.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2603"
+          },
+          {
+            "finding": "Merged PR adding Python 3.15 to `.github/workflows/Deployment.yml` and `setup.py`, approved by both `@hoffstadt` and `@v-ein`; `@v-ein` confirmed Python 3.8-3.9 are not dropped yet.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/2666"
+          },
+          {
+            "finding": "Unmerged 2022 PR for big-endian RGB shifts in `thirdparty/imgui/imgui.h`; `@Pcothren` noted not to patch vendored `thirdparty/imgui` directly because submodule updates overwrite it. Not relevant to little-endian `riscv64`.",
+            "url": "https://github.com/hoffstadt/DearPyGui/pull/1830"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official documentation homepage linked from GitHub repository metadata and README."
+        },
+        "findings": "The project's official website is its Read the Docs site (`https://dearpygui.readthedocs.io/en/latest/index.html`), built directly from `docs/source/` via `.readthedocs.yaml`. It contains user tutorials and API references with no architecture restrictions or RISC-V discussions.",
+        "queries": [
+          "fetch_content https://dearpygui.readthedocs.io/en/latest/index.html"
+        ],
+        "sources": [
+          {
+            "finding": "Official homepage (`dearpygui.readthedocs.io`) mirrors `docs/source/` Sphinx documentation and tutorials; contains no architecture-specific restrictions or RISC-V notes.",
+            "url": "https://dearpygui.readthedocs.io/en/latest/index.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "DearPyGui (`hoffstadt/DearPyGui`, PyPI package `dearpygui`) is a C++17/Python GUI toolkit built with `setuptools` driving `CMake` over vendored `imgui`, `implot`, `glfw`, `imnodes`, `ImGuiFileDialog`, `gl3w`, and `stb` sources. It has zero runtime Python dependencies and needs only pure-Python `setuptools` and `wheel` plus system X11/OpenGL development headers at build time.\n\nPublic PyPI `dearpygui` `2.3.1` ships 26 binary wheels covering Windows x64, macOS arm64, Linux x86_64, and Linux aarch64, with no source distribution and no `riscv64` wheels. Downstream RISE builds (`riseproject-dev/python-wheels`) already build and pass `testing/simple_tests.py` for `dearpygui` `2.3.1` (`cp312`-`cp314`) on `manylinux_2_39_riscv64` via `cibuildwheel` with a single 2-line CMake fix in `src/distribution.cmake` (`Development` to `Development.Module`).\n\nUpstream CI uses a native-per-architecture runner topology (`ubuntu-22.04` for x64, `ubuntu-22.04-arm` for aarch64) established by `#2625`. This plan recommends `develop` (`configuration_integration`) across `.github/workflows/Deployment.yml`, `.github/workflows/EmbeddedBuild.yml`, and `src/distribution.cmake` to add `ubuntu-24.04-riscv` PR build checks and `manylinux_2_39_riscv64` wheel builds and PyPI deployment.",
+    "tracking_issue_description_digest": "61c561158e30087930f45a65c16dbb48ca3749ced6d4a62c43db7c39b1973172"
+  },
+  "digests": {
+    "artifact": "sha256:0a1490c1dbb2e5a3ae3f93fb068a2fcef965c00009f2add236a74430aba2defe"
+  },
+  "evidence_id": "plan-hoffstadt--dearpygui--155-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for hoffstadt/DearPyGui (dearpygui): PyPI 2.3.1 has no riscv64 wheel or sdist, while downstream RISE builds prove dearpygui 2.3.1 builds and passes testing/simple_tests.py on manylinux_2_39_riscv64 with a 2-line FindPython Development.Module fix in src/distribution.cmake. Upstream uses a native-per-architecture runner topology (#2625 added ubuntu-22.04-arm to Deployment.yml and EmbeddedBuild.yml); adding ubuntu-24.04-riscv jobs to Deployment.yml (via cibuildwheel) and EmbeddedBuild.yml plus the src/distribution.cmake fix completes official riscv64 CI and PyPI wheel release support."
+}

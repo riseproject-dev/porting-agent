@@ -1,0 +1,677 @@
+{
+  "collected_at": "2026-12-21T22:18:30.289931+00:00",
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "  wheel:\n    name: \"Build ${{ matrix.python }} ${{ matrix.os }}\"\n    runs-on: \"${{ matrix.os }}\"\n    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15\"]\n        python: [\"cp313\"]\n...\n  test-wheel:\n    needs: [\"wheel\"]\n    name: \"Test ${{ matrix.python }} ${{ matrix.os }}\"\n    runs-on: \"${{ matrix.os }}\"\n    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15\"]\n        python: [\"cp313\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -36,6 +36,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -49,7 +50,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "pipx install cibuildwheel"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "update packaging",
+          "setup mergify",
+          "broken on macos-15-intel",
+          "drop old pythons",
+          "update patch",
+          "Cmeel Release v2025.5.c0"
+        ],
+        "observations": "Human commits by `@nim65s` are short, concise, lowercase imperative phrases without prefixes, bodies, or trailing periods (e.g. `update packaging`, `update patch`, `drop old pythons`), except release commits (`Cmeel Release v2025.5.c0`). No `Signed-off-by:` trailer is required (only `dependabot[bot]` adds DCO trailers). Pull requests are merged via merge commits by Mergify once `check-macos-linux` and `pre-commit.ci - pr` pass; a single clean commit is preferred based on `@nim65s`'s review in `cmake-wheel/cmeel#30`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 21,
+          "range": "d65e560264bd..c80dc1f57e17 (all 21 non-merge commits on cmeel branch)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 21 non-merge commits on the `cmeel` branch (`d65e560264bd..c80dc1f57e17`): 10 human commits by `@nim65s` and 11 automated commits by `dependabot[bot]` and `pre-commit-ci[bot]`.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/commits/d75ced0c592b64f57055c41a6a5b7163d9c5e81d"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 33,
+          "p90": 40
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "All changes must pass `pre-commit.ci - pr` hooks defined in `.pre-commit-config.yaml` (including `check-yaml`, `end-of-file-fixer`, `mixed-line-ending`, and `trailing-whitespace`).",
+          "All pull requests must pass the `check-macos-linux` aggregate CI job (`test-wheel` and `test-sdist`) in `.github/workflows/release.yml`.",
+          "External contributor pull requests require approval from `@nim65s` per `.mergify.yml`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "cmake-wheel/.github",
+          "cmake-wheel/cmeel"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.*` or `DEVELOPMENT.md` file; repository quality checks are defined by `.pre-commit-config.yaml` and `.mergify.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/tree/d75ced0c592b64f57055c41a6a5b7163d9c5e81d"
+          },
+          {
+            "finding": "Configures `cmake-format`, `pre-commit-sort`, `toml-sort-fix`, and `pre-commit-hooks` (`check-yaml`, `check-toml`, `end-of-file-fixer`, `mixed-line-ending`, `trailing-whitespace`).",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "cmake-wheel/.github (org-wide repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains only `dependabot.yml` and `workflows/release.yml`; no pull request template exists in the repository or in a `cmake-wheel/.github` repo (404).",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/tree/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/release.yml` changes minimal and remove any temporary debug commits prior to submission.",
+          "Ensure `.github/workflows/release.yml` passes `check-yaml`, `trailing-whitespace`, `mixed-line-ending`, and `end-of-file-fixer` from `.pre-commit-config.yaml`.",
+          "Verify that `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, all existing platform jobs, and `check-macos-linux` pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow changes minimal and free of temporary debug commits, ensure YAML passes pre-commit hooks, and verify `check-macos-linux` (`test-wheel` and `test-sdist`) passes.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel/pull/30#pullrequestreview-1316324323",
+                  "https://github.com/cmake-wheel/cmeel/pull/30#pullrequestreview-1316995495"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".mergify.yml",
+          "cmake-wheel/cmeel-spirv-tools PRs #13 and #14",
+          "cmake-wheel/cmeel PR #30"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `.mergify.yml` names `@nim65s` as the sole approving reviewer.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.mergify.yml"
+          },
+          {
+            "finding": "`@nim65s` reviewed workflow edits in `cmake-wheel/cmeel#30` and asked to drop unnecessary debug commits before merge.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30#pullrequestreview-1316324323"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+    "dependency_graph": {
+      "assessment": "`cmeel-spirv-tools` is not yet indexed in `project-graph`, while its `cmeel` backend and upstream `KhronosGroup/SPIRV-Tools` (with Debian `riscv64` packages) are present.\n\nDirect comparison with `fork/pyproject.toml` and PyPI metadata fills the graph omission:\n\n- Build-system requirements (`pyproject.toml`): `cmeel-spirv-headers` (absent from `project-graph`; verified on PyPI as `1.4.335.0` `py3-none-any`) and `cmeel[build]` (`cmeel` `0.61.0` in graph, `0.62.0` on PyPI `py3-none-any`, whose `build` extra requires `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`).\n- Runtime dependency: `cmeel` (automatically injected by the `cmeel` build backend; `py3-none-any`).\n- Upstream C++ source (`KhronosGroup/SPIRV-Tools`): indexed in `project-graph` with primary language C++, Apache-2.0 license, and existing Debian resolute `riscv64` packages (`spirv-tools-dev`, `spirv-tools-headers`).\n- Reverse dependencies: none recorded in `project-graph` because `cmeel-spirv-tools` itself is not indexed there.",
+      "canonical_project": "cmake-wheel/cmeel-spirv-tools",
+      "query": {
+        "query": "SELECT ?s ?p ?o WHERE {\n  VALUES ?s {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-spirv-tools>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-spirv-tools/2025.5>\n    <https://packagegraph.github.io/d/repo/github.com%2Fcmake-wheel%2Fcmeel-spirv-tools>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel-spirv-headers>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0>\n    <https://packagegraph.github.io/d/repo/github.com%2FKhronosGroup%2FSPIRV-Tools>\n  }\n  ?s ?p ?o .\n} LIMIT 200"
+      },
+      "result": {
+        "queried_entities": {
+          "KhronosGroup_SPIRV-Tools_repo": {
+            "debian_resolute_packages": [
+              "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/spirv-tools-dev",
+              "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/spirv-tools-headers",
+              "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/spirv-tools",
+              "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/spirv-tools"
+            ],
+            "license": "Apache-2.0",
+            "primaryLanguage": "C++",
+            "uri": "https://packagegraph.github.io/d/repo/github.com%2FKhronosGroup%2FSPIRV-Tools"
+          },
+          "cmeel-spirv-headers_pypi": "absent",
+          "cmeel-spirv-tools_pypi": "absent",
+          "cmeel-spirv-tools_repo": "absent",
+          "cmeel_0.61.0": {
+            "distro": "pypi",
+            "producedBinary": "https://packagegraph.github.io/d/file/pypi/index/cmeel/0.61.0/cmeel-0.61.0-py3-none-any.whl",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel/0.61.0"
+          }
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmake-wheel/cmeel-spirv-tools` packages `KhronosGroup/SPIRV-Tools` as Python wheels using the `cmeel` CMake build backend.",
+      "PyPI release `2025.5` ships `x86_64`, `aarch64`, and `macosx_11_0_arm64` wheels plus an sdist, with no `riscv64` wheel.",
+      "All build (`cmeel[build]`, `cmeel-spirv-headers`, `cmake`) and test (`simple503`, `wheel`) dependencies are on public PyPI for `riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` build and test legs to `.github/workflows/release.yml`.",
+      "Next: open a bounded workflow patch on the fork and verify `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, and `check-macos-linux`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Primary maintainer, sole human commit author, GPG tag signer for releases, and required reviewer in `.mergify.yml`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-spirv-tools/pull/13",
+          "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.github/workflows/release.yml"
+        ]
+      },
+      {
+        "name": "hrp2-14 (`@hrp2-14`)",
+        "role": "Authorized collaborator listed in `.mergify.yml` auto-merge rules.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.mergify.yml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built by `cibuildwheel` in the `wheel` job of `.github/workflows/release.yml` using the `cmeel` PEP 517 build backend configured in `pyproject.toml`. `cmeel` applies `cmeel.patch` to the `spirv-tools` git submodule (which replaces the vendored `SPIRV-Headers` subdirectory lookup with `find_package(SPIRV-Headers REQUIRED CONFIG)`), invokes CMake configure/build/install into `cmeel.prefix`, and packages a `py3-none-<platform>` wheel (`has-sitelib = false`).\n\n- Wheel build job (`wheel`): runs `cibuildwheel` on `ubuntu-24.04`, `ubuntu-24.04-arm`, and `macos-15` with `CIBW_BUILD=cp313-*`, `CIBW_SKIP=\"*-musllinux* *i686\"`, and `CIBW_REPAIR_WHEEL_COMMAND=\"\"`.\n- Wheel test job (`test-wheel`): downloads the built wheel artifact on the matching runner, creates a local PEP 503 index with `simple503`, installs `cmeel` and `cmeel-spirv-headers`, and installs `cmeel-spirv-tools` from the local wheelhouse.\n- Source distribution jobs (`sdist`, `test-sdist`): build the sdist with `python -m build -nso dist .` on `ubuntu-24.04` and verify `pip install` of the tarball.\n- Aggregate gate (`check` / `check-macos-linux`): uses `re-actors/alls-green@release/v1` over `test-wheel` and `test-sdist`.",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "CMake",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `cmeel-spirv-tools` 2025.5 (published 2026-01-17) lists only `cmeel_spirv_tools-2025.5-0-py3-none-macosx_11_0_arm64.whl`, `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_28_aarch64.whl`, `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_28_x86_64.whl`, and `cmeel_spirv_tools-2025.5.tar.gz`.",
+          "kind": "pypi",
+          "name": "cmeel-spirv-tools",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-spirv-tools/"
+        },
+        {
+          "evidence": "The `release` job in `.github/workflows/release.yml` downloads the artifacts produced by `wheel` (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`) and `sdist` and attaches them to the GitHub Release via `gh release create`, so tag `v2025.5.c0` contains no `riscv64` wheel.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-spirv-tools",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/releases/tag/v2025.5.c0"
+        }
+      ],
+      "riscv64_toolchain": "All required toolchain components support `linux/riscv64` natively:\n\n- Container and C++ toolchain: `cibuildwheel` 3.x natively supports `linux/riscv64` using `quay.io/pypa/manylinux_2_39_riscv64`, which provides GCC/C++ and CPython 3.13.\n- CMake and build backend: `cmeel` (`0.62.0`, `py3-none-any`), `cmeel-spirv-headers` (`1.4.335.0`, `py3-none-any`), `packaging` (`26.0`, `py3-none-any`), `wheel` (`0.46.3`, `py3-none-any`), `git-archive-all` (pure Python), and `cmake>=3.31.2` (`manylinux_2_35_riscv64` wheels on PyPI, e.g. `cmake-4.1.0-py3-none-manylinux_2_35_riscv64.whl`) are all on public PyPI.\n- Upstream C++ sources: `KhronosGroup/SPIRV-Tools` at pinned submodule commit `262bdab48146c937467f826699a40da0fdfc0f1a` (`v2025.5`) builds cleanly on `linux/riscv64`, as already proven by Debian resolute (`spirv-tools-dev`) and by RISE's downstream `riseproject-dev/python-wheels` build of `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the workflow matrix update to `.github/workflows/release.yml` on the fork's `riscv64-dev` branch.",
+        "Run fork CI and verify `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, all existing platform jobs, `sdist`, `Test sdist`, and `check-macos-linux` succeed.",
+        "Verify `.github/workflows/release.yml` passes `.pre-commit-config.yaml` YAML and whitespace checks before nominating for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`jobs.wheel` in `.github/workflows/release.yml` defines the runner matrix (`os`) and `cibuildwheel` manylinux image variables; adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE` enables native `manylinux_2_39_riscv64` wheel builds.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`jobs.test-wheel` in `.github/workflows/release.yml` tests each built wheel on its native runner using `simple503` and `pip install`; adding `ubuntu-24.04-riscv` to its `matrix.os` verifies the `riscv64` wheel and includes it in `check-macos-linux`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.release` in `.github/workflows/release.yml` downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_spirv_tools*.{whl,tar.gz}` to GitHub Releases and PyPI; it automatically includes the `riscv64` wheel once `wheel` and `test-wheel` produce it.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `cmeel` with `has-sitelib = false` and architecture-independent metadata, and `cmeel.patch` only switches `SPIRV-Headers` to `find_package(SPIRV-Headers REQUIRED CONFIG)`; no packaging changes are required for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a 6-line summary with PyPI and workflow badges and no architecture table or platform list, so no documentation updates are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The pinned `spirv-tools` submodule (`KhronosGroup/SPIRV-Tools@262bdab48146c937467f826699a40da0fdfc0f1a`) already builds and passes smoke tests on `linux/riscv64` without source patches, as verified by `riseproject-dev/python-wheels` and Debian resolute `spirv-tools-dev`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded 3-line workflow configuration change in `.github/workflows/release.yml` is sufficient to add official native `linux/riscv64` wheel building, testing, and release publishing for `cmake-wheel/cmeel-spirv-tools`.\n\n- Release coverage: PyPI `cmeel-spirv-tools` `2025.5` and GitHub Release `v2025.5.c0` publish `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_arm64` wheels, and an sdist, with no `riscv64` wheel.\n- Build system and dependency availability: `pyproject.toml` uses `cmeel` with `has-sitelib = false` (emitting `py3-none-<platform>` wheels from a single `cp313` build). All direct and transitive build/runtime/test dependencies (`cmeel` `0.62.0`, `cmeel-spirv-headers` `1.4.335.0`, `cmake>=3.31.2` with `manylinux_2_35_riscv64` wheels, `packaging`, `wheel`, `git-archive-all`, `simple503`, `cibuildwheel`) are available on public PyPI for `riscv64`. Neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required.\n- Release graph: `.github/workflows/release.yml` triggers on `push` to `cmeel` or `v*` tags and `pull_request` to `cmeel`. `wheel` feeds `test-wheel`, and `sdist` feeds `test-sdist`; both feed `check` (`check-macos-linux`) and `release` (tag-gated, downloading all artifacts via `merge-multiple: true` and publishing to GitHub Releases and PyPI via OIDC). Adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically wires the `riscv64` wheel into testing, `check-macos-linux`, GitHub Releases, and PyPI publication.\n- Existing architecture precedent: PR `#13` moved Linux builds from `ubuntu-latest` + QEMU to a native-per-architecture runner topology (`os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15\"]`) with explicit `CIBW_MANYLINUX_X86_64_IMAGE` and `CIBW_MANYLINUX_AARCH64_IMAGE` environment variables. Adding `ubuntu-24.04-riscv` to `matrix.os` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` directly follows this precedent and matches sibling open PRs (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-gklib#21`).\n- Fork guards: None of `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check` have `github.repository` fork guards, so the full build and test matrix runs on the fork.\n- Target matrix and risks: Targets `cp313` on `ubuntu-24.04-riscv` producing `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` (usable on all Python >= 3.10 interpreters). Two operational notes: (1) upstream will need the RISC-V GitHub Runners app enabled on `cmake-wheel/cmeel-spirv-tools` for `ubuntu-24.04-riscv` jobs to run on upstream PRs/tags; (2) verify in fork CI whether `actions/setup-python@v7` finds Python 3.13 on `ubuntu-24.04-riscv` out of the box (as in `cmake-wheel/cmeel-gklib#21`) or needs the conditional `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/refs/heads/main` input (as used for Python 3.14 in `cmake-wheel/cmeel-zlib#23`).",
+      "required_changes": [
+        "Add `\"ubuntu-24.04-riscv\"` to `jobs.wheel.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Add `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` to `jobs.wheel` `cibuildwheel` environment variables in `.github/workflows/release.yml`.",
+        "Add `\"ubuntu-24.04-riscv\"` to `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml` (adding a conditional `actions/setup-python@v7` `mirror` input only if fork CI shows Python 3.13 requires it)."
+      ],
+      "why": [
+        "PyPI `cmeel-spirv-tools` `2025.5` ships `x86_64`, `aarch64`, and `macosx_11_0_arm64` wheels but no `riscv64` wheel.",
+        "`.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`), so adding `ubuntu-24.04-riscv` matches existing precedent.",
+        "All build, runtime, and test dependencies (`cmeel`, `cmeel-spirv-headers`, `cmake`, `simple503`, `wheel`, `cibuildwheel`) are available on public PyPI for `riscv64` with no extra index needed.",
+        "RISE's downstream `python-wheels` build of tag `v2025.5.c0` already verified `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` builds and runs on `ubuntu-24.04-riscv` without source patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project documentation, ReadTheDocs navigation, and organization repositories for any official blog or announcement site."
+        },
+        "findings": "The `cmake-wheel` organization and `cmeel-spirv-tools` do not maintain an official blog. Release updates are published solely via GitHub tags/releases and `cmeel`'s `CHANGELOG.md`.",
+        "justification": "Verified from `cmeel.readthedocs.io` and `cmake-wheel/cmeel/README.md` that neither `cmake-wheel/cmeel-spirv-tools` nor `cmake-wheel/cmeel` operates a blog.",
+        "queries": [
+          "Read cmake-wheel/cmeel/README.md, fork/README.md, and cmeel.readthedocs.io for blog or news links",
+          "Check cmake-wheel organization repositories via github-authenticated search_repositories(query='org:cmake-wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Navigation lists only User documentation, Internal API, Changelog, Source Code, and Issue Tracker; no project blog exists.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Contains no link to an official blog or news feed; release changes are tracked in `CHANGELOG.md` and GitHub Releases.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/c64c4d0e5afe3efc494cb885fde093cec7eb5aa8/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (.github/workflows/release.yml, dynamic Dependabot workflow, legacy .cirrus.yml), recent workflow runs, and every job of the latest push run on base_sha d75ced0c592b64f57055c41a6a5b7163d9c5e81d."
+        },
+        "findings": "`.github/workflows/release.yml` is the sole active CI and release workflow. Prior to PR `#13` (Jan 2026), Linux builds ran on `ubuntu-latest` with `docker/setup-qemu-action` and `cmeel docker`; PR `#13` replaced that with native runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`) running `pipx install cibuildwheel` and `cibuildwheel`, followed by `test-wheel` and `check-macos-linux`. All recent runs on `cmeel` (including run `34876941931` on the current `base_sha`) pass cleanly, taking ~4 minutes on `ubuntu-24.04-arm` and ~5.5 minutes on `ubuntu-24.04` for wheel builds. There are no fork guards preventing `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check` from running on a fork; only `release` is gated on `startsWith(github.ref, 'refs/tags/v')` and GPG signature verification against `@nim65s`'s key.",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows, owner=cmake-wheel, repo=cmeel-spirv-tools)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=cmake-wheel, repo=cmeel-spirv-tools, perPage=30)",
+          "github-authenticated actions_list(method=list_workflow_jobs, owner=cmake-wheel, repo=cmeel-spirv-tools, resource_id=34876941931)",
+          "Read fork/.github/workflows/release.yml and fork/.cirrus.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single GitHub Actions workflow (`Release on GitHub & PyPI`) running `wheel`, `test-wheel`, `sdist`, `test-sdist`, `release` (tag-gated), and `check` (`check-macos-linux`). No `github.repository` fork guards exist on build/test jobs.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest push run on `cmeel` (`d75ced0c592b64f57055c41a6a5b7163d9c5e81d`, 2026-09-14) succeeded across all 9 active jobs (`Build/Test cp313` on `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `sdist`, `Test sdist`, `check-macos-linux`) in ~19 minutes; `release` skipped on non-tag push.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/actions/runs/34876941931"
+          },
+          {
+            "finding": "Legacy macOS arm64 Cirrus CI file gated on `$CIRRUS_TAG =~ 'v.*' && $CIRRUS_REPO_OWNER == 'cmake-wheel'`; does not affect Linux builds.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.cirrus.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in the upstream checkout and the full cmeel packaging and user documentation in cmake-wheel/cmeel."
+        },
+        "findings": "Documentation in `cmake-wheel/cmeel-spirv-tools` consists of a 6-line `README.md` with no platform table or architecture claims. Packaging behavior is documented in `cmake-wheel/cmeel/docs/packaging-guide.md`: `has-sitelib = false` produces Python-version-independent `py3-none-<platform>` wheels, `cmeel` automatically adds `cmeel` as a runtime dependency and prepends `cmeel.prefix` to `CMAKE_PREFIX_PATH`, and `cmeel.patch` is applied automatically before CMake configure.",
+        "highlights": [
+          "`README.md` is 6 lines and contains no architecture list, so no documentation edits are needed.",
+          "`pyproject.toml` sets `has-sitelib = false`, so one `cp313` `cibuildwheel` run produces a `py3-none-manylinux_2_39_riscv64` wheel usable across Python >= 3.10.",
+          "`cmake-wheel/cmeel` docs confirm `cmeel` automatically discovers `cmeel-spirv-headers` via `CMAKE_PREFIX_PATH` and applies `cmeel.patch`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/pyproject.toml, fork/cmeel.patch, fork/.pre-commit-config.yaml, fork/.mergify.yml",
+          "github-authenticated get_file_contents(owner=cmake-wheel, repo=cmeel, path=README.md, docs/packaging-guide.md, docs/user-guide.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Minimal 6-line README with PyPI and Release workflow badges and a link to `KhronosGroup/spirv-tools`; lists no architecture matrix.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/README.md"
+          },
+          {
+            "finding": "Declares `build-backend = \"cmeel\"`, `requires = [\"cmeel-spirv-headers\", \"cmeel[build]\"]`, `requires-python = \">= 3.10\"`, `version = \"2025.5\"`, and `[tool.cmeel] has-sitelib = false`, `source = \"spirv-tools\"`.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/pyproject.toml"
+          },
+          {
+            "finding": "Explains `cmeel` PEP 621 configuration, automatic `cmeel.patch` application, `has-sitelib = false` producing `py3-none-<platform>` wheels, and automatic `CMAKE_PREFIX_PATH` propagation from installed `cmeel-*` packages.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/c64c4d0e5afe3efc494cb885fde093cec7eb5aa8/docs/packaging-guide.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports, searched projects.yml, and ran GitHub code search across riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists in `riseproject-dev/sw-ecosystem` (commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`) for `cmake-wheel/cmeel-spirv-tools` or `KhronosGroup/SPIRV-Tools`. All 584 files in `project-reports/` and all entries in `projects.yml` were checked.",
+        "justification": "Verified by listing `project-reports/` (584 entries), searching `projects.yml`, and running code search across `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated search_code(query='repo:riseproject-dev/sw-ecosystem \"spirv-tools\" OR \"cmeel\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no file matching `cmeel-spirv-tools`, `spirv-tools`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Contains entries for `SPIRV-Cross`, `SPIRV-Headers`, and `SPIRV-LLVM-Translator`, but no entry or report for `cmake-wheel/cmeel-spirv-tools` or `KhronosGroup/SPIRV-Tools`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README and pyproject.toml metadata in both cmake-wheel/cmeel-spirv-tools and cmake-wheel/cmeel for mailing list or forum links."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-spirv-tools` nor the parent `cmake-wheel/cmeel` project operates a mailing list. Official project communication is conducted through GitHub issues/PRs and the `#cmake-wheel:matrix.org` Matrix room.",
+        "justification": "Verified from authoritative project metadata in `cmake-wheel/cmeel/README.md` and `cmake-wheel/cmeel-spirv-tools/README.md` that no mailing list exists; the project uses GitHub and Matrix chat instead.",
+        "queries": [
+          "Read cmake-wheel/cmeel/README.md and fork/README.md for communication channels",
+          "Inspect cmake-wheel/cmeel/pyproject.toml and fork/pyproject.toml project.urls"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only a Matrix chat room (`https://matrix.to/#/#cmake-wheel:matrix.org`) and GitHub Issues; no mailing list exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/c64c4d0e5afe3efc494cb885fde093cec7eb5aa8/README.md"
+          },
+          {
+            "finding": "Lists no mailing list, forum, or external discussion channel.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all human PRs and commits in cmake-wheel/cmeel-spirv-tools, .mergify.yml approval rules, and external contributor PR reviews by @nim65s in cmake-wheel/cmeel."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`) is the sole active maintainer and release owner of `cmake-wheel/cmeel-spirv-tools` (10 of 10 human commits, GPG release tag signer, and the only required reviewer in `.mergify.yml`). `@hrp2-14` is also listed as an auto-merge author in `.mergify.yml`. No external PRs have been reviewed in `cmeel-spirv-tools` yet; in the parent `cmake-wheel/cmeel` repo (`cmake-wheel/cmeel#30`), `@nim65s` reviewed workflow changes concisely and asked contributors to drop unnecessary or debug commits before merging.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole active maintainer, release tag signer, and required reviewer in `.mergify.yml`.",
+          "Mergify enforces both `check-macos-linux` and `pre-commit.ci - pr` alongside `@nim65s` approval for external PRs.",
+          "In `cmake-wheel/cmeel#30`, `@nim65s` asked contributors to keep workflow diffs minimal and remove any temporary debug commits."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read on cmake-wheel/cmeel-spirv-tools PRs #13 and #14",
+          "github-authenticated search_pull_requests(owner=cmake-wheel, repo=cmeel, query='-author:nim65s -author:app/dependabot -author:app/pre-commit-ci')",
+          "github-authenticated pull_request_read(owner=cmake-wheel, repo=cmeel, pullNumber=30, method=get_reviews/get_review_comments)",
+          "Read fork/.mergify.yml and git log of fork"
+        ],
+        "sources": [
+          {
+            "finding": "Mergify requires `check-macos-linux`, `pre-commit.ci - pr`, and either `approved-reviews-by = nim65s` or an authorized author (`nim65s`, `hrp2-14`, or bots).",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.mergify.yml"
+          },
+          {
+            "finding": "In reviewing an external PR touching `.github/workflows/test.yml`, `@nim65s` asked whether a debug change was still required and requested removing the unnecessary commit before merge.",
+            "url": "https://github.com/cmake-wheel/cmeel/pull/30#discussion_r1119235607"
+          },
+          {
+            "finding": "Release job verifies tag signatures against `@nim65s`'s GPG key (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`), confirming `@nim65s` is the release owner.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release files and metadata for cmeel-spirv-tools, GitHub Releases, RISE simple index, and every direct and transitive build, runtime, and test dependency for linux/riscv64."
+        },
+        "findings": "Public PyPI release `2025.5` of `cmeel-spirv-tools` ships `x86_64`, `aarch64`, and `macosx_11_0_arm64` wheels plus an sdist, and omits `riscv64`. GitHub Release `v2025.5.c0` mirrors the same artifacts. Auditing the full build, runtime, and test dependency tree confirms every dependency is available on public PyPI for `linux/riscv64` (`cmeel` `0.62.0`, `cmeel-spirv-headers` `1.4.335.0`, `packaging` `26.0`, `wheel` `0.46.3`, `simple503` `0.4.0`, `git-archive-all`, and `cibuildwheel` 3.x are `py3-none-any`/pure-Python; `cmake>=3.31.2` ships `manylinux_2_35_riscv64` wheels on PyPI). Neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is needed.",
+        "queries": [
+          "fetch_content(url='https://pypi.org/pypi/cmeel-spirv-tools/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/cmeel-spirv-headers/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/pypi/cmeel/0.62.0/json', mode='raw')",
+          "fetch_content(url='https://pypi.org/simple/cmake/', mode='raw') + search for riscv64",
+          "fetch_content(url='https://pypi.org/pypi/simple503/json', 'https://pypi.org/pypi/wheel/0.46.3/json', 'https://pypi.org/pypi/packaging/26.0/json', 'https://pypi.org/simple/git-archive-all/', 'https://pypi.org/simple/cibuildwheel/')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/cmeel-spirv-tools/', mode='raw')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest version `2025.5` (uploaded 2026-01-17) publishes `macosx_11_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64` wheels and sdist; no `riscv64` wheel. Project URLs link `https://github.com/cmake-wheel/cmeel-spirv-tools`.",
+            "url": "https://pypi.org/pypi/cmeel-spirv-tools/json"
+          },
+          {
+            "finding": "Latest version `1.4.335.0` publishes `cmeel_spirv_headers-1.4.335.0-1-py3-none-any.whl` (architecture-independent).",
+            "url": "https://pypi.org/pypi/cmeel-spirv-headers/json"
+          },
+          {
+            "finding": "Latest version `0.62.0` publishes `cmeel-0.62.0-py3-none-any.whl`; its `build` extra requires `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`.",
+            "url": "https://pypi.org/pypi/cmeel/0.62.0/json"
+          },
+          {
+            "finding": "Public PyPI hosts official `manylinux_2_35_riscv64` wheels for `cmake` (e.g. `cmake-4.1.0-py3-none-manylinux_2_35_riscv64.whl` and newer 4.x releases), satisfying `cmake>=3.31.2` without `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/simple/cmake/"
+          },
+          {
+            "finding": "`simple503` `0.4.0` is `py3-none-any` with pure-Python dependencies; `wheel` (`0.46.3`), `packaging` (`26.0`), `git-archive-all`, and `cibuildwheel` (3.x) are likewise pure-Python on public PyPI.",
+            "url": "https://pypi.org/pypi/simple503/json"
+          },
+          {
+            "finding": "RISE's downstream index hosts `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` (built 2026-11-17), confirming the package builds cleanly for `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-spirv-tools/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), all tracking issue comments (0 comments), and the linked downstream RISE python-wheels recipe and package YAML."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#124` (opened by command authority `@luhenry`) requests upstreaming `riscv64` support for `cmake-wheel/cmeel-spirv-tools`. This is generation 0, revision 0 with no prior plans, worker attempts, or follow-up comments. The linked downstream recipe in `riseproject-dev/python-wheels` already proves that tag `v2025.5.c0` builds cleanly into `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` using `cibuildwheel` and public PyPI alone, and that the resulting `libSPIRV-Tools-shared.so` and `spirv-*` binaries load and execute on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#124",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=124)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-cmeel-spirv-tools.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue by `@luhenry` requesting riscv64 upstreaming for `cmake-wheel/cmeel-spirv-tools` (`cmeel-spirv-tools` 2025.5), classified as a Level-0 candidate whose build (`cmeel-spirv-headers`, `cmeel[build]`) and runtime (`cmeel`) dependencies are all on public PyPI; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/124"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `cmeel-spirv-tools` from tag `v2025.5.c0` on `ubuntu-24.04-riscv` with `CIBW_REPAIR_WHEEL_COMMAND=''`, no extra index URL, and verifies all 10 `spirv-*` binaries and `libSPIRV-Tools-shared.so` via `ctypes.CDLL` and `spirv-dis --version`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-spirv-tools.yml"
+          },
+          {
+            "finding": "Records the published downstream wheel `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` (tag `cmeel-spirv-tools-v2025.5-20261117150548`) compatible with Python 3.11 through 3.15.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-spirv-tools.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues (open and closed) in cmake-wheel/cmeel-spirv-tools (totalCount=0) and inspected open issues in cmake-wheel/cmeel."
+        },
+        "findings": "`cmake-wheel/cmeel-spirv-tools` has zero issues (open or closed). A check of the parent `cmake-wheel/cmeel` issue tracker likewise shows no riscv64 blockers, objections, or Linux architecture policy restrictions.",
+        "queries": [
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel-spirv-tools, perPage=100)",
+          "github-authenticated search_issues(owner=cmake-wheel, repo=cmeel-spirv-tools, query='riscv riscv64 rv64 architecture arm64')",
+          "github-authenticated list_issues(owner=cmake-wheel, repo=cmeel, state=OPEN, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has 0 issues (open or closed), confirming no prior riscv64 issue or rejection exists upstream.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/issues"
+          },
+          {
+            "finding": "The core `cmeel` repository has 7 open issues (Windows sitelib/build_wheel, Conda, PEP 829, dynamic versions), with no riscv64 blockers or architecture objections.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 22 PRs (#1 through #22) in cmake-wheel/cmeel-spirv-tools, inspected both human PRs (#13 and #14) in full, and searched all org:cmake-wheel PRs for riscv/riscv64."
+        },
+        "findings": "All 22 PRs in `cmake-wheel/cmeel-spirv-tools` were reviewed: 20 are automated `dependabot[bot]` or `pre-commit-ci[bot]` updates (with `#22` open), and 2 are human PRs by `@nim65s` (`#13` and `#14`). There are no prior riscv64 PRs in this repository. PR `#13` established the current native-per-architecture runner pattern (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`) with `cibuildwheel`. Across the `cmake-wheel` organization, seven sibling riscv64 PRs (`cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-gklib#21`, `cmake-wheel/cmeel-coinutils#27`, `cmake-wheel/cmeel-qhull#28`, `cmake-wheel/cmeel-tinyxml2#31`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-octomap#32`) follow the same `ubuntu-24.04-riscv` matrix pattern and are currently open awaiting maintainer review.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=cmake-wheel, repo=cmeel-spirv-tools, state=all, perPage=100)",
+          "github-authenticated pull_request_read(owner=cmake-wheel, repo=cmeel-spirv-tools, pullNumber=13, method=get/get_files/get_reviews/get_comments)",
+          "github-authenticated pull_request_read(owner=cmake-wheel, repo=cmeel-spirv-tools, pullNumber=14, method=get/get_files/get_reviews/get_comments)",
+          "github-authenticated search_pull_requests(query='org:cmake-wheel riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#13` by `@nim65s` ('update packaging', merged 2026-01-14) migrated `.github/workflows/release.yml` from `ubuntu-latest` + QEMU `cmeel docker` to native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`) running `cibuildwheel`, added `test-wheel`, `test-sdist`, `check-macos-linux`, and `.mergify.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/pull/13"
+          },
+          {
+            "finding": "PR `#14` by `@nim65s` ('bump', merged 2026-01-17) updated the `spirv-tools` submodule to `262bdab48146c937467f826699a40da0fdfc0f1a`, refreshed `cmeel.patch`, and raised `requires-python` to `>= 3.10`.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/pull/14"
+          },
+          {
+            "finding": "Open sibling PR `cmake-wheel/cmeel-zlib#23` adds `ubuntu-24.04-riscv` to `wheel` and `test-wheel` matrices, sets `CIBW_MANYLINUX_RISCV64_IMAGE`, and adds a conditional `mirror` for Python 3.14; no maintainer review yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-zlib/pull/23"
+          },
+          {
+            "finding": "Open sibling PR `cmake-wheel/cmeel-gklib#21` adds `ubuntu-24.04-riscv` to `wheel` and `test-wheel` matrices for `cp313` in a 2-line diff and passed fork CI without needing a custom Python mirror; no maintainer review yet.",
+            "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs for both cmeel-spirv-tools and cmeel and fetched the official cmeel ReadTheDocs site."
+        },
+        "findings": "`cmeel-spirv-tools` points its homepage to GitHub and has no standalone website. The parent `cmeel` project maintains documentation at `https://cmeel.readthedocs.io/en/latest/`, which covers PEP 621 packaging and user installation and places no restrictions on `riscv64`.",
+        "queries": [
+          "fetch_content(url='https://cmeel.readthedocs.io/en/latest/', mode='readable')",
+          "Check project.urls in fork/pyproject.toml and cmake-wheel/cmeel/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs site for the `cmeel` build backend; hosts the packaging guide, user guide, module reference, and changelog, with no architecture-exclusion policy or riscv64 restrictions.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`project.urls.homepage` points directly to the GitHub repository; `cmeel-spirv-tools` has no separate standalone website.",
+            "url": "https://github.com/cmake-wheel/cmeel-spirv-tools/blob/d75ced0c592b64f57055c41a6a5b7163d9c5e81d/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-spirv-tools` is a CMake-to-wheel wrapper repository that builds the `KhronosGroup/SPIRV-Tools` C++ library and CLI tools (`spirv-as`, `spirv-opt`, `spirv-val`, `spirv-dis`, etc.) into a Python wheel via the `cmeel` PEP 517 build backend (`has-sitelib = false`, producing `py3-none-<platform>` wheels). Its latest PyPI and GitHub release (`2025.5` / tag `v2025.5.c0`) ships wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, and `macosx_11_0_arm64`, plus an sdist, but no `linux/riscv64` wheel.\n\nThe project's `.github/workflows/release.yml` already uses a native-per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`) running `cibuildwheel` for `cp313` and verifying each wheel in `test-wheel` via `simple503` and `pip install`. Every direct and transitive build, runtime, and test dependency (`cmeel`, `cmeel-spirv-headers`, `cmake>=3.31.2`, `packaging`, `wheel`, `git-archive-all`, `simple503`, `cibuildwheel`) is available on public PyPI as pure-Python or `manylinux_*_riscv64` wheels, so no extra package index is required. RISE's downstream `riseproject-dev/python-wheels` workflow already built and smoke-tested `cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl` from tag `v2025.5.c0` without any `riscv64` source patches.\n\nThis plan recommends `develop` under `configuration_integration`, scoped to `.github/workflows/release.yml`, to add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices alongside `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, matching the existing native runner topology and the sibling `cmake-wheel` riscv64 pull requests.",
+    "tracking_issue_description_digest": "bd2fb454e3287b78d69235883fdb2a7c9992f2a0dd08ee287d816c4fb648b373"
+  },
+  "digests": {
+    "artifact": "sha256:f32b0504b955e05c87c51b51a9d76bf03aae7966049f67ab8bba66f7004b2619"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-spirv-tools--124-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for cmake-wheel/cmeel-spirv-tools: develop (configuration_integration) scoped to .github/workflows/release.yml to add native ubuntu-24.04-riscv build and test legs with CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64. All build, runtime, and test dependencies are on public PyPI for riscv64 and no source or packaging changes are required."
+}
