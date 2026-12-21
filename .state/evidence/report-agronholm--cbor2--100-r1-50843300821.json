@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "artifact": {
+      "artifact_id": 17460847054,
+      "run_id": "50843300821"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "docs/versionhistory.rst"
+    ],
+    "head_after": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+    "head_before": "7c554276859a2a1f73e884a150a362899fb1b223",
+    "patch": {
+      "base": "7c554276859a2a1f73e884a150a362899fb1b223",
+      "head": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cbor2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added two ubuntu-latest + QEMU rows (archs: riscv64 with libc: manylinux and libc: musllinux) and updated CIBW_TEST_SKIP in .github/workflows/publish.yml, updated docs/versionhistory.rst under **UNRELEASED**, and added a separate {debug} commit enabling pull_request on publish.yml while gating publish and release with if: github.event_name != 'pull_request'.",
+          "evidence": "Commits c942826f31f9 and b180b31b7b5c; linux/riscv64 Docker build+pytest exited 0 (606 passed, log sha256 140a28ee8486937b3cba6d38ab943656d28b6520615b536322be2432b82d6000); 3/3 reviewers returned OK.",
+          "lesson": "All build/test dependencies resolve as wheels from public PyPI on riscv64 and the Rust extension compiles and passes all 606 tests cleanly with --deny warnings.",
+          "outcome": "adopted",
+          "title": "Emulated ubuntu-latest split-libc riscv64 matrix rows with fork PR {debug} trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add split manylinux and musllinux riscv64 matrix rows and CIBW_TEST_SKIP entry in .github/workflows/publish.yml and update docs/versionhistory.rst",
+          "why": "Implement the verified plan (plan-agronholm--cbor2--100-r0) following @agronholm's ppc64le precedent (#385, e443ca3622e4, 7c554276859a) and meet the changelog-entry series requirement."
+        },
+        {
+          "what": "Add a separate {debug} commit triggering publish.yml on pull_request while gating publish and release off pull_request",
+          "why": "publish.yml only triggers on version tag pushes, so a fork-only {debug} trigger is required for development PR CI to build and test riscv64 wheels."
+        },
+        {
+          "what": "Reproduce build and full test suite inside the pinned linux/riscv64 image",
+          "why": "Verify native riscv64 Rust compilation with RUSTFLAGS='--deny warnings', public PyPI wheel dependency resolution, and pytest pass status."
+        }
+      ],
+      "contribution_id": "agronholm--cbor2/100",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Rebuilding the cbor2 Rust wheel under QEMU plus installing Sphinx and its dependencies reached 900s right as pip finished installing packages.",
+          "what": "Running sphinx-build -W -n docs /tmp/build-sphinx inside a fresh emulated linux/riscv64 container timed out at 900s"
+        }
+      ],
+      "history_digest": "31609d971f6aa47e724373b3c1200bbcf1909df5a7f85fab4b4e5a35e7f7a8e9",
+      "open_items": [
+        "Observe GitHub Actions fork PR CI for both riscv64 manylinux and musllinux binary-wheels jobs once pushed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7a0b88215f3d2463d79403210c6f53b8bffc3685ee7daa1fa6748928e3f99937"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox (sha256 7a0b88215f3d2463d79403210c6f53b8bffc3685ee7daa1fa6748928e3f99937). All 3 returned OK with zero findings; loop stopped cleanly with no post-review changes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added emulated riscv64 manylinux and musllinux wheel builds to .github/workflows/publish.yml following the ppc64le split-libc precedent, added riscv64 to CIBW_TEST_SKIP, updated docs/versionhistory.rst, added a {debug} commit to trigger publish.yml on fork PRs without running publish/release, verified build and all 606 pytest tests on linux/riscv64, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 toolchain and architecture check in pinned image",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, rustc 1.100.1, log sha256 2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with RUSTFLAGS='--deny warnings' and pytest -v with TZ=America/New_York",
+          "evidence": "exit 0, 606 passed in 108.98s, all deps resolved as wheels from public PyPI, log sha256 140a28ee8486937b3cba6d38ab943656d28b6520615b536322be2432b82d6000",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix validation of .github/workflows/publish.yml",
+          "evidence": "yaml.safe_load parsed cleanly with 11 binary-wheels matrix rows including riscv64 manylinux and musllinux",
+          "result": "passed"
+        },
+        {
+          "check": "sphinx-build -W -n docs build/sphinx",
+          "evidence": "Timed out at 900s in emulated riscv64 container during package installation after rebuilding cbor2 wheel",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:59:40.446959+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50843300821"
+    }
+  },
+  "digests": {
+    "report": "bab218689f5faa91655cdda78d5f4e426d6351f808500949b9c0557b00b20edf"
+  },
+  "evidence_id": "report-agronholm--cbor2--100-r1-50843300821",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added emulated riscv64 manylinux and musllinux wheel builds to .github/workflows/publish.yml following the ppc64le split-libc precedent, added riscv64 to CIBW_TEST_SKIP, updated docs/versionhistory.rst, added a {debug} commit to trigger publish.yml on fork PRs without running publish/release, verified build and all 606 pytest tests on linux/riscv64, and passed a 3-reviewer independent review loop cleanly."
+}

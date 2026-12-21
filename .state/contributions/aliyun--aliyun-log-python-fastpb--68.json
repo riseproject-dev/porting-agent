@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -74,7 +74,7 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "needs a CLA I can't sign",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
@@ -87,10 +87,10 @@
     "reminded_at": null,
     "requested_at": "2026-12-21T17:07:03.515198+00:00"
   },
-  "phase": "upstream_review",
+  "phase": "parked",
   "plan_evidence_id": "plan-aliyun--aliyun-log-python-fastpb--68-r0",
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "upstream_review",
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17053882107,
@@ -124,7 +124,7 @@
     "number": 68,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/68"
   },
-  "updated_at": "2026-12-21T17:07:03.515198+00:00",
+  "updated_at": "2026-12-21T17:24:34.526094+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",

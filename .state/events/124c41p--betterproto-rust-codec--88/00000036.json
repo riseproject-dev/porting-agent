@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T17:24:34.526094+00:00",
+  "cause": {
+    "id": "comment-7920219646",
+    "type": "command"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 9
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50856997307
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 10
+  }
+}

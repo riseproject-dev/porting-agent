@@ -1,0 +1,246 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "090079614a39303719a1ae795b8b8c35c2230a0c",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087380876,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087381030,
+        "name": "test (macos-latest, 3.15)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087381422,
+        "name": "test (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087381992,
+        "name": "test (ubuntu-latest, 3.15t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382042,
+        "name": "lint (3.15, docs)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382350,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382420,
+        "name": "test (ubuntu-latest, 3.14t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382503,
+        "name": "test (windows-latest, 3.15t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382675,
+        "name": "test (windows-latest, 3.14t)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087382700,
+        "name": "test (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087383114,
+        "name": "test (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087383303,
+        "name": "test (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087383318,
+        "name": "test (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087424256,
+        "name": "lint (3.15, black)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087440067,
+        "name": "test (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087450859,
+        "name": "lint (3.15, mypy)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087452208,
+        "name": "lint (3.15, ruff)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087454316,
+        "name": "test (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087460004,
+        "name": "build",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 155087462129,
+        "name": "test (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 155087839433,
+        "name": "wheels",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 155087841900,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "marcelm/dnaio",
+    "repository_id": 138597567,
+    "run_attempt": 3,
+    "run_id": 50060171808,
+    "test_merge_sha": null,
+    "workflow_id": 4272312,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "debug_present": false,
+  "evidence_id": "ci-138597567-50060171808-3",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50060171808 attempt 3: passed"
+}

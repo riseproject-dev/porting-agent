@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17462040847,
+      "run_id": "50853609982"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "54eb6b33c2730af11d0e5f47abeaa78266f7b819",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code or workflow changes are required on `riscv64` (`54eb6b33c2730af11d0e5f47abeaa78266f7b819`).\n\n### Reason & constraint checklist\n\n- **`review-19378935-1009-7919731307` (`https://github.com/Legrandin/pycryptodome/pull/1009#issuecomment-7919731307`)**: Posted by `@luhenry` (command authority) on 2026-12-21T16:52:40Z as a status reply to `@Legrandin` summarizing the changes already committed in `54eb6b33c2730af11d0e5f47abeaa78266f7b819` (`wheels.yml` using QEMU with `--skip-slow-tests`, `test_c_linux_riscv` cross-compiling with `gcc-riscv64-linux-gnu` and running under `qemu-user`, `build_linux_riscv` dropped, and `README.rst` updated to drop RISC-V from tested platforms). Verified against `git diff a43666b9e58adf0c2d6beb0102dbebd0eaf050c6..54eb6b33c2730af11d0e5f47abeaa78266f7b819` in `./fork`: every point in the comment accurately reflects the current HEAD, and no new change request or question was raised. No newer comments or reviews exist on `Legrandin/pycryptodome#1009`.\n- **`ci-1499417135-49890375902-1` and upstream PR CI**: All 49 check runs on `Legrandin/pycryptodome#1009` at `54eb6b33c2730af11d0e5f47abeaa78266f7b819` passed, including `test_c_linux_riscv` (`https://github.com/Legrandin/pycryptodome/actions/runs/50803612038/job/156783918441`) and CodeQL (`https://github.com/Legrandin/pycryptodome/actions/runs/50803612047`).\n- **`plan-legrandin--pycryptodome--24-r0`**: Superseded on runner topology by `@luhenry`'s Option 2 decision on `https://github.com/riseproject-dev/porting-agent/issues/24` (already implemented in `54eb6b33c2730af11d0e5f47abeaa78266f7b819`, recorded in `report-legrandin--pycryptodome--24-r6-50793888873`).\n- **Local riscv64 verification**: Re-verified the checkout in Docker `linux/riscv64` (`uname -m` = `riscv64`); 31/31 C unit tests passed with exit 0.",
+        "expected_head": "54eb6b33c2730af11d0e5f47abeaa78266f7b819",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full cibuildwheel QEMU build in wheels.yml (only runs on tag push upstream; unchanged from 54eb6b33c2730af11d0e5f47abeaa78266f7b819).",
+          "Subagent review loop (not applicable because outcome is no_change with no patch delivered)."
+        ],
+        "validation_performed": [
+          "Inspected history.json, all comments/reviews on Legrandin/pycryptodome#1009, and all 49 check runs on HEAD 54eb6b33c2730af11d0e5f47abeaa78266f7b819 (all passed, including test_c_linux_riscv in run 50803612038).",
+          "Verified git diff a43666b9e58adf0c2d6beb0102dbebd0eaf050c6..54eb6b33c2730af11d0e5f47abeaa78266f7b819 matches every statement in comment 7919731307.",
+          "Verified riscv64 environment (uname -m = riscv64) and ran 31/31 C unit tests in Docker linux/riscv64 (all passed, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified comment 7919731307 is @luhenry's own status reply describing commit 54eb6b33c2730af11d0e5f47abeaa78266f7b819, with no new maintainer feedback, no questions, and all 49 PR checks passing; left branch unchanged and delivered outcome no_change.",
+          "evidence": "Legrandin/pycryptodome#1009#issuecomment-7919731307; 49/49 check runs passed (run 50803612038 including test_c_linux_riscv, run 50803612047 CodeQL); 31/31 C unit tests passed in Docker linux/riscv64 (log sha256 c2442f26b01d420be84e289024c7ba488245cda5460101c88b0edc1d946b40cf).",
+          "lesson": "When an owner status comment on an upstream PR triggers upstream_revision without requesting changes or asking questions, verify every claim against HEAD and CI and return no_change.",
+          "outcome": "adopted",
+          "title": "Deliver no_change because triggering comment summarizes existing HEAD"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited history.json, Legrandin/pycryptodome#1009 comments/reviews/check runs, and the git diff of base_sha..54eb6b33c2730af11d0e5f47abeaa78266f7b819.",
+          "why": "Determine whether review-19378935-1009-7919731307 or any CI result requires code or workflow changes on the upstream-facing riscv64 branch."
+        },
+        {
+          "what": "Ran the riscv64 environment check and C unit test suite (src/test) in Docker linux/riscv64.",
+          "why": "Confirm the unchanged HEAD 54eb6b33c2730af11d0e5f47abeaa78266f7b819 builds and passes on linux/riscv64."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "a62a445de56ca3a8df9658e2dd6a5487001f19317601e65ec5ee87721930951b",
+      "open_items": [
+        "Await @Legrandin's follow-up review on https://github.com/Legrandin/pycryptodome/pull/1009 after the switch to QEMU on GitHub-hosted runners in 54eb6b33c2730af11d0e5f47abeaa78266f7b819."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Verified that review-19378935-1009-7919731307 is owner @luhenry's status reply to @Legrandin summarizing commit 54eb6b33c2730af11d0e5f47abeaa78266f7b819 already at expected_head, with all 49 upstream PR checks passing and no new change requests or questions. Delivered no_change after re-verifying the C unit tests in Docker linux/riscv64.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR comments, reviews, and check runs on Legrandin/pycryptodome#1009",
+          "evidence": "2 comments total (7863483492 by @Legrandin, 7919731307 by @luhenry), 0 reviews, 49/49 check runs succeeded at 54eb6b33c2730af11d0e5f47abeaa78266f7b819.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 environment check (uname -m, Python, GCC, CMake)",
+          "evidence": "riscv64, Python 3.12.3, GCC 13.3.0, CMake 3.28.3; exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 C unit tests (src/test, sanitizers off)",
+          "evidence": "31/31 tests passed; exit 0, log sha256 c2442f26b01d420be84e289024c7ba488245cda5460101c88b0edc1d946b40cf.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T16:48:43.361584+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "50853609982"
+    }
+  },
+  "digests": {
+    "report": "bae5c57a074ce4556afe5db855f1f89e88f154a06705eada7ccfcdb7a3f8a1b3"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r8-50853609982",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Verified that review-19378935-1009-7919731307 is owner @luhenry's status reply to @Legrandin summarizing commit 54eb6b33c2730af11d0e5f47abeaa78266f7b819 already at expected_head, with all 49 upstream PR checks passing and no new change requests or questions. Delivered no_change after re-verifying the C unit tests in Docker linux/riscv64."
+}

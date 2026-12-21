@@ -1,0 +1,172 @@
+{
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-27b720d61f336f3c59ee9603cb6951d9",
+        "path": ".state/evidence/history-27b720d61f336f3c59ee9603cb6951d9.json",
+        "sha256": "af0974e76999637956eb4d3e2867bcc53cbccd34af3e4add61b36b726c595c53"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [
+              7919976508
+            ],
+            "conversation_comments": [
+              {
+                "author_association": "NONE",
+                "body": "Thanks @jlaine, and nice to see aioquic go pure Python! `ubuntu-26.04-riscv` exists, but it is still in early access: only `ubuntu-24.04-riscv` is generally available today (see the [runner labels reference](https://ci.riseproject.dev/docs/getting-started/labels.html)). I'd keep `ubuntu-24.04-riscv` for now and send a follow-up switching to 26.04 once it is generally available.\n\nAlso, the riscv64 wheel job in [this run](https://github.com/aiortc/pylsqpack/actions/runs/50780799726) has been queued for a few hours. Is the [RISE RISC-V Runners](https://github.com/apps/rise-risc-v-runners) app installed on the aiortc organization? Jobs on `ubuntu-24.04-riscv` only get a runner once it is.",
+                "commit_id": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+                "created_at": "2026-12-21T17:01:37Z",
+                "id": 7919976508,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/aiortc/pylsqpack/pull/85#issuecomment-7919976508"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-193168427-85-7919976508",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Thanks @jlaine, and nice to see aioquic go pure Python! `ubuntu-26.04-riscv` exists, but it is still in early access: only `ubuntu-24.04-riscv` is generally available today (see the [runner labels reference](https://ci.riseproject.dev/docs/getting-started/labels.html)). I'd keep `ubuntu-24.04-riscv` for now and send a follow-up switching to 26.04 once it is generally available.\n\nAlso, the riscv64 wheel job in [this run](https://github.com/aiortc/pylsqpack/actions/runs/50780799726) has been queued for a few hours. Is the [RISE RISC-V Runners](https://github.com/apps/rise-risc-v-runners) app installed on the aiortc organization? Jobs on `ubuntu-24.04-riscv` only get a runner once it is."
+        },
+        {
+          "evidence_id": "ci-1499825794-50182191607-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/tests.yml run 50182191607 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pylsqpack` is a Level-0 leaf package with zero runtime or test dependencies, pure-Python `setuptools>=70.1` as its sole build dependency, and `aioquic` as its primary reverse dependency. In `project-graph`, `https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack/1.1.3` has zero direct or transitive runtime dependencies, matching `pyproject.toml` and PyPI metadata (`requires_dist: null`). Reverse dependencies in `project-graph` are `aioquic/1.9.3` and `ai-parrot-server/3.0.0` on PyPI, and `python3-aioquic/1.2.0-1build1` on Debian/Ubuntu Resolute `riscv64` (`python3-pylsqpack` `0.3.23-1`, which depends only on `libc6` and `python3`). The C library `ls-qpack` (v2.7.0, including `xxhash.c`) is vendored as a git submodule under `vendor/ls-qpack` rather than fetched from an external registry. Because `setuptools` ships pure-Python `py3-none-any` wheels on public PyPI and tests use only stdlib `unittest`, no `PIP_EXTRA_INDEX_URL` or RISE wheel index is required."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build.yml` defines the `package-wheel` `cibuildwheel` matrix and needs a `riscv64` runner entry (`ubuntu-24.04-riscv`) plus `riscv64`-compatible host Python handling for invoking `cibuildwheel`.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`package-wheel` in `.github/workflows/build.yml` runs `CIBW_TEST_COMMAND: python -m unittest discover -s {project}/tests` inside the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers across CPython 3.10-3.15. `.github/workflows/tests.yml` already calls `build.yml` on every push and pull request without changes.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` calls `.github/workflows/build.yml`, downloads all uploaded `dist-*` artifacts with `merge-multiple: true`, and publishes everything in `dist/` to PyPI via trusted publishing. No changes to `release.yml` are required.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`setuptools>=70.1`), `setup.py` (`cp310-abi3` limited API, `-std=c99`), and `MANIFEST.in` already produce a valid `cp310-abi3` wheel on `linux/riscv64` as verified in Docker.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/` do not list supported CPU architectures or wheel matrices, and `docs/changelog.rst` is updated only in dedicated release PRs by `@jlaine`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/pylsqpack/binding.c` and vendored `vendor/ls-qpack` 2.7.0 (`lsqpack.c` and `deps/xxhash/xxhash.c`) compile cleanly under GCC 13.3.0 (`-std=c99`) on `linux/riscv64` and pass all 44 unit tests with zero modifications.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-aiortc--pylsqpack--48-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-aiortc--pylsqpack--48-r0.json",
+            "sha256": "01f7bf1b2586d5b58ddfa8a2f97bebcac7fed79d939e65fbbb052cf5e345c3bd"
+          },
+          "summary": "Completed full upstream research and linux/riscv64 Docker build/test verification for aiortc/pylsqpack (1.1.3). PyPI lacks riscv64 wheels while the C99 extension and vendored ls-qpack 2.7.0 build cleanly and pass all 44 unit tests on linux/riscv64 with zero source changes. Recommended develop (configuration_integration) scoped to .github/workflows/build.yml to add a native ubuntu-24.04-riscv matrix row matching the repository's native-per-architecture cibuildwheel topology."
+        }
+      ],
+      "requested_at": "2026-12-21T17:24:34.526094+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/aiortc/pylsqpack\n\n### Packages\n\npylsqpack\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pylsqpack.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pylsqpack\n- version analysed: 1.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=70.1`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-pylsqpack`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "bb92f226f9ec5ab182d2b38963c0a16998a8c917c033abf4c6d7e085a795b46f",
+        "id": 6703394473,
+        "number": 48,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/48"
+      }
+    },
+    "contribution_id": "aiortc--pylsqpack/48",
+    "dedupe_key": "aiortc--pylsqpack/48@g0.r11:upstream_revision",
+    "distributions": [
+      "pylsqpack"
+    ],
+    "expected_head": "f7fc5922409fecfaece2d8ac4533d2e479753b0d",
+    "feedback_evidence_ids": [
+      "review-193168427-85-7919976508"
+    ],
+    "fork": "riseproject-upstreaming/pylsqpack",
+    "fork_name": "pylsqpack",
+    "fork_repository_id": 1499825794,
+    "generation": 0,
+    "instructions": "Address the current maintainer feedback/CI failures identified by reason_ids on the upstream-facing riscv64 branch. No {debug} commits. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and series.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-193168427-85-7919976508",
+      "ci-1499825794-50182191607-1",
+      "plan-aiortc--pylsqpack--48-r0"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": true,
+    "revision": 11,
+    "task": "upstream_revision",
+    "tracking_issue": 48,
+    "upstream": "aiortc/pylsqpack",
+    "upstream_facing": true,
+    "upstream_repository_id": 193168427
+  },
+  "digests": {
+    "task_id": "27b720d61f336f3c59ee9603cb6951d9a734c0c7c365bc5c4d2603db21d498e2"
+  },
+  "evidence_id": "task-27b720d61f336f3c59ee9603cb6951d9",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the upstream_revision task aiortc--pylsqpack/48@g0.r11:upstream_revision"
+}

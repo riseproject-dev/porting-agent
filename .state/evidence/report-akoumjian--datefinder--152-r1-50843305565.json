@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-21T17:24:34.526094+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "artifact": {
+      "artifact_id": 17459788004,
+      "run_id": "50843305565"
+    },
+    "changed_files": [
+      ".github/workflows/python-build-artifacts.yml",
+      ".github/workflows/release-candidate-validation.yml",
+      "README.rst",
+      "RELEASE.md"
+    ],
+    "head_after": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+    "head_before": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
+    "patch": {
+      "base": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
+      "head": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/datefinder"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64gc-unknown-linux-gnu (manylinux_2_31) and riscv64gc-unknown-linux-musl (musllinux_1_2) to both workflow matrices, broadened QEMU setup to include riscv64, added quay.io/pypa/manylinux_2_39_riscv64 and quay.io/pypa/musllinux_1_2_riscv64 smoke cases, aligned auditwheel to x86_64-unknown-linux-gnu, and updated README.rst and RELEASE.md.",
+          "evidence": "Verified PyO3/maturin-action@v1 src/index.ts mapping; native riscv64 wheel build + smoke + 91 pytest tests passed (log sha256 2d71fce83591d4300b15115a084d9cb356911b9287dca421bd4ad0664c42991a); 2-round review loop passed OK.",
+          "lesson": "Using manylinux_2_31 on PyO3/maturin-action@v1 avoids the native riscv64 container pull bug (PyO3/maturin-action#481) while testing inside quay.io/pypa/manylinux_2_39_riscv64.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-latest cross-compilation with PyO3/maturin-action@v1 and QEMU smoke"
+        },
+        {
+          "description": "Removed if: ${{ github.event_name == 'workflow_dispatch' }} and the retired macos-13 row from wheel-target-validation in release-candidate-validation.yml in a separate {debug} commit.",
+          "evidence": "Round 1 reviewers flagged that enabling wheel-target-validation on pull_request exposed the retired macos-13 runner; dropping macos-13 in {debug} commit 3359fe1a resolved it and passed Round 2 with 3 OK verdicts.",
+          "lesson": "When lifting a workflow_dispatch guard in a {debug} commit, check that pre-existing matrix rows do not use retired GitHub-hosted runners.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit for pull_request wheel-target-validation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced wheel build, wheel install smoke, and pytest on linux/riscv64 in the pinned ubuntu-24.04-riscv container image.",
+          "why": "Verify native riscv64 wheel compilation, public PyPI wheel availability for all dependencies, and runtime behavior before editing workflows."
+        },
+        {
+          "what": "Added riscv64gc-unknown-linux-gnu (manylinux_2_31) and riscv64gc-unknown-linux-musl (musllinux_1_2) targets, QEMU smoke cases, auditwheel alignment, and docs updates in commit 6759a664.",
+          "why": "Implement the planned configuration_integration changes following the upstream shared ubuntu-latest PyO3/maturin-action@v1 topology."
+        },
+        {
+          "what": "Added {debug} commit 3359fe1a removing the workflow_dispatch guard and retired macos-13 row from wheel-target-validation in release-candidate-validation.yml.",
+          "why": "Ensure the development PR on the fork actually runs the riscv64 wheel builds and QEMU runtime smoke tests in GitHub Actions."
+        }
+      ],
+      "contribution_id": "akoumjian--datefinder/152",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "python-dateutil 4.0.0 passes raw regex timezone strings to importlib.resources/pathlib.is_dir under tzdata/zoneinfo (log sha256 70c6b5b357376301cc3a2d214a560457daa2c907cca45612620249a82bd2bb22). Upstream dependency change, not riscv64-specific.",
+          "what": "tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns failed during riscv64 pytest run with OSError Errno 36 File name too long."
+        }
+      ],
+      "history_digest": "c909a85d8a395bb3bd6673601e993b6d5626e8bbf9aa1df11966cc3a1abafc5f",
+      "open_items": [
+        "Observe GitHub Actions development PR CI (including wheel-target-validation for both riscv64 targets) after push.",
+        "Pre-existing upstream test_tz_gettz_for_all_patterns fails with python-dateutil 4.0.0 (may affect python-package.yml on all architectures; out of scope for this patch)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Removing if: ${{ github.event_name == 'workflow_dispatch' }} from wheel-target-validation in .github/workflows/release-candidate-validation.yml exposed the pre-existing retired macos-13 matrix row on fork pull_request CI.",
+            "resolution": "Amended the {debug} commit (3359fe1a) to also drop the retired macos-13 matrix row on the development fork while leaving Patch 1 strictly scoped to riscv64. Confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Debug commit exposed retired macos-13 runner on pull_request"
+          }
+        ],
+        "round_digests": [
+          "fae0503e4fb8a7a05b88fcfa27f1705afb8f02ee5166641206f3fd347502ceef",
+          "b2d46c34708513eef31a05cc40e18a5e08b92e4dda0de4e972852698b4b10c0f"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh read-only reviewers per round (correctness/regressions, tests/CI/security, simplicity/scope/conventions). Round 1 found 1 P1 (retired macos-13 runner exposed by the {debug} commit), which was fixed in commit 3359fe1a and confirmed clean by all 3 reviewers in Round 2."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel targets (manylinux_2_31 glibc and musllinux_1_2 musl) with QEMU container runtime smoke tests to python-build-artifacts.yml and release-candidate-validation.yml, aligned auditwheel gating in release-candidate-validation.yml, updated README.rst and RELEASE.md, and added a {debug} commit to run wheel-target-validation on fork pull_request CI.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, install, workflow smoke test, and pytest (91/91 non-tz_gettz tests)",
+          "evidence": "docker run --platform linux/riscv64 exit 0; Built datefinder-1.0.0-cp39-abi3-manylinux_2_34_riscv64.whl; linux target smoke ok 2; 91 passed (log sha256 2d71fce83591d4300b15115a084d9cb356911b9287dca421bd4ad0664c42991a).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of modified workflow files",
+          "evidence": "python3 yaml.safe_load on .github/workflows/python-build-artifacts.yml and .github/workflows/release-candidate-validation.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh reviewers per round)",
+          "evidence": "Round 1 raised 1 P1 (macos-13 in {debug} commit); fixed in commit 3359fe1a; Round 2 returned 3/3 OK verdicts on series sha256 b2d46c34708513eef31a05cc40e18a5e08b92e4dda0de4e972852698b4b10c0f.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "akoumjian--datefinder/152@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:59:40.446959+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50843305565"
+    }
+  },
+  "digests": {
+    "report": "52a810ddc1792834a6415a7e0abdd498075fba4d019f03c26b6aecf16aa5de79"
+  },
+  "evidence_id": "report-akoumjian--datefinder--152-r1-50843305565",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel targets (manylinux_2_31 glibc and musllinux_1_2 musl) with QEMU container runtime smoke tests to python-build-artifacts.yml and release-candidate-validation.yml, aligned auditwheel gating in release-candidate-validation.yml, updated README.rst and RELEASE.md, and added a {debug} commit to run wheel-target-validation on fork pull_request CI."
+}

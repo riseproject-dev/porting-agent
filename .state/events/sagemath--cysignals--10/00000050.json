@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T17:24:34.526094+00:00",
+  "cause": {
+    "id": "50853615176",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "### Constraint Checklist\n\n- **Owner decision on tracking issue (`https://github.com/riseproject-dev/porting-agent/issues/10#issuecomment-7919488794` and `https://github.com/riseproject-dev/porting-agent/issues/10#issuecomment-7919489413`, by `luhenry`, `authority: true`)**: Selected Option 1 in response to revision 17's question (`question-sagemath--cysignals--10-r17-50813146570`): keep `b842ca9738ea98b0cfd64df9e9552985efff4498` on `sagemath/cysignals#273` as it is, push nothing, and report that",
+    "report_evidence_id": "report-sagemath--cysignals--10-r18-50853615176",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50856997307
+  },
+  "schema_version": 1,
+  "sequence": 50,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
