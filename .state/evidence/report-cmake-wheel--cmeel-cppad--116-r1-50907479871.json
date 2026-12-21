@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T22:30:18.169635+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "artifact": {
+      "artifact_id": 17485812242,
+      "run_id": "50907479871"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "1a0d63804fe6c904adc27b092751e54afd5eeda8",
+    "head_before": "5a240f5b39d5f485a135098199fddfc890c1a955",
+    "patch": {
+      "base": "5a240f5b39d5f485a135098199fddfc890c1a955",
+      "head": "1a0d63804fe6c904adc27b092751e54afd5eeda8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-cppad"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `ubuntu-24.04-riscv` to `wheel` and `test-wheel` `matrix.os`, `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` to `cibuildwheel` env, and `mirror` on `actions/setup-python@v7` scoped to `matrix.os == 'ubuntu-24.04-riscv'`.",
+          "evidence": "Commit `1a0d63804fe6c904adc27b092751e54afd5eeda8`; riscv64 build exit 0 (log sha256 `3eca69846d44631549aa49f8988db15c99fd67242b17a7c59d88bf95e187c48a`), install test exit 0 (log sha256 `34ed668d0def4bd7e77e19a5d5ffa4ee51b29835fa3400e2b878a31375037a4d`), 3/3 reviewers OK.",
+          "lesson": "All dependencies resolve as wheels from public PyPI on riscv64 and `actions/setup-python@v7` already supports `mirror`, keeping the change minimal (4 insertions, 2 deletions).",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix addition with setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, sibling `cmake-wheel/cmeel-*` riscv64 PRs, `actions/setup-python@v7` `mirror` support, and `riseproject-dev/python-versions` 3.13 availability.",
+          "why": "Confirm upstream runner topology, commit conventions, and CPython 3.13 riscv64 installation requirements before editing."
+        },
+        {
+          "what": "Built and tested `cmeel-cppad` wheel directly in the `linux/riscv64` reproduction container using public PyPI only.",
+          "why": "Verify upstream `CppAD` builds cleanly for riscv64 without patches or `PIP_EXTRA_INDEX_URL`, and that `test-wheel`'s `simple503` installation flow succeeds."
+        },
+        {
+          "what": "Updated `.github/workflows/release.yml` in a single commit and ran the 3-reviewer review loop.",
+          "why": "Add riscv64 wheel build, test, and release support following the project's native per-architecture matrix pattern and verify before delivery."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cppad/116",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "018e10530c3d2b47e62aa67b21e86d4cef6a3d79382e9e08cb38969e52b5b27a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "56d1f3f570016255b0ac74fca1f9dc112086211f6efc1af983b770fc6e030093"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series digest `56d1f3f570016255b0ac74fca1f9dc112086211f6efc1af983b770fc6e030093`. All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux/riscv64 wheel build and test support to `.github/workflows/release.yml` using `ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64`, and `actions/setup-python@v7` `mirror` scoped to `ubuntu-24.04-riscv`; verified full wheel build and `simple503` installation in the `linux/riscv64` container and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build in reproduction image (`python -m build --wheel`)",
+          "evidence": "Exit 0; built `cmeel_cppad-20250000.2-0-py3-none-manylinux_2_39_riscv64.whl` (1.1 MB); log sha256 `3eca69846d44631549aa49f8988db15c99fd67242b17a7c59d88bf95e187c48a`.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel install test via `simple503` and `readelf -h`",
+          "evidence": "Exit 0; installed `cmeel-cppad==20250000.2`, confirmed `cppad.hpp` and ELF64 RISC-V `libcppad_lib.so`; log sha256 `34ed668d0def4bd7e77e19a5d5ffa4ee51b29835fa3400e2b878a31375037a4d`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and `.pre-commit-config.yaml` formatting checks on `.github/workflows/release.yml`",
+          "evidence": "PyYAML `yaml.safe_load` and byte checks for LF, single EOF newline, and no trailing whitespace all passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions workflow run (`Release on GitHub & PyPI`)",
+          "evidence": "Will run on the fork PR once trusted code pushes `series.bundle`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cppad/116@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50907479871"
+    }
+  },
+  "digests": {
+    "report": "088cac9b0a065ad77a2e04b1b9339392335058cc9a9b2b349872bef74c9a2cbb"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cppad--116-r1-50907479871",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux/riscv64 wheel build and test support to `.github/workflows/release.yml` using `ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64`, and `actions/setup-python@v7` `mirror` scoped to `ubuntu-24.04-riscv`; verified full wheel build and `simple503` installation in the `linux/riscv64` container and passed 1 round of 3-reviewer independent review cleanly."
+}

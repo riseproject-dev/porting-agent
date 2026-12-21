@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T22:30:18.169635+00:00",
+  "cause": {
+    "id": "50912431180",
+    "type": "result"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No change needed: the feedback in `review-723656355-5-7920218270` consists solely of owner `@luhenry`'s own replies on https://github.com/124C41p/betterproto-rust-codec/pull/5, and `@124C41p` has not yet answered.\n\n### Reason checklist\n\n- **`review-723656355-5-7920218270`** (comments `7837615936` and `7920218270` on https://github.com/124C41p/betterproto-rust-codec/pull/5):\n  - `7837615936` (https://github.com/124C41p/betterproto-rust-codec/pull/5#issuecomment-7837615936, `@luhenry`, 2026-12-18T",
+    "report_evidence_id": "report-124c41p--betterproto-rust-codec--88-r12-50912431180",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50914441138
+  },
+  "schema_version": 1,
+  "sequence": 42,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

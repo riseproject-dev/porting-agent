@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T22:30:18.169635+00:00",
+  "cause": {
+    "id": "cheetahtemplate3--cheetah3/143@g0.r4:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_patch",
+    "work": "cheetahtemplate3--cheetah3/143@g0.r4:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50914441138
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "agent_running"
+  }
+}

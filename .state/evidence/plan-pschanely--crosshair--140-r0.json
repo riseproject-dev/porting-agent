@@ -1,0 +1,751 @@
+{
+  "collected_at": "2026-12-21T22:30:18.169635+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        # Check this table to update os versions:\n        # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories\n        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "proposed_change": "--- a/.github/workflows/build_wheels.yml\n+++ b/.github/workflows/build_wheels.yml\n@@ -18,7 +18,7 @@ jobs:\n       matrix:\n         # Check this table to update os versions:\n         # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories\n-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]\n+        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-2022, macos-26]\n \n     steps:\n       - uses: actions/checkout@v3\n@@ -28,8 +28,8 @@ jobs:\n           CIBW_BUILD: cp{39,310,311,312,313,314,315}-*\n           CIBW_ARCHS_LINUX: native\n           CIBW_ARCHS_MACOS: \"x86_64 arm64 universal2\"\n-          CIBW_TEST_EXTRAS: \"dev\"\n-          CIBW_TEST_REQUIRES: \"pytest\"\n+          CIBW_TEST_EXTRAS: ${{ matrix.os == 'ubuntu-24.04-riscv' && '' || 'dev' }}\n+          CIBW_TEST_REQUIRES: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'pytest hypothesis' || 'pytest' }}\n           CIBW_TEST_COMMAND: pytest {project}/crosshair -m smoke",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build Linux aarch64 wheels on a native ARM runner",
+          "Install hypothesis for the Pyodide wheel tests",
+          "Fix $ matching before a trailing newline",
+          "Enforce path deadlines outside of branch decisions (#679)",
+          "Update macos image in CI"
+        ],
+        "observations": "Commits use imperative mood without conventional-commit prefixes (only 1 of 120 used a `devcontainer:` prefix, though some external PR titles use `fix(...):` or `refactor(...):` which are squashed or kept clean on merge). Although `contributing.rst` cites Chris Beams' 50-char subject guideline, recent commits routinely run 50-72 characters (median 55, p90 72). PR numbers appear at the end of squashed subjects as `(#NNN)`. DCO `Signed-off-by` trailers are not required (2/120 commits).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "460fb643996..7b3628b87684 (120 most recent non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Explicitly prescribes Chris Beams' 7 commit message rules (blank line, imperative capitalized subject, no trailing period, 72-char wrapped body).",
+            "url": "https://github.com/pschanely/CrossHair/blob/main/doc/source/contributing.rst"
+          },
+          {
+            "finding": "Sampled the last 120 non-merge commits (`460fb643996..7b3628b87684`): 117/120 capitalized, 0/120 trailing period, 105/120 include a body (median max line 72), only 2/120 have `Signed-off-by`, median title length 55, p90 72, max 84.",
+            "url": "https://github.com/pschanely/CrossHair/commits/7b3628b87684b4f0ad2cd89460f2e80e4515ec59"
+          }
+        ],
+        "title_lengths": {
+          "max": 84,
+          "median": 55,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "doc/source/contributing.rst",
+            "summary": "Explains how to set up a Python 3.10+ venv, install `.[dev]`, run `pre-commit run --all-files` (`ruff`, `mypy`, doctests, smoke tests) and `env PYTHONHASHSEED=0 python -m pytest -n auto --dist worksteal`, add a reStructuredText changelog bullet under `doc/changes/`, and format commit messages following Chris Beams' seven rules.",
+            "url": "https://github.com/pschanely/CrossHair/blob/main/doc/source/contributing.rst"
+          },
+          {
+            "path": "doc/contributing_to_docs.md",
+            "summary": "Describes building Sphinx docs (`cd doc && sphinx-build source build`) and formatting `.rst` files with an 88-character line limit and one sentence per line.",
+            "url": "https://github.com/pschanely/CrossHair/blob/main/doc/contributing_to_docs.md"
+          }
+        ],
+        "instructions": [
+          "Run `pre-commit run --all-files` before submitting changes (runs ruff lint/format, mypy, rst doctests, CLI help check, and smoke tests).",
+          "Run the test suite with `env PYTHONHASHSEED=0 python -m pytest -n auto --dist worksteal` when changing Python/C code.",
+          "Describe each user-facing change in a new reStructuredText file under `doc/changes/` (for example `doc/changes/linux-riscv64-wheels.rst`) formatted as a changelog bullet with an 88-character line limit.",
+          "Follow Chris Beams' commit message rules: capitalize the imperative subject line, omit a trailing period, separate subject and body with a blank line, wrap the body at 72 characters, and explain what and why in the body.",
+          "Use `ruff` formatting with an 88-character line length and keep code comments reserved for surprising behaviors (put rationales in the PR description)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "doc/source/contributing.rst",
+          "doc/contributing_to_docs.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributor guide covering coordination (issue or Discord), venv and `pip3 install --editable .[dev]`, `pre-commit run --all-files`, full pytest command, `doc/changes/` changelog fragments, and Chris Beams commit message style.",
+            "url": "https://github.com/pschanely/CrossHair/blob/main/doc/source/contributing.rst"
+          },
+          {
+            "finding": "Documentation style guide specifying Sphinx build instructions, heading underlines, 88-character line limit, and one sentence per line.",
+            "url": "https://github.com/pschanely/CrossHair/blob/main/doc/contributing_to_docs.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `ISSUE_TEMPLATE/`, `dependabot.yml`, and `workflows/`; no pull request template exists there.",
+            "url": "https://github.com/pschanely/CrossHair/tree/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/.github"
+          },
+          {
+            "finding": "Repository root and `doc/` contain no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md` (and no `docs/` directory exists).",
+            "url": "https://github.com/pschanely/CrossHair/tree/7b3628b87684b4f0ad2cd89460f2e80e4515ec59"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with PR `#656`: use native runners with `CIBW_ARCHS_LINUX: native` rather than QEMU.",
+          "Do not alter the manylinux image or glibc floor of existing architectures (`x86_64`, `aarch64`).",
+          "Verify wheel builds and smoke tests pass in GitHub Actions and summarize the exact wheels built and tests run in the PR description.",
+          "Include a concise changelog bullet under `doc/changes/` wrapped to 88 characters."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, native-runner wheel matrix additions (`CIBW_ARCHS_LINUX: native`, no QEMU), clear explanation in the PR description of what is built and tested, no raising of the manylinux glibc floor for existing architectures, and green `Build Source and Binary Wheels` CI.",
+                "login": "pschanely",
+                "review_urls": [
+                  "https://github.com/pschanely/CrossHair/pull/656",
+                  "https://github.com/pschanely/CrossHair/pull/510",
+                  "https://github.com/pschanely/CrossHair/pull/74#pullrequestreview-583896313"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "doc/changes/*",
+            "reviewers": [
+              {
+                "expectations": "Expects a concise reStructuredText bullet under `doc/changes/` wrapped to 88 characters describing user-facing wheel additions (matching `doc/changes/linux-aarch64-wheels.rst`).",
+                "login": "pschanely",
+                "review_urls": [
+                  "https://github.com/pschanely/CrossHair/pull/656",
+                  "https://github.com/pschanely/CrossHair/pull/687"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/build_wheels.yml",
+          "git log -- doc/changes/"
+        ],
+        "sources": [
+          {
+            "finding": "`@pschanely` authored and merged the Linux `aarch64` wheel addition touching `.github/workflows/build_wheels.yml` and `doc/changes/linux-aarch64-wheels.rst`.",
+            "url": "https://github.com/pschanely/CrossHair/pull/656"
+          },
+          {
+            "finding": "`@pschanely` authored and merged the Pyodide wheel addition in `.github/workflows/build_wheels.yml`.",
+            "url": "https://github.com/pschanely/CrossHair/pull/510"
+          },
+          {
+            "finding": "`@pschanely` merged external PR `#687` which included a `doc/changes/686.rst` changelog fragment and clean verification notes.",
+            "url": "https://github.com/pschanely/CrossHair/pull/687"
+          },
+          {
+            "finding": "`@pschanely` reviews for minimal footprint and clarity and merges promptly once CI is green.",
+            "url": "https://github.com/pschanely/CrossHair/pull/522#issuecomment-5847950173"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a reStructuredText changelog bullet under doc/changes/ describing the new Linux riscv64 wheels.",
+          "id": "changelog-fragment",
+          "paths": [
+            "doc/changes/*"
+          ],
+          "source_url": "https://github.com/pschanely/CrossHair/blob/main/doc/source/contributing.rst"
+        }
+      ]
+    },
+    "contribution_id": "pschanely--crosshair/140",
+    "dependency_graph": {
+      "assessment": "All 7 runtime dependencies and their transitive runtime dependencies are available on public PyPI for `linux/riscv64`, with 5 notable reverse dependencies including `hypothesis` and `beartype`.\n\n- **Graph vs `pyproject.toml` reconciliation**: The graph's 21 `direct_dependencies` on `crosshair-tool` `0.0.118` match `pyproject.toml` exactly when combining the 7 runtime dependencies (`packaging`, `typing-inspect`, `typing-extensions`, `z3-solver`, `importlib-metadata` for `<3.10`, `pygls`, `typeshed-client`) and the 14 optional `[dev]` dependencies (`autodocsumm`, `deal`, `hypothesis`, `icontract`, `mypy`, `numpy`, `pre-commit`, `pytest`, `pytest-xdist`, `rst2pdf`, `ruff`, `setuptools`, `sphinx`, `sphinx-rtd-theme`). Build-backend requirement `wheel` is declared in `[build-system]` in `pyproject.toml` and omitted from the package-level `directlyDependsOn` edges.\n- **Optional vs runtime note**: The graph merges runtime and extra dependencies on `directlyDependsOn` (for example, `importlib-metadata`'s test/doc extras appear in the transitive union). Filtering to actual runtime requirements from `pyproject.toml`, every runtime dependency and transitive runtime dependency (`lsprotocol`, `cattrs`, `attrs`, `mypy-extensions`, `zipp`) is pure Python (`py3-none-any`), except `z3-solver` which publishes `py3-none-manylinux_2_38_riscv64.whl` on public PyPI.\n- **Dev-extra gap**: In `[dev]`, `numpy` (`1.24.0` / `2.5.3`) and transitive `pillow` (from `rst2pdf` -> `reportlab`) lack public PyPI `riscv64` wheels; avoiding `[dev]` in the `riscv64` wheel smoke-test step (using `pytest` and `hypothesis` directly) keeps builds and tests entirely on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/crosshair-tool",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkgName ?targetName WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?relation)\n    BIND(\"crosshair-tool\" AS ?pkgName)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/crosshair-tool/0.0.118> core:directlyDependsOn ?dep .\n    ?dep core:identityName ?targetName .\n  }\n  UNION\n  {\n    BIND(\"reverse_dependency\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/crosshair-tool> core:isDirectDependencyOf ?rev .\n    ?rev core:packageName ?pkgName .\n    BIND(\"crosshair-tool\" AS ?targetName)\n  }\n  UNION\n  {\n    BIND(\"transitive_runtime_dependency\" AS ?relation)\n    VALUES ?rtName { \"packaging\" \"typing-inspect\" \"typing-extensions\" \"z3-solver\" \"importlib-metadata\" \"pygls\" \"typeshed-client\" }\n    ?rtId core:identityName ?rtName .\n    ?rtVer core:isVersionOf ?rtId ;\n           core:directlyDependsOn ?tDep .\n    ?tDep core:identityName ?targetName .\n    BIND(?rtName AS ?pkgName)\n  }\n} ORDER BY ?relation ?pkgName ?targetName LIMIT 200"
+      },
+      "result": {
+        "direct_dependencies": [
+          "autodocsumm",
+          "deal",
+          "hypothesis",
+          "icontract",
+          "importlib-metadata",
+          "mypy",
+          "numpy",
+          "packaging",
+          "pre-commit",
+          "pygls",
+          "pytest",
+          "pytest-xdist",
+          "rst2pdf",
+          "ruff",
+          "setuptools",
+          "sphinx",
+          "sphinx-rtd-theme",
+          "typeshed-client",
+          "typing-extensions",
+          "typing-inspect",
+          "z3-solver"
+        ],
+        "reverse_dependencies": [
+          "beartype",
+          "bernstein",
+          "codeflash",
+          "hypothesis",
+          "hypothesis-crosshair"
+        ],
+        "transitive_runtime_dependencies": {
+          "importlib-metadata": [
+            "furo",
+            "ipython",
+            "jaraco-packaging",
+            "jaraco-tidelift",
+            "lazy-importer",
+            "packaging",
+            "pyfakefs",
+            "pytest",
+            "pytest-checkdocs",
+            "pytest-cov",
+            "pytest-enabler",
+            "pytest-mypy",
+            "pytest-perf",
+            "pytest-ruff",
+            "rst-linker",
+            "sphinx",
+            "sphinx-lint",
+            "zipp"
+          ],
+          "pygls": [
+            "attrs",
+            "cattrs",
+            "lsprotocol",
+            "websockets"
+          ],
+          "typeshed-client": [
+            "typing-extensions"
+          ],
+          "typing-inspect": [
+            "mypy-extensions",
+            "typing",
+            "typing-extensions"
+          ],
+          "z3-solver": [
+            "importlib-resources"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "CrossHair (`crosshair-tool`) is a Python symbolic-execution analysis tool with one portable CPython C extension (`_crosshair_tracers`).",
+      "PyPI 0.0.118 publishes 64 wheels (including Linux x86_64 and aarch64) but zero riscv64 wheels; all runtime deps have public PyPI pure or riscv64 wheels.",
+      "Upstream `build_wheels.yml` uses `pypa/cibuildwheel@v4.2.1` on native Linux runners (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `CIBW_ARCHS_LINUX: native`.",
+      "Decision: develop under `configuration_integration` by adding `ubuntu-24.04-riscv` to `build_wheels.yml` and a changelog fragment under `doc/changes/`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Phillip Schanely (`@pschanely`)",
+        "role": "Repository owner, primary maintainer, code reviewer, and PyPI release publisher.",
+        "sources": [
+          "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/pyproject.toml",
+          "https://github.com/pschanely/CrossHair/pull/656",
+          "https://github.com/pschanely/CrossHair/releases/tag/v0.0.118"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "CrossHair uses `setuptools>=61` and `wheel` (`setuptools.build_meta`) in `pyproject.toml` to compile the single CPython C extension `_crosshair_tracers` (`crosshair/_tracers.c`, `crosshair/_tracers.h`, `crosshair/_tracers_pycompat.h`, `crosshair/_mark_stacks.h`).\n\n- Wheel builds and smoke tests run in `.github/workflows/build_wheels.yml` via `pypa/cibuildwheel@v4.2.1` (`CIBW_BUILD: cp{39,310,311,312,313,314,315}-*`, `CIBW_ARCHS_LINUX: native`, `CIBW_TEST_COMMAND: pytest {project}/crosshair -m smoke`), plus a Pyodide job and an sdist job (`python -m build --sdist` and `pipx install`).\n- Full unit tests and pre-commit checks run in `.github/workflows/test_crosshair.yml` on `ubuntu-24.04` (Python 3.10-3.15) and `windows-latest` (Python 3.11, 3.15) via `CROSSHAIR_EXTRA_ASSERTS=1 PYTHONHASHSEED=0 python -m pytest -n auto --dist worksteal crosshair` with `CROSSHAIR_SMT_RLIMIT=200000000`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `crosshair-tool` 0.0.118 (`https://pypi.org/pypi/crosshair-tool/json`) lists 64 wheels (`manylinux`/`musllinux` `x86_64` and `aarch64`, `win32`, `win_amd64`, `macosx` `x86_64`/`arm64`/`universal2`, `pyemscripten_2026_0_wasm32`) and 1 sdist (`crosshair_tool-0.0.118.tar.gz`), with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "crosshair-tool",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/crosshair-tool/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.0.118`) contain only release notes linking the changelog and trigger `.github/workflows/build_wheels.yml` (`upload_pypi`) to publish distributions to PyPI; no binary release assets are attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "pschanely/CrossHair",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pschanely/CrossHair/releases/tag/v0.0.118"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.9-3.15 and GCC/musl toolchains are supported on `linux/riscv64` inside `pypa/cibuildwheel@v4.2.1`, which pins `quay.io/pypa/manylinux_2_39_riscv64` (glibc 2.39) and `quay.io/pypa/musllinux_1_2_riscv64` and defines `cp39`-`cp315` identifiers for both in `cibuildwheel/resources/build-platforms.toml`. Verified locally in Docker (`linux/riscv64`, Python 3.12.3): `_crosshair_tracers` compiles cleanly into `crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl` using `setuptools` and `wheel`, and all runtime dependencies (`z3-solver` 5.5.0.0 `manylinux_2_38_riscv64` and pure-Python packages) plus `pytest` and `hypothesis` (`manylinux_2_31_riscv64`) install directly from public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_wheels.yml",
+        "doc/changes/*"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the `ubuntu-24.04-riscv` matrix and test-dependency adjustment in `.github/workflows/build_wheels.yml` and add `doc/changes/linux-riscv64-wheels.rst` on `riscv64-dev`.",
+        "Verify in fork CI that `Build wheels on ubuntu-24.04-riscv` builds `cp39`-`cp315` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels and passes `pytest {project}/crosshair -m smoke` on `cp310`-`cp315` `manylinux_riscv64`.",
+        "Confirm `build_documentation.yml` and `pre-commit` pass with the new `doc/changes/` fragment."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_wheels.yml` defines the `cibuildwheel` runner matrix (`os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]`) with `CIBW_ARCHS_LINUX: native` and `pypa/cibuildwheel@v4.2.1`; adding `ubuntu-24.04-riscv` enables native `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel smoke tests (`pytest {project}/crosshair -m smoke`) run inside `.github/workflows/build_wheels.yml`; adjusting `CIBW_TEST_EXTRAS` and `CIBW_TEST_REQUIRES` on `ubuntu-24.04-riscv` avoids unavailable `[dev]` wheels (`numpy`, `pillow`) while testing `manylinux_riscv64` wheels against public PyPI `z3-solver`, `pytest`, and `hypothesis`. `.github/workflows/test_crosshair.yml` only runs on `ubuntu-24.04` and `windows-latest` (not `aarch64`) and requires `[dev]`, so it does not need changes.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload_pypi` job in `.github/workflows/build_wheels.yml` downloads all `cibw-*` artifacts (`pattern: cibw-*`) and publishes them to PyPI via `pypa/gh-action-pypi-publish@v1.14.3`, so wheels uploaded by the new `ubuntu-24.04-riscv` matrix row (`cibw-wheels-ubuntu-24.04-riscv-*`) are automatically published on release.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` already uses `setuptools>=61` and `wheel` with a portable `[[tool.setuptools.ext-modules]]` declaration for `_crosshair_tracers` and no architecture-specific metadata or exclusions; verified by building a `linux_riscv64` wheel directly in Docker.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`doc/source/contributing.rst` requires a reStructuredText changelog fragment under `doc/changes/` for user-facing changes, matching `doc/changes/linux-aarch64-wheels.rst` added in PR `#656`. No other documentation page restricts CPU architectures.",
+          "paths": [
+            "doc/changes/*"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`crosshair/_tracers.c`, `_tracers.h`, `_tracers_pycompat.h`, and `_mark_stacks.h` contain only portable CPython C API code guarded by `PY_VERSION_HEX` and compiler macros, with zero CPU architecture `#ifdef`s or assembly, and compiled cleanly on `linux/riscv64` in Docker.",
+          "paths": []
+        }
+      ],
+      "rationale": "CrossHair (`crosshair-tool`) is a strong `develop` candidate under `configuration_integration`:\n\n- **Release coverage**: PyPI `0.0.118` publishes 64 binary wheels across Windows, macOS, Pyodide, Linux `x86_64`, and Linux `aarch64`, but zero `riscv64` wheels. Release publishing flows directly from `.github/workflows/build_wheels.yml` (`upload_pypi` via PyPI Trusted Publishing on `release.published`), so adding `riscv64` there automatically ships official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on the next release.\n- **Native-per-architecture runner precedent**: In PR `#656` (`d2f9e03`), `@pschanely` deliberately chose a dedicated native-per-architecture Linux runner topology (`os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]` with `CIBW_ARCHS_LINUX: native`, explicitly avoiding QEMU). Adding `ubuntu-24.04-riscv` to `os` follows this exact established topology.\n- **Toolchain and dependency availability**: `pypa/cibuildwheel@v4.2.1` already pins `quay.io/pypa/manylinux_2_39_riscv64` (glibc 2.39) and `quay.io/pypa/musllinux_1_2_riscv64` for `cp39`-`cp315`. All build (`setuptools`, `wheel`) and runtime (`packaging`, `typing-inspect`, `typing_extensions`, `importlib_metadata`, `pygls`, `typeshed-client`, `z3-solver` `manylinux_2_38_riscv64`) dependencies plus `pytest` and `hypothesis` (`manylinux_2_31_riscv64`) are available on public PyPI. Because `[dev]` extras pull `numpy` (`1.24.0`/`2.5.3`) and `rst2pdf`->`reportlab`->`pillow` (which lack public PyPI `riscv64` wheels), the `ubuntu-24.04-riscv` row should test `manylinux_riscv64` wheels with `CIBW_TEST_EXTRAS: ''` and `CIBW_TEST_REQUIRES: 'pytest hypothesis'` (mirroring `build_pyodide_wheel` in the same workflow), keeping the workflow 100% public-PyPI self-contained with no `pypi.riseproject.dev` index. (`musllinux` and `cp39` remain skipped by the existing `CIBW_TEST_SKIP`.)\n- **No fork guards or native source issues**: `build_wheels.yml` has no fork guards blocking PR or push wheel builds, and `crosshair/_tracers.c` (plus its 3 headers) uses only portable CPython C API and compiled cleanly on `linux/riscv64` in Docker.\n- **Risks**: (1) If any `@pytest.mark.smoke` test unexpectedly imports a `[dev]`-only package, the worker should inspect which package is needed and either add that pure-Python package to `CIBW_TEST_REQUIRES` on `ubuntu-24.04-riscv` or fall back to skipping `riscv64` in `CIBW_TEST_SKIP` only if a non-available native `[dev]` package is strictly required. (2) Upstream public repo runner availability for `ubuntu-24.04-riscv` should be noted clearly in the PR description if `pschanely/CrossHair` requires enabling partner/GitHub RISC-V runners.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/build_wheels.yml`.",
+        "On the `ubuntu-24.04-riscv` matrix entry in `.github/workflows/build_wheels.yml`, run wheel smoke tests without `[dev]` extras by setting `CIBW_TEST_EXTRAS` empty and `CIBW_TEST_REQUIRES` to `pytest hypothesis` (mirroring `build_pyodide_wheel`), so `manylinux_2_39_riscv64` wheels are tested on public PyPI without pulling `numpy` or `pillow`.",
+        "Add a changelog fragment (e.g. `doc/changes/linux-riscv64-wheels.rst`) following `doc/changes/linux-aarch64-wheels.rst` and `doc/source/contributing.rst`."
+      ],
+      "why": [
+        "`crosshair-tool` 0.0.118 publishes 64 wheels on PyPI (including Linux `x86_64` and `aarch64`) but zero `riscv64` wheels.",
+        "`.github/workflows/build_wheels.yml` already uses `pypa/cibuildwheel@v4.2.1` on native per-arch Linux runners (`CIBW_ARCHS_LINUX: native`), matching PR `#656`.",
+        "All build, runtime (`z3-solver` `manylinux_2_38_riscv64`), and smoke-test (`pytest`, `hypothesis`) dependencies are on public PyPI with no RISE index needed.",
+        "Verified in Docker on `linux/riscv64` that `_crosshair_tracers` builds cleanly into a wheel with no source changes."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched author blog index and Atom RSS feed discovered from README.md."
+        },
+        "findings": "Phillip Schanely's blog (`https://pschanely.github.io/`, linked from `README.md`) contains CrossHair development updates from 2021-2022 and no posts discussing RISC-V, Linux wheel architectures, or packaging constraints.",
+        "queries": [
+          "pi-web-access fetch_content https://pschanely.github.io/",
+          "pi-web-access fetch_content https://pschanely.github.io/feed.xml"
+        ],
+        "sources": [
+          {
+            "finding": "Author blog contains CrossHair technical posts from 2021-2022 (nondeterminism, string support, unicode, Hypothesis integration); no posts discuss RISC-V or wheel architecture policy.",
+            "url": "https://pschanely.github.io/"
+          },
+          {
+            "finding": "Atom feed last updated 2024-11-19 (latest post 2022-05-17: 'Handling Nondeterminism in CrossHair'); zero RISC-V entries.",
+            "url": "https://pschanely.github.io/feed.xml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 repository workflows, git history of build_wheels.yml, latest main workflow run #50596829327 (all 7 jobs), pypa/cibuildwheel@v4.2.1 riscv64 image pins and build platforms, and Docker linux/riscv64 wheel build check."
+        },
+        "findings": "Upstream CI has four workflows (`build_wheels.yml`, `test_crosshair.yml`, `build_documentation.yml`, `test_hypothesis_integration.yml`) and no fork guards blocking wheel builds on pull requests or forks (`upload_pypi` only runs on `workflow_dispatch` or `release.published`).\n\n- `build_wheels.yml` uses a dedicated native-per-architecture Linux runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `CIBW_ARCHS_LINUX: native` and `pypa/cibuildwheel@v4.2.1`, which already pins `manylinux_2_39_riscv64` (glibc 2.39, compatible with public PyPI `z3-solver`'s `manylinux_2_38_riscv64` wheel) and `musllinux_1_2_riscv64`.\n- Docker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): `pip install . pytest hypothesis` cleanly compiled `crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl`, installed `z3_solver-5.5.0.0-py3-none-manylinux_2_38_riscv64.whl`, `hypothesis-6.177.1-cp311-abi3-manylinux_2_31_riscv64.whl`, and pure-Python wheels entirely from public PyPI, and ran `crosshair --help` cleanly; running `pytest crosshair -m smoke` timed out after 300s under QEMU user-mode emulation in Docker and should be verified natively on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "github-authenticated actions_list list_workflows pschanely/CrossHair",
+          "github-authenticated actions_list list_workflow_runs build_wheels.yml perPage=10",
+          "github-authenticated actions_list list_workflow_jobs run_id=50596829327",
+          "git log --stat -- .github/workflows/build_wheels.yml",
+          "docker run --platform linux/riscv64 build and smoke check on ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Active wheel build and PyPI release workflow using `pypa/cibuildwheel@v4.2.1` on `os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-26]` with `CIBW_ARCHS_LINUX: native`, `CIBW_BUILD: cp{39,310,311,312,313,314,315}-*`, `CIBW_TEST_EXTRAS: 'dev'`, no fork guards on build jobs, and `upload_pypi` gated on `workflow_dispatch` or `release.published`.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Latest successful `build_wheels.yml` run on `main` (`7b3628b`): `ubuntu-24.04-arm` built wheels in ~2m15s, `ubuntu-24.04` in ~5m30s, `build_pyodide_wheel` in ~1m40s, `build_sdist` in ~15s, `windows-2022` in ~15m40s, `macos-26` in ~18m10s; `upload_pypi` skipped on push.",
+            "url": "https://github.com/pschanely/CrossHair/actions/runs/50596829327"
+          },
+          {
+            "finding": "Runs full pytest suite and pre-commit on `ubuntu-24.04` (Python 3.10-3.15) and `windows-latest` (3.11, 3.15) with `pip3 install -e .[dev]`; does not run on `ubuntu-24.04-arm`.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/.github/workflows/test_crosshair.yml"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v4.2.1` pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` and defines `cp39`-`cp315` `riscv64` targets in `build-platforms.toml`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.2.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, contributor guide, documentation contribution guide, getting-started guide, limitations page, changelog, and pyproject.toml metadata."
+        },
+        "findings": "CrossHair documentation declares CPython 3.9+ support with no CPU architecture exclusions. `doc/source/contributing.rst` requires logging user-facing changes in a new reStructuredText file under `doc/changes/`, running `pre-commit`, and following Chris Beams' commit guidelines. Adding prebuilt Linux `aarch64` wheels in `0.0.118` was documented via a `doc/changes/` fragment.",
+        "highlights": [
+          "`doc/source/contributing.rst` requires user-facing changes to add a changelog bullet under `doc/changes/` (as done in `#656` for `aarch64` wheels).",
+          "Documentation states CPython 3.9+ support (`pip install crosshair-tool`) with no CPU architecture exclusions."
+        ],
+        "queries": [
+          "read ./fork/README.md, ./fork/AGENTS.md, ./fork/pyproject.toml",
+          "read ./fork/doc/source/contributing.rst, ./fork/doc/source/get_started.rst, ./fork/doc/source/limitations.rst, ./fork/doc/source/changelog.rst, ./fork/doc/contributing_to_docs.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents contributor workflow: pre-commit (`ruff`, `mypy`, doctests, smoke tests), full pytest command, Chris Beams commit message guidelines, and logging user-facing changes in `doc/changes/<branch-or-issue>.rst`.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/doc/source/contributing.rst"
+          },
+          {
+            "finding": "States CrossHair is supported on CPython 3.9+ and installed via `pip install crosshair-tool`; lists no architecture restrictions.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/doc/source/get_started.rst"
+          },
+          {
+            "finding": "Version 0.0.118 changelog explicitly announces published Linux `aarch64` prebuilt wheels (sourced from `doc/changes/linux-aarch64-wheels.rst`).",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/doc/source/changelog.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire sw-ecosystem repository (including projects.yml) for CrossHair / crosshair."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `pschanely/CrossHair` (`crosshair-tool`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching the entire `riseproject-dev/sw-ecosystem` repository for `CrossHair` and `crosshair`, which returned only `project-graph-mcp/pypi-packages.txt`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated search_code query='CrossHair OR crosshair repo:riseproject-dev/sw-ecosystem'"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report for CrossHair or crosshair-tool.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Repository-wide code search for `crosshair` matched only `project-graph-mcp/pypi-packages.txt`, confirming no entry in `projects.yml` or `project-reports/`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-graph-mcp/pypi-packages.txt"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md and doc/source/contributing.rst for all community and announcement channels."
+        },
+        "findings": "CrossHair has no public mailing list or mailing-list archive. Community coordination occurs on GitHub Issues and Discord, and email updates are a one-way Mailchimp signup form.",
+        "justification": "Authoritative project sources (`README.md` and `doc/source/contributing.rst`) confirm that CrossHair coordinates via GitHub Issues and Discord and offers only a one-way Mailchimp newsletter signup (`http://eepurl.com/hGTLRH`), with no public mailing list or archive.",
+        "queries": [
+          "checked README.md and doc/source/contributing.rst for mailing list channels"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Discord (`https://discord.gg/rUeTaYTWbb`), a one-way Mailchimp email update signup (`http://eepurl.com/hGTLRH`), and an RSS feed (`https://pschanely.github.io/feed.xml`); no public discussion mailing list exists.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/README.md"
+          },
+          {
+            "finding": "Directs contributors to coordinate via GitHub Issues or Discord; mentions no mailing list.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/doc/source/contributing.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked CODEOWNERS presence and read reviews, review comments, and merge activity across 12 representative upstream PRs including packaging/CI PRs (#656, #510, #74) and external contributor PRs."
+        },
+        "findings": "Phillip Schanely (`@pschanely`) is the sole owner, primary reviewer, and release manager of `pschanely/CrossHair` (there is no `CODEOWNERS` file). Reviews are welcoming and pragmatic: `@pschanely` values minimal, clean diffs, explicit CI test verification, avoiding QEMU overhead when native runners exist (`#656`), and including a `doc/changes/` entry for user-facing changes.",
+        "highlights": [
+          "Phillip Schanely (`@pschanely`) is the sole owner, reviewer, and PyPI release manager (no `CODEOWNERS` file).",
+          "In `#656`, `@pschanely` preferred native runners (`CIBW_ARCHS_LINUX: native`, no QEMU) and included a `doc/changes/` fragment for new Linux wheels.",
+          "External PRs are merged promptly when focused, well-tested, and formatted with `pre-commit` (`ruff`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get/get_reviews/get_comments/get_review_comments on #656, #510, #687, #680, #668, #676, #522, #648, #667, #489, #413, #74",
+          "github-authenticated get_file_contents pschanely/CrossHair .github"
+        ],
+        "sources": [
+          {
+            "finding": "`@pschanely` authored and merged native `ubuntu-24.04-arm` wheel builds with `CIBW_ARCHS_LINUX: native`, explicitly avoiding QEMU and explaining why `aarch64` stayed in `CIBW_TEST_SKIP` so the manylinux glibc floor would not rise.",
+            "url": "https://github.com/pschanely/CrossHair/pull/656"
+          },
+          {
+            "finding": "`@pschanely` reviewed contributor PR `#522`, kept the contribution concise and low-footprint, and pushed a follow-up commit rather than blocking on minor style issues.",
+            "url": "https://github.com/pschanely/CrossHair/pull/522#issuecomment-5847950173"
+          },
+          {
+            "finding": "`@pschanely` merged external PR `#648` with small tweaks on top and reassured the contributor about flaky macOS runner cancellations.",
+            "url": "https://github.com/pschanely/CrossHair/pull/648#issuecomment-7608656528"
+          },
+          {
+            "finding": "`@pschanely` directly reviews CI/PyPI publishing workflow changes and manages PyPI publishing credentials.",
+            "url": "https://github.com/pschanely/CrossHair/pull/74#pullrequestreview-583896313"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 0.0.118 of crosshair-tool, GitHub release v0.0.118, downstream riseproject-dev/python-wheels recipe, and every direct/transitive build, runtime, and dev dependency on both public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "Releases are published to PyPI (`crosshair-tool`) directly from `.github/workflows/build_wheels.yml` (`upload_pypi`) via PyPI Trusted Publishing when a GitHub Release is published (no separate wheel repository).\n\n- `crosshair-tool` `0.0.118` has 64 wheels on PyPI and zero `riscv64` wheels.\n- Build dependencies (`setuptools>=61`, `wheel`) are pure Python on public PyPI.\n- All runtime dependencies (`packaging`, `typing-inspect`, `typing_extensions`, `importlib_metadata`, `pygls`, `typeshed-client`, and transitive `lsprotocol`, `cattrs`, `attrs`, `mypy-extensions`) are pure Python on public PyPI, and `z3-solver` publishes `py3-none-manylinux_2_38_riscv64.whl` (for both `5.4.1.0` and `5.5.0.0`) on public PyPI.\n- Smoke-test dependencies `pytest` (pure Python) and `hypothesis` (`cp311-abi3-manylinux_2_31_riscv64.whl`) are also on public PyPI.\n- `[dev]` extras include `numpy==1.24.0` (`<3.12`) / `numpy==2.5.3` (`>=3.12`) and `rst2pdf` -> `reportlab` -> `pillow`, none of which have `riscv64` wheels on public PyPI (and RISE index does not carry `numpy==2.5.3` or `pillow==13.0.0`). Therefore, wheel smoke tests on `riscv64` should run with `pytest` and `hypothesis` without `[dev]` extras (matching `build_pyodide_wheel`), keeping the upstream workflow 100% public-PyPI self-contained with no `PIP_EXTRA_INDEX_URL` needed.",
+        "queries": [
+          "GET https://pypi.org/pypi/crosshair-tool/json",
+          "github-authenticated get_release_by_tag pschanely/CrossHair v0.0.118",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-crosshair-tool.yml and docs/packages/crosshair-tool.yaml",
+          "GET https://pypi.org/pypi/<dep>/json and https://pypi.riseproject.dev/simple/<dep>/ for all build, runtime, and dev dependencies"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `0.0.118` (2026-12-11) with 64 wheels (`x86_64` and `aarch64` `manylinux`/`musllinux`, Windows, macOS, Pyodide) and 1 sdist; 0 `riscv64` wheels. Homepage links `https://github.com/pschanely/CrossHair`.",
+            "url": "https://pypi.org/pypi/crosshair-tool/json"
+          },
+          {
+            "finding": "Both `z3-solver==5.4.1.0` (pinned in `[dev]`) and `5.5.0.0` (latest) publish `py3-none-manylinux_2_38_riscv64.whl` on public PyPI, compatible with `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.org/pypi/z3-solver/json"
+          },
+          {
+            "finding": "`hypothesis` 6.177.1 publishes `cp311-abi3-manylinux_2_31_riscv64.whl` and `musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/hypothesis/json"
+          },
+          {
+            "finding": "RISE downstream index hosts `crosshair-tool` 0.0.110 and 0.0.111 `cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels, confirming buildability.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crosshair-tool.yaml"
+          },
+          {
+            "finding": "Public PyPI lacks `riscv64` wheels for `numpy` (`1.24.0` and `2.5.3` pinned in `[dev]`) and `pillow` (transitive of `rst2pdf` in `[dev]`). RISE index has `numpy` up to `2.4.3` and `pillow` up to `12.3.0`, not the exact `[dev]` pins.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full frozen tracking issue description, complete work history (4 conversation items, 0 prior plans, 0 timeline entries), and live comments on riseproject-dev/porting-agent#140."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#140` (opened by `@luhenry`, `authority: true`, 0 comments, generation 0, revision 0, no prior plans or attempts) identifies `pschanely/CrossHair` (`crosshair-tool`) as a Level-0 riscv64 upstreaming candidate that can build and test riscv64 wheels without `pypi.riseproject.dev`. The issue analyzed `0.0.111`; upstream has since reached `0.0.118` and added native Linux `aarch64` wheels in PR `#656`, while `riscv64` wheels remain absent from PyPI.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#140"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) requesting upstreaming of `crosshair-tool` (`pschanely/CrossHair`) as a Level-0 candidate whose runtime, build, and test dependencies are on public PyPI; notes downstream recipe in `riseproject-dev/python-wheels` and 0 follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/140"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `crosshair-tool` for `manylinux` and `musllinux` `riscv64`, runs `pytest {project}/crosshair -m smoke` with `[dev]` extras, skips `*-musllinux*` tests, and notes `PIP_ONLY_BINARY=pillow` because public PyPI Pillow lacked riscv64 wheels.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-crosshair-tool.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Paginated and scanned every issue in pschanely/CrossHair (all 290 issues: 94 open, 196 closed) plus semantic issue search; filtered titles for RISC-V, architecture, platform, and wheel keywords."
+        },
+        "findings": "No upstream issue in `pschanely/CrossHair` (across all 290 open and closed issues) discusses or objects to RISC-V / `riscv64` support or Linux wheel architecture expansion. Open issues are primarily standard-library symbolic-execution code review findings and contract analysis bugs.",
+        "queries": [
+          "github-authenticated list_issues pschanely/CrossHair state=OPEN perPage=100 (all pages)",
+          "github-authenticated list_issues pschanely/CrossHair state=CLOSED perPage=100 (all pages)",
+          "github-authenticated search_issues pschanely/CrossHair query='riscv riscv64 aarch64 arm64 wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Complete scan of all 290 issues (94 open, 196 closed) found zero issues requesting, discussing, or rejecting riscv64, RISC-V, aarch64, or Linux wheel architectures.",
+            "url": "https://github.com/pschanely/CrossHair/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full PR corpus (open, closed, merged) for RISC-V, wheel, cibuildwheel, aarch64, arm64, platform, runner, and Pyodide terms, and read full details/reviews of #656, #510, #687, #680, #668, #676, #522, #648, #667, #489, #413, and #74."
+        },
+        "findings": "There are zero RISC-V pull requests in `pschanely/CrossHair`. However, PR `#656` establishes the exact upstream precedent for adding a new Linux architecture to `.github/workflows/build_wheels.yml`: add a native GitHub-hosted runner to the `os` matrix (`ubuntu-24.04-arm`), rely on `CIBW_ARCHS_LINUX: native` without QEMU, and include a changelog fragment under `doc/changes/`. PR `#510` additionally demonstrates running `pytest {project}/crosshair -m smoke` in `build_wheels.yml` with only `CIBW_TEST_REQUIRES: \"pytest hypothesis\"` (no `[dev]` extras).",
+        "queries": [
+          "github-authenticated search_pull_requests pschanely/CrossHair query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests pschanely/CrossHair query='wheel OR cibuildwheel OR aarch64 OR arm64 OR riscv OR riscv64'",
+          "github-authenticated search_pull_requests pschanely/CrossHair query='linux OR platform OR runner OR pyodide'",
+          "github-authenticated list_pull_requests pschanely/CrossHair state=all sort=updated perPage=50"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-12-11 by `@pschanely`: added `ubuntu-24.04-arm` to `build_wheels.yml`, switched `CIBW_ARCHS_LINUX` to `native` to avoid QEMU, added `doc/changes/linux-aarch64-wheels.rst`, and kept `aarch64` in `CIBW_TEST_SKIP` because `z3-solver` 5.4.1.0 `aarch64` required `manylinux_2_38` > `manylinux_2_28`.",
+            "url": "https://github.com/pschanely/CrossHair/pull/656"
+          },
+          {
+            "finding": "Merged 2026-09-15 by `@pschanely`: added `build_pyodide_wheel` job to `build_wheels.yml` using `pypa/cibuildwheel`, running smoke tests with `CIBW_TEST_REQUIRES: 'pytest hypothesis'` (without `CIBW_TEST_EXTRAS: 'dev'`) and feeding `upload_pypi`.",
+            "url": "https://github.com/pschanely/CrossHair/pull/510"
+          },
+          {
+            "finding": "Merged 2026-09-27 by `@pschanely`: updated `pyproject.toml` and workflows to support Python 3.15 and drop Python 3.8.",
+            "url": "https://github.com/pschanely/CrossHair/pull/533"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official documentation website (Read the Docs) and interactive browser playground (crosshair-web.org) linked from README.md."
+        },
+        "findings": "The official website consists of Read the Docs (`https://crosshair.readthedocs.io/en/latest/`, built directly from `doc/source/`) and the interactive Pyodide playground (`https://crosshair-web.org`, a client-side web app with no static architecture documentation). Neither site mentions RISC-V or restricts supported Linux CPU architectures.",
+        "queries": [
+          "pi-web-access fetch_content https://crosshair.readthedocs.io/en/latest/",
+          "pi-web-access fetch_content https://crosshair-web.org"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation mirrors `doc/source/` in the repository; no platform or riscv64 policy pages beyond `get_started`, `limitations`, `contributing`, and `changelog`.",
+            "url": "https://crosshair.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Links `https://crosshair-web.org` (interactive browser demo powered by Pyodide) and `https://crosshair.readthedocs.io/en/latest` as the official web presence.",
+            "url": "https://github.com/pschanely/CrossHair/blob/7b3628b87684b4f0ad2cd89460f2e80e4515ec59/README.md"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "CrossHair (`pschanely/CrossHair`, PyPI distribution `crosshair-tool`, latest release `0.0.118`) is a Python symbolic-execution tool backed by Z3 with a single portable CPython C extension (`_crosshair_tracers` compiled from `crosshair/_tracers.c` and three headers, containing no architecture-specific guards or assembly). PyPI `0.0.118` ships 64 wheels across Windows, macOS, Pyodide, Linux `x86_64`, and Linux `aarch64`, but no `riscv64` wheels.\n\nIn PR `#656` (merged 2026-12-11), maintainer Phillip Schanely (`@pschanely`) added Linux `aarch64` wheel builds by adding `ubuntu-24.04-arm` to the `os` matrix of `.github/workflows/build_wheels.yml` and setting `CIBW_ARCHS_LINUX: native` with `pypa/cibuildwheel@v4.2.1`, plus a changelog entry under `doc/changes/`. Because `pypa/cibuildwheel@v4.2.1` already pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` for CPython 3.9 through 3.15, and every runtime dependency (`packaging`, `typing-inspect`, `typing_extensions`, `pygls`, `typeshed-client`, `importlib_metadata`, and `z3-solver` with `manylinux_2_38_riscv64` wheels) plus `pytest` and `hypothesis` (`manylinux_2_31_riscv64`) are available on public PyPI without `pypi.riseproject.dev`, a bounded `configuration_integration` patch can add `ubuntu-24.04-riscv` to `.github/workflows/build_wheels.yml` (adjusting wheel test dependencies on `riscv64` because `[dev]` pins `numpy` and pulls `pillow` via `rst2pdf`, which lack public PyPI `riscv64` wheels) and a changelog fragment under `doc/changes/`.",
+    "tracking_issue_description_digest": "a0e281737e986975729f3cfd0f955fe0a7b6dd09bf070dba319215f2d5cc9359"
+  },
+  "digests": {
+    "artifact": "sha256:1ff1e0ee577bdcb5aefd382acf369af53257f6908554043e309c33a12b231b97"
+  },
+  "evidence_id": "plan-pschanely--crosshair--140-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for pschanely/CrossHair (crosshair-tool 0.0.118). PyPI publishes 64 wheels including Linux x86_64 and aarch64, but zero riscv64 wheels. Upstream build_wheels.yml already uses pypa/cibuildwheel@v4.2.1 (which pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64) on native per-arch Linux runners (CIBW_ARCHS_LINUX: native, added for aarch64 in #656). All build, runtime (z3-solver manylinux_2_38_riscv64), and smoke-test (pytest, hypothesis) dependencies are on public PyPI; avoiding [dev] extras (numpy, pillow) on the riscv64 test row keeps CI public-PyPI self-contained. Scoped to .github/workflows/build_wheels.yml and doc/changes/*."
+}

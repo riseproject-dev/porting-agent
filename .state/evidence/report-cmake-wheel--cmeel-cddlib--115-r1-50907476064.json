@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T22:30:18.169635+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "data": {
+    "artifact": {
+      "artifact_id": 17485143407,
+      "run_id": "50907476064"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "109fd04dd16a4ea6e669aa52045ad6ae614c8486",
+    "head_before": "9801b909dbbe1cbeff0e67e13fc766f4fba0de4e",
+    "patch": {
+      "base": "9801b909dbbe1cbeff0e67e13fc766f4fba0de4e",
+      "head": "109fd04dd16a4ea6e669aa52045ad6ae614c8486",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-cddlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml, and set actions/setup-python@v7 mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main when matrix.os == 'ubuntu-24.04-riscv' (empty string otherwise).",
+          "evidence": "Commit 109fd04dd16a4ea6e669aa52045ad6ae614c8486; linux/riscv64 build+test exited 0 (log sha256 83db41fe5e2c25071c27b17ad3125ab78861f3e8e6def81738200fe590619b5a) producing cmeel_cddlib-0.94.14-2-py3-none-manylinux_2_39_riscv64.whl; 3/3 reviewers returned OK.",
+          "lesson": "actions/setup-python@v7 already resolves to v7.1.0+ with mirror support, so keeping @v7 avoids an unnecessary action pin change while ensuring CPython 3.13 installs reliably on ubuntu-24.04-riscv.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-24.04-riscv to native runner matrices with conditional setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream workflow history, sibling cmake-wheel riscv64 PRs, actions/setup-python@v7 mirror support, and riseproject-dev/python-versions manifest.",
+          "why": "Confirm native runner topology, verify whether actions/setup-python@v7 supports the mirror input without a version upgrade, and ensure no fork guards or extra PyPI indexes are needed."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel matrices and added conditional mirror input to actions/setup-python@v7 in .github/workflows/release.yml.",
+          "why": "Enable native Linux riscv64 wheel builds, CPython 3.13 setup on ubuntu-24.04-riscv, wheel installation tests, check-macos-linux gating, and v* tag release publication."
+        },
+        {
+          "what": "Built and tested cmeel-cddlib on linux/riscv64 in the reproduction container and ran a 3-reviewer review loop on the committed series.",
+          "why": "Validate that cmeel-cddlib builds and installs cleanly on linux/riscv64 using only public PyPI wheels and confirm no correctness, test, scope, security, or convention defects."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "9848cbb970aeae03b9821d45d4e2b12f48cea25db611f6bc461bf1c6355844ed",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "29d2c5154306eeeab35afe5580617f728c1d9ec297515ed0ad6bc879d7a9cfe3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer children in parallel covering correctness/regressions, tests/validation, and simplicity/scope/security/conventions on series digest 29d2c5154306eeeab35afe5580617f728c1d9ec297515ed0ad6bc879d7a9cfe3. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to the wheel and test-wheel runner matrices in .github/workflows/release.yml and configured the actions/setup-python@v7 mirror input for ubuntu-24.04-riscv. Verified end-to-end linux/riscv64 wheel build, make check, simple503 wheel installation, and ctypes.CDLL symbol check in the riscv64 reproduction image, followed by a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment probe (uname -m, Python, gcc, make, cmake, git)",
+          "evidence": "Exit 0, uname -m reported riscv64, log sha256 a26bdd7aad9edcb4334e9b42ebf155d1b4be307be598dba9175a56a9b17dc2c0.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, cddlib make check, simple503 install, and libcdd.so ctypes verification",
+          "evidence": "Exit 0, built cmeel_cddlib-0.94.14-2-py3-none-manylinux_2_39_riscv64.whl with --only-binary=:all: deps from PyPI, verified libcdd.so and cdd.h, log sha256 83db41fe5e2c25071c27b17ad3125ab78861f3e8e6def81738200fe590619b5a.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, LF line endings, and EOF newline check on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load and byte checks passed (YAML_VALID).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI run on fork PR",
+          "evidence": "Will execute on the fork PR once trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cddlib/115@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50907476064"
+    }
+  },
+  "digests": {
+    "report": "46eb8d271c4e5ba2d6603b18fcc1265c3179060c41c193cc25a8dad3c619048e"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cddlib--115-r1-50907476064",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to the wheel and test-wheel runner matrices in .github/workflows/release.yml and configured the actions/setup-python@v7 mirror input for ubuntu-24.04-riscv. Verified end-to-end linux/riscv64 wheel build, make check, simple503 wheel installation, and ctypes.CDLL symbol check in the riscv64 reproduction image, followed by a clean 3-reviewer review loop."
+}

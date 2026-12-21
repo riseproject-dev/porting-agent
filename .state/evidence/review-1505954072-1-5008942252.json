@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-21T22:30:18.169635+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "comment_ids": [
+      5008934580,
+      5008942252
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Move that step _after_ `name: Build and publish wheel on Linux/aarch64`",
+        "commit_id": "f62a8cb5ff98e3e47ac789cfbe8edd89a107bda5",
+        "id": 5008934580,
+        "intent": "repair",
+        "line": 116,
+        "path": ".github/workflows/test-publish.yaml",
+        "review_id": 6449805060,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008934580",
+        "version": "2026-12-21T22:38:05Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Why are you adding this variable specific to `riscv64`? If it's not used anywhere else then just remove it.",
+        "commit_id": "6bb885822bf3a1576b2fde8172b395a5fe937d79",
+        "id": 5008942252,
+        "intent": "repair",
+        "line": 14,
+        "path": "devscripts/CI/ghactions-release",
+        "review_id": 6449805060,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008942252",
+        "version": "2026-12-21T22:38:05Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "f6c8d6e9800e73c6da8de034bae0f6e29b943112"
+  },
+  "evidence_id": "review-1505954072-1-5008942252",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Move that step _after_ `name: Build and publish wheel on Linux/aarch64`\n\nWhy are you adding this variable specific to `riscv64`? If it's not used anywhere else then just remove it."
+}

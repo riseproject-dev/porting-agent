@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T22:30:18.169635+00:00",
+  "cause": {
+    "id": "upstream-branch-fa98ca99e812d742b08a175a9b523c4844fea3d3",
+    "type": "tick"
+  },
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/test-and-build.yml",
+    "from_state": "handoff.preparing",
+    "head": "fa98ca99e812d742b08a175a9b523c4844fea3d3",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50914441138
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-21T22:30:18.169635+00:00",
+  "cause": {
+    "id": "development-pr-1-47fd3941671e5c0b1573457d4abae37618b94083",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "adopted": true,
+    "disabled_workflows": [
+      ".github/workflows/npm-publish.yml",
+      ".github/workflows/pre_043_regression.yml"
+    ],
+    "from_state": "development.fix_needed",
+    "head": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "pr_number": 1,
+    "to_state": "development.waiting_ci",
+    "verb": "open_development_pr"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50914441138
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
