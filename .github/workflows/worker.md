@@ -1429,6 +1429,16 @@ the same.
    CI trigger exists, and explain the repository history that justifies it. If
    the project already builds for riscv64 upstream, a necessary `{debug}`
    guard adjustment alone can be the whole series.
+   A workflow that already runs on a `push` of every branch needs no trigger
+   when no workflow of the project has a `pull_request` trigger: its push run is
+   the CI of the development PR. The pipeline disables a whole workflow on the
+   fork, with its riscv64 jobs, when `pull_request` can start a job that has a
+   write permission other than `id-token` (such as `contents: write`, its own or
+   the workflow's default). An `if:` on the steps is no gate, and neither is one
+   on the repository owner or a branch. So the `{debug}` commit that adds the
+   trigger also makes each such job safe: `contents: read` for a job that builds
+   or tests, with its release steps gated to the release event, and for a job
+   that only publishes, an `if:` that holds only on that event or on tags.
 
    A cancelled job is a failure you handle. The CI entry of the history
    lists in `cancelled_jobs` each job GitHub cancelled, with the `cause` of

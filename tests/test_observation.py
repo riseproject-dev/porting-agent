@@ -378,6 +378,53 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         self.assertEqual([r["id"] for r in snap.runs], [15])
         self.assertFalse(any("/actions/runs/16/" in p for p in api.paths))
 
+    def push_only_snapshot(self, workflows, *, branch="riscv64-dev"):
+        import base64
+
+        outer = self
+        own = {"full_name": "example/project"}
+
+        class Api(self.Api):
+            def get(self, path):
+                if "/contents/.github/workflows?" in path:
+                    return [{"path": f".github/workflows/{name}", "type": "file"} for name in workflows]
+                if "/contents/" in path:
+                    name = path.split("/workflows/")[1].split("?")[0]
+                    return {"content": base64.b64encode(workflows[name].encode()).decode()}
+                return super().get(path)
+
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "check-runs" in path or "/artifacts" in path or "/statuses" in path:
+                    return []
+                if "/actions/runs?" in path:
+                    return [{**run(i, event="push"), "pull_requests": [],
+                             "path": f".github/workflows/{next(iter(workflows))}",
+                             "head_branch": branch, "head_repository": own} for i in (21, 22)]
+                if "/actions/runs/22/attempts/1/jobs" in path:
+                    return [{**job(221, "wheels (riscv64)"), "run_id": 22, "run_attempt": 1}]
+                raise outer.failureException(path)
+
+        return collect.ci_snapshot(Api(), "example/project", SHA_A)
+
+    def test_a_head_whose_workflows_only_run_on_push_reads_its_newest_push_run(self):
+        snap = self.push_only_snapshot({"build.yml": "on: push\njobs: {}\n",
+                                        "release.yaml": "on:\n  release:\njobs: {}\n",
+                                        "README.md": "not a workflow"})
+        self.assertEqual([r["id"] for r in snap.runs], [22])
+        self.assertEqual([j["id"] for j in snap.jobs_by_run[22]], [221])
+
+    def test_a_push_run_never_stands_for_a_workflow_that_did_not_run(self):
+        for other in ("on: [push, pull_request]\njobs: {}\n", "on:\n  pull_request:\njobs: {}\n",
+                      "jobs: {}\n", "on: [\n", "on: push\njobs: {}\n"):
+            with self.subTest(other=other):
+                self.assertEqual(self.push_only_snapshot(
+                    {"lint.yml": "on: push\njobs: {}\n", "wheels.yml": other}).runs, [])
+
+    def test_a_push_run_of_another_branch_is_not_the_ci_of_the_development_head(self):
+        self.assertEqual(self.push_only_snapshot({"build.yml": "on: push\njobs: {}\n"},
+                                                 branch="main").runs, [])
+
 
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"

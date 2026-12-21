@@ -1816,6 +1816,55 @@ def _push_run_in_place_of(run: dict, shown: list[dict], push_runs: list[dict]) -
     return max(same, key=lambda p: p["id"]) if same else None
 
 
+def _attempt_jobs(api: Api, full_name: str, run: dict) -> list[dict]:
+    """The jobs of the attempt ``run`` names."""
+    return api.paginate(f"/repos/{full_name}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100",
+                        key="jobs", max_pages=5)
+
+
+def _push_runs_of_development(api: Api, full_name: str, head_sha: str,
+                              push_runs: list[dict]) -> list[dict]:
+    """The ``push`` runs that are the CI of a development head with no
+    ``pull_request`` run: the newest run of each workflow on
+    ``branches.DEV_REF``, when no workflow at the head has a ``pull_request``
+    trigger, so no pull request can start one. An empty list otherwise: where
+    a workflow has that trigger, its run is late, or the workflow is disabled
+    or filtered, and a push run of another workflow does not stand for it;
+    the same holds where a workflow that a push of the branch may trigger
+    (``provisioning.pipeline_events``) has no run. A workflow that cannot be
+    parsed counts as one that has the trigger."""
+    import base64
+
+    import yaml
+
+    from pipeline import provisioning
+
+    newest: dict[int, dict] = {}
+    for run in push_runs:
+        if run.get("head_branch") == DEV_REF and run["head_sha"] == head_sha \
+                and run["id"] > newest.get(run["workflow_id"], {"id": 0})["id"]:
+            newest[run["workflow_id"]] = run
+    if not newest:
+        return []
+    ran = {run["path"] for run in newest.values()}
+    listed = api.get(f"/repos/{full_name}/contents/.github/workflows?ref={head_sha}")
+    for entry in listed if isinstance(listed, list) else [{}]:
+        path = entry.get("path")
+        if isinstance(path, str) and not path.endswith((".yml", ".yaml")):
+            continue
+        try:
+            data = api.get(f"/repos/{full_name}/contents/"
+                           f"{urllib.parse.quote(path, safe='/')}?ref={head_sha}")
+            workflow = yaml.safe_load(base64.b64decode(data["content"]).decode())
+            events = provisioning.triggers(workflow)
+        except (AttributeError, KeyError, TypeError, ValueError, yaml.YAMLError):
+            return []
+        if not events or "pull_request" in events \
+                or ("push" in provisioning.pipeline_events(workflow) and path not in ran):
+            return []
+    return [newest[workflow] for workflow in sorted(newest)]
+
+
 def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
                 dispatch_ref: str | None = None) -> CiSnapshot:
     """The latest pull-request checks shown by GitHub for one exact head.
@@ -1833,7 +1882,10 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
     because the pull request shows it as awaiting approval.
     A ``pull_request`` run whose shown jobs all skipped is replaced by the
     ``push`` run of the same workflow, branch and head in the same
-    repository, when there is one (``_push_run_in_place_of``).
+    repository, when there is one (``_push_run_in_place_of``). A development
+    head with no ``pull_request`` run, whose workflows have no
+    ``pull_request`` trigger, is read from its ``push`` runs
+    (``_push_runs_of_development``).
     Jobs that lost their runner, and the causes of cancels, are classified
     separately (``classify_interruptions``).
     """
@@ -1857,17 +1909,18 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
     ][:max_runs]
     push_runs = ci_evidence.latest_attempts(
         _norm_run(r) for r in runs if _same_repository_push_run(r, full_name))
+    selected = []
     for r in ci_evidence.latest_attempts(pull_request_runs):
-        jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
-                            key="jobs", max_pages=5)
+        jobs = _attempt_jobs(api, full_name, r)
         shown = [j for j in jobs if j["id"] in visible]
         if not shown and r.get("conclusion") != "action_required":
             continue
         push = _push_run_in_place_of(r, shown, push_runs)
-        if push is not None:
-            r = push
-            shown = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
-                                 key="jobs", max_pages=5)
+        selected.append((r, shown) if push is None else (push, _attempt_jobs(api, full_name, push)))
+    if not pull_request_runs and dispatch_ref is None:
+        selected = [(r, _attempt_jobs(api, full_name, r))
+                    for r in _push_runs_of_development(api, full_name, head_sha, push_runs)]
+    for r, shown in selected:
         snap.runs.append(r)
         snap.jobs_by_run[r["id"]] = [_norm_job(j) for j in shown]
         if r["status"] == "completed":
