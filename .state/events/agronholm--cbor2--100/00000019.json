@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T22:50:36.096151+00:00",
+  "cause": {
+    "id": "package-comment-7929378693",
+    "type": "tick"
+  },
+  "contribution_id": "agronholm--cbor2/100",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/100#issuecomment-7929378693",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50917934501
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

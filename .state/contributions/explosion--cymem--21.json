@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 8
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499409598-50835566667-1",
-    "head": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+    "command_id": "package-comment-7929382894",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/21#issuecomment-7929382894",
+    "head": "264a4bb06da3f335c0c1ce99598b39c89639c888",
     "revision": 8
   },
   "last_ci_evidence_id": "ci-1499409598-50835566667-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T22:50:36.096151+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-explosion--cymem--21-r6",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 21,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/21"
   },
-  "updated_at": "2026-12-21T22:42:11.350280+00:00",
+  "updated_at": "2026-12-21T22:50:36.096151+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",

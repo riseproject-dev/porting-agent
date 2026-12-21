@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-21T22:50:36.096151+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489480391,
+      "run_id": "50916599709"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` and legacy `build-riscv64.yml` workflows on `riseproject-upstreaming/chiavdf#1` so development CI can finish?\n\nAll 5 new native `Wheel - Ubuntu 3.10`-`3.14 RISC-V` jobs passed in https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407408 (with all non-macOS-ARM jobs in `build.yml` and `rust.yml`). Three unrelated failure groups remain:\n\n- `Check commit signing` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407114): worker commit `0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6` is unsigned. This check is active and passes upstream (https://github.com/Chia-Network/chiavdf/actions/runs/50851974675); the worker has no signing key.\n- `.github/workflows/build-riscv64.yml` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897406925, `Build 3.11`-`3.14`): `chianetwork/ubuntu-22.04-risc-builder:latest` has CMake 3.16.3 (< 3.18) and no Python 3.14. Upstream manually disabled it (`disabled_manually`, 0 runs in `Chia-Network/chiavdf`), but GitHub enabled it on the fork.\n- Five `macos-15` jobs cancelled (`no_runner`) in `build.yml` (above) and https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407181; eligible for a fork-only `{debug}` commit under Rule 3.\n\nOptions:\n1. Disable `check-commit-signing.yml` and `build-riscv64.yml` (plus `macos-15` matrix entries in `build.yml` and `rust.yml`) in fork-only `{debug}` commits for development CI, with a human signing commits at upstream submission.\n2. Disable `build-riscv64.yml` in fork Actions settings and handle commit signing outside the worker, while the worker only disables `macos-15` in a `{debug}` commit.\n3. Park `riseproject-dev/porting-agent#106` if upstream commit signing cannot be satisfied at submission.\n\nRecommendation: Option 1 (or Option 2 if toggling `build-riscv64.yml` in fork settings), since all 5 native `riscv64` wheel jobs already pass.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Check commit signing (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407114) requires GPG/SSH-signed commits; worker commits are unsigned and upstream runs this check on every PR.",
+          "Legacy .github/workflows/build-riscv64.yml (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897406925) is disabled_manually upstream (0 runs) but active on the fork and broken (CMake 3.16.3 < 3.18, no Python 3.14 in chianetwork/ubuntu-22.04-risc-builder:latest)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` and legacy `build-riscv64.yml` workflows on `riseproject-upstreaming/chiavdf#1` so development CI can finish?\n\nAll 5 new native `Wheel - Ubuntu 3.10`-`3.14 RISC-V` jobs passed in https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407408 (with all non-macOS-ARM jobs in `build.yml` and `rust.yml`). Three unrelated failure groups remain:\n\n- `Check commit signing` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407114): worker commit `0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6` is unsigned. This check is active and passes upstream (https://github.com/Chia-Network/chiavdf/actions/runs/50851974675); the worker has no signing key.\n- `.github/workflows/build-riscv64.yml` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897406925, `Build 3.11`-`3.14`): `chianetwork/ubuntu-22.04-risc-builder:latest` has CMake 3.16.3 (< 3.18) and no Python 3.14. Upstream manually disabled it (`disabled_manually`, 0 runs in `Chia-Network/chiavdf`), but GitHub enabled it on the fork.\n- Five `macos-15` jobs cancelled (`no_runner`) in `build.yml` (above) and https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407181; eligible for a fork-only `{debug}` commit under Rule 3.\n\nOptions:\n1. Disable `check-commit-signing.yml` and `build-riscv64.yml` (plus `macos-15` matrix entries in `build.yml` and `rust.yml`) in fork-only `{debug}` commits for development CI, with a human signing commits at upstream submission.\n2. Disable `build-riscv64.yml` in fork Actions settings and handle commit signing outside the worker, while the worker only disables `macos-15` in a `{debug}` commit.\n3. Park `riseproject-dev/porting-agent#106` if upstream commit signing cannot be satisfied at submission.\n\nRecommendation: Option 1 (or Option 2 if toggling `build-riscv64.yml` in fork settings), since all 5 native `riscv64` wheel jobs already pass.",
+        "expected_head": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+        "failure_cluster": "commit_signing_and_disabled_upstream_workflow",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced because resolving Check commit signing and legacy build-riscv64.yml requires human direction."
+        ],
+        "validation_performed": [
+          "Verified reproduction image reports riscv64 via uname -m (exit 0).",
+          "Inspected all 53 jobs across all 5 fork CI workflow runs for 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6 and upstream workflow states in Chia-Network/chiavdf."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chiavdf--106-r2-50916599709",
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected ci-1506057852-50897407408-1 job logs and queried Chia-Network/chiavdf Actions workflows and recent runs via github-authenticated.",
+          "evidence": "All 5 Wheel - Ubuntu 3.10-3.14 RISC-V jobs succeeded in run 50897407408. Check commit signing (run 50897407114) failed on unsigned worker commit while passing upstream (run 50851974675). build-riscv64.yml (run 50897406925) is disabled_manually upstream (id 68671817, 0 runs) and fails on CMake 3.16.3 / missing pyenv 3.14. 5 macos-15 jobs cancelled with no_runner in runs 50897407408 and 50897407181.",
+          "lesson": "Pushing only a macos-15 {debug} commit would still fail Check commit signing and build-riscv64.yml; escalating with needs_clarification avoids wasting a CI/retry cycle and gets explicit human direction.",
+          "outcome": "adopted",
+          "title": "Classify all fork CI failures against upstream workflow state and worker rules"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all failing and cancelled jobs across all 5 workflow runs on riseproject-upstreaming/chiavdf PR #1 and cross-checked upstream Chia-Network/chiavdf workflow states and runs.",
+          "why": "Determine which failures are caused by the riscv64 patch, which are Rule 3 fork-only debug exceptions, and which require human direction."
+        }
+      ],
+      "contribution_id": "chia-network--chiavdf/106",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407114 reported UNSIGNED for 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6; workflow is active upstream (https://github.com/Chia-Network/chiavdf/actions/runs/50851974675).",
+          "what": "Check commit signing failed on unsigned worker commit 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897406925 failed with pyenv: version 3.14 not installed and CMake 3.18+ required (running 3.16.3) in chianetwork/ubuntu-22.04-risc-builder:latest; workflow is disabled_manually upstream (0 runs).",
+          "what": "Legacy .github/workflows/build-riscv64.yml failed on Python 3.11-3.14"
+        },
+        {
+          "evidence": "Wheel - macOS 3.10/3.11/3.13/3.14 ARM in run 50897407408 and Test (macOS ARM) in run 50897407181; eligible for Rule 3 {debug} commit once human clarifies the two blocking workflows.",
+          "what": "5 macos-15 jobs cancelled with cause no_runner"
+        }
+      ],
+      "history_digest": "6ef3e56672ca279cf17bc03e2f94da838d00fcda99053152184d3610f987bee2",
+      "open_items": [
+        "Await human decision on handling Check commit signing and legacy build-riscv64.yml on riseproject-upstreaming/chiavdf#1.",
+        "After human direction, apply the Rule 3 {debug} commit disabling macos-15 matrix entries in .github/workflows/build.yml and .github/workflows/rust.yml (plus any human-approved fork-only debug adjustments)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed CI failures on 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6: all 5 new native Wheel - Ubuntu 3.10-3.14 RISC-V jobs passed, while Check commit signing (unsigned worker commit), legacy build-riscv64.yml (disabled_manually upstream, broken Docker image), and 5 macos-15 no_runner jobs failed/cancelled. Requested human clarification via needs_clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream workflow status check for build-riscv64.yml and check-commit-signing.yml",
+          "evidence": "github-authenticated actions_list confirmed build-riscv64.yml (id 68671817) is disabled_manually with 0 runs and check-commit-signing.yml (id 115006081) is active and passing (run 50851974675).",
+          "result": "passed"
+        },
+        {
+          "check": "Reproduction image sanity check (uname -m)",
+          "evidence": "docker run --platform linux/riscv64 ... uname -m exited 0 reporting riscv64 (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chiavdf/106@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50916599709"
+    }
+  },
+  "digests": {
+    "report": "d96f9ab7143f9b9d3142fc08bdcd851bd7f721d61b587df01e2d91f03db044cd"
+  },
+  "evidence_id": "report-chia-network--chiavdf--106-r2-50916599709",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed CI failures on 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6: all 5 new native Wheel - Ubuntu 3.10-3.14 RISC-V jobs passed, while Check commit signing (unsigned worker commit), legacy build-riscv64.yml (disabled_manually upstream, broken Docker image), and 5 macos-15 no_runner jobs failed/cancelled. Requested human clarification via needs_clarification."
+}

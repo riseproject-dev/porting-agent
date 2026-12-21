@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-21T22:50:36.096151+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "cohere-ai--melody/128",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "planning.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "cohere-ai--melody/128@g0.r1:planning",
+    "worker_run": "50916652219"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50917934501
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "revision": 2
+  }
+}

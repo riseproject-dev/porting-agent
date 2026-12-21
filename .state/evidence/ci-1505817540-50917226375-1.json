@@ -1,0 +1,148 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640122,
+        "name": "benchmark_duckling",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640207,
+        "name": "package-install-smoke (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640585,
+        "name": "package-install-smoke (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640638,
+        "name": "wheel-target-validation (ubuntu-latest, x86_64-unknown-linux-gnu, manylinux2014)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640694,
+        "name": "wheel-target-validation (ubuntu-latest, riscv64gc-unknown-linux-musl, musllinux_1_2)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640723,
+        "name": "wheel-target-validation (ubuntu-latest, riscv64gc-unknown-linux-gnu, manylinux_2_31)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640759,
+        "name": "package-install-smoke (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640822,
+        "name": "wheel-target-validation (ubuntu-latest, aarch64-unknown-linux-musl, musllinux_1_2)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640904,
+        "name": "wheel-target-validation (ubuntu-latest, aarch64-unknown-linux-gnu, manylinux2014)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176640938,
+        "name": "wheel-target-validation (ubuntu-latest, x86_64-unknown-linux-musl, musllinux_1_2)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157176641063,
+        "name": "wheel-target-validation (windows-latest, x86_64-pc-windows-msvc, off)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157176642491,
+        "name": "build",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/datefinder",
+    "repository_id": 1505817540,
+    "run_attempt": 1,
+    "run_id": 50917226375,
+    "test_merge_sha": null,
+    "workflow_id": 462655729,
+    "workflow_path": ".github/workflows/python-package.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T22:50:36.096151+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "debug_present": false,
+  "evidence_id": "ci-1505817540-50917226375-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-package.yml run 50917226375 attempt 1: passed"
+}

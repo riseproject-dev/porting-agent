@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T22:50:36.096151+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489385202,
+      "run_id": "50916571421"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "882d88e8db45a902cd91c04c9e500d6f54143f49",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "882d88e8db45a902cd91c04c9e500d6f54143f49"
+      },
+      "series": {
+        "bytes": 6639,
+        "sha256": "03ce35e0b46ea62ad10694f89b16e6774c8e689344248d4f8cea8d3a22a21e90",
+        "text": "From 044cbf1b74b8722b27bba34a5e63b9f196958ab5 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 22:15:47 +0000\nSubject: [PATCH] ci: Enable Linux riscv64 wheels and tests\n\nAdd native Linux riscv64 CI testing and manylinux_2_39 wheel builds using ubuntu-24.04-riscv from RISC-V GitHub Runners [1], following the existing native per-architecture runner topology used for ubuntu-24.04-arm and windows-11-arm.\n\n- Forward CIBW_MANYLINUX_RISCV64_IMAGE in .github/actions/build-wheel-for-publish/action.yml.\n- Add ubuntu-24.04-riscv (riscv64, manylinux_2_39) rows to publish_wheel.yml and ci_mainline_only.yml.\n- Add ubuntu-24.04-riscv (riscv64, Python 3.14) to ci_test.yml with the RISE extra index scoped to riscv64 in the shared install step.\n- Add riscv64 to [tool.cibuildwheel.linux].archs and a *-manylinux_riscv64 override in pyproject.toml for build/test wheels missing on public PyPI (cython, torch, numpy, ml_dtypes), keeping source fallback enabled.\n- Document riscv64 in docs/dev/ci_cd.rst.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/actions/build-wheel-for-publish/action.yml |  1 +\n .github/workflows/ci_mainline_only.yml             |  1 +\n .github/workflows/ci_test.yml                      |  5 +++++\n .github/workflows/publish_wheel.yml                |  1 +\n docs/dev/ci_cd.rst                                 |  2 +-\n pyproject.toml                                     | 14 +++++++++++++-\n 6 files changed, 22 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/actions/build-wheel-for-publish/action.yml b/.github/actions/build-wheel-for-publish/action.yml\nindex 3ac2cc2..e5fc6bf 100644\n--- a/.github/actions/build-wheel-for-publish/action.yml\n+++ b/.github/actions/build-wheel-for-publish/action.yml\n@@ -92,6 +92,7 @@ runs:\n         CIBW_ARCHS_WINDOWS: ${{ inputs.arch }}\n         CIBW_MANYLINUX_X86_64_IMAGE: ${{ inputs.linux_image }}\n         CIBW_MANYLINUX_AARCH64_IMAGE: ${{ inputs.linux_image }}\n+        CIBW_MANYLINUX_RISCV64_IMAGE: ${{ inputs.linux_image }}\n         CIBW_BUILD_VERBOSITY: 1\n         CMAKE_BUILD_PARALLEL_LEVEL: ${{ steps.env_vars.outputs.cpu_count }}\n       with:\ndiff --git a/.github/workflows/ci_mainline_only.yml b/.github/workflows/ci_mainline_only.yml\nindex fca697d..4492494 100644\n--- a/.github/workflows/ci_mainline_only.yml\n+++ b/.github/workflows/ci_mainline_only.yml\n@@ -71,6 +71,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n           - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}\n           - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}\n           - {os: macos-latest, arch: arm64, linux_image: \"\", build_sdist: \"false\"}\n \ndiff --git a/.github/workflows/ci_test.yml b/.github/workflows/ci_test.yml\nindex f8610f7..2ef2fbb 100644\n--- a/.github/workflows/ci_test.yml\n+++ b/.github/workflows/ci_test.yml\n@@ -141,6 +141,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, python_version: '3.14t'}\n           - {os: ubuntu-24.04-arm, arch: aarch64, python_version: '3.14'}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, python_version: '3.14'}\n           - {os: windows-latest, arch: AMD64, python_version: '3.9'}\n           - {os: macos-latest, arch: arm64, python_version: '3.13'}\n \n@@ -198,6 +199,10 @@ jobs:\n       - name: Build and install python package\n         env:\n           CMAKE_BUILD_PARALLEL_LEVEL: ${{ steps.env_vars.outputs.cpu_count }}\n+          PIP_EXTRA_INDEX_URL: ${{ matrix.arch == 'riscv64' && 'https://pypi.riseproject.dev/simple' || '' }}\n+          PIP_PREFER_BINARY: ${{ matrix.arch == 'riscv64' && 'true' || 'false' }}\n+          UV_EXTRA_INDEX_URL: ${{ matrix.arch == 'riscv64' && 'https://pypi.riseproject.dev/simple' || '' }}\n+          UV_INDEX_STRATEGY: ${{ matrix.arch == 'riscv64' && 'unsafe-best-match' || 'first-index' }}\n         run: |\n           uv pip install --reinstall --verbose --group test -e .\n       - name: Run python tests\ndiff --git a/.github/workflows/publish_wheel.yml b/.github/workflows/publish_wheel.yml\nindex 5348114..8c87cae 100644\n--- a/.github/workflows/publish_wheel.yml\n+++ b/.github/workflows/publish_wheel.yml\n@@ -33,6 +33,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n           - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}\n           - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}\n           - {os: windows-11-arm, arch: ARM64, linux_image: \"\", build_sdist: \"false\"}\n           - {os: macos-latest, arch: arm64, linux_image: \"\", build_sdist: \"false\"}\ndiff --git a/docs/dev/ci_cd.rst b/docs/dev/ci_cd.rst\nindex 37a5dfa..89de8d7 100644\n--- a/docs/dev/ci_cd.rst\n+++ b/docs/dev/ci_cd.rst\n@@ -165,7 +165,7 @@ Build Python Wheels\n -------------------\n \n CI builds wheels using `cibuildwheel <https://cibuildwheel.pypa.io/>`__\n-on Linux (x86_64, aarch64), Windows (AMD64), and macOS (arm64).\n+on Linux (x86_64, aarch64, riscv64), Windows (AMD64), and macOS (arm64).\n The wheel configuration lives in the ``[tool.cibuildwheel]`` section of\n ``pyproject.toml``.\n \ndiff --git a/pyproject.toml b/pyproject.toml\nindex be2b180..63b2742 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -261,7 +261,7 @@ test-command = \"pytest {package}/tests/python -vvs\"\n test-groups = [\"test\"]\n \n [tool.cibuildwheel.linux]\n-archs = [\"x86_64\", \"aarch64\"]\n+archs = [\"x86_64\", \"aarch64\", \"riscv64\"]\n \n [tool.cibuildwheel.macos]\n archs = [\"x86_64\", \"arm64\"]\n@@ -281,6 +281,18 @@ UV_INDEX = \"https://pypi.nvidia.com/nvtorch_oot_nightly/\"\n UV_NO_CONFIG = \"1\"\n UV_PRERELEASE = \"allow\"\n \n+[[tool.cibuildwheel.overrides]]\n+# Public PyPI lacks riscv64 wheels for cython, torch, numpy, and ml_dtypes.\n+# Use the RISE wheel index as an extra index while keeping source fallback.\n+# Remove once official riscv64 wheels are on PyPI.\n+select = \"*-manylinux_riscv64\"\n+\n+[tool.cibuildwheel.overrides.environment]\n+PIP_EXTRA_INDEX_URL = \"https://pypi.riseproject.dev/simple\"\n+PIP_PREFER_BINARY = \"true\"\n+UV_EXTRA_INDEX_URL = \"https://pypi.riseproject.dev/simple\"\n+UV_INDEX_STRATEGY = \"unsafe-best-match\"\n+\n [tool.ty.environment]\n python-version = \"3.9\"\n extra-paths = [\"python\", \"examples\", \"tests/python\"]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 05e3a7c5568b5e21c92f50aa7b916fe25e674b61, cherry-picked the sole non-debug commit 16af9ec41e256a5ef3196fc7e034aef2d3b40d05 (dropping {debug} commits 7e64cec and 882d88e), verified exact tree equality and git am round-trip subject preservation, and authored the PR title '[CI] Enable Linux riscv64 wheels and tests' and body with Summary, Validation, Follow-up, and RISC-V GitHub Runners [1] reference.",
+          "evidence": "rewrite tree 5f96b5a75bb783690aa7c499b29bb99ed42e7c8a == 16af9ec41e25 tree; git am reconstructed 'ci: Enable Linux riscv64 wheels and tests'; series.mbox sha256 03ce35e0b46ea62ad10694f89b16e6774c8e689344248d4f8cea8d3a22a21e90; text_digest 56fc06b571809c6d288adc1cfb15c946e1d1a3c1c4fd2565503067ecf19ab3e9; 3/3 reviewers returned OK in Round 1.",
+          "lesson": "Keeping the non-bracketed allowed prefix 'ci:' in patches.mbox avoids git am stripping bracketed prefixes like '[CI]' while still allowing '[CI]' in the GitHub PR title for PR_TITLE_AND_DESC squash merges.",
+          "outcome": "adopted",
+          "title": "Clean cherry-pick of single non-debug commit with git-am-safe 'ci:' prefix and #691-style PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the single non-debug commit from expected_head onto base_sha on branch rewrite in ./fork and verified tree equivalence and git am round-trip.",
+          "why": "Drop the two fork-only {debug} commits (v0.1.16 tag workaround and macos-latest removal) while preserving the exact approved tree and ensuring git am keeps the allowed 'ci:' commit prefix."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in text.md following CONTRIBUTING.md, .asf.yaml, and recent [CI] PRs (#691, #675), then ran a 3-reviewer independent review loop.",
+          "why": "Ensure the upstream submission meets all apache/tvm-ffi contribution guidelines and reviewer expectations with zero code changes."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "b327145d7a596337c453ab70b238489e88e4b9674d5340d6d0ea8b2c20facb44",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "03ce35e0b46ea62ad10694f89b16e6774c8e689344248d4f8cea8d3a22a21e90"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series 03ce35e0b46e and text.md 56fc06b57180 covering (1) commit messages, conventions, attribution, and tree integrity, (2) PR title/description against CONTRIBUTING.md, .asf.yaml, and reviewer expectations, and (3) completeness, scope, and history fidelity. All 3 reviewers returned OK with 0 findings.",
+        "text_digest": "56fc06b571809c6d288adc1cfb15c946e1d1a3c1c4fd2565503067ecf19ab3e9"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for apache/tvm-ffi from approved head 882d88e8db45a902cd91c04c9e500d6f54143f49: rebuilt the single non-debug commit 16af9ec41e25 on base_sha 05e3a7c5568b on branch rewrite (dropping both {debug} commits), preserved the 'ci:' commit prefix so git am does not strip it (fixing the r8 rejection), drafted the upstream PR title and body matching CONTRIBUTING.md, .asf.yaml (PR_TITLE_AND_DESC), and #691, and passed a 1-round 3-reviewer independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equivalence between rewrite HEAD and approved non-debug commit 16af9ec41e25",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == git -C fork rev-parse 16af9ec41e25^{tree} == 5f96b5a75bb783690aa7c499b29bb99ed42e7c8a",
+          "result": "passed"
+        },
+        {
+          "check": "git am round-trip of patches.mbox onto base_sha",
+          "evidence": "Reconstructed subject 'ci: Enable Linux riscv64 wheels and tests' and tree 5f96b5a75bb783690aa7c499b29bb99ed42e7c8a cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CONTRIBUTING.md, .asf.yaml, PR template absence, and recent PRs (#691, #675)",
+          "evidence": "No PR template in .github/; PR title/body match PR_TITLE_AND_DESC and #691; no @ mentions, no AI mentions, no U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 reviewed series sha256 03ce35e0b46e and text sha256 56fc06b57180; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r10:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 10,
+      "task": "submission_rewrite",
+      "worker_run_id": "50916571421"
+    }
+  },
+  "digests": {
+    "report": "200c4ddbaa10b97307deab4644f1003e2e7d41250abfa5d4d4e0dd782ac05087"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r10-50916571421",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for apache/tvm-ffi from approved head 882d88e8db45a902cd91c04c9e500d6f54143f49: rebuilt the single non-debug commit 16af9ec41e25 on base_sha 05e3a7c5568b on branch rewrite (dropping both {debug} commits), preserved the 'ci:' commit prefix so git am does not strip it (fixing the r8 rejection), drafted the upstream PR title and body matching CONTRIBUTING.md, .asf.yaml (PR_TITLE_AND_DESC), and #691, and passed a 1-round 3-reviewer independent review loop."
+}

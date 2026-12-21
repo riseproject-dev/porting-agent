@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T22:50:36.096151+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "approved_head": "882d88e8db45a902cd91c04c9e500d6f54143f49",
+    "artifact": {
+      "artifact_id": 17489385202,
+      "expires_at": "2027-01-20T22:51:08Z",
+      "run_id": "50916571421"
+    },
+    "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+    "body": "## Summary\n\nAdd native Linux `riscv64` (`manylinux_2_39`) wheel builds and CI testing on `ubuntu-24.04-riscv` from RISC-V GitHub Runners [1], following the existing native per-architecture runner topology (`ubuntu-24.04-arm`, `windows-11-arm`) and target-scoped `cibuildwheel` override pattern from #691:\n\n- `.github/actions/build-wheel-for-publish/action.yml`: forward `CIBW_MANYLINUX_RISCV64_IMAGE` from `inputs.linux_image`.\n- `.github/workflows/publish_wheel.yml` and `.github/workflows/ci_mainline_only.yml`: add `{os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}` to the wheel build matrix.\n- `.github/workflows/ci_test.yml`: add `{os: ubuntu-24.04-riscv, arch: riscv64, python_version: '3.14'}` to the `test` matrix, scoping the RISE extra index (`https://pypi.riseproject.dev/simple`) strictly to `matrix.arch == 'riscv64'` in the shared Python install step.\n- `pyproject.toml`: add `riscv64` to `[tool.cibuildwheel.linux].archs` and add a `[[tool.cibuildwheel.overrides]]` entry strictly scoped to `*-manylinux_riscv64` configuring `PIP_EXTRA_INDEX_URL`, `PIP_PREFER_BINARY`, `UV_EXTRA_INDEX_URL`, and `UV_INDEX_STRATEGY` (`unsafe-best-match`) for build and test dependencies lacking public PyPI `riscv64` wheels (`cython`, `torch`, `numpy`, `ml_dtypes`), while preserving source fallback.\n- `docs/dev/ci_cd.rst`: list `riscv64` alongside `x86_64` and `aarch64` in the documented Linux `cibuildwheel` platforms.\n\nNo new GitHub Actions are introduced; all existing ASF-allowlisted action SHAs remain unchanged.\n\n## Validation\n\n- Fork CI (`ci_test.yml`): `lint` (including `pre-commit` / `yamllint`), `doc` (`sphinx-build`), `ubuntu-latest`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` (Python 3.14), and `windows-latest` all passed.\n- Verified that `cibuildwheel` override and `ci_test.yml` extra-index environment variables are strictly scoped to `riscv64` and do not affect existing platforms.\n\n## Follow-up\n\nRemove the `*-manylinux_riscv64` override in `pyproject.toml` and the `matrix.arch == 'riscv64'` extra-index environment variables in `.github/workflows/ci_test.yml` once official `riscv64` wheels for `cython`, `torch`, `numpy`, and `ml_dtypes` are published on public PyPI.\n\n[1]: https://ci.riseproject.dev/",
+    "candidate_tree": "eafb45cb54f09d99dade8f8b6a6ef4a8f23b1c96",
+    "clean_tree": "5f96b5a75bb783690aa7c499b29bb99ed42e7c8a",
+    "commits": [
+      {
+        "message": "ci: Enable Linux riscv64 wheels and tests\n\nAdd native Linux riscv64 CI testing and manylinux_2_39 wheel builds using ubuntu-24.04-riscv from RISC-V GitHub Runners [1], following the existing native per-architecture runner topology used for ubuntu-24.04-arm and windows-11-arm.\n\n- Forward CIBW_MANYLINUX_RISCV64_IMAGE in .github/actions/build-wheel-for-publish/action.yml.\n- Add ubuntu-24.04-riscv (riscv64, manylinux_2_39) rows to publish_wheel.yml and ci_mainline_only.yml.\n- Add ubuntu-24.04-riscv (riscv64, Python 3.14) to ci_test.yml with the RISE extra index scoped to riscv64 in the shared install step.\n- Add riscv64 to [tool.cibuildwheel.linux].archs and a *-manylinux_riscv64 override in pyproject.toml for build/test wheels missing on public PyPI (cython, torch, numpy, ml_dtypes), keeping source fallback enabled.\n- Document riscv64 in docs/dev/ci_cd.rst.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "5f96b5a75bb783690aa7c499b29bb99ed42e7c8a"
+      }
+    ],
+    "head": "d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "03ce35e0b46ea62ad10694f89b16e6774c8e689344248d4f8cea8d3a22a21e90",
+    "text_digest": "56fc06b571809c6d288adc1cfb15c946e1d1a3c1c4fd2565503067ecf19ab3e9",
+    "title": "[CI] Enable Linux riscv64 wheels and tests",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "03ce35e0b46ea62ad10694f89b16e6774c8e689344248d4f8cea8d3a22a21e90"
+  },
+  "evidence_id": "submission-rewrite-apache--tvm-ffi--19-r10-50916571421",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

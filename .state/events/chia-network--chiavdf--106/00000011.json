@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T22:50:36.096151+00:00",
+  "cause": {
+    "id": "50916599709",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chiavdf/106",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` and legacy `build-riscv64.yml` workflows on `riseproject-upstreaming/chiavdf#1` so development CI can finish?\n\nAll 5 new native `Wheel - Ubuntu 3.10`-`3.14 RISC-V` jobs passed in https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407408 (with all non-macOS-ARM jobs in `build.yml` and `rust.yml`). Three unrelated failure groups remain:\n\n- `Check commit signing` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407114): worker commit `0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6` is unsigned. This check is active and passes upstream (https://github.com/Chia-Network/chiavdf/actions/runs/50851974675); the worker has no signing key.\n- `.github/workflows/build-riscv64.yml` (https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897406925, `Build 3.11`-`3.14`): `chianetwork/ubuntu-22.04-risc-builder:latest` has CMake 3.16.3 (< 3.18) and no Python 3.14. Upstream manually disabled it (`disabled_manually`, 0 runs in `Chia-Network/chiavdf`), but GitHub enabled it on the fork.\n- Five `macos-15` jobs cancelled (`no_runner`) in `build.yml` (above) and https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407181; eligible for a fork-only `{debug}` commit under Rule 3.\n\nOptions:\n1. Disable `check-commit-signing.yml` and `build-riscv64.yml` (plus `macos-15` matrix entries in `build.yml` and `rust.yml`) in fork-only `{debug}` commits for development CI, with a human signing commits at upstream submission.\n2. Disable `build-riscv64.yml` in fork Actions settings and handle commit signing outside the worker, while the worker only disables `macos-15` in a `{debug}` commit.\n3. Park `riseproject-dev/porting-agent#106` if upstream commit signing cannot be satisfied at submission.\n\nRecommendation: Option 1 (or Option 2 if toggling `build-riscv64.yml` in fork settings), since all 5 native `riscv64` wheel jobs already pass.",
+    "question_evidence_id": "question-chia-network--chiavdf--106-r2-50916599709",
+    "reason": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` and legacy `build-riscv64.yml` workflows on `riseproject-upstreaming/chiavdf#1` so development CI can finish?\n\nAll 5 new native `Wheel - Ubuntu 3.10`-`3.14 RISC-V` jobs passed in https://github.com/riseproject-upstreaming/chiavdf/actions/runs/50897407408 (with all non-macOS-ARM jobs in `build.yml` and `rust.yml`). Three unrelated failure groups remain:\n\n- `Check commit signing` (https://github.com/riseproject-upstreami",
+    "report_evidence_id": "report-chia-network--chiavdf--106-r2-50916599709",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50917934501
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
