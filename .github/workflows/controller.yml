@@ -251,13 +251,9 @@ jobs:
           # The author and committer of the state commit: the bot user of
           # the App.
           APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
-          HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
           # The retention of the worker's publication artifact, as its
           # generated lock sets it, for the expiry of a submission rewrite.
           UPSTREAMING_ARTIFACT_RETENTION_DAYS: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '30' }}
-          # A controller run a human launched acts on everything due at that
-          # moment, and releases every hold for a failure of the pipeline once.
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR && 'true' || '' }}
           # The tick mints each token of the fork organization's App just
           # before the call that needs it, once, restricted to the one fork.
           # A failed mint fails this step: the workflow token is never used in
@@ -266,13 +262,15 @@ jobs:
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
         run: >-
           uv run --locked python -m pipeline tick
-          --http-cache "$HTTP_CACHE" --report report.json --log controller.log
-          ${MANUAL:+--manual}
+          --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite"
+          --report report.json
+          --log controller.log
+          ${{ case(github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR, '--manual', '') }}
       # Saved whenever the tick ran, also after it failed: the entries it
       # revalidated are kept for the next run, and every entry is checked
       # again when the file is opened (collect._prune).
       - name: Save the HTTP cache
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/porting-http-cache
