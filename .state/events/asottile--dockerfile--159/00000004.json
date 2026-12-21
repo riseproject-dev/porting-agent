@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T16:15:02.490766+00:00",
+  "cause": {
+    "id": "50837286008",
+    "type": "result"
+  },
+  "contribution_id": "asottile--dockerfile/159",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-asottile--dockerfile--159-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50843087094
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream `asottile-archive/dockerfile` was deprecated and archived read-only on 2025-01-20; no PRs can be merged and no new releases will be published.",
+    "phase": "parked"
+  }
+}

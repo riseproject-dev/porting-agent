@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499432973-50832231152-1",
+    "head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "revision": 8
+  },
+  "last_ci_evidence_id": "ci-1499432973-50832231152-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T16:15:02.490766+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-zopefoundation--extensionclass--17-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -101,7 +111,7 @@
     "number": 17,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
   },
-  "updated_at": "2026-12-21T15:29:37.657169+00:00",
+  "updated_at": "2026-12-21T16:15:02.490766+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",

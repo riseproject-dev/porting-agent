@@ -1,0 +1,638 @@
+{
+  "collected_at": "2026-12-21T16:15:02.490766+00:00",
+  "contribution_id": "asottile--dockerfile/159",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "asottile/workflows/.github/workflows/tox.yml",
+              "version": "v1.8.1"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-go",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-13"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v4 (via asottile/workflows tox.yml)",
+            "actions/setup-go@v5 (via .github/actions/pre-test)",
+            "actions/setup-go@v3 (in main-go)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "add deprecation notice",
+          "upgrade workflows",
+          "add support for heredocs",
+          "add macos-intel now that macos-latest is arm64",
+          "windows supports abi3"
+        ],
+        "observations": "Human-authored commits use short, lowercase imperative summaries without conventional-commit prefixes, without trailing periods, and without DCO `Signed-off-by:` trailers. Pull requests are merged with standard merge commits (`Merge pull request #N from ...`). 78 of the last 100 non-merge commits were automated `[pre-commit.ci] pre-commit autoupdate` commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "0993d057a75e..9d5354646df9 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`0993d057a75e..9d5354646df9`): median title length 37 chars (p90 37, max 52), 0 trailing periods, 0 `Signed-off-by:` trailers; 20 of 22 non-bot commits start lowercase.",
+            "url": "https://github.com/asottile-archive/dockerfile/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 52,
+          "median": 37,
+          "p90": 37
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "asottile/.github/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain no `CONTRIBUTING.*` or `DEVELOPMENT.md` file; `asottile/.github/.github` contains only `FUNDING.yml`.",
+            "url": "https://github.com/asottile-archive/dockerfile"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "asottile/.github/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `actions/` and `workflows/`; no PR template exists at root, `.github/`, `docs/`, or `asottile/.github`.",
+            "url": "https://github.com/asottile-archive/dockerfile/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "The repository is archived and read-only; no contributions are accepted.",
+          "Historically, `@asottile` required minimal root-cause changes, realistic tests, and passing `tox` and `pre-commit` checks."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/main.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps workflows minimal by delegating to `asottile/workflows/.github/workflows/tox.yml`; rejects workarounds in favor of root-cause fixes and declined Linux ARM64 wheels in `#155`. Repository is now archived and accepts no reviews or PRs.",
+                "login": "asottile",
+                "review_urls": [
+                  "https://github.com/asottile-archive/dockerfile/pull/202#pullrequestreview-2459837819",
+                  "https://github.com/asottile-archive/dockerfile/pull/158#issuecomment-1656743727"
+                ],
+                "role": "Sole maintainer and owner (repository now archived)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/main.yml and repository files (#204, #202, #200, #186, #159, #158)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@asottile` is the sole reviewer and merger across the entire repository.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/202#pullrequestreview-2459837819"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "asottile--dockerfile/159",
+    "dependency_graph": {
+      "assessment": "`dockerfile` 3.4.0 has zero runtime dependencies and zero recorded PyPI reverse dependencies in `project-graph`.\n\nComparison with the repository checkout confirms zero runtime dependencies (`setup.cfg` has no `install_requires` and PyPI `requires_dist` is null). However, `project-graph` omits non-runtime dependencies present in the checkout:\n- Build dependency (`setup.cfg` `setup_requires`): `setuptools-golang>=1.7.0` (pure-Python wheel on PyPI, depends on `setuptools`, archived upstream on 2025-01-20).\n- Test dependencies (`requirements-dev.txt`): `pytest`, `covdefaults` (pure-Python wheels on PyPI), and `coverage` (publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on PyPI).\n- Go module dependencies (`go.mod`): `github.com/moby/buildkit v0.12.5` (runtime/build) and `github.com/stretchr/testify v1.8.3` (test), both pure Go source modules.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/dockerfile/3.4.0",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?direction ?pkg ?name ?version ?homepage ?requiresPython WHERE {\n  {\n    BIND(\"self\" AS ?direction)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/dockerfile/3.4.0> AS ?pkg)\n    ?pkg core:packageName ?name .\n    OPTIONAL { ?pkg core:homepage ?homepage }\n    OPTIONAL { ?pkg pypi:requiresPython ?requiresPython }\n    BIND(\"3.4.0\" AS ?version)\n  }\n  UNION\n  {\n    BIND(\"direct_dep\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/dockerfile/3.4.0> core:directlyDependsOn ?pkg .\n    OPTIONAL { ?pkg core:packageName ?name }\n  }\n  UNION\n  {\n    BIND(\"reverse_dep\" AS ?direction)\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/dockerfile> .\n    OPTIONAL { ?pkg core:packageName ?name }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "direction",
+            "pkg",
+            "name",
+            "version",
+            "homepage",
+            "requiresPython"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "direction": {
+                "type": "literal",
+                "value": "self"
+              },
+              "homepage": {
+                "type": "literal",
+                "value": "https://github.com/asottile/dockerfile"
+              },
+              "name": {
+                "type": "literal",
+                "value": "dockerfile"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/dockerfile/3.4.0"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.9"
+              },
+              "version": {
+                "type": "literal",
+                "value": "3.4.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`asottile-archive/dockerfile` is a Go-backed Python wrapper around BuildKit's Dockerfile parser built via `setuptools-golang`.",
+      "PyPI `dockerfile` 3.4.0 ships x86_64 Linux, macOS, and Windows wheels only, with no `riscv64` wheel; RISE hosts a downstream `riscv64` wheel.",
+      "Decision: `park`, because upstream was deprecated and archived read-only on 2025-01-20 alongside `asottile-archive/setuptools-golang`.",
+      "No upstream PR can be submitted or released; continue serving `dockerfile` 3.4.0 from `pypi.riseproject.dev` via `riseproject-dev/python-wheels`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Anthony Sottile (`@asottile`)",
+        "role": "Sole author, maintainer, and PyPI release owner of `asottile-archive/dockerfile` and `asottile-archive/setuptools-golang`; archived both repositories on 2025-01-20.",
+        "sources": [
+          "https://github.com/asottile-archive/dockerfile/blob/main/setup.cfg",
+          "https://github.com/asottile-archive/dockerfile/issues/174#issuecomment-2603209716",
+          "https://github.com/asottile-archive/dockerfile/issues/155#issuecomment-1630754152"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python builds and tests run via `tox` (`tox.ini`) using `pytest` with `coverage` and `covdefaults` (`requirements-dev.txt`). `setup.py` defines an `abi3` `Extension('dockerfile', ['pylib/main.go'])` built through `setuptools-golang>=1.7.0` (`setup.cfg`), which invokes `go build -buildmode=c-shared` on `pylib/main.go` and `pylib/support.c`. Go tests run via `go get -v -t -d ./...` and `go test .` in the `main-go` job of `.github/workflows/main.yml`. Linux wheels were never built in GitHub Actions (`main-linux` omits `wheel-tags: true`) and were previously built manually by `@asottile` using `setuptools-golang`'s manylinux helper.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-golang",
+        "go"
+      ],
+      "languages": [
+        "Go",
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for latest release 3.4.0 (2025-01-04) lists 5 files: dockerfile-3.4.0-cp39-abi3-manylinux_2_5_x86_64.manylinux1_x86_64.whl, dockerfile-3.4.0-cp39-abi3-macosx_13_0_x86_64.whl, dockerfile-3.4.0-cp39-abi3-macosx_14_0_arm64.whl, dockerfile-3.4.0-cp39-abi3-win_amd64.whl, and dockerfile-3.4.0.tar.gz. No riscv64 wheel is published.",
+          "kind": "pypi",
+          "name": "dockerfile",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/dockerfile/"
+        },
+        {
+          "evidence": "Go module distributed as source via proxy.golang.org (versions up to v3.1.0+incompatible listed on proxy.golang.org; v3.2.0-v3.4.0 tags exist on GitHub without a /v3 module path suffix). Pure Go source in parse.go is architecture-independent.",
+          "kind": "go_module",
+          "name": "github.com/asottile/dockerfile",
+          "riscv64": "not_applicable",
+          "url": "https://pkg.go.dev/github.com/asottile/dockerfile"
+        }
+      ],
+      "riscv64_toolchain": "Go has supported `GOARCH=riscv64` on Linux since Go 1.14, with `cgo` and `-buildmode=c-shared` working on `linux/riscv64` in modern Go toolchains (the downstream RISE recipe builds `dockerfile` 3.4.0 on `linux/riscv64` using Go 1.26.8 inside `cibuildwheel`). All Python build and test dependencies are available on public PyPI for `linux/riscv64` as pure-Python wheels (`setuptools`, `setuptools-golang` 2.9.0, `pytest`, `covdefaults`) or `riscv64` wheels (`coverage` 7.18.0 publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels). No `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is needed for dependencies. However, upstream `asottile-archive/dockerfile` and `asottile-archive/setuptools-golang` are both archived due to Go's unsupported multi-`c-shared` runtime limitation (`golang/go#65050`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep this contribution parked because `asottile-archive/dockerfile` is archived read-only and will receive no further upstream releases.",
+        "Continue serving `dockerfile` 3.4.0 for `linux/riscv64` from `pypi.riseproject.dev` via `riseproject-dev/python-wheels`.",
+        "Revisit only if a widely adopted maintained successor fork replaces `dockerfile` on PyPI."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No upstream changes are possible because `asottile-archive/dockerfile` is archived read-only. Historically, Python builds used `setup.py`, `setup.cfg`, and `setuptools-golang` (also archived), with Go compilation in `pylib/main.go`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No upstream changes are possible because the repository is archived. Tests were configured in `tox.ini`, `requirements-dev.txt`, `tests/dockerfile_test.py`, `parse_test.go`, and `.github/workflows/main.yml`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No upstream release path remains active. `.github/workflows/main.yml` only uploaded Windows and macOS wheels on tags via `asottile/workflows/.github/workflows/tox.yml@v1.8.1`, while Linux wheels were built manually before archival.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No upstream packaging changes are possible on an archived repository. `setup.cfg`, `setup.py`, `MANIFEST.in`, and `go.mod` are frozen at `v3.4.0`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No upstream documentation changes are possible. `README.md` is frozen with the `# DEPRECATED` notice added in commit `9d5354646df958b6987147d41a9075f3aa1dc319`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No architecture-specific code changes are needed or possible upstream. `parse.go`, `pylib/main.go`, and `pylib/support.c` contain no x86_64-only assembly or architecture guards and already compile cleanly on `linux/riscv64` in RISE's downstream `cibuildwheel` recipe.",
+          "paths": []
+        }
+      ],
+      "rationale": "This contribution must be parked because the upstream repository `asottile-archive/dockerfile` (redirected from `asottile/dockerfile`) is officially deprecated and archived (read-only) as of 2025-01-20 (commit `9d5354646df958b6987147d41a9075f3aa1dc319`, `#174`).\n\nKey evidence supporting `park`:\n- **Upstream archival**: Both `asottile-archive/dockerfile` and its build backend `asottile-archive/setuptools-golang` have `archived: true` on GitHub and carry `# DEPRECATED` banners citing `golang/go#65050` (multiple Go `c-shared` libraries in one process panic since Go 1.21 and the Go team closed the issue `not_planned`). GitHub does not allow opening pull requests against an archived repository, and no further upstream releases will occur.\n- **Prior maintainer stance and release topology**: Even before archival, `@asottile` declined Linux ARM64 wheels in `#155` ('sorry, maybe try piwheels'), and `.github/workflows/main.yml` only builds wheels for Windows (`windows-latest`), macOS arm64 (`macos-latest`), and macOS x86_64 (`macos-13`) via `asottile/workflows/.github/workflows/tox.yml@v1.8.1`; Linux `manylinux` wheels were never automated in CI.\n- **Why not `close`**: PyPI `dockerfile` 3.4.0 does not ship a `riscv64` wheel (only `manylinux_2_5_x86_64`, `macosx_13_0_x86_64`, `macosx_14_0_arm64`, `win_amd64`, and sdist), so `close` is not permitted by contract.\n- **Downstream coverage**: Because `3.4.0` is the final upstream release and RISE already builds and hosts `dockerfile-3.4.0-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` on `https://pypi.riseproject.dev/simple/dockerfile/` via `riseproject-dev/python-wheels` (`.github/workflows/build-dockerfile.yml`), `linux/riscv64` users are already served without any possible upstream action.",
+      "why": [
+        "Upstream `asottile-archive/dockerfile` was deprecated and archived read-only on 2025-01-20; no PRs can be merged and no new releases will be published.",
+        "Its build backend `asottile-archive/setuptools-golang` was also deprecated and archived on 2025-01-20 due to `golang/go#65050`.",
+        "Prior to archival, `@asottile` declined non-x86_64 Linux wheels (`#155`) and never automated Linux wheel builds in GitHub Actions.",
+        "RISE already builds and serves `dockerfile` 3.4.0 for `linux/riscv64` downstream on `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web via pi-web-access for announcements, blog posts, or deprecation notes on `asottile/dockerfile`, `setuptools-golang`, and `riscv64`."
+        },
+        "findings": "Web searches for `asottile/dockerfile` and `setuptools-golang` deprecation and `riscv64` support surfaced only the GitHub repositories, PyPI pages, `pkg.go.dev`, and package aggregators; the project has no dedicated blog or announcement feed.",
+        "justification": "Web discovery and repository metadata confirm `asottile-archive/dockerfile` has no project blog or announcement channel; deprecation was communicated solely via `README.md` and GitHub issue `#174`.",
+        "queries": [
+          "pi-web-access web_search: '\"asottile/dockerfile\" OR \"asottile-archive/dockerfile\" deprecated'",
+          "pi-web-access web_search: '\"asottile\" \"dockerfile\" riscv64 OR riscv'",
+          "pi-web-access web_search: '\"setuptools-golang\" deprecated OR archived'"
+        ],
+        "sources": [
+          {
+            "finding": "Deprecation was announced directly in `README.md` commit `9d535464` on 2025-01-20; web searches returned no project blog or separate release announcement channel.",
+            "url": "https://github.com/asottile-archive/dockerfile/commit/9d5354646df958b6987147d41a9075f3aa1dc319"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows (1 workflow: main.yml), composite action pre-test/action.yml, reusable workflow asottile/workflows@v1.8.1, historical migration from Azure Pipelines (#138), and workflow run list (0 retained runs)."
+        },
+        "findings": "CI consists of a single workflow `.github/workflows/main.yml` calling `asottile/workflows/.github/workflows/tox.yml@v1.8.1`, plus `.github/actions/pre-test/action.yml` which installs Go `>=1.22` via `actions/setup-go@v5`. There are no fork guards in `main.yml`. GitHub Actions builds wheel artifacts on tag pushes only for Windows (`windows-latest`), macOS arm64 (`macos-latest`), and macOS x86_64 (`macos-13`); `main-linux` runs tests on `ubuntu-latest` without `wheel-tags: true`, and Linux `manylinux` wheels were built manually with `setuptools-golang`. Zero workflow runs remain retained in Actions history.",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows, owner=asottile-archive, repo=dockerfile)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=asottile-archive, repo=dockerfile)",
+          "github-authenticated get_file_contents(owner=asottile, repo=workflows, path=.github/workflows/tox.yml, ref=refs/tags/v1.8.1)",
+          "Read fork/.github/workflows/main.yml, fork/.github/actions/pre-test/action.yml, and PR #138/#159/#186 diffs"
+        ],
+        "sources": [
+          {
+            "finding": "Calls `asottile/workflows/.github/workflows/tox.yml@v1.8.1` for `windows-latest`, `macos-latest`, `macos-13` (all `wheel-tags: true`) and `ubuntu-latest` (no `wheel-tags`), plus a `main-go` job on `ubuntu-latest`.",
+            "url": "https://github.com/asottile-archive/dockerfile/blob/main/.github/workflows/main.yml"
+          },
+          {
+            "finding": "Reusable workflow installs Python with `actions/setup-python@v4`, runs `.github/actions/pre-test`, executes `tox`, and on tags builds wheels with `pip wheel --no-deps` and uploads artifacts (no `cibuildwheel` or `auditwheel`).",
+            "url": "https://github.com/asottile/workflows/blob/v1.8.1/.github/workflows/tox.yml"
+          },
+          {
+            "finding": "PR `#138` (2022-12-30) migrated CI from Azure Pipelines to GitHub Actions; neither CI system ever built Linux manylinux wheels automatically.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/138"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and packaging files in the repository checkout and checked the archived setuptools-golang README and asottile/.github org defaults."
+        },
+        "findings": "The repository contains no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request template (and `asottile/.github` contains only `FUNDING.yml`). `README.md` is the sole documentation file and begins with an explicit `# DEPRECATED` notice explaining that multiple Go `c-shared` objects in a single process broke in Go 1.21 (`golang/go#65050`) with no intention to fix it. `asottile-archive/setuptools-golang/README.md` carries the exact same deprecation notice.",
+        "highlights": [
+          "`README.md` opens with `# DEPRECATED` (commit `9d535464`, 2025-01-20), citing Go's unsupported multiple `c-shared` libraries (`golang/go#65050`).",
+          "Its build backend `asottile-archive/setuptools-golang` was deprecated and archived on the same date with the same notice.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, PR template, or `docs/` directory exists in the repository."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.cfg, fork/setup.py, fork/tox.ini, fork/go.mod, fork/MANIFEST.in",
+          "github-authenticated get_file_contents(owner=asottile-archive, repo=setuptools-golang, path=README.md)",
+          "github-authenticated get_file_contents(owner=asottile, repo=.github, path=.github)"
+        ],
+        "sources": [
+          {
+            "finding": "Top of `README.md` (added in commit `9d535464` on 2025-01-20) displays `# DEPRECATED`, stating that multiple Go shared objects in a single process are not supported since Go 1.21 (`golang/go#65050`).",
+            "url": "https://github.com/asottile-archive/dockerfile/blob/main/README.md"
+          },
+          {
+            "finding": "Identical `# DEPRECATED` banner added on 2025-01-20 citing `golang/go#65050`; the build backend itself is archived and unmaintained.",
+            "url": "https://github.com/asottile-archive/setuptools-golang/blob/main/README.md"
+          },
+          {
+            "finding": "Declares `python_requires = >=3.9`, `setup_requires = setuptools-golang>=1.7.0`, no runtime `install_requires`, and MIT license.",
+            "url": "https://github.com/asottile-archive/dockerfile/blob/main/setup.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and checked projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `asottile/dockerfile` (or `dockerfile`) in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`. Only unrelated Docker reports (`docker.md`, `docker-official-images.md`) are present.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and inspecting `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report matches `dockerfile` or `asottile/dockerfile`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Listing of all 584 reports contains `docker.md` and `docker-official-images.md`, with no report for `dockerfile` or `asottile/dockerfile`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "No entry matching `dockerfile` or `asottile` appears in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repository files, GitHub Discussions setting, PyPI metadata, and web search results for any mailing list or forum."
+        },
+        "findings": "No mailing list, forum, or GitHub Discussions channel exists for `asottile-archive/dockerfile`; all project communication took place on GitHub issues and pull requests prior to archival.",
+        "justification": "Inspection of `README.md`, `setup.cfg`, PyPI metadata, and GitHub repository settings (`has_discussions: false`) confirms the project never operated a mailing list or external discussion forum.",
+        "queries": [
+          "Inspected README.md, setup.cfg, PyPI metadata, and GitHub repository settings (has_discussions=false)",
+          "pi-web-access web_search for '\"asottile/dockerfile\" OR \"asottile-archive/dockerfile\" deprecated'"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has `has_discussions: false`, `has_wiki: false`, and no mailing list or forum referenced in `README.md` or `setup.cfg`.",
+            "url": "https://github.com/asottile-archive/dockerfile"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review threads and maintainer comments across recent and platform-related PRs and issues (#202, #174, #158, #156, #155)."
+        },
+        "findings": "Anthony Sottile (`@asottile`) is the sole author, maintainer, and release owner of `dockerfile` (280+ commits, all merges, sole PyPI owner). His reviews are direct, minimal, and focused on root-cause fixes and clean test coverage (`#202`, `#158`). On Linux wheel distribution, he declined ARM64 Linux wheels (`#155`) and subsequently archived both `dockerfile` and `setuptools-golang` on 2025-01-20 (`#174`).",
+        "highlights": [
+          "Anthony Sottile (`@asottile`) is the sole maintainer and archived both `dockerfile` and `setuptools-golang` on 2025-01-20 (`#174`).",
+          "Even before archival, `@asottile` declined Linux ARM64 wheels (`#155`: 'sorry, maybe try piwheels') and did not automate Linux wheel builds in CI.",
+          "In code reviews (`#202`, `#158`), `@asottile` insisted on minimal root-cause changes and realistic tests."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments, get_comments) on #202, #158",
+          "github-authenticated issue_read(get_comments) on #155, #156, #174"
+        ],
+        "sources": [
+          {
+            "finding": "`@asottile` reviewed `#202` closely on structural correctness and test realism, requiring proper `Heredoc` structs and accurate test expectations before merging.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/202#pullrequestreview-2459837819"
+          },
+          {
+            "finding": "`@asottile` closed external Windows-wheel PR `#158` to fix the root cause in `setuptools-golang` and then added CI support himself in `#159`.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/158#issuecomment-1656743727"
+          },
+          {
+            "finding": "`@asottile` declined Linux ARM64 wheels ('sorry, maybe try piwheels'), showing reluctance to maintain additional Linux wheel architectures even before archival.",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/155#issuecomment-1630754152"
+          },
+          {
+            "finding": "`@asottile` formally closed `#174` on 2025-01-20 with 'archiving the project: closing this out'.",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/174#issuecomment-2603209716"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Releases/tags, PyPI JSON for dockerfile 3.4.0 and setuptools-golang 2.9.0, RISE PyPI simple index, Go module proxy, and downstream python-wheels metadata."
+        },
+        "findings": "Upstream publishes releases to PyPI manually (no publish workflow in GitHub Actions and zero GitHub Releases). PyPI `dockerfile` 3.4.0 has `cp39-abi3` wheels for `x86_64` Linux, `x86_64`/`arm64` macOS, and `amd64` Windows, plus an sdist, with no `riscv64` wheel. Because upstream is archived, 3.4.0 is the final upstream release. RISE already publishes a working `riscv64` wheel (`dockerfile-3.4.0-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`) on `pypi.riseproject.dev`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/dockerfile/3.4.0/json)",
+          "pi-web-access fetch_content(https://pypi.org/pypi/setuptools-golang/2.9.0/json)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/dockerfile/)",
+          "pi-web-access fetch_content(https://proxy.golang.org/github.com/asottile/dockerfile/@v/list)",
+          "github-authenticated list_releases and list_tags on asottile-archive/dockerfile",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, docs/packages/dockerfile.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is 3.4.0 (2025-01-04) with 4 wheels (`manylinux_2_5_x86_64`, `macosx_13_0_x86_64`, `macosx_14_0_arm64`, `win_amd64`, all `cp39-abi3`) and 1 sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/dockerfile/3.4.0/json"
+          },
+          {
+            "finding": "RISE index publishes `dockerfile-3.4.0-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` (uploaded 2026-10-02, `data-requires-python=\">=3.9\"`).",
+            "url": "https://pypi.riseproject.dev/simple/dockerfile/"
+          },
+          {
+            "finding": "Confirms downstream RISE release tag `dockerfile-v3.4.0-20261002100301` and sha256 `fedfe31f27bbb5527dcaede8f3547d7e3635ebd287b4b4310ba87a2e13c8454d`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dockerfile.yaml"
+          },
+          {
+            "finding": "Go module proxy lists versions up to `v3.1.0+incompatible`; GitHub has tags up to `v3.4.0` and zero GitHub Releases.",
+            "url": "https://proxy.golang.org/github.com/asottile/dockerfile/@v/list"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all history.json conversation entries (5 items, 0 comments), and verified live issue comments via github-authenticated."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#159` was filed by `@luhenry` (command authority) on 2026-11-30 and labeled `upstreaming-request` on 2026-12-21. It has zero comments, zero prior plans, and zero prior attempts in `history.json`. It identifies `dockerfile` 3.4.0 as a Level-0 candidate whose build (`setuptools>=40.8.0`) and test (`pytest`) dependencies are on PyPI, and links the working downstream `cibuildwheel` recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=159)",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=159)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (authority) as a Level-0 riscv64 upstreaming candidate for `asottile/dockerfile` (package `dockerfile`, version 3.4.0) with no comments and no prior plans or attempts.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/159"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `dockerfile` 3.4.0 as `cp312-abi3-manylinux_riscv64` with Go 1.26.8, disables `abi3audit` due to Go c-shared `PyDockerfile_*` exports, and tests with `pytest` on cp312-cp314.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dockerfile.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 17 issues ever opened in asottile-archive/dockerfile (all closed, 0 open), searched for RISC-V and architecture/wheel terms, and read all platform/wheel and archival discussions in full."
+        },
+        "findings": "There are zero RISC-V or `riscv64` issues across all 17 historical issues in `asottile-archive/dockerfile`. All issues are closed and locked because the repository is archived. Prior platform issues show that `@asottile` explicitly declined Linux ARM64 wheels (`#155`, 'sorry, maybe try piwheels') and closed Alpine/musl support (`#113`), while closing `#174` on 2025-01-20 with 'archiving the project: closing this out'.",
+        "queries": [
+          "github-authenticated list_issues(owner=asottile-archive, repo=dockerfile, perPage=100) [all 17 issues, hasNextPage=false]",
+          "github-authenticated search_issues(owner=asottile-archive, repo=dockerfile, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=asottile-archive, repo=dockerfile, query='arm64 aarch64 architecture wheel manylinux')",
+          "github-authenticated issue_read(get, get_comments) on #155, #113, #156, #174 and golang/go#65050"
+        ],
+        "sources": [
+          {
+            "finding": "On 2025-01-20, `@asottile` closed `#174` with the comment 'archiving the project: closing this out', confirming archival of the repository.",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/174#issuecomment-2603209716"
+          },
+          {
+            "finding": "When asked to add Linux ARM64 wheels in `#155` (2023-07-11), `@asottile` declined and closed the issue with 'sorry, maybe try piwheels'.",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/155#issuecomment-1630754152"
+          },
+          {
+            "finding": "Alpine Linux (musl) support request `#113` was closed due to Go shared-library relocation/segfault failures on musl (`golang/go#13492`).",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/113"
+          },
+          {
+            "finding": "Windows wheel request `#156` led `@asottile` to test CI builds in `#157` and later enable Windows wheels via `#159` and `abi3` tags via `#166`.",
+            "url": "https://github.com/asottile-archive/dockerfile/issues/156"
+          },
+          {
+            "finding": "Cited by `@asottile` in `README.md` as the deprecation trigger: loading multiple Go `c-shared` libraries in one process panics since Go 1.21 and was closed `not_planned`.",
+            "url": "https://github.com/golang/go/issues/65050"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Paginated through all 188 pull requests in asottile-archive/dockerfile (100 on page 1, 88 on page 2, 0 on page 3), searched for RISC-V terms, and inspected key recent and CI/wheel PRs."
+        },
+        "findings": "Zero pull requests mention RISC-V or `riscv64` across all 188 PRs in repository history. The repository is archived and cannot accept new pull requests. Most PRs were automated `[pre-commit.ci]` updates or `@asottile`'s own maintenance changes; external PRs were rare (`#202`, `#158`, `#173`, `#49`, `#32`).",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=asottile-archive, repo=dockerfile, state=all, perPage=100, page=1..3) [all 188 PRs enumerated]",
+          "github-authenticated search_pull_requests(owner=asottile-archive, repo=dockerfile, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read on #202, #204, #186, #166, #159, #158, #157, #138"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#186` (2024-04-30) by `@asottile` added `main-macos-intel` (`macos-13`) once `macos-latest` moved to arm64, demonstrating the native-runner-per-OS/arch CI pattern.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/186"
+          },
+          {
+            "finding": "PR `#159` (2023-07-29) by `@asottile` added `main-windows` (`windows-latest`, `wheel-tags: true`) after closing external PR `#158` to fix the root cause in `setuptools-golang`.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/159"
+          },
+          {
+            "finding": "PR `#202` by `@sebastian-echeverria` upgraded `moby/buildkit` to `v0.12.5` and added heredoc parsing; it was the last feature PR merged before archival.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/202"
+          },
+          {
+            "finding": "PR `#204` (2025-01-04) by `@asottile` bumped `asottile/workflows` to `v1.8.1` right before tagging `v3.4.0`.",
+            "url": "https://github.com/asottile-archive/dockerfile/pull/204"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project metadata (GitHub repo, setup.cfg, PyPI JSON, README.md) and pkg.go.dev."
+        },
+        "findings": "The project has no dedicated website; all authoritative metadata (`setup.cfg`, PyPI `project_urls`, GitHub repository settings) points directly to the GitHub repository, and `README.md` links only to `godoc.org` (redirecting to `pkg.go.dev`).",
+        "justification": "Authoritative metadata in `setup.cfg`, PyPI `project_urls`, and the GitHub repository confirms `asottile-archive/dockerfile` has no standalone project website beyond GitHub, PyPI, and `pkg.go.dev`.",
+        "queries": [
+          "Inspected setup.cfg url, PyPI project_urls, GitHub repo metadata, and README.md links",
+          "pi-web-access fetch_content(https://pkg.go.dev/github.com/asottile/dockerfile)"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub repository metadata has no separate homepage URL; `setup.cfg` and PyPI `project_urls` point only to `https://github.com/asottile/dockerfile`.",
+            "url": "https://github.com/asottile-archive/dockerfile"
+          },
+          {
+            "finding": "Auto-generated Go package documentation page mirroring the repository README; no separate project website exists.",
+            "url": "https://pkg.go.dev/github.com/asottile/dockerfile"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`asottile-archive/dockerfile` (formerly `asottile/dockerfile`) is a Python C/Go extension and Go library wrapping `github.com/moby/buildkit`'s Dockerfile parser, compiled as a Go `c-shared` library via `setuptools-golang`. Its latest PyPI release (`3.4.0`, published 2025-01-04) ships `cp39-abi3` wheels for `manylinux_2_5_x86_64`, `macosx_13_0_x86_64`, `macosx_14_0_arm64`, and `win_amd64`, plus an sdist, with no `linux/riscv64` wheel.\n\nOn 2025-01-20, sole maintainer Anthony Sottile (`@asottile`) deprecated and archived both `asottile-archive/dockerfile` (commit `9d5354646df958b6987147d41a9075f3aa1dc319`) and its build backend `asottile-archive/setuptools-golang` because loading multiple Go `c-shared` libraries in one process is unsupported and panics since Go 1.21 (`golang/go#65050`, closed `not_planned`). Even before archival, `@asottile` declined non-x86_64 Linux wheels (`#155`) and never automated Linux wheel publication in GitHub Actions. Because the upstream repository is read-only and will not accept PRs or publish new releases, this contribution is parked. RISE already builds and serves `dockerfile-3.4.0-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` downstream on `pypi.riseproject.dev`.",
+    "tracking_issue_description_digest": "f327cd5bfa5215aa0c26c70631f2e6f30a04875da40577acc018e75dff8d3190"
+  },
+  "digests": {
+    "artifact": "sha256:764e8596e9b6ec0ab04bfb7c625a4aff399cc3129ecc1096da88af2e2ba5d039"
+  },
+  "evidence_id": "plan-asottile--dockerfile--159-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park: upstream asottile-archive/dockerfile and its build backend asottile-archive/setuptools-golang were deprecated and archived read-only on 2025-01-20 due to golang/go#65050, so no upstream PR or PyPI release is possible. PyPI 3.4.0 lacks a riscv64 wheel (so close is inapplicable), while RISE already serves a working riscv64 wheel downstream on pypi.riseproject.dev."
+}

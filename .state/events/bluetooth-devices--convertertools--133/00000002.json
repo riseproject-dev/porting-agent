@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T16:15:02.490766+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "fork": "riseproject-upstreaming/convertertools",
+    "from_state": "queued.provisioning",
+    "head": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50843087094
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
