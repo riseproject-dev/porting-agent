@@ -1073,22 +1073,22 @@ PIPELINE_VERBS: dict[str, str] = {
     # The Result of a patch task: pushed and accepted, pushed and rejected by
     # a check made after the push, rejected with nothing pushed, or no longer
     # applicable to the fork head.
-    "record_pushed_patch": "pipeline.reconcile",
-    "reject_pushed_patch": "pipeline.reconcile",
-    "reject_patch_proposal": "pipeline.reconcile",
-    "discard_stale_patch": "pipeline.reconcile",
+    "record_pushed_patch": "pipeline.tick",
+    "reject_pushed_patch": "pipeline.tick",
+    "reject_patch_proposal": "pipeline.tick",
+    "discard_stale_patch": "pipeline.tick",
     # A failure the repair worker reports not caused by the patch, once the
     # worker run reran the failed jobs on the exact head and read the new
     # attempt back (or found nothing to rerun).
-    "request_ci_rerun": "pipeline.reconcile",
+    "request_ci_rerun": "pipeline.tick",
     # The worker answered every question its task carried, changed nothing,
     # and its run posted the answers on the development PR.
-    "answer_feedback": "pipeline.reconcile",
+    "answer_feedback": "pipeline.tick",
     # The wait for a human once `failed_tasks` is spent: where a task is
     # due, and for a task whose run ended without a usable Result.
     "exhaust_failed_tasks": "pipeline.steps.decide",
     # A worker Result that matches no request of the record, in any state.
-    "record_late_effect": "pipeline.reconcile",
+    "record_late_effect": "pipeline.tick",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
     # where a task is due.
     "begin_provisioning": "pipeline.steps.decide",
@@ -1107,12 +1107,12 @@ PIPELINE_VERBS: dict[str, str] = {
     # failure of the pipeline, once the pipeline code changed (or a human
     # launched the controller): nothing is charged.
     "reallocate_after_pipeline_failure": "pipeline.steps.decide",
-    "reject_plan": "pipeline.reconcile",
+    "reject_plan": "pipeline.tick",
     # The verified plan decides: development on a new fork or on the
     # recorded one, a park, or a close.
-    "admit_development": "pipeline.reconcile",
-    "park_planning": "pipeline.reconcile",
-    "close_planning": "pipeline.reconcile",
+    "admit_development": "pipeline.tick",
+    "park_planning": "pipeline.tick",
+    "close_planning": "pipeline.tick",
     # The submission command, the stop and resume commands, and refresh, on a
     # record in a state of the table, and the controller's own stops.
     "submit_upstream": "pipeline.steps.decide",
@@ -1136,7 +1136,7 @@ PIPELINE_VERBS: dict[str, str] = {
     # The reminder of a pending human step.
     "record_reminder": "pipeline.steps.decide",
     # The stop after an unexpected error while one contribution was processed.
-    "pause_on_processing_error": "pipeline.reconcile",
+    "pause_on_processing_error": "pipeline.tick",
     # The intake label removed from a request that has not started.
     "withdraw_request": "pipeline.steps.decide",
     "withdraw_deleted_issue": "pipeline.steps.decide",
@@ -1167,8 +1167,8 @@ PIPELINE_VERBS: dict[str, str] = {
     # `task_total` where it is due, its Results, which the trusted checks
     # decide, and a rewrite whose artifact expired.
     "request_submission_rewrite": "pipeline.steps.decide",
-    "accept_submission_rewrite": "pipeline.reconcile",
-    "reject_submission_rewrite": "pipeline.reconcile",
+    "accept_submission_rewrite": "pipeline.tick",
+    "reject_submission_rewrite": "pipeline.tick",
     "expire_submission_rewrite": "pipeline.steps.decide",
     # The handoff effects the controller makes itself (``effects``): the
     # upstream branch and the submission package, each taken on its
@@ -1190,11 +1190,11 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_upstream_ci_pass": "pipeline.observe_ci",
     "record_merge": "pipeline.observe_ci",
     "record_pr_closed_unmerged": "pipeline.observe_ci",
-    "record_pushed_revision": "pipeline.reconcile",
-    "reject_pushed_revision": "pipeline.reconcile",
-    "replan_revision": "pipeline.reconcile",
-    "require_reviewer_answer": "pipeline.reconcile",
-    "require_clarification": "pipeline.reconcile",
+    "record_pushed_revision": "pipeline.tick",
+    "reject_pushed_revision": "pipeline.tick",
+    "replan_revision": "pipeline.tick",
+    "require_reviewer_answer": "pipeline.tick",
+    "require_clarification": "pipeline.tick",
     # The official release, by observation (`release.decide` decides the row).
     "record_release_incomplete": "pipeline.observe_ci",
     "require_release_intervention": "pipeline.observe_ci",
@@ -1422,7 +1422,7 @@ def preconditions(record: dict, verb: str, *, policy: dict, now: str,
 # which cannot take the row the reconciler takes later, the fold of a
 # patch Result, which chooses its row by it, and the observation of
 # interrupted CI, which takes no row while no completed run can be rerun.
-ROW_QUERY_SITES = frozenset({("ci_rerun", "preflight"), ("reconcile", "fold_patch_result"),
+ROW_QUERY_SITES = frozenset({("ci_rerun", "preflight"), ("tick", "fold_patch_result"),
                              ("observe_ci", "_rerun_interrupted")})
 
 
@@ -2171,31 +2171,31 @@ handles("observe_ci", "_observe_release", ("require_release_intervention", "veri
         _ALL_BUG, PAUSED=SKIP)
 
 # reconcile: Results, receipts and the recovery of a task.
-handles("reconcile", "_reject_plan", "reject_plan", D_RESULT)
-handles("reconcile", "fold_plan",
+handles("tick", "_reject_plan", "reject_plan", D_RESULT)
+handles("tick", "fold_plan",
         ("close_planning", "park_planning", "admit_development"), D_RESULT)
-handles("reconcile", "fold_submission_rewrite",
+handles("tick", "fold_submission_rewrite",
         ("accept_submission_rewrite", "reject_submission_rewrite"), D_RESULT)
 # The first pushed patch is folded once its development PR is open
 # (`development.waiting_ci` requires it): a Result refused for want of the
 # PR is deferred in `development.agent_running`, and a bug elsewhere.
-handles("reconcile", "fold_patch_result", "record_pushed_patch", D_RESULT,
+handles("tick", "fold_patch_result", "record_pushed_patch", D_RESULT,
         GUARD_UNMET=SKIP)
-handles("reconcile", "fold_patch_result",
+handles("tick", "fold_patch_result",
         ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
          "discard_stale_patch", "replan_revision", "request_ci_rerun", "record_pushed_revision",
          "require_reviewer_answer", "require_clarification", "answer_feedback"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.
-handles("reconcile", "tick", "pause_on_processing_error", dict.fromkeys(Refusal, SKIP))
+handles("tick", "tick", "pause_on_processing_error", dict.fromkeys(Refusal, SKIP))
 # The controller's resume of its own stop waits while the code is unchanged
 # (`fact_missing`), a task is requested (`fenced`), or the stop is stale or
 # not its own (`guard_unmet`).
-handles("reconcile", "_resume_after_error", "resume_pause", D_TICK)
+handles("tick", "_resume_after_error", "resume_pause", D_TICK)
 # A heal is not taken from a paused record (the first tick after the resume
 # heals it), nor the stop from one that is already stopped or terminal.
-handles("reconcile", "_heal_invariant", "record_pr_mismatch", D_OBS)
-handles("reconcile", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
+handles("tick", "_heal_invariant", "record_pr_mismatch", D_OBS)
+handles("tick", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
         PAUSED=SKIP, GUARD_UNMET=SKIP)
 # controller: the tick, the commands, and the rows of its own effects.
 handles("decide", "_bind_source", "pause_on_identity_change", D_OBS)

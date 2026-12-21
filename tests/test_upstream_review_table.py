@@ -25,10 +25,12 @@ from pipeline import (
     commands,
     engine,
     lifecycle,
-    reconcile,
     release,
     schemas,
     status_ledger,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from scripts import review_response
 from tests import helpers
@@ -81,7 +83,7 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
          audited=None, comments=(), slots=False, snap=None):
     evidence = dict(evidence or {})
     evidence.update({c["evidence_id"]: c for c in contracts})
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, evidence, audited or {})
+    snapshot = tick_module.Snapshot({"c": copy.deepcopy(rec)}, {}, evidence, audited or {})
     reads = []
 
     def upstream_pull(_api, _record):
@@ -106,7 +108,7 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
                        side_effect=lambda _api, _repo, version, _sha: (contains or {}).get(version)), \
             contextlib.redirect_stderr(io.StringIO()), \
             (contextlib.nullcontext() if slots else helpers.no_allocation()):
-        out = reconcile.tick(helpers.NoReadApi(), snapshot,
+        out = tick_module.tick(helpers.NoReadApi(), snapshot,
                              policy=POLICY, now=now,
                              publications=list(publications), comments=list(comments),
                              observe=True,
@@ -401,13 +403,13 @@ class TestObservation(unittest.TestCase):
         parked = contribution(phase="parked", activity="idle", parked_reason="x",
                               previous_phase="upstream_review",
                               upstream_pr=copy.deepcopy(UPSTREAM_PR))
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {})
+        snapshot = tick_module.Snapshot({"c": copy.deepcopy(parked)}, {}, {})
         abandon = {"issue_number": 12, "comment": {"id": 902, "user": dict(OWNER),
                                                    "body": '/upstreaming abandon reason="gone"'}}
         with mock.patch("pipeline.observe_ci.collect.upstream_pull",
                         side_effect=collect.CollectError("GET pulls/9: HTTP 404")), \
                 contextlib.redirect_stderr(io.StringIO()):
-            out = reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T, publications=[],
+            out = tick_module.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T, publications=[],
                                  comments=[abandon],
                                  observe=True, task_runs=[])
         self.assertEqual(out.failures, [])

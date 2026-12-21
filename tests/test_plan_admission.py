@@ -20,10 +20,12 @@ from pipeline import (
     commands,
     engine,
     lifecycle,
-    reconcile,
     schemas,
     status_ledger,
     tasks,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from tests import helpers
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
@@ -110,7 +112,7 @@ class Reader:
 
 
 def fold(record, research, pypi=None):
-    return reconcile.apply_publication(record, result(record, research), now=NOW,
+    return tick_module.apply_publication(record, result(record, research), now=NOW,
                                        policy=POLICY, worker_run_id="77",
                                        pypi=pypi or Reader())
 
@@ -125,8 +127,8 @@ def reject_then_wait(case, record, research, pypi=None):
     case.assertEqual(verb_of(staged), "reject_plan")
     case.assertEqual((engine.state_key(rejected), rejected["budget"]["failed_tasks"]),
                      ("planning.idle", limit))
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {})
-    out = reconcile.tick(None, snapshot, policy=POLICY,
+    snapshot = tick_module.Snapshot({"c": copy.deepcopy(rejected)}, {}, {})
+    out = tick_module.tick(None, snapshot, policy=POLICY,
                          now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                          publications=[],
                          observe=False, task_runs=[])
@@ -292,7 +294,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
         committed = {"review-1": {"evidence_id": "review-1", "kind": "human_relay"},
                      "series-requirements-2-aaaa": {"evidence_id": "series-requirements-2-aaaa",
                                                     "kind": "series_requirements"}}
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             record, result(record, copy.deepcopy(DECISIONS["develop"])), now=NOW, policy=POLICY,
             worker_run_id="77", pypi=Reader(), evidence=committed)
         self.assertEqual(verb_of(staged), "admit_development")
@@ -302,7 +304,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                          ["series-requirements-2-aaaa"])
         # With nothing superseded the pending feedback is kept and unnamed.
         record["pending_feedback_evidence_ids"] = ["review-1"]
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             record, result(record, copy.deepcopy(DECISIONS["develop"])), now=NOW, policy=POLICY,
             worker_run_id="77", pypi=Reader(), evidence=committed)
         self.assertEqual(new["pending_feedback_evidence_ids"], ["review-1"])
@@ -353,7 +355,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
             phase, activity = state.split(".")
             moved = dict(record, phase=phase, activity=activity)
             with self.subTest(state=state), self.assertRaises(engine.TransitionError):
-                reconcile.fold_plan(moved, result(moved, DECISIONS["develop"]), now=NOW,
+                tick_module.fold_plan(moved, result(moved, DECISIONS["develop"]), now=NOW,
                                        policy=POLICY, worker_run_id="77")
 
     def test_the_ledger_states_what_each_decision_did(self):
@@ -554,8 +556,8 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         publication = result(record, copy.deepcopy(DECISIONS["close"]))
 
         def tick(reader):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
-            return reconcile.tick(None, snapshot, policy=POLICY,
+            snapshot = tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {})
+            return tick_module.tick(None, snapshot, policy=POLICY,
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
                                   observe=False, task_runs=[], 
@@ -598,8 +600,8 @@ class TestOverrideEndToEnd(unittest.TestCase):
 
     def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00",
              api=None, provision=None):
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
-        out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
+        snapshot = tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {})
+        out = tick_module.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments), observe=False,
                              task_runs=[], provision=helpers.provisions(provision),
                              upstream_snapshots={"example/proj": SOURCE})

@@ -8,7 +8,7 @@ from __future__ import annotations
 import unittest
 from datetime import datetime, timezone
 
-from pipeline import reconcile
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests.helpers import contribution, policy
 from tests.test_plan_gate import plan
@@ -36,8 +36,8 @@ def planning(n: int) -> tuple[dict, dict]:
 
 
 def tick(records: dict, pubs: list[dict]):
-    snap = reconcile.Snapshot(contributions=records, consumed={}, evidence={})
-    return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs, observe=False)
+    snap = tick_module.Snapshot(contributions=records, consumed={}, evidence={})
+    return tick_module.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs, observe=False)
 
 
 def committed(out) -> dict[str, dict]:

@@ -12,7 +12,8 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import collect, engine, lifecycle, provisioning, reconcile
+from pipeline import collect, engine, lifecycle, provisioning
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
@@ -541,8 +542,8 @@ class TestProvisioning(unittest.TestCase):
         plan = provisioning.create_or_reuse(api, api, provisioning.preflight(api, rec, OPEN))
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
-        snap = reconcile.Snapshot({"c": rec}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(outcome))
+        snap = tick_module.Snapshot({"c": rec}, {}, {})
+        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(outcome))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
                            "failure": None, "folded": True}])
@@ -672,8 +673,8 @@ class TestOutcomes(unittest.TestCase):
             outcome = provisioning.failure_outcome(plan, error)
         self.assertEqual((outcome["status"], outcome["failure"]), ("failed", "branch_conflict"))
         self.assertIn("not moved", outcome["reason"])
-        snap = reconcile.Snapshot({"c": rec}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
+        snap = tick_module.Snapshot({"c": rec}, {}, {})
+        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(outcome), observe=False)
         [event] = [r for k, r in result.staged if k == "events"]

@@ -9,7 +9,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import canary, intake, reconcile, state
+from pipeline import canary, intake, state
+from pipeline import tick as tick_module
 from tests.helpers import NOW, OWNER, SHA_C, STRANGER, policy
 
 ROOT = Path(__file__).parents[1]
@@ -78,8 +79,8 @@ class TestCanonicalIssueBody(unittest.TestCase):
 
     def test_reconciliation_accepts_and_durably_freezes_issue_one(self):
         issue = canonical_issue()
-        snapshot = reconcile.Snapshot({}, {}, {})
-        result = reconcile.tick(
+        snapshot = tick_module.Snapshot({}, {}, {})
+        result = tick_module.tick(
             None,
             snapshot,
             policy=self.policy,
@@ -131,9 +132,9 @@ class TestCanonicalIssueBody(unittest.TestCase):
                         "sha": SHA_C, "commit": {"tree": {"sha": SHA_C}}, "parents": []}}
                 raise AssertionError(path)
 
-        later = reconcile.tick(
+        later = tick_module.tick(
             ForkApi(),
-            reconcile.Snapshot({record["contribution_id"]: record}, {}, {}),
+            tick_module.Snapshot({record["contribution_id"]: record}, {}, {}),
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
             publications=[],

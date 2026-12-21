@@ -18,6 +18,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "pytest>=9.2.0",
+  "pytest-xdist>=3.9.0",
   "ruff>=0.15.0",
 ]
 
@@ -33,3 +35,11 @@ select = ["E", "F", "I", "UP"]
 # The migrated proven implementation intentionally retains compact fixture and
 # table formatting. Milestone 2 lint focuses on imports and executable defects.
 ignore = ["E401", "E501", "E702", "E731", "UP017", "UP033", "UP035"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Only `test_*` functions are tests, as with unittest: a helper named
+# `testing` is not collected.
+python_functions = ["test_*"]
+# The tests run in parallel, one worker per CPU (pytest-xdist).
+addopts = ["-n", "auto"]

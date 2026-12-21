@@ -12,8 +12,9 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-from pipeline import collect, commands, engine, reconcile, schemas
+from pipeline import collect, commands, engine, schemas
 from pipeline import lifecycle as lc
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
@@ -376,7 +377,7 @@ class TestProvisioningReadback(unittest.TestCase):
     def test_the_read_is_of_the_fork_of_the_bound_upstream(self):
         rec = provisioning_record()
         api = self.Api()
-        out = reconcile.read_provision(api, self.reported(rec), rec)
+        out = tick_module.read_provision(api, self.reported(rec), rec)
         self.assertEqual(out["read"], {"repository_id": 2, "name": FORK, "parent_id": 1,
                                        "head_sha": SHA_C})
         self.assertEqual(api.calls, [f"/repos/{FORK}", f"/repos/{FORK}/branches/riscv64-dev"])
@@ -384,22 +385,22 @@ class TestProvisioningReadback(unittest.TestCase):
     def test_a_failed_read_or_a_failed_pass_adds_no_read(self):
         rec = provisioning_record()
         for missing in ((f"/repos/{FORK}",), ("/branches/riscv64-dev",)):
-            out = reconcile.read_provision(self.Api(missing=missing), self.reported(rec), rec)
+            out = tick_module.read_provision(self.Api(missing=missing), self.reported(rec), rec)
             self.assertNotIn("read", out)
         for status, failure in (("failed", "settings"), ("temporary", "read")):
             api = self.Api()
             reported = self.reported(rec, status=status, failure=failure)
-            self.assertEqual(reconcile.read_provision(api, reported, rec), reported)
+            self.assertEqual(tick_module.read_provision(api, reported, rec), reported)
             self.assertEqual(api.calls, [])
 
     def reconcile_tick(self, rec, api, provision):
-        snap = reconcile.Snapshot({"c": rec}, {}, {})
+        snap = tick_module.Snapshot({"c": rec}, {}, {})
         original = collect.repository
         try:
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}
             if not isinstance(provision, dict) or "contribution_id" in provision:
                 provision = helpers.provisions(provision)
-            return reconcile.tick(api, snap, policy=POLICY, now=T, publications=[], provision=provision,
+            return tick_module.tick(api, snap, policy=POLICY, now=T, publications=[], provision=provision,
                                   observe=False)
         finally:
             collect.repository = original

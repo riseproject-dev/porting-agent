@@ -16,7 +16,8 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from pipeline import app_token, effects, provisioning, reconcile, status_ledger, tokens
+from pipeline import app_token, effects, provisioning, status_ledger, tokens
+from pipeline import tick as tick_module
 from pipeline.common import CONTROL_REPO, FORK_ORG
 from tests import helpers
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
@@ -184,8 +185,8 @@ class TestRun(unittest.TestCase):
         done = Pass(api, rec)
         self.assertEqual((done.outcome["status"], done.outcome["replaced_head"], api.head),
                          ("provisioned", SHA_B, SHA_C))
-        snap = reconcile.Snapshot({"c": rec}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
+        snap = tick_module.Snapshot({"c": rec}, {}, {})
+        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(done.outcome), observe=False)
         event = [r for k, r in result.staged if k == "events"][0]
@@ -246,8 +247,8 @@ class TestRun(unittest.TestCase):
         rec = request()
         api = Api(exists=False)
         outcome = Pass(api, rec).outcome
-        snap = reconcile.Snapshot({"c": rec}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
+        snap = tick_module.Snapshot({"c": rec}, {}, {})
+        result = tick_module.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
                                 provision=helpers.provisions(outcome), observe=False)
         self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0], "provision_fork")
@@ -257,13 +258,13 @@ class TestRun(unittest.TestCase):
 
 
 class TestReconcilerPass(unittest.TestCase):
-    """``reconcile.provisioning_pass``: with what the pass runs."""
+    """``tick.provisioning_pass``: with what the pass runs."""
 
     def run_pass(self, env, api, records=None, **patches):
-        snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {})
+        snap = tick_module.Snapshot({"c": request()} if records is None else records, {}, {})
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
-            out = reconcile.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
+            out = tick_module.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
             return next(iter(out.values()), None), dict(os.environ)
 
     def test_the_tokens_are_minted_from_the_fork_organization_app_only(self):
@@ -292,7 +293,7 @@ class TestReconcilerPass(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
     def test_the_effects_pass_gets_the_minter_and_the_issue_token_it_is_given(self):
-        snap = reconcile.Snapshot({"c": request()}, {}, {"e": {"evidence_id": "e"}})
+        snap = tick_module.Snapshot({"c": request()}, {}, {"e": {"evidence_id": "e"}})
         now = datetime.fromisoformat(NOW)
         calls = []
 
@@ -308,7 +309,7 @@ class TestReconcilerPass(unittest.TestCase):
                     mock.patch.dict(os.environ, dict(TRUSTED, **OTHER_TOKENS), clear=True), \
                     mock.patch.object(status_ledger, "Api", lambda token: ("issues", token)), \
                     mock.patch.object(effects, "run", run):
-                out = reconcile.effects_pass("reader", snap, OPEN, mint, issue_token, now)
+                out = tick_module.effects_pass("reader", snap, OPEN, mint, issue_token, now)
             self.assertEqual(out, {"c": {"effect": "none"}})
             reader, records, evidence, policy_, minter, at, issue_api = calls.pop()
             self.assertEqual((reader, records, evidence, policy_, at),

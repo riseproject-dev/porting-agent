@@ -12,7 +12,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pipeline import reconcile, tasks
+from pipeline import tasks
+from pipeline import tick as tick_module
 from pipeline.common import load_policy
 from pipeline.steps import decide as controller
 from tests.helpers import contribution, policy
@@ -73,10 +74,10 @@ class TestParallelTasks(unittest.TestCase):
                          "worker_run_id": str(500 + n), "publication_artifact_id": 20 + n,
                          "plan": research, "proposal": {"diagnosis": "Bounded wheel work."},
                          "artifact": {"digest": "sha256:" + str(n) * 64}})
-        snap = reconcile.Snapshot(contributions={f"c{i}": claimed[cid]
+        snap = tick_module.Snapshot(contributions={f"c{i}": claimed[cid]
                                                  for i, cid in enumerate(sorted(selected))},
                                   consumed={}, evidence={})
-        out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs, observe=False)
+        out = tick_module.tick(None, snap, policy=pol, now=T, publications=pubs, observe=False)
         folded = {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}
         # Each plan admits development on the fork its record names, and the
         # patch task of each is requested in the same tick.

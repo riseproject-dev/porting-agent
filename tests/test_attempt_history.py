@@ -15,7 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline import ci_logs, collect, reconcile, state, task_history, worker_report
+from pipeline import ci_logs, collect, state, task_history, worker_report
+from pipeline import tick as tick_module
 from pipeline.common import canonical_json
 from tests import test_development_table as dev
 from tests import test_late_results as late
@@ -129,12 +130,12 @@ class TestEveryReportIsStored(unittest.TestCase):
         pub = with_report(rec, late.publication(rec, "rejected_validation"))
         pub["task"]["revision"] = rec["revision"] + 5
         details: dict = {}
-        [(kind, evidence)] = reconcile.late_report_evidence(
+        [(kind, evidence)] = tick_module.late_report_evidence(
             rec, pub, now=NOW, policy=POLICY, known={}, details=details)
         self.assertEqual(kind, "evidence")
         self.assertEqual(evidence["data"]["verb"], "record_late_effect")
         self.assertEqual(details["report_evidence_id"], evidence["evidence_id"])
-        self.assertEqual(reconcile.late_report_evidence(
+        self.assertEqual(tick_module.late_report_evidence(
             rec, pub, now=NOW, policy=POLICY, known={evidence["evidence_id"]: evidence},
             details={}), [])
 
@@ -142,7 +143,7 @@ class TestEveryReportIsStored(unittest.TestCase):
         rec = late.running("planning")
         pub = late.publication(rec, "planning_without_plan")
         pub["task"]["task"] = "planning"
-        _new, staged = reconcile.apply_publication(rec, pub, now=NOW, policy=POLICY,
+        _new, staged = tick_module.apply_publication(rec, pub, now=NOW, policy=POLICY,
                                                    worker_run_id="555")
         [evidence] = stored(staged)
         self.assertEqual(evidence["data"]["verb"], "reject_plan")
@@ -156,7 +157,7 @@ class TestEveryReportIsStored(unittest.TestCase):
             (run / "outcome.json").write_text(json.dumps({"status": "rejected"}))
             big = SERIES + "+" + "z" * (6 * worker_report.MAX_SERIES_BYTES)
             (run / "patches.mbox").write_text(big)
-            [outcome] = reconcile._publication_outcomes(tmp)
+            [outcome] = tick_module._publication_outcomes(tmp)
         kept = outcome["patch_series"]
         self.assertEqual(kept["bytes"], len(big))
         self.assertEqual(kept["sha256"], hashlib.sha256(big.encode()).hexdigest())

@@ -28,9 +28,11 @@ from pipeline import (
     engine,
     lifecycle,
     observe_ci,
-    reconcile,
     schemas,
     task_history,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from pipeline.steps import decide as controller
 from scripts import ci_rerun
@@ -74,7 +76,7 @@ def running(**fields):
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
          now=T, evidence=None, runs=(), queue=None, pull=None, ci=None,
          lost=(), cancels=None, api=None, effect_outcomes=None, provision=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, dict(evidence or {}))
+    snapshot = tick_module.Snapshot({"c": copy.deepcopy(rec)}, {}, dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
     # without a Result; without it or ``runs`` the runs are not listed.
     task_runs, readings = None, {}
@@ -103,10 +105,10 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
             mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
             mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
-            mock.patch("pipeline.reconcile.read_provision",
+            mock.patch("pipeline.tick.read_provision",
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
-        return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
+        return tick_module.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications), observe=observe,
                               task_runs=task_runs, run_readings=readings,
                               effect_outcomes=effect_outcomes, provision=helpers.provisions(provision))
@@ -172,7 +174,7 @@ class TestPatchResults(unittest.TestCase):
                 result = (pushed(rec) if name == "pushed"
                           else pushed(rec, "P0 open") if name == "pushed_rejected"
                           else dict(publication(rec, name)))
-                new, staged = reconcile.apply_publication(
+                new, staged = tick_module.apply_publication(
                     rec, result, now=NOW, policy=POLICY, worker_run_id="555")
                 events = [e for kind, e in staged if kind == "events"]
                 self.assertEqual([e["kind"] for e in events], [verb])
@@ -191,7 +193,7 @@ class TestPatchResults(unittest.TestCase):
         # A blocked Result records its rehearsal evidence and names it in the
         # event; no row records it as pending feedback.
         rec = running()
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             rec, dict(publication(rec, "worker_blocked")), now=NOW, policy=POLICY,
             worker_run_id="555")
         evidence = [e for kind, e in staged if kind == "evidence"]
@@ -209,7 +211,7 @@ class TestPatchResults(unittest.TestCase):
         `test_reruns` is spent for the head, it counts as
         `reject_patch_proposal`."""
         rec = running(last_ci_evidence_id="ci-0")
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             rec, rerun_outcome(rec), now=NOW, policy=POLICY, worker_run_id="555")
         events = [e for kind, e in staged if kind == "events"]
         self.assertEqual([e["kind"] for e in events], ["request_ci_rerun"])
@@ -239,7 +241,7 @@ class TestPatchResults(unittest.TestCase):
         spent = lifecycle.budget_limit("test_reruns", POLICY)
         again = dict(running(), budget=dict(
             new["budget"], reruns={"head_sha": SHA_A, "count": spent}))
-        rejected, staged = reconcile.apply_publication(
+        rejected, staged = tick_module.apply_publication(
             again, rerun_outcome(again), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["reject_patch_proposal"])
@@ -249,14 +251,14 @@ class TestPatchResults(unittest.TestCase):
         # The reason ids of the task are not feedback: it takes the rerun.
         reasons = running(last_ci_evidence_id="ci-0")
         reasons["active_task"]["reason_ids"] = ["ci-0", "review-0"]
-        _new, staged = reconcile.apply_publication(
+        _new, staged = tick_module.apply_publication(
             reasons, rerun_outcome(reasons), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["request_ci_rerun"])
         # A task that carries feedback never takes the rerun.
         carried = running(pending_feedback_evidence_ids=["review-1"])
         carried["active_task"]["feedback_evidence_ids"] = ["review-1"]
-        rejected, staged = reconcile.apply_publication(
+        rejected, staged = tick_module.apply_publication(
             carried, rerun_outcome(carried), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["reject_patch_proposal"])
@@ -281,7 +283,7 @@ class TestPatchResults(unittest.TestCase):
         self.assertEqual(pre, {"rerun": True, "fork_name": "proj", "reason": None})
         for status in ("nothing_to_rerun", "rerun"):
             with self.subTest(receipt=status):
-                new, staged = reconcile.apply_publication(
+                new, staged = tick_module.apply_publication(
                     rec, rerun_outcome(rec, status), now=NOW, policy=POLICY,
                     worker_run_id="555")
                 self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
@@ -294,7 +296,7 @@ class TestPatchResults(unittest.TestCase):
     def test_an_accepted_push_clears_exactly_the_feedback_its_task_carried(self):
         rec = running(pending_feedback_evidence_ids=["review-1", "review-2"])
         rec["active_task"]["feedback_evidence_ids"] = ["review-1"]
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             rec, pushed(rec), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual(new["pending_feedback_evidence_ids"], ["review-2"])
         self.assertEqual(new["scope_paths"], ["a", "b"])
@@ -323,7 +325,7 @@ class TestPatchResults(unittest.TestCase):
 
         def fold(rec, files, verb="record_pushed_patch"):
             result = pushed(rec, files=files)
-            new, staged = reconcile.apply_publication(rec, result, now=NOW, policy=POLICY,
+            new, staged = tick_module.apply_publication(rec, result, now=NOW, policy=POLICY,
                                                       worker_run_id="555")
             [event] = [e for kind, e in staged if kind == "events"]
             self.assertEqual(event["kind"], verb)
@@ -387,11 +389,11 @@ class TestPushedResults(unittest.TestCase):
         out = tick(rec, [result], head="e" * 40, observe=False)
         self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
         # A branch that cannot be read decides nothing.
-        with mock.patch("pipeline.reconcile.collect.branch_head",
+        with mock.patch("pipeline.tick.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
+            snapshot = tick_module.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
-                out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                out = tick_module.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
         self.assertEqual(kinds(out), [])
 
@@ -399,11 +401,11 @@ class TestPushedResults(unittest.TestCase):
         rec = running()
         result = pushed(rec)
         result.pop("branch_head")
-        with mock.patch("pipeline.reconcile.collect.branch_head",
+        with mock.patch("pipeline.tick.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
+            snapshot = tick_module.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
-                out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                out = tick_module.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
         self.assertEqual(kinds(out), [])
         self.assertIn("could not be read", out.report["publications"][0]["deferred"])
@@ -411,7 +413,7 @@ class TestPushedResults(unittest.TestCase):
     def test_a_rejected_push_records_the_head_and_the_repair_starts_from_it(self):
         rec = running(pending_feedback_evidence_ids=["review-1"])
         rec["active_task"]["feedback_evidence_ids"] = ["review-1"]
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             rec, pushed(rec, "the review loop left a P0 finding open"), now=NOW,
             policy=POLICY, worker_run_id="555")
         [event] = [e for kind, e in staged if kind == "events"]
@@ -435,7 +437,7 @@ class TestPushedResults(unittest.TestCase):
         rec = running()
         legacy = dict(publication(rec, "published"), candidate=SHA_B, branch_head=SHA_B,
                       operation={"operation_id": "op-1", "proposed": {"changed_files": ["b"]}})
-        new, staged = reconcile.apply_publication(rec, legacy, now=NOW, policy=POLICY,
+        new, staged = tick_module.apply_publication(rec, legacy, now=NOW, policy=POLICY,
                                                   worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["record_pushed_patch"])
@@ -838,7 +840,7 @@ class TestDispatchAndWorkRecovery(unittest.TestCase):
 
     def test_task_waiting_for_its_history_is_not_launched_or_charged(self):
         """A task whose history is not committed is not launched and charges
-        nothing; once ``reconcile.HISTORY_WAIT`` has passed since the request
+        nothing; once ``tick.HISTORY_WAIT`` has passed since the request
         an alert says so."""
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair",
                                        requested_at="2026-11-23T08:00:00+00:00",
@@ -851,7 +853,7 @@ class TestDispatchAndWorkRecovery(unittest.TestCase):
                          "waiting for the history and the task file of the task")
         self.assertNotIn("alert", out.report["task_recovery"][0])
         late = tick(rec, observe=False, runs=runs, now=datetime.fromisoformat(
-            "2026-11-23T08:00:00+00:00") + reconcile.HISTORY_WAIT)
+            "2026-11-23T08:00:00+00:00") + tick_module.HISTORY_WAIT)
         self.assertEqual(kinds(late), [])
         self.assertIn("is not recorded 2 hours after it was requested",
                       late.report["task_recovery"][0]["alert"])
@@ -1004,7 +1006,7 @@ class TestCiRerun(unittest.TestCase):
         leaves the task without a usable Result: a fresh graph is allocated
         within `failed_tasks`, and no human wait follows the first one."""
         rec = running(last_ci_evidence_id="ci-0")
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             rec, dict(publication(rec, "no_change")), now=NOW, policy=POLICY,
             worker_run_id="555")
         events = [e for kind, e in staged if kind == "events"]
@@ -1017,7 +1019,7 @@ class TestCiRerun(unittest.TestCase):
         rec = running(last_ci_evidence_id="ci-0")
         outcome = rerun_outcome(rec)
         outcome["rerun"]["head_sha"] = SHA_B
-        new, staged = reconcile.apply_publication(rec, outcome, now=NOW, policy=POLICY,
+        new, staged = tick_module.apply_publication(rec, outcome, now=NOW, policy=POLICY,
                                                   worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["allocate_task_retry"])

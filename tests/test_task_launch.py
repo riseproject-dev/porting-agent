@@ -8,7 +8,8 @@ import io
 import json
 import unittest
 
-from pipeline import reconcile, schemas, task_build, tasks
+from pipeline import schemas, task_build, tasks
+from pipeline import tick as tick_module
 from pipeline.steps import launch as task_launch
 from tests.helpers import NOW, contribution, holding_task
 
@@ -44,7 +45,7 @@ class ListedRunIds(unittest.TestCase):
     def test_a_task_file_without_a_run_id_takes_the_newest_listed_run(self):
         rec = launched()
         for file in (task_file(rec), task_file(rec, run_id=None)):
-            staged = reconcile.listed_run_ids({file["evidence_id"]: file},
+            staged = tick_module.listed_run_ids({file["evidence_id"]: file},
                                               self.runs(rec, "7002", "7001"))
             self.assertEqual(staged, [("evidence", dict(file, run_id="7002"))])
             self.assertEqual(schemas.errors("evidence", staged[0][1]), [])
@@ -52,12 +53,12 @@ class ListedRunIds(unittest.TestCase):
     def test_a_recorded_run_id_and_an_unlisted_run_are_left_alone(self):
         rec = launched()
         file = task_file(rec, run_id="5001")
-        self.assertEqual(reconcile.listed_run_ids({file["evidence_id"]: file},
+        self.assertEqual(tick_module.listed_run_ids({file["evidence_id"]: file},
                                                   self.runs(rec, "7002")), [])
         file = task_file(rec)
         for runs in (None, [], [{"id": "7002", "name": "another task"},
                                 {"id": "7003", "name": None}]):
-            self.assertEqual(reconcile.listed_run_ids({file["evidence_id"]: file}, runs), [])
+            self.assertEqual(tick_module.listed_run_ids({file["evidence_id"]: file}, runs), [])
 
 
 class RecordRunIds(unittest.TestCase):

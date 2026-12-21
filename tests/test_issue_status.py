@@ -11,7 +11,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import collect, engine, intake, issue_links, issue_status, lifecycle, reconcile
+from pipeline import collect, engine, intake, issue_links, issue_status, lifecycle
+from pipeline import tick as tick_module
 from pipeline.common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
 from pipeline.steps import decide as controller
 from scripts import audit_repository_settings
@@ -486,8 +487,8 @@ class TestClosedTrackingIssues(unittest.TestCase):
         text = (f"/upstreaming submit-upstream revision={record['revision']} "
                 f"head={record['fork']['head_sha']}")
         number = record["tracking_issue"]["number"]
-        output = reconcile.tick(
-            None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
+        output = tick_module.tick(
+            None, tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
             policy=POLICY, now=datetime.fromisoformat(NOW), publications=[],
             observe=False, task_runs=[], 
             comments=self.command(record, text),

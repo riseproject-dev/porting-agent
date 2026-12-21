@@ -113,13 +113,13 @@ class TestCheck(unittest.TestCase):
         self.assertIsNone(worker_report.check(task(history=False), nested))
 
     def test_the_controller_loader_keeps_the_bytes_of_the_report(self):
-        from pipeline import reconcile
+        from pipeline import tick as tick_module
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root) / "9001"
             directory.mkdir()
             (directory / "outcome.json").write_text(json.dumps({"status": "published"}))
             (directory / "report.json").write_text("[" * (worker_report.MAX_REPORT_BYTES - 1))
-            [outcome] = reconcile._publication_outcomes(root)
+            [outcome] = tick_module._publication_outcomes(root)
         # The fold checks the bytes the gate checked: invalid, and refused
         # loudly when the task carries a history.
         self.assertEqual(outcome["worker_report"], b"[" * (worker_report.MAX_REPORT_BYTES - 1))

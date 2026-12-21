@@ -18,7 +18,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import effects, engine, reconcile
+from pipeline import effects, engine
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from scripts import review_loop, worker_gate
 from tests.helpers import NOW, SHA_A, contribution, policy
@@ -482,9 +483,9 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     ``effect_outcomes`` are the outcomes of the effects pass of the run."""
     from unittest import mock
 
-    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
-    with mock.patch("pipeline.reconcile.collect.branch_head", return_value={"head": branch}):
-        return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
+    snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+    with mock.patch("pipeline.tick.collect.branch_head", return_value={"head": branch}):
+        return tick_module.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs),
                               observe=False, effect_outcomes=effect_outcomes)
 

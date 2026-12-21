@@ -39,8 +39,10 @@ from pipeline import (
     engine,
     handoff,
     lifecycle,
-    reconcile,
     status_ledger,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from pipeline.common import CONTROL_REPO
 from pipeline.steps import decide as controller
@@ -330,10 +332,10 @@ class World:
         if outcomes is None:
             outcomes = self.effects(now)
         self.outcomes = outcomes
-        snap = reconcile.Snapshot({"c": self.record}, dict(self.consumed),
+        snap = tick_module.Snapshot({"c": self.record}, dict(self.consumed),
                                   dict(self.evidence), self.audited())
         with self.patched():
-            out = reconcile.tick(self.gh, snap, policy=self.policy, now=now,
+            out = tick_module.tick(self.gh, snap, policy=self.policy, now=now,
                                  publications=list(publications), comments=list(comments),
                                  effect_outcomes=outcomes, task_runs=[])
         self.assertion_free(out)
@@ -3283,11 +3285,11 @@ class TestEffectRows(unittest.TestCase):
 
     def test_the_effects_pass_makes_the_handoff_effects(self):
         world = reviewed()
-        snap = reconcile.Snapshot({"c": world.record}, {}, dict(world.evidence))
+        snap = tick_module.Snapshot({"c": world.record}, {}, dict(world.evidence))
         with mock.patch("pipeline.effects.run",
                         return_value={CID: {"status": "confirmed"}}) as run:
             mint, reader = object(), object()
-            self.assertEqual(reconcile.effects_pass(reader, snap, world.policy, mint,
+            self.assertEqual(tick_module.effects_pass(reader, snap, world.policy, mint,
                                                     "issue-token", at(2)),
                              {CID: {"status": "confirmed"}})
             args, kwargs = run.call_args
@@ -3295,7 +3297,7 @@ class TestEffectRows(unittest.TestCase):
                              (reader, [world.record], snap.evidence, world.policy, mint, at(2)))
             self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
             # Without the issue token of the run, the pass posts no package.
-            reconcile.effects_pass(reader, snap, world.policy, mint, "", at(2))
+            tick_module.effects_pass(reader, snap, world.policy, mint, "", at(2))
             self.assertIsNone(run.call_args.kwargs["issue_api"])
 
 
@@ -3392,7 +3394,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         record["active_task"] = {"dedupe_key": "k", "task": "submission_rewrite", "generation": 0,
                                  "revision": 4, "attempt": 1, "requested_at": T0,
                                  "deadline_at": T0, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
-        record, staged = reconcile.fold_submission_rewrite(
+        record, staged = tick_module.fold_submission_rewrite(
             record, dict(checked, publication_artifact_id=77), now=T0, policy=policy(),
             worker_run_id="7001")
         self.assertEqual((engine.state_key(record), lifecycle.submission_step(record)),

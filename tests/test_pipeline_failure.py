@@ -19,7 +19,8 @@ from unittest import mock
 
 import yaml
 
-from pipeline import collect, pipeline_failure, reconcile
+from pipeline import collect, pipeline_failure
+from pipeline import tick as tick_module
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"
@@ -253,7 +254,7 @@ class TestVersion(unittest.TestCase):
             (repo / ".state" / "x.json").write_text("{}")
             subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(repo), *env, "commit", "-qm", "one"], check=True)
-            first = reconcile.pipeline_version(repo)
+            first = tick_module.pipeline_version(repo)
             sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True,
                                  capture_output=True, text=True).stdout.strip()
             listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "HEAD"], check=True,
@@ -273,11 +274,11 @@ class TestVersion(unittest.TestCase):
             (repo / ".state" / "y.json").write_text("{}")
             subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(repo), *env, "commit", "-qm", "two"], check=True)
-            self.assertEqual(reconcile.pipeline_version(repo), first)
+            self.assertEqual(tick_module.pipeline_version(repo), first)
             (repo / "a.py").write_text("changed")
             subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(repo), *env, "commit", "-qm", "three"], check=True)
-            self.assertNotEqual(reconcile.pipeline_version(repo), first)
+            self.assertNotEqual(tick_module.pipeline_version(repo), first)
         self.assertIsNone(pipeline_failure.tree_version([]))
         self.assertIsNone(pipeline_failure.tree_version(["040000 tree abc\t.state"]))
 
@@ -289,7 +290,7 @@ class TestVersion(unittest.TestCase):
         from_api = collect.pipeline_version_at(api, data["commit"])
         listing = subprocess.CompletedProcess([], 0, stdout=data["ls_tree"])
         with mock.patch("subprocess.run", return_value=listing):
-            from_git = reconcile.pipeline_version(Path("."))
+            from_git = tick_module.pipeline_version(Path("."))
         self.assertIsNotNone(from_git)
         self.assertEqual(from_api, from_git)
         # `.state` is no part of it.
@@ -549,8 +550,8 @@ class TestRunRead(unittest.TestCase):
         reading = {"pipeline": True, "run_id": "7", "job": "agent", "version": "v1",
                    "step": pipeline_failure.PROVIDER_CUT_STEP,
                    "ended_at": "2026-11-24T13:00:00+00:00", "count": 1}
-        now = reconcile._utc("2026-11-24T13:05:00+00:00")
-        gate = reconcile._pipeline_gate(reading, {}, "v1", False, now)
+        now = tick_module._utc("2026-11-24T13:05:00+00:00")
+        gate = tick_module._pipeline_gate(reading, {}, "v1", False, now)
         self.assertIn("held: task run 7 ended without a Result when the model provider "
                       "refused a request", gate["entry"]["decision"])
 
@@ -567,8 +568,8 @@ class TestRunRead(unittest.TestCase):
         reading = {"pipeline": True, "run_id": "7", "job": "agent", "version": "v1",
                    "step": pipeline_failure.PROVIDER_STEP,
                    "ended_at": "2026-11-24T13:00:00+00:00", "count": 1}
-        now = reconcile._utc("2026-11-24T13:05:00+00:00")
-        gate = reconcile._pipeline_gate(reading, {}, "v1", False, now)
+        now = tick_module._utc("2026-11-24T13:05:00+00:00")
+        gate = tick_module._pipeline_gate(reading, {}, "v1", False, now)
         self.assertIn("held: task run 7 failed with no request answered by the model provider",
                       gate["entry"]["decision"])
         self.assertIn("free relaunch 1 of 3", gate["entry"]["decision"])
@@ -588,7 +589,7 @@ class TestRunRead(unittest.TestCase):
         with mock.patch.object(collect, "worker_run_result", return_value=dict(result)), \
                 mock.patch.object(collect, "agent_run_failure", return_value=failure), \
                 mock.patch.object(collect, "pipeline_version_at", return_value="v1"):
-            got = reconcile.task_run_readings(None, {"c": record}, runs)
+            got = tick_module.task_run_readings(None, {"c": record}, runs)
         self.assertEqual(got[key]["result"], result)
         self.assertEqual(got[key]["failure"], {
             "run_id": "7", "pipeline": True, "job": "agent", "step": "Start MCP Gateway",
@@ -596,13 +597,13 @@ class TestRunRead(unittest.TestCase):
         # A run that has not completed, or of a task not launched, is not
         # read; a failed read leaves no reading.
         for changed in ({"status": "in_progress"}, {"name": "other"}):
-            self.assertEqual(reconcile.task_run_readings(
+            self.assertEqual(tick_module.task_run_readings(
                 None, {"c": record}, [dict(runs[0], **changed)]), {})
         with mock.patch.object(collect, "worker_run_result",
                                side_effect=collect.CollectError("boom")):
-            self.assertEqual(reconcile.task_run_readings(None, {"c": record}, runs), {})
+            self.assertEqual(tick_module.task_run_readings(None, {"c": record}, runs), {})
         unlaunched = dict(record, active_task=dict(record["active_task"], launched_at=None))
-        self.assertEqual(reconcile.task_run_readings(None, {"c": unlaunched}, runs), {})
+        self.assertEqual(tick_module.task_run_readings(None, {"c": unlaunched}, runs), {})
 
 
 if __name__ == "__main__":

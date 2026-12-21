@@ -4,7 +4,7 @@
 id of each run in the state.
 
 The tick launches a task once its task file and history are on
-``origin/main`` (``reconcile.task_launches`` selects them from the committed
+``origin/main`` (``tick.task_launches`` selects them from the committed
 state only), so that the run reads its task at a commit that holds it.
 ``launch_all`` dispatches one run per launch with the workflow dispatch API
 at version ``API_VERSION``, which answers with the id of the run it created

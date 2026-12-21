@@ -8,7 +8,7 @@ commits as a git bundle (``porting-out/series.bundle``) with its proposal,
 which names the head it delivers (``head``). A job of the same worker run
 pushes exactly that commit, so the head on the branch is the head the Result
 names, and the controller accepts the Result by reading the branch head and
-comparing (``reconcile.fold_patch_result``).
+comparing (``tick.fold_patch_result``).
 
 Three steps, each its own command of the worker run's ``push`` job:
 

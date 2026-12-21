@@ -19,8 +19,9 @@ import itertools
 import unittest
 from datetime import datetime, timedelta
 
-from pipeline import command_feedback, commands, engine, reconcile, schemas, status_ledger
+from pipeline import command_feedback, commands, engine, schemas, status_ledger
 from pipeline import lifecycle as lc
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import test_live_submission_gate as live_handoff
 from tests.helpers import (
@@ -345,7 +346,7 @@ class TestLongStopResume(unittest.TestCase):
 
 class TestReminders(unittest.TestCase):
     def ticks(self, record, now):
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
+        output = tick_module.tick(None, tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 observe=False, task_runs=[])
         return final(output, record), events(output)
@@ -404,7 +405,7 @@ class TestReminders(unittest.TestCase):
         resume = {"issue_number": record["tracking_issue"]["number"], "comment": {
             "id": 7, "body": f'/upstreaming resume revision={record["revision"]} reason="back"',
             "user": dict(OWNER)}}
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {},
+        output = tick_module.tick(None, tick_module.Snapshot({"c": copy.deepcopy(record)}, {},
                                                          {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],

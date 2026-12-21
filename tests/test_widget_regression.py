@@ -32,8 +32,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-from pipeline import commands, common, effects, engine, reconcile, status_ledger
+from pipeline import commands, common, effects, engine, status_ledger
 from pipeline import lifecycle as lc
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, apply_command, policy
@@ -60,13 +61,13 @@ BASE = live()["upstream"]["base_sha"]
 
 
 def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect_outcomes=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {},
+    snapshot = tick_module.Snapshot({"c": copy.deepcopy(rec)}, {},
                                   {report()["evidence_id"]: report()})
     with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
             mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
             mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
             contextlib.redirect_stderr(io.StringIO()):
-        return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
+        return tick_module.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
                               now=now, publications=[],
                               observe=observe, pipeline=pipeline,
                               effect_outcomes=effect_outcomes)
@@ -100,11 +101,11 @@ class TestTheCrashIsGone(unittest.TestCase):
     def test_a_widening_past_the_bound_keeps_the_scope_and_says_why(self):
         scope = live()["scope_paths"]
         many = [f"pkg/new/file{i}.go" for i in range(common.SCOPE_PATHS_MAX)]
-        kept, added, why = reconcile.extended_scope(scope, many)
+        kept, added, why = tick_module.extended_scope(scope, many)
         self.assertEqual((kept, added), (scope, []))
         self.assertIn("did not join the scope", why)
         # The files the report of revision 3 changed widen it within the bound.
-        widened, added, why = reconcile.extended_scope(scope, report()["data"]["changed_files"])
+        widened, added, why = tick_module.extended_scope(scope, report()["data"]["changed_files"])
         self.assertIsNone(why)
         self.assertLessEqual(len(widened), common.SCOPE_PATHS_MAX)
         self.assertEqual(widened[:len(scope)], scope)
@@ -286,12 +287,12 @@ class TestTheAutomaticResume(unittest.TestCase):
         second = dict(copy.deepcopy(first), contribution_id="sample-dev--widget/4")
         for names in (("c",), ("c", "d")):
             records = {"c": first, "d": second}
-            snapshot = lambda: reconcile.Snapshot(
+            snapshot = lambda: tick_module.Snapshot(
                 {k: copy.deepcopy(records[k]) for k in names}, {},
                 {report()["evidence_id"]: report()})
-            with mock.patch("pipeline.reconcile._heal_invariant", broken), \
+            with mock.patch("pipeline.tick._heal_invariant", broken), \
                     contextlib.redirect_stderr(io.StringIO()):
-                out = reconcile.tick(None, snapshot(), policy=POLICY, now=T, publications=[], observe=False,
+                out = tick_module.tick(None, snapshot(), policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
                 committed = {r["contribution_id"]: r for kind, r in out.staged
                              if kind == "contributions"}
@@ -299,10 +300,10 @@ class TestTheAutomaticResume(unittest.TestCase):
                 self.assertTrue(all(r["paused"] and r["paused_at_commit"] == new
                                     for r in committed.values()), names)
                 # The next tick, on the same code, resumes neither and stops nothing.
-                again = reconcile.Snapshot(
+                again = tick_module.Snapshot(
                     {k: r for k, r in zip(names, committed.values())}, {},
                     {report()["evidence_id"]: report()})
-                out = reconcile.tick(None, again, policy=POLICY, now=T, publications=[], observe=False,
+                out = tick_module.tick(None, again, policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
                 self.assertEqual(kinds(out), [], names)
 
@@ -371,10 +372,10 @@ class TestARestopThatFails(unittest.TestCase):
             return real(rec, verb, **kw)
 
         stopped = dict(live(), paused_at_commit="1" * 64)
-        snap = reconcile.Snapshot({"a": stopped}, {}, {report()["evidence_id"]: report()})
+        snap = tick_module.Snapshot({"a": stopped}, {}, {report()["evidence_id"]: report()})
         with mock.patch("pipeline.engine.try_apply_transition", bad), \
                 contextlib.redirect_stderr(io.StringIO()):
-            out = reconcile.tick(None, snap, policy=POLICY, now=T, publications=[], observe=False,
+            out = tick_module.tick(None, snap, policy=POLICY, now=T, publications=[], observe=False,
                                  pipeline="2" * 64)
         [error] = out.report["processing_errors"]
         self.assertTrue(error["decision"].startswith("not paused again"), error)

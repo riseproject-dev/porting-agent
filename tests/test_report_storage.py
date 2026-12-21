@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: MIT
 """The report of every worker is stored, whatever became of its Result.
 
-The rows of ``reconcile.REPORT_VERBS`` (the success rows, and the rows that
+The rows of ``tick.REPORT_VERBS`` (the success rows, and the rows that
 record a pushed head that failed a check made after the push) store it as
 ``worker_report`` evidence bound to the task and name it in their event;
 every other fold stores it too, with the reason the Result was not
 accepted, and never fails over it. A late Result whose push landed stores it
-with the head it pushed (``reconcile.late_report_evidence``)."""
+with the head it pushed (``tick.late_report_evidence``)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline import engine, reconcile, state, task_history, worker_report
+from pipeline import engine, state, task_history, worker_report
+from pipeline import tick as tick_module
 from pipeline.common import canonical_json
 from tests import test_development_table as dev
 from tests import test_upstream_review_table as up
@@ -82,7 +83,7 @@ def fold(rec, outcome):
     as the tick reads it."""
     if outcome.get("status") in ("pushed", "published") and "branch_head" not in outcome:
         outcome = dict(outcome, branch_head=outcome.get("head") or outcome.get("candidate"))
-    return reconcile.apply_publication(rec, outcome, now=NOW, policy=POLICY, worker_run_id="555")
+    return tick_module.apply_publication(rec, outcome, now=NOW, policy=POLICY, worker_run_id="555")
 
 
 def stored(staged):
@@ -438,7 +439,7 @@ class TestLargeReport(unittest.TestCase):
 
 class TestFoldFromArtifact(unittest.TestCase):
     """End to end: the publication artifact as the controller unpacks it,
-    read by ``reconcile._publication_outcomes`` and folded by the tick. The
+    read by ``tick._publication_outcomes`` and folded by the tick. The
     fold checks the bytes of the file, exactly as the gate did."""
 
     def tick_with(self, files: dict[str, bytes | None], *, link: bool = False):
@@ -460,7 +461,7 @@ class TestFoldFromArtifact(unittest.TestCase):
                 (directory / "report.json").write_bytes(data)
             gate = worker_report.check_path(task, directory / "report.json") \
                 if data is not None and not link else None
-            [loaded] = reconcile._publication_outcomes(root)
+            [loaded] = tick_module._publication_outcomes(root)
         return rec, gate, dev.tick(rec, [loaded], observe=False, head=SHA_B)
 
     def test_a_report_the_gate_accepted_is_stored(self):

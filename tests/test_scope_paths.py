@@ -16,7 +16,8 @@ from __future__ import annotations
 import json
 import unittest
 
-from pipeline import common, reconcile, schemas
+from pipeline import common, schemas
+from pipeline import tick as tick_module
 from pipeline.common import (
     SCOPE_PATH_MAX_LENGTH,
     SCOPE_PATHS_MAX,
@@ -110,7 +111,7 @@ class TestWidening(unittest.TestCase):
 
 class TestTheFold(unittest.TestCase):
     def publish(self, rec, changed):
-        return reconcile.apply_publication(
+        return tick_module.apply_publication(
             rec, dict(publication(rec, "pushed"), head="b" * 40, branch_head="b" * 40,
                       changed_files=list(changed), check={"status": "accepted"}),
             now=NOW, policy=POLICY, worker_run_id="555")

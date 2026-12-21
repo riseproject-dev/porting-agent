@@ -212,16 +212,16 @@ class TestTheTickCommits(CommitCase):
                 mock.patch("pipeline.tick.projections.project",
                            return_value={"issue_status": {"receipts": []}}) as project, \
                 mock.patch("pipeline.tick.inventory.collect_publications"), \
-                mock.patch("pipeline.reconcile.provisioning_pass", return_value={}), \
-                mock.patch("pipeline.reconcile.effects_pass", return_value={}), \
+                mock.patch("pipeline.tick.provisioning_pass", return_value={}), \
+                mock.patch("pipeline.tick.effects_pass", return_value={}), \
                 mock.patch("pipeline.collect.intake_issues", return_value=[]), \
                 mock.patch("pipeline.collect.tracking_issues", return_value={}), \
                 mock.patch("pipeline.collect.command_comments", return_value=[]), \
                 mock.patch("pipeline.collect.upstream_snapshots", return_value={}), \
                 mock.patch("pipeline.collect.label_acceptances", return_value={}), \
                 mock.patch("pipeline.collect.task_runs", return_value=[]), \
-                mock.patch("pipeline.reconcile.task_run_readings", return_value={}), \
-                mock.patch("pipeline.reconcile.tick", return_value=output) as reconcile, \
+                mock.patch("pipeline.tick.task_run_readings", return_value={}), \
+                mock.patch("pipeline.tick.tick", return_value=output) as reconcile, \
                 mock.patch("pipeline.tick.launch.launch_all",
                            return_value=([{"contribution_id": self.rec["contribution_id"],
                                            "task_id": "t-1", "run_id": 5}], [])) as launch, \

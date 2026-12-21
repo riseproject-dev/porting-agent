@@ -12,7 +12,7 @@ from unittest import mock
 import yaml
 
 from pipeline import lifecycle as lc
-from pipeline import reconcile
+from pipeline import tick as tick_module
 from scripts import generate_state_machine_doc as gen
 from scripts.state_machine_decisions import (
     DECISIONS,
@@ -834,9 +834,9 @@ class TestLifecycleTable(unittest.TestCase):
         # the research gate before it reaches the reconciler.
         contract = json.loads((ROOT / "schemas" / "plan.schema.json").read_text())
         decisions = contract["properties"]["proposal"]["properties"]["decision"]["enum"]
-        self.assertEqual(tuple(decisions), reconcile.PLAN_DECISIONS)
+        self.assertEqual(tuple(decisions), tick_module.PLAN_DECISIONS)
         prompt = (ROOT / ".github" / "workflows" / "planner.md").read_text()
-        for decision in reconcile.PLAN_DECISIONS:
+        for decision in tick_module.PLAN_DECISIONS:
             self.assertIn(f"`{decision}`", prompt)
         self.assertIn("rejects a\n  `close` that PyPI does not confirm", prompt)
 

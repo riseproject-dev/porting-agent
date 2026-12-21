@@ -24,7 +24,8 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-from pipeline import commands, lifecycle, reconcile, worker_recovery
+from pipeline import commands, lifecycle, worker_recovery
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from scripts import worker_gate
 from tests import helpers
@@ -90,7 +91,7 @@ def as_r6_result(files):
 def collected(temporary, artifact_ids):
     for run_id, artifact_id in artifact_ids.items():
         (Path(temporary) / run_id / "artifact-id").write_text(str(artifact_id))
-    return reconcile._publication_outcomes(temporary)
+    return tick_module._publication_outcomes(temporary)
 
 
 def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00"):
@@ -99,8 +100,8 @@ def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00")
          mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
          mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=observed), \
          mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
-        return reconcile.tick(
-            helpers.NoReadApi(), reconcile.Snapshot(
+        return tick_module.tick(
+            helpers.NoReadApi(), tick_module.Snapshot(
                 {"c": copy.deepcopy(record)}, {},
                 dict(REASONS) | (helpers.committed_history(record)
                                  if (record.get("active_task") or {}).get("generation") is not None
@@ -346,7 +347,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual(record["budget"]["failed_tasks"], 1)
         rejected = {"status": "rejected", "failure_class": "validation", "reason": "patch digest mismatch",
                     "stage": "worker_gate", "proposal": dict(load("proposal.json"), outcome="patch")}
-        new, staged = reconcile.apply_publication(
+        new, staged = tick_module.apply_publication(
             record, rejected, now="2026-11-22T11:20:00+00:00",
             policy=policy(read_only=False), worker_run_id=R6_RUN)
         self.assertEqual(new["revision"], 7)
@@ -367,7 +368,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         record["budget"]["failed_tasks"] = limit - 1
         rejected = {"status": "rejected", "failure_class": "validation", "reason": "patch digest mismatch",
                     "stage": "worker_gate", "proposal": dict(load("proposal.json"), outcome="patch")}
-        fix_needed, _staged = reconcile.apply_publication(
+        fix_needed, _staged = tick_module.apply_publication(
             record, rejected, now="2026-11-22T11:20:00+00:00",
             policy=policy(read_only=False), worker_run_id=R6_RUN)
 

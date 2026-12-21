@@ -33,7 +33,7 @@ jobs:
         run: uv run --locked python scripts/check-lifecycle.py
 
       - name: Unit and contract tests
-        run: uv run --locked python -m unittest discover -s tests -t . -v
+        run: uv run --locked pytest -v
 
       - name: Validate committed state
         run: uv run --locked python scripts/check-state.py

@@ -74,21 +74,21 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## An accepted Result whose report cannot be stored pauses the contribution
 
-- **Where:** `worker_report.evidence`, `reconcile.report_evidence` in the folds of the five accepting rows of `reconcile.REPORT_VERBS` (`record_pushed_patch`, `record_pushed_revision`, `accept_submission_rewrite`, `request_ci_rerun`, `require_reviewer_answer`), and `reconcile.late_report_evidence` in the folds of a late pushed Result.
+- **Where:** `worker_report.evidence`, `tick.report_evidence` in the folds of the five accepting rows of `tick.REPORT_VERBS` (`record_pushed_patch`, `record_pushed_revision`, `accept_submission_rewrite`, `request_ci_rerun`, `require_reviewer_answer`), and `tick.late_report_evidence` in the folds of a late pushed Result.
 - **Today:** a success Result of a task that carries a history always has a report the gate accepted. When the reconciler finds that report missing, unreadable or invalid in the `porting-publication` artifact, or cannot build its evidence, it raises `worker_report.ReportError` inside the contribution's isolation block: the tick takes `pause_on_processing_error` instead of the success row, with a reason that names the task. The pause is specific to that contribution (`isolation.ContributionPause`) and any number of them in one tick stop nothing else. The pause clears the task, so that Result takes `record_late_effect` the next tick, whose event records that its report could not be stored, and the artifact is not acted on again; a head it pushed is seen only by head observation after the resume. The report itself cannot be recovered from that artifact.
 - **Table:** these rows store the report of the task as `worker_report` evidence; no row folds a success Result without its report. Every row of a Result that nothing accepted (the two rows of a pushed head a check rejected, `reject_pushed_patch` and `reject_pushed_revision`, and the rows of a rejected, stale, blocked or unusable Result) stores what report it has and is taken whatever the report is.
 - **Required:** a table decision on an accepted Result whose report is lost after the gate (for example a row that folds it with a recorded loss).
 
 ## A push that landed and whose Result is lost is recorded without its checks or its report
 
-- **Where:** the `push` job of `worker.md` (`fork_push push` and `check`), `reconcile.fold_patch_result`, and the observation of the fork head (`observe_ci`).
+- **Where:** the `push` job of `worker.md` (`fork_push push` and `check`), `tick.fold_patch_result`, and the observation of the fork head (`observe_ci`).
 - **Today:** a push whose push job reports it failed is decided by the branch, which the controller reads: a head that landed is recorded by `reject_pushed_patch` or `reject_pushed_revision` and the next task starts from it. A push job whose runner is lost after its push and before it uploads the `porting-publication` artifact (which it uploads even after a failed step) leaves no Result at all, so nothing names the head it pushed. That task is without a usable Result (`allocate_task_retry`), and the push job of the next run finds the branch at another head than its task expects and returns it as stale, so one worker run is spent to find the head. The head is then recorded without a charge: in development by head observation in `development.fix_needed` (`record_head_change`), in upstream review by the fold of that stale Result (`replan_revision`), and the next task starts from it. The checks after the push never ran on the recorded head, CI runs on it, and the report of the task that pushed it is never read, so a repair after failing CI on it reads the CI without the report of the worker that left the head. In upstream review the same row records a head that was pushed from outside the pipeline while a revision task was due or running, which `upstream_review.waiting_ci_or_review` sends to a human (`record_head_change`).
 - **Table:** `allocate_task_retry` and `exhaust_failed_tasks` fold a task without a usable Result; no row reads a report from anywhere but a folded Result; `record_head_change` and `replan_revision` record a head no check read.
 - **Required:** the report and the outcome of the push uploaded before the checks (for example in a separate artifact the reconciler reads), and a read of the branch when a task of a state that is not observed ends without a Result, so that no worker run is spent to find a moved head.
 
 ## A failure of the pipeline after the agent is charged to the task
 
-- **Where:** `pipeline_failure.classify`, `reconcile.task_run_recovery`, and the jobs after the agent of `worker.md` and `planner.md` (`safe_outputs`, `push`, `record`, `continuation`).
+- **Where:** `pipeline_failure.classify`, `tick.task_run_recovery`, and the jobs after the agent of `worker.md` and `planner.md` (`safe_outputs`, `push`, `record`, `continuation`).
 - **Today:** only a run that failed before its agent ran (`Execute Pi CLI` skipped), in a step that does not depend on the contribution, or in its `activation` job, a run whose agent step failed with no request answered by the model provider, and a run whose session the provider ended with a refused request before a Result, are held and later reallocated without a charge (`reallocate_after_pipeline_failure`). One failure after the agent is the pipeline's too (`pipeline_failure.SAFE_OUTPUTS_STEPS`): a task file the planner's gate cannot resolve. Any other run whose agent ran and whose later job failed for the pipeline (another failed `safe_outputs` step, a gateway that stopped, an artifact that was not uploaded) is read like any run that ended without a usable Result: the task is retried and charged to `failed_tasks` and `task_total` (`allocate_task_retry`), or waits for a human once `failed_tasks` is spent (`exhaust_failed_tasks`).
 - **Table:** `reallocate_after_pipeline_failure` is taken for a task whose run failed before its agent for a failure of the pipeline; `allocate_task_retry` and `exhaust_failed_tasks` are refused for it.
 - **Required:** classify the failures of the jobs after the agent that the contribution cannot cause, and hold and reallocate their task the same way.
@@ -122,8 +122,8 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The observed development head never reaches the tick
 
-- **Where:** `reconcile._tick_issue` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
-- **Today:** `reconcile._tick_issue` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
+- **Where:** `tick._tick_issue` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
+- **Today:** `tick._tick_issue` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
 - **Table:** a head on the development branch that differs from the recorded one is recorded (`record_head_change`) before a task is requested, and the development PR is opened for the head on the branch.
 - **Required:** have the CI observation mark its development entries, or read the observed head from the entries the observation writes today.
 
@@ -143,21 +143,21 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## A planner or worker run queued for a runner is waited for until GitHub cancels it
 
-- **Where:** `reconcile.task_run_recovery`, the planner and worker runs.
+- **Where:** `tick.task_run_recovery`, the planner and worker runs.
 - **Today:** the time a run waits for a runner is never charged. A planner or worker run that is listed and whose jobs have not started is waited for, with no bound and no deadline, until it starts or GitHub cancels it (a run queued for 24 hours); a run that ended before any job started is then reallocated free.
 - **Table:** a run that has not completed is waited for; `reallocate_after_pipeline_failure` is taken for a task whose run never started a job.
 - **Required:** a decision on how long an agent run may wait for a runner, and whether the controller cancels it and launches it again free.
 
 ## A run beyond the newest hundred is not found
 
-- **Where:** `collect.task_runs`, `reconcile.task_run_of`, `reconcile.task_launches`.
+- **Where:** `collect.task_runs`, `tick.task_run_of`, `tick.task_launches`.
 - **Today:** the controller finds the run of a task by its name among the newest 100 runs of each of the planner and worker workflows. No cap bounds the runs in flight, so a run that stays in flight while more than 100 runs of its workflow are created after it is no longer listed: its task reads as a task whose run never started and is retried within `failed_tasks`, and a Result the run delivers later is recorded as a late effect.
 - **Table:** "the run of the task ended, or never started, without a usable Result" holds for a launched task whose run is not listed 30 minutes after its launch.
 - **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`run_id` of its task file) instead of the listing; the id is recorded, but nothing reads the run by it yet.
 
 ## A launch whose state commit is not pushed can be launched again
 
-- **Where:** `pipeline.tick._run` (the launches of the tick before its state commit), `reconcile.task_launches`, the step "Push the state commit" of `controller.yml`.
+- **Where:** `pipeline.tick._run` (the launches of the tick before its state commit), `tick.task_launches`, the step "Push the state commit" of `controller.yml`.
 - **Today:** a tick dispatches the runs of the tasks it selected and records each launch (`active_task.launched_at`, `run_id` of the task file) in its state commit, which a later step pushes. When that push fails (the state on `main` moved while the tick ran, `main` kept moving through every attempt of `state_commit.push`, or GitHub refused the push) the record of the launch is lost, and the next tick selects the task again: it is not launched twice when the listing of runs already shows the run under its task id (`spent_tasks`), but GitHub's run listings lag behind a dispatch by up to minutes, and a tick in that window dispatches a second run of the same task.
 - **Table:** a task id that already has a run is never launched again.
 - **Required:** a read of the run by the id the dispatch answered, or a record of the dispatch that outlives a failed push, before a task is launched again.
@@ -194,7 +194,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:
 
-- "The pipeline code changed since the pause" (the controller's `resume_pause`) compares `paused_at_commit` with `reconcile.pipeline_version`, the SHA-256 of the top-level git tree of `HEAD` without `.state`, not with a commit: the controller checks out one commit, where the last commit that touched the code cannot be read. Any change outside `.state` counts, documentation included, and a run where git cannot read the tree resumes nothing.
+- "The pipeline code changed since the pause" (the controller's `resume_pause`) compares `paused_at_commit` with `tick.pipeline_version`, the SHA-256 of the top-level git tree of `HEAD` without `.state`, not with a commit: the controller checks out one commit, where the last commit that touched the code cannot be read. Any change outside `.state` counts, documentation included, and a run where git cannot read the tree resumes nothing.
 - A loaded record that breaks an invariant other than the development PR of `development.waiting_ci` heals by the controller's stop (`invariant_violation: ...`), not by a row of its own; the alert and the report name the invariant.
 - Feedback that is pending when CI passes is answered by a repair task even when a human push to the development branch may already have addressed it; its worker can answer each item without a change (`answer_feedback`), and a `no_change` outcome that leaves an item without a response counts as `reject_patch_proposal`.
 - The answers of `answer_feedback` are posted best effort, like the responses of a pushed patch: when the feedback response token cannot be minted or a reply fails, the row is still taken, the answers are only in the stored report and `feedback-responses.json`, and nothing posts them again.

@@ -4,7 +4,7 @@
 
 A ``ci`` evidence record names the jobs of one run and how each ended, not
 what they printed. When the history of a task is built
-(``reconcile.task_histories``), the end of the log of every failing job of
+(``tick.task_histories``), the end of the log of every failing job of
 the newest failing runs of the contribution is read from GitHub and stored
 as one ``ci_log`` evidence record per run, so that the task that repairs the
 failure, and every task after it, reads what failed and not only that it
@@ -17,7 +17,7 @@ A run is read once: its record is evidence, and evidence is never removed.
 A log GitHub no longer has (``GONE``) is recorded as unavailable; a read
 that fails for another reason records nothing, and the next history of the
 contribution reads the run again. The history of a task waits for the log of
-the run it repairs (``reconcile.task_histories``) and, once it has waited
+the run it repairs (``tick.task_histories``) and, once it has waited
 long enough, records a read that still fails as unavailable (``final``).
 
 The text is untrusted output of the project's CI: it is cleaned and its

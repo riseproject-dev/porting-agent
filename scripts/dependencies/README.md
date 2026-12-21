@@ -9,7 +9,7 @@ For a reviewed Pi, extension or web MCP update in both workflows:
 ```sh
 uv run python scripts/dependencies/sync.py --write
 scripts/compile_gh_aw.sh /path/to/reviewed-gh-aw worker planner
-uv run python -m unittest discover -s tests -t .
+uv run pytest
 ```
 
 Do not hand-edit generated locks. A gh-aw upgrade must separately review installer hashes, `scripts/check_gh_aw.sh`, the upload of the proposal artifact and its name (`run_result`), detector behavior, and generated locks.

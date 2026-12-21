@@ -13,7 +13,8 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pipeline import collect, inventory, reconcile
+from pipeline import collect, inventory
+from pipeline import tick as tick_module
 from pipeline.common import CONTROL_REPO
 
 NOW = datetime(2026, 11, 23, 9, 0, tzinfo=timezone.utc)
@@ -127,7 +128,7 @@ class TestCollection(CollectionCase):
         self.assertEqual((self.dir / "11/artifact-id").read_text(), "99")
         self.assertEqual((self.dir / "11/artifact-expires-at").read_text(),
                          "2026-12-30T00:00:00Z")
-        [outcome] = reconcile._publication_outcomes(str(self.dir))
+        [outcome] = tick_module._publication_outcomes(str(self.dir))
         self.assertEqual((outcome["worker_run_id"], outcome["publication_artifact_id"]),
                          ("11", 99))
 
@@ -137,7 +138,7 @@ class TestCollection(CollectionCase):
         self.assertEqual(self.read(".processed"), ["11 99"])
         self.assertEqual(self.read(".inventory"), ["11"])
         self.assertFalse(any("/zip" in call for call in api.calls))
-        self.assertEqual(reconcile.processed_runs(str(self.dir)), frozenset({"11"}))
+        self.assertEqual(tick_module.processed_runs(str(self.dir)), frozenset({"11"}))
 
     def test_what_cannot_be_collected_is_named(self):
         api = Api(artifacts=[artifact(11, 98), artifact(11, 99), artifact(12, 100),
@@ -149,7 +150,7 @@ class TestCollection(CollectionCase):
                          ["11 ambiguous", "12 download_failed", "13 rejected"])
         self.assertFalse((self.dir / "12").exists())
         self.assertFalse((self.dir / "13").exists())
-        self.assertEqual(reconcile.publication_collection(str(self.dir))[0],
+        self.assertEqual(tick_module.publication_collection(str(self.dir))[0],
                          {"11": "ambiguous", "12": "download_failed", "13": "rejected"})
 
     def test_an_indexed_run_no_listing_holds_is_read_directly(self):

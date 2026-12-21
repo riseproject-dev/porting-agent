@@ -24,7 +24,8 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from pipeline import collect, commands, engine, lifecycle, reconcile, schemas
+from pipeline import collect, commands, engine, lifecycle, schemas
+from pipeline import tick as tick_module
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, SHA_B, apply_command, contribution, policy
 
@@ -117,7 +118,7 @@ def ci_snapshot(head, verdict):
 
 def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_A, feedback=None,
          slots=True, policy=POLICY, now=T, comments=()):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
+    snapshot = tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {})
     upstream = {"id": UPSTREAM_PR["id"], "number": UPSTREAM_PR["number"], "state": "open",
                 "merged": False, "merged_at": None, "merge_commit_sha": None, "base_ref": "main",
                 "base_repository_id": 1, "head_ref": "riscv64", "head_sha": head,
@@ -131,7 +132,7 @@ def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_
             mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, verdict)), \
             contextlib.redirect_stderr(io.StringIO()), \
             (contextlib.nullcontext() if slots else helpers.no_allocation()):
-        return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot,
+        return tick_module.tick(helpers.NoReadApi() if observe else None, snapshot,
                               policy=policy, now=now,
                               publications=list(publications), comments=list(comments),
                               observe=observe,
@@ -333,7 +334,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         self.assertEqual((after["activity"], after["fork"]["head_sha"]), ("fix_needed", SHA_B))
 
     def test_a_result_of_task_of_another_phase_is_late(self):
-        """Each phase requests its own task only (`reconcile.TASK_PHASE`)."""
+        """Each phase requests its own task only (`tick.TASK_PHASE`)."""
         from scripts import submission
         development = running("development")
         planning = running("planning")
@@ -361,7 +362,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                 if record.get("active_task"):
                     pub["task"] = dict(pub["task"], dedupe_key=record["active_task"]["dedupe_key"],
                                        generation=record["active_task"]["generation"])
-                self.assertEqual(reconcile.result_mismatch(record, pub), why)
+                self.assertEqual(tick_module.result_mismatch(record, pub), why)
         # The event names why.
         record = dict(development, active_task=planning_task)
         pub = dict(publication(record, "published"),
@@ -388,7 +389,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
             for name in RESULTS:
                 with self.subTest(state=state, result=name):
                     pub = publication(record, name)
-                    why = reconcile.result_mismatch(record, pub)
+                    why = tick_module.result_mismatch(record, pub)
                     if name.startswith("planning"):
                         self.assertTrue(why.startswith("late Result"), why)
                     else:
@@ -525,9 +526,9 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
 
     # One function of every step of the tick that works on one contribution.
     INJECTIONS = {
-        "publication": "pipeline.reconcile.apply_publication",
-        "late_result": "pipeline.reconcile.engine.record_late_effect",
-        "task_recovery": "pipeline.reconcile.task_run_of",
+        "publication": "pipeline.tick.apply_publication",
+        "late_result": "pipeline.tick.engine.record_late_effect",
+        "task_recovery": "pipeline.tick.task_run_of",
         "observed_head": "pipeline.observe_ci.collect.branch_head",
         "observed_ci": "pipeline.observe_ci.collect.evaluate_snapshot",
         "command": "pipeline.steps.decide.authorize_followup",

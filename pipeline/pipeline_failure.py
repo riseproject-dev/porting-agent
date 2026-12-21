@@ -31,7 +31,7 @@ the refusal is the last event of the session log of the run
 
 ``classify`` is pure: it reads the run and its jobs as the REST API returns
 them. ``tree_version`` is the version of the pipeline code, the one
-``reconcile.pipeline_version`` reads from a checkout and
+``tick.pipeline_version`` reads from a checkout and
 ``collect.pipeline_version_at`` from the API."""
 
 from __future__ import annotations

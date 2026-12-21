@@ -17,7 +17,8 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-from pipeline import collect, engine, lifecycle, observe_ci, reconcile
+from pipeline import collect, engine, lifecycle, observe_ci
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, policy
@@ -68,8 +69,8 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
              mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=feedback), \
              mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
             with contextlib.nullcontext() if slots else helpers.no_allocation():
-                return reconcile.tick(
-                    helpers.NoReadApi(), reconcile.Snapshot(contributions, {},
+                return tick_module.tick(
+                    helpers.NoReadApi(), tick_module.Snapshot(contributions, {},
                                                  {CI_EVIDENCE: load("evidence-ci.json")}),
                     policy=policy(), now=T,
                     publications=list(publications), comments=list(comments), task_runs=[])

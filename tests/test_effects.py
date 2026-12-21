@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The remote effects the controller makes itself (``effects``), the fold of
 their outcomes (``controller._fold_effect``, ``controller._effect_waits``),
-and where the pass runs (``reconcile.effects_pass``).
+and where the pass runs (``tick.effects_pass``).
 
 Every effect is "read, then write if absent, then read back"; the row is
 taken only on a matching read-back, a failed or unclear call takes no row
@@ -29,10 +29,12 @@ from pipeline import (
     handoff,
     lifecycle,
     provisioning,
-    reconcile,
     schemas,
     status_ledger,
     tokens,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from pipeline.common import CONTROL_REPO
 from pipeline.steps import decide as controller
@@ -1414,7 +1416,7 @@ OTHER_TOKENS = {"GITHUB_TOKEN": "workflow", "GH_TOKEN": "read"}
 
 
 def snapshot(*records, evidence=None):
-    return reconcile.Snapshot({r["contribution_id"]: r for r in records}, {},
+    return tick_module.Snapshot({r["contribution_id"]: r for r in records}, {},
                               dict(evidence or {}))
 
 
@@ -1426,7 +1428,7 @@ class TestEffectsPass(unittest.TestCase):
         with mock.patch.dict(os.environ, TRUSTED, clear=True), \
                 mock.patch.object(effects, "run", return_value=made) as run:
             # The pass reads with the reader of the tick, through its cache.
-            self.assertEqual(reconcile.effects_pass(reader, snap, OPEN, mint, "issue-token", T),
+            self.assertEqual(tick_module.effects_pass(reader, snap, OPEN, mint, "issue-token", T),
                              made)
             args, kwargs = run.call_args
             self.assertEqual(args, (reader, [rec], rewrite(), OPEN, mint))
@@ -1436,7 +1438,7 @@ class TestEffectsPass(unittest.TestCase):
             self.assertEqual(kwargs["issue_api"].token, "issue-token")
             # Without it no package is posted, and no other token stands in.
             with mock.patch.dict(os.environ, OTHER_TOKENS):
-                reconcile.effects_pass(reader, snap, OPEN, mint, "", T)
+                tick_module.effects_pass(reader, snap, OPEN, mint, "", T)
             self.assertIsNone(run.call_args.kwargs["issue_api"])
         self.assertEqual(mint.calls, [])
 
@@ -1478,7 +1480,7 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
                 contextlib.redirect_stderr(stderr):
             mint = tokens.fork_minter()
             left = dict(os.environ)
-            return (reconcile.effects_pass(Reader(), snap, OPEN, mint, "", T), stderr.getvalue(),
+            return (tick_module.effects_pass(Reader(), snap, OPEN, mint, "", T), stderr.getvalue(),
                     left)
 
     def test_missing_credentials_fail_the_effect_and_no_other_token_is_taken(self):
@@ -1519,8 +1521,8 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
         with mock.patch.dict(os.environ, TRUSTED, clear=True), \
                 mock.patch.object(app_token, "mint", side_effect=self.fail):
             mint = tokens.fork_minter()
-            self.assertEqual(reconcile.effects_pass(Reader(), snap, OPEN, mint, "", T), {})
-            self.assertEqual(reconcile.provisioning_pass(Reader(), snap, OPEN, mint), {})
+            self.assertEqual(tick_module.effects_pass(Reader(), snap, OPEN, mint, "", T), {})
+            self.assertEqual(tick_module.provisioning_pass(Reader(), snap, OPEN, mint), {})
 
 
 if __name__ == "__main__":

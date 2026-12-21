@@ -13,7 +13,8 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-from pipeline import reconcile, schemas, tasks
+from pipeline import schemas, tasks
+from pipeline import tick as tick_module
 from scripts import run_result, task_file
 from tests.helpers import NOW, committed_history, contribution, holding_task, policy
 
@@ -49,7 +50,7 @@ class TaskRunRecovery(unittest.TestCase):
     def recover(self, rec: dict, *, runs, readings=None, now=T0 + timedelta(hours=1),
                 collected=frozenset(), pipeline=None, manual=False):
         contributions = {"c": rec}
-        staged, report = reconcile.task_run_recovery(
+        staged, report = tick_module.task_run_recovery(
             contributions, runs=runs, readings=readings, now=now, policy=POLICY,
             evidence=committed_history(rec), collected=collected, pipeline=pipeline,
             manual=manual)
@@ -187,8 +188,8 @@ class TaskRunRecovery(unittest.TestCase):
         key = "example--proj/12@g0.r3:development_repair"
         older = run(key, run_id="1", created=T0)
         newer = run(key, run_id="2", created=T0 + timedelta(minutes=5))
-        self.assertEqual(reconcile.task_run_of(key, [older, newer])["id"], "2")
-        self.assertIsNone(reconcile.task_run_of(key, [run("other", run_id="3")]))
+        self.assertEqual(tick_module.task_run_of(key, [older, newer])["id"], "2")
+        self.assertIsNone(tick_module.task_run_of(key, [run("other", run_id="3")]))
 
 
 class TaskLaunches(unittest.TestCase):
@@ -197,8 +198,8 @@ class TaskLaunches(unittest.TestCase):
         evidence = {}
         for r in records:
             evidence.update(committed_history(r))
-        out = reconcile.TickOutput(report={"controller": {"alerts": []}})
-        launches = reconcile.task_launches(contributions, out, evidence, runs=runs,
+        out = tick_module.TickOutput(report={"controller": {"alerts": []}})
+        launches = tick_module.task_launches(contributions, out, evidence, runs=runs,
                                            policy=POLICY, now=NOW, skip=frozenset())
         return launches, out
 
@@ -230,8 +231,8 @@ class TaskLaunches(unittest.TestCase):
     def test_a_task_without_its_task_file_waits(self):
         rec = running(launched_at=None)
         contributions = {"c": rec}
-        out = reconcile.TickOutput(report={"controller": {"alerts": []}})
-        launches = reconcile.task_launches(contributions, out, {}, runs=[], policy=POLICY,
+        out = tick_module.TickOutput(report={"controller": {"alerts": []}})
+        launches = tick_module.task_launches(contributions, out, {}, runs=[], policy=POLICY,
                                            now=NOW, skip=frozenset())
         self.assertEqual(launches, [])
 

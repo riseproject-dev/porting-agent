@@ -19,8 +19,10 @@ from pipeline import (
     observe_ci,
     provisioning,
     publisher,
-    reconcile,
     schemas,
+)
+from pipeline import (
+    tick as tick_module,
 )
 from scripts import ci_rerun
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
@@ -179,9 +181,9 @@ class TestConsumers(unittest.TestCase):
 
     def test_the_record_shape_is_checked(self):
         rec = record()
-        self.assertIsNone(reconcile.development_branch_problem(rec))
+        self.assertIsNone(tick_module.development_branch_problem(rec))
         rec["fork"]["head_ref"] = "riscv64"
-        self.assertIn("no row of the table handles it", reconcile.development_branch_problem(rec))
+        self.assertIn("no row of the table handles it", tick_module.development_branch_problem(rec))
 
 
 class TestForkClash(unittest.TestCase):

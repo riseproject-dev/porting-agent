@@ -16,7 +16,7 @@ report is untrusted text.
   reconciler folds, with the patch of the attempt (``patch``): the pushed
   commit range, or the proposal and its series when nothing was pushed. The
   report of a successful task that carries a history
-  (``reconcile.REPORT_VERBS``) is never dropped: the reconciler checks the
+  (``tick.REPORT_VERBS``) is never dropped: the reconciler checks the
   very bytes the gate checked (``read``), and a report it cannot store
   raises ``ReportError``, which pauses the contribution before the Result is
   folded. The report of a failed, rejected or blocked task is stored too,

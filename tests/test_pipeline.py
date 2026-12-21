@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from pipeline import lifecycle, observe_ci, reconcile, schemas, tasks
+from pipeline import lifecycle, observe_ci, schemas, tasks
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from scripts import artifact, fork_push, run_result
 from tests import helpers
@@ -202,11 +203,11 @@ class TestPipeline(unittest.TestCase):
         jobs = {7: [{"id": 70, "run_id": 7, "name": "build riscv64", "status": "completed",
                      "conclusion": "success", "started_at": "x", "labels": ["ubuntu-24.04-riscv"]}]}
         api = FakeApi({"riseproject-upstreaming/proj": new_head}, runs, jobs)
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         pub = dict(outcome, artifact=art.__dict__, task=task, worker_run_id="4242",
                    publication_artifact_id=903,
                    changed_files=outcome["check"].pop("changed_files"))
-        tick = reconcile.tick(api, snap, policy=pol, now=self.now, publications=[pub])
+        tick = tick_module.tick(api, snap, policy=pol, now=self.now, publications=[pub])
         kinds = [k for k, _ in tick.staged]
         final = [r for k, r in tick.staged if k == "contributions"][-1]
         self.assertEqual(final["fork"]["head_sha"], new_head)
@@ -227,10 +228,10 @@ class TestPipeline(unittest.TestCase):
         # A blocked proposal is a delivered Result, but nothing is pushed.
         rec = dict(self.rec, activity="agent_running")
         api = FakeApi({"riseproject-upstreaming/proj": self.base})
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         pub = {"status": "rejected", "reason": "nothing to publish (outcome blocked)", "operation": None,
                "artifact": None, "task": {"contribution_id": rec["contribution_id"], "revision": rec["revision"]}}
-        tick = reconcile.tick(api, snap, policy=policy(), now=self.now, publications=[pub], observe=False)
+        tick = tick_module.tick(api, snap, policy=policy(), now=self.now, publications=[pub], observe=False)
         final = [r for k, r in tick.staged if k == "contributions"][-1]
         self.assertEqual(final["fork"]["head_sha"], self.base)
         self.assertNotEqual(final["activity"], "waiting_ci")
@@ -252,12 +253,12 @@ class TestPushResults(unittest.TestCase):
                      "generation": 0, "dedupe_key": self.rec["active_task"]["dedupe_key"]}
 
     def tick(self, rec, pubs, now=None):
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         # The controller reads the branch for a pushed, failed or stale push:
         # here it is still at the head the task started from.
-        with mock.patch("pipeline.reconcile.collect.branch_head",
+        with mock.patch("pipeline.tick.collect.branch_head",
                         return_value={"head": self.task.get("expected_head")}):
-            return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
+            return tick_module.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
                                   publications=pubs,
                                   observe=False)
 
@@ -340,7 +341,7 @@ class TestPushResults(unittest.TestCase):
     def test_verified_review_paths_are_persisted_in_contribution_scope(self):
         self.rec["scope_paths"] = ["build.yml"]
         op = {"operation_id": "op-1", "proposed": {"changed_files": ["build.yml", "test.yml"]}}
-        updated, _ = reconcile.apply_publication(
+        updated, _ = tick_module.apply_publication(
             self.rec, {"status": "published", "operation": op, "candidate": "b" * 40,
                        "branch_head": "b" * 40}, now=self.now.isoformat())
         self.assertEqual(updated["scope_paths"], ["build.yml", "test.yml"])
@@ -427,12 +428,12 @@ class TestTaskRunRecovery(unittest.TestCase):
 
     def tick(self, runs, readings=None, rec=None, now=None, observe=False):
         rec = rec or self.rec
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={},
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={},
                                   evidence=helpers.committed_history(rec)
                                   if rec.get("active_task") else {})
         api = helpers.NoReadApi() if observe else None
         with mock.patch.object(observe_ci, "observe", return_value=observe_ci.Observation()):
-            return reconcile.tick(api, snap, policy=policy(read_only=False),
+            return tick_module.tick(api, snap, policy=policy(read_only=False),
                                   now=now or self.now, publications=[], observe=observe,
                                   task_runs=runs, run_readings=readings or {})
 

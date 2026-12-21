@@ -9,7 +9,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import planning_recovery, reconcile
+from pipeline import planning_recovery
+from pipeline import tick as tick_module
 from scripts import plan_gate
 from tests.helpers import no_allocation, policy
 from tests.test_plan_gate import guidelines, project
@@ -74,7 +75,7 @@ class TestPlanningRecordRecovery(unittest.TestCase):
             )
             self.assertEqual(json.loads((directory / "outcome.json").read_text()), outcome)
             self.assertIn("run_id=44974390332", (directory / "recovered-planning").read_text())
-            publications = reconcile._publication_outcomes(Path(temporary))
+            publications = tick_module._publication_outcomes(Path(temporary))
         self.assertEqual(len(publications), 1)
         self.assertEqual(publications[0]["status"], "planning")
         self.assertEqual(publications[0]["worker_run_id"], RUN_ID)
@@ -91,11 +92,11 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             directory = self.directory(temporary)
             planning_recovery.recover(directory, RUN_ID)
-            publications = reconcile._publication_outcomes(Path(temporary))
+            publications = tick_module._publication_outcomes(Path(temporary))
         with no_allocation():
-            output = reconcile.tick(
+            output = tick_module.tick(
                 None,
-                reconcile.Snapshot(
+                tick_module.Snapshot(
                     {"c": contribution},
                     {},
                     {},

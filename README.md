@@ -18,7 +18,7 @@
 ## Local validation
 
 ```sh
-uv run python -m unittest discover -s tests -t . -v
+uv run pytest
 uv run python scripts/dependencies/sync.py
 uv run python scripts/check-lifecycle.py
 uv run python scripts/check-state.py
@@ -27,7 +27,7 @@ uv run python scripts/audit_repository_settings.py --snapshot tests/fixtures/rep
 scripts/check_gh_aw.sh /path/to/pinned-gh-aw
 ```
 
-The final command checks that the planner and worker locks are current for the pinned gh-aw v1.4.12.
+`pytest` runs the tests in parallel, one worker per CPU (pytest-xdist, `-n auto` in `pyproject.toml`); `uv run pytest -n 0` runs them in one process. The final command checks that the planner and worker locks are current for the pinned gh-aw v1.4.12.
 
 The code lives in two packages. `pipeline/` is the controller and everything it shares: the lifecycle table and its engine, the state, the reads and writes of GitHub, and `python -m pipeline tick`. `scripts/` holds the modules the planner and worker workflows run (`python -m scripts.X`) and the tools of the repository; they import `pipeline`.
 

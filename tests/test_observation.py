@@ -610,10 +610,11 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                 self.assertEqual([kind for kind, event in again.staged if kind == "events"], [])
 
     def test_live_tick_commits_handoff_and_posts_app_authored_ledger_entry(self):
-        """reconcile.tick -> observe_ci -> durable state -> status_ledger.publish."""
+        """tick_module.tick -> observe_ci -> durable state -> status_ledger.publish."""
         import tempfile
 
-        from pipeline import reconcile, state, status_ledger
+        from pipeline import state, status_ledger
+        from pipeline import tick as tick_module
         from tests.test_status_ledger import FakeApi
 
         rec = self.record()
@@ -622,8 +623,8 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
              mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)), \
              mock.patch("pipeline.conversation.read", return_value={
                  "items": [], "lists": {}, "places": [], "unreadable": [], "failed": {}}):
-            output = reconcile.tick(
-                object(), reconcile.Snapshot({"c": rec}, {}, {}), policy=policy(), now=T,
+            output = tick_module.tick(
+                object(), tick_module.Snapshot({"c": rec}, {}, {}), policy=policy(), now=T,
                 publications=[])
         self.assertTrue(output.report["observation"][0]["handoff_ready"])
         with tempfile.TemporaryDirectory() as directory:
@@ -1075,14 +1076,14 @@ class TestTick(unittest.TestCase):
     def test_dispatch_once_per_task_and_no_deadline(self):
         from datetime import timedelta
 
-        from pipeline import reconcile
+        from pipeline import tick as tick_module
         rec = contribution(phase="planning", activity="idle", plan_evidence_id=None,
                            admission_class=None)
         contribs = {"c": rec}
         dispatched = []
         for i in range(4):
-            snap = reconcile.Snapshot(contributions=contribs, consumed={}, evidence={})
-            out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(minutes=15 * i),
+            snap = tick_module.Snapshot(contributions=contribs, consumed={}, evidence={})
+            out = tick_module.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(minutes=15 * i),
                                  publications=[], observe=False)
             dispatched += [e["task"] for e in out.report["requested_effects"]]
             for k, r in out.staged:
@@ -1094,15 +1095,15 @@ class TestTick(unittest.TestCase):
         # No outcome past the recorded deadline: no row reads the deadline,
         # so nothing changes and nothing is dispatched again; a terminal
         # graph is recovered by the table's task recovery rows.
-        snap = reconcile.Snapshot(contributions=contribs, consumed={}, evidence={})
-        out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(hours=7),
+        snap = tick_module.Snapshot(contributions=contribs, consumed={}, evidence={})
+        out = tick_module.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(hours=7),
                              publications=[], observe=False)
         self.assertEqual(out.report["requested_effects"], [])
         self.assertNotIn("timed_out_task", out.report)
         self.assertEqual([r for k, r in out.staged if k == "contributions"], [])
 
     def test_planning_outcome_auto_admits_development(self):
-        from pipeline import reconcile
+        from pipeline import tick as tick_module
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
@@ -1113,8 +1114,8 @@ class TestTick(unittest.TestCase):
                "plan": plan(), "proposal": {"diagnosis": "Bounded wheel integration work is actionable."},
                "artifact": {"digest": "sha256:" + "0" * 64}}
         legacy = dict(pub, publication_artifact_id=2, worker_run_id="6", plan={"legacy": "missing decision"})
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
-        out = reconcile.tick(
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+        out = tick_module.tick(
             None,
             snap,
             policy=policy(read_only=False),
@@ -1148,7 +1149,8 @@ class TestTick(unittest.TestCase):
         self.assertEqual(kinds[-1], "request_patch")
 
     def test_refresh_plan_returns_to_existing_pr_and_requires_worker_pass(self):
-        from pipeline import commands, reconcile
+        from pipeline import commands
+        from pipeline import tick as tick_module
         from tests.test_plan_gate import plan
         rec = contribution(activity="waiting_ci", revision=7, plan_evidence_id="old-plan",
                            scope_paths=[".github/workflows/wheels.yml"],
@@ -1166,9 +1168,9 @@ class TestTick(unittest.TestCase):
                "worker_run_id": "9", "publication_artifact_id": 5,
                "plan": plan(), "proposal": {"diagnosis": "Fresh complete plan."},
                "artifact": {"digest": "sha256:" + "2" * 64}}
-        snap = reconcile.Snapshot(contributions={"c": refreshed}, consumed={},
+        snap = tick_module.Snapshot(contributions={"c": refreshed}, consumed={},
                                   evidence={})
-        out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T,
+        out = tick_module.tick(None, snap, policy=policy(read_only=False), now=T,
                              publications=[pub], observe=False)
         evidence = [r for k, r in out.staged if k == "evidence"][0]
         final = [r for k, r in out.staged if k == "contributions"][-1]
@@ -1185,7 +1187,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual(out.report["provisioning"], [])
 
     def test_planning_can_park_without_human_gate(self):
-        from pipeline import reconcile
+        from pipeline import tick as tick_module
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
@@ -1198,8 +1200,8 @@ class TestTick(unittest.TestCase):
                                                 "generation": 0, "dedupe_key": "k"},
                "worker_run_id": "8", "publication_artifact_id": 4, "plan": research,
                "proposal": {"diagnosis": "No actionable patch."}, "artifact": {"digest": "sha256:" + "1" * 64}}
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
-        out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=[pub], observe=False)
+        snap = tick_module.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+        out = tick_module.tick(None, snap, policy=policy(read_only=False), now=T, publications=[pub], observe=False)
         final = [r for k, r in out.staged if k == "contributions"][-1]
         # `park_planning` ends the generation without a revision bump.
         self.assertEqual((final["phase"], final["activity"], final["active_task"], final["revision"]),

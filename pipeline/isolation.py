@@ -21,7 +21,7 @@ is attributed to that contribution and classified:
   pauses it with ``pause_on_processing_error``.
 
 An exception outside any block is not attributed to a contribution and stops
-the whole tick. ``reconcile.tick`` owns the policy; this module only
+the whole tick. ``tick.tick`` owns the policy; this module only
 attributes, classifies, and renders the error text.
 """
 

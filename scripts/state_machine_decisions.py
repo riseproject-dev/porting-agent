@@ -1310,7 +1310,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     Item(
         "A Result of a task of another phase",
         "Which Results are late although the record holds a task?",
-        "Each phase requests its own task only (`reconcile.TASK_PHASE`): a planning task in "
+        "Each phase requests its own task only (`tick.TASK_PHASE`): a planning task in "
         "`planning`, a patch task in `development`, a revision task in "
         "`upstream_review`, and the submission rewrite and review in `handoff`. A Result of a task "
         "the record holds whose task belongs to another phase takes `record_late_effect`, and so "
@@ -1857,7 +1857,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "already paused never counts toward the tick's limit of one processing error. The version is not a commit: the controller checks out "
         "one commit (`fetch-depth: 1`), where the last commit that touched the code cannot be "
         "read, so it is the SHA-256 of the top-level git tree of `HEAD` without `.state` "
-        "(`reconcile.pipeline_version`), which the state commit of every tick does not change. "
+        "(`tick.pipeline_version`), which the state commit of every tick does not change. "
         "The field is the one optional field of the record schema "
         "(`engine.OPTIONAL_RECORD_FIELDS`), so no record is migrated for it. The guard of "
         "`pause` becomes \"not paused, or paused by the controller\": a human pause takes "

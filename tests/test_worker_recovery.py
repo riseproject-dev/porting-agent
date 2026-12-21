@@ -10,7 +10,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import lifecycle, reconcile, worker_recovery
+from pipeline import lifecycle, worker_recovery
+from pipeline import tick as tick_module
 from tests.helpers import contribution, policy
 
 ROOT = Path(__file__).parents[1]
@@ -25,7 +26,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         shutil.copytree(FIXTURE, directory)
         outcome = worker_recovery.normalize(directory, RUN_ID)
         (directory / "artifact-id").write_text(str(ARTIFACT_ID))
-        publications = reconcile._publication_outcomes(Path(temporary))
+        publications = tick_module._publication_outcomes(Path(temporary))
         self.assertEqual(outcome["status"], "worker_blocked")
         return publications[0]
 
@@ -61,13 +62,13 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         record, project = self.state()
         record["revision"] += 1
         # `development.waiting_ci` requires the development PR: a record
-        # without one is healed first (``reconcile._heal_invariant``).
+        # without one is healed first (``tick._heal_invariant``).
         record["fork"] = dict(record["fork"], pr_number=12)
 
         def tick(record, now):
-            return reconcile.tick(
+            return tick_module.tick(
                 None,
-                reconcile.Snapshot(
+                tick_module.Snapshot(
                     {"c": record}, {}, {}
                 ),
                 policy=policy(read_only=False),
@@ -124,7 +125,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                                        "deadline_at": "2026-11-22T23:00:00+00:00",
                                        "generation": 0, "launched_at": None,
                                        "reason_ids": [], "feedback_evidence_ids": []})
-            record, _staged = reconcile.apply_publication(
+            record, _staged = tick_module.apply_publication(
                 record,
                 outcome,
                 now=f"2026-11-22T05:{30 + attempt:02d}:00+00:00",

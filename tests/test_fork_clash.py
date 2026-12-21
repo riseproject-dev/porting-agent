@@ -15,7 +15,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import comment_links, engine, provisioning, reconcile, schemas, status_ledger
+from pipeline import comment_links, engine, provisioning, schemas, status_ledger
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import policy
@@ -148,8 +149,8 @@ def world(case: str, *, other: bool = True):
         {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
          "base_sha": rec["upstream"]["base_sha"]}, error)
     records = {"a": rec} | ({"b": used} if other else {})
-    snap = reconcile.Snapshot(records, {}, {})
-    result = reconcile.tick(object(), snap, policy=policy(read_only=False),
+    snap = tick_module.Snapshot(records, {}, {})
+    result = tick_module.tick(object(), snap, policy=policy(read_only=False),
                             now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(out), observe=False)
     staged = {}
     for kind, item in result.staged:

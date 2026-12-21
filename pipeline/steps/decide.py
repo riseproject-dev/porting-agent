@@ -451,7 +451,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     is left unconsumed for the next tick. They still count as existing
     contributions.
     ``others`` are the records of the contributions of the other tracking
-    issues, as the tick has left them so far (``reconcile._tick`` decides one
+    issues, as the tick has left them so far (``tick._tick`` decides one
     tracking issue at a time). Nothing is decided for them: only intake (a
     parked upstream, an issue that is already a contribution) and the fork
     clash of a provisioning outcome read them.

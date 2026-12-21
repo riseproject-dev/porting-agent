@@ -6,8 +6,8 @@ The Result of a planner or worker run is its ``porting-publication``
 artifact. ``collect_publications`` finds the runs that have one, downloads
 and checks each artifact a record does not hold yet, and writes what it
 collected into a directory, one subdirectory per run, with the files the
-reconciler reads (``reconcile._publication_outcomes``,
-``reconcile.publication_collection``, ``reconcile.processed_runs``):
+reconciler reads (``tick._publication_outcomes``,
+``tick.publication_collection``, ``tick.processed_runs``):
 
 * ``<run>/``: the files of the artifact, ``artifact-id`` and
   ``artifact-expires-at``;

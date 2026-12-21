@@ -37,12 +37,13 @@ from pipeline import (
     isolation,
     lifecycle,
     observe_ci,
-    reconcile,
     state,
     status_ledger,
 )
 from pipeline import report as report_module
-from pipeline import tick as tick_module
+from pipeline import (
+    tick as tick_module,
+)
 from pipeline.common import canonical_json
 from pipeline.options import TickOptions
 from pipeline.steps import decide as controller
@@ -70,7 +71,7 @@ FORK_A = "riseproject-upstreaming/proj"
 FORK_B = "riseproject-upstreaming/lib"
 VERB = "pause_on_processing_error"
 REAL = {name: getattr(module, name) for module, name in (
-    (reconcile, "apply_publication"), (controller, "_actionable"), (controller, "apply_command"),
+    (tick_module, "apply_publication"), (controller, "_actionable"), (controller, "apply_command"),
     (observe_ci, "_stage"),)}
 
 
@@ -139,7 +140,7 @@ def ci(repository, head, verdict):
 def tick(records, *, publications=(), comments=(), issues=(), observe=True, verdict="pending",
          head=None, patches=(), policy=POLICY, run_id="4242", pipeline=None):
     """One tick over ``records``; ``patches`` are (target, replacement)."""
-    snapshot = reconcile.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
+    snapshot = tick_module.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
                                   {}, {})
     with contextlib.ExitStack() as stack:
         stack.enter_context(mock.patch("pipeline.observe_ci.collect.branch_head",
@@ -153,7 +154,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
         for target, replacement in patches:
             stack.enter_context(mock.patch(target, side_effect=replacement))
         stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
-        return reconcile.tick(helpers.NoReadApi(), snapshot, policy=policy, now=T, run_id=run_id,
+        return tick_module.tick(helpers.NoReadApi(), snapshot, policy=policy, now=T, run_id=run_id,
                               publications=list(publications), comments=list(comments),
                               issues=list(issues),
                               observe=observe, task_runs=[], pipeline=pipeline)
@@ -193,11 +194,11 @@ class TestOneContributionErrors(unittest.TestCase):
                                                            "run_id")},
                          {"step": step, "error_class": "Boom", "message": "injected failure",
                           "run_id": "4242"})
-        self.assertEqual(reconcile._touched(
-            reconcile.TickOutput([], output.report), A), [])
+        self.assertEqual(tick_module._touched(
+            tick_module.TickOutput([], output.report), A), [])
         # The other contribution: the same records, events, and requests.
         self.assertEqual(staged_for(output, B), staged_for(baseline, B))
-        for name in reconcile._EFFECT_LISTS:
+        for name in tick_module._EFFECT_LISTS:
             self.assertEqual([i for i in output.report[name] if i.get("contribution_id") == B],
                              [i for i in baseline.report[name] if i.get("contribution_id") == B])
         alerts = [a for a in output.report["controller"]["alerts"] if a.get("contribution") == A]
@@ -220,7 +221,7 @@ class TestOneContributionErrors(unittest.TestCase):
         baseline = tick([a, b], publications=pubs, head=head)
         self.assertEqual(record_of(baseline, A)["activity"], "waiting_ci")
         output = tick([a, b], publications=pubs, head=head, patches=[
-            ("pipeline.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
+            ("pipeline.tick.apply_publication", only_for(A, REAL["apply_publication"]))])
         self.assert_isolated(output, a, baseline, "publication")
         # The artifact is not marked as processed: the next tick reads it again.
         self.assertEqual(record_of(output, A)["processed_results"],
@@ -230,14 +231,14 @@ class TestOneContributionErrors(unittest.TestCase):
     def test_task_recovery(self):
         a = contribution(activity="agent_running", active_task=dict(WORK, launched_at=T.isoformat()))
         b = other_waiting()
-        real = reconcile.task_run_of
+        real = tick_module.task_run_of
 
         def task_run_of(key, runs):
             if key == WORK["dedupe_key"]:
                 raise Boom("injected failure")
             return real(key, runs)
         baseline = tick([a, b])
-        output = tick([a, b], patches=[("pipeline.reconcile.task_run_of", task_run_of)])
+        output = tick([a, b], patches=[("pipeline.tick.task_run_of", task_run_of)])
         self.assert_isolated(output, a, baseline, "task_recovery")
         self.assertEqual(output.report["task_launches"], [])
         # The pause from `development.agent_running` leads to the state in
@@ -402,7 +403,7 @@ class TestPipelineFailures(unittest.TestCase):
         with self.assertRaises(isolation.TickFailure):
             tick([a, other_waiting()], publications=[publication(a, "published")],
                  head=branch_head(FORK_B),
-                 patches=[("pipeline.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
+                 patches=[("pipeline.tick.apply_publication", only_for(A, REAL["apply_publication"]))])
 
     def test_error_outside_any_contribution_stops_the_tick(self):
         a, b = waiting(), other_waiting()
@@ -413,7 +414,7 @@ class TestPipelineFailures(unittest.TestCase):
             tick([a, b], comments=[comment("/upstreaming pause", 12)],
                  patches=[("pipeline.steps.decide.intake.accept_command", refuse)])
         with self.assertRaises(Boom):
-            tick([a, b], patches=[("pipeline.reconcile.observe_ci.dedupe", refuse)])
+            tick([a, b], patches=[("pipeline.tick.observe_ci.dedupe", refuse)])
         # A command on an issue that tracks no contribution belongs to none.
         with self.assertRaises(Boom):
             tick([a, b], comments=[comment("/upstreaming pause", 99)],
@@ -426,7 +427,7 @@ class TestPipelineFailures(unittest.TestCase):
             raise lifecycle.TransitionError("the verb does not apply")
         with self.assertRaises(isolation.TickFailure) as raised:
             tick([a, b], head=branch_head(FORK_A),
-                 patches=[("pipeline.reconcile.pause_on_processing_error", refuse)])
+                 patches=[("pipeline.tick.pause_on_processing_error", refuse)])
         self.assertIn(f"{VERB} could not be applied to {A}", str(raised.exception))
         self.assertIn("the verb does not apply", str(raised.exception))
 
@@ -434,7 +435,7 @@ class TestPipelineFailures(unittest.TestCase):
         description = {"step": "s", "error_class": "Boom", "message": "m", "run_id": "1"}
         strange = waiting(phase="handoff", activity="waiting_capacity")
         with self.assertRaises(lifecycle.TransitionError):
-            reconcile.pause_on_processing_error(strange, description, policy=POLICY, now=ISO)
+            tick_module.pause_on_processing_error(strange, description, policy=POLICY, now=ISO)
         # The controller always states the reason.
         with self.assertRaises(lifecycle.TransitionError):
             take(waiting(), VERB, policy=POLICY, now=ISO,
@@ -467,7 +468,7 @@ class TestReportPauses(unittest.TestCase):
                                                     "revision": b["revision"],
                                                     "generation": 0,
                                                     "dedupe_key": f"{B}@0:x"})],
-                   patches=[("pipeline.reconcile.apply_publication", refuse)])
+                   patches=[("pipeline.tick.apply_publication", refuse)])
         self.assertEqual(kinds(out, A), [VERB])
         self.assertEqual(kinds(out, B), [VERB])
         self.assertTrue(all(isinstance(f, isolation.ContributionPause) for f in out.failures))
@@ -485,7 +486,7 @@ class TestReportPauses(unittest.TestCase):
 
         def refuse(*_args, **_kwargs):
             raise worker_report.ReportError("the report is lost")
-        first = tick([a], publications=[pub], patches=[("pipeline.reconcile.apply_publication", refuse)])
+        first = tick([a], publications=[pub], patches=[("pipeline.tick.apply_publication", refuse)])
         paused = record_of(first, A)
         second = tick([paused], publications=[pub])
         self.assertEqual(kinds(second, A), ["record_late_effect"])
@@ -656,10 +657,10 @@ class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
         return open_
 
     def run_tick(self, **failure):
-        store, snapshot = reconcile.load_snapshot(self.root, POLICY)
+        store, snapshot = tick_module.load_snapshot(self.root, POLICY)
         api = collect.Api(token="", session=Session(self.opener(**failure)))
         with contextlib.redirect_stderr(io.StringIO()):
-            output = reconcile.tick(api, snapshot, policy=POLICY, now=T, run_id="4242",
+            output = tick_module.tick(api, snapshot, policy=POLICY, now=T, run_id="4242",
                                     publications=[],
                                     task_runs=[])
         for kind, record in output.staged:
@@ -725,7 +726,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                        values={"paused_reason": "processing_error: Boom", "paused_at_commit": V1}
                        ).record
         failing = [("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"])),
-                   ("pipeline.reconcile._restop_steps", Boom("the resume failed"))]
+                   ("pipeline.tick._restop_steps", Boom("the resume failed"))]
         first = tick([stopped, b], patches=failing, pipeline=V2)
         decision = first.report["processing_errors"][0]["decision"]
         self.assertIn("the automatic resume of the earlier stop failed: Boom: the resume failed",
@@ -746,7 +747,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
             return []
         again = tick([attempted, b], pipeline=V2, patches=[
             ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"])),
-            ("pipeline.reconcile._restop_steps", counted)])
+            ("pipeline.tick._restop_steps", counted)])
         self.assertEqual(staged_for(again, A), [])
         self.assertNotIn("the automatic resume", again.report["processing_errors"][0]["decision"])
         later = tick([attempted, b], pipeline=V3, patches=failing)
@@ -779,12 +780,12 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                                       "base_sha": "a" * 40}}
 
         def run(patches=()):
-            snapshot = reconcile.Snapshot({}, {}, {})
+            snapshot = tick_module.Snapshot({}, {}, {})
             with contextlib.ExitStack() as stack:
                 for target, replacement in patches:
                     stack.enter_context(mock.patch(target, side_effect=replacement))
                 stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
-                return reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T,
+                return tick_module.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T,
                                       run_id="4242", publications=[], issues=[issue()],
                                       acceptances={77: OWNER["id"]}, observe=False,
                                       upstream_snapshots=snapshots)
@@ -943,7 +944,7 @@ class TestReconcileCommand(unittest.TestCase):
         a = json.loads(after[".state/contributions/example--proj--12.json"])
         self.assertEqual(a, dict(self.a, paused=True, paused_by="controller",
                                  paused_at=a["paused_at"], paused_reason=a["paused_reason"],
-                                 paused_at_commit=reconcile.pipeline_version(),
+                                 paused_at_commit=tick_module.pipeline_version(),
                                  updated_at=a["updated_at"]))
         self.assertEqual(json.loads(after[".state/events/example--proj--12/00000000.json"])["kind"],
                          VERB)

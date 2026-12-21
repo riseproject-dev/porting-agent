@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """A wait for a human is left only by the rows the table lists for it.
 
-Multi-tick loops through ``reconcile.tick``: the development human wait that
+Multi-tick loops through ``tick.tick``: the development human wait that
 ``exhaust_task_total`` and ``exhaust_failed_tasks`` enter stays as it is
 under failing, pending, and passing CI, posts nothing again, and is left by
 ``resume_development``, ``park_contribution``, or ``refresh_planning``.
@@ -17,7 +17,8 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from pipeline import engine, lifecycle, observe_ci, reconcile, schemas, state, tasks
+from pipeline import engine, lifecycle, observe_ci, schemas, state, tasks
+from pipeline import tick as tick_module
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, ci_record, contribution, policy
 from tests.test_late_results import ci_snapshot
@@ -32,7 +33,7 @@ class World:
     folded back into its snapshot."""
 
     def __init__(self, record: dict, evidence: dict | None = None):
-        self.snap = reconcile.Snapshot({"c": record}, {}, dict(evidence or {}))
+        self.snap = tick_module.Snapshot({"c": record}, {}, dict(evidence or {}))
         self.n = 0
         self.comment_id = 900
 
@@ -54,7 +55,7 @@ class World:
                 mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot(head, verdict)), \
                 contextlib.redirect_stderr(io.StringIO()):
-            out = reconcile.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
+            out = tick_module.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
                                  publications=[], comments=list(comments), issues=[],
                                  task_runs=runs if runs is not None else [],
                                  run_readings=readings or {})
@@ -254,7 +255,7 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
                "task": {"contribution_id": record["contribution_id"], "revision": aw["revision"],
                         "generation": 0, "dedupe_key": aw["dedupe_key"],
                         "task": aw["task"]}}
-        self.assertIn("waits for a human", reconcile.result_mismatch(record, pub))
+        self.assertIn("waits for a human", tick_module.result_mismatch(record, pub))
 
 
 if __name__ == "__main__":

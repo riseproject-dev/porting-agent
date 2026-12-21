@@ -17,8 +17,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from pipeline import collect, engine, reconcile, tasks
+from pipeline import collect, engine, tasks
 from pipeline import lifecycle as lc
+from pipeline import tick as tick_module
 from tests.helpers import OWNER, SHA_A, contribution
 from tests.test_task_identity import POLICY, T, requested, result
 
@@ -61,7 +62,7 @@ def recover(record, results=None, *, now=T, collected=frozenset(), status="compl
              "created_at": (T - timedelta(minutes=50)).isoformat()}]
     readings = None if results is None else {
         key: {"result": value, "failure": None} for key, value in results.items()}
-    staged, report = reconcile.task_run_recovery(
+    staged, report = tick_module.task_run_recovery(
         {"c": copy.deepcopy(record)}, runs=runs, readings=readings, now=now,
         policy=POLICY, collected=collected)
     return [], staged, report
@@ -173,7 +174,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
 
     def test_an_uncollected_artifact_is_waited_for(self):
         record = held(*STATES[1])
-        ended = T - timedelta(minutes=reconcile.RESULT_COLLECTION_GRACE_MINUTES - 1)
+        ended = T - timedelta(minutes=tick_module.RESULT_COLLECTION_GRACE_MINUTES - 1)
         results = {graph(record): reading(publication=True, ended=ended)}
         _, staged, report = recover(record, results=results)
         self.assertEqual(staged, [])
@@ -219,12 +220,12 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                  "conclusion": "success", "created_at": (T - timedelta(minutes=50)).isoformat()}]
 
         def tick(publications, results):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
+            snapshot = tick_module.Snapshot({"c": copy.deepcopy(record)}, {}, {})
             # The controller reads the branch at the head the Result names.
             with contextlib.redirect_stderr(io.StringIO()), mock.patch(
-                    "pipeline.reconcile.collect.branch_head",
+                    "pipeline.tick.collect.branch_head",
                     return_value={"head": publications[0]["head"]} if publications else None):
-                return reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                return tick_module.tick(None, snapshot, policy=POLICY, now=T,
                                       publications=publications,
                                       observe=False, task_runs=runs, run_readings={
                                           k: {"result": v, "failure": None}
@@ -273,14 +274,14 @@ class TestTaskRunReadings(unittest.TestCase):
                 raise collect.CollectError("boom")
             return reading(run_id=run_id)
 
-        with mock.patch("pipeline.reconcile.collect.worker_run_result", side_effect=read), \
+        with mock.patch("pipeline.tick.collect.worker_run_result", side_effect=read), \
                 contextlib.redirect_stderr(io.StringIO()):
-            got = reconcile.task_run_readings(None, contributions, runs)
+            got = tick_module.task_run_readings(None, contributions, runs)
         self.assertEqual(sorted(calls), ["11", "22"])
         self.assertEqual(list(got), [graph(two)])
         # A run that has not completed is not read.
-        with mock.patch("pipeline.reconcile.collect.worker_run_result", side_effect=read):
-            got = reconcile.task_run_readings(
+        with mock.patch("pipeline.tick.collect.worker_run_result", side_effect=read):
+            got = tick_module.task_run_readings(
                 None, contributions, [dict(runs[0], status="in_progress"), runs[1]])
         self.assertEqual(list(got), [graph(two)])
 
@@ -300,9 +301,9 @@ class TestTaskRunReadings(unittest.TestCase):
                 ({}, frozenset({"4242"}), before, None),
                 ({}, None, before, None)):
             with self.subTest(uncollected=uncollected, inventory=inventory, created=created):
-                with mock.patch("pipeline.reconcile.collect.worker_run_result",
+                with mock.patch("pipeline.tick.collect.worker_run_result",
                                 return_value=dict(reading(publication=True), created_at=created)):
-                    got = reconcile.task_run_readings(
+                    got = tick_module.task_run_readings(
                         None, {"a": record}, runs, (uncollected, inventory, listed_at))
                 self.assertEqual(got[graph(record)]["result"].get("never_collected"), expected)
 
@@ -313,37 +314,37 @@ class TestTaskRunReadings(unittest.TestCase):
         wait for a download that never comes."""
         record = held(*STATES[1])
         ended = dict(reading(publication=True), created_at=(T - timedelta(minutes=5)).isoformat())
-        with mock.patch("pipeline.reconcile.collect.worker_run_result", return_value=ended):
-            got = reconcile.task_run_readings(
+        with mock.patch("pipeline.tick.collect.worker_run_result", return_value=ended):
+            got = tick_module.task_run_readings(
                 None, {"a": record}, listed(record), ({}, frozenset({"1"}), T),
                 frozenset({"4242"}))
         result = got[graph(record)]["result"]
         self.assertTrue(result["processed"])
         self.assertNotIn("never_collected", result)
-        decided, _waiting, details = reconcile._result_missing(result, collected=False, now=T)
+        decided, _waiting, details = tick_module._result_missing(result, collected=False, now=T)
         self.assertEqual((decided, details["result"]), (True, "collected"))
 
     def test_the_processed_runs_are_read(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(reconcile.processed_runs(root), frozenset())
+            self.assertEqual(tick_module.processed_runs(root), frozenset())
             (Path(root) / ".processed").write_text("11 501\nbad\n12 x\n13 502\n")
-            self.assertEqual(reconcile.processed_runs(root), frozenset({"11", "13"}))
-        self.assertEqual(reconcile.processed_runs(None), frozenset())
+            self.assertEqual(tick_module.processed_runs(root), frozenset({"11", "13"}))
+        self.assertEqual(tick_module.processed_runs(None), frozenset())
 
     def test_the_collection_files_are_read(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(reconcile.publication_collection(root), ({}, None, None))
+            self.assertEqual(tick_module.publication_collection(root), ({}, None, None))
             (Path(root) / ".uncollected").write_text(
                 "11 rejected\n12 download_failed\n13 unknown\nx ambiguous\n14 ambiguous\n")
             (Path(root) / ".inventory").write_text("11\n\n12\n")
             (Path(root) / ".listed-at").write_text("2026-11-24T12:00:00Z\n")
-            self.assertEqual(reconcile.publication_collection(root),
+            self.assertEqual(tick_module.publication_collection(root),
                              ({"11": "rejected", "12": "download_failed", "14": "ambiguous"},
                               frozenset({"11", "12"}),
                               datetime(2026, 11, 24, 12, 0, tzinfo=timezone.utc)))
             (Path(root) / ".listed-at").write_text("not a time")
-            self.assertIsNone(reconcile.publication_collection(root)[2])
-        self.assertEqual(reconcile.publication_collection(None), ({}, None, None))
+            self.assertIsNone(tick_module.publication_collection(root)[2])
+        self.assertEqual(tick_module.publication_collection(None), ({}, None, None))
 
 
 if __name__ == "__main__":

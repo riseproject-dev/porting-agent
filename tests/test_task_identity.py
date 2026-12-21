@@ -18,8 +18,9 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from pipeline import ci_evidence, commands, engine, isolation, reconcile, schemas, tasks
+from pipeline import ci_evidence, commands, engine, isolation, schemas, tasks
 from pipeline import lifecycle as lc
+from pipeline import tick as tick_module
 from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
@@ -116,7 +117,7 @@ class TestLateResultMatrix(unittest.TestCase):
                     pub = result(record, status, **task)
                     if task.get("dedupe_key", key) is None:
                         del pub["task"]["dedupe_key"]
-                    self.assertEqual(reconcile.result_mismatch(record, pub), why)
+                    self.assertEqual(tick_module.result_mismatch(record, pub), why)
                     output = tick(record, [pub], slots=False)
                     after = final(output, record)
                     if why is None:
@@ -148,7 +149,7 @@ class TestLateResultMatrix(unittest.TestCase):
             with self.subTest(generation=generation):
                 record = self.record(generation=generation, revision=5)
                 pub = dict(publication(record, "published"), task=dict(bare))
-                self.assertEqual(reconcile.result_mismatch(record, pub),
+                self.assertEqual(tick_module.result_mismatch(record, pub),
                                  "late Result: its task names no task identity")
                 output = tick(record, [pub], slots=False)
                 self.assertEqual([e["kind"] for e in events(output)], ["record_late_effect"])
@@ -199,7 +200,7 @@ class TestLateResultMatrix(unittest.TestCase):
         graph = after["active_task"]["dedupe_key"]
         after = dict(after, active_task=dict(after["active_task"], launched_at=NOW))
         runs = [{"id": "1", "name": graph, "status": "completed", "created_at": NOW}]
-        staged, _ = reconcile.task_run_recovery(
+        staged, _ = tick_module.task_run_recovery(
             {"c": copy.deepcopy(after)}, runs=runs, readings={}, now=T,
             policy=POLICY, collected=frozenset({graph}))
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
@@ -217,7 +218,7 @@ class TestLateResultMatrix(unittest.TestCase):
         # The failure that reaches the limit gets no fresh task.
         exhausted = copy.deepcopy(after)
         exhausted["budget"]["failed_tasks"] = lc.budget_limit("failed_tasks", POLICY) - 1
-        staged, _ = reconcile.task_run_recovery(
+        staged, _ = tick_module.task_run_recovery(
             {"c": exhausted}, runs=runs, readings={}, now=T,
             policy=POLICY, collected=frozenset({graph}))
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
@@ -382,7 +383,7 @@ class TestAllocation(unittest.TestCase):
                                task={"contribution_id": record["contribution_id"],
                                      "revision": record["revision"], "generation": 0,
                                      "dedupe_key": record["active_task"]["dedupe_key"]})
-                    folded, _staged = reconcile.apply_publication(record, pub, now=NOW,
+                    folded, _staged = tick_module.apply_publication(record, pub, now=NOW,
                                                                   policy=POLICY)
                     self.assertEqual(folded["budget"]["failed_tasks"],
                                      record["budget"]["failed_tasks"] + 1)
@@ -407,7 +408,7 @@ class TestAllocation(unittest.TestCase):
                         task={"contribution_id": after["contribution_id"],
                               "revision": after["revision"], "generation": 0,
                               "dedupe_key": after["active_task"]["dedupe_key"]})
-        folded, _staged = reconcile.apply_publication(after, rejected, now=NOW, policy=POLICY)
+        folded, _staged = tick_module.apply_publication(after, rejected, now=NOW, policy=POLICY)
         self.assertEqual(folded["budget"], dict(after["budget"], failed_tasks=1))
 
     def test_a_review_only_repair_charges_task_total_only(self):
@@ -445,7 +446,7 @@ class TestAllocation(unittest.TestCase):
                           node["payload"]["dedupe_key"]),
                          (["r-1", "r-2"], 0, after["active_task"]["dedupe_key"]))
         # A fresh graph for the same task carries the same ids.
-        out, event, _decision = reconcile._terminal_task(later, later["active_task"], "cancelled",
+        out, event, _decision = tick_module._terminal_task(later, later["active_task"], "cancelled",
                                                          now=T, policy=POLICY)
         self.assertEqual(out["active_task"]["feedback_evidence_ids"], ["r-1", "r-2"])
         self.assertEqual(out["pending_feedback_evidence_ids"], ["r-1", "r-2", "r-3"])
@@ -508,7 +509,7 @@ class TestExhaustion(unittest.TestCase):
         record = requested(contribution(revision=2))
         attempts = []
         for _ in range(lc.budget_limit("failed_tasks", POLICY)):
-            new, event, decision = reconcile._terminal_task(record, record["active_task"],
+            new, event, decision = tick_module._terminal_task(record, record["active_task"],
                                                             "completed", now=T, policy=POLICY)
             attempts.append(event["kind"])
             record = new
@@ -532,7 +533,7 @@ class TestExhaustion(unittest.TestCase):
         # With `task_total` exhausted the wait names `task_total`.
         spent = self.spent(requested(contribution(revision=2)),
                            attempts_used=lc.budget_limit("task_total", POLICY))
-        new, _event, _decision = reconcile._terminal_task(spent, spent["active_task"], "cancelled",
+        new, _event, _decision = tick_module._terminal_task(spent, spent["active_task"], "cancelled",
                                                           now=T, policy=POLICY)
         self.assertEqual(new["pending_human_action"]["counter"], "task_total")
 
@@ -596,7 +597,7 @@ class TestExhaustion(unittest.TestCase):
 
     def test_terminal_work_retry_is_a_new_task(self):
         record = requested(contribution(generation=2, revision=7))
-        new, event, _decision = reconcile._terminal_task(record, record["active_task"], "cancelled",
+        new, event, _decision = tick_module._terminal_task(record, record["active_task"], "cancelled",
                                                          now=T, policy=POLICY)
         self.assertEqual(new["active_task"]["dedupe_key"],
                          "example--proj/12@g2.r8:development_repair")
@@ -605,7 +606,7 @@ class TestExhaustion(unittest.TestCase):
                             record["active_task"]["dedupe_key"])
         record = dict(record, active_task=dict(record["active_task"],
                                                launched_at=(T - timedelta(hours=1)).isoformat()))
-        staged, _report = reconcile.task_run_recovery(
+        staged, _report = tick_module.task_run_recovery(
             {"c": record}, runs=[], readings={}, now=T, policy=POLICY)
         self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["allocate_task_retry"])
 
@@ -618,7 +619,7 @@ class TestExhaustion(unittest.TestCase):
                 pub = result(record, name)
                 if decision:
                     pub["plan"] = {"proposal": {"decision": decision}}
-                new, staged = reconcile.apply_publication(record, pub, now=NOW, policy=POLICY,
+                new, staged = tick_module.apply_publication(record, pub, now=NOW, policy=POLICY,
                                                           worker_run_id="555")
                 self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["reject_plan"])
                 self.assertEqual(engine.state_key(new), "planning.idle")
@@ -630,7 +631,7 @@ class TestExhaustion(unittest.TestCase):
                 # The rejection that reaches the limit is counted like the
                 # others, and the tick waits for a human from `planning.idle`.
                 last = self.spent(record, failed_tasks=limit - 1)
-                new, staged = reconcile.apply_publication(last, pub, now=NOW, policy=POLICY,
+                new, staged = tick_module.apply_publication(last, pub, now=NOW, policy=POLICY,
                                                           worker_run_id="555")
                 self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["reject_plan"])
                 self.assertEqual((engine.state_key(new), new["budget"]["failed_tasks"]),
@@ -708,7 +709,7 @@ class TestExhaustion(unittest.TestCase):
     def test_a_published_patch_is_counted_until_tests_pass(self):
         record = requested(contribution(revision=3))
         record["budget"]["failed_tasks"] = 1
-        new, _staged = reconcile.apply_publication(record, result(record, "published"), now=NOW,
+        new, _staged = tick_module.apply_publication(record, result(record, "published"), now=NOW,
                                                    policy=POLICY)
         self.assertEqual(new["budget"]["failed_tasks"], 2)
 

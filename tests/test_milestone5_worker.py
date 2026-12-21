@@ -11,7 +11,8 @@ from pathlib import Path
 
 import yaml
 
-from pipeline import capacity, reconcile, schemas
+from pipeline import capacity, schemas
+from pipeline import tick as tick_module
 from scripts import worker_gate
 from tests import helpers
 from tests.helpers import contribution, policy
@@ -299,7 +300,7 @@ class TestProposalOnlyReconciliation(unittest.TestCase):
                 "run_id": "9",
                 },
         }
-        updated, staged = reconcile.apply_publication(
+        updated, staged = tick_module.apply_publication(
             record,
             outcome,
             now="2026-11-22T03:00:00+00:00",
@@ -493,7 +494,7 @@ class TestWorkerGate(unittest.TestCase):
                 stored["worker-docker-blocked"], empty)
             self.assertEqual(blocked["status"], "infrastructure_blocked")
         record = contribution(phase="development", activity="agent_running", revision=3)
-        evidence = reconcile._rehearsal_evidence(
+        evidence = tick_module._rehearsal_evidence(
             record, {"proposal": stored["worker-docker-blocked"], "reason": "docker unavailable",
                      "failure_class": "infrastructure", "artifact": {"digest": "sha256:" + "e" * 64}},
             "44982902579", policy(), "2026-11-22T08:55:56+00:00")

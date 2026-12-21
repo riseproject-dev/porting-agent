@@ -20,6 +20,7 @@ import logging
 import os
 import re
 import sqlite3
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -269,6 +270,26 @@ def _trim(session: requests.Session, file: Path) -> None:
 # What the reads of this process sent: requests, and the answers the HTTP
 # cache revalidated (a 304, which does not count against the rate limit).
 HTTP_STATS = {"requests": 0, "revalidated": 0}
+# The reads of the thread that sends them, beside the reads of the process
+# (``HTTP_STATS``): the tracking issues of a tick are computed in threads
+# (``tick._tick``), and the step of one issue counts its own reads.
+_STATS_LOCK = threading.Lock()
+_THREAD = threading.local()
+
+
+def _thread_stats() -> dict[str, int]:
+    stats = getattr(_THREAD, "stats", None)
+    if stats is None:
+        stats = _THREAD.stats = {"requests": 0, "revalidated": 0}
+    return stats
+
+
+def _count(name: str) -> None:
+    """Count one read (``requests``) or one read revalidated from the cache
+    (``revalidated``), for the process and for the thread."""
+    with _STATS_LOCK:
+        HTTP_STATS[name] += 1
+    _thread_stats()[name] += 1
 # A read is logged at INFO when this many seconds passed since the last line
 # of the progress of the reads (``_heartbeat``), so a long run of reads, which
 # log at DEBUG, never leaves the log of a tick silent for longer.
@@ -287,11 +308,13 @@ def _heartbeat(url: str) -> None:
 
 
 @contextmanager
-def step(name: str, log: logging.Logger | None = None):
+def step(name: str, log: logging.Logger | None = None, *, thread: bool = False):
     """Log the start of one step of a run at INFO, and its end with its
-    duration and the reads it made, also when it raises."""
+    duration and the reads it made, also when it raises: the reads of the
+    process, or with ``thread`` only those of the thread that runs it."""
     log = log or LOG
-    start, before = time.monotonic(), dict(HTTP_STATS)
+    stats = _thread_stats() if thread else HTTP_STATS
+    start, before = time.monotonic(), dict(stats)
     _LAST_PROGRESS[0] = start
     log.info("%s: started", name)
     outcome = "failed"
@@ -301,8 +324,8 @@ def step(name: str, log: logging.Logger | None = None):
     finally:
         _LAST_PROGRESS[0] = time.monotonic()
         log.info("%s: %s in %.1fs, %d reads (%d revalidated)", name, outcome,
-                 _LAST_PROGRESS[0] - start, HTTP_STATS["requests"] - before["requests"],
-                 HTTP_STATS["revalidated"] - before["revalidated"])
+                 _LAST_PROGRESS[0] - start, stats["requests"] - before["requests"],
+                 stats["revalidated"] - before["revalidated"])
 
 
 def http_cache_report() -> dict:
@@ -460,12 +483,12 @@ class Api:
         # read GitHub. Only the transport and the decoding of the body are
         # converted; what the caller does with a well-formed response is not.
         def read(session):
-            HTTP_STATS["requests"] += 1
+            _count("requests")
             LOG.debug("GET %s", url)
             _heartbeat(url)
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
                 if getattr(r, "from_cache", False):
-                    HTTP_STATS["revalidated"] += 1
+                    _count("revalidated")
                 if 300 <= r.status_code < 400 and not self._follow:
                     raise self._redirected(url, r.status_code)
                 if not 200 <= r.status_code < 300:
@@ -1362,7 +1385,7 @@ _TREE_VERSIONS: dict[str, str | None] = {}
 
 def pipeline_version_at(api: Api, sha: str) -> str | None:
     """The version of the pipeline code at the commit ``sha`` of the control
-    repository, as ``reconcile.pipeline_version`` reads it from a checkout
+    repository, as ``tick.pipeline_version`` reads it from a checkout
     (``pipeline_failure.tree_version`` of the top-level tree without
     `.state`), cached per commit. ``None`` for a commit without a tree."""
     from pipeline import pipeline_failure
