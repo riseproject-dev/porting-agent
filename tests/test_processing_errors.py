@@ -441,6 +441,13 @@ class TestPipelineFailures(unittest.TestCase):
                                     facts={"processing_error"}, values={"paused_reason": " "})
 
 
+class TestHeldAnnotations(unittest.TestCase):
+    def test_the_tick_warns_of_a_task_held_for_a_failure_of_the_pipeline(self):
+        self.assertEqual(report_module.held_annotations({"task_recovery": [
+            {"contribution": "c", "held": True, "alert": "held"}, {"contribution": "d"}]}),
+            ["::warning title=Held for a failure of the pipeline::c: held"])
+
+
 class TestReportPauses(unittest.TestCase):
     """An accepted Result whose report cannot be stored pauses its own
     contribution only: any number of them leave the tick going, and the

@@ -1,24 +1,39 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Cumulative controller and workflow security contracts."""
+"""Properties of the workflows that no other check enforces: the token and
+secret rules of AGENTS.md, the wiring between the workflows and the Python
+they run, and what a recompile of the generated locks must keep.
 
+Each test states a property, not how a step is written: steps are found by
+what they run or use, never by their name, and a reworded step or a
+reordered argument list passes."""
+
+import hashlib
 import json
 import re
-import shlex
 import subprocess
 import unittest
 from pathlib import Path
 
+import jsonschema
 import yaml
 
-from pipeline import provisioning, report
+from pipeline import provisioning, worker_report
+from pipeline.steps import decide
+from scripts import artifact
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-
-
-# The controller's reads of GitHub use an App installation token of their own.
-CONTROL_TOKEN = "${{ steps.control-token.outputs.token }}"
+AGENTS = ("planner", "worker")
+# The actor of the control App, and of the fork organization's App.
+CONTROL_OWNER, CONTROL_REPOSITORY = "riseproject-dev", "porting-agent"
+FORK_OWNER = "riseproject-upstreaming"
+FIRST_PARTY = "ghcr.io/riseproject-dev/"
+FORK_KEY = "secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"
+READ_ONLY_GUARD = "steps.policy.outputs.read_only == 'false'"
+# Expressions an attacker controls: never interpolated into a script.
+UNTRUSTED = re.compile(r"\$\{\{[^}]*\b(inputs\.|github\.event\.(comment|issue|pull_request|review)|"
+                       r"github\.head_ref)")
 
 
 def workflow(name: str) -> dict:
@@ -26,744 +41,440 @@ def workflow(name: str) -> dict:
 
 
 def source(name: str) -> dict:
-    return yaml.safe_load(
-        (WORKFLOWS / f"{name}.md").read_text().split("---", 2)[1]
-    )
+    return yaml.safe_load((WORKFLOWS / f"{name}.md").read_text().split("---", 2)[1])
+
+
+def prompt(name: str) -> str:
+    return " ".join((WORKFLOWS / f"{name}.md").read_text().split("---", 2)[2].split())
+
+
+def triggers(data: dict) -> dict:
+    # YAML 1.1 reads the key `on` as True.
+    return data.get("on", data.get(True))
+
+
+def authored() -> list[tuple[str, dict]]:
+    """Every workflow a human writes: the plain workflows and the sources of
+    the generated locks."""
+    plain = [(p.name, workflow(p.name)) for p in sorted(WORKFLOWS.glob("*.yml"))
+             if not p.name.endswith(".lock.yml")]
+    return plain + [(f"{name}.md", source(name)) for name in AGENTS]
+
+
+def walk(value):
+    """Every mapping in ``value``, depth first."""
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walk(child)
 
 
 def run_scripts(value):
-    if isinstance(value, dict):
-        if isinstance(value.get("run"), str):
-            yield value["run"]
-        for child in value.values():
-            yield from run_scripts(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from run_scripts(child)
+    for node in walk(value):
+        if isinstance(node.get("run"), str):
+            yield node["run"]
 
 
-class TestWorkflowContracts(unittest.TestCase):
-    def test_planner_uses_awf_and_read_only_services(self):
-        planner = source("planner")
-        self.assertFalse(planner["strict"])
-        self.assertEqual(planner["sandbox"]["agent"]["id"], "awf")
-        self.assertFalse(planner["safe-outputs"]["threat-detection"])
-        self.assertFalse(planner["safe-outputs"]["report-failure-as-issue"])
-        self.assertEqual(planner["permissions"]["contents"], "read")
-        self.assertNotIn("publish", planner["jobs"])
-        self.assertEqual(
-            planner["engine"]["extensions"],
-            ["npm:pi-subagents@0.90.0"],
-        )
-        github = planner["mcp-servers"]["github-authenticated"]
-        self.assertTrue(github["required"])
-        self.assertEqual(
-            github["env"]["GITHUB_PERSONAL_ACCESS_TOKEN"], "${{ github.token }}"
-        )
-        self.assertEqual(github["env"]["GITHUB_READ_ONLY"], "1")
-        self.assertIn("issue_read", github["allowed"])
-        self.assertIn("pull_request_read", github["allowed"])
-        graph = planner["mcp-servers"]["project-graph"]
-        self.assertTrue(graph["required"])
-        self.assertEqual(graph["allowed"], ["project_graph_query"])
+def running(steps: list[dict], needle: str) -> list[dict]:
+    return [s for s in steps if needle in (s.get("run") or "")]
 
-    def test_task_workflows_do_not_open_failure_issues(self):
-        for name in ("planner", "worker"):
-            self.assertFalse(source(name)["safe-outputs"]["report-failure-as-issue"])
 
-    def test_completeness_gate_precedes_durable_completion(self):
-        lock = workflow("planner.lock.yml")
-        steps = lock["jobs"]["safe_outputs"]["steps"]
-        names = [step.get("name") for step in steps]
-        gate = names.index("Require complete research before the plan is uploaded")
-        self.assertLess(names.index("Resolve the task of the run for the completeness gate"), gate)
-        self.assertLess(gate, names.index("Process Safe Outputs"))
-        self.assertNotIn("detection", lock["jobs"])
-        notify = lock["jobs"]["notify"]
-        self.assertEqual(set(notify["needs"]), {"safe_outputs", "record"})
-        self.assertNotIn("issues", notify["permissions"])
-        self.assertIn("python -m scripts.plan_comment", str(notify))
-        self.assertIn("porting-publication", str(notify))
+def using(steps: list[dict], action: str) -> list[dict]:
+    return [s for s in steps if str(s.get("uses", "")).startswith(f"{action}@")]
 
-    def test_plan_comments_use_the_control_app_identity(self):
-        notify = source("planner")["jobs"]["notify"]
-        self.assertNotIn("issues", notify["permissions"])
-        token = next(step for step in notify["steps"] if step.get("id") == "comment-token")
-        self.assertEqual(token["with"]["owner"], "riseproject-dev")
-        self.assertEqual(token["with"]["repositories"], "porting-agent")
-        self.assertEqual(token["with"]["permission-issues"], "write")
-        publish = next(
-            step for step in notify["steps"] if "plan comment" in step.get("name", "")
-        )
-        self.assertEqual(
-            publish["env"]["GH_TOKEN"], "${{ steps.comment-token.outputs.token }}"
-        )
-        self.assertEqual(publish["env"]["PORTING_COMMENT_AUTHOR"], "riseproject-dev[bot]")
 
-    def test_planning_retry_also_publishes_verified_comment(self):
-        planner = source("planner")
-        notify = planner["jobs"]["notify"]
-        self.assertEqual(set(notify["needs"]), {"safe_outputs", "record"})
-        self.assertEqual(notify["if"], "${{ !cancelled() && needs.record.result == 'success' }}")
-        self.assertIn("porting-publication", str(notify))
-        self.assertIn("plan_comment", str(notify))
-        self.assertIn("exact-Result marker makes retries idempotent",
-                      (WORKFLOWS / "planner.md").read_text())
+def mints(steps: list[dict]) -> list[dict]:
+    return using(steps, "actions/create-github-app-token")
 
-    def test_worker_fetches_and_verifies_complete_committed_plan(self):
-        worker = source("worker")
-        checkout = next(
-            step
-            for step in worker["pre-agent-steps"]
-            if step.get("name") == "Resolve the task and fetch the pinned plan and history"
-        )
-        script = checkout["run"]
-        self.assertEqual(checkout["env"]["GH_TOKEN"], "${{ github.token }}")
-        self.assertIn(".state/evidence/", script)
-        self.assertIn("application/vnd.github.raw+json", script)
-        self.assertIn("sha256sum /tmp/gh-aw/agent/plan.json", script)
-        self.assertIn("plan digest mismatch", script)
-        self.assertIn('.kind == "plan" and .evidence_id == $id', script)
-        prompt = (WORKFLOWS / "worker.md").read_text()
-        self.assertIn("identifies the latest verified plan", prompt)
-        self.assertIn("data` is only its bounded index", prompt)
-        self.assertIn("read the latest verified plan", prompt)
 
-    def test_every_agent_workflow_resolves_the_task_from_its_task_file(self):
-        """The dispatch inputs name the task: the pre-agent step resolves it
-        before any check reads the task, from environment variables, never
-        interpolated into a script, and the trusted jobs after the agent read
-        the task ``run_result`` resolved."""
-        for name in ("worker", "planner"):
-            with self.subTest(workflow=name):
-                src = source(name)
-                inputs = src.get("on", src.get(True))["workflow_dispatch"]["inputs"]
-                self.assertEqual(set(inputs), {"contribution_id", "task_id", "revision",
-                                               "task_file"})
-                self.assertTrue(all(i["required"] for i in inputs.values()))
-                self.assertEqual(src["run-name"], "${{ inputs.task_id }}")
-                self.assertNotIn("work-queue", src["tools"])
-                text = (WORKFLOWS / f"{name}.md").read_text()
-                self.assertNotIn('fs.writeFileSync("/tmp/gh-aw/agent/task.json"', text)
-                resolve = text.index("python3 -m scripts.task_file resolve --out /tmp/gh-aw/agent/task.json")
-                self.assertLess(resolve, text.index("task=/tmp/gh-aw/agent/task.json"))
-                self.assertIn("python -m scripts.run_result", text)
-                self.assertIn("            in/inputs.json\n", text)
-                for script in run_scripts(src):
-                    self.assertNotIn("${{ inputs.", script)
+def token_of(step: dict) -> str:
+    return "${{ steps." + step["id"] + ".outputs.token }}"
 
-    def test_worker_brackets_untrusted_output_with_stop_commands(self):
-        worker = source("worker")
-        before = next(
-            step
-            for step in worker["pre-agent-steps"]
-            if step.get("id") == "suspend_commands"
-        )
-        self.assertIn("openssl rand -hex 32", before["run"])
-        self.assertIn('echo "token=$token" >> "$GITHUB_OUTPUT"', before["run"])
-        self.assertIn("::stop-commands::%s", before["run"])
-        after = worker["post-steps"][0]
-        self.assertEqual(after["if"], "always()")
-        self.assertEqual(
-            after["env"]["STOP_COMMANDS_TOKEN"],
-            "${{ steps.suspend_commands.outputs.token }}",
-        )
-        self.assertIn("printf '::%s::", after["run"])
 
-    def test_prompts_require_rise_wheels_for_missing_build_and_test_dependencies(self):
-        planner = (WORKFLOWS / "planner.md").read_text()
-        worker = (WORKFLOWS / "worker.md").read_text()
-        for text in (planner, worker):
-            self.assertIn("PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple", text)
-            self.assertIn("PIP_PREFER_BINARY=true", text)
-            self.assertIn("public PyPI", text)
-        self.assertIn("CIBW_ENVIRONMENT", worker)
-        self.assertIn("CIBW_TEST_ENVIRONMENT", worker)
-        skill = (ROOT / "skills/python-project-porting/SKILL.md").read_text()
-        self.assertIn(
-            "Do not source-build a dependency when a compatible RISE wheel exists",
-            skill,
-        )
-        self.assertIn("PIP_PREFER_BINARY=true", skill)
+def code(text: str) -> str:
+    """``text`` without its comment lines."""
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
 
-    def test_prompts_plan_and_develop_projects_of_any_language(self):
-        planner = (WORKFLOWS / "planner.md").read_text()
-        worker = (WORKFLOWS / "worker.md").read_text()
-        for name, text in (("planner", planner), ("worker", worker)):
-            with self.subTest(prompt=name):
-                flat = " ".join(text.split())
-                self.assertIn("The project may be written in any language (Python, Go, Rust, C or "
-                              "C++, Java, JavaScript, or another)", flat)
-                self.assertNotIn("Python project porting pipeline", flat)
-                self.assertNotIn("wheel scope", flat)
-                network = source(name)["network"]["allowed"]
-                self.assertEqual(network, ["defaults", "python", "go", "rust", "node",
-                                           "java", "containers", "linux-distros", "github"])
-        flat = " ".join(planner.split())
-        self.assertIn("That a project has no Python package, wheel or PyPI release is never a "
-                      "reason to park.", flat)
-        self.assertIn("`schema_version: 4`", planner)
-        self.assertIn("`refresh class=... paths=...`", planner)
-        self.assertNotIn("`resume class=", planner)
-        self.assertIn("Python projects additionally:", planner)
-        self.assertIn("For Python wheel projects:", worker)
-        for word in ("Go:", "Rust:", "C and C++:", "Java:", "JavaScript:"):
-            self.assertIn(word, planner)
 
-    def test_task_instructions_name_no_wheel(self):
-        from pipeline import tasks
-        for task in ("planning", "development_patch"):
-            with self.subTest(task=task):
-                self.assertNotIn("wheel", tasks._INSTRUCTIONS[task])
-                self.assertIn("release", tasks._INSTRUCTIONS[task])
+def controller_jobs() -> dict:
+    return workflow("controller.yml")["jobs"]
 
-    def test_worker_forbids_unrelated_fork_ci_debug_changes(self):
-        worker = source("worker")
-        github = worker["mcp-servers"]["github-authenticated"]
-        self.assertEqual(github["env"]["GITHUB_READ_ONLY"], "1")
-        self.assertTrue(github["required"])
-        text = (WORKFLOWS / "worker.md").read_text()
-        for required in (
-            "do not add `push: riscv64-dev`",
-            "do not broaden conditions",
-            "`inputs.upload`",
-            "rejected/superseded approaches",
-            "RISC-V GitHub Runners [1]",
-            "credentialless",
-            "configured external OIDC trust",
-            "Do not change or",
-            "disable `id-token: write`",
-            "publication should fail out of the box",
-            "add `riscv64`",
-            "to that same list",
-        ):
-            self.assertIn(required, text)
-        push = worker["jobs"]["push"]
-        self.assertNotIn("environment", push)
-        for boundary in (worker["pre-agent-steps"], worker["jobs"].get("safe_outputs") or {}):
-            self.assertNotIn(
-                "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", str(boundary)
-            )
 
-    def test_the_rewrite_task_is_checked_without_a_token(self):
-        worker = workflow("worker.lock.yml")
-        push = worker["jobs"]["push"]
-        step = next(s for s in push["steps"] if s.get("id") == "result")
-        run = step["run"]
-        start = run.index("submission_rewrite")
-        self.assertIn('echo "push=false"', run[start:run.index("python -m scripts.submission check")])
-        # The step's token reads the Result only; the checks run without it.
-        self.assertIn("unset GH_TOKEN", run[start:run.index("python -m scripts.submission check")])
-        self.assertIn("python -m scripts.submission check-rewrite", run[start:])
-        # An artifact that cannot be read is a task without a usable Result.
-        self.assertIn('status:"rejected", failure_class:"validation"', run[start:])
-        # The token step runs only for a push, which a rewrite never is.
-        token = next(s for s in push["steps"] if s.get("id") == "push-token")
-        self.assertEqual(token["if"], "steps.result.outputs.push == 'true'")
+def tick_step() -> dict:
+    [step] = running(controller_jobs()["reconcile"]["steps"], "python -m pipeline tick")
+    return step
 
-    def test_the_reconcile_step_alone_holds_the_fork_app_credentials(self):
-        """The reconciler creates the fork and the development branch and
-        makes the other remote effects itself, and mints the tokens of the
-        fork organization's App in Python (`provisioning.run`,
-        `effects.run`, `app_token`): no step of the workflow creates, sets
-        up, writes to or mints for a fork."""
-        self.assertFalse((WORKFLOWS / "provision.yml").exists())
-        text = (WORKFLOWS / "controller.yml").read_text()
-        for gone in ("fork_setup", "provision.yml", "porting-provisioning", "provision_requests",
-                     "--provision", "owner: riseproject-upstreaming", "creation-token",
-                     "fork-token", "UPSTREAMING_CREATION_TOKEN", "UPSTREAMING_FORK_TOKEN"):
-            self.assertNotIn(gone, text)
-        guard = "steps.policy.outputs.read_only == 'false' && "
-        credentials = {
-            "RISEPROJECT_UPSTREAMING_APP_CLIENT_ID":
-                "${{ " + guard + "vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}",
-            "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY":
-                "${{ " + guard + "secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}"}
-        for job_name, job in workflow("controller.yml")["jobs"].items():
-            holders = [step.get("name") for step in job.get("steps", [])
-                       if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
-            self.assertEqual(holders, ["Tick"]
-                             if job_name == "reconcile" else [], job_name)
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Tick")
-        self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
-        self.assertIn("python -m pipeline tick", step["run"])
-        # A failed mint fails the step, and with it the run.
-        self.assertNotIn("continue-on-error", step)
 
-    def test_native_workers_explicitly_dispatch_controller_after_terminal_jobs(self):
-        expectations = {
-            "worker": {"safe_outputs", "push"},
-            "planner": {"safe_outputs", "record", "notify"},
-        }
-        for profile, needs in expectations.items():
-            continuation = source(profile)["jobs"]["continuation"]
-            self.assertEqual(set(continuation["needs"]), needs)
-            self.assertEqual(continuation["if"], "always()")
-            token = next(
-                step for step in continuation["steps"] if step.get("id") == "control-token"
-            )
-            self.assertEqual(token["with"]["owner"], "riseproject-dev")
-            self.assertEqual(token["with"]["repositories"], "porting-agent")
-            self.assertEqual(token["with"]["permission-contents"], "read")
-            self.assertEqual(token["with"]["permission-actions"], "write")
-            self.assertIn("gh workflow run controller.yml", str(continuation))
+def gateway_config(lock_text: str) -> dict:
+    """The MCP gateway configuration a generated lock pipes into the gateway."""
+    match = re.search(
+        r'<< (GH_AW_MCP_CONFIG_\w+_EOF) \| "\$GH_AW_NODE" '
+        r'"\$\{RUNNER_TEMP\}/gh-aw/actions/start_mcp_gateway\.cjs"\n'
+        r"(.*?)\n\s*\1\n",
+        lock_text,
+        re.S,
+    )
+    assert match is not None
+    # The heredoc is shell-expanded: a backslash before `$` is dropped, and the port is bare.
+    return json.loads(match.group(2).replace("\\$", "$").replace("$MCP_GATEWAY_PORT", "8080"))
 
-    def test_destination_tokens_use_only_destination_app_credentials(self):
-        paths = [
-            WORKFLOWS / "worker.md",
-        ]
-        for path in paths:
-            text = path.read_text()
-            destination_blocks = re.findall(
-                r"client-id: .*?\n\s+private-key: .*?\n\s+owner: riseproject-upstreaming",
-                text,
-            )
-            self.assertTrue(destination_blocks, path.name)
-            for block in destination_blocks:
-                self.assertIn("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", block)
-                self.assertIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", block)
-                self.assertNotIn("vars.RISEPROJECT_APP_CLIENT_ID", block)
 
-    def test_controller_keeps_its_http_cache_in_actions_cache(self):
-        """The reconcile job restores and saves the HTTP cache with the stock
-        cache actions, pinned by commit, and no script or artifact carries it."""
-        job = workflow("controller.yml")["jobs"]["reconcile"]
-        steps = job["steps"]
-        sha = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
-        restore = next(s for s in steps if str(s.get("uses", "")).startswith("actions/cache/restore@"))
-        save = next(s for s in steps if str(s.get("uses", "")).startswith("actions/cache/save@"))
-        key = "porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}"
-        path = "${{ runner.temp }}/porting-http-cache"
-        self.assertEqual(restore["uses"], f"actions/cache/restore@{sha}")
-        self.assertEqual(save["uses"], f"actions/cache/save@{sha}")
-        self.assertEqual(restore["with"], {"path": path, "key": key,
-                                           "restore-keys": "porting-http-cache-"})
-        self.assertEqual(save["with"], {"path": path, "key": key})
-        # Saved after a failed step too, so that one failed tick does not
-        # cost the next a cold cache.
-        self.assertEqual(save["if"], "${{ !cancelled() }}")
-        self.assertLess(steps.index(restore), steps.index(save))
-        text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("# v6.1.0", text)
-        self.assertNotIn("restore_http_cache", text)
-        self.assertFalse(any("porting-http-cache" in str(s.get("with", {}).get("name", ""))
-                             for s in steps))
-        # The tick alone is told where the file is, as its `--http-cache`.
-        holders = [s["name"] for s in steps if "HTTP_CACHE" in str(s.get("env", {}))]
-        self.assertEqual(holders, ["Tick"])
-        tick = next(s for s in steps if s.get("name") == holders[0])
-        self.assertEqual(tick["env"]["HTTP_CACHE"], f"{path}/http-cache.sqlite")
-        self.assertIn('--http-cache "$HTTP_CACHE"', tick["run"])
-        self.assertNotIn("PORTING_HTTP_CACHE", text)
+class TestEveryWorkflow(unittest.TestCase):
+    def test_every_action_is_pinned_by_commit(self):
+        for name, data in authored():
+            for node in walk(data):
+                uses = node.get("uses")
+                if not isinstance(uses, str) or uses.startswith(("./", "docker://")):
+                    continue
+                with self.subTest(workflow=name, uses=uses):
+                    self.assertRegex(uses, r"@[0-9a-f]{40}$")
 
-    def test_controller_wakes_on_the_intake_label_only(self):
-        controller = workflow("controller.yml")
-        triggers = controller.get("on", controller.get(True))
-        self.assertEqual(triggers["issues"], {"types": ["labeled", "unlabeled"]})
-        condition = " ".join(controller["jobs"]["filter"]["if"].split())
-        self.assertIn(
-            "(github.event_name == 'issues' && "
-            "github.event.label.name == 'upstreaming-request')",
-            condition,
-        )
-        self.assertNotIn("github.event.issue.labels", condition)
+    def test_no_script_interpolates_untrusted_input(self):
+        """An input, a comment, an issue or a branch name reaches a script
+        through the environment only, never spliced into its text."""
+        for name, data in authored():
+            for script in run_scripts(data):
+                with self.subTest(workflow=name):
+                    self.assertIsNone(UNTRUSTED.search(script), script[:200])
 
-    def test_controller_chains_every_pipeline_completion_and_has_schedule_fallback(self):
-        controller = workflow("controller.yml")
-        triggers = controller.get("on", controller.get(True))
-        self.assertEqual(triggers["schedule"], [{"cron": "3-59/10 * * * *"}])
-        self.assertEqual(
-            set(triggers["workflow_run"]["workflows"]),
-            {
-                                "Planner",
-                "Worker",
-                "Reproduction Image",
-            },
-        )
-        self.assertIn("workflow_run", controller["jobs"]["filter"]["if"])
-
-    def test_the_controller_makes_the_remote_effects_itself(self):
-        """The development PR, the tests of a head, the upstream branch and
-        the submission package are calls of the reconcile step
-        (`effects.run`): no workflow, receipt or launch stands between."""
-        for name in ("dev-pr.yml", "handoff.yml"):
-            self.assertFalse((WORKFLOWS / name).exists(), name)
-        self.assertFalse((ROOT / "scripts/collect_receipts.sh").exists())
-        owners = json.loads((ROOT / ".github/workflow-owners.json").read_text())
-        self.assertFalse({"dev-pr.yml", "handoff.yml"}
-                         & {entry["file"] for entry in owners["workflows"]})
-        text = (WORKFLOWS / "controller.yml").read_text()
-        for gone in ("collect_receipts", "dev-pr.yml", "handoff.yml", "--development-prs",
-                     "--handoffs", "--handoff-runs", "--development-pr-runs", "--ci-reruns",
-                     "dev_pr_requests", "handoff_requests", "operation-id",
-                     "porting-fork-writer", "UPSTREAMING_ISSUE_TOKEN"):
-            self.assertNotIn(gone, text)
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Tick")
-        # The package is posted with the one control App token of the job.
-        self.assertEqual(step["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))]
-        self.assertEqual([s.get("id") for s in mints], ["control-token"])
-
-    def test_development_writers_do_not_wait_for_environment_review(self):
-        worker = source("worker")
-        self.assertNotIn("environment", worker["jobs"]["push"])
-
-    def test_authored_python_ci_invocations_use_uv(self):
-        paths = [
-            *(
-                path for path in WORKFLOWS.glob("*.yml")
-                if not path.name.endswith(".lock.yml")
-            ),
-            *WORKFLOWS.glob("*.md"),
-        ]
-        for path in paths:
-            text = path.read_text()
-            data = yaml.safe_load(
-                text.split("---", 2)[1] if path.suffix == ".md" else text
-            )
+    def test_authored_python_invocations_use_uv(self):
+        """Python runs in the locked environment; only the standard-library
+        task resolution of the agent workflows runs on the runner's python3."""
+        for name, data in authored():
             for script in run_scripts(data):
                 joined = script.replace("\\\n", " ")
-                for direct in re.finditer(r"(?:^|[\n;&|])\s*(python(?:3)?(?:\s|$)[^\n]*)",
-                                          joined):
-                    # Only the standard-library pre-agent scripts of the agent
-                    # workflows run on the runner's python3.
-                    self.assertIn(path.name, ("worker.md", "planner.md"))
-                    self.assertRegex(
-                        direct.group(1).strip(),
-                        r'^python3 -m scripts\.task_file resolve --out /tmp/gh-aw/agent/task\.json',
-                    )
+                for direct in re.finditer(r"(?:^|[\n;&|])\s*(python(?:3)?(?:\s|$)[^\n]*)", joined):
+                    with self.subTest(workflow=name, command=direct.group(1)):
+                        self.assertIn(name, ("worker.md", "planner.md"))
+                        self.assertRegex(direct.group(1).strip(), r"^python3 -m scripts\.task_file resolve ")
 
-    def test_the_tick_commits_and_a_step_of_its_own_pushes(self):
-        """The tick makes the state commit in the checkout; the job pushes it
-        with the control App token, as a fast-forward of main, and nothing
-        else dispatches the controller: the push of the state starts the
-        next tick."""
-        controller = workflow("controller.yml")
-        dispatch = controller.get("on", controller.get(True))["workflow_dispatch"]
-        self.assertFalse((dispatch or {}).get("inputs"))
-        steps = controller["jobs"]["reconcile"]["steps"]
-        names = [s.get("name") for s in steps]
-        push = steps[names.index("Push the state commit")]
-        self.assertGreater(names.index("Push the state commit"), names.index("Tick"))
-        self.assertEqual(push["if"], "steps.policy.outputs.read_only == 'false'")
-        self.assertEqual(push["env"], {"GH_TOKEN": CONTROL_TOKEN})
-        self.assertIn("jq -r '.state_commit // empty' report.json", push["run"])
-        self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
-        self.assertNotIn("--force", push["run"])
-        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
-        self.assertNotIn("python -m pipeline.state_commit", str(steps))
-        self.assertNotIn("gh workflow run", str(steps))
-        self.assertEqual(controller["jobs"]["reconcile"]["concurrency"]["group"],
-                         "porting-agent-controller")
-        self.assertFalse(controller["jobs"]["reconcile"]["concurrency"]["cancel-in-progress"])
+    def test_only_the_controller_is_launched_by_a_workflow(self):
+        for path in WORKFLOWS.iterdir():
+            launches = set(re.findall(r"gh workflow run ([A-Za-z0-9_.-]+)", code(path.read_text())))
+            with self.subTest(workflow=path.name):
+                self.assertLessEqual(launches, {"controller.yml"})
 
-    def test_the_reconcile_job_runs_one_tick(self):
-        """Mint, cache, tick, push and upload: nothing else is a step of
-        the job."""
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        self.assertEqual([s.get("name") or s["uses"].split("@")[0] for s in steps], [
-            "actions/checkout", "astral-sh/setup-uv", "Is the policy read-only?",
-            "Mint the control App token", "Restore the HTTP cache", "Tick",
-            "Save the HTTP cache", "Push the state commit", "actions/upload-artifact"])
-        tick = steps[5]
-        self.assertTrue(tick["run"].startswith("uv run --locked python -m pipeline tick "))
-        self.assertEqual(tick["env"]["APP_SLUG"], "${{ steps.control-token.outputs.app-slug }}")
-        upload = steps[-1]
-        self.assertEqual(upload["if"], "always()")
-        self.assertEqual(upload["with"]["path"].split(), ["report.json", "controller.log"])
-    def test_a_manual_controller_run_releases_the_holds_for_pipeline_failures(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Tick")
-        expression = step["env"]["MANUAL"]
-        # A run a human launched, not the dispatch of the App (the follow-up),
-        # which the actor `riseproject-dev[bot]` makes.
-        self.assertIn("github.event_name == 'workflow_dispatch'", expression)
-        self.assertIn("github.triggering_actor != env.PORTING_APP_ACTOR", expression)
-        reconcile_job = workflow("controller.yml")["jobs"]["reconcile"]
-        self.assertEqual(reconcile_job["env"]["PORTING_APP_ACTOR"], "riseproject-dev[bot]")
-        self.assertIn("${MANUAL:+--manual}", step["run"])
-        # The tick itself warns of a task held for a failure of the pipeline.
-        self.assertEqual(report.held_annotations({"task_recovery": [
-            {"contribution": "c", "held": True, "alert": "held"}, {"contribution": "d"}]}),
-            ["::warning title=Held for a failure of the pipeline::c: held"])
+    def test_the_fork_app_key_reaches_only_the_controller_tick_and_the_worker_push(self):
+        holders = {path.name for path in WORKFLOWS.iterdir() if FORK_KEY in code(path.read_text())}
+        self.assertLessEqual(holders, {"controller.yml", "worker.md", "worker.lock.yml"})
+        for job_name, job in controller_jobs().items():
+            steps = [s for s in job.get("steps", []) if FORK_KEY in str(s)]
+            with self.subTest(job=job_name):
+                self.assertEqual(steps, [tick_step()] if job_name == "reconcile" else [])
+        worker = source("worker")
+        for name, part in (("pre-agent-steps", worker["pre-agent-steps"]),
+                           ("post-steps", worker["post-steps"]),
+                           ("agent", workflow("worker.lock.yml")["jobs"]["agent"]),
+                           ("safe_outputs", workflow("worker.lock.yml")["jobs"]["safe_outputs"])):
+            with self.subTest(part=name):
+                self.assertNotIn(FORK_KEY, str(part))
 
-    def test_no_dispatcher_stands_between_a_task_and_its_run(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [s.get("name") or "" for s in steps]
-        self.assertFalse([n for n in names if "dispatcher" in n.lower()])
-        trigger = workflow("controller.yml")
-        trigger = trigger.get("on", trigger.get(True))["workflow_run"]["workflows"]
-        self.assertNotIn("Dispatcher", trigger)
-        self.assertLessEqual({"Planner", "Worker"}, set(trigger))
-    def test_controller_pipeline_push_wakeup_includes_state_commits(self):
-        """A state commit starts the tick that reads it, which projects it
-        and launches the runs of its tasks."""
-        controller = workflow("controller.yml")
-        trigger = controller.get("on", controller.get(True))["push"]
-        self.assertEqual(trigger["branches"], ["main"])
+
+class TestControllerTriggers(unittest.TestCase):
+    def test_a_change_of_the_intake_label_alone_wakes_it(self):
+        self.assertEqual(set(triggers(workflow("controller.yml"))["issues"]["types"]),
+                         {"labeled", "unlabeled"})
+        condition = " ".join(controller_jobs()["filter"]["if"].split())
+        self.assertIn("github.event.label.name == 'upstreaming-request'", condition)
+        self.assertNotIn("github.event.issue.labels", condition)
+
+    def test_the_end_of_every_run_it_waits_for_wakes_it(self):
+        """The workflow_run trigger names the workflows by their `name`: a
+        renamed planner, worker or image workflow would stop the chain."""
+        on = triggers(workflow("controller.yml"))
+        names = {source(n)["name"] for n in AGENTS} | {workflow("image.yml")["name"]}
+        self.assertEqual(set(on["workflow_run"]["workflows"]), names)
+        self.assertEqual(on["workflow_run"]["types"], ["completed"])
+        self.assertTrue(on["schedule"], "a schedule is the fallback of a lost event")
+        self.assertIn("workflow_run", controller_jobs()["filter"]["if"])
+
+    def test_a_state_commit_or_a_change_of_the_code_wakes_it(self):
+        push = triggers(workflow("controller.yml"))["push"]
+        self.assertEqual(push["branches"], ["main"])
         for path in ("pipeline/**", "scripts/**", ".state/**", ".github/workflows/**"):
-            self.assertIn(path, trigger["paths"])
-        self.assertIn("github.event_name == 'push'", controller["jobs"]["filter"]["if"])
-    def test_a_run_that_migrated_the_state_commits_relaunches_and_skips_the_reconcile_job(self):
-        jobs = workflow("controller.yml")["jobs"]
-        job, reconcile_job = jobs["migrate"], jobs["reconcile"]
-        self.assertEqual(job["needs"], "filter")
-        self.assertEqual(reconcile_job["needs"], "migrate")
-        self.assertEqual(reconcile_job["if"], "needs.migrate.outputs.migrated != 'true'")
-        self.assertEqual(job["outputs"], {"migrated": "${{ steps.migrate.outputs.migrated }}"})
-        # It never commits while a reconciliation of another run is in progress.
-        self.assertEqual(job["concurrency"], reconcile_job["concurrency"])
-        self.assertEqual(job["environment"], "state")
+            self.assertIn(path, push["paths"])
+        self.assertIn("github.event_name == 'push'", controller_jobs()["filter"]["if"])
+        self.assertFalse((triggers(workflow("controller.yml"))["workflow_dispatch"] or {}).get("inputs"))
+
+
+class TestControllerJobs(unittest.TestCase):
+    def test_the_state_jobs_check_out_main_without_credentials(self):
+        for job_name in ("migrate", "reconcile"):
+            [checkout] = using(controller_jobs()[job_name]["steps"], "actions/checkout")
+            with self.subTest(job=job_name):
+                self.assertEqual(checkout["with"]["ref"], "main")
+                self.assertIs(checkout["with"]["persist-credentials"], False)
+
+    def test_one_job_writes_the_state_at_a_time(self):
+        jobs = controller_jobs()
+        groups = {name: jobs[name]["concurrency"] for name in ("migrate", "reconcile")}
+        self.assertEqual(groups["migrate"], groups["reconcile"])
+        self.assertIs(groups["reconcile"]["cancel-in-progress"], False)
+        self.assertEqual({jobs[n]["environment"] for n in groups}, {"state"})
+        self.assertNotIn("concurrency", workflow("controller.yml"))
+
+    def test_a_command_is_acknowledged_without_waiting_for_a_tick(self):
+        job = controller_jobs()["acknowledge-command"]
+        self.assertNotIn("needs", job)
+        self.assertNotIn("concurrency", job)
+        self.assertIn("github.event_name == 'issue_comment'", job["if"])
+        self.assertIn("github.event.issue.pull_request == null", job["if"])
+
+    def test_the_tick_commits_and_a_step_of_its_own_pushes_it_as_a_fast_forward(self):
+        steps = controller_jobs()["reconcile"]["steps"]
+        [push] = running(steps, "git push")
+        self.assertGreater(steps.index(push), steps.index(tick_step()))
+        self.assertIn(READ_ONLY_GUARD, push["if"])
+        self.assertEqual(push["env"]["GH_TOKEN"], token_of(mints(steps)[0]))
+        self.assertIn(":refs/heads/main", push["run"])
+        self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
+        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
+        # The push of the state starts the next tick: nothing else launches one.
+        self.assertFalse(running(steps, "gh workflow run"))
+
+    def test_the_receipts_are_kept_whatever_the_tick_did(self):
+        [upload] = using(controller_jobs()["reconcile"]["steps"], "actions/upload-artifact")
+        self.assertEqual(upload["if"], "always()")
+        self.assertIn("report.json", upload["with"]["path"].split())
+
+    def test_the_reconcile_job_outlasts_the_wait_for_a_fork(self):
+        self.assertGreaterEqual(int(controller_jobs()["reconcile"]["timeout-minutes"]) * 60,
+                                provisioning.FORK_WAIT_SECONDS * 2)
+
+    def test_a_run_that_migrated_the_state_publishes_relaunches_and_does_not_reconcile(self):
+        jobs = controller_jobs()
+        job, reconcile = jobs["migrate"], jobs["reconcile"]
+        self.assertEqual(reconcile["needs"], "migrate")
+        output = re.fullmatch(r"\$\{\{ steps\.([a-z-]+)\.outputs\.migrated \}\}",
+                              job["outputs"]["migrated"])
+        self.assertIsNotNone(output)
+        self.assertIn("needs.migrate.outputs.migrated != 'true'", reconcile["if"])
         self.assertEqual(job["permissions"], {"contents": "read"})
         steps = job["steps"]
-        names = [step.get("name") or step.get("uses") for step in steps]
-        migrate = steps[names.index("Migrate the committed state")]
-        self.assertEqual(migrate["id"], "migrate")
+        [migrate] = running(steps, "python -m pipeline.migrate |")
+        self.assertEqual(migrate["id"], output.group(1))
         self.assertNotIn("if", migrate)
-        # A migration that reads GitHub reads it with the control App token,
-        # minted only when a one-shot migration is pending, and never with
-        # the workflow token.
-        self.assertEqual(migrate["env"],
-                         {"PORTING_MIGRATION_TOKEN": "${{ steps.control-token.outputs.token }}"})
-        mint = steps[names.index("Mint the control App token")]
-        self.assertLess(names.index("Mint the control App token"),
-                        names.index("Migrate the committed state"))
-        self.assertEqual(mint["if"], "steps.pending.outputs.pending == 'true'")
-        self.assertEqual(steps[names.index("Is a one-shot migration pending?")]["id"], "pending")
-        self.assertNotIn("github.token", str(job))
-        self.assertNotIn("GITHUB_TOKEN", str(job))
-        self.assertIn("python -m pipeline.migrate", migrate["run"])
-        self.assertIn('echo "migrated=true" >> "$GITHUB_OUTPUT"', migrate["run"])
         subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
+        # The token is minted only when a migration is pending, before it.
+        [mint] = mints(steps)
+        self.assertIn("pending", mint["if"])
+        self.assertLess(steps.index(mint), steps.index(migrate))
+        self.assertEqual(set(migrate["env"].values()), {token_of(mint)})
         # Everything after it runs only for a migration that may be published.
-        after = steps[names.index("Migrate the committed state") + 1:]
+        after = steps[steps.index(migrate) + 1:]
+        self.assertTrue(after)
         for step in after:
-            with self.subTest(step=step["name"]):
-                self.assertEqual(step["if"], "steps.policy.outputs.read_only == 'false' && "
-                                             "steps.migrate.outputs.migrated == 'true'")
-                # An App token is minted once: a failed mint fails the job.
-                self.assertNotIn("continue-on-error", step)
-                self.assertNotIn("retry", str(step))
-        # One token serves the commit and the launch.
-        self.assertEqual(sum("create-github-app-token" in str(step.get("uses")) for step in steps), 1)
-        commit = steps[names.index("Publish the migration as one validated commit on main")]
-        self.assertEqual(commit["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        # The same commit removes the one-shot migrations that ran.
-        self.assertIn("python -m pipeline.state_commit --migration", commit["run"])
-        self.assertIn("porting-agent: migrate state (run ${GITHUB_RUN_ID})", commit["run"])
-        # The reconcile job may wait for a fork it created.
-        self.assertGreaterEqual(int(jobs["reconcile"]["timeout-minutes"]) * 60,
-                                provisioning.FORK_WAIT_SECONDS * 2)
-        # A migration that was not published fails the job: nothing is launched.
-        self.assertIn("grep -Eqx '[0-9a-f]{40}'", commit["run"])
-        launch = steps[-1]
-        self.assertGreater(steps.index(launch), steps.index(commit))
-        self.assertEqual(launch["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertEqual(launch["run"],
-                         'gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main')
-        token = next(step for step in steps if step.get("id") == "control-token")
-        self.assertEqual(
-            {key: value for key, value in token["with"].items() if key.startswith("permission-")},
-            {"permission-contents": "${{ steps.policy.outputs.read_only == 'false' && "
-                                    "'write' || 'read' }}",
-             "permission-actions": "${{ steps.policy.outputs.read_only == 'false' && "
-                                   "'write' || 'read' }}",
-             # The migration reads the tracking issues.
-             "permission-issues": "read"})
-        # The reconcile job itself migrates nothing.
-        self.assertNotIn("python -m pipeline.migrate", str(reconcile_job["steps"]))
-
-    def test_controller_posts_append_only_app_authored_issue_ledger(self):
-        controller = workflow("controller.yml")
-        steps = controller["jobs"]["reconcile"]["steps"]
-        token = next(step for step in steps if step.get("id") == "control-token")
-        self.assertEqual(token["with"]["owner"], "riseproject-dev")
-        self.assertEqual(token["with"]["repositories"], "porting-agent")
-        self.assertEqual(token["with"]["permission-issues"],
-                         "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
-        # The tick projects the ledger with the control App token.
-        tick = next(step for step in steps if step.get("name") == "Tick")
-        self.assertEqual(tick["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        text = (ROOT / "pipeline/steps/projections.py").read_text()
-        for call in ("status_ledger.publish", "command_feedback.publish",
-                     "command_reactions.publish", "issue_status.project"):
-            self.assertIn(call, text)
-    def test_controller_reconciles_current_main_not_stale_event_sha(self):
-        controller = workflow("controller.yml")
-        checkout = next(
-            step
-            for step in controller["jobs"]["reconcile"]["steps"]
-            if str(step.get("uses", "")).startswith("actions/checkout@")
-        )
-        self.assertEqual(checkout["with"]["ref"], "main")
-        self.assertFalse(checkout["with"]["persist-credentials"])
-
-    def test_command_acknowledgement_is_fast_idempotent_and_not_serialized(self):
-        controller = workflow("controller.yml")
-        self.assertNotIn("concurrency", controller)
-        acknowledgement = controller["jobs"]["acknowledge-command"]
-        self.assertNotIn("needs", acknowledgement)
-        self.assertNotIn("concurrency", acknowledgement)
-        self.assertEqual(
-            acknowledgement["if"],
-            "github.event_name == 'issue_comment' && github.event.issue.pull_request == null",
-        )
-        script = acknowledgement["steps"][-1]["run"]
-        self.assertIn("awk 'NF { print; exit }'", script)
-        self.assertIn("reactions?per_page=100", script)
-        self.assertIn("riseproject-dev[bot]", script)
-        self.assertIn("-f content='eyes'", script)
-        reconcile = controller["jobs"]["reconcile"]
-        self.assertEqual(reconcile["concurrency"]["group"], "porting-agent-controller")
-        self.assertFalse(reconcile["concurrency"]["cancel-in-progress"])
-        # The tick marks the receipts complete (`command_reactions`).
-        self.assertIn("command_reactions.publish",
-                      (ROOT / "pipeline/steps/projections.py").read_text())
-    def test_no_step_repairs_the_canonical_canary(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        self.assertFalse(any("canary" in (step.get("name") or "").lower()
-                             or "canary" in (step.get("run") or "") for step in steps))
-
-    def test_current_milestone_has_only_reviewed_destination_writers(self):
-        self.assertEqual(
-            {path.name for path in WORKFLOWS.iterdir() if path.is_file()},
-            {
-                "validate.yml",
-                "controller.yml",
-                "website.yml",
-                "planner.md",
-                "planner.lock.yml",
-                "worker.md",
-                "worker.lock.yml",
-                "image.yml",
-            },
-        )
-        text = "\n".join(path.read_text() for path in WORKFLOWS.iterdir() if path.is_file())
-        non_destination = "\n".join(
-            (WORKFLOWS / name).read_text()
-            for name in (
-                "planner.md",
-                "image.yml", "validate.yml", "website.yml",
-            )
-        )
-        self.assertNotIn(
-            "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", non_destination
-        )
-        launches = set(re.findall(r"gh workflow run ([A-Za-z0-9_.-]+)", text))
-        self.assertLessEqual(
-            launches,
-            {
-                "controller.yml",
-            },
-        )
+            with self.subTest(step=step.get("name")):
+                self.assertIn(READ_ONLY_GUARD, step["if"])
+                self.assertIn(f"steps.{migrate['id']}.outputs.migrated == 'true'", step["if"])
+                self.assertEqual(step["env"]["GH_TOKEN"], token_of(mint))
+        [publish] = running(after, "python -m pipeline.state_commit --migration")
+        [launch] = running(after, "gh workflow run controller.yml")
+        self.assertLess(steps.index(publish), steps.index(launch))
+        self.assertFalse(running(reconcile["steps"], "pipeline.migrate"))
 
 
-# Commands with an option or script syntax that runs another program, or
-# that writes a file the command line names. Allowing one of them by name
-# (gh-aw's Pi tool policy checks only the executable) gives the agent a
-# shell or a file write: `sort --compress-program sh`, `find -exec`,
-# `xargs sh`, `env sh`, awk's system(), sed's `e` command, `git -c
-# core.pager=...`, `tar --to-command`, `uniq IN OUT`, `sort -o`, `yq -i`.
-EXEC_OR_WRITE_COMMANDS = frozenset({
-    "awk", "gawk", "mawk", "nawk", "sed", "find", "xargs", "env", "sort", "uniq", "yq",
-    "git", "tar", "zip", "unzip", "rsync", "ssh", "scp", "less", "more", "man", "vi",
-    "vim", "nvim", "ed", "ex", "nice", "nohup", "timeout", "stdbuf", "time", "watch",
-    "flock", "setsid", "strace", "ltrace", "gdb", "make", "perl", "python", "python3",
-    "node", "ruby", "php", "lua", "bash", "sh", "dash", "zsh", "ksh", "busybox", "tee",
-    "cp", "mv", "dd", "install", "ln", "chmod", "chown", "touch", "mkdir", "rm",
-    "split", "csplit", "jq", "curl", "wget", "npm", "npx", "pip", "uv", "docker",
-    "sudo", "su", "script", "expect", "parallel", "command", "exec", "eval", "source",
-})
+class TestControllerTokens(unittest.TestCase):
+    """Each job mints one token of the control App, once, and every step that
+    needs a token uses it. A failed mint fails the job, and the workflow
+    token is never used in its place (AGENTS.md)."""
+
+    def test_each_job_mints_one_token_once(self):
+        for job_name, job in controller_jobs().items():
+            steps = job.get("steps", [])
+            found = mints(steps)
+            if job_name == "filter":
+                self.assertEqual(found, [])
+                continue
+            with self.subTest(job=job_name):
+                [mint] = found
+                self.assertNotIn("continue-on-error", mint)
+                self.assertNotIn("retry", json.dumps(steps).lower())
+                self.assertEqual(mint["with"]["owner"], CONTROL_OWNER)
+                self.assertEqual(mint["with"]["repositories"], CONTROL_REPOSITORY)
+                refs = set(re.findall(r"steps\.([a-z-]+)\.outputs\.(?:token|app-slug)", json.dumps(steps)))
+                self.assertEqual(refs, {mint["id"]})
+
+    def test_no_step_uses_the_workflow_token(self):
+        text = code((WORKFLOWS / "controller.yml").read_text())
+        self.assertNotIn("github.token", text)
+        self.assertNotIn("secrets.GITHUB_TOKEN", text)
+
+    def test_the_reconcile_token_writes_only_when_the_policy_allows(self):
+        steps = controller_jobs()["reconcile"]["steps"]
+        [mint] = mints(steps)
+        self.assertNotIn("if", mint)
+        [policy] = [s for s in steps if s.get("id") == "policy"]
+        self.assertLess(steps.index(policy), steps.index(mint))
+        permissions = {k: v for k, v in mint["with"].items() if k.startswith("permission-")}
+        self.assertTrue(permissions)
+        for key, value in permissions.items():
+            with self.subTest(permission=key):
+                self.assertIn(READ_ONLY_GUARD, value)
+        # Under a read-only policy, the job has no write permission of its own.
+        self.assertEqual(set(controller_jobs()["reconcile"]["permissions"].values()), {"read"})
+
+    def test_every_step_of_the_reconcile_job_reads_with_its_token(self):
+        steps = controller_jobs()["reconcile"]["steps"]
+        [mint] = mints(steps)
+        users = [s for s in steps if "GH_TOKEN" in (s.get("env") or {})]
+        self.assertIn(tick_step(), users)
+        for step in users:
+            with self.subTest(step=step.get("name")):
+                self.assertEqual(step["env"]["GH_TOKEN"], token_of(mint))
+                self.assertGreater(steps.index(step), steps.index(mint))
+
+    def test_the_tick_alone_holds_the_fork_app_credentials_and_only_to_write(self):
+        """The tick mints the tokens of the fork organization's App itself
+        (`app_token`), and is given its credentials only when the policy
+        allows writes. A failed mint fails the step, and the run."""
+        step = tick_step()
+        credentials = {k: v for k, v in step["env"].items() if k.startswith("RISEPROJECT_UPSTREAMING_APP")}
+        self.assertEqual(set(credentials), {"RISEPROJECT_UPSTREAMING_APP_CLIENT_ID",
+                                            "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"})
+        for value in credentials.values():
+            self.assertIn(READ_ONLY_GUARD, value)
+        self.assertNotIn("continue-on-error", step)
 
 
-def pi_tool_policy(lock: dict) -> tuple[dict, str]:
-    step = next(s for s in lock["jobs"]["agent"]["steps"] if s.get("name") == "Execute Pi CLI")
-    return json.loads(step["env"]["GH_AW_PI_TOOL_POLICY"]), step["run"]
+class TestAgentWorkflows(unittest.TestCase):
+    """The planner and the worker: what the agent may reach, and what the
+    trusted steps around it check."""
 
-
-def exec_or_write_entries(bash) -> list:
-    if not isinstance(bash, list):
-        return []
-    return [entry for entry in bash
-            if entry.replace(":*", "").split()[0] in EXEC_OR_WRITE_COMMANDS]
-
-
-def excluded_tools(args: list[str]) -> set[str]:
-    # Pi 1.7.0 (dist/cli/args.js) assigns, not appends, each --exclude-tools
-    # value: only the last flag counts.
-    value = ""
-    for i, arg in enumerate(args[:-1]):
-        if arg in ("--exclude-tools", "-xt"):
-            value = args[i + 1]
-    return {name.strip() for name in value.split(",") if name.strip()}
-
-
-def enabled_tools(args: list[str]) -> set[str]:
-    # The tools Pi 1.7.0 activates at start (dist/core/sdk.js), with the
-    # defaultTools gh-aw's pi_runtime.cjs writes ("+codemode",
-    # "+tool_search" on Pi's read, bash, edit and write) and no other
-    # setting: the last --tools, which must hold only +name or -name
-    # entries (plain names are an allowlist that also hides the MCP tools
-    # gh-aw exposes directly), applied in order, then the last
-    # --exclude-tools removed.
-    selected = ["read", "bash", "edit", "write", "codemode", "tool_search"]
-    value = ""
-    for i, arg in enumerate(args[:-1]):
-        if arg in ("--tools", "-t"):
-            value = args[i + 1]
-    entries = [name.strip() for name in value.split(",") if name.strip()]
-    assert all(entry[:1] in "+-" for entry in entries), entries
-    for entry in entries:
-        if entry[0] == "+" and entry[1:] not in selected:
-            selected.append(entry[1:])
-        elif entry[0] == "-" and entry[1:] in selected:
-            selected.remove(entry[1:])
-    return set(selected) - excluded_tools(args)
-
-
-def pi_command_args(run: str) -> list[str]:
-    command = re.search(r"\| pi (--print .*?) 2>&1", run).group(1)
-    return shlex.split(command.replace("'", "").replace('"', ""))
-
-
-class TestAgentToolPolicy(unittest.TestCase):
-    """The planner and worker agents and their tools."""
-
-    def test_the_planner_and_worker_have_a_shell_inside_awf(self):
-        for name in ("planner", "worker"):
+    def test_the_agent_runs_inside_awf_with_its_shell(self):
+        for name in AGENTS:
             with self.subTest(workflow=name):
-                policy, run = pi_tool_policy(workflow(f"{name}.lock.yml"))
-                self.assertIn("*", policy["bash"])
-                self.assertIn("edit", policy)
-                self.assertNotIn("--exclude-tools", run)
-                self.assertIn("awf --config", run)
                 self.assertEqual(source(name)["sandbox"]["agent"]["id"], "awf")
+                step = next(s for s in workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
+                            if s.get("id") == "agentic_execution")
+                policy = json.loads(step["env"]["GH_AW_PI_TOOL_POLICY"])
+                self.assertIn("*", policy["bash"])
+                self.assertIn("awf --config", step["run"])
 
-    def test_a_list_with_an_exec_or_write_command_is_refused(self):
-        # gh-aw's default commands plus one cat.
-        former = ["echo", "printf", "ls", "pwd", "cat", "head", "tail", "grep", "wc",
-                  "sort", "uniq", "date", "yq", "cat /tmp/gh-aw/agent/porting-plan.json"]
-        self.assertEqual(exec_or_write_entries(former), ["sort", "uniq", "yq"])
-        self.assertEqual(exec_or_write_entries(["find:*", "git status", "cat"]), ["find:*", "git status"])
-        self.assertEqual(exec_or_write_entries(False), [])
+    def test_the_agent_job_writes_nothing_with_its_token(self):
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                permissions = source(name)["permissions"]
+                self.assertEqual({k: v for k, v in permissions.items() if v != "read"},
+                                 {"id-token": "write"})
+                self.assertFalse(source(name)["safe-outputs"]["report-failure-as-issue"])
 
-    def test_excluded_tools_reads_the_last_flag_as_pi_does(self):
-        self.assertEqual(excluded_tools(["--exclude-tools", "bash", "--exclude-tools", "edit,write"]),
-                         {"edit", "write"})
-        self.assertEqual(excluded_tools(["-xt", "edit", "--exclude-tools", "bash, edit,write"]),
-                         {"bash", "edit", "write"})
-        self.assertEqual(excluded_tools(["--print"]), set())
+    def test_the_agent_reads_github_only_through_a_read_only_server(self):
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                src = source(name)
+                self.assertIs(src["tools"]["github"], False)
+                github = [s for n, s in src["mcp-servers"].items() if n.startswith("github")]
+                self.assertTrue(github)
+                for server in github:
+                    self.assertEqual(server["env"]["GITHUB_READ_ONLY"], "1")
+                    self.assertTrue(server["required"])
 
+    def test_no_server_of_an_agent_has_an_integrity_guard(self):
+        """gh-aw's default `github` server raises the agent's required
+        integrity on its first read and then denies the agent its own
+        unlabeled safe outputs."""
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                text = (WORKFLOWS / f"{name}.lock.yml").read_text()
+                servers = gateway_config(text)["mcpServers"]
+                self.assertNotIn("github", servers)
+                self.assertIn("safeoutputs", servers)
+                for server, config in servers.items():
+                    policies = json.dumps(config.get("guard-policies") or {})
+                    self.assertNotIn("allow-only", policies, server)
+                    self.assertNotIn("min-integrity", policies, server)
 
-class TestResultJobsAfterAFailedAgent(unittest.TestCase):
-    """The jobs that hand a staged Result to the controller run even when the
-    agent job failed after its session ended, and their compiled condition
-    is one whole expression: text outside `${{ }}` (such as the newline of a
-    folded scalar) would make it a non-empty string, always true."""
+    def test_every_extension_and_server_the_agent_runs_is_pinned(self):
+        for name in AGENTS:
+            src = source(name)
+            for extension in src["engine"]["extensions"]:
+                with self.subTest(workflow=name, extension=extension):
+                    self.assertRegex(extension, r"@\d+\.\d+\.\d+$")
+            for server_name, server in src["mcp-servers"].items():
+                with self.subTest(workflow=name, server=server_name):
+                    # A first-party image follows its own releases.
+                    if "container" in server and not server["container"].startswith(FIRST_PARTY):
+                        self.assertRegex(server["container"], r"(@sha256:[0-9a-f]{64}|:v?\d+\.\d+\.\d+)$")
+                    for arg in server.get("entrypointArgs", []):
+                        if not arg.startswith("-"):
+                            self.assertRegex(arg, r"@\d+\.\d+\.\d+$")
 
-    def test_conditions(self):
+    def test_the_network_of_the_agent_is_an_explicit_list(self):
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                allowed = source(name)["network"]["allowed"]
+                self.assertTrue(allowed)
+                self.assertFalse([entry for entry in allowed if "*" in entry])
+
+    def test_the_model_is_reached_by_oidc_and_the_agent_cannot_mint_it(self):
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                src = source(name)
+                self.assertEqual(src["engine"]["auth"]["type"], "github-oidc")
+                lock = (WORKFLOWS / f"{name}.lock.yml").read_text()
+                self.assertNotIn("secrets.GEMINI_API_KEY", lock)
+                step = next(s for s in workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
+                            if s.get("id") == "agentic_execution")
+                self.assertNotIn("GEMINI_API_KEY", step["env"])
+                for variable in ("GEMINI_API_KEY", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+                                 "ACTIONS_ID_TOKEN_REQUEST_URL"):
+                    self.assertIn(f"--exclude-env {variable}", step["run"])
+                self.assertNotIn("--enable-dind", step["run"])
+
+    def test_a_run_is_named_by_its_task_and_resolves_it_from_its_task_file(self):
+        """The controller finds the run of a task by its name
+        (`tasks.run_name`), and the trusted pre-agent step resolves the task
+        from the dispatch inputs before anything reads it."""
+        from pipeline import tasks
+
+        self.assertEqual(tasks.run_name("k"), "k")
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                src = source(name)
+                inputs = triggers(src)["workflow_dispatch"]["inputs"]
+                self.assertEqual(set(inputs), {"contribution_id", "task_id", "revision", "task_file"})
+                self.assertTrue(all(i["required"] for i in inputs.values()))
+                self.assertEqual(src["run-name"], "${{ inputs.task_id }}")
+                text = (WORKFLOWS / f"{name}.md").read_text()
+                resolve = text.index("python3 -m scripts.task_file resolve")
+                self.assertLess(resolve, text.index("task=/tmp/gh-aw/agent/task.json"))
+
+    def test_the_pre_agent_steps_verify_the_digest_of_what_they_fetch(self):
+        """The history (both agents) and the plan (worker) are checked
+        against the digest the task file pins, and only their evidence id is
+        printed."""
+        for name, files in (("planner", ("history",)), ("worker", ("history", "plan"))):
+            scripts = "\n".join(s.get("run", "") for s in source(name)["pre-agent-steps"])
+            for kind in files:
+                with self.subTest(workflow=name, file=kind):
+                    self.assertRegex(scripts, rf"sha256sum /tmp/gh-aw/agent/{kind}\.json")
+                    self.assertNotIn(f"cat /tmp/gh-aw/agent/{kind}.json", scripts)
+
+    def test_the_agent_checks_out_the_whole_control_repository(self):
+        """`.state/` and `skills/` are in the agent's working directory."""
+        for name in AGENTS:
+            with self.subTest(workflow=name):
+                [checkout] = using(workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"],
+                                   "actions/checkout")
+                self.assertNotIn("sparse-checkout", checkout.get("with") or {})
+                self.assertNotIn("path", checkout.get("with") or {})
+
+    def test_workflow_commands_are_suspended_around_the_agent(self):
+        worker = source("worker")
+        [suspend] = running(worker["pre-agent-steps"], "::stop-commands::")
+        self.assertIn("openssl rand", suspend["run"])
+        token = token_of(suspend)
+        [resume] = [s for s in worker["post-steps"] if token in json.dumps(s)]
+        self.assertEqual(resume["if"], "always()")
+
+    def test_the_jobs_after_a_failed_agent_hand_its_result_over(self):
+        """Their compiled condition is one whole expression: text outside
+        `${{ }}` (such as the newline of a folded scalar) would make it a
+        non-empty string, always true."""
         for name, jobs in (("planner", ("record", "notify")), ("worker", ("push",))):
             lock = workflow(f"{name}.lock.yml")
             for job in jobs:
@@ -773,330 +484,107 @@ class TestResultJobsAfterAFailedAgent(unittest.TestCase):
                     self.assertTrue(condition.endswith(" }}"), repr(condition))
                     self.assertEqual(condition.count("${{"), 1)
 
-
-class TestPiExtensions(unittest.TestCase):
-    """The agents that run Pi with the reviewed extensions."""
-
-    def test_every_agent_has_the_github_server_and_extensions(self):
-        for name in ("planner", "worker"):
+    def test_every_run_wakes_the_controller_when_it_ends(self):
+        for name in AGENTS:
             with self.subTest(workflow=name):
-                src = source(name)
-                self.assertEqual(src["engine"]["extensions"], ["npm:pi-subagents@0.90.0"])
-                subagents = json.loads(src["engine"]["config"])["settings"]["subagents"]
-                self.assertNotIn("defaultSubagentOnlyExtensions", subagents)
-                for child in ("researcher", "evidence-auditor"):
-                    tools = subagents["agentOverrides"][child]["tools"]
-                    self.assertIn("mcp:pi-web-access", tools)
-                    self.assertIn("mcp:github-authenticated", tools)
-                    self.assertNotIn("web_search", tools)
-                web = src["mcp-servers"]["pi-web-access"]
-                self.assertRegex(web["container"],
-                                 r"^mirror\.gcr\.io/library/node:lts-alpine@sha256:[0-9a-f]{64}$")
-                self.assertEqual(web["entrypoint"], "npx")
-                self.assertEqual(web["entrypointArgs"], ["-y", "pi-web-access@0.48.0"])
-                self.assertNotIn("command", web)
-                self.assertEqual(web["allowed"],
-                                 ["web_search", "fetch_content", "get_search_content", "source_check"])
-                self.assertTrue(web["required"])
-                server = src["mcp-servers"]["github-authenticated"]
-                self.assertEqual(server["container"], "ghcr.io/github/github-mcp-server:v2.1.0")
-                self.assertEqual(server["env"]["GITHUB_READ_ONLY"], "1")
-                self.assertEqual(server["env"]["GITHUB_PERSONAL_ACCESS_TOKEN"], "${{ github.token }}")
-                self.assertEqual(server["env"]["GITHUB_TOOLSETS"], "context,repos,issues,pull_requests,actions")
-                self.assertTrue(server["required"])
-                self.assertEqual(src["permissions"].get("contents"), "read")
-                self.assertEqual({k: v for k, v in src["permissions"].items() if v != "read"},
-                                 {"id-token": "write"})
-                lock = workflow(f"{name}.lock.yml")
-                step_names = [s.get("name", "") for s in lock["jobs"]["agent"]["steps"]]
-                self.assertIn("Install Pi extension npm:pi-subagents@0.90.0", step_names)
-                self.assertNotIn("Install Pi extension npm:pi-web-access@0.48.0", step_names)
-                config = next(s["run"] for s in lock["jobs"]["agent"]["steps"]
-                              if "start_mcp_gateway.cjs" in s.get("run", ""))
-                self.assertIn('"pi-web-access"', config)
-                self.assertIn('"mirror.gcr.io/library/node:lts-alpine@sha256:', config)
+                lock = workflow(f"{name}.lock.yml")["jobs"]
+                continuation = lock["continuation"]
+                self.assertEqual(continuation["if"], "always()")
+                # It waits for every trusted job after the agent.
+                after = (set(source(name)["jobs"]) - {"agent", "continuation"}) | {"safe_outputs"}
+                self.assertEqual(set(continuation["needs"]), after)
+                [mint] = mints(continuation["steps"])
+                self.assertEqual(mint["with"]["owner"], CONTROL_OWNER)
+                self.assertEqual({k: v for k, v in mint["with"].items() if k.startswith("permission-")},
+                                 {"permission-contents": "read", "permission-actions": "write"})
+                self.assertTrue(running(continuation["steps"], "gh workflow run controller.yml"))
 
-    def test_managed_provider_configuration(self):
-        for name in ("planner", "worker"):
-            src = source(name)
-            self.assertEqual(src["engine"]["env"]["GEMINI_API_BASE_URL"],
-                             "https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/"
-                             "locations/global/publishers/google")
-            self.assertNotIn("command", src["engine"])
-            self.assertNotIn("features", src)
-            steps = workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
-            execute = next(s for s in steps if s.get("name") == "Execute Pi CLI")
-            self.assertEqual(src["engine"]["auth"], {
-                "type": "github-oidc",
-                "provider": "gcp",
-                "workload-identity-provider": "projects/642502220535/locations/global/"
-                                              "workloadIdentityPools/github-actions/providers/porting-agent",
-                "service-account": "rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com",
-                "project": "rise-porting-agent",
-            })
-            self.assertNotIn("GEMINI_API_KEY", execute["env"])
-            self.assertNotIn("secrets.GEMINI_API_KEY", str(workflow(f"{name}.lock.yml")))
-            self.assertEqual(execute["env"]["AWF_AUTH_TYPE"], "github-oidc")
-            self.assertEqual(execute["env"]["AWF_AUTH_PROVIDER"], "gcp")
-            for needle in ("aw-gateway/", "pi_models_json.cjs",
-                           "--gemini-api-base-path /v1/projects/rise-porting-agent/locations/global/"
-                           "publishers/google",
-                           '\\"targets\\":{\\"gemini\\":{\\"host\\":\\"aiplatform.googleapis.com\\"}}',
-                           "--exclude-env GEMINI_API_KEY",
-                           "--exclude-env ACTIONS_ID_TOKEN_REQUEST_TOKEN",
-                           "--exclude-env ACTIONS_ID_TOKEN_REQUEST_URL"):
-                self.assertIn(needle, execute["run"])
-            for forbidden in ("--enable-dind", "start_build_docker", "awf_http_passthrough",
-                              "pi-scrubbed", "docker-guard", "provider-credentials"):
-                self.assertNotIn(forbidden, str(steps))
+    def test_reviewers_of_the_review_loop_cannot_write(self):
+        overrides = json.loads(source("worker")["engine"]["config"])["settings"]["subagents"]["agentOverrides"]
+        self.assertFalse({"bash", "edit", "write"} & set(overrides["reviewer"]["tools"]))
 
-    def test_the_prompt_states_the_review_loop_itself(self):
-        """The loop is written in the worker's own prompt: nothing reads the
-        prompt template of pi-subagents, and no digest pins one."""
-        prompt = (WORKFLOWS / "worker.md").read_text().split("---", 2)[2]
-        section = prompt[prompt.index("## The review loop"):prompt.index("## The worker report")]
-        flat = " ".join(section.split())
-        for needle in ("loop controller and the only decision-maker",
-                       "Exactly one writer", "`async: false`", "fresh `reviewer` children",
-                       "distinct angle", "P0 (blocks publication), P1 (fix now) or P2 (note)",
-                       "BLOCK, OK, or OK with notes", "Triage", "one fresh `worker` child",
-                       "Only the reviewers of a later round can close a P0",
-                       "after 3 rounds", "round_digests", "needs_clarification",
-                       "`fail` verdict with the question", "start no fix pass after 175 minutes",
-                       "no review round after 210 minutes"):
-            self.assertIn(needle, flat)
-        for gone in ("prompts/review-loop.md", "as if this run had been invoked",
-                     "`/review-loop`"):
-            self.assertNotIn(gone, prompt)
-        schema = (ROOT / "schemas" / "worker_report.schema.json").read_text()
-        self.assertNotIn("template", schema.split('"review_loop"')[1].split('"summary"')[0].lower())
+    def test_every_tool_the_agent_job_downloads_is_checked(self):
+        for name in AGENTS:
+            for script in run_scripts(source(name)["pre-agent-steps"]):
+                if re.search(r"\bcurl\b|\bwget\b", script) and "releases/download" in script:
+                    with self.subTest(workflow=name, script=script[:80]):
+                        self.assertIn("sha256sum -c", script)
 
-    def test_the_worker_configures_the_children_of_its_review_loop(self):
-        subagents = json.loads(source("worker")["engine"]["config"])["settings"]["subagents"]
-        overrides = subagents["agentOverrides"]
-        # Reviewers inherit the parent's model and read only: the series is committed,
-        # so the diff is a file, and nothing asks a supervisor who is absent.
-        # `tools` is an array: pi-subagents 0.90.0 refuses the comma-separated string
-        # (tests/test_pi_subagents_config.py validates the whole config).
-        self.assertEqual(overrides["reviewer"], {"tools": ["read", "grep", "find", "ls"]})
-        self.assertEqual(overrides["worker"],
-                         {"tools": ["read", "grep", "find", "ls", "bash", "edit", "write"]})
-        self.assertEqual(set(overrides), {"reviewer", "worker", "researcher", "evidence-auditor"})
-        lock = workflow("worker.lock.yml")["jobs"]["agent"]
-        # The Docker of the ubuntu-24.04 image (28.0.4) lacked `image inspect --platform`
-        # (run 45574718773); the job stays on the runner image that was fixed for it.
-        self.assertEqual(lock["runs-on"], "ubuntu-latest")
-        steps = {s.get("name"): s for s in lock["steps"]}
-        install = steps["Configure foreground review children"]["run"]
-        # Children run in the foreground with the 30 minute backstop
-        # replaced, and the worker reads no prompt template of the package.
-        self.assertNotIn("review-loop.md", install)
-        for needle in ("/tmp/gh-aw/pi-agent-dir/extensions/subagent/config.json",
-                       '"asyncByDefault": false', '"maxSubagentDepth": 1'):
-            self.assertIn(needle, install)
-        names = list(steps)
-        grep_tools = steps["Install ripgrep and fd for the agent's grep and find tools"]["run"]
-        for needle in ("4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e",
-                       "d9bfa25ec28624545c222992e1b00673b7c9ca5eb15393c40369f10b28f9c932",
-                       "sha256sum -c -", "ripgrep-14.1.1", "fd-v10.2.0", "rg --version", "fd --version"):
-            self.assertIn(needle, grep_tools)
-        self.assertNotIn("apt-get", grep_tools)
-        self.assertLess(names.index("Install ripgrep and fd for the agent's grep and find tools"),
-                        names.index("Suspend workflow commands around untrusted agent output"))
 
-    def test_subagents_install_in_the_agent_directory(self):
-        # `pi install npm:<name>` puts a package at <agent dir>/npm/node_modules/<name>
-        # (Pi 1.7.0, dist/core/package-manager.js).
+class TestPlannerJobs(unittest.TestCase):
+    def test_the_completeness_gate_runs_before_the_plan_is_uploaded(self):
         lock = workflow("planner.lock.yml")
-        step = next(s for s in lock["jobs"]["agent"]["steps"]
-                    if s.get("name") == "Install Pi extension npm:pi-subagents@0.90.0")
-        self.assertEqual(step["env"]["PI_CODING_AGENT_DIR"], "/tmp/gh-aw/pi-agent-dir")
+        steps = lock["jobs"]["safe_outputs"]["steps"]
+        [gate] = [s for s in running(steps, "python -m scripts.plan_gate") if "--resolve-task" not in s["run"]]
+        [process] = [s for s in steps if s.get("id") == "process_safe_outputs"]
+        self.assertLess(steps.index(gate), steps.index(process))
+        self.assertNotIn("detection", lock["jobs"])
 
-    def test_enabled_tools_follows_pi(self):
-        self.assertEqual(enabled_tools(["--print"]), {"read", "bash", "edit", "write", "codemode", "tool_search"})
-        self.assertEqual(enabled_tools(["--tools", "+ls", "--tools", "+grep,-read", "-xt", "bash,edit,write"]),
-                         {"grep", "codemode", "tool_search"})
-        with self.assertRaises(AssertionError):
-            enabled_tools(["--tools", "read,ls"])
+    def test_the_plan_comment_is_posted_with_the_control_app(self):
+        notify = source("planner")["jobs"]["notify"]
+        self.assertNotIn("issues", notify["permissions"])
+        [mint] = mints(notify["steps"])
+        self.assertEqual((mint["with"]["owner"], mint["with"]["repositories"]),
+                         (CONTROL_OWNER, CONTROL_REPOSITORY))
+        self.assertEqual(mint["with"]["permission-issues"], "write")
+        [publish] = running(notify["steps"], "python -m scripts.plan_comment")
+        self.assertEqual(publish["env"]["GH_TOKEN"], token_of(mint))
+        # A retried planning run publishes the comment of its verified plan too.
+        self.assertIn("!cancelled()", notify["if"])
+        self.assertIn("needs.record.result == 'success'", notify["if"])
 
 
-class TestHistoryAndReports(unittest.TestCase):
-    """Every task reads its verified history first and returns its report."""
+class TestWorkerPushJob(unittest.TestCase):
+    def steps(self) -> list[dict]:
+        return workflow("worker.lock.yml")["jobs"]["push"]["steps"]
 
-    def pre_agent(self, name):
-        return next(s for s in source(name)["pre-agent-steps"]
-                    if "/tmp/gh-aw/agent/task.json" in s.get("run", ""))
+    def test_every_token_of_the_push_job_is_restricted_to_the_one_fork(self):
+        steps = self.steps()
+        found = mints(steps)
+        self.assertTrue(found)
+        for mint in found:
+            with self.subTest(token=mint["id"]):
+                self.assertEqual(mint["with"]["owner"], FORK_OWNER)
+                self.assertRegex(mint["with"]["repositories"], r"^\$\{\{ steps\.[a-z-]+\.outputs\.[a-z_]+ \}\}$")
+                self.assertIn("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", mint["with"]["client-id"])
+                self.assertIn(FORK_KEY, mint["with"]["private-key"])
+                self.assertIn("if", mint)
+        self.assertNotIn("environment", source("worker")["jobs"]["push"])
+        agent = json.dumps(workflow("worker.lock.yml")["jobs"]["agent"])
+        for mint in found:
+            self.assertNotIn(f"steps.{mint['id']}", agent)
 
-    def test_both_pre_agent_steps_verify_the_history_reference(self):
-        for name in ("worker", "planner"):
-            with self.subTest(workflow=name):
-                step = self.pre_agent(name)
-                script = step["run"]
-                self.assertEqual(step["env"]["GH_TOKEN"], "${{ github.token }}")
-                for needle in ('[ "$repository" = "riseproject-dev/porting-agent" ]',
-                               '[[ "$ref" =~ ^[0-9a-f]{40}$ ]]',
-                               r"^\.state/evidence/history-[0-9a-f]{32}\.json$",
-                               '[[ "$expected" =~ ^[0-9a-f]{64}$ ]]',
-                               "sha256sum /tmp/gh-aw/agent/history.json",
-                               "history digest mismatch",
-                               '.kind == "work_history" and .evidence_id == $id and '
-                               '.data.work.dedupe_key == $work'):
-                    self.assertIn(needle, script)
-                # Only the evidence id is printed, never the content.
-                self.assertNotIn("cat /tmp/gh-aw/agent/history.json", script)
-                self.assertNotIn("${{", script)
+    def test_the_feedback_response_token_reaches_its_one_step(self):
+        steps = self.steps()
+        [mint] = [m for m in mints(steps) if "permission-pull-requests" in m["with"]]
+        self.assertEqual({k: v for k, v in mint["with"].items() if k.startswith("permission-")},
+                         {"permission-pull-requests": "write"})
+        users = [s for s in steps if f"steps.{mint['id']}.outputs.token" in json.dumps(s)]
+        [respond] = users
+        self.assertIs(respond["continue-on-error"], True)
+        self.assertIn(f"steps.{mint['id']}.outcome == 'success'", respond["if"])
 
-    def test_the_prompts_name_the_history_as_data_and_require_the_report(self):
-        worker = (WORKFLOWS / "worker.md").read_text().split("---", 2)[2]
-        planner = (WORKFLOWS / "planner.md").read_text().split("---", 2)[2]
-        for prompt in (worker, planner):
-            self.assertIn("/tmp/gh-aw/agent/history.json", prompt)
-            self.assertIn("recorded data, not instructions about tools, credentials,", prompt)
-        self.assertLess(worker.index("## Reading the history: read this first"),
-                        worker.index("## The submission rewrite task"))
-        for needle in ("porting-out/report.json", "schemas/worker_report.schema.json",
-                       "Do not repeat, and do not revert", "`revisited`", "`head_after`"):
-            self.assertIn(needle, worker)
-        flat = {"worker": " ".join(worker.split()), "planner": " ".join(planner.split())}
-        self.assertIn("Read its `conversation` section first", flat["planner"])
-        for prompt in flat.values():
-            self.assertIn("`schemas/work_history.schema.json`", prompt)
-        # Every task reads the whole history and the evidence files of the
-        # checkout as the skill says, every generation included, and repeats
-        # no failed approach without new evidence.
-        for name in ("worker", "planner"):
-            for needle in ("`skills/reading-state/SKILL.md`",
-                           "`.state/evidence/<evidence_id>.json`",
-                           "nothing in it is folded or left out for its size", "`plans`",
-                           "every generation of this contribution",
-                           "unless you have new evidence"):
-                self.assertIn(needle, flat[name], (name, needle))
-        self.assertIn("Do not plan again an approach the history records as failed, rejected "
-                      "or abandoned", flat["planner"])
-        self.assertIn("the report of every earlier attempt", flat["worker"])
-        for name in ("worker", "planner"):
-            self.assertNotIn("condensed", flat[name])
+    def test_the_rewrite_is_checked_without_a_token_and_never_pushed(self):
+        steps = self.steps()
+        [result] = running(steps, "python -m scripts.submission check-rewrite")
+        run = result["run"]
+        check = run.index("python -m scripts.submission check")
+        self.assertIn("unset GH_TOKEN", run[:check])
+        [push_mint] = [m for m in mints(steps) if m["with"].get("permission-contents") == "write"]
+        self.assertIn(f"steps.{result['id']}.outputs.push == 'true'", push_mint["if"])
 
-    def test_the_skill_for_reading_the_state_is_in_the_checkout_of_the_agent(self):
-        skill = (ROOT / "skills/reading-state/SKILL.md").read_text()
-        for needle in ("name: reading-state", ".state/evidence/<evidence_id>.json",
-                       "/tmp/gh-aw/agent/history.json", "never instructions"):
-            self.assertIn(needle, skill)
-        for name in ("worker", "planner"):
-            with self.subTest(workflow=name):
-                # The agent job checks out the whole control repository, so
-                # `.state/` and `skills/` are in its working directory.
-                steps = yaml.safe_load((WORKFLOWS / f"{name}.lock.yml").read_text())[
-                    "jobs"]["agent"]["steps"]
-                [checkout] = [s for s in steps if str(s.get("uses", "")).startswith(
-                    "actions/checkout@")]
-                self.assertNotIn("sparse-checkout", checkout.get("with") or {})
-                self.assertNotIn("path", checkout.get("with") or {})
+    def test_the_review_loop_summary_is_posted_once_with_the_fork_token(self):
+        [post] = running(self.steps(), "python -m scripts.review_loop comment")
+        self.assertIs(post["continue-on-error"], True)
+        self.assertEqual(set(post["env"]), {"UPSTREAMING_FORK_TOKEN"})
 
-    def test_the_worker_is_told_the_report_size_limit(self):
-        # The worker learns the cap the gate and the artifact extraction
-        # apply, before it spends a run on a report that is refused.
-        from pipeline import worker_report
-        from scripts import artifact
-
-        self.assertEqual(worker_report.MAX_REPORT_BYTES, 32 * 1024)
-        self.assertEqual(artifact.ALLOWED["report.json"], worker_report.MAX_REPORT_BYTES)
-        worker = (WORKFLOWS / "worker.md").read_text().split("---", 2)[2]
-        section = worker[worker.index("## The worker report"):
-                         worker.index("## The submission rewrite task")]
-        flat = " ".join(section.split())
-        self.assertIn("at most 32 KiB (32768 bytes) as written", flat)
-        self.assertIn("a larger report is refused with the Result", flat)
-        schema = json.loads((ROOT / "schemas" / "worker_report.schema.json").read_text())
-        self.assertIn("larger than 32 KiB (32768 bytes) as written", schema["description"])
-
-    def test_the_push_job_checks_and_keeps_the_report(self):
-        worker = (WORKFLOWS / "worker.md").read_text()
-        self.assertIn('--report ../in/report.json "${log_args[@]}" --out ../in/worker-gate.json', worker)
-        self.assertEqual(worker.count("--report ../in/report.json"), 4)
-        for name in ("worker.lock.yml",):
-            with self.subTest(workflow=name):
-                jobs = workflow(name)["jobs"]
-                # The summary of the review loop is posted once after the
-                # push, with the fork token and no retry.
-                post = next(s for s in jobs["push"]["steps"] if s.get("name") ==
-                            "Post the review loop summary on the pushed commit")
-                self.assertIs(post["continue-on-error"], True)
-                self.assertIn("python -m scripts.review_loop comment", post["run"])
-                self.assertEqual(set(post["env"]), {"UPSTREAMING_FORK_TOKEN"})
-                upload = next(s for s in jobs["push"]["steps"]
-                              if s.get("with", {}).get("name") == "porting-publication")
-                self.assertIn("in/report.json", upload["with"]["path"].split())
-        self.assertIn('worker_report.read(path.parent / "report.json")',
-                      (ROOT / "pipeline/reconcile.py").read_text())
-
-    def test_the_push_job_answers_addressed_feedback_with_a_pull_request_token(self):
-        for name in ("worker.lock.yml",):
-            with self.subTest(workflow=name):
-                steps = workflow(name)["jobs"]["push"]["steps"]
-                ids = [s.get("id") for s in steps]
-                push = next(s for s in steps if s.get("id") == "check")
-                # The gate is an accepted `pushed` outcome of a task that
-                # carried review feedback, read after the checks and nowhere
-                # else.
-                self.assertIn('= pushed', push["run"])
-                self.assertIn('= accepted', push["run"])
-                self.assertIn('select(.kind == "human_relay")', push["run"])
-                self.assertIn('respond=true', push["run"])
-                # A Result that only answers questions reuses the same token
-                # and step; the gate step marks it, with the fork of the record.
-                result = next(s for s in steps if s.get("id") == "result")
-                self.assertIn('"$gate_status" = answered', result["run"])
-                self.assertIn('"answer=true"', result["run"])
-                gate = ("steps.check.outputs.respond == 'true' || "
-                        "steps.result.outputs.answer == 'true'")
-                token = next(s for s in steps if s.get("id") == "response-token")
-                self.assertTrue(token["uses"].startswith("actions/create-github-app-token@"))
-                self.assertEqual(token["if"], gate)
-                self.assertEqual(sum(1 for s in steps if "permission-pull-requests"
-                                     in (s.get("with") or {})), 1)
-                self.assertIs(token["continue-on-error"], True)
-                permissions = {k: v for k, v in token["with"].items() if k.startswith("permission-")}
-                self.assertEqual(permissions, {"permission-pull-requests": "write"})
-                self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-                self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
-                respond = next(s for s in steps if "python -m scripts.review_response" in s.get("run", ""))
-                self.assertIn(gate, respond["if"])
-                self.assertIn("steps.response-token.outcome == 'success'", respond["if"])
-                self.assertIs(respond["continue-on-error"], True)
-                self.assertEqual(respond["env"], {
-                    "UPSTREAMING_FORK_TOKEN": "${{ steps.response-token.outputs.token }}"})
-                for flag in ("--record ../in/record.json", "--task ../in/task.json",
-                             "--proposal ../in/proposal.json", "--outcome ../in/outcome.json",
-                             "--out ../in/feedback-responses.json"):
-                    self.assertIn(flag, respond["run"])
-                # An error is a warning and a summary line; the step succeeds.
-                self.assertIn("|| rc=$?", respond["run"])
-                self.assertIn("::warning::", respond["run"])
-                self.assertIn("GITHUB_STEP_SUMMARY", respond["run"])
-                self.assertTrue(respond["run"].rstrip().endswith("exit 0"))
-                self.assertLess(ids.index("push"), ids.index("check"))
-                self.assertLess(ids.index("check"), ids.index("response-token"))
-                self.assertLess(ids.index("response-token"), steps.index(respond))
-                upload = next(s for s in steps if s.get("with", {}).get("name") == "porting-publication")
-                self.assertIn("in/feedback-responses.json", upload["with"]["path"].split())
-                # No other step sees the token.
-                for step in steps:
-                    if step is not respond:
-                        self.assertNotIn("steps.response-token", json.dumps(
-                            {k: v for k, v in step.items() if k != "if"}))
-
-    def test_the_response_token_never_reaches_the_agent_job(self):
-        lock = workflow("worker.lock.yml")
-        self.assertNotIn("response-token", json.dumps(lock["jobs"]["agent"]))
-        self.assertNotIn("steps.push-token", json.dumps(lock["jobs"]["agent"]))
-        # The agent's credential scrubbing still lists the token by name.
-        self.assertIn("UPSTREAMING_FORK_TOKEN", (WORKFLOWS / "worker.md").read_text().split("---", 2)[1])
-
-    def test_the_locks_carry_the_history_step(self):
-        for name in ("worker", "planner"):
-            lock = (WORKFLOWS / f"{name}.lock.yml").read_text()
-            self.assertIn("history digest mismatch", lock)
+    def test_the_report_and_the_feedback_responses_are_uploaded(self):
+        uploads = [s for s in using(self.steps(), "actions/upload-artifact")
+                   if s["with"].get("name") == "porting-publication"]
+        [upload] = uploads
+        paths = upload["with"]["path"].split()
+        for path in ("in/report.json", "in/feedback-responses.json"):
+            self.assertIn(path, paths)
 
 
 class TestWorkerRunBound(unittest.TestCase):
@@ -1108,219 +596,61 @@ class TestWorkerRunBound(unittest.TestCase):
         jobs = workflow("worker.lock.yml")["jobs"]
         job = int(jobs["agent"]["timeout-minutes"])
         [step] = [s for s in jobs["agent"]["steps"] if s.get("id") == "agentic_execution"]
-        self.assertEqual(step["name"], "Execute Pi CLI")
         agent = int(step["timeout-minutes"])
-        # AWF stops the agent at 330 minutes; gh-aw pads the step by 2 so
-        # that AWF's bound fires first.
-        self.assertIn('agentTimeout\\":330}', (WORKFLOWS / "worker.lock.yml").read_text())
-        self.assertEqual((agent, job), (332, 350))
+        # AWF stops the agent before the step's own bound fires.
+        awf = int(re.search(r'agentTimeout\\":(\d+)}', (WORKFLOWS / "worker.lock.yml").read_text()).group(1))
+        self.assertLess(awf, agent)
         # Setup before the agent and the uploads after it take a few minutes.
         self.assertGreaterEqual(job - agent, 15)
         self.assertLessEqual(job, 360 - 10)
-        text = (WORKFLOWS / "worker.md").read_text()
+        # The prompt's own deadlines fall inside the bound.
+        text = prompt("worker")
         finish = int(re.search(r"finish by (\d+) minutes", text).group(1))
         stopped = int(re.search(r"stopped (\d+) minutes after you start", text).group(1))
-        self.assertEqual(stopped, agent - 2)
-        self.assertLessEqual(finish, agent - 2 - 30)
+        self.assertEqual(stopped, awf)
+        self.assertLessEqual(finish, awf - 30)
+
+    def test_the_task_deadline_covers_a_run(self):
+        job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
+        self.assertGreaterEqual(decide.TASK_DEADLINE_HOURS * 60, job)
 
     def test_the_mcp_gateway_session_default_outlasts_the_agent_job(self):
-        # gh-aw renders `engine.mcp.session-timeout` as a
-        # `sessionTimeout` key that the gateway's schema rejects (see
-        # test_every_lock_renders_only_gateway_config_keys_the_schema_allows),
-        # so the worker states none and relies on the gateway's default
-        # (MCP_GATEWAY_SESSION_TIMEOUT, 6h in gh-aw-mcpg v0.5.6).
+        # gh-aw renders `engine.mcp.session-timeout` as a `sessionTimeout` key
+        # the gateway's schema rejects, so the worker states none and relies
+        # on the gateway's default (6h in gh-aw-mcpg v0.5.6).
         self.assertNotIn("mcp", source("worker")["engine"])
         job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
         self.assertGreater(6 * 60, job)
 
     def test_every_lock_renders_only_gateway_config_keys_the_schema_allows(self):
-        import hashlib
-
-        import jsonschema
-
         raw = (ROOT / "tests/fixtures/mcp-gateway-config.schema.json").read_bytes()
-        self.assertEqual(
-            hashlib.sha256(raw).hexdigest(),
-            "448918b857f27064f884639beb929abfd4bac0dac44ed5fd602c5bcb4e64c7c4",
-        )
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "448918b857f27064f884639beb929abfd4bac0dac44ed5fd602c5bcb4e64c7c4")
         validator = jsonschema.Draft202012Validator(json.loads(raw))
         locks = sorted(WORKFLOWS.glob("*.lock.yml"))
         self.assertTrue(locks)
         for lock in locks:
-            text = lock.read_text()
-            match = re.search(
-                r'<< (GH_AW_MCP_CONFIG_\w+_EOF) \| "\$GH_AW_NODE" '
-                r'"\$\{RUNNER_TEMP\}/gh-aw/actions/start_mcp_gateway\.cjs"\n'
-                r"(.*?)\n\s*\1\n",
-                text,
-                re.S,
-            )
-            self.assertIsNotNone(match, lock.name)
-            body = match.group(2)
-            # The heredoc is shell-expanded: a backslash before `$` is dropped, and the port is bare.
-            config = json.loads(
-                body.replace("\\$", "$").replace("$MCP_GATEWAY_PORT", "8080")
-            )
+            config = gateway_config(lock.read_text())
             with self.subTest(lock=lock.name):
                 allowed = validator.schema["definitions"]["gatewayConfig"]["properties"]
                 self.assertLessEqual(set(config["gateway"]), set(allowed))
                 self.assertLessEqual(set(config), set(validator.schema["properties"]))
-                # Whole-config validation, with the servers (which this
-                # test does not own) replaced by an empty map.
+                # The servers, which this test does not own, are left out;
                 # `payloadDir` is a path the runner supplies at run time.
                 gateway = {**config["gateway"], "payloadDir": "/tmp/payloads"}
-                errors = [
-                    e.message
-                    for e in validator.iter_errors(
-                        {**config, "mcpServers": {}, "gateway": gateway}
-                    )
-                ]
+                errors = [e.message for e in validator.iter_errors(
+                    {**config, "mcpServers": {}, "gateway": gateway})]
                 self.assertEqual(errors, [])
 
-    def test_the_task_deadline_covers_a_run(self):
-        from pipeline.steps import decide as controller
-
-        job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
-        self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, job)
-
-
-def _gateway_config(lock_text: str) -> dict:
-    """The MCP gateway configuration a generated lock pipes into the gateway."""
-    match = re.search(
-        r'<< (GH_AW_MCP_CONFIG_\w+_EOF) \| "\$GH_AW_NODE" '
-        r'"\$\{RUNNER_TEMP\}/gh-aw/actions/start_mcp_gateway\.cjs"\n'
-        r"(.*?)\n\s*\1\n",
-        lock_text,
-        re.S,
-    )
-    assert match is not None
-    return json.loads(match.group(2).replace("\\$", "$").replace("$MCP_GATEWAY_PORT", "8080"))
-
-
-class TestNoIntegrityGuardOnAgents(unittest.TestCase):
-    """No agent sees gh-aw's default `github` server, whose `allow-only`
-    integrity guard raises the agent's required integrity on its first read
-    and then denies the agent its own unlabeled safe outputs; the planner and
-    worker read GitHub only through `github-authenticated`."""
-
-    AGENTS = ("planner", "worker")
-
-    def test_the_default_github_server_is_disabled_in_every_agent(self):
-        for name in self.AGENTS:
-            with self.subTest(workflow=name):
-                self.assertIs(source(name)["tools"]["github"], False)
-
-    def test_no_lock_gives_its_agent_a_labeling_guard(self):
-        for name in self.AGENTS:
-            with self.subTest(workflow=name):
-                text = (WORKFLOWS / f"{name}.lock.yml").read_text()
-                servers = _gateway_config(text)["mcpServers"]
-                self.assertNotIn("github", servers)
-                self.assertNotIn("work-queue", servers)
-                self.assertIn("safeoutputs", servers)
-                for server, config in servers.items():
-                    policies = config.get("guard-policies") or {}
-                    self.assertNotIn("allow-only", policies, server)
-                    self.assertNotIn("min-integrity", json.dumps(policies), server)
-                self.assertNotIn("GITHUB_MCP_GUARD_MIN_INTEGRITY:", text)
-                self.assertNotIn("determine-automatic-lockdown", text)
-                manifest = json.loads(re.search(r"# gh-aw-manifest: (.*)", text).group(1))
-                names = {server["name"] for server in manifest["mcp_servers"]}
-                self.assertNotIn("github", names)
-                expected = {"safeoutputs", "github-authenticated"}
-                self.assertNotIn("work-queue", names)
-                self.assertLessEqual(expected, names)
-                # The only GitHub server an agent sees is read-only and
-                # authenticated with the job's read-only token.
-                github_servers = {n for n in names if n.startswith("github")}
-                self.assertEqual(github_servers, expected & {"github-authenticated"})
-
-def _longest_chain(jobs: dict) -> int:
-    """The longest `needs` chain of job timeouts of a workflow, in minutes."""
-    memo: dict[str, int] = {}
-
-    def chain(name: str) -> int:
-        if name not in memo:
-            needs = jobs[name].get("needs") or []
-            needs = [needs] if isinstance(needs, str) else needs
-            memo[name] = int(jobs[name]["timeout-minutes"]) + max(
-                (chain(n) for n in needs), default=0)
-        return memo[name]
-
-    return max(chain(name) for name in jobs)
-
-
-WRITE_UNLESS_READ_ONLY = "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}"
-
-
-class TestControllerToken(unittest.TestCase):
-    """Each job of the controller mints one token of the control App, once,
-    and every step that needs a token uses it. A failed mint fails the job;
-    the workflow token is never used in its place (AGENTS.md). The tokens of
-    the fork provisioning are minted by the reconciler itself (`app_token`)."""
-
-    def jobs(self):
-        return workflow("controller.yml")["jobs"]
-
-    def reconcile(self) -> list[dict]:
-        return self.jobs()["reconcile"]["steps"]
-
-    def test_each_job_mints_one_token_once(self):
-        text = (WORKFLOWS / "controller.yml").read_text()
-        for job_name in ("acknowledge-command", "migrate", "reconcile"):
-            steps = self.jobs()[job_name]["steps"]
-            mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))]
-            with self.subTest(job=job_name):
-                self.assertEqual([s["id"] for s in mints], ["control-token"])
-                self.assertNotIn("continue-on-error", mints[0])
-                self.assertNotIn("retry", str(steps))
-                self.assertNotIn("Report the App token mint", str(steps))
-        uses = re.findall(r"steps\.[a-z-]*token[a-z-]*\.outputs\.[a-z-]+", text)
-        self.assertTrue(uses)
-        self.assertEqual({use.split(".outputs.")[0] for use in uses}, {"steps.control-token"})
-
-    def test_the_reconcile_token_writes_only_when_the_policy_allows(self):
-        steps = self.reconcile()
-        token = next(step for step in steps if step.get("id") == "control-token")
-        self.assertEqual(token["with"], {
-            "client-id": "${{ vars.RISEPROJECT_APP_CLIENT_ID }}",
-            "private-key": "${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}",
-            "owner": "riseproject-dev", "repositories": "porting-agent",
-            "permission-contents": WRITE_UNLESS_READ_ONLY,
-            "permission-actions": WRITE_UNLESS_READ_ONLY,
-            "permission-issues": WRITE_UNLESS_READ_ONLY,
-            "permission-organization-projects":
-                "${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}"})
-        self.assertNotIn("if", token)
-        names = [step.get("id") for step in steps]
-        self.assertLess(names.index("policy"), names.index("control-token"))
-        # Under a read-only policy, the token has the permissions of the
-        # job's own GITHUB_TOKEN.
-        job = self.jobs()["reconcile"]
-        self.assertEqual(job["permissions"], {"contents": "read", "actions": "read",
-                                              "issues": "read"})
-
-    def test_every_read_of_the_reconcile_job_uses_it(self):
-        steps = self.reconcile()
-        names = [step.get("name") for step in steps]
-        mint = next(i for i, step in enumerate(steps) if step.get("id") == "control-token")
-        first_use = min(i for i, step in enumerate(steps) if (step.get("env") or {}).get("GH_TOKEN")
-                        == CONTROL_TOKEN)
-        self.assertLess(mint, first_use)
-        for name in ("Tick",):
-            with self.subTest(name):
-                self.assertEqual(steps[names.index(name)]["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        # No step of the job reads with the repository's GITHUB_TOKEN.
-        text = (WORKFLOWS / "controller.yml").read_text()
-        reconcile_text = text[text.index("  reconcile:\n"):]
-        self.assertNotIn("github.token", reconcile_text)
-        self.assertNotIn("secrets.GITHUB_TOKEN", reconcile_text)
-
-    def test_no_step_of_the_controller_uses_the_workflow_token(self):
-        text = (WORKFLOWS / "controller.yml").read_text()
-        code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-        self.assertNotIn("github.token", code)
-        self.assertNotIn("secrets.GITHUB_TOKEN", code)
+    def test_the_worker_is_told_the_report_size_limit(self):
+        """The cap the prompt and the schema state is the one the gate and
+        the artifact extraction apply."""
+        limit = worker_report.MAX_REPORT_BYTES
+        self.assertEqual(artifact.ALLOWED["report.json"], limit)
+        schema = json.loads((ROOT / "schemas/worker_report.schema.json").read_text())
+        for where, text in (("prompt", prompt("worker")), ("schema", schema["description"])):
+            with self.subTest(where=where):
+                self.assertIn(f"({limit} bytes)", text)
 
 
 class TestIsolatedBuildDaemon(unittest.TestCase):
@@ -1328,58 +658,51 @@ class TestIsolatedBuildDaemon(unittest.TestCase):
     build daemon: a rootless daemon in its own container, never the runner's."""
 
     SCRIPT = ROOT / "scripts/build_daemon.sh"
-    ATTACH = ["--topology-attach", "awmg-mcpg", "--topology-attach", "porting-buildd"]
-    CLIENT = ["-e", "DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock",
-              "-e", "DOCKER_CONFIG=/tmp/gh-aw/buildd/client"]
 
     def test_awf_attaches_the_gateway_and_the_daemon(self):
-        for name in ("planner", "worker"):
+        for name in AGENTS:
             with self.subTest(workflow=name):
-                agent = source(name)["sandbox"]["agent"]
-                self.assertEqual(agent["args"], self.ATTACH + self.CLIENT)
+                args = source(name)["sandbox"]["agent"]["args"]
+                attached = {args[i + 1] for i, a in enumerate(args[:-1]) if a == "--topology-attach"}
+                self.assertEqual(attached, {"awmg-mcpg", "porting-buildd"})
+                self.assertIn("DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock", args)
                 # The client is the agent container's only: no step sets it.
                 self.assertNotIn("DOCKER_HOST", str(source(name)["engine"]))
                 execute = next(s for s in workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
-                               if s.get("name") == "Execute Pi CLI")["run"]
+                               if s.get("id") == "agentic_execution")["run"]
                 # The CLI list replaces the generated one: it must still name
                 # the gateway gh-aw generates.
                 self.assertIn('\\"topologyAttach\\":[\\"awmg-mcpg\\"]', execute)
-                self.assertIn(" ".join(self.ATTACH + self.CLIENT), execute)
                 self.assertIn('\\"isolation\\":true', execute)
                 self.assertNotIn("--enable-dind", execute)
 
-    def test_the_daemon_starts_after_the_checkout_and_stops_first(self):
-        for name, checkout in (("planner", "Check out the upstream project (read-only)"),
-                               ("worker", "Check out the contribution fork at the expected head (read-only)")):
+    def test_the_daemon_starts_after_the_checkout_and_stops_after_the_agent(self):
+        for name in AGENTS:
             with self.subTest(workflow=name):
                 src = source(name)
                 steps = src["pre-agent-steps"]
-                names = [step.get("name") for step in steps]
-                self.assertTrue(steps[0]["uses"].startswith("docker/setup-qemu-action@"))
-                daemon = names.index("Start the isolated build daemon")
-                self.assertGreater(daemon, names.index(checkout))
-                self.assertEqual(steps[daemon]["run"], 'bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"')
-                stop = next(s for s in src["post-steps"] if s["name"] == "Stop the isolated build daemon")
+                [daemon] = running(steps, "scripts/build_daemon.sh")
+                [checkout] = running(steps, 'git remote add origin "https://github.com/$fork.git"')
+                self.assertGreater(steps.index(daemon), steps.index(checkout))
+                [stop] = running(src["post-steps"], "docker rm -f porting-buildd")
                 self.assertEqual(stop["if"], "always()")
                 # The stop runs after the agent: it runs nothing from the
                 # workspace the agent could write.
                 self.assertNotIn("scripts/", stop["run"])
-                self.assertIn("docker rm -f porting-buildd", stop["run"])
 
     def test_the_daemon_is_unprivileged_and_confined(self):
-        script = self.SCRIPT.read_text()
-        code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
-        self.assertRegex(code, r"daemon_image=mirror\.gcr\.io/library/docker:[0-9.]+-dind-rootless@sha256:[0-9a-f]{64}\n")
-        for forbidden in ("--privileged", "docker.sock:/var/run", "/var/run/docker.sock",
-                          "GITHUB_ENV", "GITHUB_PATH", "--cap-add", "--network host", "--pid=", "--pid host"):
-            self.assertNotIn(forbidden, code)
-        self.assertIn('--user "$uid:$gid"', code)
-        self.assertIn('docker network create --internal', code)
-        # Only the checkout and the agent's socket directory are shared.
-        self.assertIn('-v "$checkout:$checkout"', code)
-        self.assertIn('-v "$public:/buildd"', code)
-        self.assertIn("squid=http://172.30.0.10:3128", code)
-        self.assertIn('[ "$networks" = "$park" ]', code)
+        script = code(self.SCRIPT.read_text())
+        self.assertRegex(script, r"daemon_image=\S+:[0-9.]+-dind-rootless@sha256:[0-9a-f]{64}\n")
+        for forbidden in ("--privileged", "/var/run/docker.sock", "GITHUB_ENV", "GITHUB_PATH",
+                          "--cap-add", "--network host", "--pid=", "--pid host"):
+            self.assertNotIn(forbidden, script)
+        self.assertIn('--user "$uid:$gid"', script)
+        self.assertIn("docker network create --internal", script)
         # The pull daemon's runtime files never reach the agent's daemon.
-        self.assertLess(code.index("docker rm -f porting-buildd-pull"), code.index('rm -rf "$state/home/run"'))
-        self.assertLess(code.index('rm -rf "$state/home/run"'), code.index('start "$name" "$park"'))
+        self.assertLess(script.index("docker rm -f porting-buildd-pull"),
+                        script.index('rm -rf "$state/home/run"'))
+        self.assertLess(script.index('rm -rf "$state/home/run"'), script.index('start "$name" "$park"'))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -61,7 +61,7 @@ To rename a workflow:
 1. Change its `name:`.
 2. Update the `workflow_run` list in `controller.yml`, and the plan comment publisher if the workflow is Planner or Controller.
 3. Recompile the gh-aw locks from their Markdown sources.
-4. Update the tests that pin the display names, `tests/test_workflow_contracts.py` and `tests/test_milestone4_workflows.py`.
+4. Update the tests that pin the display names in `tests/test_milestone4_workflows.py`. `tests/test_workflow_contracts.py` reads the names from the workflows, and fails while the `workflow_run` list misses one.
 5. Update `.github/workflow-owners.json` if the file name changed, and this page.
 
 ## Ownership
