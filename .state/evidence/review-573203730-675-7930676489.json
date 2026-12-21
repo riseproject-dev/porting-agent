@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7930676489
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks for checking! `join_artifacts` only runs once every `build_wheels_riscv64` matrix entry has succeeded, and cibuildwheel fails a job when any build it selected fails, or when the selector matches nothing. So a partial set of riscv64 wheels can't reach the merged artifact through CI. The x86_64 and aarch64 jobs rely on the same guarantee, so I'd rather keep this PR consistent with them and leave a filename check to a separate change if the maintainers want one.",
+        "commit_id": "cfeba54987b175a9b6998c20a0903493c84689aa",
+        "created_at": "2026-12-21T23:45:49Z",
+        "id": 7930676489,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/openai/tiktoken/pull/675#issuecomment-7930676489",
+        "version": "2026-12-21T23:45:49Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "cfeba54987b175a9b6998c20a0903493c84689aa"
+  },
+  "evidence_id": "review-573203730-675-7930676489",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks for checking! `join_artifacts` only runs once every `build_wheels_riscv64` matrix entry has succeeded, and cibuildwheel fails a job when any build it selected fails, or when the selector matches nothing. So a partial set of riscv64 wheels can't reach the merged artifact through CI. The x86_64 and aarch64 jobs rely on the same guarantee, so I'd rather keep this PR consistent with them and leave a filename check to a separate change if the maintainers want one."
+}

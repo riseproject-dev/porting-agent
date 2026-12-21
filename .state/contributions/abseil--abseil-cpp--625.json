@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "optimized_backend",
   "admission_override": null,
   "budget": {
@@ -78,14 +78,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T23:34:25.092867+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-abseil--abseil-cpp--625-r12",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -159,12 +153,24 @@
     "number": 625,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/625"
   },
-  "updated_at": "2026-12-21T23:34:25.092867+00:00",
+  "updated_at": "2026-12-21T23:41:28.345837+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "c1a7cf5ee684dcfadc50084053579325d513c6d8",
     "full_name": "abseil/abseil-cpp",
     "repository_id": 104231541
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1500622685,
+    "head_sha": "024f186d2fb7d6913a8428814c1d05b8c08435fb",
+    "id": 5963478845,
+    "number": 2825,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/abseil/abseil-cpp/pull/2825"
+  }
 }

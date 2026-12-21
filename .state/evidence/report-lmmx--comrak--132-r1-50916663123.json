@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "lmmx--comrak/132",
+  "data": {
+    "artifact": {
+      "artifact_id": 17491049052,
+      "run_id": "50916663123"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "d82c80ab7195c8fbb978932336798afc96540b06",
+    "head_before": "3019b40cf2eef851730385146f68f4d62d23a881",
+    "patch": {
+      "base": "3019b40cf2eef851730385146f68f4d62d23a881",
+      "head": "d82c80ab7195c8fbb978932336798afc96540b06",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/comrak"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added 2 lines (`- runner: ubuntu-22.04`, `target: riscv64`) in commit `a0cb8f1` and 1 line (`|| (github.event_name == 'pull_request')`) to `jobs.check-commit.if` in `{debug}` commit `d82c80a`.",
+          "evidence": "Verified `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`src/index.ts` lines 23, 114-116) maps `riscv64` + `manylinux: auto` on `x64` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`; YAML validated; 3/3 review-loop reviewers returned OK.",
+          "lesson": "Using the existing `ubuntu-22.04` cross-compilation topology avoids third-party runner apps while matching `s390x`/`ppc64le`, and isolating the `check-commit` PR guard lift in `{debug}` keeps the upstream commit minimal.",
+          "outcome": "adopted",
+          "title": "Add `ubuntu-22.04` / `target: riscv64` to `jobs.linux` + `{debug}` `check-commit` PR guard lift"
+        },
+        {
+          "description": "Initial container attempts used Ubuntu 24.04's default pip 24.0 (which missed `manylinux_2_31_riscv64` wheels and built `maturin`/`patchelf` from source) and `maturin build --release` (thin LTO + codegen-units=1 under QEMU).",
+          "evidence": "First run (pip 24.0) timed out at 600s compiling `maturin` from sdist; second run (pip 26.3.1 + `--release`) downloaded riscv64 wheels in 4s but timed out at 600s during LTO release compilation while background containers contended for CPU.",
+          "lesson": "Upgrade pip inside the container venv so `packaging` recognizes `manylinux_2_31_riscv64` wheels, stop any timed-out containers, and use dev-profile `maturin build --generate-stubs` for QEMU reproduction.",
+          "outcome": "abandoned",
+          "title": "Local `linux/riscv64` reproduction with pip 24.0 and release-profile LTO under QEMU"
+        },
+        {
+          "description": "Upgraded pip to 26.3.1 inside `/tmp/venv`, installed `maturin` 1.16.0 and `patchelf` 0.19.3.0 riscv64 wheels plus `pytest` 9.2.0 from public PyPI, built the abi3 wheel with `--generate-stubs`, installed it, and ran `pytest -v`.",
+          "evidence": "Exit 0, log SHA-256 `ba34f0f7b3980fa6eb2abcb5365f50d39d5b0470526a9537a4358aef20806034`; built `comrak-0.0.16-cp312-abi3-manylinux_2_34_riscv64.whl` in 6m50s and passed 105/105 tests in 3.81s.",
+          "lesson": "Upgrading pip and using dev profile yields a fast, clean, deterministic riscv64 wheel build and full pytest run under QEMU.",
+          "outcome": "adopted",
+          "title": "Local `linux/riscv64` reproduction with upgraded pip and dev-profile `maturin build --generate-stubs`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add `target: riscv64` on `ubuntu-22.04` to `jobs.linux` in `.github/workflows/CI.yml` and lift the `check-commit` guard on `pull_request` in a separate `{debug}` commit",
+          "why": "Follows the verified plan (`plan-lmmx--comrak--132-r0`) and the existing `s390x`/`ppc64le` cross-compilation precedent using pinned `PyO3/maturin-action` v1.51.0, while enabling fork PR CI validation without altering `jobs.release`."
+        },
+        {
+          "what": "Build `comrak` wheel with `--generate-stubs` and run `pytest -v` in the pinned `linux/riscv64` Docker reproduction image",
+          "why": "Mandatory riscv64 reproduction verifying compilation, type-stub extraction, wheel installation, and runtime correctness on `riscv64`."
+        }
+      ],
+      "contribution_id": "lmmx--comrak/132",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "c24de0525704358bf00f96f74449b6d6f5be928623b2fc9f76d42714ddd15e53",
+      "open_items": [
+        "Verify `linux (ubuntu-22.04, riscv64)` cross-compilation with `--release --generate-stubs --find-interpreter` in GitHub Actions CI on the fork development PR.",
+        "Coordinate with open upstream PR `lmmx/comrak#91` before submitting upstream."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4bf2e3dbcb1411be5179e94efa45007a1c51687c14d3df08ae1e6dc21cdee873"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series digest 4bf2e3dbcb1411be5179e94efa45007a1c51687c14d3df08ae1e6dc21cdee873. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a 2-line `ubuntu-22.04` / `target: riscv64` matrix entry to `jobs.linux` in `.github/workflows/CI.yml` (matching `s390x` and `ppc64le` via `PyO3/maturin-action` v1.51.0) plus a separate `{debug}` commit enabling `check-commit` on fork pull requests. Validated building the riscv64 wheel with `--generate-stubs` and passing all 105 pytest tests inside the pinned `linux/riscv64` container; 3 independent reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container architecture and toolchain probe",
+          "evidence": "Exit 0, log SHA-256 `2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b` (`riscv64`, Python 3.12.3, rustc 1.100.1, cargo 1.100.1).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (`maturin build --generate-stubs`), install, and `pytest -v`",
+          "evidence": "Exit 0, log SHA-256 `ba34f0f7b3980fa6eb2abcb5365f50d39d5b0470526a9537a4358aef20806034` (`comrak-0.0.16-cp312-abi3-manylinux_2_34_riscv64.whl`, 105 passed in 3.81s).",
+          "result": "passed"
+        },
+        {
+          "check": "`.github/workflows/CI.yml` YAML syntax and whitespace hygiene",
+          "evidence": "`yaml.safe_load`, trailing-whitespace, and EOF newline checks passed with exit 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 parallel read-only reviewers returned `OK` with 0 findings on series digest `4bf2e3dbcb1411be5179e94efa45007a1c51687c14d3df08ae1e6dc21cdee873`.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "lmmx--comrak/132@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916663123"
+    }
+  },
+  "digests": {
+    "report": "ad44aa1aa4aeae0f4427b5f5877bba21f47fb1490baa7fd2c9123ddddd714ce8"
+  },
+  "evidence_id": "report-lmmx--comrak--132-r1-50916663123",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a 2-line `ubuntu-22.04` / `target: riscv64` matrix entry to `jobs.linux` in `.github/workflows/CI.yml` (matching `s390x` and `ppc64le` via `PyO3/maturin-action` v1.51.0) plus a separate `{debug}` commit enabling `check-commit` on fork pull requests. Validated building the riscv64 wheel with `--generate-stubs` and passing all 105 pytest tests inside the pinned `linux/riscv64` container; 3 independent reviewers returned OK."
+}

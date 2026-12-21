@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T23:41:28.345837+00:00",
+  "cause": {
+    "id": "upstream-pr-5963478845",
+    "type": "observation"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "024f186d2fb7d6913a8428814c1d05b8c08435fb",
+    "pr_number": 2825,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/abseil/abseil-cpp/pull/2825",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50926905802
+  },
+  "schema_version": 1,
+  "sequence": 68,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

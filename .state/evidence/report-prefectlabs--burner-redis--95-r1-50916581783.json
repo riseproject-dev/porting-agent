@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "artifact": {
+      "artifact_id": 17491007503,
+      "run_id": "50916581783"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml",
+      "README.md"
+    ],
+    "head_after": "e69a3d264f8bebe522031db3791134b64fd72b94",
+    "head_before": "2680e6cc08b1cfc23b8871f9ee81cd0eb2871587",
+    "patch": {
+      "base": "2680e6cc08b1cfc23b8871f9ee81cd0eb2871587",
+      "head": "e69a3d264f8bebe522031db3791134b64fd72b94",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/burner-redis"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran `maturin build --release --out /tmp/dist` inside the QEMU-emulated ubuntu-24.04-riscv container with a 1200s wall-time limit.",
+          "evidence": "Command timed out at 1200s while compiling the final burner-redis crate (all dependencies including lua-src, mlua-sys, and pyo3 compiled cleanly; pip installed maturin-1.16.0 riscv64 wheel and pure-Python dev deps from public PyPI).",
+          "lesson": "Under QEMU user-mode emulation, LLVM release optimization (-O3) on the main PyO3 crate exceeds 1200s; use dev profile locally for riscv64 functional validation and let fork CI x86_64 cross-compilation verify --release.",
+          "outcome": "failed",
+          "title": "Release-profile maturin build under QEMU linux/riscv64"
+        },
+        {
+          "description": "Ran `maturin build --out /tmp/dist`, installed the resulting `burner_redis-0.1.7-cp310-abi3-linux_riscv64.whl`, and executed `pytest`, `pytest -m integration`, and the no-redis import smoke test inside ubuntu-24.04-riscv.",
+          "evidence": "Exit status 0, log sha256 0f0de9c804f6be0c2c881c0b96fc95596083a1135c22a807e57fa918dc8a79da: built wheel in 12m23s, pytest 573 passed / 1 skipped (46.35s), pytest -m integration 30 passed / 1 skipped (4.32s), no-redis smoke test OK.",
+          "lesson": "The Rust crate, vendored Lua 5.4, and Python bindings build and pass all unit, integration, and smoke tests cleanly on linux/riscv64 using only public PyPI wheels.",
+          "outcome": "adopted",
+          "title": "Dev-profile maturin wheel build + full test suite on linux/riscv64"
+        },
+        {
+          "description": "Added target: riscv64 to ci.yml (manylinux: auto) and release.yml (manylinux: auto and musllinux_1_2) on ubuntu-latest, and added riscv64 to README.md pre-built wheels line in commit e69a3d264f8bebe522031db3791134b64fd72b94.",
+          "evidence": "Verified PyO3/maturin-action src/index.ts and src/containers.ts map target: riscv64 on x64 hosts to rust-cross manylinux_2_31-cross:riscv64 and rust-musl-cross:riscv64gc-musl without QEMU; YAML valid; 3-reviewer loop returned 0 P0/P1.",
+          "lesson": "Matching the existing ubuntu-latest cross-compilation pattern keeps the diff minimal (9 insertions, 1 deletion across 3 allowed files) and avoids stale PR #8's external runner app.",
+          "outcome": "adopted",
+          "title": "Minimal ubuntu-latest PyO3/maturin-action@v1 matrix additions"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 wheel build matrix entries to .github/workflows/ci.yml and .github/workflows/release.yml and document riscv64 in README.md",
+          "why": "Follow the verified plan (plan-prefectlabs--burner-redis--95-r0) and upstream's ubuntu-latest + PyO3/maturin-action@v1 cross-compilation precedent without introducing external runner apps or unrelated changes."
+        },
+        {
+          "what": "Build burner-redis wheel and run unit, integration, and no-redis smoke tests inside the linux/riscv64 reproduction image",
+          "why": "Satisfy mandatory linux/riscv64 reproduction and confirm all Python dependencies resolve as wheels from public PyPI and all tests pass on riscv64."
+        }
+      ],
+      "contribution_id": "prefectlabs--burner-redis/95",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 ... maturin build --release timed out after 1200s while compiling the final burner-redis crate; replaced with dev-profile build + full test suite which passed in 13m15s.",
+          "what": "Release-profile (--release) maturin build timed out under QEMU emulation"
+        }
+      ],
+      "history_digest": "8fe9c417d7c8150952d2f46fd548aec836977a26deb1072406c9ada892c83610",
+      "open_items": [
+        "Verify CI / build (ubuntu-latest, riscv64) succeeds on the fork development PR after push (manylinux: auto cross-compilation with rust-toolchain.toml 1.97.1 and vendored Lua 5.4).",
+        "release.yml's riscv64 + musllinux_1_2 row only triggers on v* tags (same as x86_64/aarch64) and is not exercised by ci.yml; verify musllinux_1_2 if release testing is desired or drop it if rust-musl-cross hits a lua-src issue."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/release.yml triggers only on v* tags and builds musllinux_1_2 via rust-musl-cross:riscv64gc-musl, whereas ci.yml only builds manylinux: auto.",
+            "resolution": "Deferred: matches existing x86_64/aarch64 workflow design; documented in validation_not_performed and open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "release.yml riscv64 musllinux_1_2 row is not exercised by ci.yml"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Cross-compilation with rust-toolchain.toml (1.97.1) and vendored lua-src inside rust-cross containers has not yet run on GitHub Actions.",
+            "resolution": "Deferred: will be verified automatically by fork PR CI once the series is pushed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork CI verification of PyO3/maturin-action@v1 riscv64 cross-compilation pending push"
+          }
+        ],
+        "round_digests": [
+          "cacf57fc5a92a6e97c90a3204e4f7fff73440541ce3f98b8738ce5430fd18aa0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series.mbox (sha256 cacf57fc5a92a6e97c90a3204e4f7fff73440541ce3f98b8738ce5430fd18aa0). 0 P0 and 0 P1 findings; 2 P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel build rows to .github/workflows/ci.yml and .github/workflows/release.yml using the project's existing ubuntu-latest + PyO3/maturin-action@v1 cross-compilation setup, updated README.md, and verified native linux/riscv64 wheel build and full pytest + integration + no-redis smoke suites inside the reproduction image.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment probe (uname -m, Python, Rust 1.97.1)",
+          "evidence": "exit 0, log sha256 b49119b028b65dd4682acdd252d587fdbcc1e3eec8e2ec3d0e87b937c9873f13; riscv64, Python 3.12.3, rustc 1.97.1.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 maturin wheel build, pytest (573), integration tests (30), and no-redis smoke test",
+          "evidence": "exit 0, log sha256 0f0de9c804f6be0c2c881c0b96fc95596083a1135c22a807e57fa918dc8a79da; all 603 executed tests and smoke test passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/ci.yml and .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0 with YAML OK.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of PyO3/maturin-action@v1 riscv64 cross-compilation",
+          "evidence": "Runs on GitHub Actions after series.bundle is pushed to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "prefectlabs--burner-redis/95@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916581783"
+    }
+  },
+  "digests": {
+    "report": "fb8ef8f67d24321c3b9f89d9f805da443a4538db1b32f4d6a72d8018b376fd8c"
+  },
+  "evidence_id": "report-prefectlabs--burner-redis--95-r1-50916581783",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel build rows to .github/workflows/ci.yml and .github/workflows/release.yml using the project's existing ubuntu-latest + PyO3/maturin-action@v1 cross-compilation setup, updated README.md, and verified native linux/riscv64 wheel build and full pytest + integration + no-redis smoke suites inside the reproduction image."
+}

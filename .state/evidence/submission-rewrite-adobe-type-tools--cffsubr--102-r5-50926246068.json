@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "approved_head": "7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6",
+    "artifact": {
+      "artifact_id": 17492827091,
+      "expires_at": "2027-01-20T23:42:30Z",
+      "run_id": "50926246068"
+    },
+    "base_sha": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+    "body": "Add native Linux `riscv64` wheel builds to `.github/workflows/build_wheels.yml` and update `setup.py` for compatibility with current `setuptools` and `scikit-build` releases.\n\n### Changes\n\n- **`setup.py`**:\n  - Replace `distutils.dir_util.mkpath` and `distutils.file_util.copy_file` with `self.mkpath` and `self.copy_file` from `setuptools.Command` (`dry_run` was removed in `setuptools >= 81`).\n  - Build `external/afdko` with `build_ext --build-temp build/temp` and locate the built `tx` executable under `build/temp/_skbuild/cmake-install/bin` (with a `_skbuild/*/cmake-install/bin` fallback for `scikit-build < 1.0`), avoiding `CustomBuildScripts` failures under `scikit-build >= 1.0`.\n- **`.github/workflows/build_wheels.yml`**:\n  - Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` alongside `ubuntu-24.04-arm`, preserving all existing platforms (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-latest`).\n  - Builds and tests `py3-none-manylinux_*_riscv64` wheels across Python 3.10-3.14 via `cibuildwheel` and `pytest`, using only public PyPI dependencies.\n\n### Notes\n\n- The `ubuntu-24.04-riscv` runner is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/). The repository will need the RISE RISC-V GitHub Runners app enabled for that matrix job to run on upstream CI.",
+    "candidate_tree": "7b9443a02715cdb80e5d12cda674a512e4cfb5c8",
+    "clean_tree": "ce96b71d77bdc1124183a1ca8dfad2244641cfb2",
+    "commits": [
+      {
+        "message": "setup.py: support setuptools >= 81 and scikit-build >= 1.0\n\nUse self.mkpath and self.copy_file from setuptools.Command instead of\ndistutils.dir_util.mkpath and distutils.file_util.copy_file, which\ndropped the dry_run keyword argument in setuptools 81.\n\nRun external/afdko's setup.py with build_ext --build-temp build/temp\ninstead of build --build-scripts build/bin and locate the installed tx\nbinary in cmake-install/bin. scikit-build 1.0 installs CMake targets\nunder build/temp/_skbuild/cmake-install/bin rather than external/afdko/bin,\nwhich caused afdko's CustomBuildScripts to fail; keep a fallback lookup\nunder _skbuild/*/cmake-install/bin for scikit-build < 1.0.",
+        "tree": "545b3d958f7fb176151b0682cf83c72afdccaa9d"
+      },
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to the build_wheels matrix to build and test\nLinux riscv64 wheels natively using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "ce96b71d77bdc1124183a1ca8dfad2244641cfb2"
+      }
+    ],
+    "head": "13e05fa9175aa72223c2607e04908d0d01e59616",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c",
+    "text_digest": "6a61cd015964e654358171c195a369be398fcab1b30dc78e8dd05a2889d1bfc8",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c"
+  },
+  "evidence_id": "submission-rewrite-adobe-type-tools--cffsubr--102-r5-50926246068",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

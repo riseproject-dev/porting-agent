@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492827091,
+      "run_id": "50926246068"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6"
+      },
+      "series": {
+        "bytes": 3716,
+        "sha256": "4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c",
+        "text": "From 4ea898f81cd23f64130d57bc16216272c5b1c153 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 18:49:00 +0000\nSubject: [PATCH 1/2] setup.py: support setuptools >= 81 and scikit-build >=\n 1.0\n\nUse self.mkpath and self.copy_file from setuptools.Command instead of\ndistutils.dir_util.mkpath and distutils.file_util.copy_file, which\ndropped the dry_run keyword argument in setuptools 81.\n\nRun external/afdko's setup.py with build_ext --build-temp build/temp\ninstead of build --build-scripts build/bin and locate the installed tx\nbinary in cmake-install/bin. scikit-build 1.0 installs CMake targets\nunder build/temp/_skbuild/cmake-install/bin rather than external/afdko/bin,\nwhich caused afdko's CustomBuildScripts to fail; keep a fallback lookup\nunder _skbuild/*/cmake-install/bin for scikit-build < 1.0.\n---\n setup.py | 22 ++++++++++++++++------\n 1 file changed, 16 insertions(+), 6 deletions(-)\n\ndiff --git a/setup.py b/setup.py\nindex 6d9851a..970769a 100755\n--- a/setup.py\n+++ b/setup.py\n@@ -1,8 +1,7 @@\n from setuptools import setup, find_packages, Extension\n from setuptools.command.build_ext import build_ext\n-from distutils.file_util import copy_file\n-from distutils.dir_util import mkpath\n from distutils import log\n+import glob\n import os\n import subprocess\n import sys\n@@ -64,17 +63,28 @@ class ExecutableBuildExt(build_ext):\n                     \"running '{}' command failed\".format(ext.build_cmd)\n                 )\n \n+            if not os.path.exists(exe_fullpath):\n+                matches = glob.glob(\n+                    os.path.join(\n+                        ext.cwd, \"_skbuild\", \"*\", \"cmake-install\", \"bin\", ext.target\n+                    )\n+                )\n+                if matches:\n+                    exe_fullpath = matches[0]\n+\n         dest_path = self.get_ext_fullpath(ext.name)\n-        mkpath(os.path.dirname(dest_path), verbose=self.verbose, dry_run=self.dry_run)\n+        self.mkpath(os.path.dirname(dest_path))\n \n-        copy_file(exe_fullpath, dest_path, verbose=self.verbose, dry_run=self.dry_run)\n+        self.copy_file(exe_fullpath, dest_path)\n \n \n cmdclass[\"build_ext\"] = ExecutableBuildExt\n \n afdko_root_dir = os.path.join(\"external\", \"afdko\")\n-afdko_output_dir = os.path.join(afdko_root_dir, \"build\", \"bin\")\n-build_release_cmd = f\"{sys.executable} setup.py build --build-scripts build/bin\"\n+afdko_output_dir = os.path.join(\n+    afdko_root_dir, \"build\", \"temp\", \"_skbuild\", \"cmake-install\", \"bin\"\n+)\n+build_release_cmd = f\"{sys.executable} setup.py build_ext --build-temp build/temp\"\n \n tx = Executable(\n     \"cffsubr.tx\",\n-- \n2.56.1\n\n\nFrom 2965fc36ff0af64acead3080aea6f6bb71316453 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:36:46 +0000\nSubject: [PATCH 2/2] Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to the build_wheels matrix to build and test\nLinux riscv64 wheels natively using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build_wheels.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build_wheels.yml b/.github/workflows/build_wheels.yml\nindex d64d0bd..6bccd12 100644\n--- a/.github/workflows/build_wheels.yml\n+++ b/.github/workflows/build_wheels.yml\n@@ -19,7 +19,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-latest]\n \n     steps:\n     - uses: actions/checkout@v4\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha (4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c) and cherry-picked 2c950468daee8746d0982ec77ecf3263d50eb67f (setup.py compatibility) and f26ae3bcd1a0926b56834c1acc851b3bbb4ddd72 (ubuntu-24.04-riscv matrix row), omitting 7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6 ({debug}).",
+          "evidence": "Tree SHAs match approved non-debug commits verbatim (545b3d958f7fb176151b0682cf83c72afdccaa9d and ce96b71d77bdc1124183a1ca8dfad2244641cfb2); series.mbox SHA-256 4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c; 3/3 independent reviewers returned OK.",
+          "lesson": "The approved non-debug commits already conform to adobe-type-tools/cffsubr commit conventions and Rule 8, requiring no code changes or squashing.",
+          "outcome": "adopted",
+          "title": "Cherry-pick non-debug commits onto base_sha preserving commit split and messages"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the 2 non-debug commits from base_sha..expected_head onto branch rewrite in ./fork and drafted the upstream PR title and description.",
+          "why": "Prepare a clean upstream-ready series and PR text for adobe-type-tools/cffsubr with identical non-debug trees, no {debug} commits, and adherence to observed commit conventions and reviewer expectations."
+        }
+      ],
+      "contribution_id": "adobe-type-tools--cffsubr/102",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "1d343957b0e43f1d20bf1d629f69d3d8b6bd86f3c81ce4ed50ff339a7892c86a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (commit messages/attribution/integrity, PR title/body/templates/reviewer expectations, scope/tree equivalence/security/history) against series.mbox (4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c) and text.md (6a61cd015964e654358171c195a369be398fcab1b30dc78e8dd05a2889d1bfc8). All 3 returned OK with 0 findings.",
+        "text_digest": "6a61cd015964e654358171c195a369be398fcab1b30dc78e8dd05a2889d1bfc8"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for adobe-type-tools/cffsubr by cherry-picking the 2 non-debug commits onto base_sha (dropping the fork-only {debug} macos-latest commit) and authoring an upstream PR title and description matching repository conventions.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree equivalence against approved non-debug commits",
+          "evidence": "git -C fork rev-parse confirmed commit 1 tree 545b3d958f7fb176151b0682cf83c72afdccaa9d and commit 2 tree ce96b71d77bdc1124183a1ca8dfad2244641cfb2 match 2c950468daee and f26ae3bcd1a0 exactly.",
+          "result": "passed"
+        },
+        {
+          "check": "Repository templates, contributing docs, and recent upstream PRs",
+          "evidence": "Verified no PR template or CONTRIBUTING.* exists in ./fork and inspected upstream PRs #32, #28, #26, #20 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 reviewed series.mbox (4c3ce021c91d678bae631dbaf6d5d1f93234d019c05c4789f2c07ee94adcb91c) and text.md (6a61cd015964e654358171c195a369be398fcab1b30dc78e8dd05a2889d1bfc8); all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "adobe-type-tools--cffsubr/102@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:18:28.277401+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "50926246068"
+    }
+  },
+  "digests": {
+    "report": "303d649727245052183e2f5a3d4a056dbdeafe130c9914a7be12066b70921104"
+  },
+  "evidence_id": "report-adobe-type-tools--cffsubr--102-r5-50926246068",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for adobe-type-tools/cffsubr by cherry-picking the 2 non-debug commits onto base_sha (dropping the fork-only {debug} macos-latest commit) and authoring an upstream PR title and description matching repository conventions."
+}

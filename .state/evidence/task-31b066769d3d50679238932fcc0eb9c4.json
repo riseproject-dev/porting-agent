@@ -1,0 +1,155 @@
+{
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "009771737430efe37be54a25fc9b22bebbcba247",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "docs:",
+          "feat:",
+          "perf:",
+          "chore:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-31b066769d3d50679238932fcc0eb9c4",
+        "path": ".state/evidence/history-31b066769d3d50679238932fcc0eb9c4.json",
+        "sha256": "1494e671e9108051b0effed0e06055e3fbce2b015f654be243c4e69c4afe7fec"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506166201-50920868153-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels on macos-14' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/ci.yml run 50920868153 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`deflate` 0.9.0 has zero runtime dependencies, only one optional test dependency (`pytest`), and three direct reverse dependents in the graph (`asammdf`, `cloud-files`, `xarray-spatial`). Comparing against `fork/pyproject.toml`, `dependencies = []` confirms zero runtime dependencies, `[project.optional-dependencies].test = [\"pytest>=7\"]` matches the graph's single `directlyDependsOn` edge to `pytest`, and `[build-system].requires = [\"scikit-build-core>=0.9\"]` (omitted by the graph's runtime/extra dependency edges) is satisfied on `riscv64` via public PyPI pure-Python and `riscv64` wheels (`scikit-build-core`, `cmake`, `ninja`, `uv`). There are no conflicts or missing runtime edges."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` (matching the native `ubuntu-24.04-arm` precedent) and upgrade `pypa/cibuildwheel` from `v4.1.0` to `v4.4.0` so `action.yml` skips `actions/setup-python` on `riscv64` runners.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` automatically runs `pytest {package}/tests` inside every built wheel container via `[tool.cibuildwheel]` in `pyproject.toml`. `.github/workflows/ci.yml` only runs on `ubuntu-latest` (not even `ubuntu-24.04-arm`, Windows, or macOS) and needs no changes.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Releases are uploaded to PyPI manually by `@dcwatson` from the `cibw-wheels-*` and `cibw-sdist` artifacts produced by `.github/workflows/build.yml`; there is no publish job or separate release repository.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` already configures `scikit-build-core>=0.9`, `wheel.py-api = \"cp311\"`, `test-extras = [\"test\"]`, `test-command = \"pytest {package}/tests\"`, and `build-frontend = \"build[uv]\"`; included in `allowed_paths` in case `riscv64` wheel building requires a targeted `[tool.cibuildwheel]` adjustment.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not list supported wheel architectures and `CHANGELOG.md` is updated by `@dcwatson` at release time; no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/_deflate.c` is portable C using the Python Stable ABI, and vendored `libdeflate` v1.26 (`92e6a0db`) already includes `lib/riscv/matchfinder_impl.h` and compiled and passed all 57 tests on `linux/riscv64` with zero source edits.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-dcwatson--deflate--157-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-dcwatson--deflate--157-r0.json",
+            "sha256": "cc69a2747d361c024ca9b9560985f93b6cc3ee686f56c2ad5223e0eb0260b90f"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `dcwatson/deflate`: PyPI 0.9.0 lacks `riscv64` wheels, Docker verification on `linux/riscv64` built `deflate-0.9.0-cp311-abi3-linux_riscv64.whl` and passed all 57 tests using public PyPI alone, and adding `ubuntu-24.04-riscv` plus bumping `pypa/cibuildwheel` to `v4.4.0` in `.github/workflows/build.yml` matches the existing native-runner matrix precedent (`ubuntu-24.04-arm`)."
+        }
+      ],
+      "requested_at": "2026-12-21T23:41:28.345837+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/dcwatson/deflate\n\n### Packages\n\ndeflate\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-deflate.yml (cibuildwheel)\n- version analysed: 0.9.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.9`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "1336ab26a57941756ae4c58fefd1bafeae5fff50e44df80c49aae5ab70eb8a98",
+        "id": 6703843376,
+        "number": 157,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/157"
+      }
+    },
+    "contribution_id": "dcwatson--deflate/157",
+    "dedupe_key": "dcwatson--deflate/157@g0.r2:development_repair",
+    "distributions": [
+      "deflate"
+    ],
+    "expected_head": "71f897c580101877439eb650d004f1948c068788",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/deflate",
+    "fork_name": "deflate",
+    "fork_repository_id": 1506166201,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506166201-50920868153-1",
+      "plan-dcwatson--deflate--157-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 157,
+    "upstream": "dcwatson/deflate",
+    "upstream_facing": false,
+    "upstream_repository_id": 273051602
+  },
+  "digests": {
+    "task_id": "31b066769d3d50679238932fcc0eb9c44f5189423312b7021301768d3a0c3aed"
+  },
+  "evidence_id": "task-31b066769d3d50679238932fcc0eb9c4",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task dcwatson--deflate/157@g0.r2:development_repair"
+}

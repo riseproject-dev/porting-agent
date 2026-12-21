@@ -1,0 +1,89 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f91239d8f04835292188d0755b84512372ba38ac",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "8098006c254b049a940946e847d6255acb6482f8",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157195131317,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157211078273,
+        "name": "Build wheels on ubuntu-latest/${{ matrix.arch }}/${{ matrix.python_tag }}",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157211078393,
+        "name": "Build wheel on ${{ matrix.os }}/auto/${{ matrix.python_tag }}",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157211078532,
+        "name": "Build wheel on ${{ matrix.os }}/auto/${{ matrix.python_tag }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157211079056,
+        "name": "deploy wheels to pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157211079076,
+        "name": "Build wheels on ubuntu-latest/pyodide",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/CyDifflib",
+    "repository_id": 1506167210,
+    "run_attempt": 1,
+    "run_id": 50922704105,
+    "test_merge_sha": null,
+    "workflow_id": 462999337,
+    "workflow_path": ".github/workflows/build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T23:41:28.345837+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "debug_present": false,
+  "evidence_id": "ci-1506167210-50922704105-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build source distribution' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build.yml run 50922704105 attempt 1: failed"
+}
