@@ -23,7 +23,7 @@ CATEGORY = issue_status.CATEGORIES
 # The issue status and the project status of each phase, in every activity.
 PHASES = {
     "queued": ("Todo", "Todo"),
-    "planning": ("In progress", "In Progress"), "development": ("In progress", "In Progress"),
+    "planning": ("In progress", "In Development"), "development": ("In progress", "In Development"),
     "handoff": ("In review", "In Review"), "upstream_review": ("In review", "In Review"),
     "release_wait": ("Done", "Done"), "released": ("Done", "Done"),
     "parked": ("Not planned", None), "closed": ("Not planned", None),
@@ -80,7 +80,7 @@ class FakeGitHub:
             nodes.append({"id": "item-other", "content": {"number": 12, "repository": {
                 "nameWithOwner": "riseproject-dev/elsewhere"}}, "fieldValueByName": None})
             options = [{"id": f"opt-{n}", "name": n}
-                       for n in ("Todo", "In Progress", "In Review", "Done", "Waiting for Human",
+                       for n in ("Todo", "In Development", "In Review", "Done", "Waiting for Human",
                                  "Ready to Submit", "Waiting for Submission")]
             return {"organization": {"projectV2": {
                 "id": "project", "field": {"id": "field", "options": options},
@@ -366,21 +366,20 @@ class TestProjectBoard(unittest.TestCase):
                 self.assertEqual(status, BOARD_OVERRIDES[key], key)
                 continue
             self.assertEqual(status, PHASES[key.split(".")[0]][1], key)
-            if status is not None:
-                self.assertEqual(status.casefold(), issue_status.STATE_STATUS[key].casefold(), key)
+            self.assertEqual(status, issue_status.BOARD_NAMES[issue_status.STATE_STATUS[key]], key)
 
     def test_a_human_wait_is_waiting_for_human_and_its_issue_follows_the_phase(self):
-        github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Progress"})
+        github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Development"})
         receipts, _ = run([rec("development", "waiting_human", paused=True)], github)
         self.assertEqual(github.board[12], "Waiting for Human")
         self.assertEqual(github.writes(), [])
         self.assertEqual(receipts[0]["board_result"], "status_set")
         # The resume moves it back to the status of the phase.
         run([rec("development", "fix_needed")], github)
-        self.assertEqual(github.board[12], "In Progress")
+        self.assertEqual(github.board[12], "In Development")
 
     def test_the_submission_gate_is_ready_to_submit(self):
-        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Development"})
         run([rec("handoff", "awaiting_submission")], github)
         self.assertEqual(github.board[12], "Ready to Submit")
         self.assertEqual(github.writes(), [])
@@ -393,13 +392,13 @@ class TestProjectBoard(unittest.TestCase):
 
     def test_the_waits_not_chosen_and_a_pause_follow_the_phase(self):
         for phase, activity, status in (("release_wait", "waiting_human", "Done"),
-                                        ("development", "waiting_ci", "In Progress")):
+                                        ("development", "waiting_ci", "In Development")):
             github = FakeGitHub([issue_object(12)], board={12: "Todo"})
             run([rec(phase, activity, paused=True)], github)
             self.assertEqual(github.board[12], status, (phase, activity))
 
     def test_the_status_is_set_once_and_drift_is_set_back(self):
-        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Progress"})
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "In Development"})
         receipts, warnings = run([rec("upstream_review", "waiting_ci_or_review")], github)
         self.assertEqual(github.board_writes(), [("set", 12, "In Review")])
         self.assertEqual((receipts[0]["board_result"], warnings), ("status_set", []))
@@ -421,7 +420,7 @@ class TestProjectBoard(unittest.TestCase):
         run([rec("released", "idle")], github)
         self.assertEqual(github.board[12], "Done")
         for phase in ("parked", "closed"):
-            github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Progress"})
+            github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Development"})
             receipts, _ = run([rec(phase, "idle")], github)
             self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "kept"))
         # A kept status never adds the issue to the project.

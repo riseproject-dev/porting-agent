@@ -600,13 +600,13 @@ The controller sets this status on the tracking issue of a contribution on every
 |:------|:-------|:------|:---------------|
 | `queued.idle` | Todo | none | Todo |
 | `queued.provisioning` | Todo | none | Todo |
-| `planning.idle` | In progress | none | In Progress |
-| `planning.agent_running` | In progress | none | In Progress |
+| `planning.idle` | In progress | none | In Development |
+| `planning.agent_running` | In progress | none | In Development |
 | `planning.waiting_human` | In progress | none | Waiting for Human |
 | `queued.waiting_human` | Todo | none | Waiting for Human |
-| `development.agent_running` | In progress | none | In Progress |
-| `development.waiting_ci` | In progress | none | In Progress |
-| `development.fix_needed` | In progress | none | In Progress |
+| `development.agent_running` | In progress | none | In Development |
+| `development.waiting_ci` | In progress | none | In Development |
+| `development.fix_needed` | In progress | none | In Development |
 | `development.waiting_human` | In progress | none | Waiting for Human |
 | `handoff.awaiting_submission` | In review | none | Ready to Submit |
 | `handoff.preparing` | In review | none | In Review |

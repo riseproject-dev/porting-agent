@@ -74,7 +74,7 @@ PHASE_STATUS = {
 BOARD_OWNER, BOARD_NUMBER, BOARD_FIELD = "riseproject-dev", 25, "Status"
 # The project option of each issue status; the project has no `Not planned`,
 # so a parked or closed contribution keeps its project status.
-BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Progress", IN_REVIEW: "In Review",
+BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Development", IN_REVIEW: "In Review",
                DONE: "Done", NOT_PLANNED: None}
 # The project status of the states that wait for a human to act, whatever
 # their phase maps to. The issue status still follows the phase.
