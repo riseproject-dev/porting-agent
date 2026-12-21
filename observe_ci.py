@@ -55,11 +55,13 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   for a head the pipeline did not publish, ``record_explanation``,
   ``record_actionable_review``, and ``record_upstream_ci_failure`` once per
   head and CI run; upstream CI is never rerun;
+* in ``upstream_review.waiting_human``, read the upstream PR and take
+  ``record_merge`` once it is merged, whatever the wait is for;
 * in ``release_wait.idle``, read the official release evidence and take
   ``verify_release``, ``require_release_intervention``, or
   ``record_release_incomplete`` (``release.decide``);
-* read, without changing anything, the upstream PR of a record whose resume,
-  or whose refresh from ``parked.idle``, depends on whether it is open
+* read, without changing anything, the upstream PR of a record whose refresh
+  from ``parked.idle`` depends on whether it is open
   (``reads_upstream_pr_state``).
 
 A contribution that waits for a human (a state of kind ``gate``, ``locked``,
@@ -379,7 +381,7 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
         if reads_upstream_pr_state(rec):
             with isolation.contribution(cid, "observation"):
                 entry = {"contribution": cid,
-                         "note": f"{engine.state_key(rec)}: the upstream PR is read for a resume only"}
+                         "note": f"{engine.state_key(rec)}: the upstream PR is read for a refresh only"}
                 _observe_upstream_pr_state(api, entry, rec)
                 obs.report.append(entry)
             continue
@@ -1245,6 +1247,41 @@ def _upstream_feedback(api: collect.Api, record: dict, *, policy: dict, now: str
                               head=record["upstream_pr"]["head_sha"])
 
 
+def _record_merge(obs: Observation, entry: dict, rec: dict, pr: dict, *, policy: dict,
+                  now: str) -> None:
+    """Take ``record_merge`` for the merged upstream PR ``pr``, from
+    ``upstream_review.waiting_ci_or_review`` or ``upstream_review.waiting_human``,
+    and stage its ``merge`` evidence."""
+    merge_sha, merged_at = pr.get("merge_commit_sha"), pr.get("merged_at")
+    if not (isinstance(merge_sha, str) and len(merge_sha) == 40 and merged_at):
+        raise collect.CollectError(f"upstream PR #{pr['number']} is merged without a merge "
+                                   "commit or time")
+    eid = safe_id(f"merge-{rec['upstream'].get('repository_id')}-{pr['number']}-{merge_sha[:12]}")
+    ev = {"schema_version": 1, "evidence_id": eid, "contribution_id": rec["contribution_id"],
+          "kind": "merge", "policy_version": policy["policy_version"], "collected_at": now,
+          "summary": f"upstream PR #{pr['number']} merged into {pr['base_ref']} as {merge_sha}",
+          "limitations": [], "data": {"pr_number": pr["number"], "merge_sha": merge_sha,
+                                      "merged_at": merged_at, "base_ref": pr["base_ref"],
+                                      "head_sha": pr["head_sha"]},
+          "digests": {"head": pr["head_sha"]}}
+    schemas.validate("evidence", ev)
+    obs.staged.append(("evidence", ev))
+    match engine.dispatch(engine.try_apply_transition(
+            rec, "record_merge", policy=policy, now=now, cause_id=eid,
+            facts={"upstream_pr_merged"},
+            values={"merge": {"merge_sha": merge_sha, "merged_at": merged_at,
+                              "target_ref": pr["base_ref"], "evidence_id": eid}},
+            details={"evidence_id": eid, "merge_sha": merge_sha}),
+            ("observe_ci", "_record_merge")):
+        case engine.Applied() as out:
+            _stage(obs, out)
+            entry["merged"] = merge_sha
+        case engine.Skip(refused):
+            _deferred(entry, refused)
+        case engine.Bug(refused):
+            raise engine.TransitionRefused(refused, ("observe_ci", "_record_merge"))
+
+
 def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, rec: dict, *,
                              contracts: dict, policy: dict, now: str,
                              evidence: dict) -> None:
@@ -1261,10 +1298,17 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
     of the head (``ci_evidence.failure_recorded``). Passing CI keeps
     the state; upstream CI is never rerun.
 
+    ``upstream_review.waiting_human`` has one observation row,
+    ``record_merge``: the upstream PR is read, the merge is recorded when it
+    is merged, and nothing else is decided (``_observe_upstream_review_wait``).
+
     ``upstream_review.fix_needed`` (a revision task is due) and
     ``upstream_review.agent_running`` (a task requested, or a Result held for
     publication) have no observation row and are not read."""
     state = engine.state_key(rec)
+    if state == "upstream_review.waiting_human":
+        _observe_upstream_review_wait(api, obs, entry, rec, policy=policy, now=now)
+        return
     if state != "upstream_review.waiting_ci_or_review":
         entry["note"] = f"{state} has no observation row"
         return
@@ -1273,34 +1317,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
                             "head": pr["head_sha"]}
     cause = f"upstream-pr-{pr['id']}"
     if pr["merged"]:
-        merge_sha, merged_at = pr.get("merge_commit_sha"), pr.get("merged_at")
-        if not (isinstance(merge_sha, str) and len(merge_sha) == 40 and merged_at):
-            raise collect.CollectError(f"upstream PR #{pr['number']} is merged without a merge "
-                                       "commit or time")
-        eid = safe_id(f"merge-{rec['upstream'].get('repository_id')}-{pr['number']}-{merge_sha[:12]}")
-        ev = {"schema_version": 1, "evidence_id": eid, "contribution_id": rec["contribution_id"],
-              "kind": "merge", "policy_version": policy["policy_version"], "collected_at": now,
-              "summary": f"upstream PR #{pr['number']} merged into {pr['base_ref']} as {merge_sha}",
-              "limitations": [], "data": {"pr_number": pr["number"], "merge_sha": merge_sha,
-                                          "merged_at": merged_at, "base_ref": pr["base_ref"],
-                                          "head_sha": pr["head_sha"]},
-              "digests": {"head": pr["head_sha"]}}
-        schemas.validate("evidence", ev)
-        obs.staged.append(("evidence", ev))
-        match engine.dispatch(engine.try_apply_transition(
-                rec, "record_merge", policy=policy, now=now, cause_id=eid,
-                facts={"upstream_pr_merged"},
-                values={"merge": {"merge_sha": merge_sha, "merged_at": merged_at,
-                                  "target_ref": pr["base_ref"], "evidence_id": eid}},
-                details={"evidence_id": eid, "merge_sha": merge_sha}),
-                ("observe_ci", "_observe_upstream_review")):
-            case engine.Applied() as out:
-                _stage(obs, out)
-                entry["merged"] = merge_sha
-            case engine.Skip(refused):
-                _deferred(entry, refused)
-            case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("observe_ci", "_observe_upstream_review"))
+        _record_merge(obs, entry, rec, pr, policy=policy, now=now)
         return
     if pr["state"] != "open":
         match engine.dispatch(engine.try_apply_transition(
@@ -1400,11 +1417,9 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
 
 
 def _observe_upstream_pr_state(api: collect.Api, entry: dict, rec: dict) -> None:
-    """Read the upstream PR of a record whose resume or restart depends on
-    it, without changing anything: ``resume_upstream_review`` after
-    ``pr_closed_unmerged`` requires the PR open again, and
-    ``restart_generation`` (a refresh from ``parked.idle``) requires no open
-    upstream PR. The controller establishes those facts from
+    """Read the upstream PR of a record whose restart depends on it,
+    without changing anything: ``restart_generation`` (a refresh from
+    ``parked.idle``) requires no open upstream PR. The controller establishes those facts from
     ``entry["upstream_pr"]``. A failed read establishes nothing, so the
     command is refused, and keeps every other
     command of the tick (``park``, ``abandon``) from being held back."""
@@ -1417,16 +1432,34 @@ def _observe_upstream_pr_state(api: collect.Api, entry: dict, rec: dict) -> None
                             "head": pr["head_sha"]}
 
 
+def _observe_upstream_review_wait(api: collect.Api, obs: Observation, entry: dict, rec: dict, *,
+                                  policy: dict, now: str) -> None:
+    """Observe ``upstream_review.waiting_human``: a merged upstream PR takes
+    ``record_merge``, whatever the wait is for; any other state of the PR
+    keeps the wait. The PR read is reported in ``entry["upstream_pr"]``, from
+    which the controller decides whether ``resume_upstream_review`` after
+    ``pr_closed_unmerged`` finds the PR open again. A failed read decides
+    nothing and is reported, so it refuses that resume and keeps every
+    other command of the tick (``park``, ``abandon``) from being held back."""
+    try:
+        pr = collect.upstream_pull(api, rec)
+    except collect.CollectError as error:
+        entry["upstream_pr_unavailable"] = str(error)[:300]
+        return
+    entry["upstream_pr"] = {"number": pr["number"], "state": pr["state"], "merged": pr["merged"],
+                            "head": pr["head_sha"]}
+    if pr["merged"]:
+        _record_merge(obs, entry, rec, pr, policy=policy, now=now)
+        return
+    entry["note"] = "upstream_review.waiting_human: the upstream PR is not merged"
+
+
 def reads_upstream_pr_state(record: dict) -> bool:
-    """Whether a record's upstream PR is read for a resume, or a refresh
-    from ``parked.idle``, only (``_observe_upstream_pr_state``)."""
-    if not record.get("upstream_pr"):
-        return False
-    state = engine.state_key(record)
-    if state == "parked.idle":
-        return True
-    return state == "upstream_review.waiting_human" \
-        and (record.get("pending_human_action") or {}).get("kind") == "pr_closed_unmerged"
+    """Whether a record's upstream PR is read for a refresh from
+    ``parked.idle`` only (``_observe_upstream_pr_state``). The upstream PR of
+    ``upstream_review.waiting_human`` is read by its own observation row,
+    ``record_merge`` (``_observe_upstream_review_wait``)."""
+    return bool(record.get("upstream_pr")) and engine.state_key(record) == "parked.idle"
 
 
 # The rows of `release_wait.idle`, one of which ``release.decide`` names.

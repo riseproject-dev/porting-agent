@@ -2159,9 +2159,9 @@ handles("observe_ci", "_rerun_interrupted", "rerun_interrupted_ci", D_OBS,
         BUDGET_EXHAUSTED=TAKE("exhaust_test_reruns"))
 handles("observe_ci", "_rerun_interrupted", "exhaust_test_reruns", _ALL_BUG)
 handles("observe_ci", "_observe_gate", ("record_head_change", "return_for_repair"), _OBS_STRICT)
+handles("observe_ci", "_record_merge", "record_merge", _OBS_STRICT)
 handles("observe_ci", "_observe_upstream_review",
-        ("record_merge", "record_pr_closed_unmerged", "record_head_change",
-         "record_upstream_ci_failure"), _OBS_STRICT)
+        ("record_pr_closed_unmerged", "record_head_change", "record_upstream_ci_failure"), _OBS_STRICT)
 handles("observe_ci", "_observe_upstream_review", "record_upstream_ci_pass", D_OBS)
 handles("observe_ci", "_observe_release", "record_release_incomplete", _ALL_BUG)
 handles("observe_ci", "_observe_release", ("require_release_intervention", "verify_release"),

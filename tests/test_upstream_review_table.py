@@ -344,10 +344,7 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(lifecycle.recorded_head(after), SHA_B)
 
     def test_states_without_an_observation_row_are_not_read(self):
-        pending = {"kind": "answer_reviewer", "requested_at": NOW, "reminded_at": None,
-                   "escalated_at": None, "counter": None}
-        for rec in (record("fix_needed"), record("agent_running", active_task=dict(REVISION_TASK)),
-                    record("waiting_human", pending_human_action=pending)):
+        for rec in (record("fix_needed"), record("agent_running", active_task=dict(REVISION_TASK))):
             with self.subTest(state=engine.state_key(rec)):
                 out = tick(rec, pr=pull(merged=True, state="closed"), verdict="failed",
                            feedback=REVIEW)
@@ -370,19 +367,32 @@ class TestObservation(unittest.TestCase):
         self.assertIn("resume_upstream_review", kinds(out))
         self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_ci_or_review")
 
-    def test_a_closed_pr_merged_since_is_resumed_and_recorded(self):
+    def test_a_closed_pr_merged_since_is_recorded_without_a_resume(self):
         rec = final(tick(record(), pr=pull(state="closed")), record())
-        resume = f'/upstreaming resume revision={rec["revision"]} reason="merged"'
-        merged = pull(state="closed", merged=True)
-        out = tick(rec, pr=merged,
-                   comments=[{"issue_number": 12, "comment": {"id": 903, "body": resume,
-                                                              "user": dict(OWNER)}}])
-        self.assertEqual(kinds(out), ["resume_upstream_review"])
-        resumed = final(out, rec)
-        self.assertEqual(engine.state_key(resumed), "upstream_review.waiting_ci_or_review")
-        out = tick(resumed, pr=merged)
+        out = tick(rec, pr=pull(state="closed", merged=True))
         self.assertEqual(kinds(out), ["record_merge"])
-        self.assertEqual(engine.state_key(final(out, resumed)), "release_wait.idle")
+        merged = final(out, rec)
+        self.assertEqual(engine.state_key(merged), "release_wait.idle")
+        self.assertIsNone(merged["pending_human_action"])
+
+    def test_a_pr_merged_while_waiting_for_a_human_is_recorded(self):
+        for kind in ("answer_reviewer", "answer_question", "task_failed", "upstream_head_changed"):
+            pending = {"kind": kind, "requested_at": NOW, "reminded_at": None,
+                       "escalated_at": None, "counter": None}
+            rec = record("waiting_human", pending_human_action=pending,
+                         pending_feedback_evidence_ids=["review-1"])
+            with self.subTest(pending=kind):
+                out = tick(rec, pr=pull(state="open"))
+                self.assertEqual(out.reads, ["pull"])
+                self.assertEqual(kinds(out), [])
+                self.assertEqual(engine.state_key(final(out, rec)), "upstream_review.waiting_human")
+                out = tick(rec, pr=pull(state="closed", merged=True))
+                self.assertEqual(kinds(out), ["record_merge"])
+                merged = final(out, rec)
+                self.assertEqual(engine.state_key(merged), "release_wait.idle")
+                self.assertIsNone(merged["pending_human_action"])
+                self.assertEqual(merged["pending_feedback_evidence_ids"], ["review-1"])
+                self.assertEqual(merged["merge"]["merge_sha"], pull(merged=True)["merge_commit_sha"])
 
     def test_a_failed_read_for_a_resume_holds_no_other_command_back(self):
         parked = contribution(phase="parked", activity="idle", parked_reason="x",

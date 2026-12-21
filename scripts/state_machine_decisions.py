@@ -2154,6 +2154,26 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("development.fix_needed", "exhaust_github_failures"),
                      ("upstream_review.waiting_ci_or_review", "record_upstream_ci_pass")),
     ),
+    Item(
+        "An upstream PR merged while a human is awaited",
+        "What happens when the upstream maintainers merge the PR while the contribution waits "
+        "for a human in upstream review?",
+        "The merge is recorded from the wait itself. The upstream PR is read on every tick of "
+        "`upstream_review.waiting_human`, whatever its pending action, and a merged PR takes "
+        "`record_merge` to `release_wait.idle`, which clears the pending action and keeps the "
+        "pending feedback in the record, where no task answers it. Before, the wait was not "
+        "observed (except to decide a resume after `pr_closed_unmerged`), so a PR merged while a "
+        "reviewer answer, a question or a budget was awaited stayed in the wait until a human "
+        "resumed it, and only then did `upstream_review.waiting_ci_or_review` record the merge. "
+        "The read of the PR still decides the resume after `pr_closed_unmerged`, and a failed "
+        "read decides nothing and holds no other command back. This supersedes the read without "
+        "any change of \"A closed upstream PR merged while a human is awaited\".",
+        ("upstream_review.waiting_ci_or_review", "upstream_review.waiting_human", "release_wait.idle"),
+        edges=(("upstream_review.waiting_ci_or_review", "record_merge"),
+               ("upstream_review.waiting_human", "record_merge"),
+               ("upstream_review.waiting_human", "resume_upstream_review")),
+        highlighted=(("upstream_review.waiting_human", "record_merge"),),
+    ),
 )
 
 SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
