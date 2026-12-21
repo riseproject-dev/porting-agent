@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import re
 import subprocess
 import sys
@@ -61,6 +62,8 @@ from pipeline.common import (
 )
 from pipeline.steps import decide
 from scripts import ci_rerun, plan_gate, submission
+
+LOG = logging.getLogger("porting.controller.reconcile")
 
 
 @dataclass
@@ -1754,6 +1757,8 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                     f"{failure.contribution_id} was processed although it is skipped: {failure}"
                 ) from failure
             failures[failure.contribution_id] = failure
+            LOG.warning("%s failed (%s: %s); the tick is computed again without it",
+                        failure.contribution_id, type(failure).__name__, failure)
             # A pause requested by trusted code (``ContributionPause``) is
             # specific to its contribution and never stops the tick.
             # A contribution that is already stopped does not count either:
@@ -2279,9 +2284,10 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # 2. Live branch and CI observation.
     if observe:
         contracts = {e["evidence_id"]: e for e in snap.evidence.values() if e.get("kind") == "target_contract"}
-        obs = observe_ci.observe(api, contributions=contributions,
-                                 contracts=contracts, policy=policy, now=iso,
-                                 evidence=snap.evidence, skip=skip, audited=snap.audited)
+        with collect.step("observe the branches and CI", LOG):
+            obs = observe_ci.observe(api, contributions=contributions,
+                                     contracts=contracts, policy=policy, now=iso,
+                                     evidence=snap.evidence, skip=skip, audited=snap.audited)
         for kind, r in obs.staged:
             if kind == "contributions":
                 contributions[by_cid[r["contribution_id"]]] = r
@@ -2310,21 +2316,22 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # is never allocated again under the same id.
     spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
                                                if isinstance(r.get("name"), str)])
-    res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
-                          inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
-                                                   handoff_observations=handoff_observations,
-                                                   upstream_pr_observations=upstream_pr_observations,
-                                                   upstream_branch_pulls=upstream_branch_pulls,
-                                                   observed_dev_heads=observed_dev_heads,
-                                                   pushed_heads=pushed_heads,
-                                                   tracking_issues=tracking_issues or {},
-                                                   deleted_issues=deleted_issues,
-                                                   upstream_snapshots=upstream_snapshots or {},
-                                                   acceptances=acceptances or {},
-                                                   spent_tasks=spent_tasks,
-                                                   provisions=provisions,
-                                                   effects=effect_outcomes or {}),
-                          skip=skip, evidence=evidence)
+    with collect.step("decide", LOG):
+        res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
+                              inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
+                                                       handoff_observations=handoff_observations,
+                                                       upstream_pr_observations=upstream_pr_observations,
+                                                       upstream_branch_pulls=upstream_branch_pulls,
+                                                       observed_dev_heads=observed_dev_heads,
+                                                       pushed_heads=pushed_heads,
+                                                       tracking_issues=tracking_issues or {},
+                                                       deleted_issues=deleted_issues,
+                                                       upstream_snapshots=upstream_snapshots or {},
+                                                       acceptances=acceptances or {},
+                                                       spent_tasks=spent_tasks,
+                                                       provisions=provisions,
+                                                       effects=effect_outcomes or {}),
+                              skip=skip, evidence=evidence)
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,
     # never over what it staged.
@@ -2351,14 +2358,17 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # CI run the task repairs is waited for the same way.
     reads: dict[str, dict] = {}
     if observe:
-        out.report["conversation"] = conversation_ledger(
-            api, contributions, out, snap, policy=policy, now=iso,
-            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
-        out.report["work_history"] = task_histories(
-            api, contributions, out, snap, policy=policy, now=iso,
-            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
-        out.report["work_task"] = task_files(
-            contributions, out, snap, policy=policy, now=iso, skip=skip)
+        with collect.step("record the conversations", LOG):
+            out.report["conversation"] = conversation_ledger(
+                api, contributions, out, snap, policy=policy, now=iso,
+                tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
+        with collect.step("record the task histories", LOG):
+            out.report["work_history"] = task_histories(
+                api, contributions, out, snap, policy=policy, now=iso,
+                tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
+        with collect.step("record the task files", LOG):
+            out.report["work_task"] = task_files(
+                contributions, out, snap, policy=policy, now=iso, skip=skip)
     # 6. The runs of the tasks whose task file is committed with this tick,
     # within the cap on runs in flight; launched after the state commit.
     out.report["task_launches"] = task_launches(

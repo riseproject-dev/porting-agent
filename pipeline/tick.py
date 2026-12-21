@@ -38,6 +38,12 @@ from pipeline.steps import launch, projections
 LOG = logging.getLogger("porting.controller")
 
 
+def step(name: str):
+    """One step of the tick, logged when it starts and when it ends
+    (``collect.step``)."""
+    return collect.step(name, LOG)
+
+
 def configure_logging(options: TickOptions) -> None:
     """The log of the tick on stderr, and in ``--log`` when it is named."""
     root = logging.getLogger("porting")
@@ -119,25 +125,30 @@ def _run(options: TickOptions, scratch: Path) -> int:
     # The projections of the committed state onto the tracking issues, once
     # it is the state of origin/main: the state commit of the tick before
     # was pushed.
-    is_durable = not options.offline and durable(api, root)
+    with step("compare the state with origin/main"):
+        is_durable = not options.offline and durable(api, root)
     extra["durable"] = is_durable
     if is_durable:
-        extra["projections"] = projections.project(root, token)
+        with step("project the committed state onto the tracking issues"):
+            extra["projections"] = projections.project(root, token)
     # The Results of the planner and worker runs, collected into
     # ``--publications`` or a scratch directory.
     directory = None
     if not options.offline:
         directory = options.publications or str(scratch / "publications")
-        inventory.collect_publications(api, Path(directory), snapshot.contributions.values())
+        with step("collect the planner and worker Results"):
+            inventory.collect_publications(api, Path(directory), snapshot.contributions.values())
     publications = reconcile._publication_outcomes(directory)
     # The credentials of the fork organization's App leave the environment
     # before anything else runs.
     mint = tokens.fork_minter()
     try:
-        provision_outcomes = {} if options.offline else reconcile.provisioning_pass(
-            api, snapshot, policy, mint)
-        effect_outcomes = {} if options.offline else reconcile.effects_pass(
-            api, snapshot, policy, mint, token, now)
+        with step("provision forks"):
+            provision_outcomes = {} if options.offline else reconcile.provisioning_pass(
+                api, snapshot, policy, mint)
+        with step("make the remote effects"):
+            effect_outcomes = {} if options.offline else reconcile.effects_pass(
+                api, snapshot, policy, mint, token, now)
     except app_token.MintError as error:
         # Only the provisioning pass raises it (a failed mint of an effect
         # is an outcome of its contribution). Minted once, and never
@@ -154,7 +165,8 @@ def _run(options: TickOptions, scratch: Path) -> int:
                           if o.get("status") != "dry_run"}
     effect_outcomes = {cid: o for cid, o in effect_outcomes.items()
                        if o.get("status") != "dry_run"}
-    issues = [] if options.offline else collect.intake_issues(api)
+    with step("read the intake issues"):
+        issues = [] if options.offline else collect.intake_issues(api)
     tracking = sorted(
         {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
         | {issue["number"] for issue in issues}
@@ -162,37 +174,43 @@ def _run(options: TickOptions, scratch: Path) -> int:
     # A tracking issue the owner deleted answers 404 or 410 on a direct read:
     # it is read first, so no later list of the issue is asked for.
     deleted_issues: set[int] = set()
-    issue_snapshots = {} if options.offline else collect.tracking_issues(
-        api, snapshot.contributions.values(), issues, deleted_issues)
-    comments = [] if options.offline else collect.command_comments(
-        api, tracking, options.since, deleted_issues)
-    source_snapshots = {} if options.offline else collect.upstream_snapshots(
-        api, snapshot.contributions.values(), issues, policy, comments, snapshot.consumed)
-    acceptances = {} if options.offline else collect.label_acceptances(
-        api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"])
+    with step(f"read {len(tracking)} tracking issues"):
+        issue_snapshots = {} if options.offline else collect.tracking_issues(
+            api, snapshot.contributions.values(), issues, deleted_issues)
+    with step("read the command comments"):
+        comments = [] if options.offline else collect.command_comments(
+            api, tracking, options.since, deleted_issues)
+    with step("read the upstream sources"):
+        source_snapshots = {} if options.offline else collect.upstream_snapshots(
+            api, snapshot.contributions.values(), issues, policy, comments, snapshot.consumed)
+    with step("read the label acceptances"):
+        acceptances = {} if options.offline else collect.label_acceptances(
+            api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"])
     runs = readings = None
     if not options.offline:
         try:
-            runs = collect.task_runs(api)
-            readings = reconcile.task_run_readings(
-                api, snapshot.contributions, runs,
-                reconcile.publication_collection(directory),
-                reconcile.processed_runs(directory))
+            with step("read the planner and worker runs"):
+                runs = collect.task_runs(api)
+                readings = reconcile.task_run_readings(
+                    api, snapshot.contributions, runs,
+                    reconcile.publication_collection(directory),
+                    reconcile.processed_runs(directory))
         except (collect.CollectError, OSError, ValueError) as error:
             runs = readings = None
             print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)
     try:
-        output = reconcile.tick(
-            api, snapshot, policy=policy, now=now,
-            run_id=os.environ.get("GITHUB_RUN_ID"),
-            pipeline=reconcile.pipeline_version(),
-            publications=publications, issues=issues, comments=comments,
-            observe=not options.offline, task_runs=runs, run_readings=readings,
-            manual=options.manual, acceptances=acceptances,
-            tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
-            upstream_snapshots=source_snapshots, provision=provision_outcomes,
-            effect_outcomes=effect_outcomes, durable=is_durable,
-        )
+        with step(f"reconcile {len(snapshot.contributions)} contributions"):
+            output = reconcile.tick(
+                api, snapshot, policy=policy, now=now,
+                run_id=os.environ.get("GITHUB_RUN_ID"),
+                pipeline=reconcile.pipeline_version(),
+                publications=publications, issues=issues, comments=comments,
+                observe=not options.offline, task_runs=runs, run_readings=readings,
+                manual=options.manual, acceptances=acceptances,
+                tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
+                upstream_snapshots=source_snapshots, provision=provision_outcomes,
+                effect_outcomes=effect_outcomes, durable=is_durable,
+            )
     except isolation.TickFailure as failure:
         # A pipeline failure: nothing is written, so nothing is committed.
         print(f"reconciliation stopped: {failure}", file=sys.stderr)
@@ -208,7 +226,8 @@ def _run(options: TickOptions, scratch: Path) -> int:
     # The runs of the tasks whose task file is on origin/main, each recorded
     # in the task file it runs.
     if output.report.get("task_launches"):
-        launched, failures = launch.launch_all(token, output.report["task_launches"])
+        with step(f"launch {len(output.report['task_launches'])} tasks"):
+            launched, failures = launch.launch_all(token, output.report["task_launches"])
         recorded, entries = launch.record(snapshot.evidence, launched)
         output.staged.extend(("evidence", task) for task in recorded)
         output.report["launched"] = entries
@@ -226,12 +245,14 @@ def _run(options: TickOptions, scratch: Path) -> int:
         for path in output.report["would_write"]:
             LOG.warning("DRY-RUN write %s", path)
     else:
-        output.report["written"] = store.write_staged()
+        with step("write the staged state"):
+            output.report["written"] = store.write_staged()
     if dry_effects:
         output.report["dry_run_effects"] = dry_effects
     if not options.offline:
-        output.report["plan_comments"] = projections.recovered_plan_comments(
-            Path(directory) if directory else None, token)
+        with step("post the recovered plan comments"):
+            output.report["plan_comments"] = projections.recovered_plan_comments(
+                Path(directory) if directory else None, token)
     code = 0
     if not dry_run and not options.offline:
         try:

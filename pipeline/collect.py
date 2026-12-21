@@ -24,6 +24,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -207,6 +208,7 @@ def write(method: str, target: str, body: Any = None) -> None:
         LOG.warning("DRY-RUN %s %s %s", method, target, entry["summary"])
         raise DryRun(f"dry run: {method} {target} is not sent")
     LOG.info("%s %s", method, target)
+    _LAST_PROGRESS[0] = time.monotonic()
 
 
 def _storable(response) -> bool:
@@ -267,6 +269,40 @@ def _trim(session: requests.Session, file: Path) -> None:
 # What the reads of this process sent: requests, and the answers the HTTP
 # cache revalidated (a 304, which does not count against the rate limit).
 HTTP_STATS = {"requests": 0, "revalidated": 0}
+# A read is logged at INFO when this many seconds passed since the last line
+# of the progress of the reads (``_heartbeat``), so a long run of reads, which
+# log at DEBUG, never leaves the log of a tick silent for longer.
+HEARTBEAT_SECONDS = 30.0
+_LAST_PROGRESS = [time.monotonic()]
+
+
+def _heartbeat(url: str) -> None:
+    """Log the read of ``url`` at INFO once ``HEARTBEAT_SECONDS`` passed since
+    the last progress line, with the number of reads so far."""
+    now = time.monotonic()
+    if now - _LAST_PROGRESS[0] >= HEARTBEAT_SECONDS:
+        _LAST_PROGRESS[0] = now
+        LOG.info("GET %s (%d reads so far, %d revalidated)", url,
+                 HTTP_STATS["requests"], HTTP_STATS["revalidated"])
+
+
+@contextmanager
+def step(name: str, log: logging.Logger | None = None):
+    """Log the start of one step of a run at INFO, and its end with its
+    duration and the reads it made, also when it raises."""
+    log = log or LOG
+    start, before = time.monotonic(), dict(HTTP_STATS)
+    _LAST_PROGRESS[0] = start
+    log.info("%s: started", name)
+    outcome = "failed"
+    try:
+        yield
+        outcome = "done"
+    finally:
+        _LAST_PROGRESS[0] = time.monotonic()
+        log.info("%s: %s in %.1fs, %d reads (%d revalidated)", name, outcome,
+                 _LAST_PROGRESS[0] - start, HTTP_STATS["requests"] - before["requests"],
+                 HTTP_STATS["revalidated"] - before["revalidated"])
 
 
 def http_cache_report() -> dict:
@@ -410,6 +446,7 @@ class Api:
         def read(session):
             HTTP_STATS["requests"] += 1
             LOG.debug("GET %s", url)
+            _heartbeat(url)
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
                 if getattr(r, "from_cache", False):
                     HTTP_STATS["revalidated"] += 1

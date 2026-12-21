@@ -153,7 +153,8 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         projection that fails never stops it (``projections._guarded``)."""
         tick = (ROOT / "pipeline/tick.py").read_text()
         self.assertIn("is_durable = not options.offline and durable(api, root)", tick)
-        self.assertIn("if is_durable:\n        extra[\"projections\"] = projections.project(", tick)
+        self.assertRegex(tick, r"if is_durable:\n(        with step\(.*\n    )?        "
+                               r"extra\[\"projections\"\] = projections\.project\(")
         steps = self.controller["jobs"]["tick"]["steps"]
         self.assertFalse([s for s in steps if s.get("continue-on-error")])
 
